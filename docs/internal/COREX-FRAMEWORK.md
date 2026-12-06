@@ -247,7 +247,7 @@ corex-framework/
 ├── .github/workflows/              # or azure-pipelines.yml
 ├── composer.json                   # root, PSR-4 autoload
 ├── package.json                    # root, npm workspaces
-├── wp-env.json                     # Docker local dev
+├── .wp-env.json                    # Docker local dev
 ├── .env.example
 ├── CLAUDE.md / AGENTS.md           # AI agent entry point
 └── README.md
@@ -734,8 +734,8 @@ gitGraph
 
 ## 20. Local Development
 
-- **wp-env (Docker)** is the team standard — `npx wp-env start` spins up identical PHP/MySQL/WP across Windows, Mac, Linux. Matches CI exactly.
-- **WAMP** remains fine for solo personal work; the team and CI use wp-env for parity.
+- **wp-env (Docker)** is the team standard: `npm run env:start` (`wp-env start`, reading `.wp-env.json`) spins up identical PHP/MySQL/WP across Windows, Mac, Linux. CI does not use it: its jobs install WordPress into `./wp` with `.github/actions/provision-wordpress`.
+- **WAMP** remains fine for solo personal work; the team uses wp-env for parity between machines.
 - **One root build:** `npm run build` (npm workspaces builds all packages in order); `composer install` at root installs all PHP deps.
 
 ---

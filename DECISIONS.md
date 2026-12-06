@@ -23097,3 +23097,93 @@ local HTTP server through `ws` 8.23.1. It answered. `@php-wasm/xdebug-bridge` wa
 one exception. `npm run lint:js` and `npm run lint:css`: clean. Jest: 154 suites, 1925 passed, 2 skipped. Pest
 (`php -d memory_limit=-1 vendor/bin/pest`): 4669 passed. Not run locally: the browser suite and the integration
 suite, which CI runs and which do not use wp-env.
+
+## #735 -- The wp-env configuration is named `.wp-env.json`, and CoreX not starting under wp-env is recorded, not fixed here
+
+**Date:** 2026-12-06. **Follows:** #734, which measured the defect and left it for a change of its own.
+**Decided:** by the session that ran the change, on the programme session's request.
+
+**The defect.** `npm run env:start` is `wp-env start` with no `--config`. `@wordpress/env` looks for a file named
+`.wp-env.json` in the directory it is run in (`lib/config/parse-config.js`, `getConfigFilePath()`), and the
+committed file was `wp-env.json`. So the script warned "could not find a .wp-env.json configuration file" and
+started WordPress 7.1.5 with no CoreX plugin or theme (#734's table). The file has had that name since it was
+added on 2026-06-08 (`c7acfcaa`); the setup guides, `README.md` and `docs/internal/COREX-FRAMEWORK.md` described a start that never
+happened.
+
+**The change.** `git mv wp-env.json .wp-env.json`, its content unchanged. `package.json` is not touched: the two
+scripts stay `wp-env start` and `wp-env stop`, and `wp-env run`, `reset`, `destroy` and `status` found the file
+the same way in the measurement below. `.gitignore` already ignores `.wp-env.override.json` and not `.wp-env.json`; there is no
+`.distignore`; `scripts/build-shared-host-dist.mjs`, the workflows and the tests do not read the file under
+either name.
+
+**Measured after the rename.** Windows 11, Docker Desktop 28.0.1, Node 24.21.0, `@wordpress/env` 12.3.0, the
+tree installed with `npm ci` on npm 10, no environment left from an earlier run.
+
+| Step | Result |
+|---|---|
+| `npm run env:start` | exit 0 in 180 s; no missing-configuration warning; "WordPress development site started at http://localhost:8888", "WordPress test site started at http://localhost:8889" |
+| `npx wp-env run cli wp core version` | `7.3-alpha-65943`, cloned from `WordPress/WordPress#master` |
+| `npx wp-env run cli wp plugin list --status=active --field=name` | `corex-blocks`, `corex-config`, `corex-core`; the same three on the tests site (`tests-cli`) |
+| `npx wp-env run cli wp theme list` | the CoreX theme is listed as `theme`, version 0.48.1, inactive; `wp theme activate theme` answers "Switched to 'Corex' theme." |
+| `http://localhost:8888/` and `http://localhost:8889/` | 200 and 200; `/wp-login.php` 200 |
+| PHP, `WP_DEBUG` | 8.3.37, `true` |
+| `npx wp-env reset all` | exit 0 in 36 s; `clean all` does the same and reports "The `clean` command is deprecated. Use `reset` instead." |
+| `npm run env:stop` | exit 0; `docker ps -a` lists no container, and neither port answers |
+| `npx wp-env destroy --force` | exit 0; no container, volume or network left, and the images it built are removed |
+
+wp-env 12.3.0 prints one warning that is not about the file: it starts a development and a tests environment by
+default, calls that deprecated, and suggests `"testsEnvironment": false`. Both environments are kept: the guides
+name port 8889, and removing one is a different decision.
+
+**What the measurement found, and this change does not fix: CoreX does not start under wp-env.** The plugin list
+says "active" and that is all. `corex-core.php`, `corex-blocks.php` and `corex-config.php` load the autoloader from
+`<plugin>/vendor/autoload.php` or from two directories up, which is the repository's root in a native setup and
+`wp-content/` in a shared-host package. In the container that is `wp-content/vendor/autoload.php`, and the
+configuration maps the three plugin folders and the theme and nothing else. With no autoloader the plugins do
+nothing, as they are written to. In the container `class_exists( 'Corex\\Boot' )` is false and `wp corex`
+answers "'corex' is not a registered wp command". #734 recorded "three plugins active" and did not ask whether
+anything ran; this is the same kind of finding one step further in.
+
+What was tried, through an untracked `.wp-env.override.json`, so that the next change starts from a
+measurement:
+
+| `mappings` added | Result |
+|---|---|
+| `wp-content/vendor`, `wp-content/packages` | `Corex\Boot` loads and `wp corex` lists its commands; PHP warns on every request that it cannot open classes under `plugins/corex-forms/src` and `addons/corex-email/src`, which the optimised class map names and the container does not hold |
+| those two, `wp-content/addons` and `wp-content/plugins/corex-forms` | no warning in `debug.log` after the start; `wp corex doctor` passes with one recommendation (no `brand.json`); 8888 and 8889 answer 200; `corex-forms` is listed inactive |
+
+`composer install` also ran to the end inside the `cli` container (Composer 2.11.3, PHP 8.3.37) on a copy of
+`composer.json` and `composer.lock`, so the autoloader can be made without PHP on the host.
+
+**Why it is not committed here.** It is a different defect with its own decisions, and each changes what the
+guides promise: whether the autoloader comes from Composer on the host (the wp-env guide promises "only Docker
+and Node") or from Composer in the container; whether `corex-forms` and the add-ons are mapped only so that the
+class map resolves, or activated; whether the theme is mapped under the name `corex` and activated at start. The
+rename is true whichever way those go.
+
+**The documents.** Every current document that named the file follows it: `README.md`, `CONTRIBUTING.md`,
+`PROJECT-STATUS.md` (and the docs site's copy, generated), `PROGRESS.md`, `docs/internal/COREX-FRAMEWORK.md`,
+the setup guides under `docs/en/00-getting-started/` and the docs site's getting-started pages. History is left
+as written: earlier entries of this file, released changelog entries and finished specs name the file as it was
+then. Corrected with it, because the measurement disproved or dated them:
+
+- `README.md`, `docs/internal/COREX-FRAMEWORK.md` and the docs site's company-site page said wp-env matches CI.
+  No workflow uses wp-env; CI installs WordPress with `.github/actions/provision-wordpress`.
+- The wp-env guide showed `corex-framework@0.1.0` and a theme row `corex | active | 0.1.0`. Its samples are now
+  what was printed, with the version left as a placeholder so that it does not date again; the theme step is
+  the activation that is needed; `clean all` is `reset all`; and the guide, the index page, `README.md`, the docs
+  site's wp-env page, `PROJECT-STATUS.md` ("Known open items") and `PROGRESS.md` ("Open, and not hidden") say that
+  CoreX does not start there yet.
+- `linux.md`, `macos.md`, `windows-wamp.md` and `windows-xampp.md` said Node "LTS (>= 20)" with `v20.11.0`.
+  `package.json` asks for `>=22.22.2`, and Node.js 22.22.2 ships npm 10.9.7 (nodejs.org's release index). The Linux
+  guide's NodeSource script is `setup_22.x`.
+
+**Not chosen.**
+- Passing `--config wp-env.json` in the two npm scripts: `npx wp-env run`, `reset` and `destroy`, which the
+  guides also give, would still not find the file.
+- Adding `"testsEnvironment": false` to quiet the deprecation warning: it removes the site on port 8889.
+- Committing the four `mappings`: see above.
+
+**Checked on the final tree.** Jest, `npm run verify:dependencies` and `docs-guard` on the diff; the results are
+in the pull request. Docker was left as it was found, except that `destroy` also removed the cached
+`mariadb:lts` image, which wp-env pulls again at the next start.
