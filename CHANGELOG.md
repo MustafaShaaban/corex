@@ -1140,8 +1140,24 @@ client site's own code hands to the shared mailer are sent exactly as before.
 
 ### Security
 
-- **Thirteen dependency advisories published from 2026-12-01 to 2026-12-04 are closed or bounded, and four
-  exceptions are renewed** (DECISIONS #732). They failed "Validate dependency advisories" on every pull request
+- **The four `simple-git` advisories are closed: `@wordpress/env` 12 is installed and their exceptions are
+  deleted** (DECISIONS #734; GHSA-x6jw-m9v5-85vh and GHSA-v5rq-49vh-5v5c, critical; GHSA-g4wm-2vf7-vfgr and
+  GHSA-858h-whjf-mvg5, high). They had been bounded since 2026-10-07 because the fix is in `simple-git` 4 and
+  `@wordpress/env` 11 could only run `simple-git` 3. `@wordpress/env` goes from 11.16.0 to 12.3.0, which depends
+  on `simple-git` `^4.0.2`: the tree now holds `simple-git` 4.2.0 and no 3.x. The WordPress Playground packages
+  under it move from 3.1.47 to 3.1.67 with it. One exception is left in the policy file, `glob` 7.
+  - No CI job runs wp-env, so it was measured by hand against Docker, on 11.16.0 and again on 12.3.0:
+    `wp-env start --config wp-env.json` cloned `WordPress/WordPress#master`, activated the three mapped CoreX
+    plugins and answered on ports 8888 and 8889, `start --update` fetched again, and `stop` left no container.
+    The plugin and theme lists were the same on both versions.
+  - `@wordpress/env` 12 requires Node.js 22.13 or later (its `engines` field). CoreX already asks for 22.22.2; the wp-env setup guide,
+    which still said 20, is corrected.
+  - The 183 built files are byte-identical before and after.
+  - Known and not fixed here: `npm run env:start` passes no `--config`, and wp-env looks for `.wp-env.json`, so
+    it starts a WordPress with nothing of CoreX mapped, on 11 and on 12 alike. Use
+    `npx wp-env start --config wp-env.json` until the file is renamed.
+- **Thirteen dependency advisories published from 2026-12-01 to 2026-12-04 are closed or bounded**
+  (DECISIONS #732). They failed "Validate dependency advisories" on every pull request
   from 2026-12-01. All are in build, test or local-development tooling.
   - Patched releases inside the ranges already asked for: `cross-spawn` 7.0.6 to 7.1.2 (GHSA-ghv9-86vm-4v8m,
     critical, and two high: command and argument injection on Windows), `minimatch` 11.0.5 to 11.0.10, `glob`
@@ -1158,11 +1174,6 @@ client site's own code hands to the shared mailer are sent exactly as before.
   `npm-packlist` 3, which `@wordpress/scripts` requires, needs glob 7's callback form. It never passes the
   `ignore` option the defect is in, and only `wp-scripts plugin-zip` loads it, which CoreX does not run. Review
   by 2027-02-28.
-- **The four `simple-git` exceptions are renewed to 2027-01-15, though a fixed release now exists**
-  (GHSA-x6jw-m9v5-85vh and GHSA-v5rq-49vh-5v5c, critical; GHSA-g4wm-2vf7-vfgr and GHSA-858h-whjf-mvg5, high). The
-  fix is `@wordpress/env` 12, a major bump of a tool no CI job runs, which has to be measured with
-  `wp-env start` against Docker and is kept as its own change. Until then the control is the one of
-  DECISIONS #244: it runs only on a developer's machine, on input written in this repository.
 - **Seven dependency advisories published from 2026-09-18 to 2026-11-09 are closed or bounded**
   (DECISIONS #514). They failed "Validate dependency advisories" on every pull request from 2026-11-09.
   All are in build, test or local-development tooling; the 169 built files are byte-identical before and
@@ -1287,6 +1298,12 @@ the shell's rule and needs a more specific selector to keep its own look.
   `corex-assistant-callback` in it); otherwise the team gets CoreX's form notification.
 - **Muva**: no change unless its owner turns the assistant on.
 - **Mizzey**: not on this release (pinned at v0.42.0); nothing changes until it moves.
+
+**`@wordpress/env` 12 (DECISIONS #734):**
+
+- **Muva, Perego and Mizzey**: nothing on a site changes; `@wordpress/env` is a development tool and nothing
+  under `node_modules` ships. A developer who starts wp-env in a client repository needs Node.js 22.13 or later
+  (CoreX already asks for 22.22.2) and should run `npm ci` after the update, so that `simple-git` 4 replaces 3.
 
 **Dependency advisories (DECISIONS #732):**
 

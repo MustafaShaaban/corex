@@ -42,15 +42,17 @@ CONTAINER ID   IMAGE   COMMAND   CREATED   STATUS   PORTS   NAMES
 
 ### Node.js + npm
 
-**Node.js** provides `npx`, which runs `wp-env`. Install the LTS (≥ 20) from <https://nodejs.org/>.
+**Node.js** provides `npx`, which runs `wp-env`. Install Node.js 22.22.2 or later from <https://nodejs.org/>: it is what
+the repository's `package.json` asks for, and `@wordpress/env` 12, the release CoreX installs, requires 22.13 or
+later itself.
 
 ```bash
 node --version && npm --version
 ```
 
 ```text
-v20.11.0
-10.2.4
+v22.22.2
+10.9.7
 ```
 
 ## Step 1 — Get the code and install dependencies
