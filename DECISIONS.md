@@ -22911,3 +22911,18 @@ The constitution already says styling comes from `theme.json` only. Spec 149 mak
 - the drawings 149-D1 to 149-D4 name their values as these tokens, so the defaults they set are the ones shipped.
 
 *Not chosen.* Leaving restyling to a site's own CSS: it couples the site to CoreX's selectors and breaks on an update.
+
+## #732 -- A builder run is capped, and a cut-off run is continued by a fresh builder
+
+**Date:** 2026-12-06. **Spec:** none (agent tooling, Framework Mode). **Decided:** by the owner, in the gap
+programme's resume budget rules (from the token rules measured on Mizzey: most builder cost came from steps over
+300k tokens of context, and about a fifth from the prompt cache expiring after waits over five minutes).
+
+- `.claude/agents/corex-builder.md` sets `maxTurns: 120` and `autoCompactWindow: 150000` in its frontmatter.
+- A builder never waits more than four minutes for anything; a long command runs in the background.
+- A builder that cannot finish stops at a green point and reports for a reader who did not see its run; the
+  orchestrator continues it with a FRESH builder and a new brief, never by resuming the old one.
+- The orchestrator sizes each slice to one capped run before briefing it, and cuts a slice that will not fit
+  (likely spec 137 slice 4 and spec 136 slice 9).
+
+*Not chosen.* Resuming a long builder: it re-reads its whole history at every step, which is where the cost was.

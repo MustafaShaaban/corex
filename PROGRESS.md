@@ -72,10 +72,10 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
   unchanged (DECISIONS #700); Codex is shared with Mizzey, so when its limit is out a slice is reviewed by one
   model and the report says so. The coordinating session's brief is `brief-gap-programme-resume-2026-12-06.md`
   in the shared notes folder named under "Who coordinates". Order to `v0.49.0`, each part where it stopped:
-  - First, a small Framework Mode pull request: `.claude/agents/corex-builder.md` gets `maxTurns: 120` and
-    `autoCompactWindow: 150000`, a builder never waits more than four minutes, and a partial report is continued
-    by a fresh builder, not a resumed one. A slice that will not fit one capped run is cut first (likely spec 137
-    slice 4 and spec 136 slice 9).
+  - Done on 2026-12-06 (`chore/builder-run-caps`, DECISIONS #732): `.claude/agents/corex-builder.md` has
+    `maxTurns: 120` and `autoCompactWindow: 150000`, a builder never waits more than four minutes, and a partial
+    report is continued by a fresh builder, not a resumed one. A slice that will not fit one capped run is cut
+    first (likely spec 137 slice 4 and spec 136 slice 9).
   - Spec 136 slice 5 (the accordion holds blocks, G-004, DECISIONS #683): built and reviewed on
     `spec/136-slice-5-accordion` (`af70de56`). Next: the builder's last choices into #683 (empty answers print
     nothing; the "Q | A" shape migrates on open; child blocks are left out of the catalogue drift test), the UI
