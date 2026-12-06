@@ -72,7 +72,7 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
   unchanged (DECISIONS #700); Codex is shared with Mizzey, so when its limit is out a slice is reviewed by one
   model and the report says so. The coordinating session's brief is `brief-gap-programme-resume-2026-12-06.md`
   in the shared notes folder named under "Who coordinates". Order to `v0.49.0`, each part where it stopped:
-  - Done on 2026-12-06 (`chore/builder-run-caps`, DECISIONS #732): `.claude/agents/corex-builder.md` has
+  - Done on 2026-12-06 (`chore/builder-run-caps`, DECISIONS #733): `.claude/agents/corex-builder.md` has
     `maxTurns: 120` and `autoCompactWindow: 150000`, a builder never waits more than four minutes, and a partial
     report is continued by a fresh builder, not a resumed one. A slice that will not fit one capped run is cut
     first (likely spec 137 slice 4 and spec 136 slice 9).
@@ -607,6 +607,8 @@ Owed: the owner sends the detection rule in
 `specs/111-generator-tag/contracts/detection-rule.md` to `enthec/webappanalyzer` (it asks for ten
 public CoreX sites) or to Wappalyzer's suggestion form.
 
+
+**Merged, not released.** The advisories of 2026-12-01 to 2026-12-04 (DECISIONS #732): thirteen closed with patched releases (`cross-spawn`, `minimatch`, `glob` 14, `terser`, `http-proxy-middleware`, `fast-xml-parser`, `ws`, the last with an override for the copy `@php-wasm/node` pins), a bounded exception for `glob` 7 (review by 2027-02-28), and the four `simple-git` exceptions renewed to 2027-01-15. **Owed before that date:** `@wordpress/env` 12 (Dependabot #422) with `wp-env start` measured against Docker, which removes all four; #450 is closed with it, not merged. `release/gap-line` will be cut from `v0.48.1`, whose lockfile is older than this pass and than #514, so the line needs both carried to it before its first pull request, or this check is red there. Of 183 built files, 181 are byte-identical and two change by a version string; the notes are under `[Unreleased]` → Security in `CHANGELOG.md`.
 
 **Merged, not released.** The advisories of 2026-11-09 (DECISIONS #514): overrides for `qs`, `glob` 14, `minimatch` 11 and `isomorphic-git`, and a bounded exception for `deepmerge`, which has no fixed release. The built files are byte-identical; the notes are under `[Unreleased]` → Security in `CHANGELOG.md`.
 
