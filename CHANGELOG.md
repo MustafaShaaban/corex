@@ -1145,13 +1145,27 @@ client site's own code hands to the shared mailer are sent exactly as before.
   Measured against Docker on 2026-12-06: no warning, WordPress 7.3-alpha from trunk, `corex-core`,
   `corex-blocks` and `corex-config` listed as active, ports 8888 and 8889 answering, and `npm run env:stop`
   leaving no container.
-  - Not fixed, and found by this measurement: CoreX does not start in that environment. The root `vendor/`
-    folder is not mapped into the container, so the three plugins find no autoloader and stay dormant, and
-    `wp corex` is not a registered command there. The setup guides, `PROJECT-STATUS.md` and `PROGRESS.md` say
-    so.
+  - Found by this measurement: CoreX did not start in that environment. The root `vendor/` folder was not
+    mapped into the container, so the three plugins found no autoloader and stayed dormant. Fixed in the next
+    entry.
   - The setup guides are corrected to what was measured: wp-env does not match CI, which does not use it; the
     theme is mapped as `theme` and has to be activated; `wp-env reset` replaces `clean`; and the four native
     guides ask for Node.js 22.22.2 or later, as `package.json` does, where they said 20.
+
+- **CoreX starts under wp-env** (DECISIONS #736). `.wp-env.json` mapped three plugins and the theme, and not the
+  root `vendor/` folder their classes are loaded from, so WordPress listed the plugins as active and CoreX never
+  ran there: `wp corex` was not a registered command. The file now maps what the root autoloader names, at the
+  paths it has in the repository: `vendor/`, `packages/cli` and `addons/` under `wp-content/`, `corex-forms` as a
+  fourth active plugin (a core provider is in it), and the theme as `corex`. It also maps `composer.json` and
+  `composer.lock`, so `npx wp-env run cli --env-cwd=wp-content composer install` writes `vendor/` with no PHP on
+  the host.
+  - Measured against Docker on 2026-12-06, starting with no `vendor/` folder: the start, Composer in the
+    container (83 s), `wp theme activate corex`, then `wp corex doctor` passes, the tests site answers
+    `wp corex` too, `corex/v1` is a REST namespace, CoreX's tables exist, three CoreX admin screens answer 200 with no PHP notice, and no
+    `debug.log` is written.
+  - `tests/wp-env-config.test.js` fails when `composer.json` autoloads from a folder the file does not map.
+  - The add-ons are mapped for their classes and are not activated; the theme is activated by hand. The wp-env
+    guides give the steps as they were run.
 
 ### Security
 
@@ -1314,7 +1328,7 @@ the shell's rule and needs a more specific selector to keep its own look.
 - **Muva**: no change unless its owner turns the assistant on.
 - **Mizzey**: not on this release (pinned at v0.42.0); nothing changes until it moves.
 
-**The wp-env configuration file (DECISIONS #735):**
+**The wp-env configuration file (DECISIONS #735, #736):**
 
 - **Muva, Perego and Mizzey**: nothing on a site changes; `.wp-env.json` is a file of the framework's repository
   and is in no release package. `make:site` generates no wp-env configuration, so no client repository holds the

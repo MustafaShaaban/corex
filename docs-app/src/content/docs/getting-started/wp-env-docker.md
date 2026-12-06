@@ -4,14 +4,8 @@ description: Run Corex in a throwaway containerised WordPress with @wordpress/en
 ---
 
 For a disposable, reproducible WordPress, use [`@wordpress/env`](https://developer.wordpress.org/block-editor/reference-guides/packages/packages-env/)
-(Docker). The repo already ships a `.wp-env.json` mapping the theme and the three framework plugins.
-
-:::caution
-CoreX itself does not start in this environment yet (measured 2026-12-06). The three plugins are listed as
-active, but the autoloader in the repository's root `vendor/` folder is not mapped into the container, so they
-load no CoreX class, and `wp corex` is not a registered command. Use the
-[WAMP / Apache](/getting-started/wamp-apache/) path to work on CoreX until this is fixed.
-:::
+(Docker). The repo already ships a `.wp-env.json` mapping the theme, the four framework plugins and the
+root Composer autoloader they load their classes from.
 
 ## Prerequisites
 
@@ -28,15 +22,20 @@ npm run env:stop
 `wp-env` mounts the mapped plugins/theme from `.wp-env.json`, so your source edits are live
 in the container.
 
-## Build assets + run WP-CLI
+## Install PHP dependencies, build assets, activate the theme
 
 ```bash
-npm run build                          # compile blocks (SCSS + JS)
-npx wp-env run cli wp plugin list      # WP-CLI inside the container
+npx wp-env run cli --env-cwd=wp-content composer install   # writes the repo's vendor/ (or run composer install on the host)
+npm run build                                              # compile blocks (SCSS + JS)
+npx wp-env run cli wp theme activate corex
+npx wp-env run cli wp corex doctor                         # WP-CLI and wp corex inside the container
 ```
+
+Until `vendor/autoload.php` exists the CoreX plugins are active and do nothing, and `wp corex` is not a
+registered command.
 
 :::note
 The default admin for wp-env is `admin` / `password` at `http://localhost:8888/wp-admin/`.
-wp-env activates the three mapped plugins itself. It maps the theme under its folder's name and leaves it
-inactive: activate it with `npx wp-env run cli wp theme activate theme`.
+wp-env activates the four mapped plugins itself and leaves the theme inactive, also after
+`npx wp-env reset`. The add-ons are not activated in this environment.
 :::

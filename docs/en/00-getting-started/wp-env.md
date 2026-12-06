@@ -3,7 +3,7 @@ title: Local setup — wp-env (Docker)
 description: Run Corex with wp-env — a one-command WordPress in Docker, no local PHP or database.
 audience: setup
 stability: stable
-last_verified: 2026-12-06   # steps 2 to 4 and the everyday commands, run against Docker 28.0.1 on Windows 11 (DECISIONS #735)
+last_verified: 2026-12-06   # steps 2 to 5 and the everyday commands, run against Docker 28.0.1 on Windows 11 (DECISIONS #736)
 ---
 
 # Local setup — wp-env (Docker)
@@ -12,17 +12,13 @@ This is the **zero-install** option: `wp-env` runs WordPress in Docker for you, 
 automatically from the committed [`.wp-env.json`](../../../.wp-env.json). You do not install PHP, a database, or
 WordPress yourself — only Docker and Node.
 
-> **Scope note (be aware):** `.wp-env.json` maps the **theme** and the three framework plugins
-> (`corex-core`, `corex-blocks`, `corex-config`). The optional add-ons (`corex-ui`, `corex-email`, the kits,
-> …) are **not** mapped here — wp-env is ideal for core framework work. To run the full add-on set, add their
-> paths to `.wp-env.json` `plugins`, or use one of the native setups
-> ([WAMP](./windows-wamp.md) / [Linux](./linux.md) / [macOS](./macos.md)).
-
-> **CoreX itself does not start here yet (measured 2026-12-06).** WordPress starts and lists the three plugins
-> as active, but each of them loads CoreX's classes from the autoloader in the repository's root `vendor/`
-> folder, and `.wp-env.json` does not map that folder into the container. The plugins find no autoloader and do
-> nothing: CoreX's bootstrap class is never loaded and `wp corex` is not a registered command. Until that is
-> fixed ([`PROGRESS.md`](../../../PROGRESS.md), "Open, and not hidden"), use a native setup to work on CoreX.
+> **Scope note (be aware):** `.wp-env.json` maps and activates the four framework plugins (`corex-core`,
+> `corex-blocks`, `corex-config`, `corex-forms`) and maps the **theme** as `corex`. CoreX loads its classes from
+> the autoloader in the repository's root `vendor/` folder, so the file also maps `vendor/`, `composer.json`,
+> `composer.lock`, `packages/cli` and `addons/` under `wp-content/`, at the paths they have in the repository.
+> The optional add-ons (`corex-ui`, `corex-email`, the kits, …) are **not** activated: their folder is there so
+> that their classes resolve, and WordPress does not list them as plugins. For the full add-on set, use one of
+> the native setups ([WAMP](./windows-wamp.md) / [Linux](./linux.md) / [macOS](./macos.md)).
 
 ## Before you start — prerequisites
 
@@ -61,7 +57,7 @@ v22.22.2
 10.9.7
 ```
 
-## Step 1 — Get the code and install dependencies
+## Step 1: Get the code and install dependencies
 
 ```bash
 git clone https://github.com/MustafaShaaban/corex.git
@@ -76,7 +72,7 @@ added 1400 packages in 45s
 > `npm install` brings in `@wordpress/env`; the repo's `package.json` exposes it as `npm run env:start` /
 > `npm run env:stop`.
 
-## Step 2 — Start the environment
+## Step 2: Start the environment
 
 ```bash
 npm run env:start
@@ -104,7 +100,28 @@ If the output says wp-env "could not find a .wp-env.json configuration file", yo
 root: wp-env reads the file from the directory it is run in, and without it starts a WordPress with nothing of
 CoreX mapped.
 
-## Step 3 — Build the block assets
+The start creates an empty `vendor/` folder in the repository if there is none. Step 3 fills it.
+
+## Step 3: Install the PHP dependencies
+
+CoreX's plugins load their classes from `vendor/autoload.php` in the repository's root. Until that file exists
+they are active and do nothing, and `wp corex` is not a registered command. Composer is in the container, so
+you can write `vendor/` without PHP on your machine:
+
+```bash
+npx wp-env run cli --env-cwd=wp-content composer install
+```
+
+```text
+...
+Generating optimized autoload files
+```
+
+It took a minute and a half when measured. The folder it writes is the repository's own `vendor/`, so it stays
+when the environment is stopped or destroyed. If you have PHP 8.3 and Composer on your machine, `composer install`
+in the repository's root, run before the start, does the same.
+
+## Step 4: Build the block assets
 
 The blocks ship as source; compile them once (re-run after editing block JS/SCSS):
 
@@ -116,19 +133,18 @@ npm run build
 webpack compiled successfully
 ```
 
-## Step 4 — Verify it boots
+## Step 5: Activate the theme and verify it boots
 
-`wp-env` runs WP-CLI inside the container via `npx wp-env run cli wp …`:
+`wp-env` runs WP-CLI inside the container via `npx wp-env run cli wp …`. It activates the mapped plugins itself
+and leaves the theme inactive, so activate it once:
 
 ```bash
-npx wp-env run cli wp core version
+npx wp-env run cli wp theme activate corex
 ```
 
 ```text
-7.3-alpha-65943
+Success: Switched to 'Corex' theme.
 ```
-
-The number is WordPress trunk's on the day you start it, so yours is later.
 
 ```bash
 npx wp-env run cli wp plugin list --status=active --field=name
@@ -138,23 +154,27 @@ npx wp-env run cli wp plugin list --status=active --field=name
 corex-blocks
 corex-config
 corex-core
+corex-forms
 ```
 
-wp-env maps the theme under its folder's name, `theme`, and does not activate it. Activate it once:
-
 ```bash
-npx wp-env run cli wp theme activate theme
+npx wp-env run cli wp corex doctor
 ```
 
 ```text
-Success: Switched to 'Corex' theme.
+status	check	detail
+GOOD	PHP version	PHP 8.3.37 meets the Corex minimum (8.3).
+GOOD	WordPress version	WordPress 7.3-alpha-65943 meets the Corex minimum (7.0).
+...
+GOOD	Block assets	All Corex block scripts and styles resolve correctly.
+Warning: Health check passed with recommendations.
 ```
 
-The three plugins are active and, as the note at the top of this page says, dormant: `npx wp-env run cli wp corex`
-answers `Error: 'corex' is not a registered wp command.` in this environment.
+The WordPress version is trunk's on the day you start it, so yours is later. If the answer is
+`Error: 'corex' is not a registered wp command.`, `vendor/autoload.php` is missing: run step 3.
 
-Open **http://localhost:8888** (site) and **http://localhost:8888/wp-admin/** — the wp-env default admin is
-`admin` / `password`.
+Open **http://localhost:8888** (site) and **http://localhost:8888/wp-admin/**: the wp-env default admin is
+`admin` / `password`. CoreX's screens are under **COREX FRAMEWORK** in the admin menu.
 
 ## Everyday commands
 
@@ -162,12 +182,13 @@ Open **http://localhost:8888** (site) and **http://localhost:8888/wp-admin/** �
 npm run env:start          # start (or resume) the environment
 npm run env:stop           # stop the containers
 npx wp-env reset all       # reset both databases to a fresh install
-npx wp-env run cli wp ...  # run any WP-CLI command inside the container
+npx wp-env run cli wp ...  # run any WP-CLI / wp corex command inside the container
 npx wp-env destroy         # remove the environment entirely: containers, volumes, images and local files
 ```
 
-`reset` replaces `clean`, which `@wordpress/env` 12 still accepts and reports as deprecated. `destroy` asks before
-it removes anything; `--force` skips the question.
+`reset` replaces `clean`, which `@wordpress/env` 12 still accepts and reports as deprecated. After a reset the
+plugins are active again and the theme is not: repeat `wp theme activate corex`. `destroy` asks before it removes
+anything; `--force` skips the question.
 
 ## Where to next
 
