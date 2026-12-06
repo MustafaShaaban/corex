@@ -22911,3 +22911,93 @@ The constitution already says styling comes from `theme.json` only. Spec 149 mak
 - the drawings 149-D1 to 149-D4 name their values as these tokens, so the defaults they set are the ones shipped.
 
 *Not chosen.* Leaving restyling to a site's own CSS: it couples the site to CoreX's selectors and breaks on an update.
+
+## #732 -- The 2026-12-01 dependency advisories: thirteen closed by patched releases, glob 7 bounded, the simple-git four renewed
+
+**Date:** 2026-12-06. **Policy:** `SECURITY.md`, "Dependency advisories"; spec 056's order (fix what is
+compatible, bound the rest, keep major migrations separate). **Decided:** by the session that ran the pass, on the
+programme session's request, while the Blackstone gap programme is paused.
+
+**Why now.** "Validate dependency advisories" last passed on 2026-11-30 and has failed on every run since, with
+nothing changed in the tree: the weekly run on `main` on 2026-12-03 and both pull requests that ran it on
+2026-12-06, the docs-only PR #525 among them. Two things happened at once: thirteen advisories were published
+against the root npm tree between 2026-12-01 and 2026-12-04 (fourteen findings, since `ws` is listed once per
+major), and the review date of the four `simple-git` exceptions of #244, 2026-11-30, passed. The gate reported
+eighteen violations: fourteen UNBOUNDED and four EXPIRED. Composer and the docs site had none. It is still not a
+required check, so it went red without stopping a merge.
+
+**Closed by a patched release (thirteen findings).** `npm audit fix` itself was run and set aside: it also moved
+`@wordpress/env` to 11.17.0 and the whole Playground family to 3.1.67, thirty-one packages that close no advisory.
+`npm update --package-lock-only` with the affected names, on npm 10 as CI runs it, moved only these:
+
+| Package | Advisory | Before | After | How |
+|---|---|---|---|---|
+| `cross-spawn` | GHSA-ghv9-86vm-4v8m (critical), GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f (high) | 7.0.6 | 7.1.2 | inside the range its six consumers ask for |
+| `minimatch` | GHSA-cf2h-pxjq-68xw (high), GHSA-c859-jr93-m5j4, GHSA-hqmv-qgp3-jx75 (moderate) | 11.0.5 | 11.0.10 | in range; the override's floor goes from `^11.0.1` to `^11.0.8` |
+| `glob` 14 | GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g (moderate) | 14.0.4 | 14.0.7 | in range; the override's floor goes from `^14.0.2` to `^14.0.6` |
+| `terser` | GHSA-6jpm-p5cq-9q44 (moderate) | 5.49.0, and 5.51.2 under `@wordpress/scripts` | one 5.51.4 | in range for all three webpack minifier plugins |
+| `http-proxy-middleware` | GHSA-hvp5-3mrg-q5hg (high), GHSA-vp89-2qrg-8fwc (moderate) | 4.2.0 | 4.2.2 | in range for `webpack-dev-server`; it asks for `httpxy` 0.5.6 |
+| `fast-xml-parser` | GHSA-7cfw-w2rf-f3jc (moderate) | 5.12.0 | 5.12.1 | in range for `@php-wasm/cli-util`; it asks for `fast-xml-builder` 1.3.2, and `xml-naming` moved to 0.3.1 with them |
+| `ws` 7 | GHSA-37g9-w4hg-h9qr (high) | 7.5.13 | 7.5.14 | in range for `lighthouse` and `webpack-bundle-analyzer` |
+| `ws` 8 | the same | 8.21.0, and 8.22.0 under `puppeteer-core` | one 8.23.1 | a new override, below |
+
+**One new override: `ws@>=8.0.0 <9.0.0`: `^8.23.0`.** `@php-wasm/node` and `@php-wasm/xdebug-bridge` pin `ws` to
+exactly 8.21.0 in 3.1.47, the installed release, and still in 3.1.67, the latest, so no update of `@wordpress/env`
+or Playground moves it.
+The key is scoped to major 8 so the 7.x copies stay where their consumers want them, and its range contains the
+replacement (the trap #514 records). It was tested the way #244 asks: `@php-wasm/node` was loaded on the overridden
+tree and PHP 8.3 inside it fetched a page from a local HTTP server, which travels through the package's own
+`WebSocketServer` and `WebSocket` client on `ws` 8.23.1. It answered. `@php-wasm/xdebug-bridge`, which starts the
+same `WebSocketServer`, was only loaded. Remove the override when `@php-wasm/node` asks for 8.23.0 or later.
+
+**Bounded, new (one).** `glob` 7.2.3, GHSA-c6wh-w8c3-cv3g (moderate), exposure `unreachable`, review by 2027-02-28.
+The advisory covers every release up to 14.0.5 and names one patched release, 14.0.6. glob 7 is asked for by one
+package, `npm-packlist` 3.0.0, which `@wordpress/scripts` requires in 36.1.0, installed, and still in 37.3.0, its
+latest release, and which calls glob with a callback, a signature glob dropped in 9.0.0, so the `glob` override cannot be widened to it.
+`npm-packlist` calls glob in one place with `dot`, `cwd` and `nocase` and never with `ignore`, where the defect
+is, and the only file that loads `npm-packlist` is `wp-scripts plugin-zip`, which nothing in CoreX runs.
+
+**Renewed (four), and this is the part to read.** The four `simple-git` exceptions of #244 (two critical) are
+renewed to 2027-01-15 with the same exposure and control, re-checked: `wp-env.json` still names one git source,
+no workflow runs wp-env, nothing under `node_modules` ships. Their old text is no longer true and was rewritten:
+a fixed release now exists. `@wordpress/env` 12.0.0 and later depend on `simple-git` `^4.0.2`; 11.17.0, the last
+11.x, still asks for `^3.32.3`, so nothing inside `^11.12.0` has the fix and the override still breaks
+`wp-env start` (#244). Taking `@wordpress/env` 12 is a major bump of a tool no CI job runs. It has to be measured
+with `wp-env start` against a running Docker, which was not running on the machine this pass ran on, and spec 056
+keeps a major migration out of an advisory pass. So this is a renewal of a risk the owner accepted on 2026-10-07,
+with a short date, not a statement that no fix exists. The change that removes all four is Dependabot's #422
+(`@wordpress/env` 12) with `wp-env start` measured; #450 (`simple-git` 4 alone) is the override #244 disproved.
+
+**What ships.** `npm run build` from `main`'s lockfile and from this one, every file under the workspaces'
+`build/` directories hashed: 183 files, 181 byte-identical. The two that differ are
+`addons/corex-assistant/build/blocks/assistant/view.js` and its `view.asset.php`, by one string each: the `?ver=`
+of the chat chunk that `view.js` loads on demand, and the version of `view.js` that follows from it. The chunk
+itself, `chat.js`, is byte-identical. `terser-webpack-plugin` mixes the minifier's version into every chunk's hash,
+so a terser release changes that query string without changing a byte of minified code. Proved by putting
+terser 5.49.0 back into the otherwise unchanged tree: both files returned to `main`'s hashes. A browser fetches
+the assistant's two scripts once more after the update, and nothing else follows.
+
+**Not chosen.**
+- `npm audit fix` as it stands: it widens the change by thirty-one packages for no finding.
+- An exception for `ws` under `@php-wasm/node`: a patched release in the same major exists and the consumer
+  runs on it, so the override is the fix.
+- Widening the `glob` override to 7.x: it would hand `npm-packlist` a function with another signature.
+- `@wordpress/env` 12 in this pass, for the reasons above.
+
+**Checked on the final tree.** `npm run verify:dependencies`: PASS, Composer 0, docs site 0, root five findings
+under five exceptions. The lockfile is the same after three `npm install --package-lock-only` runs on npm 10.
+npm 11 flips one unrelated flag on `typescript` (`devOptional` to `dev`), on `main` as well; `main`'s value is kept.
+
+| Check | Result |
+|---|---|
+| `npm run verify:dependencies` | PASS: Composer 0, docs site 0, root 5 findings under 5 exceptions |
+| `npm ci` on npm 10, from the new lockfile | installs |
+| `npm run build`, compared file by file with a build from `main`'s lockfile | 183 files, 181 byte-identical, 2 differing by a version string (above) |
+| `npm run lint:js`, `npm run lint:css` | no errors |
+| `npm run test:js -- --no-cache --coverage`, on `main`'s lockfile and on this one | 154 suites, 1925 passed, 2 skipped both times; the same 193 files covered, with the same line, statement and branch totals, which is how the `glob` and `minimatch` moves inside Jest were checked |
+| The unit suite (Pest) | 4669 passed |
+| Consumers loaded on the new tree | `webpack-dev-server` with `http-proxy-middleware` 4.2.2, `webpack-bundle-analyzer` and `lighthouse` with `ws` 7.5.14, `puppeteer-core` with `ws` 8.23.1, `@php-wasm/cli-util` with `fast-xml-parser` 5.12.1, `@php-wasm/xdebug-bridge`; `wp-env --version` answers 11.16.0 |
+| `cross-spawn` 7.1.2 on Windows | the build, both lints and Jest ran through it (`wp-scripts` starts each script with it); it also started a `.cmd` shim and passed four arguments with quotes, backslashes, `&`, `\|` and `%` to a child unchanged |
+
+Not run: `wp-env start` (Docker was not running; nothing under `@wordpress/env` changed version), the browser suite
+and the integration suite, which CI runs.
