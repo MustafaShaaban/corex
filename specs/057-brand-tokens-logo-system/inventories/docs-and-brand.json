@@ -205,7 +205,9 @@
       "lines": [
         45,
         46,
-        47
+        47,
+        48,
+        49
       ],
       "topics": [
         "generated-properties",
@@ -224,7 +226,7 @@
     {
       "path": "docs-app/src/content/docs/faq.md",
       "lines": [
-        29
+        30
       ],
       "topics": [
         "brand.json",
@@ -234,8 +236,8 @@
     {
       "path": "docs-app/src/content/docs/getting-started/company-site.md",
       "lines": [
-        124,
-        135
+        125,
+        136
       ],
       "topics": [
         "theme-authority"
@@ -263,6 +265,15 @@
       ]
     },
     {
+      "path": "docs-app/src/content/docs/guides/blocks.md",
+      "lines": [
+        40
+      ],
+      "topics": [
+        "theme-authority"
+      ]
+    },
+    {
       "path": "docs-app/src/content/docs/guides/branding.md",
       "lines": [
         3,
@@ -278,14 +289,15 @@
         78,
         83,
         97,
-        117,
-        118,
-        125,
+        115,
+        132,
         133,
-        141,
-        145,
-        146,
-        147
+        140,
+        148,
+        156,
+        160,
+        161,
+        162
       ],
       "topics": [
         "brand.json",
@@ -305,8 +317,8 @@
     {
       "path": "docs-app/src/content/docs/guides/client-site.md",
       "lines": [
-        22,
-        45
+        23,
+        48
       ],
       "topics": [
         "theme-authority"
@@ -315,10 +327,12 @@
     {
       "path": "docs-app/src/content/docs/guides/company-kit.md",
       "lines": [
-        36
+        36,
+        45
       ],
       "topics": [
-        "brand.json"
+        "brand.json",
+        "theme-authority"
       ]
     },
     {
@@ -356,10 +370,17 @@
     {
       "path": "packages/cli/README.md",
       "lines": [
-        236
+        88,
+        148,
+        150,
+        152,
+        154,
+        163,
+        290
       ],
       "topics": [
-        "brand.json"
+        "brand.json",
+        "theme-authority"
       ]
     },
     {
@@ -372,8 +393,9 @@
         379,
         384,
         389,
-        467,
-        473
+        395,
+        480,
+        486
       ],
       "topics": [
         "brand.json",
@@ -387,8 +409,10 @@
         4,
         25,
         66,
-        73,
-        74
+        83,
+        132,
+        145,
+        146
       ],
       "topics": [
         "generated-properties",

@@ -13,9 +13,15 @@
 		"autoplay": { "type": "boolean", "default": false },
 		"label": { "type": "string", "default": "" }
 	},
-	"supports": { "html": false, "anchor": true },
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"align": ["wide", "full"],
+		"spacing": { "margin": ["top", "bottom"], "padding": ["vertical", "horizontal"] },
+		"color": { "background": true, "text": true }
+	},
 	"editorScript": "file:./index.js",
 	"viewScript": "file:./view.js",
 	"style": "file:./style-index.css",
-	"corex": { "renderer": "Corex\\Ui\\Blocks\\CarouselRenderer" }
+	"corex": { "renderer": "Corex\\Ui\\Blocks\\CarouselRenderer", "editor": "pending" }
 }

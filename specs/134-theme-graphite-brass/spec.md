@@ -6,15 +6,15 @@
 rejected a design that only recoloured today's layout and approved a full visitor kit instead. This file is the
 whole spec: it ends in slices, and there is no separate plan or task file.
 
-**Status**: Slice 1 merged (PR #472, `e990d8da`). Slice 2 in build on `spec/134-slice-2-bands`. Slice 3's design (the
-logo set) was approved on 2026-11-16 (`design/handoffs/spec-134-logo-set.md`); it is built after slice 2's pull
-request is open, since the root checkout holds one branch at a time.
+**Status**: Slices 1 to 4 merged (PR #472, `e990d8da`; PR #473, `5e74ec05`; PR #475, `8b737a87`; PR #479,
+`0b8b3296`). Slice 5 (release notes, `evidence/`) on `spec/134-slice-5-release-notes`. The release itself is cut
+with R2.1's Arabic review, after the Muva and Perego sessions have read the client impact.
 
 Slice 1 also moved three places that drew white text on `accent` to `on-accent` (the call-to-action pattern's
 text, the newsletter submit, the menu badge), ahead of slice 2, because the new brass makes white text fail AA
-(DECISIONS #641). Slice 2 replaces the call-to-action's colours with the brass band (FR-015). Still to list for
-slice 5: the emails of a site on the CoreX theme draw their edge in the theme's `primary`, now graphite (and
-near-white under Dark, too faint on a white card); decide there whether it takes brass.
+(DECISIONS #641). Slice 2 replaces the call-to-action's colours with the brass band (FR-015). The emails of a site on
+the CoreX theme draw their edge in the theme's `primary`: listed in the release notes and decided in slice 5
+(DECISIONS #649: it stays `primary`, graphite; a Mail accent sets it, and the Dark case is a follow-up).
 
 **Design**: the approved visitor kit, `design/handoffs/visitor-kit.md` (approved by the owner on 2026-11-15 at
 Version 8 of the CoreX design system, https://claude.ai/artifact/DExY8maEuxwM6JwdZ1jw5c, private to him). The
@@ -191,7 +191,8 @@ change one palette value and run the tests.
 - **The form's shapes.** The form block sets no outline, corner or typeface on its fields and its button, so they
   are the browser's own today. This release changes their colours, and gives them the theme's focus ring
   (FR-012); their shapes are the visitor forms release.
-- **System admin appearance on the login.** The lockup follows the computer, as the card does.
+- **System admin appearance on the login.** The card is dark-first under System, whatever the computer says, and
+  the lockup follows the card (DECISIONS #647).
 
 ## Requirements *(mandatory)*
 
@@ -248,7 +249,9 @@ change one palette value and run the tests.
 - **FR-019**: The logo set MUST gain a lockup with fixed colours for dark backgrounds, one for light backgrounds, a
   stacked lockup in both, and a single-ink knockout on a brass tile.
 - **FR-020**: The login MUST draw the fixed-colour lockup that suits its card: dark when the admin appearance is
-  Dark, light when Light, by the computer's setting when System. A logo set in CoreX Settings MUST still replace it.
+  Dark, light when Light. Under System the card is dark-first (spec 060, `AdminBranding::loginAppearance()`), so
+  the lockup is the dark one; it follows the card's own selectors, so it stays right if the card ever follows the
+  computer (DECISIONS #647). A logo set in CoreX Settings MUST still replace it.
 - **FR-021**: A favicon set MUST exist as SVG and as PNG at 16, 32, 180 and 512px, written by the logo generator.
   The raster sizes are an explicit exception to the "no raster set" rule.
 - **FR-022**: The CoreX theme MUST link the CoreX favicon when the site has no site icon, from files inside the
@@ -313,10 +316,11 @@ change one palette value and run the tests.
 
 - **Muva**: its sign-in shows the whole CoreX mark after the update, with "Core" neutral and the "x" brass. The
   theme does not reach it: Muva runs its own theme. The inactive CoreX theme's card image changes in Appearance,
-  Themes. `corex-mark.svg` disappears from its plugin folder; nothing used it.
+  Themes. `corex-mark.svg` disappears from its plugin folder; nothing used it. An exported PDF's CoreX logo draws
+  "Core" in graphite where it was brass.
 - **Perego**: shows its own logo on sign-in and is unchanged there. The theme does not reach it. The card image
   changes. Perego runs corex-ui: a hero or a call-to-action band inserted after the update names a section style;
-  under Perego's theme no band style exists (its palette has none of the CoreX slugs), so the class is inert and
+  under Perego's theme no band style exists (its palette lacks most of the CoreX slugs), so the class is inert and
   the section draws with Perego's defaults, as the old pattern did there (SC-009 proves it). One difference,
   accepted: Perego's palette has an `accent`, so the old call to action drew Perego's `#d86af3` behind its light
   page text, about 2.9:1, under AA; a newly inserted one draws on the page and reads. Its button label is WordPress's
@@ -324,7 +328,8 @@ change one palette value and run the tests.
   change. The form's required mark turns from the theme's `accent` to its `accent-dark` on both clients' forms.
   The example colour in a settings help text changes in both admins.
 - **Mizzey**: not on this release.
-- **A site running the CoreX theme**: its colours, its button and its dark sections change on update. A site that
+- **A site running the CoreX theme**: its colours, its button and its dark sections change on update. With no site
+  icon of its own, its browser tab shows the CoreX favicon (not on its Coming soon page, which names no platform). A site that
   chose Dark keeps the navy dark values until Dark is chosen again. Editorial is no longer offered.
 - **Both clients, and any site on corex-ui:** corex-ui's block style sheet starts loading on the front end
   (DECISIONS #643), so content saved with Card, Section, Empty state, Striped, Secondary or Ghost starts drawing
@@ -365,16 +370,28 @@ Slice 3 shares no file with slices 1 and 2 and may be built beside them once its
 `band-*` token for `success`, `warning`, `error` or `info`, so status text placed in a dark band is not proven AA.
 It belongs to the kit's Alert and Badge components, built by a later spec. (2) Under a client theme the hero's and
 the call to action's buttons draw no focus ring, before this release as after: `action-link.css` names
-`--wp--custom--focus--width`, which only the CoreX theme defines, so its whole `outline` is dropped. A follow-up
-fix. (3) SC-009's draw-as-before half is measured under a scratch theme with foreign slug names, modelled on Muva's
+`--wp--custom--focus--width`, which only the CoreX theme defines, so its whole `outline` is dropped. Fixed
+2026-11-20 on `fix/action-link-focus-fallback`: every token there has a keyword fallback (`medium`, `Highlight`, `0`). (3) SC-009's draw-as-before half is measured under a scratch theme with foreign slug names, modelled on Muva's
 and Perego's palettes; their own repositories are checked by hand with `scripts/client-merge-check.mjs`
 before the tag (CI's client-repository job merges into a generated site, not into theirs). (4) The newsletter block's submit (`corex-newsletter-signup__submit`) is no
-`.wp-element-button`, so inside the brass band it stays brass on brass, 1.00:1. A corex-blocks follow-up gives it
-the element button class; until then the newsletter does not go on the brass band. (5) The form block draws no
+`.wp-element-button`, so inside the brass band it stayed brass on brass, 1.00:1. Fixed 2026-11-20 on
+`fix/newsletter-submit-on-brass`: the bands' plain-button rule names it, so it is graphite there. (5) The form block draws no
 field border, so on the brass band a field has no edge at 3:1 (1.36:1 measured); forms do not go on the brass band
 until the visitor forms release gives fields their shapes. (6) Measured against the kit and left to the blocks that
 own them: the kit's large button (56px) for the hero and call to action, the hero's lead size and soft colour,
 the call to action's one-row layout, the section's 64px padding under 782px, and the card's radius and padding.
+
+**Found while building slice 3, and left open.** (1) The sign-in page (`/wp-login.php`) links no icon, so its tab
+shows WordPress's default icon under a CoreX-branded login; FR-022 covers the theme only. A later story may give
+the CoreX login the favicon. (2) The login's grounds are `--corex-admin-canvas`, not the artboard's specimen tiles
+(`#f6f7f9` light, `#16181d` dark). (3) The extracted word outlines carry letter-spacing but not kerning, so "re"
+and "ex" sit slightly wider than live text. (4) The knockout's square tile and its padding are the generator's
+choice: the artboard draws the knockout in a display cell.
+
+**Found while building slice 4, and left open.** (1) The Company kit has no `wp corex kit apply` command, so the
+preview's scratch site is prepared through the Setup Wizard or the kit's REST route; a one-line command would help.
+(2) The preview's navigation lists WordPress's own "Sample Page" beside the kit's pages, as a fresh install does.
+(3) TC-BRD-07-01 (the card compared with the activated front page) stays an owner's check.
 
 **What each slice proves.** Slice 1: SC-001 (colours), SC-002, SC-003, SC-004, with the layout captures equal before
 and after. Slice 2: SC-005 and SC-009, and the bands measured in both modes and both directions. Slice 3: SC-006

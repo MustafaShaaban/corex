@@ -14,12 +14,14 @@ Per `docs/internal/COREX-FRAMEWORK.md` §19:
 
 | Branch | Purpose |
 |---|---|
-| `main` | The only long-lived branch. Releases are tagged from it. |
+| `main` | The only branch work is built on. Releases are tagged from it. |
+| `release/<name>` | A maintenance line, only when `DECISIONS.md` records one. It receives cherry-picks of commits already on `main`, through pull requests, and may be tagged. Today: `release/gap-line`, cut at `v0.48.1` (DECISIONS #651). |
 | `spec/NNN-slug` | Short-lived work for one spec (e.g. `spec/087-guides-support-and-admin-controls`). |
 | `hotfix/slug` | Urgent fix off `main`, merged straight back. |
 
 - Branch from `main`, open a PR back into `main` with a green pipeline, squash-merge.
-- Tag a release from `main` when a set of specs is ready to ship, not on every merge.
+- Tag a release from `main` when a set of specs is ready to ship, not on every merge. A maintenance line
+  is tagged the same way, and never holds a commit `main` does not.
 - Environments deploy from tags, never branches.
 
 > **This replaced a `develop` integration branch.** That branch no longer exists, and the
@@ -221,7 +223,7 @@ needs the page, and each spec that signs in as one of those users fails at the s
 Run that step's `wp` commands against a new install, or set the environment variables read at the top of each
 such spec to users of your own.
 
-No workflow runs the suite against wp-env, and `wp-env.json` maps the theme and three plugins and none of the
+No workflow runs the suite against wp-env, and `.wp-env.json` activates the four framework plugins and none of the
 add-ons whose screens the specs open, so `npm run env:start` is not a way to run it.
 
 A local run is a check before you push. CI is the authority, for the reason given under

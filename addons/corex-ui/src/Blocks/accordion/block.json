@@ -10,8 +10,14 @@
 	"attributes": {
 		"items": { "type": "array", "default": [], "items": { "type": "object" } }
 	},
-	"supports": { "html": false },
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"align": ["wide", "full"],
+		"spacing": { "margin": ["top", "bottom"], "padding": ["vertical", "horizontal"] },
+		"color": { "background": true, "text": true }
+	},
 	"editorScript": "file:./index.js",
 	"style": "file:./style-index.css",
-	"corex": { "renderer": "Corex\\Ui\\Blocks\\AccordionRenderer" }
+	"corex": { "renderer": "Corex\\Ui\\Blocks\\AccordionRenderer", "editor": "pending" }
 }
