@@ -108,11 +108,11 @@ Two entries stood under *Known open items* in v0.39.0 and no longer do. They are
 because "was this ever a problem, and how was it dealt with" is a fair question to ask of a project
 you are evaluating.
 
-### Dependency advisories: five bounded exceptions
+### Dependency advisories: one bounded exception
 
 `npm run verify:dependencies` reports **PASS** across Composer, the root npm workspace and the
 docs-site npm workspace as of 2026-12-06: zero findings in Composer and the docs site, and in the
-root, **five findings covered by five exceptions**. Three more left the list when GitHub withdrew their
+root, **one finding covered by one exception**. Three more left the list when GitHub withdrew their
 advisories: `sprintf-js` (GHSA-hp3w-g68c-fv3c) on 2026-10-22, `braces` (GHSA-vfj7-8cjw-p6xm) on
 2026-10-23 and `deepmerge` (GHSA-gcqx-w48m-w2h4) on 2026-11-16. Ten advisories published since 2026-10-23 (twelve findings) were closed on 2026-10-25 with patched releases
 inside the ranges their parents already accept (`body-parser`, `fast-uri`, `serialize-javascript` and `zod`
@@ -123,40 +123,34 @@ advisory was withdrawn. Thirteen more, published from 2026-12-01 to 2026-12-04 (
 from 2026-12-01 together with the `simple-git` exceptions, whose review date had passed. On 2026-12-06 thirteen
 findings were closed with patched releases (`cross-spawn`, `minimatch`, `glob` 14, `terser`,
 `http-proxy-middleware`, `fast-xml-parser` and `ws`, the last with an override for the copy `@php-wasm/node`
-pins), `glob` 7 became the fifth exception, and the `simple-git` four were renewed (DECISIONS #732).
+pins), `glob` 7 became an exception, and the `simple-git` four were renewed (DECISIONS #732). Later the same
+day the four were removed for good: `@wordpress/env` moved from 11.16.0 to 12.3.0, which depends on
+`simple-git` 4, and the tree no longer holds `simple-git` 3 (DECISIONS #734).
 That date matters. An advisory is
 published by somebody else against a tree that did not move, so this is a measurement, not a
 property — on 2026-10-06, with nothing changed here, the gate failed on thirteen advisories, eleven of them
 published on 2026-10-05 or 2026-10-06.
 
-One of the five has no release this tree can take. The other four have a fix that is one major version of
-`@wordpress/env` away, and that move is owed as its own change:
+The one that is left has no release this tree can take:
 
 | Package | Advisory | Why it cannot be closed |
 |---|---|---|
-| `simple-git` 3.36.0 | GHSA-x6jw-m9v5-85vh (critical), GHSA-g4wm-2vf7-vfgr, GHSA-858h-whjf-mvg5 | Fixed in 4.x only. It is installed for `@wordpress/env` 11, which requires `^3.32.3` and calls the package as a function; 4.x exports an object, so an override breaks `wp-env start` instead of fixing it. Tried, and it failed. `@wordpress/env` 12 depends on `simple-git` 4: a major bump of a tool no CI job runs, to be measured with `wp-env start` against Docker (Dependabot #422). |
-| `@simple-git/argv-parser` 1.1.1 | GHSA-v5rq-49vh-5v5c (critical) | The parser `simple-git` 3 depends on; the fixed 2.0.1 belongs to `simple-git` 4. |
 | `glob` 7.2.3 | GHSA-c6wh-w8c3-cv3g (moderate) | The only patched release is 14.0.6 and the 7.x line is unsupported. `npm-packlist` 3, which `@wordpress/scripts` requires, calls glob 7's callback form. It never passes the `ignore` option the defect is in, and only `wp-scripts plugin-zip` loads it, which CoreX does not run. Review by 2027-02-28. |
 
-**The `simple-git` four are the ones to read carefully: two are rated critical, and the code
-runs.** `npm run env:start` clones WordPress through it. Each advisory is a way round
-`simple-git`'s refusal of dangerous git options, which matters where somebody else chooses what it
-is given. Here that is `wp-env.json` in this repository — one git source, `WordPress/WordPress` —
-and a person who can change that file can already run any command through wp-env's own
-`lifecycleScripts`. It runs on a developer's machine only: no workflow uses wp-env, and nothing
-under `node_modules` is shipped. The policy allows a critical finding to be excepted when its
-exposure is neither the shipped runtime nor CI. They were renewed on 2026-12-06 with a review date of
-2027-01-15, and are removed by the change that takes `@wordpress/env` 12.
+**The four `simple-git` exceptions are gone, with the release they were for.** Two were rated critical
+(GHSA-x6jw-m9v5-85vh, GHSA-v5rq-49vh-5v5c) and two high (GHSA-g4wm-2vf7-vfgr, GHSA-858h-whjf-mvg5), and
+all four are fixed in `simple-git` 4 only. `@wordpress/env` 11 called `simple-git` 3 as a function, so
+an override to 4 broke `wp-env start` (tried on 2026-10-07). `@wordpress/env` 12 depends on `simple-git`
+`^4.0.2`, and the tree now holds 4.2.0 with `@simple-git/argv-parser` 3.1.0. No CI job runs wp-env, so
+the move was measured by hand against Docker on 2026-12-06, on 11.16.0 and again on 12.3.0. Both times
+`wp-env start --config wp-env.json` cloned `WordPress/WordPress#master`, activated the three mapped
+CoreX plugins and answered on ports 8888 and 8889, `start --update` fetched the source again, and
+`wp-env stop` left no container running; the plugin and theme lists were the same on both versions.
 
-**`braces` also runs** — in `npm run lint:css` and `npm run build`, locally and in CI. The defect
-is a stack overflow on a deeply nested brace pattern, and the only glob patterns that reach it here
-are the built-in defaults of `@wordpress/scripts`: no tracked file imports a glob library and there
-is no custom webpack, stylelint or dev-server proxy configuration. Triggering it would take a
-commit to this repository's tooling configuration, and the result would be one failed job. It is
-not in any built asset. The policy forbids excepting a high finding whose exposure is CI, so this
-rests on a judgement that the exposure is build tooling with repository-authored input — the same
-judgement spec 056 made for `minimatch` and `brace-expansion`. The exception says what would
-overturn it.
+That measurement also settled an older doubt, and not in CoreX's favour: `npm run env:start` passes no
+`--config`, wp-env looks for `.wp-env.json`, and the committed file is `wp-env.json`. On both versions
+it warns that it found no configuration and starts a WordPress with nothing of CoreX mapped. Until that
+is fixed, start it with `npx wp-env start --config wp-env.json`.
 
 The two `extract-zip` exceptions are gone, with the package. `lighthouse` is overridden to 13,
 which brings `puppeteer-core` 25 and `@puppeteer/browsers` 3.x, and that unpacks without
