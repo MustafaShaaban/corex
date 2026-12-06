@@ -22932,9 +22932,18 @@ spec 136 session, after corex-reviewer's round.
   `span.corex-accordion__question` inside the `summary`, the markup change a saved accordion shows.
 - **The chevron** is the kit's, at the end of the line, pointing forward when closed and down when open; the sheet
   turns it and the build's right-to-left sheet mirrors the turn, with no `[dir]` rule. Reduced motion: no turn.
-- **An answer made only of empty paragraphs is no answer**, so a question saved without one opens to nothing, as
-  before.
+- **An answer made only of empty markup is no answer**: whitespace, empty paragraphs, a non-breaking space or a lone
+  line break print nothing, so a question saved without one opens to nothing, as before.
 - **Old accordions** render in the new markup with every question and answer, and migrate to items when opened in
   the editor (#675). An old item with no answer becomes an item with no inner blocks.
 - **The FAQ pattern stays sample content** (`is-corex-sample`): an editor sees three questions to replace; a visitor
   sees the section's heading until an editor writes them, as with every CoreX sample. FR-040 says so.
+- **The "Q | A" string shape migrates on open** like the array shape: WordPress has dropped it on the page since
+  spec 029 (the `items` attribute is an array), so the editor turns it into items and the page prints nothing for it
+  until then.
+- **Child blocks stay out of the design system catalogue's drift test** (`DesignSystemCatalog`): an accordion item
+  is shown inside its accordion, never alone.
+- **The front-end budget reads block folders in any case** (`blockOf()` in `front-end-budget.spec.js`): some installs
+  build corex-ui's blocks under `build/Blocks/`.
+- **No bytes for the FAQ sample**: WordPress 6.9 and later takes back the assets of a block it does not print, so
+  `/faq/` with the sample left as it is loads no accordion sheet or script.
