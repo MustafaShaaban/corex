@@ -102,6 +102,22 @@ site.
 
 *Source: `specs/091-rtl-overflow-and-fixture-leak/` and `specs/116-quality-checks/`.*
 
+### The Docker environment starts WordPress, and CoreX does not start in it
+
+`npm run env:start` starts WordPress trunk in Docker from `.wp-env.json`, with the theme and the three
+framework plugins mapped and the plugins listed as active. Measured on 2026-12-06: CoreX stays dormant
+there. Each plugin loads CoreX's classes from the autoloader in the repository's root `vendor/` folder,
+the configuration does not map that folder into the container, and a plugin that finds no autoloader
+does nothing, by design. CoreX's bootstrap class is not loaded in the container and `wp corex` is not a
+registered command. The theme is mapped under its folder's name, `theme`, and is not activated.
+
+The native setups (WAMP, XAMPP, Linux, macOS) are not affected, and neither is CI, which installs
+WordPress with WP-CLI and does not use wp-env. A trial that mapped `vendor`, `packages`, `addons` and
+`plugins/corex-forms` under `wp-content/` started CoreX with `wp corex doctor` passing; it is not
+committed, because where Composer runs and which add-ons the environment maps are still to decide.
+
+*Source: `DECISIONS.md` #735; `docs/en/00-getting-started/wp-env.md`.*
+
 ## Closed, and worth knowing were closed
 
 Two entries stood under *Known open items* in v0.39.0 and no longer do. They are kept, briefly,
@@ -147,10 +163,12 @@ the move was measured by hand against Docker on 2026-12-06, on 11.16.0 and again
 CoreX plugins and answered on ports 8888 and 8889, `start --update` fetched the source again, and
 `wp-env stop` left no container running; the plugin and theme lists were the same on both versions.
 
-That measurement also settled an older doubt, and not in CoreX's favour: `npm run env:start` passes no
-`--config`, wp-env looks for `.wp-env.json`, and the committed file is `wp-env.json`. On both versions
-it warns that it found no configuration and starts a WordPress with nothing of CoreX mapped. Until that
-is fixed, start it with `npx wp-env start --config wp-env.json`.
+That measurement also settled an older doubt, and not in CoreX's favour: `npm run env:start` passed no
+`--config`, wp-env looks for `.wp-env.json`, and the committed file was `wp-env.json`. On both versions
+it warned that it found no configuration and started a WordPress with nothing of CoreX mapped. The file
+is renamed `.wp-env.json` (DECISIONS #735), and the script was measured again the same day: no such
+warning, WordPress trunk on ports 8888 and 8889, the three plugins listed as active. What that run found
+next is under *Known open items*: CoreX itself does not start under wp-env.
 
 The two `extract-zip` exceptions are gone, with the package. `lighthouse` is overridden to 13,
 which brings `puppeteer-core` 25 and `@puppeteer/browsers` 3.x, and that unpacks without

@@ -1138,6 +1138,21 @@ client site's own code hands to the shared mailer are sent exactly as before.
   never narrower than its two dates, so the To field stays inside the panel; form, status and owner
   give up 4px each at 1280px.
 
+- **`npm run env:start` reads CoreX's wp-env configuration** (DECISIONS #735). The committed file was named
+  `wp-env.json`, and `@wordpress/env` only looks for `.wp-env.json`, so the script warned that it found no
+  configuration and started a WordPress release with no CoreX plugin or theme. The file is renamed
+  `.wp-env.json`, which `wp-env start`, `stop`, `run`, `reset` and `destroy` all find without `--config`.
+  Measured against Docker on 2026-12-06: no warning, WordPress 7.3-alpha from trunk, `corex-core`,
+  `corex-blocks` and `corex-config` listed as active, ports 8888 and 8889 answering, and `npm run env:stop`
+  leaving no container.
+  - Not fixed, and found by this measurement: CoreX does not start in that environment. The root `vendor/`
+    folder is not mapped into the container, so the three plugins find no autoloader and stay dormant, and
+    `wp corex` is not a registered command there. The setup guides, `PROJECT-STATUS.md` and `PROGRESS.md` say
+    so.
+  - The setup guides are corrected to what was measured: wp-env does not match CI, which does not use it; the
+    theme is mapped as `theme` and has to be activated; `wp-env reset` replaces `clean`; and the four native
+    guides ask for Node.js 22.22.2 or later, as `package.json` does, where they said 20.
+
 ### Security
 
 - **The four `simple-git` advisories are closed: `@wordpress/env` 12 is installed and their exceptions are
@@ -1153,9 +1168,9 @@ client site's own code hands to the shared mailer are sent exactly as before.
   - `@wordpress/env` 12 requires Node.js 22.13 or later (its `engines` field). CoreX already asks for 22.22.2; the wp-env setup guide,
     which still said 20, is corrected.
   - The 183 built files are byte-identical before and after.
-  - Known and not fixed here: `npm run env:start` passes no `--config`, and wp-env looks for `.wp-env.json`, so
-    it starts a WordPress with nothing of CoreX mapped, on 11 and on 12 alike. Use
-    `npx wp-env start --config wp-env.json` until the file is renamed.
+  - Found by that measurement: `npm run env:start` passed no `--config`, and wp-env looks for `.wp-env.json`, so
+    it started a WordPress with nothing of CoreX mapped, on 11 and on 12 alike. The file is renamed in this
+    release (DECISIONS #735, under Fixed).
 - **Thirteen dependency advisories published from 2026-12-01 to 2026-12-04 are closed or bounded**
   (DECISIONS #732). They failed "Validate dependency advisories" on every pull request
   from 2026-12-01. All are in build, test or local-development tooling.
@@ -1298,6 +1313,12 @@ the shell's rule and needs a more specific selector to keep its own look.
   `corex-assistant-callback` in it); otherwise the team gets CoreX's form notification.
 - **Muva**: no change unless its owner turns the assistant on.
 - **Mizzey**: not on this release (pinned at v0.42.0); nothing changes until it moves.
+
+**The wp-env configuration file (DECISIONS #735):**
+
+- **Muva, Perego and Mizzey**: nothing on a site changes; `.wp-env.json` is a file of the framework's repository
+  and is in no release package. `make:site` generates no wp-env configuration, so no client repository holds the
+  old name through CoreX.
 
 **`@wordpress/env` 12 (DECISIONS #734):**
 
