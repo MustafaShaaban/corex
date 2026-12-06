@@ -1140,6 +1140,29 @@ client site's own code hands to the shared mailer are sent exactly as before.
 
 ### Security
 
+- **Thirteen dependency advisories published from 2026-12-01 to 2026-12-04 are closed or bounded, and four
+  exceptions are renewed** (DECISIONS #732). They failed "Validate dependency advisories" on every pull request
+  from 2026-12-01. All are in build, test or local-development tooling.
+  - Patched releases inside the ranges already asked for: `cross-spawn` 7.0.6 to 7.1.2 (GHSA-ghv9-86vm-4v8m,
+    critical, and two high: command and argument injection on Windows), `minimatch` 11.0.5 to 11.0.10, `glob`
+    14.0.4 to 14.0.7, `terser` to one 5.51.4, `http-proxy-middleware` 4.2.0 to 4.2.2, `fast-xml-parser`
+    5.12.0 to 5.12.1, `ws` 7.5.13 to 7.5.14. The floors of the `glob` and `minimatch` overrides are raised to
+    the first patched releases, `^14.0.6` and `^11.0.8`.
+  - One new root `package.json` override, `ws@>=8.0.0 <9.0.0`: `^8.23.0` (GHSA-37g9-w4hg-h9qr, high):
+    `@php-wasm/node` and `@php-wasm/xdebug-bridge`, under `@wordpress/env`, pin 8.21.0 exactly. PHP inside
+    `@php-wasm/node` was run on 8.23.1 and reached a local server through it.
+  - Of the 183 built files, 181 are byte-identical. The assistant block's `view.js` and `view.asset.php` change
+    by one version string each, because the build mixes terser's version into the address of the chat script
+    `view.js` loads on demand. No minified code changes.
+- **`glob` 7 is a bounded exception** (GHSA-c6wh-w8c3-cv3g, moderate): the only patched release is 14.0.6, and
+  `npm-packlist` 3, which `@wordpress/scripts` requires, needs glob 7's callback form. It never passes the
+  `ignore` option the defect is in, and only `wp-scripts plugin-zip` loads it, which CoreX does not run. Review
+  by 2027-02-28.
+- **The four `simple-git` exceptions are renewed to 2027-01-15, though a fixed release now exists**
+  (GHSA-x6jw-m9v5-85vh and GHSA-v5rq-49vh-5v5c, critical; GHSA-g4wm-2vf7-vfgr and GHSA-858h-whjf-mvg5, high). The
+  fix is `@wordpress/env` 12, a major bump of a tool no CI job runs, which has to be measured with
+  `wp-env start` against Docker and is kept as its own change. Until then the control is the one of
+  DECISIONS #244: it runs only on a developer's machine, on input written in this repository.
 - **Seven dependency advisories published from 2026-09-18 to 2026-11-09 are closed or bounded**
   (DECISIONS #514). They failed "Validate dependency advisories" on every pull request from 2026-11-09.
   All are in build, test or local-development tooling; the 169 built files are byte-identical before and
@@ -1264,6 +1287,15 @@ the shell's rule and needs a more specific selector to keep its own look.
   `corex-assistant-callback` in it); otherwise the team gets CoreX's form notification.
 - **Muva**: no change unless its owner turns the assistant on.
 - **Mizzey**: not on this release (pinned at v0.42.0); nothing changes until it moves.
+
+**Dependency advisories (DECISIONS #732):**
+
+- **Every client**: no page, setting or stored data changes, and there is no upgrade step. On a site that runs
+  the assistant add-on, a visitor's browser fetches the assistant's two
+  scripts once more after the update, because their version strings changed; the code in them did not. A client
+  repository takes the lockfile, the overrides and the policy file with the framework update; "Validate dependency
+  advisories" runs in CoreX's repository only, so it has nothing to keep in step by hand. A developer on Windows
+  should run `npm ci` after updating: the three `cross-spawn` advisories are about Windows.
 
 **Dependency advisories (DECISIONS #514):**
 
