@@ -23016,3 +23016,99 @@ programme's resume budget rules (from the token rules measured on Mizzey: most b
   (likely spec 137 slice 4 and spec 136 slice 9).
 
 *Not chosen.* Resuming a long builder: it re-reads its whole history at every step, which is where the cost was.
+
+## #734 -- `@wordpress/env` 12 is taken, measured against Docker, and the four simple-git exceptions are deleted
+
+**Date:** 2026-12-06. **Policy:** `SECURITY.md`, "Dependency advisories"; spec 056 (a major migration is its own
+change). **Decided:** by the session that ran the change, on the programme session's request, the same day as #732.
+
+**What #732 left owed.** The four `simple-git` exceptions of #244 (GHSA-x6jw-m9v5-85vh and GHSA-v5rq-49vh-5v5c,
+critical; GHSA-g4wm-2vf7-vfgr and GHSA-858h-whjf-mvg5, high) were renewed to 2027-01-15 because the fix sits one
+major of `@wordpress/env` away and Docker was not running to measure it. Docker Desktop 28.0.1 was started for this
+change, so the measurement was made and the exceptions are removed, not renewed again.
+
+**The change.** `package.json` asks for `@wordpress/env` `^12.3.0` (was `^11.12.0`; installed 11.16.0, now
+12.3.0, the latest release, published 2026-12-02). The lockfile was resolved with npm 10
+(`npm install --package-lock-only`) and compared with `main`'s entry by entry: 1815 entries before, 1817 after,
+31 versions moved, 4 entries added, 2 removed, one flag added. Every move is under `@wordpress/env`:
+
+| Move | Why |
+|---|---|
+| `@wordpress/env` 11.16.0 to 12.3.0 | the change itself |
+| `simple-git` 3.36.0 (nested under `@wordpress/env`) removed, 4.2.0 added at the root | 12.x asks for `^4.0.2`; nothing else asks for `simple-git`, so it is hoisted |
+| `@simple-git/argv-parser` 1.1.1 (nested) removed, 3.1.0 added at the root | `simple-git` 4.2.0 pins it exactly |
+| `js-yaml` 5.5.0 and `argparse` 3.0.4 added under `@wordpress/env` | 12.3.0 asks for `js-yaml` `^5.5.0` (11.16.0 asked for `^3.15.2`); the root copy, 3.15.2, stays for `@istanbuljs/load-nyc-config` |
+| 18 `@php-wasm/*` and 6 `@wp-playground/*` packages, 3.1.47 to 3.1.67 | 12.3.0 asks for `@wp-playground/cli` `^3.1.56`, and the Playground packages pin each other exactly |
+| `fs-ext-extra-prebuilt` 2.2.7 to 2.2.17, `nan` 2.28.0 to 2.30.0 | `@php-wasm/node` 3.1.67 asks for `~2.2.15` (3.1.47 pinned 2.2.7); `nan` is its dependency and was resolved with it |
+| `isomorphic-git` 1.44.12 to 1.45.3, `async-lock` 1.4.1 to 1.5.0 | `@wp-playground/storage` was replaced, so the root override `isomorphic-git` `^1.38.6` (#514) was resolved again, and `async-lock` with it. Nothing loads the installed copy (#514) |
+| `@types/aws-lambda` 8.10.162 to 8.10.164, `semver` 7.8.5 to 7.8.6 under `jsonwebtoken` | both sit under `octokit`, which `@wp-playground/storage` brings; resolved again with it, inside the ranges asked for |
+| `@octokit/webhooks-types` 7.6.1 gains a `deprecated` note | same subtree; the registry marks that release unsupported and npm records it when it resolves the entry again |
+
+One thing npm 10.9.11 does on its own was not kept: it flips `typescript` from `devOptional` to `dev`, on `main`'s
+own lockfile too (measured: the same command on `main`'s two files changes that flag and nothing else), so `main`'s
+value stays, as in #732. With that flag put back the lockfile is otherwise the one npm 10 writes, three runs alike.
+The tree holds no `simple-git` 3 and no `@simple-git/argv-parser` 1.
+
+**wp-env's changelog, 11.16.0 to 12.3.0, against how CoreX uses it** (`npm run env:start` and `env:stop`,
+`wp-env.json`, the wp-env setup guide):
+
+| Release | Change | For CoreX |
+|---|---|---|
+| 11.17.0 | `mariadbVersion` option; a `phpVersion` that is not a plain version number is refused | `wp-env.json` sets `"phpVersion": "8.3"`, a plain number, and no `mariadbVersion`: nothing to change |
+| 11.17.0 | `-T` passed to `docker compose exec` when stdin is not a terminal | `wp-env run cli ...` worked from a shell with no terminal on both versions |
+| 11.17.0 | changelog lists "Update `simple-git` to v4" | the published 11.17.0 still depends on `^3.32.3` (`npm view`); only 12.0.0 and later depend on 4 |
+| 12.0.0, breaking | Node.js `>=22.13.0` | `package.json` already asks for `>=22.22.2` and CI runs Node 22. The wp-env setup guide still said "LTS (>= 20)": corrected here |
+| 12.0.0 | the PHPUnit test library comes from the `X.Y` branch for a pre-release | CoreX does not use wp-env's PHPUnit library |
+| 12.1.0 | an experimental `php` runtime without Docker | not used; the default runtime is still Docker |
+| 12.2.0 | the phpMyAdmin image is no longer pulled when phpMyAdmin is off | `wp-env.json` does not enable it; one image less to download |
+| 12.3.0 | `reset` and `clean` exit non-zero when they fail; `js-yaml` 5 writes the generated `docker-compose.yml` | the generated file was read by Docker Compose in the measurement below |
+
+The default ports (8888, 8889), the keys of `wp-env.json` that CoreX uses (`core`, `phpVersion`, `plugins`,
+`themes`, `config`) and the container's PHP (8.3.37) are the same on both versions.
+
+**Measured, before and after.** Windows 11, Docker Desktop 28.0.1, Node 24.21.0, the same checkout, each tree
+installed with `npm ci` on npm 10; the environment was removed with `wp-env cleanup --force` between runs.
+
+| Step | `@wordpress/env` 11.16.0, `simple-git` 3.36.0 (`main`) | 12.3.0, `simple-git` 4.2.0 (this change) |
+|---|---|---|
+| `npm run env:start` | exit 0 in 427 s (first run, images downloaded); warns "could not find a .wp-env.json configuration file" | exit 0 in 232 s; the same warning |
+| what that started | WordPress 7.1.5, PHP 8.3.37, no CoreX plugin or theme; 8888 and 8889 answer 200 | the same |
+| `npm run env:stop` | exit 0, no container left running | the same |
+| `wp-env start --config wp-env.json` | exit 0 in 173 s | exit 0 in 166 s |
+| what that started | WordPress 7.3-alpha-65942 cloned from `WordPress/WordPress#master`; `corex-core`, `corex-blocks`, `corex-config` 0.48.1 active; the CoreX theme installed; 8888 and 8889 answer 200 | the same, row for row (5 plugin rows, 18 theme rows) |
+| `wp-env start --config wp-env.json --update` | exit 0 in 59 s, the same lists after it | exit 0 in 56 s, the same lists after it |
+| `wp-env stop`, then `cleanup --force` | exit 0, no container left | the same |
+
+The second pair of rows is the one that exercises `simple-git`: a git source is cloned by `lib/download-sources.js`,
+and the test library by `lib/runtime/docker/download-wp-phpunit.js`. 12.3.0 calls
+`const { simpleGit } = require( 'simple-git' )`, the named export 4.x has, where 11.16.0 called the package as a
+function, which is why the override alone failed in #244.
+
+**What the measurement also showed, and this change does not fix.** `npm run env:start` does not read
+`wp-env.json`, on either version: the script passes no `--config`, wp-env looks for `.wp-env.json`, and the
+committed file has no leading dot. PROGRESS had this as read from the source and not run; it is now measured. The
+wp-env setup guide, `README.md` and `docs/internal/COREX-FRAMEWORK.md` describe a start that maps CoreX, and it
+does not unless `--config wp-env.json` is passed. Renaming the file touches some fifteen documents and specs that
+name it, so it is a change of its own; `PROJECT-STATUS.md` and PROGRESS say so until it lands.
+
+**The policy file.** The four `simple-git` entries are deleted; they would report STALE on a tree without
+`simple-git` 3. One exception is left, `glob` 7.2.3 (#732, review by 2027-02-28). The `ws@>=8.0.0 <9.0.0` override
+stays: `@php-wasm/node` and `@php-wasm/xdebug-bridge` still pin `ws` 8.21.0 exactly in 3.1.67. It was tested again
+on the new pair, as #244 asks: `@php-wasm/node` 3.1.67 was loaded and PHP 8.3.37 inside it fetched a page from a
+local HTTP server through `ws` 8.23.1. It answered. `@php-wasm/xdebug-bridge` was only loaded, and
+`wp-playground-cli --version` answers 3.1.67.
+
+**What ships.** `npm run build` from `main`'s lockfile and from this one, every file under the workspaces'
+`build/` directories hashed: 183 files, all byte-identical. Nothing under `@wordpress/env` is part of the build.
+
+**Not chosen.**
+- Dependabot's #450 (`simple-git` 4 under `@wordpress/env` 11): the override #244 disproved.
+- Dependabot's #422 as it stands (12.1.0): two releases behind, and its branch conflicts with `main`. Both are
+  closed in favour of this change.
+- Holding the Playground packages at 3.1.47: 12.3.0 does not allow anything below 3.1.56.
+- Fixing `npm run env:start` here: it is a different defect, older than this change, with its own set of files.
+
+**Checked on the final tree.** `npm run verify:dependencies`: PASS, Composer 0, docs site 0, root one finding under
+one exception. `npm run lint:js` and `npm run lint:css`: clean. Jest: 154 suites, 1925 passed, 2 skipped. Pest
+(`php -d memory_limit=-1 vendor/bin/pest`): 4669 passed. Not run locally: the browser suite and the integration
+suite, which CI runs and which do not use wp-env.

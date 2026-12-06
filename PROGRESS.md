@@ -608,7 +608,7 @@ Owed: the owner sends the detection rule in
 public CoreX sites) or to Wappalyzer's suggestion form.
 
 
-**Merged, not released.** The advisories of 2026-12-01 to 2026-12-04 (DECISIONS #732): thirteen closed with patched releases (`cross-spawn`, `minimatch`, `glob` 14, `terser`, `http-proxy-middleware`, `fast-xml-parser`, `ws`, the last with an override for the copy `@php-wasm/node` pins), a bounded exception for `glob` 7 (review by 2027-02-28), and the four `simple-git` exceptions renewed to 2027-01-15. **Owed before that date:** `@wordpress/env` 12 (Dependabot #422) with `wp-env start` measured against Docker, which removes all four; #450 is closed with it, not merged. `release/gap-line` will be cut from `v0.48.1`, whose lockfile is older than this pass and than #514, so the line needs both carried to it before its first pull request, or this check is red there. Of 183 built files, 181 are byte-identical and two change by a version string; the notes are under `[Unreleased]` → Security in `CHANGELOG.md`.
+**Merged, not released.** The advisories of 2026-12-01 to 2026-12-04 (DECISIONS #732): thirteen closed with patched releases (`cross-spawn`, `minimatch`, `glob` 14, `terser`, `http-proxy-middleware`, `fast-xml-parser`, `ws`, the last with an override for the copy `@php-wasm/node` pins), a bounded exception for `glob` 7 (review by 2027-02-28), and the four `simple-git` exceptions renewed to 2027-01-15. **That debt is paid (DECISIONS #734, same day):** `@wordpress/env` 12.3.0 is installed, `simple-git` is 4.2.0, the four exceptions are deleted and the gate passes with one exception, `glob` 7. `wp-env start` was measured against Docker on 11.16.0 and on 12.3.0 with the same result (table in #734), the 183 built files are byte-identical, and Dependabot #422 and #450 are closed in its favour. `release/gap-line` will be cut from `v0.48.1`, whose lockfile is older than this pass, than #734 and than #514, so the line needs all three carried to it before its first pull request, or this check is red there. Of 183 built files, 181 are byte-identical and two change by a version string; the notes are under `[Unreleased]` → Security in `CHANGELOG.md`.
 
 **Merged, not released.** The advisories of 2026-11-09 (DECISIONS #514): overrides for `qs`, `glob` 14, `minimatch` 11 and `isomorphic-git`, and a bounded exception for `deepmerge`, which has no fixed release. The built files are byte-identical; the notes are under `[Unreleased]` → Security in `CHANGELOG.md`.
 
@@ -1329,22 +1329,22 @@ Each is stated with the file that records it in [`PROJECT-STATUS.md`](PROJECT-ST
   set it (DECISIONS #250).
 - Three browser specs are excluded from a fresh-install run — two block-editor specs and the flow
   builder. The list lives in `tests/e2e/playwright.config.js` with the evidence for each.
-- **`npm run env:start` appears not to read `wp-env.json`.** The script is `wp-env start` with no
-  `--config`, and `@wordpress/env` 11.16.0 looks for `.wp-env.json` (`lib/config/parse-config.js`).
-  Read from the source, not run: no Docker run was made. If it holds, the wp-env setup guide
-  starts a WordPress with none of CoreX mapped. `README.md` and
+- **`npm run env:start` does not read `wp-env.json`.** The script is `wp-env start` with no
+  `--config`, and `@wordpress/env` looks for `.wp-env.json` (`lib/config/parse-config.js`).
+  Measured against Docker on 2026-12-06, on 11.16.0 and on 12.3.0 (DECISIONS #734): it warns that it
+  found no configuration and starts WordPress 7.1.5 with none of CoreX mapped, where
+  `npx wp-env start --config wp-env.json` starts WordPress trunk with the three plugins active. The fix
+  is to rename the file to `.wp-env.json` and follow it through the documents that name it. `README.md` and
   `docs/internal/COREX-FRAMEWORK.md` also still say wp-env matches CI, which uses none.
 - **The hidden `/wp-admin/` 404 is distinguishable from a real one by its inline styles.** It carries
   block styles for CoreX blocks that are not on the page; a real 404 does not. Structurally
   unreachable from here — `wp_should_load_separate_core_block_assets()` returns false on `is_admin()`
   before its own filter runs. Measured in DECISIONS #222.
-- Five bounded dependency exceptions, each with a named upstream trigger (DECISIONS #227, #244, #514). Four are
-  on `simple-git` and its argument parser, two of them rated critical: it runs when a developer
-  starts wp-env, the fix is in a major `@wordpress/env` cannot use yet, and what it is given comes
-  from `wp-env.json` in this repository. They are reviewed on 2026-11-30. The `sprintf-js` and
-  `braces` exceptions were removed when GitHub withdrew their advisories (2026-10-22, 2026-10-23).
-  The fifth is `deepmerge` 4.3.1 (low, no fixed release; Jest merges its configuration with it), reviewed
-  on 2027-01-31.
+- One bounded dependency exception, with a named upstream trigger: `glob` 7.2.3 under `npm-packlist` 3
+  (GHSA-c6wh-w8c3-cv3g, moderate, not reached; DECISIONS #732), reviewed by 2027-02-28. The four on
+  `simple-git` and its argument parser, two of them rated critical, were deleted on 2026-12-06 when
+  `@wordpress/env` 12 brought `simple-git` 4 (DECISIONS #734). The `sprintf-js`, `braces` and `deepmerge`
+  exceptions were removed when GitHub withdrew their advisories (2026-10-22, 2026-10-23, 2026-11-16).
 - **One override holds a package above what its parents ask for**: `postcss-selector-parser` at
   7.1.6, in the root and in `docs-app`. `@wordpress/scripts` 36 did not retire it as expected:
   `cssnano` 6 still asks for 6.x. Three more hold `js-yaml`, `smol-toml` and `katex` at patched
