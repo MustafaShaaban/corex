@@ -38,11 +38,12 @@ CoreX has three distinct layers. Keeping them straight prevents most early mista
 Pick one local stack — you do **not** need both:
 
 - **WAMP / XAMPP (Windows)** — a normal local Apache/MySQL/PHP stack. → [WAMP / Apache + WP-CLI](/getting-started/wamp-apache/)
-- **Docker / wp-env** — containerised, useful for CI-like isolation and team consistency, but **optional**.
+- **Docker / wp-env**: containerised, useful for isolation and team consistency, but **optional**.
   → [wp-env / Docker](/getting-started/wp-env-docker/)
 
 > **Docker is optional.** If WAMP/XAMPP is working, you can build, run, and deploy a company site without
-> Docker. Reach for wp-env when you want an isolated, reproducible environment (e.g. CI parity).
+> Docker. Reach for wp-env when you want an isolated, reproducible environment. CI does not use it: its jobs
+> install WordPress with WP-CLI.
 
 ### 2. Use a named local URL and database for the company site
 

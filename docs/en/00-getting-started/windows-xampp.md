@@ -48,7 +48,7 @@ git --version; composer --version; node --version; wp --info
 ```text
 git version 2.43.0.windows.1
 Composer version 2.7.0 ...
-v20.11.0
+v22.22.2
 WP-CLI version: 2.11.0
 ```
 

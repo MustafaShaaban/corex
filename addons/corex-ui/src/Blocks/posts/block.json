@@ -10,8 +10,14 @@
 	"attributes": {
 		"count": { "type": "number", "default": 3 }
 	},
-	"supports": { "html": false, "anchor": true, "align": ["wide", "full"] },
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"align": ["wide", "full"],
+		"spacing": { "margin": ["top", "bottom"], "padding": ["vertical", "horizontal"] },
+		"color": { "background": true, "text": true }
+	},
 	"editorScript": "file:./index.js",
 	"style": "file:./style-index.css",
-	"corex": { "renderer": "Corex\\Ui\\Blocks\\PostsRenderer" }
+	"corex": { "renderer": "Corex\\Ui\\Blocks\\PostsRenderer", "editor": "records" }
 }

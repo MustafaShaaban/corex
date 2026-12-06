@@ -63,6 +63,40 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
   own rows of the table below: the Slice, PR and State columns say what is on `main`, so this paragraph does not
   repeat them. The first slice landed on 2026-11-22 (spec 135 slice 1, G-001, #495, `819f0be1`). Nothing is
   tagged.
+- **Paused 2026-11-24, resumed 2026-12-06, on a daily budget.** The owner lifted the pause on 2026-12-06 ("start
+  working on Blackstone, see what we are missing, continue your process"). The account's weekly limit is now split:
+  Sunday to Thursday, 10% a day for Blackstone (this programme counts against it) and 10% for Mizzey. So the
+  programme runs one session and one builder at a time, no parallel sessions or agent batches; each session does
+  one part and hands the next part to a fresh session; the weekly meter is read before and after every slice, the
+  real cost goes in the report, and work stops for the day at about 10 points over the day's start. Routing is
+  unchanged (DECISIONS #700); Codex is shared with Mizzey, so when its limit is out a slice is reviewed by one
+  model and the report says so. The coordinating session's brief is `brief-gap-programme-resume-2026-12-06.md`
+  in the shared notes folder named under "Who coordinates". Order to `v0.49.0`, each part where it stopped:
+  - Done on 2026-12-06 (`chore/builder-run-caps`, DECISIONS #733): `.claude/agents/corex-builder.md` has
+    `maxTurns: 120` and `autoCompactWindow: 150000`, a builder never waits more than four minutes, and a partial
+    report is continued by a fresh builder, not a resumed one. A slice that will not fit one capped run is cut
+    first (likely spec 137 slice 4 and spec 136 slice 9).
+  - Spec 136 slice 5 (the accordion holds blocks, G-004, DECISIONS #683): built and reviewed on
+    `spec/136-slice-5-accordion` (`af70de56`). Next: the builder's last choices into #683 (empty answers print
+    nothing; the "Q | A" shape migrates on open; child blocks are left out of the catalogue drift test), the UI
+    review of the chevron, the Codex review, merge `main`, the pull request. Then slices 6a, 7 and 9. Slices 6b
+    and 8 wait for the owner's approval of the drawn boards D-1 and D-2.
+  - Spec 137 slice 3 (the mega menu item): built on `spec/137-slice-3-mega-menu` (`8c63c1d9`). Next: merge `main`,
+    `npm run test:quality` (the menu adds about 1 KB to the header's sheet on every page), the owner's check of the
+    side card's copy, the UI review, the Codex review, the pull request. Before it merges, say what it uses from
+    spec 121 (#470), which the maintenance line does not carry (#651 point 4). No second raise of the form pages'
+    byte budgets before someone finds what made them grow about 9.6% before #704. Then slices 4, 5 and 6.
+  - Then the release: `release/gap-line` from `v0.48.1`, the wave carried slice by slice, `0.49.0`, the changelog,
+    `scripts/client-merge-check.mjs`, `build:dist` and `verify:dist`, the tag.
+  - Spec 135's G-055 slices 7 to 9 (#518) build only when the order above leaves a slot. The spec 149 design
+    session and the specs 150 and 153 session are briefed and not started.
+- **G-048 joins wave 1 (spec 135 slice 6, after slice 5).** A child of the CoreX theme sees all of the parent's
+  patterns and templates and cannot hide them. Correction to the gap as written: a child does not repeat the
+  parent's custom templates unless it declares its own `customTemplates` list. The slice adds an opt-in setting
+  in the child's `theme.json`, off by default, that hides the parent's patterns and templates from the editor's
+  lists (never from template resolution) and keeps the parent's custom templates when the child declares its
+  own (DECISIONS #664, FR-021 to FR-023, recorded by spec 135's own pull request). It rests on nothing `main`
+  gained after `v0.48.1`.
 - **What `v0.49.0` waits for, and what it will not hold.** The tag is cut when every wave 1 slice the line can
   carry is on `main`, designed slices included (the owner, 2026-11-22: "No, full wave", when offered an earlier
   tag without them). Its date follows his design approvals: spec 136 slices 6b, 8 and 9 wait for designs D-1 to
@@ -71,7 +105,8 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
   design. Two slices rest on spec 134,
   which the line never carries, and ship with `main`'s own tag (#651 point 4): spec 136 slice 2b (the section
   bands) and spec 135 slice 4 (the CoreX favicon kept off a child theme). Spec 135 slice 2 (G-002) rests on #458
-  (the CoreX loop); whether #458 is carried with it is decided when the wave is carried.
+  (the CoreX loop, `fe8bcfad`), which is carried to the line before it: a trial cherry-pick onto `v0.48.1`
+  conflicted only in the record files.
 - **Pacing (asked for the owner, 2026-11-22).** Two building sessions at a time, one builder or reviewer agent
   at a time inside each, finished work committed and pushed before the next step. Specs 135 and 136 build first;
   spec 137 starts building when one of the two has finished or waits on the owner, on the coordinator's word.
@@ -85,8 +120,11 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
   on `main`: create `release/gap-line` from `v0.48.1`, cherry-pick the wave's squash commits in merge order, open
   one pull request into the line per spec, run `scripts/client-merge-check.mjs`, bump the version surfaces to
   0.49.0 on the line, move the wave's changelog lines into a `[0.49.0]` entry (on the line and on `main`), tag,
-  publish, and report the tag, the gaps and the client impact. (3) Spec 149 (lists, filters, carousel) may start
-  beside wave 1 when a session is free. (4) Wave 2: specs 138 to 143.
+  publish, and report the tag, the gaps and the client impact. (3) Spec 149 (G-008, G-010, G-012, then G-009) is
+  written (this pull request) and designs 149-D1 to D4 go to the owner; it is built next and ships as `v0.50.0`
+  (DECISIONS #701); spec 137 adds slice 6, the header's scroll
+  distance, to `v0.49.0`. (4) Then `v0.51.0` specs 150 and 153, `v0.52.0` specs 138 to 143, `v0.53.0` specs 144 to
+  148, `v0.54.0` specs 151 and 152 (DECISIONS #701).
 - **Waiting on the owner, none of it blocking the slices nobody sees.** Approval of each design for a visible
   slice (the header system, the hero's media and second button, the pause controls, later the careers screens and
   the consent banner). His word on the reversals listed in CR-049's intake (`06-change-control/intake-2026-11-21.md`
@@ -97,26 +135,26 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
 | Gap | Effect | What | Wave | Spec | Slice | PR | Tag | State |
 |---|---|---|---|---|---|---|---|---|
 | G-001 | Low | A client fork with no `origin` is taken for the framework repository | 1 | 135 | 1 | #495 | | merged into `main` (`819f0be1`). Rests on nothing `main` gained after v0.48.1 (#661) |
-| G-002 | Low | `make:site` agent stubs still teach Spec Kit | 1 | 135 | 2 | #500 | | built: pull request open. Rests on #458 (the loop, constitution v2.0.0, `.claude/agents/`), which `main` gained after v0.48.1: carried to the line only with that commit, or it waits for `main` (#651 point 4) |
-| G-003 | High | Editor parity: 18 of 30 blocks preview by server render; the stub generates one | 1, rest after 3 | 136, 150 | 136: 3 (the standard, the stub, hero, cta, stat, team), 4 (copyright, newsletter, social share; posts, jobs, breadcrumbs and the form as records), and 5 to 9 for the five containers and the hero | | | spec written (DECISIONS #671, #673) |
+| G-002 | Low | `make:site` agent stubs still teach Spec Kit | 1 | 135 | 2 | #500 | | merged into `main` (`2e2a85ce`). Rests on #458 (the loop, constitution v2.0.0, `.claude/agents/`), which `main` gained after v0.48.1: carried to the line only with that commit, or it waits for `main` (#651 point 4) |
+| G-003 | High | Editor parity: 18 of 30 blocks preview by server render; the stub generates one | 1, rest after 3 | 136, 150 | 136: 3 (the standard, the stub, hero, cta, stat, team), 4 (copyright, newsletter, social share; posts, jobs, breadcrumbs and the form as records), and 5 to 9 for the five containers and the hero | #506 (slice 3) | | slice 3 merged into `main` (`d4944df5`): block kinds, the parity tests and gate, `make:block` in place by default, hero, cta, stat and team edited like their page (DECISIONS #671, #678); slice 4 in review (copyright, newsletter, social share in place; posts, jobs, breadcrumbs, the form as records; DECISIONS #682); the containers to come |
 | G-004 | High | Tabs, accordion, carousel, modal and drawer cannot hold blocks | 1 | 136 | 5 (accordion), 6a (tabs), 6b (tabs advance, waits on design D-1), 7 (carousel), 8 (modal and drawer, waits on design D-2) | | | spec written (DECISIONS #672, #675) |
-| G-005 | High | No renderer prints the block wrapper attributes (anchor, align, class) | 1 | 136 | 1 (anchor, alignment, class), 2a (margin, padding, colour), 2b (the bands on section blocks: rests on spec 134, which the line does not carry, so it lands on `main` and is not cherry-picked) | #496 (slice 1) | | slice 1 in review: anchor, alignment and class reach the page (DECISIONS #670, #676); 2a and 2b to come |
-| G-006 | High | A generated client theme has no tokens, block styles or header system | 1 | 135 | 3, 4 | | | open: spec reviewed; the child theme re-check passed (#660). Slice 4 (the favicon) rests on spec 134 and is not carried to the line |
-| G-007 | High | The generated site plugin boots nothing and cannot build a block | 1 | 135 | 5 | | | open: spec reviewed (#662) |
-| G-008 | High | List blocks read one post type, titles only, no picker | then | 149 | | | | open |
-| G-009 | High | No visitor-side filters for a list | then | 149 | | | | open |
-| G-010 | High | Carousel: text slides, fixed timing, no ticker | then | 149 | | | | open |
+| G-005 | High | No renderer prints the block wrapper attributes (anchor, align, class) | 1 | 136 | 1 (anchor, alignment, class), 2a (margin, padding, colour), 2b (the bands on section blocks: rests on spec 134, which the line does not carry, so it lands on `main` and is not cherry-picked) | #496 (slice 1) | | slice 1 merged into `main` (`93bf6321`): anchor, alignment and class reach the page (DECISIONS #670, #676); 2a (margin, padding, colour; DECISIONS #680, rests on slice 3) in review; 2b to come |
+| G-006 | High | A generated client theme has no tokens, block styles or header system | 1 | 135 | 3, 4 | #504 (slice 3), #509 (slice 4) | | slice 3 merged into `main` (`1e6ca459`), rests on nothing the tag lacks; the child theme re-check passed (#660, #663). Slice 4 (the favicon under a child, FR-016): pull request open; rests on spec 134, on `main` only, not carried to the line |
+| G-007 | High | The generated site plugin boots nothing and cannot build a block | 1 | 135 | 5 | #512 | | slice 5: pull request open (#662, #665, #666). Rests on nothing `main` gained after v0.48.1 that the tag lacks |
+| G-008 | High | List blocks read one post type, titles only, no picker | `v0.50.0` | 149 | 1 | | | specced: a record picker on core's Query Loop; `corex/posts` and `corex/projects` retire from the inserter, saved copies render (DECISIONS #722). Waits on spec 136 slice 4 (it rewrites `posts/index.js`); rests on spec 136 slices 1, 2a, 3 and 4. No drawing needed |
+| G-009 | High | No visitor-side filters for a list | `v0.50.0` if on `main` with slices 1 to 6, else the next tag | 149 | 7a, 7b, 8 | | | specced: a filter bar inside the Query Loop, a GET form first, term ids in the address, `noindex` (DECISIONS #728). Waits on drawing 149-D4. Slice 7 is split: 7a the bar and term filter, 7b year and status |
+| G-010 | High | Carousel: text slides, fixed timing, no ticker | `v0.50.0` | 149 | 2, 3, 4 | | | specced: items from slides, a Query Loop or a Gallery (#723); sizes, controls, loop, timing, edge fade (#724); a ticker mode with Pause always shown (#725). Slice 2 rests on spec 136 slice 7; 3 and 4 wait on drawings 149-D1, 149-D2; a saved carousel keeps its layout and gains only the Pause button and larger controls (#724) |
 | G-011 | Medium | Hero: one button, no media background, lazy image | 1 | 136 | 9 (waits on design D-3) | | | spec written; the hero drawing (D-3) approved 2026-11-23 (DECISIONS #677, `design/handoffs/spec-136-hero.md`); slice 9 waits on slice 3 and on the design system gaining its scrim tokens and icons |
-| G-012 | Medium | No reveal on scroll, no count-up | then | 150 | | | | open |
-| G-013 | High | Header system: panels beside the menu, three breakpoints, no utility menu or language slot | 1 | 137 | spec written; five slices: 1 one width, 2 language switcher, 3 mega menu item, 4 phone menu, 5 utility menu, search and patterns | spec: #493 | | open: spec merged (`4d0a2b8d`); every drawing approved by the owner on 2026-11-22 (`design/handoffs/header-system.md`, DECISIONS #696); no slice built yet, building waits for a free slot (DECISIONS #690 to #696) |
-| G-014 | Medium | Breadcrumbs print Home and the title only | 3 | 144 | | | | open |
-| G-015 | Medium | No in-page section navigation | then | 150 | | | | open |
-| G-016 | Medium | Blocks print images with no `srcset` or size | then | 150 | | | | open |
-| G-017 | Medium | Article parts missing (reading time, contents, author box, related) | then | 150 | | | | open |
-| G-018 | Low | No pattern, template, post type or taxonomy generator | then | 151 | | | | open |
-| G-019 | Low | Copyright sentence cannot be edited | then | 150 | | | | open |
-| G-020 | Medium | No declarative post type, taxonomy and field registration | then | 151 | | | | open |
-| G-021 | Medium | Portfolio kit cannot be relabelled or reshaped | then | 151 | | | | open |
+| G-012 | Medium | No reveal on scroll, no count-up | `v0.50.0` | 149 | 5, 6 | | | specced: count-up on `corex/stat` and the attribute `data-corex-count-up` (#727); reveal as a block setting that never hides content without the script (#726). Both wait on drawing 149-D3. Their motion tokens are new keys with literal defaults, not `main`'s spec 121 durations |
+| G-013 | High | Header system: panels beside the menu, three breakpoints, no utility menu or language slot | 1 | 137 | spec written; six slices: 1 one width, 2 language switcher, 3 mega menu item, 4 phone menu, 5 utility menu, search and patterns, 6 the header scroll distance (DECISIONS #698, from #701) | spec: #493; slice 1: #520 | | open: spec merged (`4d0a2b8d`); every drawing approved by the owner on 2026-11-22 (`design/handoffs/header-system.md`, DECISIONS #696); slice 1 (one width, FR-001 to FR-008) merged (`fbe03540`, DECISIONS #692, #699, #704), carried to the line only with slice 4; slice 2 (the language source and the switcher in its menu, list and toggle forms) built on `spec/137-slice-2-language-switcher`, not yet merged (DECISIONS #703); slices 3 to 6 not built |
+| G-014 | Medium | Breadcrumbs print Home and the title only | `v0.51.0` | 150 | | | | open: the visible trail moved from spec 144 to 150; the `BreadcrumbList` data stays with 144 (DECISIONS #701) |
+| G-015 | Medium | No in-page section navigation | `v0.51.0` | 150 | | | | open (DECISIONS #701) |
+| G-016 | Medium | Blocks print images with no `srcset` or size | `v0.51.0` | 150 | | | | open (DECISIONS #701) |
+| G-017 | Medium | Article parts missing (reading time, contents, author box, related) | `v0.51.0` | 150 | | | | open (DECISIONS #701) |
+| G-018 | Low | No pattern, template, post type or taxonomy generator | `v0.54.0` | 151 | | | | open (DECISIONS #701) |
+| G-019 | Low | Copyright sentence cannot be edited | `v0.51.0` | 150 | | | | open (DECISIONS #701) |
+| G-020 | Medium | No declarative post type, taxonomy and field registration | `v0.54.0` | 151 | | | | open (DECISIONS #701) |
+| G-021 | Medium | Portfolio kit cannot be relabelled or reshaped | `v0.54.0` | 151 | | | | open (DECISIONS #701) |
 | G-022 | Medium | No people record | 2 | 143 | | | | open |
 | G-023 | Medium | Settings: no list type, no live binding (the admin field control knows `textarea` and `json`; no setting declares them) | 2 | 143 | | | | open |
 | G-024 | Medium | An editor-built form cannot take a file | 2 | 138 | | | | open |
@@ -140,8 +178,17 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
 | G-042 | High | No Polylang or WPML support | 3, rules from 1 | 148 | | | | open |
 | G-043 | Medium | The client site workflow has no speed, accessibility or secret checks | then | 152 | | | | open |
 | G-044 | Low | No uninstall routine | then | 152 | | | | open |
-| G-045 | Low | Docs describe an `I18nHandler` and an Interactivity rule the code does not have | then | 152 | | | | open |
-| G-051 | High | The hero takes no child block, so a site block cannot sit inside its media and scrim | 1 | 136 | 9 (with G-011; waits on the addendum board D-3a; without it, its own slice after 9) | | | spec written (DECISIONS #679) |
+| G-045 | Low | Docs describe an `I18nHandler` and an Interactivity rule the code does not have | then | 152 | | | | open: the `I18nHandler` half is done by spec 137 slice 2 (`docs/internal/COREX-FRAMEWORK.md` and `COREX-EMAIL-ADDON.md` describe the `LanguageSource`, DECISIONS #9 marked, #703); the Interactivity rule stays with spec 152 |
+| G-046 | High | No role between Editor and Administrator for a marketing team (Site Editor for parts, menus and synced patterns only) | `v0.51.0` | 153 | | | | open (DECISIONS #701) |
+| G-047 | Medium | No editor profile per role and post type (core patterns, locking, code editor, allowed blocks) | `v0.51.0` | 153 | | | | open (DECISIONS #701) |
+| G-048 | High | A child of the CoreX theme cannot hide the parent's patterns and templates from the editor | 1 | 135 | 6 (after slice 5) | #515 | | slice 6 merged into `main` (#515, `22770c01`): the parent's patterns are hidden and custom templates are completed (DECISIONS #664, #667, #668); hiding the parent's templates is withdrawn and goes to spec 153, v0.51.0 (DECISIONS #701); rests on nothing the tag lacks |
+| G-049 | Medium | A theme cannot ship synced patterns, menus or starter pages (`wp corex seed`) | `v0.51.0` | 153 | | | | open (DECISIONS #701) |
+| G-050 | Medium | No pattern parity check in the client workflow stub | `v0.51.0` | 153 | | | | open (DECISIONS #701) |
+| G-051 | High | The hero takes no child block, so a site block cannot sit inside its media and scrim | 1 | 136 | 9 (with G-011) | | | spec written (DECISIONS #679); addendum board D-3a approved (DECISIONS #681) |
+| G-052 | Medium | Repeatable items in a locked section, if content-only mode cannot add or reorder them (conditional) | `v0.51.0` | 153 | | | | open (DECISIONS #701) |
+| G-053 | Low | No pre-publish checks (alt text, sample text, empty required fields) | `v0.51.0` | 153 | | | | open (DECISIONS #701) |
+| G-054 | Medium | The language switcher cannot print only the other language's name (a toggle) | 1 | 137 | 2 | | | open: FR-032a written (DECISIONS #697); drawing approved by the owner on 2026-11-23 (step 2a, DECISIONS #702); built with slice 2 on `spec/137-slice-2-language-switcher`, not yet merged, ships in `v0.49.0` |
+| G-055 | High | A client site on Azure DevOps gets no CI from `make:site`, and a pipeline-built package ships a site plugin's blocks unbuilt | 1 or 2 | 135 | 7, 8, 9, 10 | | | specced (DECISIONS #669, #712, #713): v0.49.0 if a building slot frees before wave 1's last slice, else v0.50.0; slice 10 (Playwright) v0.50.0 at the earliest |
 
 State is one of: open, specced (the spec is on `main`), built (every slice on `main`), released (in the tag
 named), not fixed (with the reason beside it). A row with two specs is released when both are.
@@ -560,6 +607,8 @@ Owed: the owner sends the detection rule in
 `specs/111-generator-tag/contracts/detection-rule.md` to `enthec/webappanalyzer` (it asks for ten
 public CoreX sites) or to Wappalyzer's suggestion form.
 
+
+**Merged, not released.** The advisories of 2026-12-01 to 2026-12-04 (DECISIONS #732): thirteen closed with patched releases (`cross-spawn`, `minimatch`, `glob` 14, `terser`, `http-proxy-middleware`, `fast-xml-parser`, `ws`, the last with an override for the copy `@php-wasm/node` pins), a bounded exception for `glob` 7 (review by 2027-02-28), and the four `simple-git` exceptions renewed to 2027-01-15. **That debt is paid (DECISIONS #734, same day):** `@wordpress/env` 12.3.0 is installed, `simple-git` is 4.2.0, the four exceptions are deleted and the gate passes with one exception, `glob` 7. `wp-env start` was measured against Docker on 11.16.0 and on 12.3.0 with the same result (table in #734), the 183 built files are byte-identical, and Dependabot #422 and #450 are closed in its favour. The configuration file is renamed `.wp-env.json`, so `npm run env:start` reads it (DECISIONS #735), and it maps the root autoloader and what it names, so CoreX starts in the container (DECISIONS #736). `release/gap-line` will be cut from `v0.48.1`, whose lockfile is older than this pass, than #734 and than #514, so the line needs all three carried to it before its first pull request, or this check is red there. Of 183 built files, 181 are byte-identical and two change by a version string; the notes are under `[Unreleased]` → Security in `CHANGELOG.md`.
 
 **Merged, not released.** The advisories of 2026-11-09 (DECISIONS #514): overrides for `qs`, `glob` 14, `minimatch` 11 and `isomorphic-git`, and a bounded exception for `deepmerge`, which has no fixed release. The built files are byte-identical; the notes are under `[Unreleased]` → Security in `CHANGELOG.md`.
 
@@ -1280,22 +1329,19 @@ Each is stated with the file that records it in [`PROJECT-STATUS.md`](PROJECT-ST
   set it (DECISIONS #250).
 - Three browser specs are excluded from a fresh-install run — two block-editor specs and the flow
   builder. The list lives in `tests/e2e/playwright.config.js` with the evidence for each.
-- **`npm run env:start` appears not to read `wp-env.json`.** The script is `wp-env start` with no
-  `--config`, and `@wordpress/env` 11.16.0 looks for `.wp-env.json` (`lib/config/parse-config.js`).
-  Read from the source, not run: no Docker run was made. If it holds, the wp-env setup guide
-  starts a WordPress with none of CoreX mapped. `README.md` and
-  `docs/internal/COREX-FRAMEWORK.md` also still say wp-env matches CI, which uses none.
+- **wp-env is measured by hand only.** No workflow starts it. `tests/wp-env-config.test.js` holds
+  `.wp-env.json` to the root autoloader's paths, but that CoreX starts in the container was measured
+  against Docker on 2026-12-06 (DECISIONS #736) and is not repeated by CI. The add-ons are mapped for
+  their classes and not activated there; the theme is activated by hand, again after a `wp-env reset`.
 - **The hidden `/wp-admin/` 404 is distinguishable from a real one by its inline styles.** It carries
   block styles for CoreX blocks that are not on the page; a real 404 does not. Structurally
   unreachable from here — `wp_should_load_separate_core_block_assets()` returns false on `is_admin()`
   before its own filter runs. Measured in DECISIONS #222.
-- Five bounded dependency exceptions, each with a named upstream trigger (DECISIONS #227, #244, #514). Four are
-  on `simple-git` and its argument parser, two of them rated critical: it runs when a developer
-  starts wp-env, the fix is in a major `@wordpress/env` cannot use yet, and what it is given comes
-  from `wp-env.json` in this repository. They are reviewed on 2026-11-30. The `sprintf-js` and
-  `braces` exceptions were removed when GitHub withdrew their advisories (2026-10-22, 2026-10-23).
-  The fifth is `deepmerge` 4.3.1 (low, no fixed release; Jest merges its configuration with it), reviewed
-  on 2027-01-31.
+- One bounded dependency exception, with a named upstream trigger: `glob` 7.2.3 under `npm-packlist` 3
+  (GHSA-c6wh-w8c3-cv3g, moderate, not reached; DECISIONS #732), reviewed by 2027-02-28. The four on
+  `simple-git` and its argument parser, two of them rated critical, were deleted on 2026-12-06 when
+  `@wordpress/env` 12 brought `simple-git` 4 (DECISIONS #734). The `sprintf-js`, `braces` and `deepmerge`
+  exceptions were removed when GitHub withdrew their advisories (2026-10-22, 2026-10-23, 2026-11-16).
 - **One override holds a package above what its parents ask for**: `postcss-selector-parser` at
   7.1.6, in the root and in `docs-app`. `@wordpress/scripts` 36 did not retire it as expected:
   `cssnano` 6 still asks for 6.x. Three more hold `js-yaml`, `smol-toml` and `katex` at patched

@@ -9,7 +9,10 @@ what it found is answered in the text below
 
 **Input**: The Blackstone gap programme, wave 1 (DECISIONS #651, #652, #655). Four gaps the Blackstone eIT site found
 in what `wp corex make:site` generates on v0.48.1: G-006 (the client theme), G-007 (the site plugin), G-002 (the
-agent files), G-001 (which repository this is). The gap rows are in that site's `docs/corex-gaps.md`, which CoreX
+agent files), G-001 (which repository this is). A fifth, G-048 (what the editor of a child theme sees), was found
+on 2026-11-23 once the child theme existed and added as slice 6 by the coordinating session (DECISIONS #664). A
+sixth, G-055 (a client site on Azure DevOps has no CI), was added the same day as slices 7 to 10 (DECISIONS #669,
+#712, #713), after the Blackstone site moved its repository to Azure DevOps (its decision 32). The gap rows are in that site's `docs/corex-gaps.md`, which CoreX
 sessions only read.
 
 ## Why this spec exists
@@ -151,6 +154,62 @@ there, and no retired name is.
    model routing table and the UI steps, and where each is described in full.
 2. **Given** every file `make:site` writes, **When** searched for "Spec Kit" or "speckit", **Then** nothing is found.
 
+### User Story 5 - The editor of a child theme sees the client's own patterns (Priority: P2)
+
+A client's designer opens the inserter on a site whose theme is a child of the CoreX theme. The theme has said
+it wants only its own patterns offered, so the CoreX theme's patterns are not in the inserter; every template
+and page that uses one still draws it. The child adds one custom page template of its own without copying
+CoreX's six. (Hiding the CoreX theme's templates was withdrawn from this spec, DECISIONS #668: it moves to spec
+153.)
+
+**Why this priority**: a site's editors choose from CoreX's corporate, SaaS and docs headers and fifteen
+templates the client's design never drew, and one wrong pick puts an off-brand page live (G-048, High).
+
+**Independent Test**: on a real WordPress with a generated child active, set the switch in its `theme.json`;
+read the patterns the editor's REST route lists, render a CoreX template that inserts a CoreX pattern, and read
+the page template choices.
+
+**Acceptance Scenarios**:
+
+1. **Given** a child whose `theme.json` sets `settings.custom.corex.parent.hidePatterns` to `true`, **When** the
+   editor loads, **Then** every pattern the CoreX theme's `patterns/` folder declares is out of the inserter (and
+   the Site Editor's Patterns screen), and the child's own patterns and those `corex-ui` registers are offered.
+2. **Given** the same child, **When** a CoreX template that inserts a CoreX pattern (the services page) is opened in
+   the editor or drawn for a visitor, **Then** the pattern is drawn.
+3. **Given** a child whose `theme.json` declares `customTemplates` with one entry of its own, **When** the page
+   template picker opens, **Then** it offers CoreX's six custom templates, with their titles, and the child's.
+4. **Given** a child that does not set the switch, the CoreX theme itself, or a standalone theme, **When** any of the
+   above is read, **Then** it is as it was before this slice.
+
+### User Story 6 - A client site on Azure DevOps is checked and packaged by a pipeline of its own (Priority: P1)
+
+A team keeps a client repository on Azure DevOps. `make:site` has written an Azure Pipelines definition into the
+site's folder beside the GitHub workflow. The owner points a pipeline at it once; from then on every pull request
+checks the framework files, the client theme, the site plugin's build and its PHP and JS tests, and a run on
+`main` builds a deploy package that holds the site plugin's compiled blocks and fails when a block names a file
+the package lacks.
+
+**Why this priority**: the Blackstone site has no automated gate at all since it moved to Azure DevOps, and a
+package built by the framework's own pipeline ships a site plugin's blocks without their compiled assets
+(G-055, High; the same is true of Perego's packages today, DECISIONS #666).
+
+**Independent Test**: generate a site, read the Azure definition it wrote and run its steps' commands in order on a
+scratch copy; resolve the role of a repository whose `origin` is an Azure DevOps URL.
+
+**Acceptance Scenarios**:
+
+1. **Given** a repository whose `origin` is an Azure DevOps URL (HTTPS with or without a user, URL-encoded names,
+   SSH, or the older `visualstudio.com` form) and no baseline, **When** the role is resolved, **Then** it is
+   `client`; **and given** the Azure pipeline's own variables and no `origin`, **Then** it is `client` too.
+2. **Given** a generated site, **When** its folder is read, **Then** it holds `azure-pipelines.yml` whose jobs run
+   `verify:framework`, `verify:client-theme`, the client packages' builds and JS tests, the site plugin's Pest, and,
+   on `main`, the deploy package with the strict asset check; and `verify:framework` does not report it as drift.
+3. **Given** a package whose site plugin has a block naming a file the package lacks, **When** `verify:dist` runs
+   with `--strict-assets`, **Then** it fails naming the plugin, the block and the file; **and when** it runs without
+   the flag, **Then** it warns as before (DECISIONS #666).
+4. **Given** Muva's or Perego's repository taking the release, **When** their own pipelines run, **Then** nothing
+   they run fails that passed before.
+
 ### Edge Cases
 
 - **The CoreX theme cannot be found at generation.** `make:site` stops before writing a file and names the path it
@@ -167,8 +226,11 @@ there, and no retired name is.
 - **A release changes a token's value in the CoreX theme.** A child keeps the value it lists: that is the model.
   Only a new entry, or a font file that moved, needs a step, and `verify:client-theme` names both.
 - **`brand.json`** in a client theme works as before (FR-020).
-- **A child that declares `customTemplates` or `templateParts`** must repeat the parent's entries
-  (`verify:client-theme` checks it); the generated `theme.json` declares neither.
+- **A child that sets `hideTemplates`** (the withdrawn switch): nothing changes (DECISIONS #668).
+- **A child that lists a CoreX custom template under its own title.** Its entry wins, in CoreX's place; the
+  child's own entries follow CoreX's (FR-023).
+- **A child that declares `templateParts`** must repeat the parent's entries in order (`verify:client-theme`
+  checks it); `customTemplates` is completed for it (FR-023). The generated `theme.json` declares neither.
 - **A later CoreX release adds a palette slug.** The client's list no longer names every parent slug:
   `verify:client-theme` fails in the client's CI on the update branch and names the slug. The release's client
   impact line says so too.
@@ -257,9 +319,33 @@ there, and no retired name is.
   give the steps by which a site generated before this spec becomes a child by hand, and how it takes the new
   agent files (from a site generated into a scratch folder).
 - **FR-020**: A `brand.json` in the client theme MUST keep working as today: read from the child first, applied
-  over the merged `theme.json` at runtime, an incomplete list in it dropped with a warning
-  (`ThemeServiceProvider`). The docs say a generated site's values go in the child's `theme.json` and that a
+  at runtime to the child's own `theme.json` data before WordPress merges the parent's in, a palette or font
+  family list in it that lacks a role CoreX's blocks need dropped with a warning (`ThemeServiceProvider`,
+  `BrandOverrideValidator`). The docs say a generated site's values go in the child's `theme.json` and that a
   `brand.json` still wins over it.
+
+**What the editor of a child theme sees (G-048)**
+
+- **FR-021**: When the active theme is a child of the CoreX theme and its `theme.json` sets
+  `settings.custom.corex.parent.hidePatterns` to `true`, `corex-core` MUST keep every pattern the CoreX theme's
+  `patterns/` folder declares (by its `Slug:`) registered, with `inserter` set to `false`, on an admin screen and
+  in a REST request (where patterns are chosen), after WordPress has registered the theme folders' patterns; and
+  touch nothing else (not the child's, not those an add-on registers). Every template and page that inserts one
+  still draws it. Off unless the child sets it.
+- **FR-022**: Withdrawn (DECISIONS #668). The block editor finds a page's template in the same REST collection
+  the Site Editor lists, and REST checks a page's template against the same choices the picker offers, so no
+  list can be shortened for the editor without breaking a page that uses a hidden template. Hiding the CoreX
+  theme's templates moves to spec 153 (DECISIONS #701), where its mechanism is decided.
+- **FR-023**: When a child declares `customTemplates`, `corex-core` MUST complete the list before WordPress merges
+  it with the CoreX theme's (`wp_theme_json_data_theme`): CoreX's entries first, in CoreX's order, each replaced
+  by the child's entry of the same `name` when it has one, then the child's own entries. WordPress merges the list
+  by position, so this order keeps every entry's post types and title its own. A child that declares no list is untouched (it
+  inherits CoreX's as before). `npm run verify:client-theme` then stops requiring the CoreX entries in a child's
+  `customTemplates` (it keeps the rule for `templateParts`), and the docs say so.
+- **FR-024**: The switch is read from the child's own `theme.json` file (WordPress offers no way to read a
+  child's theme JSON without its parent, and hands a child that has no file the parent's), only when the active
+  theme is a child of the CoreX theme, and only a boolean `true` counts; `make:site` does not write it (a new site shows everything until its theme
+  says otherwise), and the docs and the generated README say how to set it.
 
 **The site plugin boots and its blocks build (G-007)**
 
@@ -292,9 +378,43 @@ there, and no retired name is.
   block is registered and renders.
 - **FR-037**: The docs MUST say how a site gets a block (`packages/cli/README.md`,
   `packages/build-tools/README.md`, `client-site-workflow.md`, the generated `AGENTS.md` and `README.md`).
-- **FR-038**: `verify:dist` MUST fail when a client plugin in the artifact holds a block source folder
-  (`src/Blocks/*/block.json`) and no `build/blocks`, as it already fails for a theme that ships sources without
-  their compiled output.
+- **FR-038**: `verify:dist` MUST warn, and not fail, for each block of a client plugin in the artifact that names
+  in its `block.json` a `file:./` asset its source folder does not hold and has no built folder of the same name
+  under the plugin's `build/` (in any case of `blocks`). A block written by hand that holds every file it names
+  (Muva's) is not reported. It warns because Perego's pipeline packages its site plugin unbuilt today, and a
+  check that failed would break Perego's deployments the day it took the release (DECISIONS #666).
+
+**A client site on Azure DevOps (G-055)**
+
+- **FR-050**: `repositoryFromRemoteUrl()` MUST name the repository of an Azure DevOps remote:
+  `https://[user@]dev.azure.com/<org>/<project>/_git/<repo>`, `git@ssh.dev.azure.com:v3/<org>/<project>/<repo>`
+  and `https://<org>.visualstudio.com/[DefaultCollection/]<project>/_git/<repo>`, with names URL-decoded and any
+  `.git` dropped, as `<org>/<project>/<repo>`. A GitHub or other `owner/name` remote is read as today. Such a name
+  is never CoreX's own repository, so the role is `client`.
+- **FR-051**: `resolveRole()` MUST also read the repository Azure Pipelines names (`BUILD_REPOSITORY_URI`) where
+  CI names it, after `COREX_REPOSITORY_ROLE` and beside `GITHUB_REPOSITORY`.
+- **FR-052**: `npm run verify:dist -- --strict-assets` MUST fail, with the message #666 prints as a warning, for each
+  site plugin block that names a `file:./` asset its package does not hold. Without the flag it warns, as today.
+- **FR-053**: `npm run build:sites` (a root script, Node built-ins only) MUST install and build every client package
+  under `sites/` that has a `package.json` (the site plugins and themes, flat and older layouts), each from its own
+  folder (`npm ci` when it has a lockfile, else `npm install`), and stop on the first that fails, naming it. It
+  installs nothing at the repository root.
+- **FR-054**: The framework's own `azure-pipelines.yml` MUST gain a run-time parameter `buildSitePlugins`, off by
+  default, that runs `npm run build:sites` before `build:dist`, and a parameter `strictAssets`, off by default,
+  that adds `--strict-assets` to `verify:dist`. Off, the pipeline runs exactly as before.
+- **FR-055**: `make:site` MUST write `sites/<client>/azure-pipelines.yml` (inside the client's folder, so it is the
+  client's and never drift) with: a job that runs `verify:framework` and `verify:client-theme` on a full clone; a
+  job that runs `npm run build:sites` and each client package's `test:js` when present; a job that runs the site
+  plugin's Pest from the root Composer install; and, on `main` only, a job that runs the root `npm ci` and
+  `npm run build`, `npm run build:sites`, `build:dist --client=<client>`, `verify:dist -- --strict-assets`, and
+  publishes `dist/` as the pipeline artifact. It triggers on pushes to `main` and `develop` and on pull requests.
+  The pipeline's steps are the generated GitHub workflow's, so the two cannot drift (a test holds them equal).
+- **FR-056**: Creating the pipeline in Azure DevOps is the owner's step: a checked script (`wizard`) in the site's
+  `scripts/` walks it (pick the repository, point at the file, set a branch policy on `main` and `develop`), and
+  the generated `README.md`, `UPDATING-COREX.md` and the client site docs say so.
+- **FR-057**: A generated site's Playwright suite (when the site has one) MUST run in that pipeline against a
+  WordPress the job provisions. This needs a Linux WordPress provisioning that does not exist outside GitHub's
+  composite action, so it is its own slice (DECISIONS #713).
 
 **Every slice**
 
@@ -328,6 +448,11 @@ there, and no retired name is.
 - **SC-003**: `verify:framework` in a repository with a baseline and no remote reports drift for a changed
   framework file.
 - **SC-004**: A search of everything `make:site` writes finds no retired workflow name.
+- **SC-007**: A repository whose `origin` is the Blackstone site's Azure DevOps URL resolves to `client` with no
+  baseline and no variable set; a site generated after slice 9 holds an Azure definition whose package job fails on
+  a block with a missing asset and passes once it is built.
+- **SC-006**: On a child with the switch set, the editor's pattern list offers none of the CoreX theme's patterns,
+  every one of them is still registered, and every page of the site still renders with no PHP notice.
 - **SC-005**: Muva's, Perego's and Mizzey's repositories merge the release with no new conflict and no changed
   page (`scripts/client-merge-check.mjs`, run by the coordinating session before the tag).
 
@@ -343,6 +468,11 @@ writes its `### Client impact` lines under `[Unreleased]`, "Gap programme, wave 
 | 3 | The client theme is a child (G-006) | FR-010 to FR-015, FR-017 to FR-020, FR-040, FR-041 | 2 (same stubs and tests) | I, V, VIII | No. It edits `ci.yml`, `package.json`, the `dist` verifier and docs that `main` has also changed since the tag, so the carry may need a hand-resolved hunk |
 | 4 | The CoreX favicon stays off a child theme | FR-016 | 3 | I | **Yes**: `theme/inc/favicon.php` is spec 134's. Not carried to the line, where the theme links no favicon |
 | 5 | The site plugin boots and its blocks build (G-007) | FR-030 to FR-038, FR-040, FR-041 | 3 | II, IV, VI | No. `DynamicBlockRegistrar.php` is unchanged since the tag and is also changed by spec 136 (another method). It adds a step to the `ci.yml` job `main` has changed since the tag, so the carry may need a hand-resolved hunk |
+| 6 | What the editor of a child theme sees (G-048, hidden patterns and completed custom templates) | FR-021, FR-023, FR-024, FR-040, FR-041 | 3 (and after 5, by the coordinating session's order) | I (the behaviour is `corex-core`'s, the theme only declares the switch), IX | No: it names the CoreX theme by a constant of its own, and `wp_theme_json_data_theme` and the pattern API exist at the tag. Its `ThemeServiceProvider` lines sit in their own blocks, whose context lines exist at the tag |
+| 7 | Azure DevOps remotes name their repository (G-055) | FR-050, FR-051, FR-040 | 1 | X | Rests on slice 1 (`resolveRole()` as #495 left it), which carries; nothing else after the tag |
+| 8 | `build:sites`, `verify:dist --strict-assets`, and two off-by-default parameters in the framework's pipeline (G-055) | FR-052, FR-053, FR-054, FR-040 | 5 | VI, IX | Rests on slice 5 (`verifyClientPluginBuilds()` and #666's warnings, #512). Its `build-shared-host-dist.mjs` hunk sits beside spec 121 code, as slice 3's did, so the carry resolves it by hand; `azure-pipelines.yml` is unchanged since the tag |
+| 9 | `make:site` writes an Azure Pipelines definition, and the owner's step to create it (G-055) | FR-055, FR-056, FR-040, FR-041 | 8 (and 3, 5 for the stubs it mirrors) | X | Rests on slices 3 and 5 (the stubs and the site workflow as they left them), which carry |
+| 10 | A generated site's Playwright suite runs in its Azure pipeline (G-055) | FR-057 | 9 | X | Not decided: it needs a WordPress provisioning for Azure's Linux agents; v0.50.0 at the earliest (DECISIONS #713) |
 
 Nothing here is seen by a visitor, so no slice has a design step. Slice 4 removes a link from a page's head and
 draws nothing.
@@ -362,6 +492,9 @@ draws nothing.
   domain, as `ClientSitePlugin` derives them today. This spec does not change the name.
 
 ## Out of scope
+
+- Changing what the framework's own `azure-pipelines.yml` does when its new parameters are left off, and any client's
+  pipeline: Muva and Perego keep theirs as they are (FR-054).
 
 - Converting Muva, Perego or any existing site (DECISIONS #655).
 - A generated `styles/dark.json`, header or footer for the client: the header system is spec 137's, and the dark
