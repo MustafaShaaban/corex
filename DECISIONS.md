@@ -23202,3 +23202,89 @@ then. Corrected with it, because the measurement disproved or dated them:
 **Checked on the final tree.** Jest, `npm run verify:dependencies` and `docs-guard` on the diff; the results are
 in the pull request. Docker was left as it was found, except that `destroy` also removed the cached
 `mariadb:lts` image, which wp-env pulls again at the next start.
+
+## #736 -- `.wp-env.json` mirrors the repository under `wp-content/`, so CoreX starts under wp-env
+
+**Date:** 2026-12-06. **Follows:** #735, which measured that CoreX did not start under wp-env and left the fix
+for a change of its own. **Decided:** by the session that ran the change, on the owner's "Yes, fix it".
+
+**The defect.** A CoreX plugin loads its classes from `<plugin>/vendor/autoload.php` or from the `vendor/` two
+directories above itself: the repository's root in a native setup, `wp-content/` in a shared-host package and in
+the container. `.wp-env.json` mapped `corex-core`, `corex-blocks`, `corex-config` and the theme, and nothing at
+`wp-content/vendor`. A plugin that finds no autoloader does nothing, by design, so WordPress listed three
+active plugins and CoreX never ran: `class_exists( 'Corex\\Boot' )` was false and `wp corex` was not a registered
+command. It had been so since the file was added on 2026-06-08.
+
+**The rule the file now keeps.** The root autoloader's paths are relative to the folder that holds `vendor/`.
+So every directory `composer.json` autoloads from has to sit under `wp-content/` at the path it has in the
+repository. The file:
+
+| Entry | Why |
+|---|---|
+| `plugins`: `corex-core`, `corex-blocks`, `corex-config`, `corex-forms` | wp-env mounts each under `wp-content/plugins/`, which is the path `composer.json` gives it, and activates it. `corex-forms` is the fourth because `Corex\Boot` lists `FormsServiceProvider` among the core providers: with it missing CoreX logs "Provider [Corex\Forms\FormsServiceProvider] failed to register" on every request (#735's first trial) |
+| `mappings`: `wp-content/vendor` | the autoloader itself |
+| `wp-content/packages/cli` | `Corex\Cli\`, the `wp corex` commands |
+| `wp-content/addons` | the thirteen add-on namespaces. Core code names add-on classes (an event of `corex-email`, for one), and an optimised class map written on the host names their files, so PHP warned on every request while the folder was missing. The add-ons are not in `wp-content/plugins`, so WordPress does not list or activate them |
+| `wp-content/composer.json`, `wp-content/composer.lock` | so that Composer in the container can write `vendor/`: the wp-env guide promises "only Docker and Node" |
+| `wp-content/themes/corex` (was `themes: [ "./theme" ]`) | the theme is named `corex` in every other setup and guide; wp-env named it `theme`, after its folder |
+
+**Test first.** `tests/wp-env-config.test.js` derives the mounts the way wp-env does (a plugin under
+`wp-content/plugins/<folder>`, a mapping where it says) and asserts that rule for every namespace of
+`composer.json`, plus the autoloader, the two Composer files, the theme's name, and that no mapped source is
+missing from the repository. Against the old file: 19 failed, 4 passed. Against the new one: 23 passed. No workflow starts
+wp-env, so this test is what stops a new add-on or plugin from being added to `composer.json` and not to the
+file.
+
+**Measured.** Windows 11, Docker Desktop 28.0.1, Node 24.21.0, `@wordpress/env` 12.3.0, no environment left
+from an earlier run, and the repository's `vendor/` moved away first, so that the path with no PHP on the host
+is the one measured.
+
+| Step | Result |
+|---|---|
+| `npm run env:start` | exit 0 in 227 s (the `mariadb` image was downloaded again); it creates an empty `vendor/` in the repository |
+| before Composer | four plugins listed as active; `wp corex` not registered; `http://localhost:8888/` answers 200 |
+| `npx wp-env run cli --env-cwd=wp-content composer install` | exit 0 in 83 s; `vendor/autoload.php` is in the repository |
+| `npx wp-env run cli wp corex doctor` | passes with one recommendation (no `brand.json`); the tests site (`tests-cli`) answers `wp corex` too |
+| `npx wp-env run cli wp theme list` | `corex`, 0.48.1, inactive; `wp theme activate corex` answers "Switched to 'Corex' theme." |
+| `http://localhost:8888/`, `:8889/`, `/wp-login.php` | 200, 200, 200; the front page prints no PHP notice and loads its assets from `wp-content/themes/corex/` |
+| `/?rest_route=/` | lists the namespace `corex/v1` |
+| `wp db tables` | eight `wp_corex_*` tables |
+| signed in as wp-env's default admin | `/wp-admin/` lists thirteen distinct `admin.php?page=corex-*` links; `corex-settings`, `corex-forms` and `corex-addons` answer 200 with no PHP notice |
+| `wp-content/debug.log` | not written: no warning or notice from start to stop |
+| `php vendor/bin/pest tests/Unit/Theme/ThemeFaviconTest.php` on the host, with the `vendor/` the container wrote | 7 passed |
+| `npx wp-env reset` | the four plugins are active again; the active theme is WordPress's default, so `wp theme activate corex` is repeated |
+| `npm run env:stop`, `npx wp-env destroy --force` | exit 0 and 0; no container or volume left |
+
+The other path, a `vendor/` written by `composer install` on the host and mapped in, is #735's second trial: no
+warning, `wp corex doctor` passing.
+
+**Decided with it.**
+- **Composer runs in the container or on the host; the file serves both.** The guide gives the container
+  command as its step 3 and names the host command as the alternative. `README.md` keeps `composer install` on
+  the host, since its reader has PHP.
+- **The theme is not activated by the configuration.** wp-env has no key for the active theme. A
+  `lifecycleScripts.afterStart` command would activate it at every start, a developer's own choice of theme
+  included, and would fail the start when it fails. One command, once, in the guide.
+- **Composer is not run by the start either**, for the same reason: a step the reader sees can be read when it
+  fails.
+- **The add-ons stay off.** Activating thirteen add-ons is a different environment from "the framework's
+  plugins", and the browser suite's own install (`.github/actions/provision-wordpress`) is where they all run.
+
+**Not chosen.**
+- Mapping the whole repository at one path and pointing the plugins at it: the plugins look two directories up,
+  and changing where they look is a change to shipped code for a development tool.
+- `--no-dev` in the guide's Composer command: it would delete Pest from a `vendor/` the host also uses.
+- Mapping `tests/` for `Corex\Tests\`: it is `autoload-dev`, nothing in the container runs the suite, and the
+  host run above passes without it.
+- `"testsEnvironment": false`: as in #735.
+
+**Left open, and said in PROGRESS.** wp-env is still measured by hand. A workflow that starts it would need
+Docker image builds on every run; the test above covers the one rule that broke.
+
+**The documents.** The wp-env guide (steps 3 to 5 are new or rewritten, as they were run), the docs site's wp-env
+page, the setup index (the guide is marked verified, with what was not repeated), `README.md`,
+`CONTRIBUTING.md` ("four framework plugins"), `PROJECT-STATUS.md` (the open item of #735 is removed, the
+advisories section says how it ended), `PROGRESS.md` and `CHANGELOG.md`.
+
+**Checked on the final tree.** Jest, `npm run verify:dependencies`, `test-guard` on the test and `docs-guard`
+on the diff; the results are in the pull request.

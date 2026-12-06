@@ -608,7 +608,7 @@ Owed: the owner sends the detection rule in
 public CoreX sites) or to Wappalyzer's suggestion form.
 
 
-**Merged, not released.** The advisories of 2026-12-01 to 2026-12-04 (DECISIONS #732): thirteen closed with patched releases (`cross-spawn`, `minimatch`, `glob` 14, `terser`, `http-proxy-middleware`, `fast-xml-parser`, `ws`, the last with an override for the copy `@php-wasm/node` pins), a bounded exception for `glob` 7 (review by 2027-02-28), and the four `simple-git` exceptions renewed to 2027-01-15. **That debt is paid (DECISIONS #734, same day):** `@wordpress/env` 12.3.0 is installed, `simple-git` is 4.2.0, the four exceptions are deleted and the gate passes with one exception, `glob` 7. `wp-env start` was measured against Docker on 11.16.0 and on 12.3.0 with the same result (table in #734), the 183 built files are byte-identical, and Dependabot #422 and #450 are closed in its favour. The configuration file is renamed `.wp-env.json`, so `npm run env:start` reads it (DECISIONS #735); that CoreX does not start in the environment is under "Open, and not hidden". `release/gap-line` will be cut from `v0.48.1`, whose lockfile is older than this pass, than #734 and than #514, so the line needs all three carried to it before its first pull request, or this check is red there. Of 183 built files, 181 are byte-identical and two change by a version string; the notes are under `[Unreleased]` → Security in `CHANGELOG.md`.
+**Merged, not released.** The advisories of 2026-12-01 to 2026-12-04 (DECISIONS #732): thirteen closed with patched releases (`cross-spawn`, `minimatch`, `glob` 14, `terser`, `http-proxy-middleware`, `fast-xml-parser`, `ws`, the last with an override for the copy `@php-wasm/node` pins), a bounded exception for `glob` 7 (review by 2027-02-28), and the four `simple-git` exceptions renewed to 2027-01-15. **That debt is paid (DECISIONS #734, same day):** `@wordpress/env` 12.3.0 is installed, `simple-git` is 4.2.0, the four exceptions are deleted and the gate passes with one exception, `glob` 7. `wp-env start` was measured against Docker on 11.16.0 and on 12.3.0 with the same result (table in #734), the 183 built files are byte-identical, and Dependabot #422 and #450 are closed in its favour. The configuration file is renamed `.wp-env.json`, so `npm run env:start` reads it (DECISIONS #735), and it maps the root autoloader and what it names, so CoreX starts in the container (DECISIONS #736). `release/gap-line` will be cut from `v0.48.1`, whose lockfile is older than this pass, than #734 and than #514, so the line needs all three carried to it before its first pull request, or this check is red there. Of 183 built files, 181 are byte-identical and two change by a version string; the notes are under `[Unreleased]` → Security in `CHANGELOG.md`.
 
 **Merged, not released.** The advisories of 2026-11-09 (DECISIONS #514): overrides for `qs`, `glob` 14, `minimatch` 11 and `isomorphic-git`, and a bounded exception for `deepmerge`, which has no fixed release. The built files are byte-identical; the notes are under `[Unreleased]` → Security in `CHANGELOG.md`.
 
@@ -1329,16 +1329,10 @@ Each is stated with the file that records it in [`PROJECT-STATUS.md`](PROJECT-ST
   set it (DECISIONS #250).
 - Three browser specs are excluded from a fresh-install run — two block-editor specs and the flow
   builder. The list lives in `tests/e2e/playwright.config.js` with the evidence for each.
-- **CoreX does not start under wp-env.** `npm run env:start` reads `.wp-env.json` since the file was
-  renamed (DECISIONS #735) and starts WordPress trunk with `corex-core`, `corex-blocks` and
-  `corex-config` listed as active, but the root `vendor/` folder is not mapped into the container, so the
-  plugins find no autoloader and stay dormant: `wp corex` is not a registered command there. Measured
-  against Docker on 2026-12-06. The theme is mapped as `theme` and is not activated. A trial with four
-  `mappings` (`wp-content/vendor`, `wp-content/packages`, `wp-content/addons`,
-  `wp-content/plugins/corex-forms`) started CoreX with no PHP warning and `wp corex doctor` passing, and
-  `composer install` ran to the end inside the `cli` container. Not committed: where Composer runs,
-  which add-ons are mapped and whether the theme is activated at start are to decide first. The setup
-  guides say so until then. README.md and `docs/internal/COREX-FRAMEWORK.md` no longer say wp-env matches CI.
+- **wp-env is measured by hand only.** No workflow starts it. `tests/wp-env-config.test.js` holds
+  `.wp-env.json` to the root autoloader's paths, but that CoreX starts in the container was measured
+  against Docker on 2026-12-06 (DECISIONS #736) and is not repeated by CI. The add-ons are mapped for
+  their classes and not activated there; the theme is activated by hand, again after a `wp-env reset`.
 - **The hidden `/wp-admin/` 404 is distinguishable from a real one by its inline styles.** It carries
   block styles for CoreX blocks that are not on the page; a real 404 does not. Structurally
   unreachable from here — `wp_should_load_separate_core_block_assets()` returns false on `is_admin()`
