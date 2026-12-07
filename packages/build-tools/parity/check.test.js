@@ -96,8 +96,9 @@ describe( 'FR-012: a fixture that proves something', () => {
 } );
 
 describe( 'what a fixture may say the page needs', () => {
-	test( 'a current post, or an active plug-in named by its file', () => {
+	test( 'a current post, a mega menu panel, or an active plug-in named by its file', () => {
 		expect( isKnownNeed( 'post' ) ).toBe( true );
+		expect( isKnownNeed( 'panel' ) ).toBe( true );
 		expect(
 			isKnownNeed( 'plugin:corex-newsletter/corex-newsletter.php' )
 		).toBe( true );

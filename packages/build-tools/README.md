@@ -147,8 +147,10 @@ An `in-place` block keeps a `parity.json` beside its `block.json`:
   block (`{ "corex/accordionHeadingLevel": 3 }`). The editor gets it in `props.context`; the page
   gets it through WordPress's `render_block_context`.
 - `needs` (optional): what the page needs to draw the block: `"post"`, a current post, or
+  `"panel"`, a template part of the `mega-menu` area whose slug is the fixture's `panel`
+  attribute (the mega menu item draws nothing without its panel), or
   `"plugin:<folder>/<file>.php"`, a plug-in that must be active (the PHP test fails, naming it,
-  when it is not). The editor needs neither.
+  when it is not). The editor needs none of them.
 - `pageOnly` (optional): classes of elements only the page draws (a trap field against robots);
   they are removed from the page's tree before the comparison.
 - `tree`: the expected tree. Each element that carries a class of the block, with its `tag`, its

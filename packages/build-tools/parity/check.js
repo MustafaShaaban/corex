@@ -17,11 +17,12 @@ const { registeredBlock } = require( './stand-ins' );
 const { editorScriptsOf } = require( './gate' );
 
 /**
- * What a fixture may say the page needs to draw the block (`needs`): a current post, or a
- * plug-in, named `plugin:<folder>/<file>.php`, that must be active for the page to draw the
- * tree. The editor needs neither: it draws with what it is given.
+ * What a fixture may say the page needs to draw the block (`needs`): a current post, a mega menu
+ * panel (a template part of the `mega-menu` area named by the fixture's `panel` attribute), or a
+ * plug-in, named `plugin:<folder>/<file>.php`, that must be active for the page to draw the tree.
+ * The editor needs none of them: it draws with what it is given, and it does not draw a panel.
  */
-const KNOWN_NEEDS = [ 'post' ];
+const KNOWN_NEEDS = [ 'post', 'panel' ];
 const PLUGIN_NEED = /^plugin:[^/\s]+\/[^/\s]+\.php$/;
 
 /**

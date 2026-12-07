@@ -1840,6 +1840,7 @@ Status: Final.
 
 ## #103 -- Spec 058 M3 navigation: native primitives, theme markup, plugin-registered conditional assets
 Date: 2026-06-20
+**Amended by #691:** point 1 superseded (the mega menu is a block in the menu with a template part panel).
 Context: M3 needed a reusable header/mega-menu/footer system without a builder, honoring constitution Principle I
 (theme is a presentation-only skin), Principle VI (assets load only where rendered), and the no-JS/RTL/WCAG
 Definition of Done. The owner approved authoring the navigation/footer design handoff from ROADMAP §6 + the merged
@@ -22716,6 +22717,101 @@ sheet.
   on `main` (55,254 bytes against 50,424). Their budgets in `tests/e2e/quality/byte-budget.json` become the
   measured 56,052 bytes (56,054 for `/locations/`). No other budget changes.
 
+## #705 -- How the mega menu item is built (spec 137 slice 3)
+
+**Date:** 2026-11-23. **Spec:** 137, FR-009 to FR-021 (the collapsing group of FR-018 is slice 4's). **Decided:** by
+the spec 137 session, while building slice 3, carrying out #691.
+
+- `corex/mega-menu` is a block of `corex-ui` with `core/navigation` as its only parent. Its editor script adds it to
+  the Navigation block's `allowedBlocks` on `blocks.registerBlockType`. `Corex\Ui\Blocks\MegaMenuArea` registers the
+  template part area `mega-menu` ("Mega menu panels") on `default_wp_template_part_areas`. The provider gains one
+  binding and one boot line for them; no other `corex-ui` renderer or editor file changes.
+- A panel is drawn by `MegaMenuPanels`, bound to `TemplatePartMegaMenuPanels` as one instance: it reads the part with
+  `get_block_template()` (a part saved in the Site Editor wins over a theme file) and draws it with WordPress's own
+  template part block, so whatever translates or filters a part does the same for a panel. A part that is missing,
+  in another area or holds no block is no panel. The instance keeps the panels being drawn, so a panel that holds
+  its own menu is drawn once and the item inside it is skipped.
+- An item with no label is not drawn either, as one with no panel is not: never a button with no name. The spec's
+  Edge Cases named the missing panel only.
+- In the bar the panel hangs from the CoreX header (`position: relative`, at no specificity, so a sticky or
+  transparent header keeps its own position). The Navigation block, its container and its dialog are static where
+  they hold an item. The panel starts at the header's bottom edge, never over its padding, and its inline padding
+  makes its content exactly as wide as `.corex-header__inner`: the content size, as every CoreX header draws that
+  row, or the wide size where the row is `alignwide`. The build contract wrote the wide size because the kit's bar
+  is wide; measured at 782 and 1280px in both directions, the card's edges are the row's edges. Outside a CoreX
+  header the panel is as wide as the Navigation block.
+- Whether the panel is an overlay or a section in place follows where the item is, by
+  `.wp-block-navigation__responsive-container.is-menu-open`, so no stylesheet or script of the block names a width
+  (#692). Inside WordPress's opened phone menu the panel shows in place, open, and the script leaves the item alone,
+  so Escape there is WordPress's; slice 4 builds the group.
+- The script opens a panel after 150ms of a mouse resting on its item and closes it 300ms after the mouse leaves.
+  A click on a panel the mouse opened keeps it open rather than closing it, since that is what the click meant; a
+  second click closes it. Down and Up on a trigger open the panel at its first or last link; Left, Right, Home and
+  End move among the menu's items, mirrored right to left; keys typed in a field of a panel stay the field's.
+- The panel patterns are laid out by their own widths (a flex row whose two parts wrap), never the window's, so a
+  panel is right at any width and in the editor's canvas.
+
+- After review (2026-11-24): a panel is a **published** part (`get_block_template()` returns drafts and trashed
+  parts, which WordPress's part block does not draw and, with `WP_DEBUG_DISPLAY`, names as unavailable), and an
+  empty panel is judged inside the wrapper WordPress always prints: no text and nothing that shows without text
+  (an image, an icon, a control) is empty, and its item is not drawn (FR-012). The mouse leaving no longer closes a
+  panel while keyboard focus is inside it; a key pressed with Alt, Ctrl or Meta is left to the browser; opening a
+  panel closes the menu's open WordPress sub-menu through its own toggle, and opening a sub-menu closes the panel as
+  any click outside does.
+- The panel spans its anchor and its padding beside and above the card is transparent, so the panel takes no
+  pointer there: a page whose header sits low had the pointer at the window's side still "in" the item, and the
+  panel never closed (found in the parallel browser run). Only what the panel holds takes the pointer.
+- The four panel patterns are `Inserter: no`: in the inserter they would land on a page as blocks no style draws.
+  The item's "Start from" still offers them, because it reads every registered pattern from WordPress's pattern
+  route, which lists patterns the inserter hides; WordPress's own "choose a pattern" when a part is added to the
+  area does not.
+- A child theme ships a panel as a file in its `parts/`, with an entry in its `theme.json` `templateParts` in the
+  `mega-menu` area. WordPress merges that list with the parent's by position, so the child repeats the CoreX
+  theme's header and footer entries before its own: a list holding the panel alone took the header's place and the
+  header part lost its area (measured on the fixture `tests/e2e/fixtures/themes/corex-e2e-panel-child`).
+- Left as they are, for the slices or the specs that own them: the block's script and style load wherever the
+  block runs, also for an item that prints nothing, because WordPress enqueues them after the render callback
+  (constitution VI is met: they are declared in `block.json`); inside the opened phone menu the trigger is a button
+  that does nothing until slice 4; an anchor set on an item is printed on each copy, so slice 4, which draws the
+  menu twice, must handle the repeated id; each copy of an item reads its part twice, uncached (one lookup, one
+  render); WordPress's opened phone menu is white in the dark style too, so a panel's light titles read at 1.1:1
+  there until slice 4 draws the phone menu in the theme's colours.
+- After the measured UI review (2026-11-24): the bar row has one rhythm, the kit's bar link. In a CoreX header every
+  top-level item of the menu, WordPress's links and sub-menu toggles as well as the mega trigger, is 2.5rem tall
+  with spacing-25 inline padding, weight 500 in the menu's face, ink-soft at rest and ink on surface-alt on hover,
+  and the list's gap is spacing-10 (the kit's `.corex-nav__list`), so 28px separates every pair of labels as the
+  board draws. The theme's `corex-navigation.css` draws WordPress's items (presentation, constitution I); the
+  block's style draws its trigger, which the theme's rule leaves out so the open trigger keeps ink. "In the bar"
+  is "not inside WordPress's opened phone menu" (`:not(.is-menu-open *)`), as for the panel, so no width is
+  named. A menu given a text colour keeps it. The rules add 1,084 bytes to `corex-navigation.css`, which every
+  page with a CoreX header loads.
+- The services panel's badge is the kit's accent Badge and the product panel's side card the board's: an eyebrow,
+  a title, a line and a standalone link with an arrow that turns in a right-to-left page, no button. The block's
+  style draws the Badge, the eyebrow and the link inside a panel only. The patterns' layout uses the kit's 15rem.
+  Without the script, a bridge under the open trigger keeps the item's hover across the band between the item and
+  the card.
+
+*Not chosen.* The panel anchored to `.corex-header__inner`: its bottom edge is inside the header's padding, which is
+the overlap the slice 1 review measured. A script that measures the bar: the panel would move after it is drawn,
+and without the script it would be wrong. CSS anchor positioning: not in every browser CoreX supports.
+
+## #706 -- The parity standard gains a mega menu panel among what a page needs (spec 137 slice 3)
+
+**Date:** 2026-11-23. **Spec:** 137, FR-021, on spec 136's base (#670, #671, #678). **Decided:** by the spec 137
+session.
+
+- The mega menu item is `in-place`: its editor draws the trigger the page draws, with the label typed in it, and
+  its `parity.json` lists the panel as what only the page draws. The page draws nothing without a panel (FR-012),
+  so a fixture may now say it `needs` `panel`: `tests/Integration/Blocks/ParityTest.php` saves a template part of
+  the `mega-menu` area named by the fixture's `panel` attribute, and `@corex/build-tools/parity` accepts the word
+  (the editor needs nothing for it). `tests/Integration/Blocks/WrapperAttributesTest.php` saves a panel the same way
+  for its every-block check.
+- The browser test never publishes a menu: WordPress draws the newest published menu in every Navigation block that
+  names none, so a published test menu changes the headers other specs read while it exists. Its page holds the
+  items in the Navigation block itself, and its editor check uses a draft menu.
+
+*Not chosen.* Declaring the item `records`: its editor would preview the server render and the label could not be
+typed in place, which FR-013 asks for.
 ## #722 -- Lists are WordPress's Query Loop, with a CoreX record picker; `corex/posts` and `corex/projects` retire
 
 **Date:** 2026-11-23. **Spec:** 149, slice 1 (G-008). **Decided:** by the waves 2 and 3 planning session, on the
@@ -23338,3 +23434,26 @@ by the Blackstone planning session to the gap programme's coordinator.
 - Both keep the kit's rule (DECISIONS #652): nothing moves by itself unless a site turns it on, never under
   reduced motion, always with a control a person can see.
 - Neither slice jumps the queue: the programme's order and its one-builder-at-a-time budget stand.
+
+## #738 -- Spec 137 slice 3 closes its UI review: an entry is one target, the side card's copy is approved, the dark quiet ground waits on the design system
+
+**Date:** 2026-12-07. **Spec:** 137 (FR-009 to FR-021), gap G-013, PR #535. **Decided:** by the gap programme's
+slice session on the owner's standing delegation ("you decide the best for business", 2026-12-07); the copy by the
+Blackstone coordinator on that delegation.
+
+- **The side card's copy is approved as it stands** in `theme/patterns/megamenu-product.php` and `corex-ar.po`:
+  "Guide" / "دليل", "How to brief a web project" / "كيف تكتب موجز مشروع موقع", "Six questions to answer before you
+  ask for a quote." / "ستة أسئلة تجيب عنها قبل أن تطلب عرض سعر.", "Read the guide" / "اقرأ الدليل". It is demo copy
+  in an editable pattern; approved on 2026-12-07 by the Blackstone coordinator on the owner's delegation.
+- **An entry whose title is its link is one target.** The measured review found an entry lit over 355 x 71px while
+  only its 84 x 21px title followed the link. The title's link now reaches across the entry (a stretched `::after`),
+  the entry lights and takes the focus ring; an entry that holds a list of links (the docs panel's groups) does not
+  light as one. Browsers without `:has()` keep the title alone as the link and no hover ground.
+- **A badge does not grow its title's line**, so the entry beside it sits on the same lines (it was 3.2px low).
+- **Without the script the caret turns** while the item shows its panel (FR-017); `aria-expanded` cannot follow
+  without script, accepted as the fallback.
+- **Recorded, not fixed here:** in dark, `surface-alt` (`#1a1d23`) on `surface-raised` (`#1c1f26`) is 1.02:1, so the
+  entry's hover ground and the side card hardly show on the panel card. The pair is the design system's, used on
+  every raised surface; the drawing could not be read from this session, so the token choice goes to the design
+  system with the dark board beside the render (#536). A diagonal mouse path with no script
+  can still leave the bridge; the script's 300ms delay covers it, accepted as a no-script limit.

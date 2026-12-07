@@ -19,8 +19,9 @@ beforeEach(function () {
 
 /**
  * The corex-ui blocks, as their block.json files name them. A child block (one whose block.json names
- * a `parent`, such as `corex/accordion-item`) is part of its parent's entry, not one of its own: it
- * is listed only with `$children`.
+ * a CoreX `parent`, such as `corex/accordion-item`) is part of its parent's entry, not one of its own:
+ * it is listed only with `$children`. A block whose parent is a core block, such as `corex/mega-menu`
+ * inside `core/navigation`, is an entry of its own.
  *
  * @return list<string>
  */
@@ -31,7 +32,12 @@ function corexUiRegisteredBlocks(bool $children = false): array
 
     foreach (glob($blocksDir . '/*/block.json') ?: [] as $file) {
         $json = json_decode((string) file_get_contents($file), true);
-        if (is_array($json) && isset($json['name']) && $children === ! empty($json['parent'])) {
+        if (! is_array($json) || ! isset($json['name'])) {
+            continue;
+        }
+
+        $corexParents = preg_grep('#^corex/#', (array) ($json['parent'] ?? []));
+        if ($children === ! empty($corexParents)) {
             $names[] = (string) $json['name'];
         }
     }

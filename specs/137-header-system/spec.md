@@ -6,13 +6,12 @@
 slices, and there is no separate plan or task file.
 
 **Status**: Spec merged (PR #493, `4d0a2b8d`). Designs approved by the owner on 2026-11-22 (`design/handoffs/header-system.md`,
-DECISIONS #696). Slice 1 (one width) merged (PR #520, `fbe03540`; DECISIONS #699, #704). Slice 2 built on
-`spec/137-slice-2-language-switcher` (DECISIONS #703). Added on 2026-11-23: the toggle form of the language switcher (FR-032a,
-G-054, DECISIONS #697), whose drawing the owner approved the same day (DECISIONS #702), so slice 2 builds it,
-and slice 6, the header's scroll distance
-(FR-046 to FR-048, DECISIONS #698, from #701). Slice 2 (the language source and the switcher in its three forms)
-is built on its branch, `spec/137-slice-2-language-switcher`, not yet merged (DECISIONS #703); slice 1 is in
-pull request #520.
+DECISIONS #696). Slice 1 (one width) merged (PR #520, `fbe03540`; DECISIONS #699, #704). Slice 2 (the language
+source and the switcher in its three forms) merged (PR #522, `78b00c0e`; DECISIONS #703). Slice 3 (the mega menu
+item) built on `spec/137-slice-3-mega-menu`, in review (DECISIONS #705, #706). No other slice built. Added on
+2026-11-23: the toggle form of the language switcher (FR-032a, G-054, DECISIONS #697), whose drawing the owner
+approved the same day (DECISIONS #702), so slice 2 builds it, and slice 6, the header's scroll distance (FR-046 to
+FR-048, DECISIONS #698, from #701).
 
 **Closes**: G-013 (High) of the Blackstone gap programme, wave 1 (DECISIONS #651, #652; the table in
 `PROGRESS.md`, "The Blackstone gap programme"). Also G-054 (Medium), the toggle form, and the header scroll
