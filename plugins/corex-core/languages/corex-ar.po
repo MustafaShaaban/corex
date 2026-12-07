@@ -21734,6 +21734,7 @@ msgstr "ستة أسئلة تجيب عنها قبل أن تطلب عرض سعر."
 #: theme/patterns/megamenu-product.php
 msgid "Read the guide"
 msgstr "اقرأ الدليل"
+
 # Drafted 2026-11-24 (spec 136 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/accordion/index.js
 msgid "Accordion settings"
