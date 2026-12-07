@@ -23324,3 +23324,17 @@ advisories section says how it ended), `PROGRESS.md` and `CHANGELOG.md`.
 
 **Checked on the final tree.** Jest, `npm run verify:dependencies`, `test-guard` on the test and `docs-guard`
 on the diff; the results are in the pull request.
+
+## #737 -- The owner approves the tabs' and the dialogs' drawings; spec 136 slices 6b and 8 may be built
+
+**Date:** 2026-12-07. **Spec:** 136 (FR-035, FR-037 to FR-039), gap G-004. **Decided:** by the owner, "approve D-1
+and D-2", from the overview pictures and the canvas (https://claude.ai/artifact/8sPr5RpxWqMWVWbweeaRz8), relayed
+by the Blackstone planning session to the gap programme's coordinator.
+
+- D-1 (tabs that advance by themselves, seven boards) is recorded in `design/handoffs/spec-136-tabs.md`; slice 6b
+  builds from it.
+- D-2 (the modal and the drawer holding blocks, ten boards) is recorded in `design/handoffs/spec-136-dialogs.md`;
+  slice 8 builds from it, after the drawer is added to the design system.
+- Both keep the kit's rule (DECISIONS #652): nothing moves by itself unless a site turns it on, never under
+  reduced motion, always with a control a person can see.
+- Neither slice jumps the queue: the programme's order and its one-builder-at-a-time budget stand.

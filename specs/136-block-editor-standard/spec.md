@@ -574,6 +574,6 @@ One pull request each, test first, merged into `main` on green. "Rests on" names
 | 9 | The hero | FR-050 to FR-057 | 3, D-3 approved (approved 2026-11-23), D-3a approved for FR-057 (approved 2026-11-23, DECISIONS #681) | V, VI, VIII | nothing |
 
 Slices 1, 3, 4, 5, 6a and 7 show nothing that is not already approved or WordPress's own, and are built while
-D-1 to D-3 wait for the owner. Slices 2a, 2b, 5, 6a and 7 change what a visitor may see and run the full UI
+D-1 to D-3 waited for the owner (all approved: D-3 and D-3a on 2026-11-23, D-1 and D-2 on 2026-12-07, DECISIONS #737). Slices 2a, 2b, 5, 6a and 7 change what a visitor may see and run the full UI
 steps of `AGENTS.md` against the approved kit. Every slice runs the Guard Gate, `corex-reviewer` and the two-model
 review before its pull request.
