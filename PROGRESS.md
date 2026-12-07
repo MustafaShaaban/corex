@@ -63,12 +63,33 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
   own rows of the table below: the Slice, PR and State columns say what is on `main`, so this paragraph does not
   repeat them. The first slice landed on 2026-11-22 (spec 135 slice 1, G-001, #495, `819f0be1`). Nothing is
   tagged.
-- **Paused and resumed, 2026-11-23.** The owner paused the programme in the afternoon and resumed it the same
-  day at 4:30 PM Cairo time. Nothing merged during the pause; every branch was pushed and no worktree was left
-  mid-merge. Spec 135 resumes at slice 4 (the favicon, `main` only) and then slice 5 (G-007); spec 136 resumes
-  after slice 3 (#506); spec 137 has its spec and every drawing on `main` and takes the next building slot. The
-  waves 2 and 3 planning session is not started; its brief is `brief-waves-2-3-specs.md` in the coordinator's
-  notes folder (named under "Who coordinates").
+- **Paused 2026-11-24, resumed 2026-12-06, on a daily budget.** The owner lifted the pause on 2026-12-06 ("start
+  working on Blackstone, see what we are missing, continue your process"). The account's weekly limit is now split:
+  Sunday to Thursday, 10% a day for Blackstone (this programme counts against it) and 10% for Mizzey. So the
+  programme runs one session and one builder at a time, no parallel sessions or agent batches; each session does
+  one part and hands the next part to a fresh session; the weekly meter is read before and after every slice, the
+  real cost goes in the report, and work stops for the day at about 10 points over the day's start. Routing is
+  unchanged (DECISIONS #700); Codex is shared with Mizzey, so when its limit is out a slice is reviewed by one
+  model and the report says so. The coordinating session's brief is `brief-gap-programme-resume-2026-12-06.md`
+  in the shared notes folder named under "Who coordinates". Order to `v0.49.0`, each part where it stopped:
+  - Done on 2026-12-06 (`chore/builder-run-caps`, DECISIONS #733): `.claude/agents/corex-builder.md` has
+    `maxTurns: 120` and `autoCompactWindow: 150000`, a builder never waits more than four minutes, and a partial
+    report is continued by a fresh builder, not a resumed one. A slice that will not fit one capped run is cut
+    first (likely spec 137 slice 4 and spec 136 slice 9).
+  - Spec 136 slice 5 (the accordion holds blocks, G-004, DECISIONS #683): built and reviewed on
+    `spec/136-slice-5-accordion` (`af70de56`). Next: the builder's last choices into #683 (empty answers print
+    nothing; the "Q | A" shape migrates on open; child blocks are left out of the catalogue drift test), the UI
+    review of the chevron, the Codex review, merge `main`, the pull request. Then slices 6a, 7 and 9. Slices 6b
+    and 8 wait for the owner's approval of the drawn boards D-1 and D-2.
+  - Spec 137 slice 3 (the mega menu item): built on `spec/137-slice-3-mega-menu` (`8c63c1d9`). Next: merge `main`,
+    `npm run test:quality` (the menu adds about 1 KB to the header's sheet on every page), the owner's check of the
+    side card's copy, the UI review, the Codex review, the pull request. Before it merges, say what it uses from
+    spec 121 (#470), which the maintenance line does not carry (#651 point 4). No second raise of the form pages'
+    byte budgets before someone finds what made them grow about 9.6% before #704. Then slices 4, 5 and 6.
+  - Then the release: `release/gap-line` from `v0.48.1`, the wave carried slice by slice, `0.49.0`, the changelog,
+    `scripts/client-merge-check.mjs`, `build:dist` and `verify:dist`, the tag.
+  - Spec 135's G-055 slices 7 to 9 (#518) build only when the order above leaves a slot. The spec 149 design
+    session and the specs 150 and 153 session are briefed and not started.
 - **G-048 joins wave 1 (spec 135 slice 6, after slice 5).** A child of the CoreX theme sees all of the parent's
   patterns and templates and cannot hide them. Correction to the gap as written: a child does not repeat the
   parent's custom templates unless it declares its own `customTemplates` list. The slice adds an opt-in setting
@@ -586,6 +607,8 @@ Owed: the owner sends the detection rule in
 `specs/111-generator-tag/contracts/detection-rule.md` to `enthec/webappanalyzer` (it asks for ten
 public CoreX sites) or to Wappalyzer's suggestion form.
 
+
+**Merged, not released.** The advisories of 2026-12-01 to 2026-12-04 (DECISIONS #732): thirteen closed with patched releases (`cross-spawn`, `minimatch`, `glob` 14, `terser`, `http-proxy-middleware`, `fast-xml-parser`, `ws`, the last with an override for the copy `@php-wasm/node` pins), a bounded exception for `glob` 7 (review by 2027-02-28), and the four `simple-git` exceptions renewed to 2027-01-15. **That debt is paid (DECISIONS #734, same day):** `@wordpress/env` 12.3.0 is installed, `simple-git` is 4.2.0, the four exceptions are deleted and the gate passes with one exception, `glob` 7. `wp-env start` was measured against Docker on 11.16.0 and on 12.3.0 with the same result (table in #734), the 183 built files are byte-identical, and Dependabot #422 and #450 are closed in its favour. The configuration file is renamed `.wp-env.json`, so `npm run env:start` reads it (DECISIONS #735), and it maps the root autoloader and what it names, so CoreX starts in the container (DECISIONS #736). `release/gap-line` will be cut from `v0.48.1`, whose lockfile is older than this pass, than #734 and than #514, so the line needs all three carried to it before its first pull request, or this check is red there. Of 183 built files, 181 are byte-identical and two change by a version string; the notes are under `[Unreleased]` → Security in `CHANGELOG.md`.
 
 **Merged, not released.** The advisories of 2026-11-09 (DECISIONS #514): overrides for `qs`, `glob` 14, `minimatch` 11 and `isomorphic-git`, and a bounded exception for `deepmerge`, which has no fixed release. The built files are byte-identical; the notes are under `[Unreleased]` → Security in `CHANGELOG.md`.
 
@@ -1306,22 +1329,19 @@ Each is stated with the file that records it in [`PROJECT-STATUS.md`](PROJECT-ST
   set it (DECISIONS #250).
 - Three browser specs are excluded from a fresh-install run — two block-editor specs and the flow
   builder. The list lives in `tests/e2e/playwright.config.js` with the evidence for each.
-- **`npm run env:start` appears not to read `wp-env.json`.** The script is `wp-env start` with no
-  `--config`, and `@wordpress/env` 11.16.0 looks for `.wp-env.json` (`lib/config/parse-config.js`).
-  Read from the source, not run: no Docker run was made. If it holds, the wp-env setup guide
-  starts a WordPress with none of CoreX mapped. `README.md` and
-  `docs/internal/COREX-FRAMEWORK.md` also still say wp-env matches CI, which uses none.
+- **wp-env is measured by hand only.** No workflow starts it. `tests/wp-env-config.test.js` holds
+  `.wp-env.json` to the root autoloader's paths, but that CoreX starts in the container was measured
+  against Docker on 2026-12-06 (DECISIONS #736) and is not repeated by CI. The add-ons are mapped for
+  their classes and not activated there; the theme is activated by hand, again after a `wp-env reset`.
 - **The hidden `/wp-admin/` 404 is distinguishable from a real one by its inline styles.** It carries
   block styles for CoreX blocks that are not on the page; a real 404 does not. Structurally
   unreachable from here — `wp_should_load_separate_core_block_assets()` returns false on `is_admin()`
   before its own filter runs. Measured in DECISIONS #222.
-- Five bounded dependency exceptions, each with a named upstream trigger (DECISIONS #227, #244, #514). Four are
-  on `simple-git` and its argument parser, two of them rated critical: it runs when a developer
-  starts wp-env, the fix is in a major `@wordpress/env` cannot use yet, and what it is given comes
-  from `wp-env.json` in this repository. They are reviewed on 2026-11-30. The `sprintf-js` and
-  `braces` exceptions were removed when GitHub withdrew their advisories (2026-10-22, 2026-10-23).
-  The fifth is `deepmerge` 4.3.1 (low, no fixed release; Jest merges its configuration with it), reviewed
-  on 2027-01-31.
+- One bounded dependency exception, with a named upstream trigger: `glob` 7.2.3 under `npm-packlist` 3
+  (GHSA-c6wh-w8c3-cv3g, moderate, not reached; DECISIONS #732), reviewed by 2027-02-28. The four on
+  `simple-git` and its argument parser, two of them rated critical, were deleted on 2026-12-06 when
+  `@wordpress/env` 12 brought `simple-git` 4 (DECISIONS #734). The `sprintf-js`, `braces` and `deepmerge`
+  exceptions were removed when GitHub withdrew their advisories (2026-10-22, 2026-10-23, 2026-11-16).
 - **One override holds a package above what its parents ask for**: `postcss-selector-parser` at
   7.1.6, in the root and in `docs-app`. `@wordpress/scripts` 36 did not retire it as expected:
   `cssnano` 6 still asks for 6.x. Three more hold `js-yaml`, `smol-toml` and `katex` at patched

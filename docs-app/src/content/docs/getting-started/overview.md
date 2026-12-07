@@ -20,7 +20,7 @@ truth; WordPress core is never committed.
 1. **[WAMP / Apache + WP-CLI](/getting-started/wamp-apache/)** — install WordPress into
    `./wp`, run it on your local Apache. This is how this repository is set up.
 2. **[wp-env / Docker](/getting-started/wp-env-docker/)** — a throwaway containerised
-   WordPress via `@wordpress/env` (config already in `wp-env.json`).
+   WordPress via `@wordpress/env` (config already in `.wp-env.json`).
 
 Either way you then **[wire the monorepo](/getting-started/monorepo-wiring/)** into
 `wp-content/` and do the **[first run](/getting-started/first-run/)**.
