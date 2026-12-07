@@ -18,7 +18,7 @@ are composed of these units. Optional add-on; requires `corex-core` and the `cor
 | `corex/stat` | A single statistic — `value`, `label`, optional `description` |
 | `corex/testimonial` | A quote with attribution — accessible `figure`/`blockquote`/`figcaption` (`quote`/`author`/`role`) |
 | `corex/pricing` | A pricing card — `plan`, `price`, `period`, `features` (one per line), optional CTA |
-| `corex/accordion` | Questions that open to show their answers: it holds `corex/accordion-item` blocks, each a question typed in place and an answer that holds any blocks. Native `<details>`, no JS. Settings: "Open one at a time" (the `name` of `<details>`, off by default) and the questions' heading level (none by default). An accordion saved with its `items` attribute is drawn from it until it is opened in the editor, which migrates it (spec 136 slice 5) |
+| `corex/accordion` | Questions that open to show their answers: it holds `corex/accordion-item` blocks, each a question typed in place and an answer that holds any blocks. Native `<details>`, no JS. Settings: "Open one at a time" (the `name` of `<details>`, off by default) and the questions' heading level (none by default). An accordion saved with its `items` attribute (the spec-029 list) is drawn from it until it is opened in the editor, which migrates it; the older text shape (one `Question | Answer` per line) prints nothing until then (spec 136 slice 5, DECISIONS #683) |
 | `corex/hero` | A page hero — `eyebrow`/`title`/`subtitle`, gated CTA, optional media-library background `image` |
 | `corex/cta` | A call-to-action banner — `title`/`text` + a gated button |
 | `corex/team` | A responsive grid of `members[]` — media-library photo, `name`/`role`/`bio`; nameless skipped |

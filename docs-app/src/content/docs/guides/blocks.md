@@ -148,8 +148,9 @@ in a question does not close it. The accordion's settings, in the side panel: **
 or without scripts; and **Question heading level** (none by default, or 2 to 6), which makes each
 question a heading of that level for the page outline. A question with no answer, or only an empty
 paragraph, opens to nothing on the page, and an item with no question is not printed. An accordion
-saved before it held blocks still prints its questions and answers, and becomes accordion items the
-first time it is opened in the editor. Image blocks (`hero`/`team`/`gallery`) pick from the **media library** (no pasted
+saved before it held blocks as a list of questions and answers still prints them, and becomes
+accordion items the first time it is opened in the editor; one saved in the older text shape (one
+`Question | Answer` per line) prints nothing until it is opened in the editor, which migrates it. Image blocks (`hero`/`team`/`gallery`) pick from the **media library** (no pasted
 URLs), storing `{id, url, alt}` and rendering real `<img>` with alt text + lazy loading. `tabs`
 renders an accessible tabbed widget with **zero view JavaScript** (a CSS-only radio/label pattern),
 so it works even with scripts disabled.

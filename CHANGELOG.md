@@ -83,7 +83,7 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   `@wordpress/data` and `@wordpress/core-data`. A browser test opens the editor on all seven. The new words
   have a first Arabic draft, waiting for review.
 - **An accordion answer holds any blocks, and an accordion can open one question at a time** (spec 136 slice 5,
-  gap G-004, US-BLK-02; FR-030 to FR-032, FR-039, FR-040; DECISIONS #672, #675). `corex/accordion` holds a new
+  gap G-004, US-BLK-02; FR-030 to FR-032, FR-039, FR-040; DECISIONS #672, #675, #683). `corex/accordion` holds a new
   child block, `corex/accordion-item` ("Corex Accordion item"), whose question is typed in place in its
   `<summary>` and whose answer holds any blocks: paragraphs, lists, images, buttons. The markup stays native
   `<details>` and `<summary>`, so a question opens and closes with Enter and Space with scripts off. Two
