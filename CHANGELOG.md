@@ -131,7 +131,7 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   `I18nHandler`, which was never built.
 - **A mega menu is an item of the menu** (spec 137 slice 3, gap G-013; FR-009 to FR-021 but the phone group of
   FR-018, slice 4's, and FR-020's first sentence, slice 5's (FR-039); US-NAV-02 but its phone criterion, US-NAV-04;
-  DECISIONS #691, #705, #706). The CoreX UI add-on adds the block "Mega menu item" (`corex/mega-menu`), which the
+  DECISIONS #691, #705, #706, #738). The CoreX UI add-on adds the block "Mega menu item" (`corex/mega-menu`), which the
   Navigation block accepts beside its links, and the template part area "Mega menu panels" (`mega-menu`). An item
   holds a label, typed in place in the menu, and its panel, a template part of that area chosen in the item's
   settings, which also open the panel for editing and make a new one from a panel pattern. The label takes one line.
@@ -140,7 +140,7 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   resting on the item for 150ms opens it; a click, a tap, Enter or Space opens and closes it; it closes when focus
   leaves it, on a click outside and on Escape, which returns focus to the button; arrow keys, Home and End move
   among its links and among the menu's items, mirrored right to left. Without the script a panel opens while the
-  pointer or the focus is in its item. The mouse leaving does not close a panel while keyboard focus is in it; a key
+  pointer or the focus is in its item, and its caret turns. In a panel, an entry whose title is a link is one target: the link reaches across the entry, which lights on hover and takes the focus ring; an entry that is a group of links does not light as one, and a badge does not lift its entry off its row. The mouse leaving does not close a panel while keyboard focus is in it; a key
   pressed with Alt, Ctrl or Meta stays the browser's; opening a panel closes the menu's open WordPress sub-menu, and
   opening a sub-menu closes the panel. An item with no label or no panel, or whose panel was deleted, is a draft or
   shows nothing, is not shown, and a panel that holds its own menu is drawn once. The trigger is drawn in the menu's

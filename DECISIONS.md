@@ -23434,3 +23434,26 @@ by the Blackstone planning session to the gap programme's coordinator.
 - Both keep the kit's rule (DECISIONS #652): nothing moves by itself unless a site turns it on, never under
   reduced motion, always with a control a person can see.
 - Neither slice jumps the queue: the programme's order and its one-builder-at-a-time budget stand.
+
+## #738 -- Spec 137 slice 3 closes its UI review: an entry is one target, the side card's copy is approved, the dark quiet ground waits on the design system
+
+**Date:** 2026-12-07. **Spec:** 137 (FR-009 to FR-021), gap G-013, PR #535. **Decided:** by the gap programme's
+slice session on the owner's standing delegation ("you decide the best for business", 2026-12-07); the copy by the
+Blackstone coordinator on that delegation.
+
+- **The side card's copy is approved as it stands** in `theme/patterns/megamenu-product.php` and `corex-ar.po`:
+  "Guide" / "دليل", "How to brief a web project" / "كيف تكتب موجز مشروع موقع", "Six questions to answer before you
+  ask for a quote." / "ستة أسئلة تجيب عنها قبل أن تطلب عرض سعر.", "Read the guide" / "اقرأ الدليل". It is demo copy
+  in an editable pattern; approved on 2026-12-07 by the Blackstone coordinator on the owner's delegation.
+- **An entry whose title is its link is one target.** The measured review found an entry lit over 355 x 71px while
+  only its 84 x 21px title followed the link. The title's link now reaches across the entry (a stretched `::after`),
+  the entry lights and takes the focus ring; an entry that holds a list of links (the docs panel's groups) does not
+  light as one. Browsers without `:has()` keep the title alone as the link and no hover ground.
+- **A badge does not grow its title's line**, so the entry beside it sits on the same lines (it was 3.2px low).
+- **Without the script the caret turns** while the item shows its panel (FR-017); `aria-expanded` cannot follow
+  without script, accepted as the fallback.
+- **Recorded, not fixed here:** in dark, `surface-alt` (`#1a1d23`) on `surface-raised` (`#1c1f26`) is 1.02:1, so the
+  entry's hover ground and the side card hardly show on the panel card. The pair is the design system's, used on
+  every raised surface; the drawing could not be read from this session, so the token choice goes to the design
+  system with the dark board beside the render (#536). A diagonal mouse path with no script
+  can still leave the bridge; the script's 300ms delay covers it, accepted as a no-script limit.

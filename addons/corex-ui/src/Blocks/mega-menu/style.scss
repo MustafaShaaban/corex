@@ -270,7 +270,13 @@
 		content: "";
 		position: absolute;
 		inset: 0;
-		border-radius: inherit;
+	}
+
+	// Any other link or button an owner adds to the entry stays clickable
+	// above the stretched one.
+	.corex-megamenu__item:not(:has(.corex-megamenu__links)) :is(a, button):not(.corex-megamenu__title a) {
+		position: relative;
+		z-index: 1;
 	}
 
 	.corex-megamenu__item:not(:has(.corex-megamenu__links)) > .corex-megamenu__title a:focus-visible {

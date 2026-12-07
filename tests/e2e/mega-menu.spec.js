@@ -793,10 +793,11 @@ test( 'UI review: an entry is one target, its link reaching across the whole ent
 		.locator( '.corex-megamenu__item' )
 		.filter( { hasText: 'Consulting' } );
 	const box = await entry.boundingBox();
+	const line = await entry.locator( '.corex-megamenu__text' ).boundingBox();
 
 	// A point on the entry's line of text and one in its padding, both away from the title.
 	for ( const [ x, y ] of [
-		[ box.x + box.width / 2, box.y + box.height - 12 ],
+		[ line.x + line.width / 2, line.y + line.height / 2 ],
 		[ box.x + box.width - 4, box.y + 4 ],
 	] ) {
 		expect(
@@ -811,6 +812,35 @@ test( 'UI review: an entry is one target, its link reaching across the whole ent
 
 	await entry.hover();
 	await expect( entry ).toHaveCSS( 'background-color', tokens.surfaceAlt );
+
+	// A link an owner adds to the entry's text stays its own target above the stretched one.
+	await entry
+		.locator( '.corex-megamenu__text' )
+		.evaluate( ( text ) =>
+			text.insertAdjacentHTML(
+				'beforeend',
+				' <a class="e2e-extra" href="/pricing/">Pricing</a>'
+			)
+		);
+	const extra = await entry.locator( '.e2e-extra' ).boundingBox();
+	expect(
+		await page.evaluate(
+			( [ px, py ] ) =>
+				document.elementFromPoint( px, py )?.closest( 'a' )
+					?.textContent,
+			[ extra.x + extra.width / 2, extra.y + extra.height / 2 ]
+		)
+	).toBe( 'Pricing' );
+
+	// The keyboard sees the same target: the ring is on the entry, not on the title's text.
+	await page.mouse.move( 5, 880 );
+	await services.trigger.focus();
+	await page.keyboard.press( 'ArrowDown' );
+	const link = entry.getByRole( 'link', { name: 'Consulting' } );
+	await expect( link ).toBeFocused();
+	await expect( entry ).toHaveCSS( 'outline-style', 'solid' );
+	await expect( entry ).toHaveCSS( 'outline-width', '2px' );
+	await expect( link ).toHaveCSS( 'outline-style', 'none' );
 
 	// An entry with no link of its own, a group of links, is not lit as one target.
 	await resources.trigger.click();
