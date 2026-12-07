@@ -1181,8 +1181,71 @@ client site's own code hands to the shared mailer are sent exactly as before.
   never narrower than its two dates, so the To field stays inside the panel; form, status and owner
   give up 4px each at 1280px.
 
+- **`npm run env:start` reads CoreX's wp-env configuration** (DECISIONS #735). The committed file was named
+  `wp-env.json`, and `@wordpress/env` only looks for `.wp-env.json`, so the script warned that it found no
+  configuration and started a WordPress release with no CoreX plugin or theme. The file is renamed
+  `.wp-env.json`, which `wp-env start`, `stop`, `run`, `reset` and `destroy` all find without `--config`.
+  Measured against Docker on 2026-12-06: no warning, WordPress 7.3-alpha from trunk, `corex-core`,
+  `corex-blocks` and `corex-config` listed as active, ports 8888 and 8889 answering, and `npm run env:stop`
+  leaving no container.
+  - Found by this measurement: CoreX did not start in that environment. The root `vendor/` folder was not
+    mapped into the container, so the three plugins found no autoloader and stayed dormant. Fixed in the next
+    entry.
+  - The setup guides are corrected to what was measured: wp-env does not match CI, which does not use it; the
+    theme is mapped as `theme` and has to be activated; `wp-env reset` replaces `clean`; and the four native
+    guides ask for Node.js 22.22.2 or later, as `package.json` does, where they said 20.
+
+- **CoreX starts under wp-env** (DECISIONS #736). `.wp-env.json` mapped three plugins and the theme, and not the
+  root `vendor/` folder their classes are loaded from, so WordPress listed the plugins as active and CoreX never
+  ran there: `wp corex` was not a registered command. The file now maps what the root autoloader names, at the
+  paths it has in the repository: `vendor/`, `packages/cli` and `addons/` under `wp-content/`, `corex-forms` as a
+  fourth active plugin (a core provider is in it), and the theme as `corex`. It also maps `composer.json` and
+  `composer.lock`, so `npx wp-env run cli --env-cwd=wp-content composer install` writes `vendor/` with no PHP on
+  the host.
+  - Measured against Docker on 2026-12-06, starting with no `vendor/` folder: the start, Composer in the
+    container (83 s), `wp theme activate corex`, then `wp corex doctor` passes, the tests site answers
+    `wp corex` too, `corex/v1` is a REST namespace, CoreX's tables exist, three CoreX admin screens answer 200 with no PHP notice, and no
+    `debug.log` is written.
+  - `tests/wp-env-config.test.js` fails when `composer.json` autoloads from a folder the file does not map.
+  - The add-ons are mapped for their classes and are not activated; the theme is activated by hand. The wp-env
+    guides give the steps as they were run.
+
 ### Security
 
+- **The four `simple-git` advisories are closed: `@wordpress/env` 12 is installed and their exceptions are
+  deleted** (DECISIONS #734; GHSA-x6jw-m9v5-85vh and GHSA-v5rq-49vh-5v5c, critical; GHSA-g4wm-2vf7-vfgr and
+  GHSA-858h-whjf-mvg5, high). They had been bounded since 2026-10-07 because the fix is in `simple-git` 4 and
+  `@wordpress/env` 11 could only run `simple-git` 3. `@wordpress/env` goes from 11.16.0 to 12.3.0, which depends
+  on `simple-git` `^4.0.2`: the tree now holds `simple-git` 4.2.0 and no 3.x. The WordPress Playground packages
+  under it move from 3.1.47 to 3.1.67 with it. One exception is left in the policy file, `glob` 7.
+  - No CI job runs wp-env, so it was measured by hand against Docker, on 11.16.0 and again on 12.3.0:
+    `wp-env start --config wp-env.json` cloned `WordPress/WordPress#master`, activated the three mapped CoreX
+    plugins and answered on ports 8888 and 8889, `start --update` fetched again, and `stop` left no container.
+    The plugin and theme lists were the same on both versions.
+  - `@wordpress/env` 12 requires Node.js 22.13 or later (its `engines` field). CoreX already asks for 22.22.2; the wp-env setup guide,
+    which still said 20, is corrected.
+  - The 183 built files are byte-identical before and after.
+  - Found by that measurement: `npm run env:start` passed no `--config`, and wp-env looks for `.wp-env.json`, so
+    it started a WordPress with nothing of CoreX mapped, on 11 and on 12 alike. The file is renamed in this
+    release (DECISIONS #735, under Fixed).
+- **Thirteen dependency advisories published from 2026-12-01 to 2026-12-04 are closed or bounded**
+  (DECISIONS #732). They failed "Validate dependency advisories" on every pull request
+  from 2026-12-01. All are in build, test or local-development tooling.
+  - Patched releases inside the ranges already asked for: `cross-spawn` 7.0.6 to 7.1.2 (GHSA-ghv9-86vm-4v8m,
+    critical, and two high: command and argument injection on Windows), `minimatch` 11.0.5 to 11.0.10, `glob`
+    14.0.4 to 14.0.7, `terser` to one 5.51.4, `http-proxy-middleware` 4.2.0 to 4.2.2, `fast-xml-parser`
+    5.12.0 to 5.12.1, `ws` 7.5.13 to 7.5.14. The floors of the `glob` and `minimatch` overrides are raised to
+    the first patched releases, `^14.0.6` and `^11.0.8`.
+  - One new root `package.json` override, `ws@>=8.0.0 <9.0.0`: `^8.23.0` (GHSA-37g9-w4hg-h9qr, high):
+    `@php-wasm/node` and `@php-wasm/xdebug-bridge`, under `@wordpress/env`, pin 8.21.0 exactly. PHP inside
+    `@php-wasm/node` was run on 8.23.1 and reached a local server through it.
+  - Of the 183 built files, 181 are byte-identical. The assistant block's `view.js` and `view.asset.php` change
+    by one version string each, because the build mixes terser's version into the address of the chat script
+    `view.js` loads on demand. No minified code changes.
+- **`glob` 7 is a bounded exception** (GHSA-c6wh-w8c3-cv3g, moderate): the only patched release is 14.0.6, and
+  `npm-packlist` 3, which `@wordpress/scripts` requires, needs glob 7's callback form. It never passes the
+  `ignore` option the defect is in, and only `wp-scripts plugin-zip` loads it, which CoreX does not run. Review
+  by 2027-02-28.
 - **Seven dependency advisories published from 2026-09-18 to 2026-11-09 are closed or bounded**
   (DECISIONS #514). They failed "Validate dependency advisories" on every pull request from 2026-11-09.
   All are in build, test or local-development tooling; the 169 built files are byte-identical before and
@@ -1307,6 +1370,27 @@ the shell's rule and needs a more specific selector to keep its own look.
   `corex-assistant-callback` in it); otherwise the team gets CoreX's form notification.
 - **Muva**: no change unless its owner turns the assistant on.
 - **Mizzey**: not on this release (pinned at v0.42.0); nothing changes until it moves.
+
+**The wp-env configuration file (DECISIONS #735, #736):**
+
+- **Muva, Perego and Mizzey**: nothing on a site changes; `.wp-env.json` is a file of the framework's repository
+  and is in no release package. `make:site` generates no wp-env configuration, so no client repository holds the
+  old name through CoreX.
+
+**`@wordpress/env` 12 (DECISIONS #734):**
+
+- **Muva, Perego and Mizzey**: nothing on a site changes; `@wordpress/env` is a development tool and nothing
+  under `node_modules` ships. A developer who starts wp-env in a client repository needs Node.js 22.13 or later
+  (CoreX already asks for 22.22.2) and should run `npm ci` after the update, so that `simple-git` 4 replaces 3.
+
+**Dependency advisories (DECISIONS #732):**
+
+- **Every client**: no page, setting or stored data changes, and there is no upgrade step. On a site that runs
+  the assistant add-on, a visitor's browser fetches the assistant's two
+  scripts once more after the update, because their version strings changed; the code in them did not. A client
+  repository takes the lockfile, the overrides and the policy file with the framework update; "Validate dependency
+  advisories" runs in CoreX's repository only, so it has nothing to keep in step by hand. A developer on Windows
+  should run `npm ci` after updating: the three `cross-spawn` advisories are about Windows.
 
 **Dependency advisories (DECISIONS #514):**
 

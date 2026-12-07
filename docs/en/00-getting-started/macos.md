@@ -36,7 +36,7 @@ brew install php@8.3 composer node mariadb wp-cli
 brew services start mariadb
 ```
 
-Verify each (PHP must be 8.3+):
+Verify each (PHP must be 8.3+, Node.js 22.22.2 or later):
 
 ```bash
 php -v && composer --version && node --version && wp --version
@@ -45,7 +45,7 @@ php -v && composer --version && node --version && wp --version
 ```text
 PHP 8.3.6 (cli) ...
 Composer version 2.7.0 ...
-v20.11.0
+v22.22.2
 WP-CLI 2.11.0
 ```
 

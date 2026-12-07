@@ -22812,3 +22812,589 @@ session.
 
 *Not chosen.* Declaring the item `records`: its editor would preview the server render and the label could not be
 typed in place, which FR-013 asks for.
+## #722 -- Lists are WordPress's Query Loop, with a CoreX record picker; `corex/posts` and `corex/projects` retire
+
+**Date:** 2026-11-23. **Spec:** 149, slice 1 (G-008). **Decided:** by the waves 2 and 3 planning session, on the
+gap row's proposal and the rule of #652 (where WordPress's own block does the job, CoreX uses it).
+
+- Every list is core's Query Loop with the site's card pattern. CoreX adds one thing core lacks: a variation,
+  "Chosen records", that lists hand-picked records of one post type in the order picked. Its panel is built from
+  WordPress's own components only, so it needs no drawing.
+- `corex/posts` and `corex/projects` leave the inserter. Content saved with them renders as today. Each offers a
+  "Replace with a Query Loop" transform an editor must press; nothing is migrated by itself (as #675 for tabs).
+  CoreX's own `corex/news` pattern, `theme/patterns/section-selected-work.php`, the portfolio kit's blueprint and
+  the component coverage defaults (which name `corex/posts`) change to Query Loops. Both blocks become kind
+  `records` in spec 136's table; its pending list and count are already updated (done in the pull request of
+  this spec). The variation hides core's query
+  controls and ignores every other query key; no chosen id, or a filter that returns none, is an empty result
+  with the loop's "No results" content.
+- `corex/jobs` stays until spec 141 gives jobs their card, fields and filters (G-036): retiring it now would leave
+  a careers site with titles only and no replacement card.
+- The filter `corex_chosen_records` receives the chosen ids before the query, so spec 148's language adapters can map an id to the page's
+  language. Polylang and WPML stay optional.
+
+*Not chosen.* A "featured" field on each record: it cannot hold an order, and the Blackstone site withdrew it as a
+stand-in (its spec 001, FR-028). Extending `corex/posts` with a post type, a taxonomy, an order and cards: it
+rebuilds the Query Loop and keeps a second list block in the inserter.
+
+## #723 -- A carousel's items come from its slides, one Query Loop or one Gallery
+
+**Date:** 2026-11-23. **Spec:** 149, slice 2 (G-010). **Decided:** by the waves 2 and 3 planning session.
+
+`corex/carousel` holds exactly one source: its `corex/slide` blocks (spec 136 slice 7), one Query Loop (each record
+of the post template is a slide), or one Gallery (each image is a slide). The renderer marks the items; the script
+and the styles read only that mark. A record carousel (HOM-4, SSL-2) is therefore the record picker or a newest
+first query inside a carousel, and a logo strip is a Gallery, which an editor fills by dropping many images at
+once. An image's larger view is WordPress's own "Expand on click".
+
+*Not chosen.* A Query Loop variation that draws its post template as a carousel: the carousel's options, controls
+and script would live twice. Slides only: an editor would copy each record by hand and keep it in step.
+
+## #724 -- The carousel's sizes, controls and timing, and what a saved carousel keeps
+
+**Date:** 2026-11-23. **Spec:** 149, slice 3 (G-010, US-BLK-03). **Decided:** by the waves 2 and 3 planning
+session.
+
+- Size is slides per view for desktop, tablet and phone, or one slide width with as many in view as fit (the
+  Leadership Lens cards are drawn 384px wide with part of the next in view). Unset tablet and phone counts of a new carousel
+  follow US-BLK-03. CoreX adds two width tokens for the carousel and one for the filter sheet, defaulting to the tag's own widths
+  (782px for the tablet, its `custom.nav.breakpoint`; 1200px for the desktop, its `wideSize`; 782px for the
+  sheet), printed by PHP the way spec 137 FR-004 prints the header's width, without depending on spec 137's code.
+- Arrows and dots can each be hidden; their sizes are US-BLK-03's. Advancing by itself has a floor of 4 seconds
+  (as spec 136's tabs, FR-035) and always shows Pause; after Pause only Play starts it again. Loop, an edge fade at the start, the end or both (its direction
+  chosen from the page direction), and the current slide aligned to the start or the centre are options.
+- The slides in view and the current slide carry a class and `aria-current`, so a site draws a coverflow or dims
+  the others with a style of its own, not a CoreX option.
+- Loop is off by default, as today: the arrows stop at the ends (with `aria-disabled`, never `disabled`, so focus is not lost) and advancing by
+  itself goes back to the first slide; on, both wrap. A new carousel advances every 5 seconds when turned on. The tablet and desktop widths are
+  tokens that PHP resolves from the merged theme JSON into the rule it prints, because media queries cannot read
+  custom properties.
+- A carousel saved before keeps today's layout and loop: `perView` stays the count at every width unless an editor
+  sets the tablet or phone count; the arrows clamp at the ends and advancing by itself wraps. Only two changes
+  reach it, because they are WCAG 2.2 AA defects: the Pause button when it advances by itself (2.2.2) and the
+  24px dot and 44px arrow targets (2.5.8); its dead controls are also hidden with scripts off. This is a named
+  exception to #652's third rule, which the owner may overrule through the coordinator. The phone and tablet
+  counts of US-BLK-03 apply to new carousels, and to saved ones only when an editor turns on "Fit the screen" or
+  sets a count. The changes are named in the changelog. Perego has corex-ui and corex-blocks off on its live site, and Muva
+  runs no corex-ui block and no portfolio kit (it has corex-blocks and corex-ui active), so no saved carousel of
+  either is reached.
+
+## #725 -- The ticker is a mode of the carousel, and its Pause is always shown
+
+**Date:** 2026-11-23. **Spec:** 149, slice 4 (G-010). **Decided:** by the waves 2 and 3 planning session.
+
+A ticker is the carousel in a mode that moves continuously at one of three named speeds, with the same sources and
+edge fade and no arrows or dots. Because it moves for more than five seconds, WCAG 2.2.2 requires a way to stop it:
+the Pause button is always shown, not only when a site asks. The copies that make the loop seamless are
+`aria-hidden` and `inert`. Under reduced motion and with scripts off it is a still row. It moves in the page's
+reading direction.
+
+*Not chosen.* A separate ticker block: a second set of sources and fades for one difference in movement. A CSS-only
+ticker: it cannot stop on focus or offer Pause, and the site withdrew it (its spec 001, FR-031).
+
+## #726 -- Reveal is a CoreX block setting that never hides content from a reader without the script
+
+**Date:** 2026-11-23. **Spec:** 149, slice 6 (G-012). **Decided:** by the waves 2 and 3 planning session.
+
+- A "Reveal" setting (none, fade, fade and rise; optionally the inner blocks one after another) on core's Group,
+  Cover, Columns, Media and Text, Image, Gallery and Query Loop and on CoreX's blocks, with the filter
+  `corex_reveal_blocks` for the list. It is a registered attribute (`register_block_type_args` and
+  `blocks.registerBlockType`), never written into saved HTML, and printed by `render_block` as a data attribute on
+  the block's first tag; one small stylesheet and script load only where it is used. With corex-ui off no block
+  turns invalid.
+- The script alone hides or moves a block, and only one that is out of view when it starts. A block in view at that
+  moment is shown as it is, so the first screen never flashes and the largest paint is not held back. With
+  scripts off, under reduced motion, in print and in the editor's canvas every block is in its end state, so the
+  canvas shows the page (#656). The start state is never fully transparent.
+- A block reveals when its top has come into view by the threshold share of the viewport height, or the threshold
+  share of the block is in view, whichever comes first, so a block taller than the viewport still reveals; the
+  threshold, the distance, the duration and the easing come from the approved drawing (149-D3) as tokens. Not offered inside a carousel, a ticker, a modal or a drawer.
+
+*Not chosen.* CSS that hides every revealed block until a class is added: content is lost when the script fails to
+load. `@media (scripting: enabled)` alone: the same loss when the script is blocked or late. A Reveal block that
+wraps sections: an extra level in every section and in the list view.
+
+## #727 -- Count-up is an option of `corex/stat` and an attribute any block may print
+
+**Date:** 2026-11-23. **Spec:** 149, slice 5 (G-012). **Decided:** by the waves 2 and 3 planning session.
+
+The page carries the final value as text; the script counts from zero to it once, keeping the value's prefix,
+suffix, grouping and digit script, hides the changing numbers from screen readers and keeps the final value's width.
+It is a registered script with a documented attribute, `data-corex-count-up`, so the Blackstone hero's stats scene
+(a site block) uses CoreX's script, as that site's spec requires, and never its own.
+
+## #728 -- Filters live inside the Query Loop they filter, as a form first; the address carries term ids
+
+**Date:** 2026-11-23. **Spec:** 149, slices 7a, 7b and 8 (G-009, US-BLK-07). **Decided:** by the waves 2 and 3 planning
+session.
+
+- The filter bar is placed inside the Query Loop and reads its id and query from block context, so two filtered
+  lists on one page never mix and no setting links them. It is a GET form that reloads the page without the
+  script; the script then updates the list in place, announces the count and adds Load more.
+- The address names each filter after the Query Loop's id (`filter-<id>-<taxonomy>`, `-year`, `-status`) and
+  carries term ids, never slugs: no lookup by an English slug (G-042 rules), and a term renamed or translated keeps
+  its links. A filtered address asks not to be indexed (`noindex, follow`), so a list does not become thousands of
+  indexed pages.
+- A filter applies only to the Query Loop that holds the filter bar (the server checks the loop's own inner blocks),
+  so a Chosen records carousel with the same id is never filtered. Two filtered loops with the same id on one page:
+  the editor warns and gives the second a new id; patterns CoreX ships carry no fixed `queryId`. The main query is
+  never changed: it runs before the template, so the bar is not known yet, and an empty filtered result never
+  becomes a 404 (core `WP::handle_404()` acts on the main query). The filters apply to a Query Loop whose parsed inner blocks hold a bar and whose own parameters are present (its
+  query runs in its post template, which may render before a bar placed below it); `noindex` and the header are set
+  once such a loop has rendered. An address with `filter-*` parameters and no bar in any loop changes nothing. An inheriting Query Loop that holds a
+  bar runs the main query's arguments with the filters as its own query while it renders, only on an archive, the
+  posts page or a search. *Not chosen:* `pre_get_posts` on the main query, which would filter an archive whose
+  template has no bar. A filtered address also sends
+  `X-Robots-Tag: noindex, follow`, so an SEO plugin that replaces core's robots tag does not drop it.
+- A Query Loop that holds a filter bar is navigated by CoreX's script only. Core disables client navigation
+  page-wide (`wp_interactivity_config('core/router')`) and its editor turns "Reload full page" back on by itself
+  (EnhancedPaginationModal) for a loop with a block that does not declare client navigation. Core builds
+  inner blocks, with their attributes, before `render_block_data` runs for them (`class-wp-block.php:171`, `:198`
+  and `:614`), so CoreX's `render_block_data` filter acts on every top-level block (`blocks.php:2474`) and walks
+  its parsed inner blocks, setting `enhancedPagination` to false on each `core/query` whose own inner blocks hold a
+  filter bar, at any depth (a loop nested in a Group, as `archive.html` nests it in `<main>`). That loop never asks
+  core for client navigation, core's router never intercepts its links, and CoreX's script handles them. CoreX draws no editor note (core shows its own); another loop keeps core's.
+- The filters fold into a "Filters" button and sheet on a phone only once the script runs; without it they stay the
+  form with Apply.
+- "Counts" is the number selected on each control (drawn as "2 selected"); counts per option are an option, counted
+  against the Query Loop's own query and cached.
+
+*Not chosen.* The Interactivity API router, for now: CoreX has no Interactivity code and Load more appends, which
+the router does not. Slugs in the address: readable, but a renamed or translated term breaks shared links. Faceted counts
+that follow every other filter: a query per option per change, for a number the design does not draw.
+
+## #729 -- Spec 149: what is CoreX's and what is the Blackstone site's
+
+**Date:** 2026-11-23. **Spec:** 149. **Decided:** by the waves 2 and 3 planning session, on the owner's test of
+2026-11-23 (what later products need is CoreX's, with complete scope).
+
+CoreX's: the record picker, the carousel's sources, sizes, controls and timing, the ticker, reveal, count-up and the
+filter blocks. The site's: its card patterns (`lens-card`, `story-card-bento`, `story-card-glass`), the bento
+layout, the coverflow style (on #724's classes), card hover dimming, and its story, event and office content model.
+
+## #730 -- Spec 149's slices and the line
+
+**Date:** 2026-11-23. **Spec:** 149. **Decided:** by the waves 2 and 3 planning session.
+
+Nine slices in #701's order: the picker (1), carousel sources (2), carousel options (3), the ticker (4), count-up
+(5), reveal (6), filters as a form (7a: the bar, the term filter, chips, the address, the server query, `noindex`;
+7b: year and status filters and counts per option), filters in the browser (8). Slices 1 and 2 draw nothing new
+and can be built before the owner sees a drawing; 3 to 8 wait for 149-D1 to 149-D4. Slice 1 waits on spec 136
+slice 4, which rewrites `posts/index.js`, and rests on spec 136 slices 1, 2a, 3 and 4. Measured with
+`git log v0.48.1..origin/main` on 2026-11-23, over the carousel, posts and stat blocks, `addons/corex-kit-portfolio`
+(3 files, spec 136 slices 1, 3 and 2a) and `theme/theme.json` (specs 121 and 134): each slice is carried to the
+line after wave 1. `main` has motion durations the line lacks (spec 121); the spec's tokens are new keys placed
+there by hand (#701) with literal defaults or presets the tag has, ending in a literal, and scripts fall back to a stated default (as #698). `v0.50.0` holds
+slices 1 to 6, and 7a, 7b and 8 when they are on `main` with them.
+
+## #731 -- Every visible value of a spec 149 block is a token a client theme can change
+
+**Date:** 2026-11-23. **Spec:** 149 (FR-080 to FR-087, SC-006). **Decided:** by the waves 2 and 3 planning session,
+on the gap coordinator's request from the Blackstone site's decision 29 (pixel parity with its Figma frames).
+
+The constitution already says styling comes from `theme.json` only. Spec 149 makes it testable for its blocks:
+- each size, colour, radius, gap, offset, speed, duration, easing, distance and threshold is a property
+  `--corex-<block>-<name>` on the block's root, defaulting to `settings.custom.<block>.<name>` in `theme/theme.json`,
+  so a client theme changes it in its own `theme.json` or in a block style, never by overriding CoreX's selectors;
+- defaults are literal values or presets that `v0.48.1` has, colours are presets so the dark variation applies,
+  and every `var()` in the style files carries the default as its fallback, so a theme without CoreX's tokens
+  still draws the blocks;
+- values a script needs (speed, durations, thresholds) are read from the computed property, never written in it;
+- the classes a style may target are a public contract in the two READMEs;
+- a fixture client theme overrides every token and a Playwright test reads each change from the computed style;
+  speeds, thresholds and durations are proved by FR-085's script test, which reads the value the script used;
+  a unit check fails on a raw length, colour, time or easing in the blocks' style files;
+- the drawings 149-D1 to 149-D4 name their values as these tokens, so the defaults they set are the ones shipped.
+
+*Not chosen.* Leaving restyling to a site's own CSS: it couples the site to CoreX's selectors and breaks on an update.
+
+## #732 -- The 2026-12-01 dependency advisories: thirteen closed by patched releases, glob 7 bounded, the simple-git four renewed
+
+**Date:** 2026-12-06. **Policy:** `SECURITY.md`, "Dependency advisories"; spec 056's order (fix what is
+compatible, bound the rest, keep major migrations separate). **Decided:** by the session that ran the pass, on the
+programme session's request, while the Blackstone gap programme is paused.
+
+**Why now.** "Validate dependency advisories" last passed on 2026-11-30 and has failed on every run since, with
+nothing changed in the tree: the weekly run on `main` on 2026-12-03 and both pull requests that ran it on
+2026-12-06, the docs-only PR #525 among them. Two things happened at once: thirteen advisories were published
+against the root npm tree between 2026-12-01 and 2026-12-04 (fourteen findings, since `ws` is listed once per
+major), and the review date of the four `simple-git` exceptions of #244, 2026-11-30, passed. The gate reported
+eighteen violations: fourteen UNBOUNDED and four EXPIRED. Composer and the docs site had none. It is still not a
+required check, so it went red without stopping a merge.
+
+**Closed by a patched release (thirteen findings).** `npm audit fix` itself was run and set aside: it also moved
+`@wordpress/env` to 11.17.0 and the whole Playground family to 3.1.67, thirty-one packages that close no advisory.
+`npm update --package-lock-only` with the affected names, on npm 10 as CI runs it, moved only these:
+
+| Package | Advisory | Before | After | How |
+|---|---|---|---|---|
+| `cross-spawn` | GHSA-ghv9-86vm-4v8m (critical), GHSA-m6qr-m48x-3xhh, GHSA-w3gc-668g-rf8f (high) | 7.0.6 | 7.1.2 | inside the range its six consumers ask for |
+| `minimatch` | GHSA-cf2h-pxjq-68xw (high), GHSA-c859-jr93-m5j4, GHSA-hqmv-qgp3-jx75 (moderate) | 11.0.5 | 11.0.10 | in range; the override's floor goes from `^11.0.1` to `^11.0.8` |
+| `glob` 14 | GHSA-qxr8-q827-836c, GHSA-c6wh-w8c3-cv3g (moderate) | 14.0.4 | 14.0.7 | in range; the override's floor goes from `^14.0.2` to `^14.0.6` |
+| `terser` | GHSA-6jpm-p5cq-9q44 (moderate) | 5.49.0, and 5.51.2 under `@wordpress/scripts` | one 5.51.4 | in range for all three webpack minifier plugins |
+| `http-proxy-middleware` | GHSA-hvp5-3mrg-q5hg (high), GHSA-vp89-2qrg-8fwc (moderate) | 4.2.0 | 4.2.2 | in range for `webpack-dev-server`; it asks for `httpxy` 0.5.6 |
+| `fast-xml-parser` | GHSA-7cfw-w2rf-f3jc (moderate) | 5.12.0 | 5.12.1 | in range for `@php-wasm/cli-util`; it asks for `fast-xml-builder` 1.3.2, and `xml-naming` moved to 0.3.1 with them |
+| `ws` 7 | GHSA-37g9-w4hg-h9qr (high) | 7.5.13 | 7.5.14 | in range for `lighthouse` and `webpack-bundle-analyzer` |
+| `ws` 8 | the same | 8.21.0, and 8.22.0 under `puppeteer-core` | one 8.23.1 | a new override, below |
+
+**One new override: `ws@>=8.0.0 <9.0.0`: `^8.23.0`.** `@php-wasm/node` and `@php-wasm/xdebug-bridge` pin `ws` to
+exactly 8.21.0 in 3.1.47, the installed release, and still in 3.1.67, the latest, so no update of `@wordpress/env`
+or Playground moves it.
+The key is scoped to major 8 so the 7.x copies stay where their consumers want them, and its range contains the
+replacement (the trap #514 records). It was tested the way #244 asks: `@php-wasm/node` was loaded on the overridden
+tree and PHP 8.3 inside it fetched a page from a local HTTP server, which travels through the package's own
+`WebSocketServer` and `WebSocket` client on `ws` 8.23.1. It answered. `@php-wasm/xdebug-bridge`, which starts the
+same `WebSocketServer`, was only loaded. Remove the override when `@php-wasm/node` asks for 8.23.0 or later.
+
+**Bounded, new (one).** `glob` 7.2.3, GHSA-c6wh-w8c3-cv3g (moderate), exposure `unreachable`, review by 2027-02-28.
+The advisory covers every release up to 14.0.5 and names one patched release, 14.0.6. glob 7 is asked for by one
+package, `npm-packlist` 3.0.0, which `@wordpress/scripts` requires in 36.1.0, installed, and still in 37.3.0, its
+latest release, and which calls glob with a callback, a signature glob dropped in 9.0.0, so the `glob` override cannot be widened to it.
+`npm-packlist` calls glob in one place with `dot`, `cwd` and `nocase` and never with `ignore`, where the defect
+is, and the only file that loads `npm-packlist` is `wp-scripts plugin-zip`, which nothing in CoreX runs.
+
+**Renewed (four), and this is the part to read.** The four `simple-git` exceptions of #244 (two critical) are
+renewed to 2027-01-15 with the same exposure and control, re-checked: `wp-env.json` still names one git source,
+no workflow runs wp-env, nothing under `node_modules` ships. Their old text is no longer true and was rewritten:
+a fixed release now exists. `@wordpress/env` 12.0.0 and later depend on `simple-git` `^4.0.2`; 11.17.0, the last
+11.x, still asks for `^3.32.3`, so nothing inside `^11.12.0` has the fix and the override still breaks
+`wp-env start` (#244). Taking `@wordpress/env` 12 is a major bump of a tool no CI job runs. It has to be measured
+with `wp-env start` against a running Docker, which was not running on the machine this pass ran on, and spec 056
+keeps a major migration out of an advisory pass. So this is a renewal of a risk the owner accepted on 2026-10-07,
+with a short date, not a statement that no fix exists. The change that removes all four is Dependabot's #422
+(`@wordpress/env` 12) with `wp-env start` measured; #450 (`simple-git` 4 alone) is the override #244 disproved.
+
+**What ships.** `npm run build` from `main`'s lockfile and from this one, every file under the workspaces'
+`build/` directories hashed: 183 files, 181 byte-identical. The two that differ are
+`addons/corex-assistant/build/blocks/assistant/view.js` and its `view.asset.php`, by one string each: the `?ver=`
+of the chat chunk that `view.js` loads on demand, and the version of `view.js` that follows from it. The chunk
+itself, `chat.js`, is byte-identical. `terser-webpack-plugin` mixes the minifier's version into every chunk's hash,
+so a terser release changes that query string without changing a byte of minified code. Proved by putting
+terser 5.49.0 back into the otherwise unchanged tree: both files returned to `main`'s hashes. A browser fetches
+the assistant's two scripts once more after the update, and nothing else follows.
+
+**Not chosen.**
+- `npm audit fix` as it stands: it widens the change by thirty-one packages for no finding.
+- An exception for `ws` under `@php-wasm/node`: a patched release in the same major exists and the consumer
+  runs on it, so the override is the fix.
+- Widening the `glob` override to 7.x: it would hand `npm-packlist` a function with another signature.
+- `@wordpress/env` 12 in this pass, for the reasons above.
+
+**Checked on the final tree.** `npm run verify:dependencies`: PASS, Composer 0, docs site 0, root five findings
+under five exceptions. The lockfile is the same after three `npm install --package-lock-only` runs on npm 10.
+npm 11 flips one unrelated flag on `typescript` (`devOptional` to `dev`), on `main` as well; `main`'s value is kept.
+
+| Check | Result |
+|---|---|
+| `npm run verify:dependencies` | PASS: Composer 0, docs site 0, root 5 findings under 5 exceptions |
+| `npm ci` on npm 10, from the new lockfile | installs |
+| `npm run build`, compared file by file with a build from `main`'s lockfile | 183 files, 181 byte-identical, 2 differing by a version string (above) |
+| `npm run lint:js`, `npm run lint:css` | no errors |
+| `npm run test:js -- --no-cache --coverage`, on `main`'s lockfile and on this one | 154 suites, 1925 passed, 2 skipped both times; the same 193 files covered, with the same line, statement and branch totals, which is how the `glob` and `minimatch` moves inside Jest were checked |
+| The unit suite (Pest) | 4669 passed |
+| Consumers loaded on the new tree | `webpack-dev-server` with `http-proxy-middleware` 4.2.2, `webpack-bundle-analyzer` and `lighthouse` with `ws` 7.5.14, `puppeteer-core` with `ws` 8.23.1, `@php-wasm/cli-util` with `fast-xml-parser` 5.12.1, `@php-wasm/xdebug-bridge`; `wp-env --version` answers 11.16.0 |
+| `cross-spawn` 7.1.2 on Windows | the build, both lints and Jest ran through it (`wp-scripts` starts each script with it); it also started a `.cmd` shim and passed four arguments with quotes, backslashes, `&`, `\|` and `%` to a child unchanged |
+
+Not run: `wp-env start` (Docker was not running; nothing under `@wordpress/env` changed version), the browser suite
+and the integration suite, which CI runs.
+
+## #733 -- A builder run is capped, and a cut-off run is continued by a fresh builder
+
+**Date:** 2026-12-06. **Spec:** none (agent tooling, Framework Mode). **Decided:** by the owner, in the gap
+programme's resume budget rules (from the token rules measured on Mizzey: most builder cost came from steps over
+300k tokens of context, and about a fifth from the prompt cache expiring after waits over five minutes).
+
+- `.claude/agents/corex-builder.md` sets `maxTurns: 120` and `autoCompactWindow: 150000` in its frontmatter.
+- A builder never waits more than four minutes for anything; a long command runs in the background.
+- A builder that cannot finish stops at a green point and reports for a reader who did not see its run; the
+  orchestrator continues it with a FRESH builder and a new brief, never by resuming the old one.
+- The orchestrator sizes each slice to one capped run before briefing it, and cuts a slice that will not fit
+  (likely spec 137 slice 4 and spec 136 slice 9).
+
+*Not chosen.* Resuming a long builder: it re-reads its whole history at every step, which is where the cost was.
+
+## #734 -- `@wordpress/env` 12 is taken, measured against Docker, and the four simple-git exceptions are deleted
+
+**Date:** 2026-12-06. **Policy:** `SECURITY.md`, "Dependency advisories"; spec 056 (a major migration is its own
+change). **Decided:** by the session that ran the change, on the programme session's request, the same day as #732.
+
+**What #732 left owed.** The four `simple-git` exceptions of #244 (GHSA-x6jw-m9v5-85vh and GHSA-v5rq-49vh-5v5c,
+critical; GHSA-g4wm-2vf7-vfgr and GHSA-858h-whjf-mvg5, high) were renewed to 2027-01-15 because the fix sits one
+major of `@wordpress/env` away and Docker was not running to measure it. Docker Desktop 28.0.1 was started for this
+change, so the measurement was made and the exceptions are removed, not renewed again.
+
+**The change.** `package.json` asks for `@wordpress/env` `^12.3.0` (was `^11.12.0`; installed 11.16.0, now
+12.3.0, the latest release, published 2026-12-02). The lockfile was resolved with npm 10
+(`npm install --package-lock-only`) and compared with `main`'s entry by entry: 1815 entries before, 1817 after,
+31 versions moved, 4 entries added, 2 removed, one flag added. Every move is under `@wordpress/env`:
+
+| Move | Why |
+|---|---|
+| `@wordpress/env` 11.16.0 to 12.3.0 | the change itself |
+| `simple-git` 3.36.0 (nested under `@wordpress/env`) removed, 4.2.0 added at the root | 12.x asks for `^4.0.2`; nothing else asks for `simple-git`, so it is hoisted |
+| `@simple-git/argv-parser` 1.1.1 (nested) removed, 3.1.0 added at the root | `simple-git` 4.2.0 pins it exactly |
+| `js-yaml` 5.5.0 and `argparse` 3.0.4 added under `@wordpress/env` | 12.3.0 asks for `js-yaml` `^5.5.0` (11.16.0 asked for `^3.15.2`); the root copy, 3.15.2, stays for `@istanbuljs/load-nyc-config` |
+| 18 `@php-wasm/*` and 6 `@wp-playground/*` packages, 3.1.47 to 3.1.67 | 12.3.0 asks for `@wp-playground/cli` `^3.1.56`, and the Playground packages pin each other exactly |
+| `fs-ext-extra-prebuilt` 2.2.7 to 2.2.17, `nan` 2.28.0 to 2.30.0 | `@php-wasm/node` 3.1.67 asks for `~2.2.15` (3.1.47 pinned 2.2.7); `nan` is its dependency and was resolved with it |
+| `isomorphic-git` 1.44.12 to 1.45.3, `async-lock` 1.4.1 to 1.5.0 | `@wp-playground/storage` was replaced, so the root override `isomorphic-git` `^1.38.6` (#514) was resolved again, and `async-lock` with it. Nothing loads the installed copy (#514) |
+| `@types/aws-lambda` 8.10.162 to 8.10.164, `semver` 7.8.5 to 7.8.6 under `jsonwebtoken` | both sit under `octokit`, which `@wp-playground/storage` brings; resolved again with it, inside the ranges asked for |
+| `@octokit/webhooks-types` 7.6.1 gains a `deprecated` note | same subtree; the registry marks that release unsupported and npm records it when it resolves the entry again |
+
+One thing npm 10.9.11 does on its own was not kept: it flips `typescript` from `devOptional` to `dev`, on `main`'s
+own lockfile too (measured: the same command on `main`'s two files changes that flag and nothing else), so `main`'s
+value stays, as in #732. With that flag put back the lockfile is otherwise the one npm 10 writes, three runs alike.
+The tree holds no `simple-git` 3 and no `@simple-git/argv-parser` 1.
+
+**wp-env's changelog, 11.16.0 to 12.3.0, against how CoreX uses it** (`npm run env:start` and `env:stop`,
+`wp-env.json`, the wp-env setup guide):
+
+| Release | Change | For CoreX |
+|---|---|---|
+| 11.17.0 | `mariadbVersion` option; a `phpVersion` that is not a plain version number is refused | `wp-env.json` sets `"phpVersion": "8.3"`, a plain number, and no `mariadbVersion`: nothing to change |
+| 11.17.0 | `-T` passed to `docker compose exec` when stdin is not a terminal | `wp-env run cli ...` worked from a shell with no terminal on both versions |
+| 11.17.0 | changelog lists "Update `simple-git` to v4" | the published 11.17.0 still depends on `^3.32.3` (`npm view`); only 12.0.0 and later depend on 4 |
+| 12.0.0, breaking | Node.js `>=22.13.0` | `package.json` already asks for `>=22.22.2` and CI runs Node 22. The wp-env setup guide still said "LTS (>= 20)": corrected here |
+| 12.0.0 | the PHPUnit test library comes from the `X.Y` branch for a pre-release | CoreX does not use wp-env's PHPUnit library |
+| 12.1.0 | an experimental `php` runtime without Docker | not used; the default runtime is still Docker |
+| 12.2.0 | the phpMyAdmin image is no longer pulled when phpMyAdmin is off | `wp-env.json` does not enable it; one image less to download |
+| 12.3.0 | `reset` and `clean` exit non-zero when they fail; `js-yaml` 5 writes the generated `docker-compose.yml` | the generated file was read by Docker Compose in the measurement below |
+
+The default ports (8888, 8889), the keys of `wp-env.json` that CoreX uses (`core`, `phpVersion`, `plugins`,
+`themes`, `config`) and the container's PHP (8.3.37) are the same on both versions.
+
+**Measured, before and after.** Windows 11, Docker Desktop 28.0.1, Node 24.21.0, the same checkout, each tree
+installed with `npm ci` on npm 10; the environment was removed with `wp-env cleanup --force` between runs.
+
+| Step | `@wordpress/env` 11.16.0, `simple-git` 3.36.0 (`main`) | 12.3.0, `simple-git` 4.2.0 (this change) |
+|---|---|---|
+| `npm run env:start` | exit 0 in 427 s (first run, images downloaded); warns "could not find a .wp-env.json configuration file" | exit 0 in 232 s; the same warning |
+| what that started | WordPress 7.1.5, PHP 8.3.37, no CoreX plugin or theme; 8888 and 8889 answer 200 | the same |
+| `npm run env:stop` | exit 0, no container left running | the same |
+| `wp-env start --config wp-env.json` | exit 0 in 173 s | exit 0 in 166 s |
+| what that started | WordPress 7.3-alpha-65942 cloned from `WordPress/WordPress#master`; `corex-core`, `corex-blocks`, `corex-config` 0.48.1 active; the CoreX theme installed; 8888 and 8889 answer 200 | the same, row for row (5 plugin rows, 18 theme rows) |
+| `wp-env start --config wp-env.json --update` | exit 0 in 59 s, the same lists after it | exit 0 in 56 s, the same lists after it |
+| `wp-env stop`, then `cleanup --force` | exit 0, no container left | the same |
+
+The second pair of rows is the one that exercises `simple-git`: a git source is cloned by `lib/download-sources.js`,
+and the test library by `lib/runtime/docker/download-wp-phpunit.js`. 12.3.0 calls
+`const { simpleGit } = require( 'simple-git' )`, the named export 4.x has, where 11.16.0 called the package as a
+function, which is why the override alone failed in #244.
+
+**What the measurement also showed, and this change does not fix.** `npm run env:start` does not read
+`wp-env.json`, on either version: the script passes no `--config`, wp-env looks for `.wp-env.json`, and the
+committed file has no leading dot. PROGRESS had this as read from the source and not run; it is now measured. The
+wp-env setup guide, `README.md` and `docs/internal/COREX-FRAMEWORK.md` describe a start that maps CoreX, and it
+does not unless `--config wp-env.json` is passed. Renaming the file touches some fifteen documents and specs that
+name it, so it is a change of its own; `PROJECT-STATUS.md` and PROGRESS say so until it lands.
+
+**The policy file.** The four `simple-git` entries are deleted; they would report STALE on a tree without
+`simple-git` 3. One exception is left, `glob` 7.2.3 (#732, review by 2027-02-28). The `ws@>=8.0.0 <9.0.0` override
+stays: `@php-wasm/node` and `@php-wasm/xdebug-bridge` still pin `ws` 8.21.0 exactly in 3.1.67. It was tested again
+on the new pair, as #244 asks: `@php-wasm/node` 3.1.67 was loaded and PHP 8.3.37 inside it fetched a page from a
+local HTTP server through `ws` 8.23.1. It answered. `@php-wasm/xdebug-bridge` was only loaded, and
+`wp-playground-cli --version` answers 3.1.67.
+
+**What ships.** `npm run build` from `main`'s lockfile and from this one, every file under the workspaces'
+`build/` directories hashed: 183 files, all byte-identical. Nothing under `@wordpress/env` is part of the build.
+
+**Not chosen.**
+- Dependabot's #450 (`simple-git` 4 under `@wordpress/env` 11): the override #244 disproved.
+- Dependabot's #422 as it stands (12.1.0): two releases behind, and its branch conflicts with `main`. Both are
+  closed in favour of this change.
+- Holding the Playground packages at 3.1.47: 12.3.0 does not allow anything below 3.1.56.
+- Fixing `npm run env:start` here: it is a different defect, older than this change, with its own set of files.
+
+**Checked on the final tree.** `npm run verify:dependencies`: PASS, Composer 0, docs site 0, root one finding under
+one exception. `npm run lint:js` and `npm run lint:css`: clean. Jest: 154 suites, 1925 passed, 2 skipped. Pest
+(`php -d memory_limit=-1 vendor/bin/pest`): 4669 passed. Not run locally: the browser suite and the integration
+suite, which CI runs and which do not use wp-env.
+
+## #735 -- The wp-env configuration is named `.wp-env.json`, and CoreX not starting under wp-env is recorded, not fixed here
+
+**Date:** 2026-12-06. **Follows:** #734, which measured the defect and left it for a change of its own.
+**Decided:** by the session that ran the change, on the programme session's request.
+
+**The defect.** `npm run env:start` is `wp-env start` with no `--config`. `@wordpress/env` looks for a file named
+`.wp-env.json` in the directory it is run in (`lib/config/parse-config.js`, `getConfigFilePath()`), and the
+committed file was `wp-env.json`. So the script warned "could not find a .wp-env.json configuration file" and
+started WordPress 7.1.5 with no CoreX plugin or theme (#734's table). The file has had that name since it was
+added on 2026-06-08 (`c7acfcaa`); the setup guides, `README.md` and `docs/internal/COREX-FRAMEWORK.md` described a start that never
+happened.
+
+**The change.** `git mv wp-env.json .wp-env.json`, its content unchanged. `package.json` is not touched: the two
+scripts stay `wp-env start` and `wp-env stop`, and `wp-env run`, `reset`, `destroy` and `status` found the file
+the same way in the measurement below. `.gitignore` already ignores `.wp-env.override.json` and not `.wp-env.json`; there is no
+`.distignore`; `scripts/build-shared-host-dist.mjs`, the workflows and the tests do not read the file under
+either name.
+
+**Measured after the rename.** Windows 11, Docker Desktop 28.0.1, Node 24.21.0, `@wordpress/env` 12.3.0, the
+tree installed with `npm ci` on npm 10, no environment left from an earlier run.
+
+| Step | Result |
+|---|---|
+| `npm run env:start` | exit 0 in 180 s; no missing-configuration warning; "WordPress development site started at http://localhost:8888", "WordPress test site started at http://localhost:8889" |
+| `npx wp-env run cli wp core version` | `7.3-alpha-65943`, cloned from `WordPress/WordPress#master` |
+| `npx wp-env run cli wp plugin list --status=active --field=name` | `corex-blocks`, `corex-config`, `corex-core`; the same three on the tests site (`tests-cli`) |
+| `npx wp-env run cli wp theme list` | the CoreX theme is listed as `theme`, version 0.48.1, inactive; `wp theme activate theme` answers "Switched to 'Corex' theme." |
+| `http://localhost:8888/` and `http://localhost:8889/` | 200 and 200; `/wp-login.php` 200 |
+| PHP, `WP_DEBUG` | 8.3.37, `true` |
+| `npx wp-env reset all` | exit 0 in 36 s; `clean all` does the same and reports "The `clean` command is deprecated. Use `reset` instead." |
+| `npm run env:stop` | exit 0; `docker ps -a` lists no container, and neither port answers |
+| `npx wp-env destroy --force` | exit 0; no container, volume or network left, and the images it built are removed |
+
+wp-env 12.3.0 prints one warning that is not about the file: it starts a development and a tests environment by
+default, calls that deprecated, and suggests `"testsEnvironment": false`. Both environments are kept: the guides
+name port 8889, and removing one is a different decision.
+
+**What the measurement found, and this change does not fix: CoreX does not start under wp-env.** The plugin list
+says "active" and that is all. `corex-core.php`, `corex-blocks.php` and `corex-config.php` load the autoloader from
+`<plugin>/vendor/autoload.php` or from two directories up, which is the repository's root in a native setup and
+`wp-content/` in a shared-host package. In the container that is `wp-content/vendor/autoload.php`, and the
+configuration maps the three plugin folders and the theme and nothing else. With no autoloader the plugins do
+nothing, as they are written to. In the container `class_exists( 'Corex\\Boot' )` is false and `wp corex`
+answers "'corex' is not a registered wp command". #734 recorded "three plugins active" and did not ask whether
+anything ran; this is the same kind of finding one step further in.
+
+What was tried, through an untracked `.wp-env.override.json`, so that the next change starts from a
+measurement:
+
+| `mappings` added | Result |
+|---|---|
+| `wp-content/vendor`, `wp-content/packages` | `Corex\Boot` loads and `wp corex` lists its commands; PHP warns on every request that it cannot open classes under `plugins/corex-forms/src` and `addons/corex-email/src`, which the optimised class map names and the container does not hold |
+| those two, `wp-content/addons` and `wp-content/plugins/corex-forms` | no warning in `debug.log` after the start; `wp corex doctor` passes with one recommendation (no `brand.json`); 8888 and 8889 answer 200; `corex-forms` is listed inactive |
+
+`composer install` also ran to the end inside the `cli` container (Composer 2.11.3, PHP 8.3.37) on a copy of
+`composer.json` and `composer.lock`, so the autoloader can be made without PHP on the host.
+
+**Why it is not committed here.** It is a different defect with its own decisions, and each changes what the
+guides promise: whether the autoloader comes from Composer on the host (the wp-env guide promises "only Docker
+and Node") or from Composer in the container; whether `corex-forms` and the add-ons are mapped only so that the
+class map resolves, or activated; whether the theme is mapped under the name `corex` and activated at start. The
+rename is true whichever way those go.
+
+**The documents.** Every current document that named the file follows it: `README.md`, `CONTRIBUTING.md`,
+`PROJECT-STATUS.md` (and the docs site's copy, generated), `PROGRESS.md`, `docs/internal/COREX-FRAMEWORK.md`,
+the setup guides under `docs/en/00-getting-started/` and the docs site's getting-started pages. History is left
+as written: earlier entries of this file, released changelog entries and finished specs name the file as it was
+then. Corrected with it, because the measurement disproved or dated them:
+
+- `README.md`, `docs/internal/COREX-FRAMEWORK.md` and the docs site's company-site page said wp-env matches CI.
+  No workflow uses wp-env; CI installs WordPress with `.github/actions/provision-wordpress`.
+- The wp-env guide showed `corex-framework@0.1.0` and a theme row `corex | active | 0.1.0`. Its samples are now
+  what was printed, with the version left as a placeholder so that it does not date again; the theme step is
+  the activation that is needed; `clean all` is `reset all`; and the guide, the index page, `README.md`, the docs
+  site's wp-env page, `PROJECT-STATUS.md` ("Known open items") and `PROGRESS.md` ("Open, and not hidden") say that
+  CoreX does not start there yet.
+- `linux.md`, `macos.md`, `windows-wamp.md` and `windows-xampp.md` said Node "LTS (>= 20)" with `v20.11.0`.
+  `package.json` asks for `>=22.22.2`, and Node.js 22.22.2 ships npm 10.9.7 (nodejs.org's release index). The Linux
+  guide's NodeSource script is `setup_22.x`.
+
+**Not chosen.**
+- Passing `--config wp-env.json` in the two npm scripts: `npx wp-env run`, `reset` and `destroy`, which the
+  guides also give, would still not find the file.
+- Adding `"testsEnvironment": false` to quiet the deprecation warning: it removes the site on port 8889.
+- Committing the four `mappings`: see above.
+
+**Checked on the final tree.** Jest, `npm run verify:dependencies` and `docs-guard` on the diff; the results are
+in the pull request. Docker was left as it was found, except that `destroy` also removed the cached
+`mariadb:lts` image, which wp-env pulls again at the next start.
+
+## #736 -- `.wp-env.json` mirrors the repository under `wp-content/`, so CoreX starts under wp-env
+
+**Date:** 2026-12-06. **Follows:** #735, which measured that CoreX did not start under wp-env and left the fix
+for a change of its own. **Decided:** by the session that ran the change, on the owner's "Yes, fix it".
+
+**The defect.** A CoreX plugin loads its classes from `<plugin>/vendor/autoload.php` or from the `vendor/` two
+directories above itself: the repository's root in a native setup, `wp-content/` in a shared-host package and in
+the container. `.wp-env.json` mapped `corex-core`, `corex-blocks`, `corex-config` and the theme, and nothing at
+`wp-content/vendor`. A plugin that finds no autoloader does nothing, by design, so WordPress listed three
+active plugins and CoreX never ran: `class_exists( 'Corex\\Boot' )` was false and `wp corex` was not a registered
+command. It had been so since the file was added on 2026-06-08.
+
+**The rule the file now keeps.** The root autoloader's paths are relative to the folder that holds `vendor/`.
+So every directory `composer.json` autoloads from has to sit under `wp-content/` at the path it has in the
+repository. The file:
+
+| Entry | Why |
+|---|---|
+| `plugins`: `corex-core`, `corex-blocks`, `corex-config`, `corex-forms` | wp-env mounts each under `wp-content/plugins/`, which is the path `composer.json` gives it, and activates it. `corex-forms` is the fourth because `Corex\Boot` lists `FormsServiceProvider` among the core providers: with it missing CoreX logs "Provider [Corex\Forms\FormsServiceProvider] failed to register" on every request (#735's first trial) |
+| `mappings`: `wp-content/vendor` | the autoloader itself |
+| `wp-content/packages/cli` | `Corex\Cli\`, the `wp corex` commands |
+| `wp-content/addons` | the thirteen add-on namespaces. Core code names add-on classes (an event of `corex-email`, for one), and an optimised class map written on the host names their files, so PHP warned on every request while the folder was missing. The add-ons are not in `wp-content/plugins`, so WordPress does not list or activate them |
+| `wp-content/composer.json`, `wp-content/composer.lock` | so that Composer in the container can write `vendor/`: the wp-env guide promises "only Docker and Node" |
+| `wp-content/themes/corex` (was `themes: [ "./theme" ]`) | the theme is named `corex` in every other setup and guide; wp-env named it `theme`, after its folder |
+
+**Test first.** `tests/wp-env-config.test.js` derives the mounts the way wp-env does (a plugin under
+`wp-content/plugins/<folder>`, a mapping where it says) and asserts that rule for every namespace of
+`composer.json`, plus the autoloader, the two Composer files, the theme's name, and that no mapped source is
+missing from the repository. Against the old file: 19 failed, 4 passed. Against the new one: 23 passed. No workflow starts
+wp-env, so this test is what stops a new add-on or plugin from being added to `composer.json` and not to the
+file.
+
+**Measured.** Windows 11, Docker Desktop 28.0.1, Node 24.21.0, `@wordpress/env` 12.3.0, no environment left
+from an earlier run, and the repository's `vendor/` moved away first, so that the path with no PHP on the host
+is the one measured.
+
+| Step | Result |
+|---|---|
+| `npm run env:start` | exit 0 in 227 s (the `mariadb` image was downloaded again); it creates an empty `vendor/` in the repository |
+| before Composer | four plugins listed as active; `wp corex` not registered; `http://localhost:8888/` answers 200 |
+| `npx wp-env run cli --env-cwd=wp-content composer install` | exit 0 in 83 s; `vendor/autoload.php` is in the repository |
+| `npx wp-env run cli wp corex doctor` | passes with one recommendation (no `brand.json`); the tests site (`tests-cli`) answers `wp corex` too |
+| `npx wp-env run cli wp theme list` | `corex`, 0.48.1, inactive; `wp theme activate corex` answers "Switched to 'Corex' theme." |
+| `http://localhost:8888/`, `:8889/`, `/wp-login.php` | 200, 200, 200; the front page prints no PHP notice and loads its assets from `wp-content/themes/corex/` |
+| `/?rest_route=/` | lists the namespace `corex/v1` |
+| `wp db tables` | eight `wp_corex_*` tables |
+| signed in as wp-env's default admin | `/wp-admin/` lists thirteen distinct `admin.php?page=corex-*` links; `corex-settings`, `corex-forms` and `corex-addons` answer 200 with no PHP notice |
+| `wp-content/debug.log` | not written: no warning or notice from start to stop |
+| `php vendor/bin/pest tests/Unit/Theme/ThemeFaviconTest.php` on the host, with the `vendor/` the container wrote | 7 passed |
+| `npx wp-env reset` | the four plugins are active again; the active theme is WordPress's default, so `wp theme activate corex` is repeated |
+| `npm run env:stop`, `npx wp-env destroy --force` | exit 0 and 0; no container or volume left |
+
+The other path, a `vendor/` written by `composer install` on the host and mapped in, is #735's second trial: no
+warning, `wp corex doctor` passing.
+
+**Decided with it.**
+- **Composer runs in the container or on the host; the file serves both.** The guide gives the container
+  command as its step 3 and names the host command as the alternative. `README.md` keeps `composer install` on
+  the host, since its reader has PHP.
+- **The theme is not activated by the configuration.** wp-env has no key for the active theme. A
+  `lifecycleScripts.afterStart` command would activate it at every start, a developer's own choice of theme
+  included, and would fail the start when it fails. One command, once, in the guide.
+- **Composer is not run by the start either**, for the same reason: a step the reader sees can be read when it
+  fails.
+- **The add-ons stay off.** Activating thirteen add-ons is a different environment from "the framework's
+  plugins", and the browser suite's own install (`.github/actions/provision-wordpress`) is where they all run.
+
+**Not chosen.**
+- Mapping the whole repository at one path and pointing the plugins at it: the plugins look two directories up,
+  and changing where they look is a change to shipped code for a development tool.
+- `--no-dev` in the guide's Composer command: it would delete Pest from a `vendor/` the host also uses.
+- Mapping `tests/` for `Corex\Tests\`: it is `autoload-dev`, nothing in the container runs the suite, and the
+  host run above passes without it.
+- `"testsEnvironment": false`: as in #735.
+
+**Left open, and said in PROGRESS.** wp-env is still measured by hand. A workflow that starts it would need
+Docker image builds on every run; the test above covers the one rule that broke.
+
+**The documents.** The wp-env guide (steps 3 to 5 are new or rewritten, as they were run), the docs site's wp-env
+page, the setup index (the guide is marked verified, with what was not repeated), `README.md`,
+`CONTRIBUTING.md` ("four framework plugins"), `PROJECT-STATUS.md` (the open item of #735 is removed, the
+advisories section says how it ended), `PROGRESS.md` and `CHANGELOG.md`.
+
+**Checked on the final tree.** Jest, `npm run verify:dependencies`, `test-guard` on the test and `docs-guard`
+on the diff; the results are in the pull request.
+
+## #737 -- The owner approves the tabs' and the dialogs' drawings; spec 136 slices 6b and 8 may be built
+
+**Date:** 2026-12-07. **Spec:** 136 (FR-035, FR-037 to FR-039), gap G-004. **Decided:** by the owner, "approve D-1
+and D-2", from the overview pictures and the canvas (https://claude.ai/artifact/8sPr5RpxWqMWVWbweeaRz8), relayed
+by the Blackstone planning session to the gap programme's coordinator.
+
+- D-1 (tabs that advance by themselves, seven boards) is recorded in `design/handoffs/spec-136-tabs.md`; slice 6b
+  builds from it.
+- D-2 (the modal and the drawer holding blocks, ten boards) is recorded in `design/handoffs/spec-136-dialogs.md`;
+  slice 8 builds from it, after the drawer is added to the design system.
+- Both keep the kit's rule (DECISIONS #652): nothing moves by itself unless a site turns it on, never under
+  reduced motion, always with a control a person can see.
+- Neither slice jumps the queue: the programme's order and its one-builder-at-a-time budget stand.
