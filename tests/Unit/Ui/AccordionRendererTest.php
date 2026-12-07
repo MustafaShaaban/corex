@@ -143,10 +143,10 @@ it('FR-039: an old accordion with nothing in it prints nothing', function () {
         ->and($renderer->render([], '', accordionBlock()))->toBe('');
 });
 
-it('FR-039: an old accordion saved as delimited text still renders (the shape before spec 029)', function () {
+it('FR-039: an old accordion saved as delimited text prints nothing; only the editor migrates it (DECISIONS #683)', function () {
     $html = (new AccordionRenderer(new AccordionItemMarkup()))->render(['items' => "Q | A\nTitle only"], '', accordionBlock());
 
-    expect($html)->toBe('<div class="corex-accordion">' . accordionItemHtml('Q', 'A') . accordionItemHtml('Title only') . '</div>');
+    expect($html)->toBe('');
 });
 
 it('FR-031, FR-032: an old accordion takes the heading level and one name for all its items', function () {

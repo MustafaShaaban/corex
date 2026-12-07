@@ -40,10 +40,14 @@
 	}
 
 	// A question drawn as a heading (FR-032) looks as plain text does: the
-	// heading level is for the page outline, not for its size.
-	&__question {
+	// heading level is for the page outline, not for its size. The selector
+	// weighs 0,4,0 so it beats the theme's Arabic heading rule (0,3,0, line
+	// height 1.3, printed after this sheet), which would otherwise squeeze a
+	// heading question in right-to-left.
+	& #{&}__item > #{&}__summary > #{&}__question {
 		margin: 0;
 		font: inherit;
+		line-height: inherit;
 		letter-spacing: inherit;
 		color: inherit;
 	}

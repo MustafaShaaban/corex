@@ -349,6 +349,18 @@ for ( const arabic of [ false, true ] ) {
 				: iconBox.x > questionBox.x + questionBox.width
 		).toBe( true );
 
+		// A question drawn as a heading has a plain question's line height: in Arabic the
+		// theme's heading rule (line height 1.3) does not reach it.
+		const lineHeightOf = ( locator ) =>
+			locator.evaluate(
+				( element ) => window.getComputedStyle( element ).lineHeight
+			);
+		expect(
+			await lineHeightOf(
+				page.locator( '.cx136-one .corex-accordion__question' ).first()
+			)
+		).toBe( await lineHeightOf( question ) );
+
 		// Open, it points down in both, after its transition.
 		await summary.click();
 		await expect
