@@ -72,6 +72,23 @@ function corexListsCorexPatternSlugs(): array
     return ParentPatternsHider::slugs(wp_get_theme('corex')->get_block_patterns());
 }
 
+/**
+ * Each pattern of the CoreX theme's folder, and whether its own file offers it in the inserter: a mega
+ * menu panel's content says `Inserter: no` (spec 137, FR-019), every other pattern leaves it out.
+ *
+ * @return array<string, bool>
+ */
+function corexListsCorexPatternsAsFiled(): array
+{
+    $filed = [];
+    foreach (wp_get_theme('corex')->get_block_patterns() as $pattern) {
+        $own = $pattern['inserter'] ?? true;
+        $filed[$pattern['slug']] = is_bool($own) ? $own : ! in_array(strtolower((string) $own), ['no', 'false'], true);
+    }
+
+    return $filed;
+}
+
 /** @return int How many pattern files the CoreX theme's folder holds. */
 function corexListsCorexPatternFiles(): int
 {
@@ -301,12 +318,9 @@ it('leaves the patterns as they are on a visitor\'s request, which is not where 
         }
     }
 
-    $inserter = corexListsInserter();
+    $filed = corexListsCorexPatternsAsFiled();
 
-    expect(array_filter(
-        array_intersect_key($inserter, array_flip(corexListsCorexPatternSlugs())),
-        static fn (bool $shown): bool => ! $shown,
-    ))->toBe([]);
+    expect(array_intersect_key(corexListsInserter(), $filed))->toEqual($filed);
 });
 
 it('takes CoreX\'s patterns out of the inserter on an admin screen (FR-021, DECISIONS #668)', function () {
@@ -341,12 +355,9 @@ it('leaves every pattern in the inserter for a child that does not set hidePatte
     corexListsUse($this, corexListsSwitches([]));
     corexListsRegisterThemePatterns();
 
-    $inserter = corexListsInserter();
+    $filed = corexListsCorexPatternsAsFiled();
 
-    expect(array_filter(
-        array_intersect_key($inserter, array_flip(corexListsCorexPatternSlugs())),
-        static fn (bool $shown): bool => ! $shown,
-    ))->toBe([]);
+    expect(array_intersect_key(corexListsInserter(), $filed))->toEqual($filed);
 });
 
 it('leaves everything as it was under the CoreX theme itself (User Story 5.4)', function () {
@@ -354,10 +365,9 @@ it('leaves everything as it was under the CoreX theme itself (User Story 5.4)', 
     WP_Theme_JSON_Resolver::clean_cached_data();
     corexListsRegisterThemePatterns();
 
-    expect(array_filter(
-        array_intersect_key(corexListsInserter(), array_flip(corexListsCorexPatternSlugs())),
-        static fn (bool $shown): bool => ! $shown,
-    ))->toBe([])
+    $filed = corexListsCorexPatternsAsFiled();
+
+    expect(array_intersect_key(corexListsInserter(), $filed))->toEqual($filed)
         ->and(wp_get_theme()->get_page_templates(null, 'page'))->toHaveKeys(array_keys(corexListsCorexCustomTitles()));
 });
 
