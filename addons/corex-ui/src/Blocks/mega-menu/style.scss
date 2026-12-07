@@ -60,9 +60,10 @@
 	block-size: 1em;
 }
 
-// The caret turns when the panel is open. Pointing down, it reads the same in
-// both directions.
-.corex-nav__trigger[aria-expanded="true"] > .corex-mega-menu__caret {
+// The caret turns when the panel is open, and without the script while the
+// item shows it (FR-017). Pointing down, it reads the same in both directions.
+.corex-nav__trigger[aria-expanded="true"] > .corex-mega-menu__caret,
+.corex-mega-menu:not([data-corex-mega-menu="ready"]):is(:hover, :focus-within) > .corex-nav__trigger > .corex-mega-menu__caret {
 	transform: rotate(180deg);
 }
 
@@ -251,8 +252,37 @@
 	border-radius: var(--wp--custom--radius--md);
 }
 
-.corex-megamenu__item:hover {
-	background-color: var(--wp--preset--color--surface-alt);
+// An entry whose title is its link is one target (UI review): the link reaches
+// across the whole entry, which lights on hover and takes the focus ring. An
+// entry that is a group of links (the docs panel's) stays three targets and
+// does not light as one. Without :has() the title alone stays the link.
+@supports selector(:has(a)) {
+
+	.corex-megamenu__item:has(> .corex-megamenu__title a):not(:has(.corex-megamenu__links)) {
+		position: relative;
+	}
+
+	.corex-megamenu__item:has(> .corex-megamenu__title a):not(:has(.corex-megamenu__links)):hover {
+		background-color: var(--wp--preset--color--surface-alt);
+	}
+
+	.corex-megamenu__item:not(:has(.corex-megamenu__links)) > .corex-megamenu__title a::after {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+	}
+
+	.corex-megamenu__item:not(:has(.corex-megamenu__links)) > .corex-megamenu__title a:focus-visible {
+		outline: none;
+	}
+
+	.corex-megamenu__item:not(:has(.corex-megamenu__links)):has(> .corex-megamenu__title a:focus-visible) {
+		outline:
+			var(--wp--custom--focus--width) solid
+			var(--wp--custom--focus--color);
+		outline-offset: var(--wp--custom--focus--offset);
+	}
 }
 
 .corex-megamenu__title {
@@ -289,6 +319,9 @@
 	line-height: 1;
 	vertical-align: middle;
 	white-space: nowrap;
+	// Taller than the title's line, the badge must not grow it: an entry with
+	// a badge sits on the same lines as its neighbour (UI review).
+	margin-block: calc(var(--wp--preset--spacing--10) * -1);
 }
 
 .corex-megamenu .corex-badge--accent {

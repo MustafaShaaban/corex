@@ -96,6 +96,28 @@ function panelLinks( label ) {
 	return `<!-- wp:paragraph --><p>${ links }</p><!-- /wp:paragraph -->`;
 }
 
+/** Entries whose title the fixture makes a link, as a site with those pages would have them. */
+const ENTRY_LINKS = [ 'Consulting', 'Training' ];
+
+/**
+ * A pattern's entries with the named titles made links. A panel pattern links an entry's title only
+ * where the site has its page, and the test site has none of them.
+ *
+ * @param {string}   content The pattern's content.
+ * @param {string[]} titles  The titles to link.
+ * @return {string} The content with those titles as links.
+ */
+function linkTitles( content, titles ) {
+	return titles.reduce(
+		( markup, title ) =>
+			markup.replace(
+				`<p class="corex-megamenu__title">${ title }`,
+				`<p class="corex-megamenu__title"><a href="/${ title.toLowerCase() }/">${ title }</a>`
+			),
+		content
+	);
+}
+
 /**
  * A CoreX header holding the menu, as the theme's header part draws one. The Navigation block holds
  * its items itself: a published menu would become WordPress's fallback menu for every header
@@ -135,7 +157,9 @@ test.beforeAll( async ( { browser } ) => {
 			slug: slugOf( label ),
 			title: `${ MARK } ${ label }`,
 			area: 'mega-menu',
-			content: contentOf( pattern ) + panelLinks( label ),
+			content:
+				linkTitles( contentOf( pattern ), ENTRY_LINKS ) +
+				panelLinks( label ),
 		} );
 		made.parts.push( part.id );
 	}
@@ -595,6 +619,9 @@ test.describe( 'without the script', () => {
 
 		await services.trigger.focus();
 		await expect( services.panel ).toBeVisible();
+		await expect(
+			services.trigger.locator( '.corex-mega-menu__caret' )
+		).not.toHaveCSS( 'transform', 'none' );
 	} );
 
 	test( 'UI review, FR-016: a mouse moves from the trigger down to the card with no script, and the panel stays open', async ( {
@@ -753,6 +780,69 @@ test( "UI review: the services panel's badge is the kit's accent badge", async (
 	await expect( services.panel.locator( '.corex-mega__badge' ) ).toHaveCount(
 		0
 	);
+} );
+
+test( 'UI review: an entry is one target, its link reaching across the whole entry it lights', async ( {
+	page,
+} ) => {
+	await openHeader( page );
+	const tokens = await resolveTokens( page, TOKENS );
+	const [ services, , resources ] = megaItems( page );
+	await services.trigger.click();
+	const entry = services.panel
+		.locator( '.corex-megamenu__item' )
+		.filter( { hasText: 'Consulting' } );
+	const box = await entry.boundingBox();
+
+	// A point on the entry's line of text and one in its padding, both away from the title.
+	for ( const [ x, y ] of [
+		[ box.x + box.width / 2, box.y + box.height - 12 ],
+		[ box.x + box.width - 4, box.y + 4 ],
+	] ) {
+		expect(
+			await page.evaluate(
+				( [ px, py ] ) =>
+					document.elementFromPoint( px, py )?.closest( 'a' )
+						?.textContent,
+				[ x, y ]
+			)
+		).toBe( 'Consulting' );
+	}
+
+	await entry.hover();
+	await expect( entry ).toHaveCSS( 'background-color', tokens.surfaceAlt );
+
+	// An entry with no link of its own, a group of links, is not lit as one target.
+	await resources.trigger.click();
+	const group = resources.panel.locator( '.corex-megamenu__item' ).first();
+	await group.hover( { position: { x: 4, y: 4 } } );
+	await expect( group ).toHaveCSS( 'background-color', 'rgba(0, 0, 0, 0)' );
+} );
+
+test( 'UI review: the entries of a row line up, a badge in a title or not', async ( {
+	page,
+} ) => {
+	await openHeader( page );
+	const [ services ] = megaItems( page );
+	await services.trigger.click();
+	const tops = await services.panel
+		.locator( '.corex-megamenu__item .corex-megamenu__text' )
+		.evaluateAll( ( lines ) =>
+			lines.map( ( line ) => line.getBoundingClientRect().top )
+		);
+
+	// Two to a row at 1280: Consulting and Implementation, Support and Training (with "New").
+	expect( tops ).toHaveLength( 4 );
+	expect( tops[ 1 ] ).toBeCloseTo( tops[ 0 ], 0 );
+	expect( tops[ 3 ] ).toBeCloseTo( tops[ 2 ], 0 );
+
+	// And the row with the badge is as tall as the row without one.
+	const heights = await services.panel
+		.locator( '.corex-megamenu__item' )
+		.evaluateAll( ( entries ) =>
+			entries.map( ( entry ) => entry.getBoundingClientRect().height )
+		);
+	expect( heights[ 3 ] ).toBeCloseTo( heights[ 0 ], 0 );
 } );
 
 test( "UI review: the product panel's side card is an eyebrow, a title, a line and a link, with no button", async ( {
