@@ -15,6 +15,7 @@ use Corex\Blocks\DynamicBlockRegistrar;
 use Corex\Container\ContainerInterface;
 use Corex\Foundation\ServiceProvider;
 use Corex\Support\Config\ConfigInterface;
+use Corex\Ui\Blocks\AccordionGroups;
 use Corex\Ui\Blocks\BlockStyles;
 use Corex\Ui\Blocks\MegaMenuArea;
 use Corex\Ui\Blocks\MegaMenuPanels;
@@ -36,6 +37,9 @@ final class UiServiceProvider extends ServiceProvider
     {
         $this->container->singleton(PostsProvider::class, WpPostsProvider::class);
         $this->container->singleton(MegaMenuPanels::class, TemplatePartMegaMenuPanels::class);
+
+        // One name per accordion drawn, shared by its items (spec 136, FR-031).
+        $this->container->singleton(AccordionGroups::class);
 
         $this->container->singleton(
             UiManifest::class,
@@ -73,6 +77,9 @@ final class UiServiceProvider extends ServiceProvider
 
         // Mega menu panels are template parts of their own area (spec 137, FR-010).
         $this->container->make(MegaMenuArea::class)->register();
+
+        // "Open one at a time": an accordion's items learn its name as block context (spec 136, FR-031).
+        $this->container->make(AccordionGroups::class)->register();
     }
 
     /**

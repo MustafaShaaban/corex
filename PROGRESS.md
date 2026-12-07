@@ -76,10 +76,9 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
     `maxTurns: 120` and `autoCompactWindow: 150000`, a builder never waits more than four minutes, and a partial
     report is continued by a fresh builder, not a resumed one. A slice that will not fit one capped run is cut
     first (likely spec 137 slice 4 and spec 136 slice 9).
-  - Spec 136 slice 5 (the accordion holds blocks, G-004, DECISIONS #683): built and reviewed on
-    `spec/136-slice-5-accordion` (`af70de56`). Next: the builder's last choices into #683 (empty answers print
-    nothing; the "Q | A" shape migrates on open; child blocks are left out of the catalogue drift test), the UI
-    review of the chevron, the Codex review, merge `main`, the pull request. Then slices 6a, 7 and 9. Slices 6b
+  - Spec 136 slice 5 (the accordion holds blocks, G-004, DECISIONS #683): merged by #534 after the
+    UI review of the chevron (Arabic heading line height fixed), the Codex round ("ship", one P2 fixed) and the
+    Guard Gate (two docs sentences fixed). Its non-blocking leftovers are listed in #534. Next: slices 6a, 7 and 9. Slices 6b
     and 8 are no longer blocked: the owner approved D-1 and D-2 on 2026-12-07 (DECISIONS #737).
   - Spec 137 slice 3 (the mega menu item): built on `spec/137-slice-3-mega-menu` (`8c63c1d9`). Next: merge `main`,
     `npm run test:quality` (the menu adds about 1 KB to the header's sheet on every page), the owner's check of the
@@ -137,7 +136,7 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
 | G-001 | Low | A client fork with no `origin` is taken for the framework repository | 1 | 135 | 1 | #495 | | merged into `main` (`819f0be1`). Rests on nothing `main` gained after v0.48.1 (#661) |
 | G-002 | Low | `make:site` agent stubs still teach Spec Kit | 1 | 135 | 2 | #500 | | merged into `main` (`2e2a85ce`). Rests on #458 (the loop, constitution v2.0.0, `.claude/agents/`), which `main` gained after v0.48.1: carried to the line only with that commit, or it waits for `main` (#651 point 4) |
 | G-003 | High | Editor parity: 18 of 30 blocks preview by server render; the stub generates one | 1, rest after 3 | 136, 150 | 136: 3 (the standard, the stub, hero, cta, stat, team), 4 (copyright, newsletter, social share; posts, jobs, breadcrumbs and the form as records), and 5 to 9 for the five containers and the hero | #506 (slice 3) | | slice 3 merged into `main` (`d4944df5`): block kinds, the parity tests and gate, `make:block` in place by default, hero, cta, stat and team edited like their page (DECISIONS #671, #678); slice 4 in review (copyright, newsletter, social share in place; posts, jobs, breadcrumbs, the form as records; DECISIONS #682); the containers to come |
-| G-004 | High | Tabs, accordion, carousel, modal and drawer cannot hold blocks | 1 | 136 | 5 (accordion), 6a (tabs), 6b (tabs advance, design D-1 approved), 7 (carousel), 8 (modal and drawer, design D-2 approved) | | | spec written (DECISIONS #672, #675) |
+| G-004 | High | Tabs, accordion, carousel, modal and drawer cannot hold blocks | 1 | 136 | 5 (accordion), 6a (tabs), 6b (tabs advance, design D-1 approved), 7 (carousel), 8 (modal and drawer, design D-2 approved) | 5: #534 | | slice 5 merged into `main` by #534: the accordion holds items that hold blocks (DECISIONS #683); 6a, 6b, 7 and 8 to come (spec: DECISIONS #672, #675) |
 | G-005 | High | No renderer prints the block wrapper attributes (anchor, align, class) | 1 | 136 | 1 (anchor, alignment, class), 2a (margin, padding, colour), 2b (the bands on section blocks: rests on spec 134, which the line does not carry, so it lands on `main` and is not cherry-picked) | #496 (slice 1) | | slice 1 merged into `main` (`93bf6321`): anchor, alignment and class reach the page (DECISIONS #670, #676); 2a (margin, padding, colour; DECISIONS #680, rests on slice 3) in review; 2b to come |
 | G-006 | High | A generated client theme has no tokens, block styles or header system | 1 | 135 | 3, 4 | #504 (slice 3), #509 (slice 4) | | slice 3 merged into `main` (`1e6ca459`), rests on nothing the tag lacks; the child theme re-check passed (#660, #663). Slice 4 (the favicon under a child, FR-016): pull request open; rests on spec 134, on `main` only, not carried to the line |
 | G-007 | High | The generated site plugin boots nothing and cannot build a block | 1 | 135 | 5 | #512 | | slice 5: pull request open (#662, #665, #666). Rests on nothing `main` gained after v0.48.1 that the tag lacks |
