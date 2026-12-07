@@ -82,6 +82,7 @@ final class DesignSystemCatalog
         'stat'        => 'Stat',
         'testimonial' => 'Testimonial',
         'pricing'     => 'Pricing',
+        // Its child block, `corex/accordion-item`, is part of this entry (spec 136, FR-030).
         'accordion'   => 'Accordion',
         'tabs'        => 'Tabs',
         'team'        => 'Team',

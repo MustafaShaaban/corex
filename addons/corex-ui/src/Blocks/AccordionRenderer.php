@@ -11,87 +11,74 @@ namespace Corex\Ui\Blocks;
 defined('ABSPATH') || exit;
 
 use Corex\Blocks\BlockRenderer;
+use Countable;
 
 /**
- * Renders a set of disclosures as native `<details>`/`<summary>` elements — accessible and
- * keyboard-operable with no JavaScript. Items come from a simple text attribute: one
- * `Title | Content` per line (a line with no `|` is a title-only item). Empty input
+ * Renders `corex/accordion` (spec 136, FR-030 to FR-032, FR-039): questions that open to show their
+ * answers, as native `<details>`/`<summary>`, accessible and operable from the keyboard with no script.
+ *
+ * An accordion holds `corex/accordion-item` blocks, which draw themselves; this prints the root around
+ * what they drew. One saved in the old shape (no inner blocks, its questions and answers in `items`) is
+ * drawn from that attribute, in the same markup as the items, until an editor opens it and the editor
+ * migrates it. `items` is the spec-029 array (`[{title, content}]`). The shape before it, one
+ * `Title | Content` per line, never reaches this: block.json types `items` as an array, so WordPress
+ * drops the string before render and only the editor migrates it (DECISIONS #683). Nothing to show
  * renders nothing.
  */
 final class AccordionRenderer implements BlockRenderer
 {
+    public function __construct(private readonly AccordionItemMarkup $markup)
+    {
+    }
+
     /**
      * @param array<string,mixed> $attributes
      */
     public function render(array $attributes, string $content, object $block): string
     {
-        $items = $this->parse($attributes['items'] ?? []);
+        if ($this->holdsBlocks($block)) {
+            return trim($content) === '' ? '' : '<div class="corex-accordion">' . $content . '</div>';
+        }
+
+        $items = is_array($attributes['items'] ?? null) ? $this->parse($attributes['items']) : [];
 
         if ($items === []) {
             return '';
         }
 
+        $level = $this->markup->level($attributes['headingLevel'] ?? 0);
+        $name = empty($attributes['oneOpen']) ? '' : wp_unique_id('corex-accordion-');
         $html = '<div class="corex-accordion">';
 
-        // Title + content are inline-RichText (spec 029) → wp_kses_post.
+        // Title and content were inline RichText (spec 029): the answer is passed through wp_kses_post.
         foreach ($items as [$title, $body]) {
-            $html .= '<details class="corex-accordion__item"><summary class="corex-accordion__summary">'
-                . wp_kses_post($title) . '</summary>';
-
-            if ($body !== '') {
-                $html .= '<div class="corex-accordion__content">' . wp_kses_post($body) . '</div>';
-            }
-
-            $html .= '</details>';
+            $html .= $this->markup->item($title, $body === '' ? '' : wp_kses_post($body), $level, $name);
         }
 
         return $html . '</div>';
     }
 
-    /**
-     * Normalize the items attribute to title/body pairs. Accepts the spec-029 array
-     * (`[{title, content}]`) or, as a fallback, the legacy `Title | Content` delimited
-     * string so accordions already placed keep rendering (FR-008).
-     *
-     * @param array<int,array{title?:string,content?:string}>|string $raw
-     *
-     * @return list<array{0:string,1:string}> title/body pairs (title non-empty)
-     */
-    private function parse(array|string $raw): array
+    private function holdsBlocks(object $block): bool
     {
-        if (is_array($raw)) {
-            $items = [];
-            foreach ($raw as $item) {
-                $title = trim((string) ($item['title'] ?? ''));
-                $body  = trim((string) ($item['content'] ?? ''));
-                if ($title !== '') {
-                    $items[] = [$title, $body];
-                }
-            }
+        $inner = $block->inner_blocks ?? [];
 
-            return $items;
-        }
-
-        return $this->parseLegacy($raw);
+        return (is_array($inner) || $inner instanceof Countable) && count($inner) > 0;
     }
 
     /**
-     * @return list<array{0:string,1:string}>
+     * The spec-029 array (`[{title, content}]`) as title/body pairs, skipping any with no title.
+     *
+     * @param array<int,array{title?:string,content?:string}> $raw
+     *
+     * @return list<array{0:string,1:string}> title/body pairs (title non-empty)
      */
-    private function parseLegacy(string $raw): array
+    private function parse(array $raw): array
     {
         $items = [];
 
-        foreach (preg_split('/\r\n|\r|\n/', $raw) ?: [] as $line) {
-            $line = trim($line);
-
-            if ($line === '') {
-                continue;
-            }
-
-            $parts = explode('|', $line, 2);
-            $title = trim($parts[0]);
-            $body  = isset($parts[1]) ? trim($parts[1]) : '';
+        foreach ($raw as $item) {
+            $title = trim((string) ($item['title'] ?? ''));
+            $body  = trim((string) ($item['content'] ?? ''));
 
             if ($title !== '') {
                 $items[] = [$title, $body];
