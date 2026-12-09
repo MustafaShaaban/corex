@@ -17,6 +17,12 @@
  *     elevation. The JS only flips state; the visual transition (and its reduced-motion
  *     gating) lives in CSS, so the module is inherently reduced-motion-safe.
  *
+ *   - Phone menu groups (spec 137, FR-025): inside an opened phone menu (WordPress's, or
+ *     the theme's phone menu part) one group is open at a time. WordPress opens and closes
+ *     its own sub-menus and the mega item's script its panel; when a sub-menu is about to
+ *     open, this closes the other open group of either kind through its own toggle, so each
+ *     script keeps its state and it works with the CoreX UI add-on off.
+ *
  *   - Search overlay: a `[data-corex-search-toggle]` button reveals its
  *     `[data-corex-search-panel]` (referenced by `aria-controls`). Opening moves focus
  *     to the first field, sets `aria-expanded`, and unhides the panel; Escape or an
@@ -33,6 +39,11 @@
 	'use strict';
 
 	const SCROLL_THRESHOLD = 8;
+	const PHONE_MENU =
+		'.wp-block-navigation__responsive-container.is-menu-open, .corex-mobile-menu';
+	const SUBMENU_TOGGLE = '.wp-block-navigation-submenu__toggle';
+	const OPEN_GROUP_TOGGLES =
+		'.wp-block-navigation-submenu__toggle[aria-expanded="true"], [data-corex-mega-menu] > button[aria-expanded="true"]';
 
 	function megas( root ) {
 		return Array.prototype.slice.call(
@@ -92,8 +103,36 @@
 		document.addEventListener( 'click', onOutside );
 		bound.push( { document: true, onOutside } );
 
+		document.addEventListener( 'click', onGroupClick, true );
+		bound.push( { group: true } );
+
 		initHeaderState( root );
 		initSearch( root );
+	}
+
+	/**
+	 * Before WordPress opens a sub-menu of a phone menu, closes the other open groups there that
+	 * are not its own parents. Runs in the capture phase, while the toggle still says closed.
+	 *
+	 * @param {MouseEvent} event The click.
+	 */
+	function onGroupClick( event ) {
+		const toggle =
+			event.target.closest && event.target.closest( SUBMENU_TOGGLE );
+		const phoneMenu = toggle && toggle.closest( PHONE_MENU );
+		if (
+			! phoneMenu ||
+			toggle.getAttribute( 'aria-expanded' ) === 'true'
+		) {
+			return;
+		}
+		phoneMenu
+			.querySelectorAll( OPEN_GROUP_TOGGLES )
+			.forEach( function ( other ) {
+				if ( ! other.parentElement.contains( toggle ) ) {
+					other.click();
+				}
+			} );
 	}
 
 	let headerCleanup = null;
@@ -222,6 +261,10 @@
 
 	function destroy() {
 		bound.forEach( function ( entry ) {
+			if ( entry.group ) {
+				document.removeEventListener( 'click', onGroupClick, true );
+				return;
+			}
 			if ( entry.document ) {
 				document.removeEventListener( 'click', entry.onOutside );
 				return;

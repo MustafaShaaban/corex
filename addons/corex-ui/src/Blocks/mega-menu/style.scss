@@ -171,20 +171,48 @@
 	padding-inline: max(var(--wp--preset--spacing--40), calc((100% - var(--wp--style--global--wide-size)) / 2));
 }
 
-// Inside WordPress's opened phone menu the panel is shown in place under its
-// label, open, as WordPress shows a sub-menu there (FR-018). The group that
-// opens one at a time is slice 4's.
+// Inside an opened phone menu the item is a group (FR-018, FR-025): a row the
+// width of the menu, at least 48px tall, whose label wraps; its panel shows
+// in place under it only while the trigger says it is open, and the caret
+// turns. One group is open at a time (the item's script and the theme's).
 .wp-block-navigation__responsive-container.is-menu-open .corex-mega-menu {
 	flex-direction: column;
-	align-items: flex-start;
+	align-items: stretch;
+	inline-size: 100%;
 }
 
 .wp-block-navigation__responsive-container.is-menu-open
-.corex-mega-menu > .corex-nav__panel {
+.corex-mega-menu > .corex-nav__trigger {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--wp--preset--spacing--30);
+	box-sizing: border-box;
+	inline-size: 100%;
+	min-block-size: 3rem;
+	padding-block: var(--wp--preset--spacing--20);
+	padding-inline: 0;
+	font-family: var(--wp--preset--font-family--heading);
+	font-weight: 600;
+	line-height: 1.3;
+	text-align: start;
+	white-space: normal;
+}
+
+.wp-block-navigation__responsive-container.is-menu-open
+.corex-mega-menu > .corex-nav__trigger[aria-expanded="true"],
+.wp-block-navigation__responsive-container.is-menu-open
+.corex-mega-menu > .corex-nav__trigger:hover {
+	color: var(--wp--preset--color--accent-dark);
+}
+
+.wp-block-navigation__responsive-container.is-menu-open
+.corex-mega-menu > .corex-nav__panel:not([hidden]) {
 	position: static;
 	display: block;
 	inline-size: 100%;
-	padding: 0;
+	padding-block: 0 var(--wp--preset--spacing--30);
+	padding-inline: var(--wp--preset--spacing--30) 0;
 }
 
 .wp-block-navigation__responsive-container.is-menu-open
@@ -196,9 +224,43 @@
 	box-shadow: none;
 }
 
+// A mega panel inside the phone menu: the kit's MegaMenu as a list, a title
+// and one line each, no icon tile (the build contract's phone menu rules).
+.wp-block-navigation__responsive-container.is-menu-open .corex-megamenu {
+	flex-direction: column;
+	flex-wrap: nowrap;
+	gap: var(--wp--preset--spacing--25);
+}
+
+.wp-block-navigation__responsive-container.is-menu-open .corex-megamenu__list {
+	grid-template-columns: minmax(0, 1fr);
+	gap: 0;
+}
+
+.wp-block-navigation__responsive-container.is-menu-open .corex-megamenu__item {
+	align-content: center;
+	box-sizing: border-box;
+	min-block-size: 3rem;
+	padding-block: var(--wp--preset--spacing--20);
+	padding-inline: 0;
+}
+
+.wp-block-navigation__responsive-container.is-menu-open .corex-megamenu__item:hover {
+	background-color: transparent;
+}
+
 .wp-block-navigation__responsive-container.is-menu-open
-.corex-mega-menu__caret {
+.corex-megamenu__item:hover .corex-megamenu__title {
+	color: var(--wp--preset--color--accent-dark);
+}
+
+.wp-block-navigation__responsive-container.is-menu-open
+.corex-megamenu__item > .corex-icon-tile {
 	display: none;
+}
+
+.wp-block-navigation__responsive-container.is-menu-open .corex-megamenu__title {
+	flex-wrap: wrap;
 }
 
 // The panel patterns (theme/patterns/megamenu-*.php): the kit's MegaMenu as

@@ -23491,3 +23491,22 @@ day (2026-12-09).
   change, recorded then).
 - **No Codex round** on this slice: the owner paused Codex until about 2026-12-16. The independent review is one
   Opus reviewer that did not build the slice, with the Guard Gate.
+
+## #740 -- Spec 137 slice 4b, part 1: groups open one at a time in the phone menu, the bar's phone form, the menu's look
+
+**Date:** 2026-12-09. **Spec:** 137 (FR-025, FR-018's group, FR-023's last sentence), gap G-013. **Decided:** by the
+gap programme's slice session on the owner's standing delegation (2026-12-07), under his cap for the day. Not yet
+reviewed: the Opus reviewer, the Guard Gate and the measured UI review are owed before this part leaves draft.
+
+- **A mega group in the phone menu closes only** on a tap of its trigger, another group opening, or a tap outside
+  the phone menu; focus leaving does not close it, so the menu reopens collapsed and a reader is not thrown out.
+- **Each kind closes the other in one place:** the theme's `corex-navigation.js` handles a WordPress sub-menu
+  opening (and works with the add-on off), the add-on's `view.js` a mega item opening, so nothing toggles twice.
+- **The bar's phone form selects `:not(nav)`** in `corex-navigation-collapse.css`, because the FR-002 contract test
+  wants every `.wp-block-navigation` selector there to start with `.corex-header `. The corporate header's top bar
+  is hidden below the breakpoint too; the utility phone menu part holds its links.
+- **The mega item's phone rows stay in the add-on's `style.scss`**, so `3rem` (the build contract's 48px row) joins
+  that file's allowed lengths in `MegaMenuPatternsTest`.
+- **WordPress's sub-menu chevron points down,** so it turns 180 degrees and needs no mirror in RTL.
+- **The docs header's search at 375 and 320px is the phone menu's:** `theme-gutter.spec.js` now proves the bar's
+  search is hidden there and the phone menu's sits inside the window.

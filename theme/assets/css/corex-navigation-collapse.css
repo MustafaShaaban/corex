@@ -47,3 +47,19 @@
 		box-shadow: var(--wp--preset--shadow--md);
 	}
 }
+
+/* Spec 137 FR-023: below the breakpoint a header whose phone menu holds its
+   actions shows the logo and the menu button only, on one row. The search,
+   the header's actions and the top bar are in the phone menu; the Navigation
+   block is the one nav element the actions hold. */
+@media (width < 782px) { /* corex-token-allow: nav breakpoint */
+
+	.corex-header--menu-holds-actions .corex-header__inner {
+		flex-wrap: nowrap;
+	}
+
+	.corex-header--menu-holds-actions .corex-header__actions > :not(nav),
+	.corex-header--menu-holds-actions .corex-header__topbar {
+		display: none;
+	}
+}

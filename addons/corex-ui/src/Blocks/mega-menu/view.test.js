@@ -5,8 +5,8 @@
  * mouse leaves; a click or a tap opens and closes it; it closes when focus leaves the item, on a click
  * outside and on Escape, which returns focus to the trigger; Down, Up, Home and End move among the
  * panel's links and buttons; Left, Right, Home and End move among the menu's items, mirrored in a
- * right-to-left page; one panel is open at a time. Inside an opened phone menu the script leaves the
- * item alone (slice 4 builds the group there).
+ * right-to-left page; one panel is open at a time. Inside an opened phone menu the item is a group
+ * that starts collapsed and opens on a tap, one group of either kind at a time (slice 4, FR-025).
  */
 
 const PANEL_LINKS = 3;
@@ -15,11 +15,16 @@ const PANEL_LINKS = 3;
  * A menu as the renderer and WordPress draw it: a link, two mega items, a link.
  *
  * @param {Object}  options
- * @param {string}  [options.dir]       The page's direction.
- * @param {boolean} [options.phoneMenu] Whether the menu sits in WordPress's opened phone menu.
+ * @param {string}  [options.dir]         The page's direction.
+ * @param {boolean} [options.phoneMenu]   Whether the menu sits in WordPress's opened phone menu.
+ * @param {boolean} [options.overlayPart] Whether the menu sits in the theme's phone menu part.
  * @return {string} The markup.
  */
-function menuMarkup( { dir = 'ltr', phoneMenu = false } = {} ) {
+function menuMarkup( {
+	dir = 'ltr',
+	phoneMenu = false,
+	overlayPart = false,
+} = {} ) {
 	const item = ( id, label ) => {
 		const links = Array.from(
 			{ length: PANEL_LINKS },
@@ -43,9 +48,12 @@ function menuMarkup( { dir = 'ltr', phoneMenu = false } = {} ) {
 		'<ul class="wp-block-navigation__submenu-container"><li><a href="/about">About</a></li></ul></li>' +
 		'<li class="wp-block-navigation-item"><a class="wp-block-navigation-item__content last-link" href="/blog">Blog</a></li>' +
 		'</ul>';
-	const container = phoneMenu
-		? `<div class="wp-block-navigation__responsive-container is-menu-open">${ list }</div>`
-		: `<div class="wp-block-navigation__responsive-container">${ list }</div>`;
+	let container = `<div class="wp-block-navigation__responsive-container">${ list }</div>`;
+	if ( phoneMenu ) {
+		container = `<div class="wp-block-navigation__responsive-container is-menu-open">${ list }</div>`;
+	} else if ( overlayPart ) {
+		container = `<div class="corex-mobile-menu">${ list }</div>`;
+	}
 
 	return `<div dir="${ dir }"><nav class="wp-block-navigation">${ container }</nav><a href="/after" class="after">After</a></div>`;
 }
@@ -389,22 +397,72 @@ describe( 'US-NAV-04 criterion 3: arrow keys, Home, End and Escape', () => {
 	} );
 } );
 
-describe( "FR-018: inside an opened phone menu the item is left to WordPress's menu", () => {
-	test( 'a click, the mouse and the keys open nothing there', () => {
+describe( 'FR-025 and FR-018: inside an opened phone menu the item is a group', () => {
+	test( 'it starts collapsed, a tap opens it and a second tap closes it', () => {
+		const { services } = setup( { phoneMenu: true } );
+
+		expect( isClosed( services ) ).toBe( true );
+		services.trigger.click();
+		expect( isOpen( services ) ).toBe( true );
+		services.trigger.click();
+		expect( isClosed( services ) ).toBe( true );
+	} );
+
+	test( 'one group is open at a time, of either kind', () => {
+		const { services, products, submenu } = setup( { phoneMenu: true } );
+
+		services.trigger.click();
+		products.trigger.click();
+		expect( isClosed( services ) ).toBe( true );
+		expect( isOpen( products ) ).toBe( true );
+
+		submenu.click();
+		expect( submenu.getAttribute( 'aria-expanded' ) ).toBe( 'true' );
+		services.trigger.click();
+		expect( submenu.getAttribute( 'aria-expanded' ) ).toBe( 'false' );
+		expect( isOpen( services ) ).toBe( true );
+	} );
+
+	test( 'focus leaving the item or a tap elsewhere in the menu leaves it open', () => {
 		const { services } = setup( { phoneMenu: true } );
 
 		services.trigger.click();
+		focusOut( services.trigger, document.querySelector( '.last-link' ) );
+		document.querySelector( '.last-link' ).click();
+		pointer( services.item, 'pointerleave' );
+		jest.advanceTimersByTime( 1000 );
+
+		expect( isOpen( services ) ).toBe( true );
+	} );
+
+	test( 'a tap outside the phone menu closes it, so the menu opens collapsed again', () => {
+		const { services } = setup( { phoneMenu: true } );
+
+		services.trigger.click();
+		document.querySelector( '.after' ).click();
+
+		expect( isClosed( services ) ).toBe( true );
+	} );
+
+	test( "the phone menu part's own menu is a phone menu too", () => {
+		const { services, products } = setup( { overlayPart: true } );
+
+		services.trigger.click();
+		products.trigger.click();
+
+		expect( isClosed( services ) ).toBe( true );
+		expect( isOpen( products ) ).toBe( true );
+	} );
+
+	test( 'the mouse and the keys are left to WordPress there', () => {
+		const { services } = setup( { phoneMenu: true } );
+
 		pointer( services.item, 'pointerenter' );
 		jest.advanceTimersByTime( 1000 );
 		const down = key( services.trigger, 'ArrowDown' );
 
 		expect( isClosed( services ) ).toBe( true );
 		expect( down.defaultPrevented ).toBe( false );
-	} );
-
-	test( 'Escape is left to WordPress, which closes the phone menu', () => {
-		const { services } = setup( { phoneMenu: true } );
-
 		expect( key( services.trigger, 'Escape' ).defaultPrevented ).toBe(
 			false
 		);

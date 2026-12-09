@@ -177,3 +177,25 @@ it('FR-023: the SaaS header loses its Sign in button', function () {
 
     expect($saas)->not->toContain('Sign in');
 });
+
+it('FR-025: each phone menu part opens its sub-menus on a click, so WordPress keeps them collapsed', function () {
+    foreach (corexPhoneMenuParts() as $slug => $path) {
+        $markup = (string) file_get_contents($path);
+
+        expect(preg_match('/<!-- wp:navigation (\{[^\n]*"corex-mobile-menu__nav"[^\n]*\}) \/-->/', $markup, $match))
+            ->toBe(1, "{$slug} holds the phone menu's Navigation block");
+        expect(json_decode($match[1], true)['openSubmenusOnClick'] ?? null)
+            ->toBeTrue("{$slug} opens its sub-menus on a click");
+    }
+});
+
+it('FR-023: below the breakpoint a menu-holds-actions header shows the logo and the menu button only', function () {
+    $css = (string) file_get_contents(ThemeContract::root() . '/theme/assets/css/corex-navigation-collapse.css');
+
+    expect(preg_match('/@media \(width < 782px\)[^{]*\{(.*?)\n\}/s', $css, $match))->toBe(1);
+    expect($match[1])
+        ->toContain('.corex-header--menu-holds-actions .corex-header__inner')
+        ->toContain('flex-wrap: nowrap')
+        ->toContain('.corex-header--menu-holds-actions .corex-header__actions > :not(nav)')
+        ->toContain('.corex-header--menu-holds-actions .corex-header__topbar');
+});

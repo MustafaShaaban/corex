@@ -8,8 +8,10 @@
  * Escape close it, Escape returning focus to the trigger; Down, Up, Home and End move among the
  * panel's links and buttons; Left, Right, Home and End move among the menu's items, mirrored in a
  * right-to-left page. A key pressed with Alt, Ctrl or Meta is the browser's. One panel is open at a
- * time, and opening one closes the menu's open WordPress sub-menu. Inside WordPress's opened phone
- * menu the item is left alone (spec 137 slice 4).
+ * time, and opening one closes the menu's open WordPress sub-menu. Inside an opened phone menu
+ * (WordPress's, or the theme's phone menu part) the item is a group (FR-025): collapsed until a tap
+ * opens it, open until a tap closes it, another group opening or a tap outside the phone menu; the
+ * mouse and the keys are WordPress's there.
  *
  * Loaded only where the block is (its block.json `viewScript`). It reads no width (FR-003).
  * Exposed as `window.Corex.megaMenu = { init, destroy }` for its tests.
@@ -23,7 +25,7 @@
 	const OPEN_DELAY = 150;
 	const CLOSE_DELAY = 300;
 	const PHONE_MENU =
-		'.wp-block-navigation__responsive-container.is-menu-open';
+		'.wp-block-navigation__responsive-container.is-menu-open, .corex-mobile-menu';
 	const PANEL_ITEMS = 'a[href], button:not([disabled])';
 	const TOP_LEVEL = ':scope > a[href], :scope > button';
 	const TYPING = 'input, textarea, select, [contenteditable]';
@@ -168,10 +170,7 @@
 	}
 
 	function onTriggerClick( menu ) {
-		if ( inPhoneMenu( menu ) ) {
-			return;
-		}
-		if ( isOpen( menu ) && ! menu.pinned ) {
+		if ( isOpen( menu ) && ! menu.pinned && ! inPhoneMenu( menu ) ) {
 			// The mouse opened it; the click keeps it open.
 			stopTimer( menu );
 			menu.pinned = true;
@@ -193,7 +192,11 @@
 	}
 
 	function onPointerLeave( menu, event ) {
-		if ( event.pointerType !== 'mouse' || menu.pinned ) {
+		if (
+			event.pointerType !== 'mouse' ||
+			menu.pinned ||
+			inPhoneMenu( menu )
+		) {
 			return;
 		}
 		if ( ! isOpen( menu ) ) {
@@ -205,6 +208,9 @@
 	}
 
 	function onFocusOut( menu, event ) {
+		if ( inPhoneMenu( menu ) ) {
+			return;
+		}
 		const to = event.relatedTarget || pressed;
 		if ( isOpen( menu ) && ! ( to && menu.item.contains( to ) ) ) {
 			setOpen( menu, false );
@@ -293,9 +299,16 @@
 		}
 	}
 
+	/**
+	 * A click outside the item closes it; in a phone menu only a click outside the phone menu does.
+	 *
+	 * @param {MouseEvent} event The click.
+	 */
 	function onDocumentClick( event ) {
 		menus.forEach( function ( menu ) {
-			if ( isOpen( menu ) && ! menu.item.contains( event.target ) ) {
+			const phoneMenu = menu.item.closest( PHONE_MENU );
+			const inside = phoneMenu || menu.item;
+			if ( isOpen( menu ) && ! inside.contains( event.target ) ) {
 				setOpen( menu, false );
 			}
 		} );

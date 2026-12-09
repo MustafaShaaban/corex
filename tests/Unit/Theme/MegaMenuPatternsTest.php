@@ -132,5 +132,6 @@ it('UI review: lays the panel patterns out with the kit\'s own length', function
     $style = (string) file_get_contents(ThemeContract::root() . '/addons/corex-ui/src/Blocks/mega-menu/style.scss');
     preg_match_all('/\d*\.?\d+rem/', $style, $lengths);
 
-    expect(array_values(array_diff(array_unique($lengths[0]), ['2.5rem', '15rem', '4rem', '1.5rem'])))->toBe([]);
+    // 3rem: a phone menu row, the build contract's 48px (spec 137, FR-025).
+    expect(array_values(array_diff(array_unique($lengths[0]), ['2.5rem', '15rem', '4rem', '1.5rem', '3rem'])))->toBe([]);
 });
