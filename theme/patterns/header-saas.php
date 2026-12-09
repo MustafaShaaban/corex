@@ -5,7 +5,7 @@
  * Slug: corex/header-saas
  * Categories: corex, header
  * Block Types: core/template-part/header
- * Description: A product header — brand, primary navigation with a features mega menu, search, and the call to action from the Brand settings.
+ * Description: A product header: brand, primary navigation with a features mega menu, search, and the call to action from the Brand settings.
  *
  * @package Corex
  */

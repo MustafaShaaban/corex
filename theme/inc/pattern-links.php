@@ -160,6 +160,27 @@ if (! function_exists('corex_pattern_button')) {
     }
 }
 
+if (! function_exists('corex_pattern_header_action')) {
+    /**
+     * The header's call to action as a serialized `core/buttons` block, or '' when there is no address (spec 137,
+     * FR-023): the label given, or "Get started" when it is ''.
+     *
+     * @param string $url   Address the action links to (the Brand primary action link).
+     * @param string $label Visible text (the Brand primary action label), '' for the default.
+     */
+    function corex_pattern_header_action(string $url, string $label): string
+    {
+        $button = corex_pattern_button($url, $label !== '' ? $label : __('Get started', 'corex'));
+        if ($button === '') {
+            return '';
+        }
+
+        return '<!-- wp:buttons {"className":"corex-header__cta","layout":{"type":"flex","verticalAlignment":"center"}} -->'
+            . '<div class="wp-block-buttons corex-header__cta">' . $button . '</div>'
+            . '<!-- /wp:buttons -->';
+    }
+}
+
 if (! function_exists('corex_pattern_social_links')) {
     /**
      * Serialized `core/social-link` blocks for the brand's social profiles (`brand.social_links`, comma-separated), or

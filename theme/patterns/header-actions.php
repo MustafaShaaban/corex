@@ -17,14 +17,5 @@ defined('ABSPATH') || exit;
 
 require_once get_template_directory() . '/inc/pattern-links.php';
 
-$corex_action_label  = corex_pattern_brand('primary_action_label');
-$corex_action_button = corex_pattern_button(
-    corex_pattern_brand('primary_action_link'),
-    $corex_action_label !== '' ? $corex_action_label : __('Get started', 'corex'),
-);
-?>
-<?php if ($corex_action_button !== '') : ?>
-<!-- wp:buttons {"className":"corex-header__cta","layout":{"type":"flex","verticalAlignment":"center"}} -->
-<div class="wp-block-buttons corex-header__cta"><?php echo $corex_action_button; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- corex_pattern_button() escapes the link and the label. ?></div>
-<!-- /wp:buttons -->
-<?php endif; ?>
+// phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- corex_pattern_header_action() escapes the link and the label.
+echo corex_pattern_header_action(corex_pattern_brand('primary_action_link'), corex_pattern_brand('primary_action_label'));

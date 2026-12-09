@@ -23467,13 +23467,16 @@ day (2026-12-09).
 - **Slice 4 is split.** 4a: FR-022, FR-023, FR-024 (the three phone menu parts, the `header-actions` part and
   pattern, the same-menu rule). 4b: FR-025 and the group of FR-018 (one group open at a time), FR-026 (focus,
   proven in a browser), FR-025a (WordPress 7.0), the phone menu's look (dark, 44px buttons, 3rem rows, the long
-  label), the language row's place, and the browser measures at 600, 781 and a child's width that lines 556 to 561
+  label), FR-023's last sentence (below the breakpoint a `corex-header--menu-holds-actions` header shows the logo
+  and the menu button only; an empty `header-actions` part leaves no gap), the language row's place, and the browser measures at 600, 781 and a child's width that lines 556 to 561
   ask. 4c: FR-027 (the action bar) and FR-028 (the drawer in `ROADMAP.md`). Slice 1 still reaches the release line
   only with 4b: until then the opened phone menu is unstyled on `main`, which no client runs.
 - **WordPress's names** (read in WordPress 7.1.3): the area is `navigation-overlay`, the Navigation block names its
   phone menu by the part's slug in `overlay`, and the close button is `core/navigation-overlay-close`.
-- **Each phone menu part wraps its blocks in a group `corex-mobile-menu`.** WordPress fires `render_block_data`
-  only for nested blocks, so a part's top-level Navigation block could never take the header's `ref`.
+- **Each phone menu part wraps its blocks in a group `corex-mobile-menu`.** The Navigation block renders its
+  overlay part by calling `render()` on the part's top-level blocks, which skips `render_block_data` for them; the
+  group passes its children through it, so only a nested Navigation block can take the header's `ref`. A test holds
+  the wrapper in place.
 - **The phone menu's head row** holds the logo and the close button (`corex-mobile-menu__head`, design step 1).
 - **The header's action reads only the Brand link.** The old fallback to the contact page is gone, since FR-023
   prints nothing without a link; "Contact us", "Start free" and "Get started" in the bars become the Brand label,
@@ -23482,5 +23485,9 @@ day (2026-12-09).
   simple, transparent, corporate and `parts/header.html` name `mobile-menu`. No header names
   `mobile-menu-utility` until slice 5 gives the utility menu (FR-036, FR-037); its utility Navigation has no `ref`
   and would show WordPress's fallback menu. `corex/header-minimal` has no menu and keeps its own button.
+- **A known limit, for 4b to prove in the browser:** the Site Editor may give a phone menu's Navigation block the
+  fallback menu's `ref` when a part is opened; a save then writes it in, and FR-024 leaves a block with its own `ref`
+  alone. If 4b measures this, the rule changes to replace any `ref` on a `corex-mobile-menu__nav` block (a spec
+  change, recorded then).
 - **No Codex round** on this slice: the owner paused Codex until about 2026-12-16. The independent review is one
   Opus reviewer that did not build the slice, with the Guard Gate.

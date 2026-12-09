@@ -13,6 +13,7 @@
 
 declare(strict_types=1);
 
+use Brain\Monkey\Functions;
 use Corex\Tests\Support\ThemeContract;
 
 /** @return array<string, string> Part slug => file path. */
@@ -112,7 +113,7 @@ it('FR-022: the search part starts with the Search block and the utility part ad
         ->not->toContain('"ref"');
 });
 
-it('FR-023: the header-actions part names the pattern that prints the Brand call to action', function () {
+it('FR-023: the header-actions part names the pattern that prints the header action', function () {
     $part = ThemeContract::root() . '/theme/parts/header-actions.html';
     $pattern = (string) file_get_contents(ThemeContract::root() . '/theme/patterns/header-actions.php');
 
@@ -121,9 +122,36 @@ it('FR-023: the header-actions part names the pattern that prints the Brand call
         ->and(corexThemeJsonPartAreas())->toHaveKey('header-actions')
         ->and(corexThemeJsonPartAreas()['header-actions'])->toBe('uncategorized')
         ->and($pattern)->toMatch('/Slug:\s*corex\/header-actions/')
-        ->and($pattern)->toContain("corex_pattern_brand('primary_action_link')")
-        ->and($pattern)->toContain("corex_pattern_brand('primary_action_label')")
-        ->and($pattern)->toContain("__('Get started', 'corex')");
+        ->and($pattern)->toContain("corex_pattern_header_action(corex_pattern_brand('primary_action_link'), corex_pattern_brand('primary_action_label'))");
+});
+
+it('FR-023: the header action is the Brand label, or "Get started", and nothing without a link', function () {
+    require_once ThemeContract::root() . '/theme/inc/pattern-links.php';
+    Functions\when('__')->returnArg();
+    Functions\when('esc_url')->alias(static fn (string $url): string => str_starts_with($url, 'https://') ? $url : '');
+    Functions\when('esc_attr')->returnArg();
+    Functions\when('esc_html')->alias(static fn (string $text): string => htmlspecialchars($text, ENT_QUOTES));
+    Functions\when('get_comment_delimited_block_content')->alias(static fn (string $name, array $attrs, string $html): string => $html);
+
+    expect(corex_pattern_header_action('https://site.test/quote/', 'Ask <b>us</b>'))
+        ->toContain('href="https://site.test/quote/"')
+        ->toContain('>Ask &lt;b&gt;us&lt;/b&gt;</a>')
+        ->toStartWith('<!-- wp:buttons')
+        ->and(corex_pattern_header_action('https://site.test/quote/', ''))->toContain('>Get started</a>')
+        ->and(corex_pattern_header_action('', 'Ask us'))->toBe('')
+        ->and(corex_pattern_header_action('javascript:alert(1)', 'Ask us'))->toBe('');
+});
+
+it('FR-024: each phone menu Navigation block sits inside the corex-mobile-menu group, never at the top of its part', function () {
+    foreach (corexPhoneMenuParts() as $slug => $file) {
+        $markup = trim((string) file_get_contents($file));
+
+        // The menu's overlay rendering does not run render_block_data on a part's top-level blocks, so the
+        // phone menu's Navigation block takes the header's ref only when it is nested (DECISIONS #739).
+        expect($markup)->toStartWith('<!-- wp:group {"className":"corex-mobile-menu"')
+            ->and($markup)->toEndWith('<!-- /wp:group -->')
+            ->and(substr_count($markup, '<!-- wp:group {"className":"corex-mobile-menu"'))->toBe(1, $slug);
+    }
 });
 
 it('FR-023: every header with a menu names its phone menu, holds its actions in it, and shows the actions part', function () {

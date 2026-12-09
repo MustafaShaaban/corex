@@ -116,6 +116,16 @@ it('FR-024: a nested header navigation lends its own menu, and the outer one ret
     expect($ref->enter(corexPhoneNav())['attrs']['ref'])->toBe(42);
 });
 
+it('FR-024: a header navigation that never entered does not end the outer header render', function () {
+    $ref = new PhoneMenuRef();
+    $stray = corexNavBlock(['className' => 'corex-header__nav', 'overlay' => 'mobile-menu', 'ref' => 9]);
+
+    $ref->enter(corexHeaderNav());
+    $ref->leave('', $stray);
+
+    expect($ref->enter(corexPhoneNav())['attrs']['ref'])->toBe(42);
+});
+
 it('FR-024: the provider binds one phone menu ref and hooks it around every block render', function () {
     $container = new Container();
     $provider = new NavigationServiceProvider($container);

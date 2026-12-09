@@ -57,7 +57,7 @@ final class PhoneMenuRef
      */
     public function leave(string $content, array $block): string
     {
-        if ($this->refs !== [] && self::isHeaderNavigation($block)) {
+        if (self::isHeaderNavigation($block) && end($this->refs) === $block['attrs']['ref']) {
             array_pop($this->refs);
         }
 
