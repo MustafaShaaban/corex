@@ -14,15 +14,15 @@ defined('ABSPATH') || exit;
 
 require_once get_template_directory() . '/inc/pattern-links.php';
 ?>
-<!-- wp:group {"tagName":"header","className":"corex-header corex-header--sticky","layout":{"type":"constrained"},"style":{"spacing":{"padding":{"top":"var:preset|spacing|30","bottom":"var:preset|spacing|30"}}}} -->
-<header class="wp-block-group corex-header corex-header--sticky" style="padding-top:var(--wp--preset--spacing--30);padding-bottom:var(--wp--preset--spacing--30)">
+<!-- wp:group {"tagName":"header","className":"corex-header corex-header--sticky corex-header--menu-holds-actions","layout":{"type":"constrained"},"style":{"spacing":{"padding":{"top":"var:preset|spacing|30","bottom":"var:preset|spacing|30"}}}} -->
+<header class="wp-block-group corex-header corex-header--sticky corex-header--menu-holds-actions" style="padding-top:var(--wp--preset--spacing--30);padding-bottom:var(--wp--preset--spacing--30)">
 	<!-- wp:group {"className":"corex-header__inner","layout":{"type":"flex","justifyContent":"space-between","flexWrap":"wrap","verticalAlignment":"center"}} -->
 	<div class="wp-block-group corex-header__inner">
 		<!-- wp:site-logo {"width":150} /-->
 
 		<!-- wp:group {"className":"corex-header__actions","layout":{"type":"flex","flexWrap":"wrap","verticalAlignment":"center"}} -->
 		<div class="wp-block-group corex-header__actions">
-			<!-- wp:navigation {"overlayMenu":"mobile","className":"corex-header__nav","layout":{"type":"flex"}} /-->
+			<!-- wp:navigation {"overlayMenu":"mobile","overlay":"mobile-menu-search","className":"corex-header__nav","layout":{"type":"flex"}} /-->
 
 			<!-- wp:html -->
 			<div class="corex-header__search">
@@ -40,12 +40,7 @@ require_once get_template_directory() . '/inc/pattern-links.php';
 			</div>
 			<!-- /wp:html -->
 
-			<?php $corex_cta_url = corex_pattern_action_url(); ?>
-			<?php if ($corex_cta_url !== '') : ?>
-			<!-- wp:buttons {"className":"corex-header__cta"} -->
-			<div class="wp-block-buttons corex-header__cta"><?php echo corex_pattern_button($corex_cta_url, __('Get started', 'corex')); ?></div>
-			<!-- /wp:buttons -->
-			<?php endif; ?>
+			<!-- wp:template-part {"slug":"header-actions"} /-->
 		</div>
 		<!-- /wp:group -->
 	</div>

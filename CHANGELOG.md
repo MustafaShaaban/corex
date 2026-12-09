@@ -129,6 +129,14 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   its `hreflang` and a 44px target. Its script and style load only where it prints something. It sits beside a
   Navigation block, never inside one. `docs/internal/COREX-FRAMEWORK.md` describes the source in place of the
   `I18nHandler`, which was never built.
+- **The phone menu shows the header's own menu and action** (spec 137 slice 4a, gap G-013; FR-022 to FR-024;
+  DECISIONS #739). The theme ships three phone menu template parts in WordPress's `navigation-overlay` area
+  (`mobile-menu`, `mobile-menu-search`, `mobile-menu-utility`) and a `header-actions` part whose pattern prints the
+  Brand call to action (the Brand label, or "Get started"; nothing without a Brand link). Every header with a menu
+  names its phone menu and shows that part, so the bar and the phone menu hold the same action. While a header
+  renders, its phone menu's empty Navigation block takes the header's menu. `corex/header-saas` no longer has a
+  "Sign in" button, and a header's action no longer falls back to the contact page. The phone menu's look, its
+  groups and the action bar follow in slices 4b and 4c.
 - **A mega menu is an item of the menu** (spec 137 slice 3, gap G-013; FR-009 to FR-021 but the phone group of
   FR-018, slice 4's, and FR-020's first sentence, slice 5's (FR-039); US-NAV-02 but its phone criterion, US-NAV-04;
   DECISIONS #691, #705, #706, #738). The CoreX UI add-on adds the block "Mega menu item" (`corex/mega-menu`), which the
