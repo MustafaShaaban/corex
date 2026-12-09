@@ -17,8 +17,8 @@ require_once get_template_directory() . '/inc/pattern-links.php';
 // The top bar shows the brand settings' email and phone; with neither set it is left out.
 $corex_contact = array_filter(['email', 'phone'], static fn (string $key): bool => corex_pattern_brand($key) !== '');
 ?>
-<!-- wp:group {"tagName":"header","className":"corex-header corex-header--corporate","layout":{"type":"default"}} -->
-<header class="wp-block-group corex-header corex-header--corporate">
+<!-- wp:group {"tagName":"header","className":"corex-header corex-header--corporate corex-header--menu-holds-actions","layout":{"type":"default"}} -->
+<header class="wp-block-group corex-header corex-header--corporate corex-header--menu-holds-actions">
 	<?php if ($corex_contact !== []) : ?>
 	<!-- wp:group {"className":"corex-header__topbar","layout":{"type":"constrained"}} -->
 	<div class="wp-block-group corex-header__topbar">
@@ -43,14 +43,9 @@ $corex_contact = array_filter(['email', 'phone'], static fn (string $key): bool 
 
 			<!-- wp:group {"className":"corex-header__actions","layout":{"type":"flex","flexWrap":"nowrap","verticalAlignment":"center"}} -->
 			<div class="wp-block-group corex-header__actions">
-				<!-- wp:navigation {"overlayMenu":"mobile","className":"corex-header__nav","layout":{"type":"flex"}} /-->
+				<!-- wp:navigation {"overlayMenu":"mobile","overlay":"mobile-menu","className":"corex-header__nav","layout":{"type":"flex"}} /-->
 
-				<?php $corex_cta_url = corex_pattern_page_url('contact'); ?>
-				<?php if ($corex_cta_url !== '') : ?>
-				<!-- wp:buttons {"className":"corex-header__cta"} -->
-				<div class="wp-block-buttons corex-header__cta"><?php echo corex_pattern_button($corex_cta_url, __('Contact us', 'corex')); ?></div>
-				<!-- /wp:buttons -->
-				<?php endif; ?>
+				<!-- wp:template-part {"slug":"header-actions"} /-->
 			</div>
 			<!-- /wp:group -->
 		</div>

@@ -23,7 +23,9 @@ defined('ABSPATH') || exit;
  *   {@see wp_enqueue_block_style()} so it loads only where a navigation renders
  *   (constitution Principle VI) and never as a global library; and
  * - the theme's navigation collapse rules at the width of its navigation breakpoint
- *   token, through {@see NavigationCollapseStyle} (spec 137, slice 1; DECISIONS #692).
+ *   token, through {@see NavigationCollapseStyle} (spec 137, slice 1; DECISIONS #692); and
+ * - the header's menu lent to its phone menu while the header renders, through {@see PhoneMenuRef}
+ *   (spec 137, slice 4, FR-024).
  *
  * The provider holds no business logic, no routes, and no DB access; the markup and
  * styles live in the theme (Principle I). It binds the collapse classes in the
@@ -56,6 +58,11 @@ final class NavigationServiceProvider extends ServiceProvider
                 $c->make(NavigationBreakpoint::class),
             ),
         );
+
+        $this->container->singleton(
+            PhoneMenuRef::class,
+            static fn (ContainerInterface $c): PhoneMenuRef => new PhoneMenuRef(),
+        );
     }
 
     public function boot(): void
@@ -68,6 +75,10 @@ final class NavigationServiceProvider extends ServiceProvider
         $collapse = $this->container->make(NavigationCollapseStyle::class);
         add_filter('render_block', [$collapse, 'enqueueOnRender'], 10, 2);
         add_action('enqueue_block_assets', [$collapse, 'enqueueWhereEveryBlockLoads']);
+
+        $phoneMenu = $this->container->make(PhoneMenuRef::class);
+        add_filter('render_block_data', [$phoneMenu, 'enter'], 10, 1);
+        add_filter('render_block', [$phoneMenu, 'leave'], 10, 2);
     }
 
     public function registerPatternCategory(): void

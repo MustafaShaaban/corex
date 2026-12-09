@@ -23457,3 +23457,30 @@ Blackstone coordinator on that delegation.
   every raised surface; the drawing could not be read from this session, so the token choice goes to the design
   system with the dark board beside the render (#536). A diagonal mouse path with no script
   can still leave the bridge; the script's 300ms delay covers it, accepted as a no-script limit.
+
+## #739 -- Spec 137 slice 4 is built in three parts for the budget; 4a holds the phone menu parts, the header actions and the same-menu rule
+
+**Date:** 2026-12-09. **Spec:** 137 (FR-022 to FR-024), gap G-013. **Decided:** by the gap programme's slice session
+on the owner's standing delegation ("you decide the best for business", 2026-12-07), under his 3-point cap for the
+day (2026-12-09).
+
+- **Slice 4 is split.** 4a: FR-022, FR-023, FR-024 (the three phone menu parts, the `header-actions` part and
+  pattern, the same-menu rule). 4b: FR-025 and the group of FR-018 (one group open at a time), FR-026 (focus,
+  proven in a browser), FR-025a (WordPress 7.0), the phone menu's look (dark, 44px buttons, 3rem rows, the long
+  label), the language row's place, and the browser measures at 600, 781 and a child's width that lines 556 to 561
+  ask. 4c: FR-027 (the action bar) and FR-028 (the drawer in `ROADMAP.md`). Slice 1 still reaches the release line
+  only with 4b: until then the opened phone menu is unstyled on `main`, which no client runs.
+- **WordPress's names** (read in WordPress 7.1.3): the area is `navigation-overlay`, the Navigation block names its
+  phone menu by the part's slug in `overlay`, and the close button is `core/navigation-overlay-close`.
+- **Each phone menu part wraps its blocks in a group `corex-mobile-menu`.** WordPress fires `render_block_data`
+  only for nested blocks, so a part's top-level Navigation block could never take the header's `ref`.
+- **The phone menu's head row** holds the logo and the close button (`corex-mobile-menu__head`, design step 1).
+- **The header's action reads only the Brand link.** The old fallback to the contact page is gone, since FR-023
+  prints nothing without a link; "Contact us", "Start free" and "Get started" in the bars become the Brand label,
+  or "Get started".
+- **Which phone menu each header names:** docs, saas and sticky (they hold search) name `mobile-menu-search`;
+  simple, transparent, corporate and `parts/header.html` name `mobile-menu`. No header names
+  `mobile-menu-utility` until slice 5 gives the utility menu (FR-036, FR-037); its utility Navigation has no `ref`
+  and would show WordPress's fallback menu. `corex/header-minimal` has no menu and keeps its own button.
+- **No Codex round** on this slice: the owner paused Codex until about 2026-12-16. The independent review is one
+  Opus reviewer that did not build the slice, with the Guard Gate.

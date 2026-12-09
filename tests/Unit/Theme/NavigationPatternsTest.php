@@ -30,7 +30,8 @@ it('composes brand, core navigation with a mobile overlay, and a CTA', function 
     expect($pattern)->toContain('wp:navigation')
         ->and($pattern)->toContain('overlayMenu')
         ->and($pattern)->toMatch('/wp:(site-logo|site-title)/')
-        ->and($pattern)->toContain('wp:buttons');
+        // The call to action is the header-actions part's since spec 137 FR-023.
+        ->and($pattern)->toContain('<!-- wp:template-part {"slug":"header-actions"} /-->');
 });
 
 it('declares the CoreX and core header pattern categories', function () {

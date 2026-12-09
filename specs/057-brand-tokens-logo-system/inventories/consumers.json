@@ -14023,7 +14023,7 @@
     },
     {
       "path": "theme/patterns/header-docs.php",
-      "selector_or_context": "lines 16, 16: <header class=\"wp-block-group corex-header corex-header--docs\" style=\"padding-top:var(--wp--preset--spacing--30);padding-bottom:var(--wp--preset--spacing--30)\">",
+      "selector_or_context": "lines 16, 16: <header class=\"wp-block-group corex-header corex-header--docs corex-header--menu-holds-actions\" style=\"padding-top:var(--wp--preset--spacing--30);padding-bottom:var(--wp--preset--spacing--30)\">",
       "property": "--wp--preset--spacing--30",
       "owner": "theme",
       "surface": "front-end",
@@ -14043,7 +14043,7 @@
     },
     {
       "path": "theme/patterns/header-saas.php",
-      "selector_or_context": "lines 18, 18: <header class=\"wp-block-group corex-header corex-header--saas\" style=\"padding-top:var(--wp--preset--spacing--30);padding-bottom:var(--wp--preset--spacing--30)\">",
+      "selector_or_context": "lines 18, 18: <header class=\"wp-block-group corex-header corex-header--saas corex-header--menu-holds-actions\" style=\"padding-top:var(--wp--preset--spacing--30);padding-bottom:var(--wp--preset--spacing--30)\">",
       "property": "--wp--preset--spacing--30",
       "owner": "theme",
       "surface": "front-end",
@@ -14053,7 +14053,7 @@
     },
     {
       "path": "theme/patterns/header-simple.php",
-      "selector_or_context": "lines 18, 18: <header class=\"wp-block-group corex-header corex-header--simple\" style=\"padding-top:var(--wp--preset--spacing--30);padding-bottom:var(--wp--preset--spacing--30)\">",
+      "selector_or_context": "lines 18, 18: <header class=\"wp-block-group corex-header corex-header--simple corex-header--menu-holds-actions\" style=\"padding-top:var(--wp--preset--spacing--30);padding-bottom:var(--wp--preset--spacing--30)\">",
       "property": "--wp--preset--spacing--30",
       "owner": "theme",
       "surface": "front-end",
@@ -14063,7 +14063,7 @@
     },
     {
       "path": "theme/patterns/header-sticky.php",
-      "selector_or_context": "lines 18, 18: <header class=\"wp-block-group corex-header corex-header--sticky\" style=\"padding-top:var(--wp--preset--spacing--30);padding-bottom:var(--wp--preset--spacing--30)\">",
+      "selector_or_context": "lines 18, 18: <header class=\"wp-block-group corex-header corex-header--sticky corex-header--menu-holds-actions\" style=\"padding-top:var(--wp--preset--spacing--30);padding-bottom:var(--wp--preset--spacing--30)\">",
       "property": "--wp--preset--spacing--30",
       "owner": "theme",
       "surface": "front-end",
@@ -14073,7 +14073,7 @@
     },
     {
       "path": "theme/patterns/header-transparent.php",
-      "selector_or_context": "lines 18, 18: <header class=\"wp-block-group corex-header corex-header--transparent\" style=\"padding-top:var(--wp--preset--spacing--30);padding-bottom:var(--wp--preset--spacing--30)\">",
+      "selector_or_context": "lines 18, 18: <header class=\"wp-block-group corex-header corex-header--transparent corex-header--menu-holds-actions\" style=\"padding-top:var(--wp--preset--spacing--30);padding-bottom:var(--wp--preset--spacing--30)\">",
       "property": "--wp--preset--spacing--30",
       "owner": "theme",
       "surface": "front-end",
