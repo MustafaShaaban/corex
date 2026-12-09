@@ -461,8 +461,10 @@ for ( const phone of PHONES ) {
 				await visit( page, PATTERNS, direction );
 
 				const search = await boxEdges(
+					// The bar's search, not the phone menu's, which renders hidden inside the
+					// Navigation block before it (spec 137, FR-022).
 					page.locator(
-						'.corex-header--docs .wp-block-search__inside-wrapper'
+						'.corex-header--docs .corex-header__search .wp-block-search__inside-wrapper'
 					)
 				);
 

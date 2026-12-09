@@ -15404,6 +15404,26 @@ msgid "Footer"
 msgstr "التذييل"
 
 #: theme/theme.json
+msgctxt "Template part name"
+msgid "Phone menu"
+msgstr "قائمة الهاتف"
+
+#: theme/theme.json
+msgctxt "Template part name"
+msgid "Phone menu with search"
+msgstr "قائمة الهاتف مع البحث"
+
+#: theme/theme.json
+msgctxt "Template part name"
+msgid "Phone menu with utility menu"
+msgstr "قائمة الهاتف مع قائمة الأدوات"
+
+#: theme/theme.json
+msgctxt "Template part name"
+msgid "Header actions"
+msgstr "إجراءات الترويسة"
+
+#: theme/theme.json
 msgctxt "Custom template name"
 msgid "Landing page"
 msgstr "صفحة هبوط"
@@ -15530,8 +15550,18 @@ msgstr "ترويسة: SaaS / منتج"
 
 #: theme/patterns/header-saas.php
 msgctxt "Pattern description"
-msgid "A product header — brand, primary navigation with a features mega menu, and a secondary link plus a primary call-to-action."
-msgstr "ترويسة للمنتج: العلامة التجارية، وتنقل رئيسي مع قائمة موسّعة للميزات، ورابط ثانوي مع دعوة رئيسية إلى إجراء."
+msgid "A product header: brand, primary navigation with a features mega menu, search, and the call to action from the Brand settings."
+msgstr "ترويسة للمنتج: العلامة التجارية، وتنقل رئيسي مع قائمة موسّعة للميزات، وبحث، والدعوة إلى إجراء من إعدادات الهوية."
+
+#: theme/patterns/header-actions.php
+msgctxt "Pattern title"
+msgid "Header actions"
+msgstr "إجراءات الترويسة"
+
+#: theme/patterns/header-actions.php
+msgctxt "Pattern description"
+msgid "The header's call to action, read from the Brand settings: the primary action's label and link. Shown by the header-actions template part, in the bar and in the phone menu."
+msgstr "دعوة الترويسة إلى إجراء، تُقرأ من إعدادات الهوية: عنوان الإجراء الرئيسي ورابطه. يعرضها جزء القالب header-actions في الشريط وفي قائمة الهاتف."
 
 #: theme/patterns/header-simple.php
 msgctxt "Pattern title"
