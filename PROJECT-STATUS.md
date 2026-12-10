@@ -111,7 +111,7 @@ you are evaluating.
 ### Dependency advisories: one bounded exception
 
 `npm run verify:dependencies` reports **PASS** across Composer, the root npm workspace and the
-docs-site npm workspace as of 2026-12-06: zero findings in Composer and the docs site, and in the
+docs-site npm workspace as of 2026-12-10: zero findings in Composer and the docs site, and in the
 root, **one finding covered by one exception**. Three more left the list when GitHub withdrew their
 advisories: `sprintf-js` (GHSA-hp3w-g68c-fv3c) on 2026-10-22, `braces` (GHSA-vfj7-8cjw-p6xm) on
 2026-10-23 and `deepmerge` (GHSA-gcqx-w48m-w2h4) on 2026-11-16. Ten advisories published since 2026-10-23 (twelve findings) were closed on 2026-10-25 with patched releases
@@ -125,7 +125,7 @@ findings were closed with patched releases (`cross-spawn`, `minimatch`, `glob` 1
 `http-proxy-middleware`, `fast-xml-parser` and `ws`, the last with an override for the copy `@php-wasm/node`
 pins), `glob` 7 became an exception, and the `simple-git` four were renewed (DECISIONS #732). Later the same
 day the four were removed for good: `@wordpress/env` moved from 11.16.0 to 12.3.0, which depends on
-`simple-git` 4, and the tree no longer holds `simple-git` 3 (DECISIONS #734).
+`simple-git` 4, and the tree no longer holds `simple-git` 3 (DECISIONS #734). Three moderate advisories against `css-what` published on 2026-12-10 (GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4 and GHSA-9j36-46c5-8qff, in both npm trees) were closed on 2026-12-10 with an override to the patched 8.1.0 (DECISIONS #743).
 That date matters. An advisory is
 published by somebody else against a tree that did not move, so this is a measurement, not a
 property — on 2026-10-06, with nothing changed here, the gate failed on thirteen advisories, eleven of them

@@ -23571,3 +23571,28 @@ agent's.
   parts is a small follow-up, not built here for the budget.
 - **No Codex round** (paused by the owner until about 2026-12-16): one Opus reviewer that did not build the slice,
   with the Guard Gate.
+
+## #743 -- The 2026-12-10 `css-what` advisories: closed by an override to the patched 8.1.0
+
+**Date:** 2026-12-10. **Policy:** `SECURITY.md`, "Dependency advisories"; spec 056's order (fix what is compatible,
+bound the rest). **Decided:** by the gap programme's slice session, on the programme session's request.
+
+- **What failed.** "Validate dependency advisories" went red on every run from 2026-12-10 (`main`'s manual run
+  48542545668, PRs #543 and #544) on three moderate advisories GitHub published that morning against `css-what`:
+  GHSA-2xp8-p559-r942 and GHSA-9j36-46c5-8qff (stack overflow on deeply nested selectors, in `parse()` and
+  `stringify()`) and GHSA-4x64-245j-54h4 (raw delimiters re-emitted in selectors). Vulnerable: `>= 2.0.0, < 8.1.0`.
+  Both npm trees held it: the root 6.2.2 under `svgo` 3.3.5 and `css-select` 5.2.2 (`^6.1.0`), the docs site 7.0.0
+  under `svgo` 4.1.0 and `css-select` 6.0.0 (`^7.0.0`).
+- **Fixed, not bounded: an override `"css-what": "^8.1.0"` in both `package.json` files.** No parent accepts 8.x
+  yet, and npm's own suggestion was a major move of `svgo` (root) or `astro` (docs site), which close nothing else.
+  The override crosses majors safely: 7.0.0 is a re-release of 6.2.0, and 8.0.0 only made the package ESM-only.
+  The root's `css-select` 5 is CommonJS and loads it with `require()`, which Node 22 (CI, and the root's `engines`)
+  resolves for an ES module; 8.1.0 itself asks for Node 20.19 or later.
+- **Measured.** `svgo` 3.3.5 (CommonJS) and 4.1.0 (ESM), each installed alone with the override, optimised the same
+  SVG with selector rules (`inlineStyles` in `preset-default`, `removeAttributesBySelector`) to the same output.
+  `npm run verify:dependencies`: Composer, the docs site and the root PASS, the root's one finding being
+  `glob` 7's exception (#732). The locks changed only `css-what` (and its `engines` and funding fields).
+- **Not run locally: the root and docs builds against the new tree.** This checkout's `node_modules` is the root
+  checkout's, shared with other sessions, so it was not reinstalled; CI installs from the lock.
+- **When to remove the override:** once `css-select` and `svgo` ask for `css-what` 8.1.0 or later.
+
