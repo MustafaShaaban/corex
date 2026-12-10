@@ -353,12 +353,18 @@
 }
 
 .corex-mobile-menu {
+	padding-inline: var(--wp--preset--spacing--40);
 	color: var(--wp--preset--color--ink);
 }
 
 .corex-mobile-menu__head {
 	min-block-size: 3.5rem;
 	gap: var(--wp--preset--spacing--25);
+}
+
+/* The close button sits at the head's end, with or without a logo before it. */
+.corex-mobile-menu__head > .wp-block-navigation-overlay-close {
+	margin-inline-start: auto;
 }
 
 /* The brand and the close button stay at the top while a long menu scrolls
@@ -384,6 +390,7 @@
    group closes on focus leaving it, and the tap would miss. */
 .corex-mobile-menu .corex-mobile-menu__nav,
 .corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation__container {
+	gap: 0;
 	align-items: stretch;
 	inline-size: 100%;
 }
@@ -447,13 +454,34 @@
 	position: absolute;
 	inset-block-start: 1.5rem;
 	inset-inline-end: 0;
+	inline-size: 1em;
+	block-size: 1em;
 	margin: 0;
 	transform: translateY(-50%);
 	pointer-events: none;
 }
 
-.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation-submenu__toggle[aria-expanded="true"] ~ .wp-block-navigation__submenu-icon svg {
-	transform: rotate(180deg);
+.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation__submenu-icon svg {
+	inline-size: 100%;
+	block-size: 100%;
+}
+
+/* A group's chevron, WordPress's and the mega item's alike, points forward
+   while the group is closed and down while it is open (the build contract's
+   phone toggle). Both are drawn pointing down. */
+.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation__submenu-icon svg,
+.corex-mobile-menu .corex-mega-menu__caret {
+	transform: rotate(-90deg);
+}
+
+[dir="rtl"] .corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation__submenu-icon svg,
+[dir="rtl"] .corex-mobile-menu .corex-mega-menu__caret {
+	transform: rotate(90deg);
+}
+
+.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation-submenu__toggle[aria-expanded="true"] ~ .wp-block-navigation__submenu-icon svg,
+.corex-mobile-menu .corex-mobile-menu__nav .corex-nav__trigger[aria-expanded="true"] > .corex-mega-menu__caret {
+	transform: none;
 }
 
 .corex-mobile-menu .corex-mobile-menu__nav .has-child > .wp-block-navigation-submenu__toggle[aria-expanded="false"] ~ .wp-block-navigation__submenu-container {

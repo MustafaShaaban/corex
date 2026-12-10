@@ -7,8 +7,8 @@
  * The menu holds two mega items, a WordPress sub-menu and a link. Read in the browser at 375, 600
  * and 781px, in English and Arabic: the bar shows the brand and the menu button only, on one row;
  * the menu and close buttons and every row are at least 44px; the groups start collapsed and open
- * one at a time, `aria-expanded` and the panel in step; nothing scrolls sideways; the opened menu
- * takes the theme's surface and ink, light and dark. Under a child whose token is 1024px
+ * one at a time, `aria-expanded` and the panel in step; the rows sit inside the menu's side padding,
+ * 49px apart at most; nothing scrolls sideways; the opened menu takes the theme's surface and ink. Under a child whose token is 1024px
  * (`corex-e2e-nav-child`), the bar at 1023px is the same.
  *
  * Everything is made through the REST API under a mark of this run and removed after it.
@@ -332,6 +332,24 @@ for ( const locale of [ 'en', 'ar' ] ) {
 			for ( const group of all ) {
 				await expectTarget( group.trigger, `the ${ group.label } row` );
 			}
+
+			// The rows sit inside the menu's side padding and follow each other with no gap.
+			const [ first, second ] = [
+				await all[ 0 ].trigger.boundingBox(),
+				await all[ 1 ].trigger.boundingBox(),
+			];
+			expect(
+				first.x,
+				'a row starts inside the padding'
+			).toBeGreaterThan( 0 );
+			expect(
+				first.x + first.width,
+				'a row ends inside the padding'
+			).toBeLessThan( width );
+			expect(
+				second.y - ( first.y + first.height ),
+				'no gap between rows but their border'
+			).toBeLessThanOrEqual( 1 );
 			for ( const link of await page
 				.locator(
 					`${ PHONE_MENU } .corex-mobile-menu__nav > ul > li > a`
@@ -356,18 +374,17 @@ for ( const locale of [ 'en', 'ar' ] ) {
 	}
 }
 
-for ( const scheme of [ 'light', 'dark' ] ) {
-	test( `the opened menu takes the theme's surface and ink, ${ scheme }`, async ( {
-		page,
-	} ) => {
-		await page.emulateMedia( { colorScheme: scheme } );
-		await openPhoneMenu( page, 375 );
+// Dark is the theme's style variation, not `prefers-color-scheme`: the menu reads the palette's tokens, so
+// matching them here holds for either palette (the UI review measured dark.json's, DECISIONS #741).
+test( "the opened menu takes the theme's surface and ink", async ( {
+	page,
+} ) => {
+	await openPhoneMenu( page, 375 );
 
-		const colours = await menuColours( page );
-		expect( colours.ground ).toBe( colours.surface );
-		expect( colours.ink ).toBe( colours.themeInk );
-	} );
-}
+	const colours = await menuColours( page );
+	expect( colours.ground ).toBe( colours.surface );
+	expect( colours.ink ).toBe( colours.themeInk );
+} );
 
 test( `FR-023: under a child whose token is 1024px, the bar at 1023px holds the brand and the menu button only`, async ( {
 	page,

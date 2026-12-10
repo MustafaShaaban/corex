@@ -181,9 +181,11 @@
 	inline-size: 100%;
 }
 
+// `.wp-block-navigation-item` outranks the bar's ink-soft trigger colour.
 .wp-block-navigation__responsive-container.is-menu-open
-.corex-mega-menu > .corex-nav__trigger {
+.wp-block-navigation-item.corex-mega-menu > .corex-nav__trigger {
 	display: flex;
+	color: inherit;
 	align-items: center;
 	justify-content: space-between;
 	gap: var(--wp--preset--spacing--30);
@@ -199,10 +201,11 @@
 	white-space: normal;
 }
 
+// The same row as a WordPress sub-menu's: the menu's ink at rest, no ground
+// when open or hovered, the accent's dark when open or hovered.
 .wp-block-navigation__responsive-container.is-menu-open
-.corex-mega-menu > .corex-nav__trigger[aria-expanded="true"],
-.wp-block-navigation__responsive-container.is-menu-open
-.corex-mega-menu > .corex-nav__trigger:hover {
+.corex-mega-menu > .corex-nav__trigger:is(:hover, [aria-expanded="true"]) {
+	background-color: transparent;
 	color: var(--wp--preset--color--accent-dark);
 }
 

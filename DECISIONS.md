@@ -23546,5 +23546,17 @@ agent's.
   navigation style, so 18 more pages of `quality/front-end-budget.spec.js` go over a budget `main` already misses
   on 32 pages. That check is not required; re-basing `byte-budget.json` is a recorded decision for the budget's own
   fix.
+- **The measured UI review's findings, fixed** (`ui-review-spec-137-slice-4b.md` in the session notes, 16 runs at
+  375, 600, 640 and 781px, EN and AR, light and dark): the menu has the theme's side padding (`spacing.40`, the
+  bar's 24px) so a row's focus ring is whole; the rows follow each other with no gap; a mega row is a WordPress
+  sub-menu's row (the menu's ink at rest, no ground when open, a 16px chevron for both); a closed group's chevron
+  points forward and an open one down, mirrored in Arabic (the build contract's phone toggle); the close button
+  sits at the head's end with or without a logo.
+- **Dark is a style variation, not `prefers-color-scheme`,** so the e2e dark run compared light with light. The
+  e2e now checks the menu against the palette's tokens once; the review measured dark.json's palette by loading
+  it into the page.
+- **Left for later: a brand in the phone menu's head on a site with no logo.** `wp:site-logo` prints nothing
+  there while the bar falls back to the site title; the design draws a brand. A site-title fallback in the three
+  parts is a small follow-up, not built here for the budget.
 - **No Codex round** (paused by the owner until about 2026-12-16): one Opus reviewer that did not build the slice,
   with the Guard Gate.
