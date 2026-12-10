@@ -129,6 +129,11 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   its `hreflang` and a 44px target. Its script and style load only where it prints something. It sits beside a
   Navigation block, never inside one. `docs/internal/COREX-FRAMEWORK.md` describes the source in place of the
   `I18nHandler`, which was never built.
+- **The corporate header has a utility row** (spec 137 slice 5a, gap G-013; FR-036, FR-037, FR-040; DECISIONS
+  #745). A new `utility-menu` template part shows the `corex/utility-menu` pattern: a Navigation block named
+  "Utility" that never folds, whose links are the Brand phone (`tel:`) and email (`mailto:`) until an owner edits
+  the part. `corex/header-corporate` holds it and the language switcher in a quiet row above its bar; a row with no
+  link and no button takes no room, and below the breakpoint the row leaves the bar.
 - **Every CoreX header with actions offers the language switcher** (spec 137 slice 5b, gap G-013; FR-038; DECISIONS
   #746). The default `header` part and the docs, SaaS, simple, sticky and transparent header patterns hold
   `corex/language-switcher` in its menu form after the menu and before the call to action; the corporate header
@@ -366,11 +371,20 @@ to the wave's own entry when it is tagged from `release/gap-line`.
       bar: its links gain padding, a hover ground and the ink-soft colour, and sit 4px apart instead of the block
       gap, which `corex-navigation.css` sets (about 1 KB more on every page with a CoreX header). Muva and Perego run
       their own themes, which load no `corex-navigation.css`.
+  - **Spec 137 slice 5a (G-013).** No stored data changes, and there is no upgrade step.
+    - **Muva** and **Perego** run their own themes, so nothing changes.
+    - **Mizzey** is not on this line.
+    - **A site on the CoreX theme** that uses the corporate header: its top bar becomes the utility row, with the
+      phone first, then the email (the bar had the email first), and the language switcher where the site has more
+      than one language. A phone with no digit or an address that is not valid is no longer printed as plain text.
+      The same links are now in the opened phone menu. A header saved into the site's database before this keeps its old top bar, which is still styled.
   - **Spec 137 slice 5b (G-013).** No stored data changes, and there is no upgrade step.
     - **Muva** and **Perego** run their own themes, so nothing changes.
     - **Mizzey** is not on this line.
     - **A site on the CoreX theme** with more than one language (a multilingual plugin that binds a language
       source): its header shows the language menu beside the call to action. A one-language site sees no change.
+      A site that edited its `header` part in the Site Editor, or inserted one of these header patterns before,
+      keeps that saved markup and gets no switcher until the block is added there.
   - **Spec 137 slice 6 (G-013).** No page changes, no stored data changes, and there is no upgrade step.
     - **Muva** and **Perego** run their own themes, which ship no `corex-navigation.js`, so nothing changes.
     - **Mizzey** is not on this line.

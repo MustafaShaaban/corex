@@ -38,6 +38,7 @@ it('FR-038: each header with actions holds the language switcher between its men
         $cta = strpos($markup, '<!-- wp:template-part {"slug":"header-actions"} /-->');
 
         expect($actions)->toBeInt("{$file} has actions")
+            ->and($nav)->toBeInt("{$file} has a menu in its actions")
             ->and($switcher)->toBeInt("{$file} holds the switcher in its actions")
             ->and($nav)->toBeLessThan($switcher, "{$file}: the menu comes first")
             ->and($switcher)->toBeLessThan($cta, "{$file}: the switcher comes before the call to action")
@@ -64,4 +65,13 @@ it('FR-038: every shipped header pattern with actions is covered, the corporate 
     sort($covered);
 
     expect($withActions)->toBe($covered);
+
+    // The corporate header's switcher is in its utility row, above the bar (FR-037, slice 5a).
+    $corporate = (string) file_get_contents(ThemeContract::root() . '/theme/patterns/header-corporate.php');
+    $row = strpos($corporate, 'corex-header__utility');
+    $switcher = strpos($corporate, '<!-- wp:corex/language-switcher {"form":"menu"} /-->');
+    expect($row)->toBeInt()
+        ->and($switcher)->toBeInt()
+        ->and($row)->toBeLessThan($switcher)
+        ->and($switcher)->toBeLessThan((int) strpos($corporate, 'corex-header__main'));
 });

@@ -114,3 +114,20 @@ test( 'FR-038: below the breakpoint the switcher leaves the bar', async ( {
 
 	await context.close();
 } );
+
+test( 'FR-038: at 1024px the switcher stays in the bar and nothing scrolls sideways', async ( {
+	browser,
+	baseURL,
+} ) => {
+	const { context, page } = await openFront( browser, baseURL, 1024, {
+		corex_e2e_languages: 'two',
+	} );
+
+	await expect( page.locator( `${ SWITCHER } button` ) ).toBeVisible();
+	const scroll = await page.evaluate(
+		() => document.documentElement.scrollWidth
+	);
+	expect( scroll, 'no sideways scroll' ).toBeLessThanOrEqual( 1024 );
+
+	await context.close();
+} );
