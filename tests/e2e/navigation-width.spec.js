@@ -150,8 +150,9 @@ function collapseConditions( target ) {
 }
 
 /**
- * The two conditions the collapse rules hold at a breakpoint: folded between WordPress's 600px and
- * the token, the desktop form from the token up.
+ * The three conditions the collapse rules hold at a breakpoint: folded between WordPress's 600px and
+ * the token, the desktop form from the token up, and the phone bar below the token (spec 137
+ * FR-023: a header whose phone menu holds its actions shows the logo and the menu button only).
  *
  * @param {number} breakpoint The token's width in pixels.
  * @return {string[]} The conditions.
@@ -159,6 +160,7 @@ function collapseConditions( target ) {
 const expectedConditions = ( breakpoint ) => [
 	`(600px <= width < ${ breakpoint }px)`,
 	`(width >= ${ breakpoint }px)`,
+	`(width < ${ breakpoint }px)`,
 ];
 
 test.use( { storageState: { cookies: [], origins: [] } } );

@@ -162,15 +162,23 @@ test.afterAll( async ( { browser } ) => {
 	await session.context.close();
 } );
 
+/**
+ * A target is at least 44px each way. Layout places boxes on fractions of a pixel (2.75rem drew
+ * 43.9999px on CI), so a size is read to a hundredth of a pixel.
+ *
+ * @param {import('@playwright/test').Locator} locator The target.
+ * @param {string}                             what    What it is, for the message.
+ */
 async function expectTarget( locator, what ) {
 	const box = await locator.boundingBox();
 	expect( box, `${ what } is drawn` ).not.toBeNull();
+	const hundredths = ( size ) => Math.round( size * 100 ) / 100;
 	expect(
-		box.width,
+		hundredths( box.width ),
 		`${ what } is ${ TARGET }px wide`
 	).toBeGreaterThanOrEqual( TARGET );
 	expect(
-		box.height,
+		hundredths( box.height ),
 		`${ what } is ${ TARGET }px tall`
 	).toBeGreaterThanOrEqual( TARGET );
 }

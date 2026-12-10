@@ -361,8 +361,10 @@
 	gap: var(--wp--preset--spacing--25);
 }
 
-/* Each row of the menu is at least 48px, its label wrapping. */
-.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation-item {
+/* Each row of the menu is at least 48px and the menu's width, its label
+   wrapping: a short link is a row to tap, not a word. */
+.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation-item,
+.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation-item__content {
 	inline-size: 100%;
 }
 
