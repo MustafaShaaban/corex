@@ -59,7 +59,8 @@
 	}
 
 	.corex-header--menu-holds-actions .corex-header__actions > :not(nav),
-	.corex-header--menu-holds-actions .corex-header__topbar {
+	.corex-header--menu-holds-actions .corex-header__topbar,
+	.corex-header--menu-holds-actions .corex-header__utility {
 		display: none;
 	}
 }

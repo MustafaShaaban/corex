@@ -47,7 +47,8 @@ stays a presentation-only skin (constitution Principle I).
   resolve it to a solid, readable (WCAG 2.2 AA) background. The transition is gated by
   `@media (prefers-reduced-motion: no-preference)`; under `reduce` the state still changes with no animation.
 - **Action slots** (search, language, CTA, account, cart) are structural placeholders — for example the docs header
-  uses the native `core/search` block, and the corporate header exposes a labelled language link. No search,
+  uses the native `core/search` block, and the corporate header's utility row holds the utility menu (a second
+  navigation named "Utility") and the language switcher. No search,
   account, or cart business logic is bundled.
 - **Landmarks**: headers render a `banner`/`<header>`, primary navigation a labelled navigation landmark, and footers
   a `contentinfo`/`<footer>` ending in a legal/utility row.

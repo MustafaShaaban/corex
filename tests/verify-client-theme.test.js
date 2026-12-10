@@ -203,7 +203,11 @@ describe( 'a child theme', () => {
 
 	it( 'fails a declared templateParts list that holds every entry in another order', () => {
 		const parts = parent().templateParts;
-		const child = { ...fullChild(), templateParts: [ ...parts ].reverse() };
+		// Rotated by one, so every entry moves, whatever the list's length.
+		const child = {
+			...fullChild(),
+			templateParts: [ ...parts.slice( 1 ), parts[ 0 ] ],
+		};
 
 		expect( findings( { themeJson: child } ) ).toEqual(
 			parts.length > 1
