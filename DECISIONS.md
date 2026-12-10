@@ -23656,3 +23656,24 @@ owner's standing delegation (2026-12-07).
   hidden at 781px. Measured: centred on the menu's line, 24px after it, no sideways scroll. No measured UI review
   beyond that: the switcher is slice 2's approved control and step 2 draws it in the standard header's actions.
 - **No Codex round** (paused by the owner until about 2026-12-16): one Opus reviewer and the Guard Gate.
+
+## #747 -- Spec 137 slice 5c: search as blocks, no raw HTML in the theme
+
+**Date:** 2026-12-10. **Spec:** 137 (FR-039, FR-020), gap G-013. **Decided:** by the gap programme's slice session
+on the owner's standing delegation (2026-12-07). Branched from 5b (#548), which edits the same two patterns.
+
+- **The block:** `corex/header-saas` and `corex/header-sticky` hold `core/search` with `buttonPosition:
+  button-only`, `buttonUseIcon` and `isSearchFieldHidden`, where they held a `wp:html` form with its own toggle.
+  WordPress's own script (the Interactivity API) opens it, moves focus into the field and closes it on Escape,
+  returning focus to the button.
+- **Step 3's look**, in `corex-navigation.css` against the block's own markup: closed, a ghost icon button one
+  control square; open, a 14rem field on the surface with an `ink-soft` border (3:1 against the page), laid over
+  the end of the menu from the button toward the inline start, the button inside it. Measured at 1280px in English
+  and Arabic: the menu and the button do not move. No motion under `prefers-reduced-motion: reduce`.
+- **The button's name is WordPress's**: "Expand search field" closed and "Submit Search" open, translated by
+  WordPress, not the drawn "Search". The block sets them; overriding them would mean replacing its script.
+- **The SaaS header's `details` panel is gone** (FR-020: no panel beside the menu); a mega item lives in the menu
+  since slice 3. The raw search's script and styles stay for saved headers (FR-039), and
+  `navigation-width.spec.js` now reads a SaaS header saved at v0.48.1 to keep proving them at the breakpoint.
+- **No `wp:html` anywhere** in `theme/patterns`, `theme/parts` or `theme/templates`; a unit test guards it.
+- **No Codex round** (paused by the owner until about 2026-12-16): one Opus reviewer and the Guard Gate.

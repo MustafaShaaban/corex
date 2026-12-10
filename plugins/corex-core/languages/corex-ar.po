@@ -15555,8 +15555,8 @@ msgstr "ترويسة: SaaS / منتج"
 
 #: theme/patterns/header-saas.php
 msgctxt "Pattern description"
-msgid "A product header: brand, primary navigation with a features mega menu, search, and the call to action from the Brand settings."
-msgstr "ترويسة للمنتج: العلامة التجارية، وتنقل رئيسي مع قائمة موسّعة للميزات، وبحث، والدعوة إلى إجراء من إعدادات الهوية."
+msgid "A product header: brand, primary navigation, a search button, the language switcher and the call to action from the Brand settings."
+msgstr "ترويسة للمنتج: العلامة التجارية، والتنقل الرئيسي، وزر بحث، ومبدّل اللغة، والدعوة إلى إجراء من إعدادات الهوية."
 
 #: theme/theme.json
 msgctxt "Template part name"

@@ -204,12 +204,12 @@
       "path": "docs-app/src/content/docs/design-system/navigation.md",
       "lines": [
         40,
-        58,
-        59,
         60,
+        61,
         62,
-        67,
-        69
+        64,
+        69,
+        71
       ],
       "topics": [
         "generated-properties",

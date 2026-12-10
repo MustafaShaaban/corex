@@ -48,7 +48,8 @@ stays a presentation-only skin (constitution Principle I).
   `@media (prefers-reduced-motion: no-preference)`; under `reduce` the state still changes with no animation.
 - **Action slots**: every header with actions holds the language switcher (`corex/language-switcher`, menu form)
   after the menu and before the call to action; it prints nothing on a one-language site. The docs header uses the
-  native `core/search` block, and the corporate header's utility row holds the utility menu (a second navigation
+  native `core/search` block, the SaaS and sticky headers its button-only form (an icon button that opens the field
+  over the end of the menu), and the corporate header's utility row holds the utility menu (a second navigation
   named "Utility") and the switcher. Account and cart are not bundled. No search,
   account, or cart business logic is bundled.
 - **Landmarks**: headers render a `banner`/`<header>`, primary navigation a labelled navigation landmark, and footers

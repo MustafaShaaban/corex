@@ -174,6 +174,64 @@
 	display: none;
 }
 
+/* Spec 137 FR-039, step 3: the bar's search is the Search block's button-only
+   form. Closed it is a ghost icon button named "Search"; open, the field lies
+   over the end of the menu, from the button toward the inline start, with the
+   button inside it, so nothing in the bar moves. */
+.corex-header .corex-header__search.wp-block-search__button-only .wp-block-search__inside-wrapper {
+	position: relative;
+	padding: 0;
+	border: 0;
+}
+
+.corex-header .corex-header__search.wp-block-search__button-only .wp-block-search__button {
+	position: relative;
+	z-index: 1;
+	box-sizing: border-box;
+	inline-size: var(--wp--custom--control--height);
+	block-size: var(--wp--custom--control--height);
+	margin: 0;
+	padding: 0;
+	border: var(--wp--custom--border--width--thin) solid transparent;
+	border-radius: var(--wp--custom--radius--sm);
+	background-color: transparent;
+	color: var(--wp--preset--color--ink);
+}
+
+.corex-header .corex-header__search.wp-block-search__button-only .wp-block-search__button:hover {
+	background-color: var(--wp--preset--color--surface-alt);
+}
+
+.corex-header .corex-header__search.wp-block-search__button-only .wp-block-search__button svg {
+	fill: currentcolor;
+}
+
+.corex-header .corex-header__search.wp-block-search__button-only:not(.wp-block-search__searchfield-hidden) .wp-block-search__input {
+	position: absolute;
+	inset-block-start: 50%;
+	inset-inline-end: calc(var(--wp--preset--spacing--10) / -2);
+	box-sizing: border-box;
+	inline-size: 14rem;
+	block-size: calc(var(--wp--custom--control--height) + var(--wp--preset--spacing--10));
+	margin: 0;
+	padding-block: 0;
+	padding-inline: var(--wp--preset--spacing--30) var(--wp--preset--spacing--60);
+	border: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--ink-soft);
+	border-radius: var(--wp--custom--radius--sm);
+	background-color: var(--wp--preset--color--surface);
+	color: var(--wp--preset--color--ink);
+	font-size: var(--wp--preset--font-size--sm);
+	transform: translateY(-50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.corex-header .corex-header__search.wp-block-search__button-only .wp-block-search__input,
+	.corex-header .corex-header__search.wp-block-search__button-only .wp-block-search__inside-wrapper {
+		transition: none;
+	}
+}
+
 /* Transparent header overlays a hero and sticks; the script flips the state on
    scroll so it resolves to a solid, readable background. */
 .corex-header--transparent {
