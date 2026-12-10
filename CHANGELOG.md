@@ -129,6 +129,15 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   its `hreflang` and a 44px target. Its script and style load only where it prints something. It sits beside a
   Navigation block, never inside one. `docs/internal/COREX-FRAMEWORK.md` describes the source in place of the
   `I18nHandler`, which was never built.
+- **The phone menu is drawn and behaves as approved** (spec 137 slice 4b, gap G-013; FR-023, FR-024, FR-025,
+  FR-025a, FR-026 and FR-018's group; DECISIONS #740, #741). Below the breakpoint a header whose phone menu holds
+  its actions shows the logo and the menu button only, on one row. The opened menu takes the theme's surface and
+  ink in light and dark; the menu and close buttons are 44px; every row is 48px and the menu's width, its label
+  wrapping, in the Arabic face on an Arabic page. Groups start collapsed and open one at a time, a mega item and a
+  WordPress sub-menu alike. The brand and the close button stay at the top while a long menu scrolls inside itself.
+  Focus stays in the opened menu, and Escape and the close button return it to the menu button (WordPress's own,
+  proven in a browser on WordPress 7.0 and the newest). A phone menu the Site Editor gave the fallback menu's `ref`
+  still shows the header's menu.
 - **The phone menu shows the header's own menu and action** (spec 137 slice 4a, gap G-013; FR-022 to FR-024;
   DECISIONS #739). The theme ships three phone menu template parts in WordPress's `navigation-overlay` area
   (`mobile-menu`, `mobile-menu-search`, `mobile-menu-utility`) and a `header-actions` part whose pattern prints the

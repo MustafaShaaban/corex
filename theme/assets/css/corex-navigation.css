@@ -324,3 +324,189 @@
 .corex-footer__columns {
 	max-inline-size: 100%;
 }
+
+/* The phone menu (spec 137, FR-023 and FR-025) ------------------------- */
+
+/* An empty header-actions part (no call-to-action link) leaves no gap. */
+.corex-header__actions > .wp-block-template-part:not(:has(*)),
+.corex-mobile-menu > .wp-block-template-part:not(:has(*)) {
+	display: none;
+}
+
+/* The opened menu takes the theme's surface and ink, light and dark, unless
+   the site chose the menu's own colours. */
+.corex-header .wp-block-navigation:not(.has-background) .wp-block-navigation__responsive-container.is-menu-open {
+	background-color: var(--wp--preset--color--surface);
+	color: var(--wp--preset--color--ink);
+}
+
+/* The menu button and the close button are 44px targets. */
+.corex-header .wp-block-navigation__responsive-container-open,
+.corex-header .wp-block-navigation__responsive-container-close,
+.corex-mobile-menu .wp-block-navigation-overlay-close {
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-inline-size: 2.75rem;
+	min-block-size: 2.75rem;
+	color: inherit;
+}
+
+.corex-mobile-menu {
+	padding-inline: var(--wp--preset--spacing--40);
+	color: var(--wp--preset--color--ink);
+}
+
+.corex-mobile-menu__head {
+	min-block-size: 3.5rem;
+	gap: var(--wp--preset--spacing--25);
+}
+
+/* The close button sits at the head's end, with or without a logo before it. */
+.corex-mobile-menu__head > .wp-block-navigation-overlay-close {
+	margin-inline-start: auto;
+}
+
+/* The brand and the close button stay at the top while a long menu scrolls
+   inside itself (header-system.md step 1). WordPress's opened container is
+   the element that scrolls; the head takes its ground so rows pass under it. */
+.corex-header .wp-block-navigation__responsive-container.is-menu-open {
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.corex-header .wp-block-navigation__responsive-container.is-menu-open .corex-mobile-menu__head {
+	position: sticky;
+	z-index: var(--wp--custom--z--sticky);
+	inset-block-start: 0;
+}
+
+.corex-header .wp-block-navigation:not(.has-background) .corex-mobile-menu__head {
+	background-color: var(--wp--preset--color--surface);
+}
+
+/* The list is the menu's width, not its widest open row's: a row that kept
+   the width an open group lent it would shrink under the finger when that
+   group closes on focus leaving it, and the tap would miss. */
+.corex-mobile-menu .corex-mobile-menu__nav,
+.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation__container {
+	gap: 0;
+	align-items: stretch;
+	inline-size: 100%;
+}
+
+/* Each row of the menu is at least 48px and the menu's width, its label
+   wrapping: a short link is a row to tap, not a word. */
+.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation-item,
+.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation-item__content {
+	inline-size: 100%;
+}
+
+.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation__container > .wp-block-navigation-item {
+	border-block-end:
+		var(--wp--custom--border--width--thin) solid
+		var(--wp--preset--color--surface-strong);
+}
+
+.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation-item__content {
+	display: flex;
+	align-items: center;
+	box-sizing: border-box;
+	min-block-size: 3rem;
+	padding-block: var(--wp--preset--spacing--20);
+	padding-inline: 0;
+	color: inherit;
+	font-family: var(--wp--preset--font-family--heading);
+	font-weight: 600;
+	line-height: 1.3;
+	text-align: start;
+	white-space: normal;
+}
+
+/* An Arabic page's rows take the Arabic face (header-system.md, the build
+   contract's line 11): the heading face above is Latin only. */
+:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) .corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation-item__content {
+	font-family: var(--wp--preset--font-family--arabic);
+	letter-spacing: 0;
+}
+
+.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation-item__content:hover {
+	color: var(--wp--preset--color--accent-dark);
+}
+
+/* A WordPress sub-menu is a group: a row the width of the menu whose chevron
+   turns, and under it, only while its toggle says open, its links in place. */
+.corex-mobile-menu .corex-mobile-menu__nav .has-child {
+	position: relative;
+	flex-wrap: wrap;
+}
+
+.corex-mobile-menu .corex-mobile-menu__nav .has-child > .wp-block-navigation-submenu__toggle {
+	flex: 1 1 100%;
+	padding-inline-end: var(--wp--preset--spacing--40);
+}
+
+.corex-mobile-menu .corex-mobile-menu__nav .has-child > .wp-block-navigation-submenu__toggle[aria-expanded="true"] {
+	color: var(--wp--preset--color--accent-dark);
+}
+
+.corex-mobile-menu .corex-mobile-menu__nav .has-child > .wp-block-navigation__submenu-icon {
+	position: absolute;
+	inset-block-start: calc(3rem / 2);
+	inset-inline-end: 0;
+	inline-size: 1em;
+	block-size: 1em;
+	margin: 0;
+	transform: translateY(-50%);
+	pointer-events: none;
+}
+
+.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation__submenu-icon svg {
+	inline-size: 100%;
+	block-size: 100%;
+}
+
+/* A group's chevron, WordPress's and the mega item's alike, points forward
+   while the group is closed and down while it is open (the build contract's
+   phone toggle). Both are drawn pointing down. */
+.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation__submenu-icon svg,
+.corex-mobile-menu .corex-mega-menu__caret {
+	transform: rotate(-90deg);
+}
+
+[dir="rtl"] .corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation__submenu-icon svg,
+[dir="rtl"] .corex-mobile-menu .corex-mega-menu__caret {
+	transform: rotate(90deg);
+}
+
+.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation-submenu__toggle[aria-expanded="true"] ~ .wp-block-navigation__submenu-icon svg,
+.corex-mobile-menu .corex-mobile-menu__nav .corex-nav__trigger[aria-expanded="true"] > .corex-mega-menu__caret {
+	transform: none;
+}
+
+.corex-mobile-menu .corex-mobile-menu__nav .has-child > .wp-block-navigation-submenu__toggle[aria-expanded="false"] ~ .wp-block-navigation__submenu-container {
+	display: none;
+}
+
+.corex-mobile-menu .corex-mobile-menu__nav .has-child > .wp-block-navigation__submenu-container {
+	position: static;
+	flex-basis: 100%;
+	inline-size: 100%;
+	min-inline-size: 0;
+	margin: 0;
+	padding-block: 0 var(--wp--preset--spacing--30);
+	padding-inline: var(--wp--preset--spacing--30) 0;
+	border: 0;
+	background-color: transparent;
+	color: inherit;
+	box-shadow: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+	.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation__submenu-icon svg {
+		transition:
+			transform var(--wp--custom--motion--duration--base)
+			var(--wp--custom--motion--easing--standard);
+	}
+}

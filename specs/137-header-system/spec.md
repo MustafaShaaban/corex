@@ -353,8 +353,10 @@ its scrolled look, so that the header matches my design without copying the head
   is US-NAV-06's, and it will sit in the same part.
 - **FR-024**: `Corex\Theme\NavigationServiceProvider` MUST make a phone menu show the header's menu. While a
   Navigation block that has the class `corex-header__nav`, an `overlay` and a `ref` is being rendered, a
-  Navigation block that has the class `corex-mobile-menu__nav`, no `ref` and no inner blocks takes that `ref`. A
-  Navigation block without those classes is never touched, and a test proves it. A header whose Navigation block
+  Navigation block that has the class `corex-mobile-menu__nav` and no inner blocks takes that `ref`, replacing a
+  `ref` it already has: the Site Editor gives that block the fallback menu's `ref` when the part is opened, and a
+  save writes it in (measured in slice 4b, DECISIONS #741). A Navigation block without those classes is never
+  touched, and a test proves it. A header whose Navigation block
   holds its links inline has no menu to share; no shipped pattern does that.
 - **FR-025**: Inside the opened menu, mega items and WordPress's own sub-menus MUST start collapsed and open one at
   a time, each with a chevron that turns and mirrors, and each row a target of at least 44px. WordPress's

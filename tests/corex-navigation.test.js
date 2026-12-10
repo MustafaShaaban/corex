@@ -202,3 +202,123 @@ it( 'removes its listeners on destroy', () => {
 	// After teardown the outside-click handler no longer closes the panel.
 	expect( m1.open ).toBe( true );
 } );
+
+/*
+ * Spec 137 FR-025: inside an opened phone menu one group is open at a time. WordPress opens and
+ * closes its own sub-menus and the mega item's script its panel; the theme's script closes the
+ * other open group of either kind when a WordPress sub-menu opens, so it works with the add-on off.
+ */
+describe( 'FR-025: one group open at a time in the phone menu', () => {
+	function setPhoneMenuDom( container ) {
+		const submenu = ( id ) =>
+			`<li class="wp-block-navigation-item has-child open-on-click">` +
+			`<button type="button" id="${ id }" class="wp-block-navigation-item__content wp-block-navigation-submenu__toggle" aria-expanded="false">${ id }</button>` +
+			`<ul class="wp-block-navigation__submenu-container">` +
+			`<li class="wp-block-navigation-item has-child open-on-click">` +
+			`<button type="button" id="${ id }-child" class="wp-block-navigation-submenu__toggle" aria-expanded="false">child</button>` +
+			`<ul class="wp-block-navigation__submenu-container"></ul></li></ul></li>`;
+		document.body.innerHTML =
+			`<nav class="wp-block-navigation"><div class="${ container }"><ul>` +
+			submenu( 'company' ) +
+			submenu( 'resources' ) +
+			`<li class="corex-mega-menu" data-corex-mega-menu><button type="button" id="mega" aria-expanded="false">Services</button></li>` +
+			`</ul></div></nav>`;
+
+		// WordPress's script and the mega item's script toggle their own state on a click.
+		document
+			.querySelectorAll( 'button[aria-expanded]' )
+			.forEach( ( button ) =>
+				button.addEventListener( 'click', () =>
+					button.setAttribute(
+						'aria-expanded',
+						button.getAttribute( 'aria-expanded' ) === 'true'
+							? 'false'
+							: 'true'
+					)
+				)
+			);
+	}
+
+	const expanded = ( id ) =>
+		document.getElementById( id ).getAttribute( 'aria-expanded' );
+
+	afterEach( () => {
+		window.Corex?.navigation?.destroy();
+		document.body.innerHTML = '';
+	} );
+
+	it.each( [
+		'wp-block-navigation__responsive-container is-menu-open',
+		'corex-mobile-menu',
+	] )(
+		'opening a sub-menu closes the other open sub-menu in %s',
+		( container ) => {
+			setPhoneMenuDom( container );
+			load();
+
+			document.getElementById( 'company' ).click();
+			document.getElementById( 'resources' ).click();
+
+			expect( expanded( 'company' ) ).toBe( 'false' );
+			expect( expanded( 'resources' ) ).toBe( 'true' );
+		}
+	);
+
+	it( 'opening a sub-menu closes an open mega item through its own trigger', () => {
+		setPhoneMenuDom( 'corex-mobile-menu' );
+		load();
+
+		document.getElementById( 'mega' ).click();
+		document.getElementById( 'company' ).click();
+
+		expect( expanded( 'mega' ) ).toBe( 'false' );
+		expect( expanded( 'company' ) ).toBe( 'true' );
+	} );
+
+	it( 'opening a nested sub-menu keeps its parent open', () => {
+		setPhoneMenuDom( 'corex-mobile-menu' );
+		load();
+
+		document.getElementById( 'company' ).click();
+		document.getElementById( 'company-child' ).click();
+
+		expect( expanded( 'company' ) ).toBe( 'true' );
+		expect( expanded( 'company-child' ) ).toBe( 'true' );
+	} );
+
+	it( 'closing a sub-menu touches nothing else', () => {
+		setPhoneMenuDom( 'corex-mobile-menu' );
+		load();
+
+		document.getElementById( 'company' ).click();
+		document.getElementById( 'company' ).click();
+
+		expect( expanded( 'company' ) ).toBe( 'false' );
+		expect( expanded( 'resources' ) ).toBe( 'false' );
+	} );
+
+	it( 'leaves the desktop menu to WordPress', () => {
+		setPhoneMenuDom( 'wp-block-navigation__responsive-container' );
+		load();
+
+		document.getElementById( 'company' ).click();
+		document.getElementById( 'resources' ).click();
+		expect( expanded( 'company' ) ).toBe( 'true' );
+	} );
+
+	it( 'destroy removes the capture listener it added', () => {
+		const add = jest.spyOn( document, 'addEventListener' );
+		const remove = jest.spyOn( document, 'removeEventListener' );
+		load();
+		const added = add.mock.calls.find(
+			( [ type, , capture ] ) => type === 'click' && capture === true
+		);
+
+		window.Corex.navigation.destroy();
+
+		expect( added ).toBeDefined();
+		expect( remove ).toHaveBeenCalledWith( 'click', added[ 1 ], true );
+		add.mockRestore();
+		remove.mockRestore();
+	} );
+} );

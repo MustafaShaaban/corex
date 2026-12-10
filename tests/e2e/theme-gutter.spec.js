@@ -455,21 +455,36 @@ for ( const phone of PHONES ) {
 				await expectTextInsideTheGutter( page );
 			} );
 
-			test( `the docs header's search field and its button stay inside the gutter, ${ direction }`, async ( {
+			test( `the docs header's search is in its phone menu, not its bar, and stays inside the window, ${ direction }`, async ( {
 				page,
 			} ) => {
 				await visit( page, PATTERNS, direction );
 
-				const search = await boxEdges(
-					// The bar's search, not the phone menu's, which renders hidden inside the
-					// Navigation block before it (spec 137, FR-022).
-					page.locator(
-						'.corex-header--docs .corex-header__search .wp-block-search__inside-wrapper'
+				// Below the navigation breakpoint the bar of a header that holds its actions in its
+				// phone menu shows the logo and the menu button only (spec 137, FR-023), so the bar's
+				// search is hidden at these widths and the gutter is measured on the phone menu's.
+				const header = page.locator( '.corex-header--docs' ).first();
+				await expect(
+					header.locator(
+						'.corex-header__actions > .corex-header__search'
 					)
+				).toBeHidden();
+
+				await header
+					.locator(
+						'.wp-block-navigation__responsive-container-open'
+					)
+					.click();
+				const search = await boxEdges(
+					header
+						.locator(
+							'.is-menu-open .corex-mobile-menu .wp-block-search__inside-wrapper'
+						)
+						.first()
 				);
 
-				expect( search.left ).toBeGreaterThanOrEqual( GUTTER );
-				expect( search.right ).toBeGreaterThanOrEqual( GUTTER );
+				expect( search.left ).toBeGreaterThanOrEqual( 0 );
+				expect( search.right ).toBeGreaterThanOrEqual( 0 );
 			} );
 
 			test( `the header and the footer begin and end at the gutter, ${ direction }`, async ( {

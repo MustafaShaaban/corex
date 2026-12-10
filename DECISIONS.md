@@ -23491,3 +23491,83 @@ day (2026-12-09).
   change, recorded then).
 - **No Codex round** on this slice: the owner paused Codex until about 2026-12-16. The independent review is one
   Opus reviewer that did not build the slice, with the Guard Gate.
+
+## #740 -- Spec 137 slice 4b, part 1: groups open one at a time in the phone menu, the bar's phone form, the menu's look
+
+**Date:** 2026-12-09. **Spec:** 137 (FR-025, FR-018's group, FR-023's last sentence), gap G-013. **Decided:** by the
+gap programme's slice session on the owner's standing delegation (2026-12-07), under his cap for the day. Not yet
+reviewed: the Opus reviewer, the Guard Gate and the measured UI review are owed before this part leaves draft.
+
+- **A mega group in the phone menu closes only** on a tap of its trigger, another group opening, or a tap outside
+  the phone menu; focus leaving does not close it, so the menu reopens collapsed and a reader is not thrown out.
+- **Each kind closes the other in one place:** the theme's `corex-navigation.js` handles a WordPress sub-menu
+  opening (and works with the add-on off), the add-on's `view.js` a mega item opening, so nothing toggles twice.
+- **The bar's phone form selects `:not(nav)`** in `corex-navigation-collapse.css`, because the FR-002 contract test
+  wants every `.wp-block-navigation` selector there to start with `.corex-header `. The corporate header's top bar
+  is hidden below the breakpoint too; the utility phone menu part holds its links.
+- **The mega item's phone rows stay in the add-on's `style.scss`**, so `3rem` (the build contract's 48px row) joins
+  that file's allowed lengths in `MegaMenuPatternsTest`.
+- **WordPress's sub-menu chevron points down,** so it turns 180 degrees and needs no mirror in RTL.
+- **The docs header's search at 375 and 320px is the phone menu's:** `theme-gutter.spec.js` now proves the bar's
+  search is hidden there and the phone menu's sits inside the window.
+
+## #741 -- Spec 137 slice 4b, part 2: the editor gives a phone menu a ref, rows keep the menu's width, the proofs on WordPress 7.0
+
+**Date:** 2026-12-10. **Spec:** 137 (FR-024, FR-025, FR-025a, FR-026, the look), gap G-013. **Decided:** by the gap
+programme's slice session on the owner's standing delegation (2026-12-07). Built in the orchestrating session itself,
+not by a `corex-builder` agent, to spend less of the week's budget (94% at the start); the review is still another
+agent's.
+
+- **#739's known limit is real, so FR-024 changed.** Measured 2026-12-10: opening the shipped `mobile-menu` part in
+  the Site Editor gives its `corex-mobile-menu__nav` Navigation block the fallback menu's `ref` (96 on CI's
+  WordPress, 22 under wp-env), and a save writes it in. FR-024 now replaces any `ref` on that block; a block with
+  inner blocks (links held inline) is still left alone. The cost: a site cannot point its phone menu at another
+  menu by `ref` under a CoreX header; it holds the links inline, or drops the class. `phone-menu-editor.spec.js`
+  saves a part with the `ref` the editor gives and proves the opened menu shows the header's menu; it fails on the
+  old rule.
+- **The phone menu's list stretches to the menu's width.** It was shrink-to-fit, so a row took the width an open
+  WordPress sub-menu lent the list. Pressing a row moves focus, WordPress closes its sub-menu on focus leaving it,
+  the row shrank under the finger (full width to 102px) and the tap missed. Found by `phone-menu.spec.js` on CI.
+- **The head stays at the top while the menu scrolls** (`position: sticky` on `corex-mobile-menu__head`, the
+  `sticky` z token, the surface ground where the site did not colour the menu). WordPress's opened container is the
+  scroller; `overscroll-behavior: contain` keeps the page behind it still.
+- **An Arabic page's rows take the Arabic face.** The rows' heading face outranked theme.json's Arabic rule.
+- **FR-025a holds on WordPress 7.0** (tag `7.0`, wp-env, 2026-12-10): every phone menu spec passed but the child
+  theme case, whose fixture cannot find `tests/` beside a mounted theme under wp-env; it passes on CI's newest
+  WordPress. The minimum version stays 7.0.
+- **FR-026 is proven, not rebuilt:** 25 Tabs forward and 25 back never leave the opened menu; Escape and the close
+  button close it and focus the menu button.
+- **A size is read to a hundredth of a pixel** in the e2e targets: 2.75rem drew 43.9999px on CI.
+- **`navigation-width.spec.js` expects the collapse sheet's third condition,** `(width < token)`, the phone bar's
+  rule; `NavigationCollapseStyle` writes the token's width into it like the other two.
+- **The language row stays where 4a put it,** after the menu's rows and before the utility links and the action,
+  as `header-system.md` step 1 lists them.
+- **Not fixed here: the front-end byte budget.** The phone menu's rules add about 2.5 KB to the theme's inline
+  navigation style, so 18 more pages of `quality/front-end-budget.spec.js` go over a budget `main` already misses
+  on 32 pages. That check is not required; re-basing `byte-budget.json` is a recorded decision for the budget's own
+  fix.
+- **The measured UI review's findings, fixed** (`ui-review-spec-137-slice-4b.md` in the session notes, 16 runs at
+  375, 600, 640 and 781px, EN and AR, light and dark): the menu has the theme's side padding (`spacing.40`, the
+  bar's 24px) so a row's focus ring is whole; the rows follow each other with no gap; a mega row is a WordPress
+  sub-menu's row (the menu's ink at rest, no ground when open, a 16px chevron for both); a closed group's chevron
+  points forward and an open one down, mirrored in Arabic (the build contract's phone toggle); the close button
+  sits at the head's end with or without a logo.
+- **Dark is a style variation, not `prefers-color-scheme`,** so the e2e dark run compared light with light. The
+  e2e now checks the menu against the palette's tokens once; the review measured dark.json's palette by loading
+  it into the page.
+- **This replaces #740's chevron bullet:** both kinds of group now draw a forward chevron at rest (`-90deg`,
+  `90deg` under `[dir="rtl"]`) that turns down when open, not WordPress's down chevron turned 180 degrees.
+- **A cost of FR-024's change, for the owner docs:** when the header's menu is not the newest menu, the Site Editor
+  shows the phone menu part with the fallback menu, so links edited there go to a menu visitors never see in the
+  phone menu. Edit the header's menu instead.
+- **The utility phone menu's sub-menus are slice 5's:** `mobile-menu-utility` opens sub-menus on a click, but the
+  group rules cover `corex-mobile-menu__nav` only; slice 5 (FR-036, FR-037) gives the utility menu its content and
+  its rows.
+- **The review's test fixes:** the editor spec's two menus are dated 2001 so neither becomes the other specs'
+  fallback while it runs, and it waits for the block's `ref` instead of sleeping; the padding check compares with
+  the menu's computed padding.
+- **Left for later: a brand in the phone menu's head on a site with no logo.** `wp:site-logo` prints nothing
+  there while the bar falls back to the site title; the design draws a brand. A site-title fallback in the three
+  parts is a small follow-up, not built here for the budget.
+- **No Codex round** (paused by the owner until about 2026-12-16): one Opus reviewer that did not build the slice,
+  with the Guard Gate.

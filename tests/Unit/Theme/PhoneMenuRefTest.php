@@ -4,8 +4,8 @@
  * Spec 137, slice 4 (FR-024): a phone menu shows the header's menu.
  *
  * While a header Navigation block (class `corex-header__nav`, an `overlay` and a `ref`) renders, a phone menu
- * Navigation block (class `corex-mobile-menu__nav`, no `ref`, no inner blocks) takes the header's `ref`. Nothing
- * else is ever touched.
+ * Navigation block (class `corex-mobile-menu__nav`, no inner blocks) takes the header's `ref`, replacing any `ref`
+ * the Site Editor gave it. Nothing else is ever touched.
  *
  * @package Corex\Tests\Unit\Theme
  */
@@ -59,18 +59,27 @@ it('FR-024: never touches a navigation without the phone menu class', function (
         ->and($ref->enter($lookalike))->toBe($lookalike);
 });
 
-it('FR-024: leaves a phone menu that has its own ref or inner blocks alone', function () {
+it('FR-024: a phone menu the Site Editor gave a ref still shows the header menu', function () {
+    // Measured in the browser (tests/e2e/phone-menu-editor.spec.js, DECISIONS #741): opening the part in the
+    // Site Editor gives its Navigation block the fallback menu's ref, and a save writes it in.
     $ref = new PhoneMenuRef();
     $ref->enter(corexHeaderNav());
 
-    $ownRef = corexNavBlock(['className' => 'corex-mobile-menu__nav', 'ref' => 7]);
+    $phone = $ref->enter(corexNavBlock(['className' => 'corex-mobile-menu__nav', 'ref' => 7]));
+
+    expect($phone['attrs']['ref'])->toBe(42);
+});
+
+it('FR-024: leaves a phone menu that holds its links inline alone', function () {
+    $ref = new PhoneMenuRef();
+    $ref->enter(corexHeaderNav());
+
     $inline = corexNavBlock(
         ['className' => 'corex-mobile-menu__nav'],
         [['blockName' => 'core/navigation-link', 'attrs' => [], 'innerBlocks' => []]],
     );
 
-    expect($ref->enter($ownRef))->toBe($ownRef)
-        ->and($ref->enter($inline))->toBe($inline);
+    expect($ref->enter($inline))->toBe($inline);
 });
 
 it('FR-024: shares nothing from a header navigation without an overlay or a ref', function () {

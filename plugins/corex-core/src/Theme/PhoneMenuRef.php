@@ -15,8 +15,10 @@ defined('ABSPATH') || exit;
  *
  * A header Navigation block (class `corex-header__nav`, an `overlay` and a `ref`) renders its phone menu, a template
  * part of WordPress's `navigation-overlay` area, inside its own render. While it renders, a Navigation block of that
- * part with the class `corex-mobile-menu__nav`, no `ref` and no inner blocks takes the header's `ref`, so the part
- * files never name a menu of one site. Any other block is returned as it came.
+ * part with the class `corex-mobile-menu__nav` and no inner blocks takes the header's `ref`, so the part files never
+ * name a menu of one site. It replaces a `ref` the block already has: the Site Editor gives the block the fallback
+ * menu's `ref` when the part is opened, and a save writes it in (measured, DECISIONS #741). Any other block is
+ * returned as it came.
  *
  * `enter()` runs on `render_block_data`, before a block renders; `leave()` on `render_block`, after it. A stack of
  * the refs being rendered keeps a nested header right and is empty again once the outer header has rendered.
@@ -44,7 +46,7 @@ final class PhoneMenuRef
             return $block;
         }
 
-        if ($this->refs !== [] && self::isEmptyPhoneNavigation($block)) {
+        if ($this->refs !== [] && self::isLinklessPhoneNavigation($block)) {
             $block['attrs']['ref'] = $this->refs[array_key_last($this->refs)];
         }
 
@@ -77,13 +79,12 @@ final class PhoneMenuRef
     }
 
     /** @param array<string, mixed> $block */
-    private static function isEmptyPhoneNavigation(array $block): bool
+    private static function isLinklessPhoneNavigation(array $block): bool
     {
         $attrs = self::navigationAttributes($block);
 
         return $attrs !== null
             && self::hasClass($attrs, self::PHONE_CLASS)
-            && empty($attrs['ref'])
             && empty($block['innerBlocks']);
     }
 
