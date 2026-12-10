@@ -383,3 +383,124 @@ test( `FR-023: under a child whose token is 1024px, the bar at 1023px holds the 
 	await expectBarHoldsBrandAndButton( page );
 	expect( await sideways( page ) ).toBeLessThanOrEqual( 0 );
 } );
+
+/**
+ * Whether focus is inside the opened menu.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ * @return {Promise<boolean>} True when the focused element is inside it.
+ */
+function focusIsInMenu( page ) {
+	return page
+		.locator(
+			`${ HEADER } .wp-block-navigation__responsive-container.is-menu-open`
+		)
+		.evaluate( ( menu ) =>
+			menu.contains( menu.ownerDocument.activeElement )
+		);
+}
+
+test( 'FR-026: focus stays in the opened menu, and Escape and the close button return it to the menu button', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 375, height: 800 } );
+	await page.goto( headerPath );
+	const button = page.locator(
+		`${ HEADER } .wp-block-navigation__responsive-container-open`
+	);
+
+	await button.focus();
+	await page.keyboard.press( 'Enter' );
+	await expect( page.locator( PHONE_MENU ) ).toBeVisible();
+	await expect.poll( () => focusIsInMenu( page ) ).toBe( true );
+
+	// Forward past the last control and back past the first: focus never leaves.
+	for ( const key of [ 'Tab', 'Shift+Tab' ] ) {
+		for ( let step = 0; step < 25; step++ ) {
+			await page.keyboard.press( key );
+			expect(
+				await focusIsInMenu( page ),
+				`after ${ step + 1 } ${ key }, focus is in the menu`
+			).toBe( true );
+		}
+	}
+
+	await page.keyboard.press( 'Escape' );
+	await expect( page.locator( PHONE_MENU ) ).toBeHidden();
+	await expect( button ).toBeFocused();
+
+	await page.keyboard.press( 'Enter' );
+	await expect( page.locator( PHONE_MENU ) ).toBeVisible();
+	await page
+		.locator(
+			`${ PHONE_MENU } .wp-block-navigation-overlay-close, ${ HEADER } .is-menu-open .wp-block-navigation__responsive-container-close`
+		)
+		.first()
+		.click();
+	await expect( page.locator( PHONE_MENU ) ).toBeHidden();
+	await expect( button ).toBeFocused();
+} );
+
+test( 'the brand and the close button stay at the top while a long menu scrolls inside itself', async ( {
+	page,
+} ) => {
+	await openPhoneMenu( page, 375 );
+	await page.setViewportSize( { width: 375, height: 320 } );
+	const [ services, , company ] = groups( page );
+	await services.trigger.click();
+	await company.trigger.click();
+
+	const container = page.locator(
+		`${ HEADER } .wp-block-navigation__responsive-container.is-menu-open`
+	);
+	const scrolled = await container.evaluate( ( menu ) => {
+		menu.scrollTop = menu.scrollHeight;
+		return menu.scrollTop;
+	} );
+	expect( scrolled, 'the menu scrolls inside itself' ).toBeGreaterThan( 0 );
+	expect( await sideways( page ) ).toBeLessThanOrEqual( 0 );
+
+	const head = await page
+		.locator( `${ PHONE_MENU } .corex-mobile-menu__head` )
+		.boundingBox();
+	const close = page
+		.locator(
+			`${ PHONE_MENU } .wp-block-navigation-overlay-close, ${ HEADER } .is-menu-open .wp-block-navigation__responsive-container-close`
+		)
+		.first();
+	expect( head.y, 'the head is at the top of the window' ).toBeLessThan(
+		head.height
+	);
+	expect( head.y ).toBeGreaterThanOrEqual( 0 );
+	await expect( close ).toBeInViewport();
+} );
+
+test( 'in Arabic the rows take the Arabic face', async ( {
+	page,
+	context,
+	baseURL,
+} ) => {
+	await context.addCookies( [
+		{ name: 'corex_e2e_locale', value: 'ar', url: baseURL },
+	] );
+	await openPhoneMenu( page, 375 );
+
+	const faces = await page
+		.locator(
+			`${ PHONE_MENU } .corex-mobile-menu__nav .wp-block-navigation-item__content`
+		)
+		.first()
+		.evaluate( ( row ) => {
+			const probe = document.createElement( 'span' );
+			probe.style.fontFamily = 'var(--wp--preset--font-family--arabic)';
+			row.appendChild( probe );
+			const read = {
+				row: window.getComputedStyle( row ).fontFamily,
+				arabic: window.getComputedStyle( probe ).fontFamily,
+			};
+			probe.remove();
+
+			return read;
+		} );
+	expect( faces.row ).toBe( faces.arabic );
+} );

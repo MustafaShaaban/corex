@@ -361,6 +361,24 @@
 	gap: var(--wp--preset--spacing--25);
 }
 
+/* The brand and the close button stay at the top while a long menu scrolls
+   inside itself (header-system.md step 1). WordPress's opened container is
+   the element that scrolls; the head takes its ground so rows pass under it. */
+.corex-header .wp-block-navigation__responsive-container.is-menu-open {
+	overflow-y: auto;
+	overscroll-behavior: contain;
+}
+
+.corex-header .wp-block-navigation__responsive-container.is-menu-open .corex-mobile-menu__head {
+	position: sticky;
+	z-index: var(--wp--custom--z--sticky);
+	inset-block-start: 0;
+}
+
+.corex-header .wp-block-navigation:not(.has-background) .corex-mobile-menu__head {
+	background-color: var(--wp--preset--color--surface);
+}
+
 /* Each row of the menu is at least 48px and the menu's width, its label
    wrapping: a short link is a row to tap, not a word. */
 .corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation-item,
@@ -387,6 +405,13 @@
 	line-height: 1.3;
 	text-align: start;
 	white-space: normal;
+}
+
+/* An Arabic page's rows take the Arabic face (header-system.md, the build
+   contract's line 11): the heading face above is Latin only. */
+:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) .corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation-item__content {
+	font-family: var(--wp--preset--font-family--arabic);
+	letter-spacing: 0;
 }
 
 .corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation-item__content:hover {
