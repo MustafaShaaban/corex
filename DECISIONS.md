@@ -23587,8 +23587,20 @@ on the owner's standing delegation (2026-12-07). Built in the orchestrating sess
 - **The bar's rules sit in the collapse sheet,** under `(width < token)` and hidden under `(width >= token)`, so
   they follow the `nav.breakpoint` token like the phone menu does. Its lengths are tokens: the button is at least
   `custom.control.height` tall, and the page's padding is that height, twice `spacing.25` and the thin border.
-- **The safe areas use `env()` with no fallback:** every browser that knows `env()` reports 0 on a screen with no
-  notch, and the collapse sheet names no length outside its conditions (`NavigationWidthContractTest`).
+- **The safe areas use `env()` with no fallback,** because the collapse sheet names no length outside its
+  conditions (`NavigationWidthContractTest`). CoreX prints no `viewport-fit=cover`, so a browser keeps the page
+  inside the safe areas itself and these terms read 0; they keep the bar clear on a site that sets `cover`. Adding
+  `cover` theme-wide would need insets on every edge of the page, not only the bar: not done here.
+- **The sheet also loads where the bar renders.** `NavigationCollapseStyle` loaded it only where a Navigation block
+  renders, so under a header with none (the Minimal Landing header) the bar would be an ordinary button at every
+  width. A `core/group` with the class `corex-mobile-action-bar` now brings the sheet too (a unit test; the browser
+  case would need a template with no menu, which the theme does not ship).
+- **The bar steps aside while the phone menu is open** (`body:has(.is-menu-open)`). A sticky header holds the opened
+  menu at the `sticky` z level, the bar's own, and the bar comes later in the page, so it would cover the menu's
+  last rows. WordPress's open menu class is read rather than the Navigation block's, which only a CoreX header may
+  style (FR-002).
+- **The button keeps to one line** (no wrap, an ellipsis), so the page's padding, which counts one line, holds for
+  a long label.
 - **The measured UI review** (`ui-review-spec-137-slice-4c.md` in the session notes; 375, 600, 781, 782 and 1280px,
   EN and AR, light and dark): one should-fix, fixed. From 769 to 781px the bar took the post content's 768px width,
   because WordPress's constrained layout comes after the collapse sheet with the same weight; the bar now sets
@@ -23596,4 +23608,6 @@ on the owner's standing delegation (2026-12-07). Built in the orchestrating sess
   is the handoff's `surface-strong` (1.27:1, a faint edge by design); the opened phone menu covers the bar.
 - **FR-028: the slide-in drawer is recorded as later work** in `ROADMAP.md`, beside the full-screen menu that
   shipped.
-- **No Codex round** (paused by the owner until about 2026-12-16): one Opus reviewer and the Guard Gate.
+- **No Codex round** (paused by the owner until about 2026-12-16): one Opus reviewer and the Guard Gate. The
+  reviewer's blocking finding (the sheet's loading) and two should-fixes (the open menu, the safe-area wording) are
+  the bullets above.

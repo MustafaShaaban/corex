@@ -58,7 +58,9 @@ it('FR-027: below the breakpoint the bar is fixed to the foot, clear of the safe
         ->toContain('var(--wp--custom--z--sticky)')
         ->toContain('body:has(.corex-mobile-action-bar a)')
         ->toContain('padding-block-end')
-        ->toContain('min-block-size: var(--wp--custom--control--height)');
+        ->toContain('min-block-size: var(--wp--custom--control--height)')
+        ->toContain('white-space: nowrap')
+        ->toMatch('/body:has\\(\\.is-menu-open\\) \\.corex-mobile-action-bar \\{\\s*display: none;/');
 });
 
 it('FR-027: the bar shows below the breakpoint only, and not at all without an action link', function () {

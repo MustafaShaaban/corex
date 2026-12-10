@@ -98,10 +98,19 @@
 		margin: 0;
 	}
 
-	/* The page's padding below counts on the button's height. */
+	/* The page's padding below counts on the button's height: one line. */
 	.corex-mobile-action-bar .wp-element-button {
+		overflow: hidden;
 		box-sizing: border-box;
 		min-block-size: var(--wp--custom--control--height);
+		text-overflow: ellipsis;
+		white-space: nowrap;
+	}
+
+	/* The opened phone menu is the screen; a sticky header holds it at the
+	   bar's level, so the bar steps aside rather than cover its last rows. */
+	body:has(.is-menu-open) .corex-mobile-action-bar {
+		display: none;
 	}
 
 	body:has(.corex-mobile-action-bar a) {

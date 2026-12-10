@@ -131,8 +131,10 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   `I18nHandler`, which was never built.
 - **A phone action bar** (spec 137 slice 4c, gap G-013; FR-027, FR-028; DECISIONS #742). The pattern
   `corex/mobile-action-bar` puts the Brand call to action in a full-width button fixed to the foot of the screen
-  below the navigation breakpoint, clear of the device's safe areas. The page is padded by the bar's height so its
-  last content stays readable above it, and the bar prints nothing when no call-to-action link is set. The
+  below the navigation breakpoint, on one line. The page is padded by the bar's height so its last content stays
+  readable above it; the bar steps aside while the phone menu is open, keeps clear of the safe areas on a site that
+  sets `viewport-fit=cover`, and prints nothing when no call-to-action link is set. Its rules load under a header
+  with no menu too. The
   slide-in drawer is recorded in `ROADMAP.md` as later work.
 - **The phone menu is drawn and behaves as approved** (spec 137 slice 4b, gap G-013; FR-023, FR-024, FR-025,
   FR-025a, FR-026 and FR-018's group; DECISIONS #740, #741). Below the breakpoint a header whose phone menu holds

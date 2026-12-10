@@ -3,10 +3,10 @@
  *
  * A page holding the `corex/mobile-action-bar` pattern and enough text to scroll. Read in the
  * browser at 375px in English and Arabic and at 781px in English, with a Brand call-to-action
- * link: the bar is fixed to the foot of the screen, its button spans the bar and is at least 44px tall, the bar takes the
- * theme's surface, nothing scrolls sideways, and at the end of the page the site's last content
- * sits above the bar. At 1280px the bar is not shown; with no Brand link it is not shown and the
- * page is not padded for it.
+ * link: the bar is fixed to the foot of the screen, its button spans the bar and is at least 44px
+ * tall, the bar takes the theme's surface, nothing scrolls sideways, and at the end of the page
+ * the site's last content sits above the bar. While the phone menu is open the bar steps aside.
+ * At 1280px it is not shown; with no Brand link it is not shown and the page is not padded for it.
  *
  * The Brand link is given per request by the `corex-e2e-action-link.php` fixture, never saved, and
  * the page is made through the REST API under a mark of this run and removed after it.
@@ -229,6 +229,30 @@ for ( const [ width, locale ] of [
 		await context.close();
 	} );
 }
+
+test( 'FR-027: while the phone menu is open the bar steps aside, and returns when it closes', async ( {
+	browser,
+	baseURL,
+} ) => {
+	const { context, page } = await openPage( browser, baseURL, {
+		width: 375,
+		cookies: WITH_LINK,
+	} );
+
+	const bar = page.locator( BAR );
+	await expect( bar ).toBeVisible();
+	await page
+		.locator( '.wp-block-navigation__responsive-container-open' )
+		.first()
+		.click();
+	await expect( page.locator( '.is-menu-open' ).first() ).toBeVisible();
+	await expect( bar ).toBeHidden();
+
+	await page.keyboard.press( 'Escape' );
+	await expect( bar ).toBeVisible();
+
+	await context.close();
+} );
 
 test( 'FR-027: at 1280px the bar is not shown', async ( {
 	browser,
