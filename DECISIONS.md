@@ -23555,6 +23555,17 @@ agent's.
 - **Dark is a style variation, not `prefers-color-scheme`,** so the e2e dark run compared light with light. The
   e2e now checks the menu against the palette's tokens once; the review measured dark.json's palette by loading
   it into the page.
+- **This replaces #740's chevron bullet:** both kinds of group now draw a forward chevron at rest (`-90deg`,
+  `90deg` under `[dir="rtl"]`) that turns down when open, not WordPress's down chevron turned 180 degrees.
+- **A cost of FR-024's change, for the owner docs:** when the header's menu is not the newest menu, the Site Editor
+  shows the phone menu part with the fallback menu, so links edited there go to a menu visitors never see in the
+  phone menu. Edit the header's menu instead.
+- **The utility phone menu's sub-menus are slice 5's:** `mobile-menu-utility` opens sub-menus on a click, but the
+  group rules cover `corex-mobile-menu__nav` only; slice 5 (FR-036, FR-037) gives the utility menu its content and
+  its rows.
+- **The review's test fixes:** the editor spec's two menus are dated 2001 so neither becomes the other specs'
+  fallback while it runs, and it waits for the block's `ref` instead of sleeping; the padding check compares with
+  the menu's computed padding.
 - **Left for later: a brand in the phone menu's head on a site with no logo.** `wp:site-logo` prints nothing
   there while the bar falls back to the site title; the design draws a brand. A site-title fallback in the three
   parts is a small follow-up, not built here for the budget.

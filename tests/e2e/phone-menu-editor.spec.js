@@ -3,8 +3,8 @@
  * FR-024; DECISIONS #739, #741).
  *
  * DECISIONS #739 left a limit to measure: the Site Editor may give a phone menu part's Navigation block the
- * fallback menu's `ref` when the part is opened, so a save writes it in. Measured on WordPress 7.1 (CI and wp-env,
- * 2026-12-10): it does. So FR-024 replaces any `ref` on a `corex-mobile-menu__nav` block. This reads the `ref` the
+ * fallback menu's `ref` when the part is opened, so a save writes it in. Measured on CI's newest WordPress and on
+ * 7.3-alpha under wp-env (2026-12-10): it does. So FR-024 replaces any `ref` on a `corex-mobile-menu__nav` block. This reads the `ref` the
  * Site Editor gives the shipped part, saves a phone menu part holding that `ref` (or another menu's, if it gives
  * none) under a header whose own menu is another, and proves the opened phone menu shows the header's menu.
  *
@@ -52,6 +52,8 @@ async function publishMenu( session, label ) {
 	const menu = await rest( session, 'POST', '/wp/v2/navigation', {
 		title: `${ MARK } ${ label }`,
 		status: 'publish',
+		// Dated long ago, so neither is ever the newest menu: WordPress's fallback for the other specs' headers.
+		date: '2001-01-01T00:00:00',
 		content: `<!-- wp:navigation-link ${ JSON.stringify( { label, url: `/${ label.toLowerCase().replace( / /g, '-' ) }/`, kind: 'custom' } ) } /-->`,
 	} );
 	made.menus.push( menu.id );
@@ -123,33 +125,40 @@ test( "FR-024: a phone menu part saved with the Site Editor's ref still shows th
 			.frameLocator( 'iframe[name="editor-canvas"]' )
 			.locator( '.corex-mobile-menu' )
 	).toBeVisible( { timeout: 30000 } );
-	// Give the Navigation block time to resolve its fallback, as a person reading the part would.
-	await session.page.waitForTimeout( 3000 );
-	const given = await session.page.evaluate( () => {
-		const find = ( blocks ) => {
-			for ( const block of blocks ) {
-				if (
-					block.name === 'core/navigation' &&
-					( block.attributes.className ?? '' ).includes(
-						'corex-mobile-menu__nav'
-					)
-				) {
-					return block;
-				}
-				const inner = find( block.innerBlocks ?? [] );
-				if ( inner ) {
-					return inner;
-				}
-			}
+	// Wait for the Navigation block to resolve its fallback; a block given none reads null after 15s.
+	const given = await session.page
+		.waitForFunction(
+			() => {
+				const find = ( blocks ) => {
+					for ( const block of blocks ) {
+						if (
+							block.name === 'core/navigation' &&
+							( block.attributes.className ?? '' ).includes(
+								'corex-mobile-menu__nav'
+							)
+						) {
+							return block;
+						}
+						const inner = find( block.innerBlocks ?? [] );
+						if ( inner ) {
+							return inner;
+						}
+					}
 
-			return null;
-		};
+					return null;
+				};
 
-		return (
-			find( window.wp.data.select( 'core/block-editor' ).getBlocks() )
-				?.attributes.ref ?? null
-		);
-	} );
+				return (
+					find(
+						window.wp.data.select( 'core/block-editor' ).getBlocks()
+					)?.attributes.ref ?? null
+				);
+			},
+			null,
+			{ timeout: 15000 }
+		)
+		.then( ( handle ) => handle.jsonValue() )
+		.catch( () => null );
 	test.info().annotations.push( {
 		type: 'measured',
 		description: `the Site Editor gave the phone menu's Navigation block ref ${ given }`,

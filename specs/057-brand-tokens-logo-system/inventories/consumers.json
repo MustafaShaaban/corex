@@ -3573,7 +3573,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/mega-menu/style.scss",
-      "selector_or_context": "lines 463: font-family: var(--wp--preset--font-family--arabic);",
+      "selector_or_context": "lines 466: font-family: var(--wp--preset--font-family--arabic);",
       "property": "--wp--preset--font-family--arabic",
       "owner": "ui-addon",
       "surface": "front-end",

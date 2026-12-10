@@ -459,7 +459,10 @@
 // Arabic pages: the panel's text and its titles in the Arabic face, as the
 // menu's links are.
 :root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug))
-:is(.corex-mega-menu > .corex-nav__panel, .corex-megamenu__title, .corex-megamenu .corex-badge, .corex-megamenu .corex-eyebrow, .corex-megamenu .corex-link--standalone) {
+:is(.corex-mega-menu > .corex-nav__panel, .corex-megamenu__title, .corex-megamenu .corex-badge, .corex-megamenu .corex-eyebrow, .corex-megamenu .corex-link--standalone),
+:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug))
+.wp-block-navigation__responsive-container.is-menu-open
+.wp-block-navigation-item.corex-mega-menu > .corex-nav__trigger {
 	font-family: var(--wp--preset--font-family--arabic);
 	letter-spacing: 0;
 }

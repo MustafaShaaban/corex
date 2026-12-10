@@ -452,7 +452,7 @@
 
 .corex-mobile-menu .corex-mobile-menu__nav .has-child > .wp-block-navigation__submenu-icon {
 	position: absolute;
-	inset-block-start: 1.5rem;
+	inset-block-start: calc(3rem / 2);
 	inset-inline-end: 0;
 	inline-size: 1em;
 	block-size: 1em;

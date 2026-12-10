@@ -8,7 +8,7 @@
  * and 781px, in English and Arabic: the bar shows the brand and the menu button only, on one row;
  * the menu and close buttons and every row are at least 44px; the groups start collapsed and open
  * one at a time, `aria-expanded` and the panel in step; the rows sit inside the menu's side padding,
- * 49px apart at most; nothing scrolls sideways; the opened menu takes the theme's surface and ink. Under a child whose token is 1024px
+ * with no gap between them but their border; nothing scrolls sideways; the opened menu takes the theme's surface and ink. Under a child whose token is 1024px
  * (`corex-e2e-nav-child`), the bar at 1023px is the same.
  *
  * Everything is made through the REST API under a mark of this run and removed after it.
@@ -338,14 +338,22 @@ for ( const locale of [ 'en', 'ar' ] ) {
 				await all[ 0 ].trigger.boundingBox(),
 				await all[ 1 ].trigger.boundingBox(),
 			];
+			const padding = await page
+				.locator( PHONE_MENU )
+				.evaluate( ( menu ) =>
+					parseFloat(
+						window.getComputedStyle( menu ).paddingInlineStart
+					)
+				);
+			expect( padding, 'the menu has side padding' ).toBeGreaterThan( 0 );
 			expect(
 				first.x,
 				'a row starts inside the padding'
-			).toBeGreaterThan( 0 );
+			).toBeGreaterThanOrEqual( padding - 0.5 );
 			expect(
 				first.x + first.width,
 				'a row ends inside the padding'
-			).toBeLessThan( width );
+			).toBeLessThanOrEqual( width - padding + 0.5 );
 			expect(
 				second.y - ( first.y + first.height ),
 				'no gap between rows but their border'
