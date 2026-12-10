@@ -208,6 +208,57 @@ it( 'removes its listeners on destroy', () => {
  * closes its own sub-menus and the mega item's script its panel; the theme's script closes the
  * other open group of either kind when a WordPress sub-menu opens, so it works with the add-on off.
  */
+describe( 'FR-047: the header changes state past the scroll distance token', () => {
+	const PROPERTY = '--wp--custom--header--scroll-distance';
+
+	afterEach( () => {
+		document.documentElement.style.removeProperty( PROPERTY );
+	} );
+
+	/**
+	 * The sticky header's state after the page has scrolled the given distance.
+	 *
+	 * @param {number} distance The page's scroll, in pixels.
+	 * @return {Promise<string>} `top` or `scrolled`.
+	 */
+	async function stateAt( distance ) {
+		document.body.innerHTML =
+			'<header class="corex-header corex-header--sticky">x</header>';
+		load();
+		window.scrollY = distance;
+		window.dispatchEvent( new window.Event( 'scroll' ) );
+		await flush();
+		const state = document
+			.querySelector( '.corex-header--sticky' )
+			.getAttribute( 'data-corex-header-state' );
+		window.Corex.navigation.destroy();
+
+		return state;
+	}
+
+	it( 'reads 8 pixels when the theme sets no distance (a theme at v0.48.1)', async () => {
+		expect( await stateAt( 8 ) ).toBe( 'top' );
+		expect( await stateAt( 9 ) ).toBe( 'scrolled' );
+	} );
+
+	it( "reads the theme's distance in pixels", async () => {
+		document.documentElement.style.setProperty( PROPERTY, ' 40px ' );
+
+		expect( await stateAt( 40 ) ).toBe( 'top' );
+		expect( await stateAt( 41 ) ).toBe( 'scrolled' );
+	} );
+
+	it.each( [ '2rem', '-16px', 'calc(8px * 5)', 'far', '40' ] )(
+		'reads %s as 8 pixels',
+		async ( value ) => {
+			document.documentElement.style.setProperty( PROPERTY, value );
+
+			expect( await stateAt( 8 ) ).toBe( 'top' );
+			expect( await stateAt( 9 ) ).toBe( 'scrolled' );
+		}
+	);
+} );
+
 describe( 'FR-025: one group open at a time in the phone menu', () => {
 	function setPhoneMenuDom( container ) {
 		const submenu = ( id ) =>

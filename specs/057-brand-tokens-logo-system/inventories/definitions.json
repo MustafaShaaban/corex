@@ -1,7 +1,7 @@
 {
   "generated_at": "source-controlled",
   "canonical_source": "theme/theme.json",
-  "count": 106,
+  "count": 107,
   "definitions": [
     {
       "id": "border.width.strong",
@@ -948,6 +948,20 @@
       "generated_property": "--wp--custom--header--height-compact",
       "semantic_role": "header-heightCompact",
       "default_mapping": "3.25rem",
+      "dark_mapping": null,
+      "classification": "retained",
+      "replacement_id": null,
+      "introduced_version": null,
+      "remove_after_version": null,
+      "evidence_status": "planned"
+    },
+    {
+      "id": "header.scrollDistance",
+      "group": "layout",
+      "source_path": "theme/theme.json#settings.custom.header.scrollDistance",
+      "generated_property": "--wp--custom--header--scroll-distance",
+      "semantic_role": "header-scrollDistance",
+      "default_mapping": "8px",
       "dark_mapping": null,
       "classification": "retained",
       "replacement_id": null,

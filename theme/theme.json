@@ -209,7 +209,8 @@
             },
             "header": {
                 "height": "4rem",
-                "heightCompact": "3.25rem"
+                "heightCompact": "3.25rem",
+                "scrollDistance": "8px"
             },
             "nav": {
                 "breakpoint": "782px"
