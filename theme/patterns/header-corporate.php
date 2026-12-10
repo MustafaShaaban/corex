@@ -35,7 +35,7 @@ defined('ABSPATH') || exit;
 
 			<!-- wp:group {"className":"corex-header__actions","layout":{"type":"flex","flexWrap":"nowrap","verticalAlignment":"center"}} -->
 			<div class="wp-block-group corex-header__actions">
-				<!-- wp:navigation {"overlayMenu":"mobile","overlay":"mobile-menu","className":"corex-header__nav","layout":{"type":"flex"}} /-->
+				<!-- wp:navigation {"overlayMenu":"mobile","overlay":"mobile-menu-utility","className":"corex-header__nav","layout":{"type":"flex"}} /-->
 
 				<!-- wp:template-part {"slug":"header-actions"} /-->
 			</div>

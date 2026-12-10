@@ -8,7 +8,8 @@
  * Description: A short menu above the header's bar, read from the Brand settings: the phone and the email as links. Shown by the utility-menu template part until an owner edits it; with neither set nothing is printed.
  *
  * Spec 137 FR-036. The Navigation block is named "Utility", a second navigation beside the header's own (FR-040),
- * and never folds: below the breakpoint the phone menu holds the utility links instead.
+ * and never folds: below the breakpoint the row leaves the bar and the `mobile-menu-utility` phone menu shows this
+ * same part.
  *
  * @package Corex
  */

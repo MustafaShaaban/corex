@@ -293,7 +293,7 @@ if (! function_exists('corex_pattern_utility_menu')) {
             }
 
             $links .= get_comment_delimited_block_content('navigation-link', [
-                'label'     => $label,
+                'label'     => esc_html($label),
                 'url'       => $url,
                 'kind'      => 'custom',
                 'className' => 'corex-header__utility-link',

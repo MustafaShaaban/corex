@@ -23609,11 +23609,16 @@ session on the owner's standing delegation (2026-12-07).
 - **The corporate header** holds the part and `corex/language-switcher {"form":"menu"}` in a `corex-header__utility`
   row on `surface-alt` above its bar. The PHP-conditional top bar is gone from the pattern; its CSS stays, because a
   header saved into a site's database still holds it.
+- **On a phone the links move into the menu (FR-036).** The corporate header names `mobile-menu-utility` as its
+  phone menu, and that part shows the same `utility-menu` part where it held an empty Navigation block (which
+  would have shown WordPress's fallback menu). Found by the reviewer; the old top bar was hidden on phones too, so
+  this is a gain, not a fix of a regression.
+- **Labels are text:** the helper passes each Brand value through `esc_html()`, since a Navigation link's label is
+  read as HTML.
 - **An empty row takes no room** (`.corex-header__utility:not(:has(a, button)) { display: none }`): WordPress
   prints the part's wrapper even when the pattern prints nothing, and a one-language site prints no switcher.
 - **Measured UI review** against `header-system.md` step 2 and `header-system.css.txt` section 2, all fixed: a phone
-  number read backwards in Arabic (now `direction: ltr` with `unicode-bidi: isolate` on the row's `tel:` links; the
-  phone menu's utility list is its own Navigation block, left for 5b); the row was 56px, now one control tall with the drawn thin line under it; links `sm`, not `xs`; the hover
+  number read backwards in Arabic (now `direction: ltr` with `unicode-bidi: isolate` on every utility `tel:` link); the row was 56px, now one control tall with the drawn thin line under it; links `sm`, not `xs`; the hover
   underline lost to the bar's link rule; the switcher's hover ground equalled the band, now `surface-strong`; the
   links' text started 12px inside the content edge (WordPress also puts the block's class on its `ul`, so only the
   `nav` is pulled back). The links ring in brass like the switcher: 3.04:1 on the light band, about 7.1:1 on the dark
@@ -23623,5 +23628,5 @@ session on the owner's standing delegation (2026-12-07).
   English and Arabic the row sits on the bar (it found a 24px block gap, removed) and holds the nav "Utility" with
   the `tel:` and `mailto:` links; with neither set it has 0 height; at 781px it is hidden.
 - **A test assumption fixed:** `verify-client-theme.test.js` reversed the parent's `templateParts` to prove an
-  out-of-order list fails; with nine parts the middle entry stayed put. It now rotates the list by one.
+  out-of-order list fails; with an odd number of parts the middle entry stayed put. It now rotates the list by one.
 - **No Codex round** (paused by the owner until about 2026-12-16): one Opus reviewer and the Guard Gate.

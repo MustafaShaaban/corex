@@ -22,7 +22,9 @@ defined('ABSPATH') || exit;
  * Copied into `wp-content/mu-plugins/` with the other `corex-e2e-*.php` fixtures, by the CI jobs and by
  * `scripts/setup-wordpress.ps1`.
  */
-$corexContact = isset($_COOKIE['corex_e2e_contact']) ? sanitize_key(wp_unslash((string) $_COOKIE['corex_e2e_contact'])) : '';
+$corexContact = isset($_COOKIE['corex_e2e_contact']) && is_string($_COOKIE['corex_e2e_contact'])
+    ? sanitize_key(wp_unslash($_COOKIE['corex_e2e_contact']))
+    : '';
 
 if ($corexContact === 'set' || $corexContact === 'none') {
     $corexSet = $corexContact === 'set';

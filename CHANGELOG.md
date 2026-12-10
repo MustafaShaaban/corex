@@ -369,9 +369,10 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   - **Spec 137 slice 5a (G-013).** No stored data changes, and there is no upgrade step.
     - **Muva** and **Perego** run their own themes, so nothing changes.
     - **Mizzey** is not on this line.
-    - **A site on the CoreX theme** that uses the corporate header: its top bar of plain contact text becomes the
-      utility row, with the phone and email as links and the language switcher where the site has more than one
-      language. A header saved into the site's database before this keeps its old top bar, which is still styled.
+    - **A site on the CoreX theme** that uses the corporate header: its top bar becomes the utility row, with the
+      phone first, then the email (the bar had the email first), and the language switcher where the site has more
+      than one language. A phone with no digit or an address that is not valid is no longer printed as plain text.
+      The same links are now in the opened phone menu. A header saved into the site's database before this keeps its old top bar, which is still styled.
   - **Spec 137 slice 6 (G-013).** No page changes, no stored data changes, and there is no upgrade step.
     - **Muva** and **Perego** run their own themes, which ship no `corex-navigation.js`, so nothing changes.
     - **Mizzey** is not on this line.

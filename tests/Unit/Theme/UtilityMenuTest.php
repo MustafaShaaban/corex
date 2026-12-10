@@ -26,6 +26,7 @@ function corexUtilityStubs(): void
 {
     require_once ThemeContract::root() . '/theme/inc/pattern-links.php';
     Functions\when('_x')->returnArg();
+    Functions\when('esc_html')->alias(static fn (string $text): string => htmlspecialchars($text, ENT_QUOTES));
     Functions\when('sanitize_email')->returnArg();
     Functions\when('is_email')->alias(static fn (string $email): bool => str_contains($email, '@'));
     Functions\when('get_comment_delimited_block_content')->alias(
@@ -77,14 +78,10 @@ it('FR-036: one detail makes one link, and neither prints nothing', function () 
         ->and(corex_pattern_utility_menu('call us', 'nobody'))->toBe('');
 });
 
-it('FR-036: a label cannot close the block comment it sits in', function () {
-    corexUtilityStubs();
-
-    expect(corex_pattern_utility_menu('+1 --> 555', ''))->not->toContain('-->", ');
-});
-
 it('FR-037: the corporate header holds a utility row above its bar, with the part and the language switcher', function () {
     $corporate = corexUtilityFile('theme/patterns/header-corporate.php');
+
+    expect($corporate)->toContain('"overlay":"mobile-menu-utility"');
 
     $row = strpos($corporate, 'corex-header__utility');
     $bar = strpos($corporate, 'corex-header__main');

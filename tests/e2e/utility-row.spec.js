@@ -4,7 +4,7 @@
  * A page holding the `corex/header-corporate` pattern. At 1280px, with a Brand phone and email, the row sits above
  * the bar and holds a navigation named "Utility" whose two links are the phone (`tel:`) and the email (`mailto:`),
  * in English and Arabic. With neither set, and one language, the row holds no link and no button, so it takes no
- * room. Below the breakpoint the row leaves the bar.
+ * room. Below the breakpoint the row leaves the bar, and the opened phone menu holds the same links.
  *
  * The Brand details are given per request by the `corex-e2e-brand-contact.php` fixture, never saved, and the page
  * is made through the REST API under a mark of this run and removed after it.
@@ -180,6 +180,37 @@ test( 'FR-037: below the breakpoint the row leaves the bar', async ( {
 	} );
 
 	await expect( page.locator( ROW ) ).toBeHidden();
+
+	await context.close();
+} );
+
+test( 'FR-036: at 375px the opened phone menu holds the Brand phone and email', async ( {
+	browser,
+	baseURL,
+} ) => {
+	const { context, page } = await openPage( browser, baseURL, {
+		width: 375,
+		cookies: { corex_e2e_contact: 'set' },
+	} );
+
+	await page
+		.locator(
+			'.corex-header--corporate .wp-block-navigation__responsive-container-open'
+		)
+		.click();
+	const utility = page.locator(
+		'.corex-header--corporate .is-menu-open .corex-mobile-menu__utility a'
+	);
+	await expect( utility ).toHaveCount( 2 );
+	await expect( utility.nth( 0 ) ).toHaveAttribute(
+		'href',
+		'tel:+20212345678'
+	);
+	await expect( utility.nth( 0 ) ).toBeVisible();
+	await expect( utility.nth( 1 ) ).toHaveAttribute(
+		'href',
+		'mailto:hello@example.com'
+	);
 
 	await context.close();
 } );
