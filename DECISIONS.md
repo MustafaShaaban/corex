@@ -23594,3 +23594,22 @@ slice session on the owner's standing delegation (2026-12-07). Built in the orch
 - **No Codex round** (paused by the owner until about 2026-12-16): one Opus reviewer and the Guard Gate. Its
   findings, fixed: the browser checks above, and the slice's Client impact line in CHANGELOG (FR-045).
 
+## #746 -- Spec 137 slice 5b: the language switcher in every header's actions
+
+**Date:** 2026-12-10. **Spec:** 137 (FR-038), gap G-013. **Decided:** by the gap programme's slice session on the
+owner's standing delegation (2026-12-07).
+
+- **Where:** the default `header` part and `corex/header-docs`, `-saas`, `-simple`, `-sticky` and `-transparent`
+  hold `corex/language-switcher {"form":"menu"}` in `corex-header__actions`, after the menu (and the docs search)
+  and just before the `header-actions` part, as the kit's SiteHeader and step 2's "standard header" board draw it.
+  The corporate header holds it in its utility row (#745); `corex/header-minimal` has no actions.
+- **The menu form**, the block's default: it names the current language and stays one control however many
+  languages a site has. An owner picks the list or the toggle in the editor (step 2a).
+- **Nothing new below the breakpoint:** every header with actions is `corex-header--menu-holds-actions`, whose
+  actions other than the menu leave the bar; the phone menus already hold the list form as their Language row.
+- **A guard test** fails when a new header pattern with actions is shipped without the switcher.
+- **The browser proof** (`tests/e2e/header-language-switcher.spec.js`): on the front page at 1280px, English and
+  Arabic, one switcher in the actions after the menu, its dropdown inside the window; none with one language;
+  hidden at 781px. Measured: centred on the menu's line, 24px after it, no sideways scroll. No measured UI review
+  beyond that: the switcher is slice 2's approved control and step 2 draws it in the standard header's actions.
+- **No Codex round** (paused by the owner until about 2026-12-16): one Opus reviewer and the Guard Gate.

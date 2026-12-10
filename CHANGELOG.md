@@ -129,6 +129,11 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   its `hreflang` and a 44px target. Its script and style load only where it prints something. It sits beside a
   Navigation block, never inside one. `docs/internal/COREX-FRAMEWORK.md` describes the source in place of the
   `I18nHandler`, which was never built.
+- **Every CoreX header with actions offers the language switcher** (spec 137 slice 5b, gap G-013; FR-038; DECISIONS
+  #746). The default `header` part and the docs, SaaS, simple, sticky and transparent header patterns hold
+  `corex/language-switcher` in its menu form after the menu and before the call to action; the corporate header
+  holds it in its utility row. With the site's one language it prints nothing; below the breakpoint it leaves the
+  bar for the phone menu's own Language row.
 - **A theme sets how far the page scrolls before its header changes** (spec 137 slice 6, gap G-013; FR-046 to
   FR-048; DECISIONS #744). The token `settings.custom.header.scrollDistance` (`8px`) is the distance past which a
   transparent or sticky CoreX header takes its scrolled state; a child theme sets its own in `theme.json`. Only
@@ -361,6 +366,11 @@ to the wave's own entry when it is tagged from `release/gap-line`.
       bar: its links gain padding, a hover ground and the ink-soft colour, and sit 4px apart instead of the block
       gap, which `corex-navigation.css` sets (about 1 KB more on every page with a CoreX header). Muva and Perego run
       their own themes, which load no `corex-navigation.css`.
+  - **Spec 137 slice 5b (G-013).** No stored data changes, and there is no upgrade step.
+    - **Muva** and **Perego** run their own themes, so nothing changes.
+    - **Mizzey** is not on this line.
+    - **A site on the CoreX theme** with more than one language (a multilingual plugin that binds a language
+      source): its header shows the language menu beside the call to action. A one-language site sees no change.
   - **Spec 137 slice 6 (G-013).** No page changes, no stored data changes, and there is no upgrade step.
     - **Muva** and **Perego** run their own themes, which ship no `corex-navigation.js`, so nothing changes.
     - **Mizzey** is not on this line.

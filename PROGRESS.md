@@ -84,6 +84,8 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
     #542 (`40b4119d`, DECISIONS #739: slice 4 split into 4a, 4b and 4c for the budget).
   - Spec 137 slice 6 (the header's scroll distance token, FR-046 to FR-048): PR #546 from
     `spec/137-slice-6-scroll-distance` (DECISIONS #744).
+  - Spec 137 slice 5b (the language switcher in every header's actions, FR-038): from
+    `spec/137-slice-5b-language-switcher` (DECISIONS #746); 5a is #547, 5c (FR-039) is not built.
   - Spec 137 slice 4b (the phone menu's groups, bar, look, focus and WordPress 7.0; FR-023 to FR-026, FR-025a):
     PR #543 from `spec/137-slice-4b-phone-menu` (DECISIONS #740, #741). The browser specs pass on CI and on
     WordPress 7.0 under wp-env; the Site Editor was measured giving a phone menu the fallback `ref`, so FR-024 now

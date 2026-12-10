@@ -26,6 +26,8 @@ require_once get_template_directory() . '/inc/pattern-links.php';
 		<div class="wp-block-group corex-header__actions">
 			<!-- wp:navigation {"overlayMenu":"mobile","overlay":"mobile-menu","className":"corex-header__nav","layout":{"type":"flex"},"ariaLabel":"<?php echo esc_attr_x('Primary', 'navigation landmark label', 'corex'); ?>"} /-->
 
+			<!-- wp:corex/language-switcher {"form":"menu"} /-->
+
 			<!-- wp:template-part {"slug":"header-actions"} /-->
 		</div>
 		<!-- /wp:group -->

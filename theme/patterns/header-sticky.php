@@ -40,6 +40,8 @@ require_once get_template_directory() . '/inc/pattern-links.php';
 			</div>
 			<!-- /wp:html -->
 
+			<!-- wp:corex/language-switcher {"form":"menu"} /-->
+
 			<!-- wp:template-part {"slug":"header-actions"} /-->
 		</div>
 		<!-- /wp:group -->
