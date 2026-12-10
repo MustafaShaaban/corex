@@ -44,9 +44,10 @@ it('exposes accessible, labelled action slots in the relevant variants', functio
     $docs = (string) file_get_contents(ThemeContract::root() . '/theme/patterns/header-docs.php');
     $saas = (string) file_get_contents(ThemeContract::root() . '/theme/patterns/header-saas.php');
 
-    // The corporate top bar holds the brand settings' contact details, never a link to nowhere (spec 115
-    // FR-015, FR-016); docs uses the native search block; the SaaS header offers a mega-menu disclosure.
-    expect($corporate)->toContain('corex_pattern_contact')
+    // The corporate utility row holds the utility menu part, whose links are the brand settings' contact details,
+    // never a link to nowhere (spec 115 FR-015, FR-016; spec 137 FR-037); docs uses the native search block; the
+    // SaaS header offers a mega-menu disclosure.
+    expect($corporate)->toContain('"slug":"utility-menu"')
         ->and($corporate)->not->toContain('href="#"')
         ->and($docs)->toContain('wp:search')
         ->and($saas)->toContain('corex-mega');
