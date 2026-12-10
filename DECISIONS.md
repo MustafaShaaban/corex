@@ -23582,13 +23582,15 @@ slice session on the owner's standing delegation (2026-12-07). Built in the orch
   once, when the header state starts, in place of its fixed `SCROLL_THRESHOLD` of 8.
 - **Pixels only (FR-043):** a whole or decimal number of `px`, spaces around it allowed. A theme at `v0.48.1` with
   no token, another unit, a negative number, a bare number or a `calc()` reads as 8px. The jsdom tests cover each.
-- **The browser proof** (`tests/e2e/header-scroll-distance.spec.js`): under the CoreX theme the sticky header turns
-  at 9px; under `corex-e2e-nav-child`, whose `theme.json` now also sets `120px`, it holds at 50 and 120px and turns
-  past them. The child case cannot run under wp-env (its fixture needs `tests/` beside the mounted theme, as #741
-  found); it runs on CI. Locally the same page was measured with `120px` injected in its head: top at 120px,
-  scrolled at 121px; and `2rem` read as 8px.
+- **The browser proof** (`tests/e2e/header-scroll-distance.spec.js`): under the CoreX theme the sticky header is at
+  the top at 8px and scrolled at 9px; under `corex-e2e-nav-child`, whose `theme.json` now also sets `120px`, it is
+  at the top at 120 and 50px and scrolled at 121px. Each check expects a change from the state before it, so none
+  can pass before the scroll is handled (the reviewer's blocking finding). The child case cannot run under wp-env
+  (its fixture needs `tests/` beside the mounted theme, as #741 found); it runs on CI. Locally the same page was
+  measured with `120px` injected in its head: top at 120px, scrolled at 121px; and `2rem` read as 8px.
 - **Nothing visible changes** at the default, so the slice has no measured UI review (the spec's slice table says
   none). The token is documented in `design-system/navigation.md` with the breakpoint, and the token inventory is
   regenerated.
-- **No Codex round** (paused by the owner until about 2026-12-16): one Opus reviewer and the Guard Gate.
+- **No Codex round** (paused by the owner until about 2026-12-16): one Opus reviewer and the Guard Gate. Its
+  findings, fixed: the browser checks above, and the slice's Client impact line in CHANGELOG (FR-045).
 

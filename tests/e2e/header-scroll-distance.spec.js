@@ -2,9 +2,9 @@
  * Corex E2E: the header's scroll distance (spec 137 slice 6, User Story 8; FR-046 to FR-048).
  *
  * A page holding the `corex/header-sticky` pattern and enough room to scroll. Under the CoreX
- * theme, whose `custom.header.scrollDistance` is 8px, the sticky header takes its scrolled state
- * once the page has scrolled past 8px. Under a child whose token is 120px
- * (`corex-e2e-nav-child`), it is still at the top at 50px and takes the scrolled state past 120px.
+ * theme, whose `custom.header.scrollDistance` is 8px, the sticky header is at the top at 8px and
+ * scrolled at 9px. Under a child whose token is 120px (`corex-e2e-nav-child`), it is at the top at
+ * 120px and 50px and scrolled at 121px.
  *
  * The page is made through the REST API under a mark of this run and removed after it.
  *
@@ -96,7 +96,9 @@ async function openPage( browser, baseURL, child ) {
 }
 
 /**
- * Scrolls the page to the given distance and expects the header's state.
+ * Scrolls the page to the given distance and expects the header's state. The page loads at `top`,
+ * so each call is ordered to expect a change from the state before it: a check that expected the
+ * state already shown would pass before the scroll was handled.
  *
  * @param {import('@playwright/test').Page} page     The page.
  * @param {number}                          distance The page's scroll, in pixels.
@@ -110,14 +112,15 @@ async function expectStateAt( page, distance, state ) {
 	).toHaveAttribute( 'data-corex-header-state', state );
 }
 
-test( 'FR-047: under the CoreX theme the header takes its scrolled state past 8px', async ( {
+test( 'FR-047: under the CoreX theme the header turns between 8 and 9px', async ( {
 	browser,
 	baseURL,
 } ) => {
 	const { context, page } = await openPage( browser, baseURL, null );
 
-	await expectStateAt( page, 0, 'top' );
 	await expectStateAt( page, 50, 'scrolled' );
+	await expectStateAt( page, 8, 'top' );
+	await expectStateAt( page, 9, 'scrolled' );
 
 	await context.close();
 } );
@@ -136,9 +139,10 @@ test( "FR-048: a child theme's distance moves the change (120px)", async ( {
 	);
 	expect( token, "the child's token is on the page" ).toBe( '120px' );
 
-	await expectStateAt( page, 50, 'top' );
-	await expectStateAt( page, 120, 'top' );
 	await expectStateAt( page, 160, 'scrolled' );
+	await expectStateAt( page, 120, 'top' );
+	await expectStateAt( page, 121, 'scrolled' );
+	await expectStateAt( page, 50, 'top' );
 
 	await context.close();
 } );

@@ -361,6 +361,11 @@ to the wave's own entry when it is tagged from `release/gap-line`.
       bar: its links gain padding, a hover ground and the ink-soft colour, and sit 4px apart instead of the block
       gap, which `corex-navigation.css` sets (about 1 KB more on every page with a CoreX header). Muva and Perego run
       their own themes, which load no `corex-navigation.css`.
+  - **Spec 137 slice 6 (G-013).** No page changes, no stored data changes, and there is no upgrade step.
+    - **Muva** and **Perego** run their own themes, which ship no `corex-navigation.js`, so nothing changes.
+    - **Mizzey** is not on this line.
+    - **A site on the CoreX theme**: its transparent and sticky headers turn at 8px as before. A child theme that
+      sets `custom.header.scrollDistance` moves that point; one that does not is read as 8px.
 
 The CoreX theme in CoreX colours (spec 134, revamp release R2.2; DECISIONS #633 to #647, #649). Built on the visitor kit
 the owner approved on 15 November 2026 and the logo set he approved on 16 November 2026. Every template before and

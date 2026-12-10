@@ -15,8 +15,9 @@
  *     toggled on a passive, rAF-throttled scroll listener so CSS can resolve a
  *     transparent header to a solid one and give a solid sticky header its scrolled
  *     elevation, once the page has scrolled past the theme's scroll distance token
- *     (`--wp--custom--header--scroll-distance`, 8px by default). The JS only flips state; the visual transition (and its reduced-motion
- *     gating) lives in CSS, so the module is inherently reduced-motion-safe.
+ *     (`--wp--custom--header--scroll-distance`, 8px by default). The JS only flips
+ *     state; the visual transition (and its reduced-motion gating) lives in CSS, so
+ *     the module is inherently reduced-motion-safe.
  *
  *   - Phone menu groups (spec 137, FR-025): inside an opened phone menu (WordPress's, or
  *     the theme's phone menu part) one group is open at a time. WordPress opens and closes
