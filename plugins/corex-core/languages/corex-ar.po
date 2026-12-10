@@ -15578,6 +15578,26 @@ msgctxt "Pattern description"
 msgid "A corporate header: a utility row (a short menu, the Brand phone and email until an owner edits it, and the language switcher) above the bar with the logo, the menu and the call to action."
 msgstr "ترويسة للشركات: صف روابط سريعة (قائمة قصيرة فيها هاتف الهوية وبريدها إلى أن يعدّلها المالك، ومبدّل اللغة) فوق الشريط الذي يحمل الشعار والقائمة ودعوة الإجراء."
 
+#: theme/theme.json
+msgctxt "Template part name"
+msgid "Utility menu"
+msgstr "قائمة الروابط السريعة"
+
+#: theme/patterns/utility-menu.php
+msgctxt "Pattern title"
+msgid "Utility menu"
+msgstr "قائمة الروابط السريعة"
+
+#: theme/patterns/utility-menu.php
+msgctxt "Pattern description"
+msgid "A short menu above the header's bar, read from the Brand settings: the phone and the email as links. Shown by the utility-menu template part until an owner edits it; with neither set nothing is printed."
+msgstr "قائمة قصيرة فوق شريط الترويسة، تُقرأ من إعدادات الهوية: الهاتف والبريد الإلكتروني رابطين. يعرضها جزء القالب utility-menu إلى أن يعدّله المالك، ولا يُطبع شيء حين لا يُضبط أيّ منهما."
+
+#: theme/patterns/header-corporate.php
+msgctxt "Pattern description"
+msgid "A corporate header: a utility row (a short menu, the Brand phone and email until an owner edits it, and the language switcher) above the bar with the logo, the menu and the call to action."
+msgstr "ترويسة للشركات: صف روابط سريعة (قائمة قصيرة فيها هاتف الهوية وبريدها إلى أن يعدّلها المالك، ومبدّل اللغة) فوق الشريط الذي يحمل الشعار والقائمة ودعوة الإجراء."
+
 #: theme/patterns/header-actions.php
 msgctxt "Pattern title"
 msgid "Header actions"
