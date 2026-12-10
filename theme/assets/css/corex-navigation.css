@@ -149,8 +149,7 @@
 	text-decoration: underline;
 }
 
-/* A phone number reads left to right in Arabic too, in the row and in the
-   phone menu. */
+/* A phone number reads left to right in Arabic too. */
 .corex-header__utility-link a[href^="tel:"] {
 	direction: ltr;
 	unicode-bidi: isolate;

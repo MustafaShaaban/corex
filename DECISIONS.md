@@ -23594,3 +23594,34 @@ slice session on the owner's standing delegation (2026-12-07). Built in the orch
 - **No Codex round** (paused by the owner until about 2026-12-16): one Opus reviewer and the Guard Gate. Its
   findings, fixed: the browser checks above, and the slice's Client impact line in CHANGELOG (FR-045).
 
+## #745 -- Spec 137 slice 5a: the utility menu part and the corporate header's utility row
+
+**Date:** 2026-12-10. **Spec:** 137 (FR-036, FR-037, FR-040), gap G-013. **Decided:** by the gap programme's slice
+session on the owner's standing delegation (2026-12-07).
+
+- **Slice 5 is split** for the budget: 5a is the utility menu and the corporate row (FR-036, FR-037), 5b the language
+  switcher in every header (FR-038), 5c search as blocks with no `wp:details` or `wp:html` (FR-039).
+- **The part and its pattern.** `theme/parts/utility-menu.html` names `corex/utility-menu` (Inserter: no), which
+  prints `corex_pattern_utility_menu()` from `theme/inc/pattern-links.php`: a Navigation block named "Utility"
+  (`ariaLabel`, so it is a second named navigation, FR-040) with `overlayMenu: never`, whose links are the Brand
+  phone and email, read on each request, and nothing when neither makes a link. An owner who edits the part in the
+  Site Editor replaces the pattern with their own links.
+- **The corporate header** holds the part and `corex/language-switcher {"form":"menu"}` in a `corex-header__utility`
+  row on `surface-alt` above its bar. The PHP-conditional top bar is gone from the pattern; its CSS stays, because a
+  header saved into a site's database still holds it.
+- **An empty row takes no room** (`.corex-header__utility:not(:has(a, button)) { display: none }`): WordPress
+  prints the part's wrapper even when the pattern prints nothing, and a one-language site prints no switcher.
+- **Measured UI review** against `header-system.md` step 2 and `header-system.css.txt` section 2, all fixed: a phone
+  number read backwards in Arabic (now `direction: ltr` with `unicode-bidi: isolate` on the row's `tel:` links; the
+  phone menu's utility list is its own Navigation block, left for 5b); the row was 56px, now one control tall with the drawn thin line under it; links `sm`, not `xs`; the hover
+  underline lost to the bar's link rule; the switcher's hover ground equalled the band, now `surface-strong`; the
+  links' text started 12px inside the content edge (WordPress also puts the block's class on its `ul`, so only the
+  `nav` is pulled back). The links ring in brass like the switcher: 3.04:1 on the light band, about 7.1:1 on the dark
+  one. The Arabic name of the menu is "روابط سريعة" (quick links), not "الخدمات", which a screen reader would
+  confuse with a Services menu item.
+- **The browser proof** (`tests/e2e/utility-row.spec.js`, fixture `corex-e2e-brand-contact.php`): at 1280px in
+  English and Arabic the row sits on the bar (it found a 24px block gap, removed) and holds the nav "Utility" with
+  the `tel:` and `mailto:` links; with neither set it has 0 height; at 781px it is hidden.
+- **A test assumption fixed:** `verify-client-theme.test.js` reversed the parent's `templateParts` to prove an
+  out-of-order list fails; with nine parts the middle entry stayed put. It now rotates the list by one.
+- **No Codex round** (paused by the owner until about 2026-12-16): one Opus reviewer and the Guard Gate.
