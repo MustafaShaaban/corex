@@ -40,6 +40,10 @@ additionally segfaults at shutdown on Windows/PHP 8.3 ZTS — it does so on an u
 
 ## In flight
 
+**Dependency advisories, 2026-12-10 (DECISIONS #743).** Three moderate `css-what` advisories published that morning
+turned "Validate dependency advisories" red on `main` and every PR. Both npm trees take the patched 8.1.0 through an
+override; the gate passes again. Branch `fix/css-what-advisories`.
+
 **The Blackstone gap programme (DECISIONS #651 to #659, change request CR-049).** The Blackstone eIT site, a
 client site on v0.48.1, found 45 gaps in CoreX. The owner's rule: each is fixed here, released as a tag, then taken
 by the site. The gap rows, with paths and the effect on the site, are in that site's repository, which CoreX
