@@ -129,6 +129,10 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   its `hreflang` and a 44px target. Its script and style load only where it prints something. It sits beside a
   Navigation block, never inside one. `docs/internal/COREX-FRAMEWORK.md` describes the source in place of the
   `I18nHandler`, which was never built.
+- **A theme sets how far the page scrolls before its header changes** (spec 137 slice 6, gap G-013; FR-046 to
+  FR-048; DECISIONS #744). The token `settings.custom.header.scrollDistance` (`8px`) is the distance past which a
+  transparent or sticky CoreX header takes its scrolled state; a child theme sets its own in `theme.json`. Only
+  pixels are read: anything else, or no token, is 8px, as before.
 - **The phone menu is drawn and behaves as approved** (spec 137 slice 4b, gap G-013; FR-023, FR-024, FR-025,
   FR-025a, FR-026 and FR-018's group; DECISIONS #740, #741). Below the breakpoint a header whose phone menu holds
   its actions shows the logo and the menu button only, on one row. The opened menu takes the theme's surface and

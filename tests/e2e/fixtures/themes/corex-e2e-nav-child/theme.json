@@ -3,6 +3,9 @@
     "version": 3,
     "settings": {
         "custom": {
+            "header": {
+                "scrollDistance": "120px"
+            },
             "nav": {
                 "breakpoint": "1024px"
             }
