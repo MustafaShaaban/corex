@@ -1288,6 +1288,10 @@ client site's own code hands to the shared mailer are sent exactly as before.
 
 ### Security
 
+- **Three `css-what` advisories are closed with its patched release** (DECISIONS #743; GHSA-2xp8-p559-r942,
+  GHSA-4x64-245j-54h4 and GHSA-9j36-46c5-8qff, moderate, published 2026-12-10). Both npm trees take `css-what`
+  8.1.0 through an override, in place of 6.2.2 (root, under `svgo` 3 and `css-select` 5) and 7.0.0 (docs site, under
+  `svgo` 4 and `css-select` 6). "Validate dependency advisories" passes again.
 - **The four `simple-git` advisories are closed: `@wordpress/env` 12 is installed and their exceptions are
   deleted** (DECISIONS #734; GHSA-x6jw-m9v5-85vh and GHSA-v5rq-49vh-5v5c, critical; GHSA-g4wm-2vf7-vfgr and
   GHSA-858h-whjf-mvg5, high). They had been bounded since 2026-10-07 because the fix is in `simple-git` 4 and
