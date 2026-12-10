@@ -23675,5 +23675,13 @@ on the owner's standing delegation (2026-12-07). Branched from 5b (#548), which 
 - **The SaaS header's `details` panel is gone** (FR-020: no panel beside the menu); a mega item lives in the menu
   since slice 3. The raw search's script and styles stay for saved headers (FR-039), and
   `navigation-width.spec.js` now reads a SaaS header saved at v0.48.1 to keep proving them at the breakpoint.
+- **The field stays in the window:** where the button starts a wrapped row (782 to about 1100px, measured 150px
+  off the window at 800px in English), `corex-navigation.js` flips the form (`corex-header__search--flip`) once
+  WordPress has drawn the field, and it opens toward the inline end, over the switcher and the call to action
+  instead of the menu. WordPress's 0.3s width transition is off for this field, so it is measured at its width and
+  nothing animates. Found by the reviewer; checked at 800 and 1024px, English and Arabic.
+- **Without script** the button-only search does nothing (WordPress hides the field until its script runs); the
+  raw form worked without script. The spec does not ask for it; the phone menu's search works without script.
+- **Owner sign-off owed:** the button's name is WordPress's, not the approved "Search" (`header-system.md:131`).
 - **No `wp:html` anywhere** in `theme/patterns`, `theme/parts` or `theme/templates`; a unit test guards it.
 - **No Codex round** (paused by the owner until about 2026-12-16): one Opus reviewer and the Guard Gate.

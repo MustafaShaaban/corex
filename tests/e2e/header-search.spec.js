@@ -139,3 +139,44 @@ for ( const locale of [ 'en', 'ar' ] ) {
 		} );
 	}
 }
+
+for ( const width of [ 800, 1024 ] ) {
+	for ( const locale of [ 'en', 'ar' ] ) {
+		test( `FR-039: at ${ width }px in ${ locale }, the open field stays in the window and lies over the bar`, async ( {
+			browser,
+			baseURL,
+		} ) => {
+			const cookies = { corex_e2e_languages: 'two' };
+			if ( locale === 'ar' ) {
+				cookies.corex_e2e_locale = 'ar';
+			}
+			const { context, page } = await openPage( browser, baseURL, {
+				width,
+				cookies,
+			} );
+			const search = page.locator(
+				'.corex-header--saas .corex-header__search'
+			);
+
+			await search.locator( 'button' ).click();
+			const input = search.locator( 'input' );
+			await expect( input ).toBeFocused();
+			await expect
+				.poll( async () => {
+					const box = await input.boundingBox();
+					return box.x >= 0 && box.x + box.width <= width;
+				}, 'inside the window' )
+				.toBe( true );
+			const box = await input.boundingBox();
+			const top = await page.evaluate(
+				( [ x, y ] ) => document.elementFromPoint( x, y )?.className,
+				[ box.x + box.width / 2, box.y + box.height / 2 ]
+			);
+			expect( top, 'nothing in the bar covers the field' ).toContain(
+				'wp-block-search__input'
+			);
+
+			await context.close();
+		} );
+	}
+}

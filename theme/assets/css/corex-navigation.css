@@ -186,7 +186,7 @@
 
 .corex-header .corex-header__search.wp-block-search__button-only .wp-block-search__button {
 	position: relative;
-	z-index: 1;
+	z-index: 2;
 	box-sizing: border-box;
 	inline-size: var(--wp--custom--control--height);
 	block-size: var(--wp--custom--control--height);
@@ -208,6 +208,7 @@
 
 .corex-header .corex-header__search.wp-block-search__button-only:not(.wp-block-search__searchfield-hidden) .wp-block-search__input {
 	position: absolute;
+	z-index: 1;
 	inset-block-start: 50%;
 	inset-inline-end: calc(var(--wp--preset--spacing--10) / -2);
 	box-sizing: border-box;
@@ -222,14 +223,25 @@
 	color: var(--wp--preset--color--ink);
 	font-size: var(--wp--preset--font-size--sm);
 	transform: translateY(-50%);
+	transition: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
+/* Where the field would leave the window, the script opens it toward the
+   inline end, the button at its inline start. */
+.corex-header .corex-header__search--flip.wp-block-search__button-only:not(.wp-block-search__searchfield-hidden) .wp-block-search__input {
+	inset-inline-start: calc(var(--wp--preset--spacing--10) / -2);
+	inset-inline-end: auto;
+	padding-inline: var(--wp--preset--spacing--60) var(--wp--preset--spacing--30);
+}
 
-	.corex-header .corex-header__search.wp-block-search__button-only .wp-block-search__input,
-	.corex-header .corex-header__search.wp-block-search__button-only .wp-block-search__inside-wrapper {
-		transition: none;
-	}
+.corex-header .corex-header__search--flip.wp-block-search__button-only .wp-block-search__inside-wrapper {
+	flex-direction: row-reverse;
+}
+
+/* The field shows at its width at once, as drawn, so it is measured as it
+   will stay; nothing in the bar moves, so there is no motion to reduce. */
+.corex-header .corex-header__search.wp-block-search__button-only .wp-block-search__inside-wrapper {
+	transition: none;
 }
 
 /* Transparent header overlays a hero and sticks; the script flips the state on

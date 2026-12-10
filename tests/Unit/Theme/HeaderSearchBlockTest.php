@@ -4,8 +4,8 @@
  * Spec 137 slice 5c: search as blocks (FR-039, FR-020).
  *
  * `corex/header-saas` and `corex/header-sticky` hold WordPress's Search block, in its button-only form (step 3: an
- * icon button named "Search" that opens the field), where they held raw HTML; the SaaS header loses its
- * `wp:details` panel. No shipped pattern, part or template holds a `wp:html` block. The script and styles that
+ * icon button that opens the field; WordPress names it, DECISIONS #747), where they held raw HTML; the SaaS
+ * header loses its `wp:details` panel. No shipped pattern, part or template holds a `wp:html` block. The script and styles that
  * served the raw search stay, for headers saved earlier.
  *
  * @package Corex\Tests\Unit\Theme
