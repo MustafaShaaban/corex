@@ -23613,6 +23613,8 @@ session on the owner's standing delegation (2026-12-07).
   phone menu, and that part shows the same `utility-menu` part where it held an empty Navigation block (which
   would have shown WordPress's fallback menu). Found by the reviewer; the old top bar was hidden on phones too, so
   this is a gain, not a fix of a regression.
+  There the links are the drawn quiet rows (`header-system.css.txt` section 5): stacked, 48px tall, base size;
+  measured at 375px.
 - **Labels are text:** the helper passes each Brand value through `esc_html()`, since a Navigation link's label is
   read as HTML.
 - **An empty row takes no room** (`.corex-header__utility:not(:has(a, button)) { display: none }`): WordPress

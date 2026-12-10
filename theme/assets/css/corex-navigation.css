@@ -444,6 +444,27 @@
 	background-color: var(--wp--preset--color--surface);
 }
 
+/* Spec 137 FR-036: the utility menu inside the phone menu is the same list as
+   quiet rows, one under another, each as tall as the menu's own rows. */
+.corex-mobile-menu .corex-header__utility-list {
+	display: grid;
+	gap: 0;
+	margin-inline: 0;
+}
+
+.corex-mobile-menu nav.corex-header__utility-list {
+	padding-block-start: var(--wp--preset--spacing--20);
+}
+
+.corex-mobile-menu .corex-header__utility-link .wp-block-navigation-item__content {
+	display: flex;
+	align-items: center;
+	box-sizing: border-box;
+	min-block-size: 3rem;
+	padding-inline: 0;
+	font-size: var(--wp--preset--font-size--base);
+}
+
 /* The list is the menu's width, not its widest open row's: a row that kept
    the width an open group lent it would shrink under the finger when that
    group closes on focus leaving it, and the tap would miss. */

@@ -212,5 +212,18 @@ test( 'FR-036: at 375px the opened phone menu holds the Brand phone and email', 
 		'mailto:hello@example.com'
 	);
 
+	const [ phone, email ] = [
+		await utility.nth( 0 ).boundingBox(),
+		await utility.nth( 1 ).boundingBox(),
+	];
+	expect(
+		phone.height,
+		'a utility row is a 48px target'
+	).toBeGreaterThanOrEqual( 48 );
+	expect(
+		Math.round( email.y ),
+		'the email row sits under the phone row'
+	).toBeGreaterThanOrEqual( Math.round( phone.y + phone.height ) );
+
 	await context.close();
 } );
