@@ -140,6 +140,7 @@ navigation/footer deferred to M9.
 
 - Header variants: simple company, corporate with top bar, SaaS/product, docs, WooCommerce, transparent hero, minimal landing, and RTL examples.
 - Mobile navigation: drawer, full-screen menu, nested accordion, and mobile mega-menu accordion.
+  The full-screen menu and its accordion groups shipped with spec 137 slice 4; the slide-in drawer is later work (spec 137, FR-028).
 - Mega menus: simple dropdown, services, product/features, docs/resources, and WooCommerce categories.
 - Mega-menu item anatomy: optional icon, title, description, badge, link, featured card, and CTA.
 - Sticky and transparent-to-solid behavior.

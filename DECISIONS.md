@@ -23572,6 +23572,46 @@ agent's.
 - **No Codex round** (paused by the owner until about 2026-12-16): one Opus reviewer that did not build the slice,
   with the Guard Gate.
 
+## #742 -- Spec 137 slice 4c: the phone action bar is a pattern around the header's action, placed by `:has()`
+
+**Date:** 2026-12-10. **Spec:** 137 (FR-027, FR-028), gap G-013. **Decided:** by the gap programme's slice session
+on the owner's standing delegation (2026-12-07). Built in the orchestrating session, as #741, for the budget.
+
+- **`corex/mobile-action-bar` wraps the `header-actions` part** in a `corex-mobile-action-bar` group, so the bar
+  prints the same Brand call to action as the header and the phone menu (one source, #739), and nothing when no
+  call-to-action link is set.
+- **The page's padding is set by `body:has(.corex-mobile-action-bar a)`,** not by the build contract's
+  `corex-has-mobile-action-bar` class on the page. A class would need PHP to find the pattern in the rendered
+  template and to add a body class; `:has()` is in every browser WordPress 7.0 supports, and a bar with no link
+  pads nothing. The contract's class is not printed; the handoff's name stays for the bar itself.
+- **The bar's rules sit in the collapse sheet,** under `(width < token)` and hidden under `(width >= token)`, so
+  they follow the `nav.breakpoint` token like the phone menu does. Its lengths are tokens: the button is at least
+  `custom.control.height` tall, and the page's padding is that height, twice `spacing.25` and the thin border.
+- **The safe areas use `env()` with no fallback,** because the collapse sheet names no length outside its
+  conditions (`NavigationWidthContractTest`). CoreX prints no `viewport-fit=cover`, so a browser keeps the page
+  inside the safe areas itself and these terms read 0; they keep the bar clear on a site that sets `cover`. Adding
+  `cover` theme-wide would need insets on every edge of the page, not only the bar: not done here.
+- **The sheet also loads where the bar renders.** `NavigationCollapseStyle` loaded it only where a Navigation block
+  renders, so under a header with none (the Minimal Landing header) the bar would be an ordinary button at every
+  width. A `core/group` with the class `corex-mobile-action-bar` now brings the sheet too (a unit test; the browser
+  case would need a template with no menu, which the theme does not ship).
+- **The bar steps aside while the phone menu is open** (`body:has(.is-menu-open)`). A sticky header holds the opened
+  menu at the `sticky` z level, the bar's own, and the bar comes later in the page, so it would cover the menu's
+  last rows. WordPress's open menu class is read rather than the Navigation block's, which only a CoreX header may
+  style (FR-002).
+- **The button keeps to one line** (no wrap, an ellipsis), so the page's padding, which counts one line, holds for
+  a long label.
+- **The measured UI review** (`ui-review-spec-137-slice-4c.md` in the session notes; 375, 600, 781, 782 and 1280px,
+  EN and AR, light and dark): one should-fix, fixed. From 769 to 781px the bar took the post content's 768px width,
+  because WordPress's constrained layout comes after the collapse sheet with the same weight; the bar now sets
+  `max-inline-size: none` on `.wp-block-group.corex-mobile-action-bar`, and the e2e reads 781px. The bar's top border
+  is the handoff's `surface-strong` (1.27:1, a faint edge by design).
+- **FR-028: the slide-in drawer is recorded as later work** in `ROADMAP.md`, beside the full-screen menu that
+  shipped.
+- **No Codex round** (paused by the owner until about 2026-12-16): one Opus reviewer and the Guard Gate. The
+  reviewer's blocking finding (the sheet's loading) and two should-fixes (the open menu, the safe-area wording) are
+  the bullets above.
+
 ## #743 -- The 2026-12-10 `css-what` advisories: closed by an override to the patched 8.1.0
 
 **Date:** 2026-12-10. **Policy:** `SECURITY.md`, "Dependency advisories"; spec 056's order (fix what is compatible,

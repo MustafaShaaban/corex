@@ -15553,6 +15553,16 @@ msgctxt "Pattern description"
 msgid "A product header: brand, primary navigation with a features mega menu, search, and the call to action from the Brand settings."
 msgstr "ترويسة للمنتج: العلامة التجارية، وتنقل رئيسي مع قائمة موسّعة للميزات، وبحث، والدعوة إلى إجراء من إعدادات الهوية."
 
+#: theme/patterns/mobile-action-bar.php
+msgctxt "Pattern title"
+msgid "Phone action bar"
+msgstr "شريط الإجراء على الهاتف"
+
+#: theme/patterns/mobile-action-bar.php
+msgctxt "Pattern description"
+msgid "A bar fixed to the foot of the screen on phones holding the header's call to action, read from the Brand settings. Hidden from the breakpoint up, and absent when no Brand link is set."
+msgstr "شريط مثبّت أسفل الشاشة على الهاتف يحمل دعوة الترويسة إلى إجراء، تُقرأ من إعدادات الهوية. يُخفى من نقطة التحول فما فوق، ولا يظهر حين لا يُضبط رابط في الهوية."
+
 #: theme/patterns/header-actions.php
 msgctxt "Pattern title"
 msgid "Header actions"
