@@ -14,6 +14,11 @@
 
 @media (width >= 782px) { /* corex-token-allow: nav breakpoint */
 
+	/* Spec 137 FR-027: the phone action bar shows below the breakpoint only. */
+	.corex-mobile-action-bar {
+		display: none;
+	}
+
 	.corex-header__search-panel:not([hidden]) {
 		position: absolute;
 		inset-block-start: calc(100% + var(--wp--preset--spacing--20));
@@ -62,4 +67,42 @@
 	.corex-header--menu-holds-actions .corex-header__topbar {
 		display: none;
 	}
+
+	/* Spec 137 FR-027: the phone action bar (corex/mobile-action-bar), fixed
+	   to the foot of the screen, clear of the device's safe areas; the page
+	   is padded by its height so its last content stays readable above it. */
+	.corex-mobile-action-bar {
+		position: fixed;
+		z-index: var(--wp--custom--z--sticky);
+		inset-block-end: 0;
+		inset-inline: 0;
+		box-sizing: border-box;
+		margin: 0;
+		padding-block: var(--wp--preset--spacing--25) calc(var(--wp--preset--spacing--25) + env(safe-area-inset-bottom));
+		padding-inline: max(var(--wp--preset--spacing--40), env(safe-area-inset-left), env(safe-area-inset-right));
+		border-block-start:
+			var(--wp--custom--border--width--thin) solid
+			var(--wp--preset--color--surface-strong);
+		background-color: var(--wp--preset--color--surface);
+	}
+
+	.corex-mobile-action-bar :is(.wp-block-template-part, .wp-block-buttons, .wp-block-button, .wp-element-button) {
+		inline-size: 100%;
+		margin: 0;
+	}
+
+	/* The page's padding below counts on the button's height. */
+	.corex-mobile-action-bar .wp-element-button {
+		box-sizing: border-box;
+		min-block-size: var(--wp--custom--control--height);
+	}
+
+	body:has(.corex-mobile-action-bar a) {
+		padding-block-end: calc(var(--wp--custom--control--height) + var(--wp--preset--spacing--25) * 2 + var(--wp--custom--border--width--thin) + env(safe-area-inset-bottom));
+	}
+}
+
+/* With no action link the bar prints nothing, so it takes no room. */
+.corex-mobile-action-bar:not(:has(a)) {
+	display: none;
 }
