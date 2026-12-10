@@ -129,6 +129,10 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   its `hreflang` and a 44px target. Its script and style load only where it prints something. It sits beside a
   Navigation block, never inside one. `docs/internal/COREX-FRAMEWORK.md` describes the source in place of the
   `I18nHandler`, which was never built.
+- **A theme sets how far the page scrolls before its header changes** (spec 137 slice 6, gap G-013; FR-046 to
+  FR-048; DECISIONS #744). The token `settings.custom.header.scrollDistance` (`8px`) is the distance past which a
+  transparent or sticky CoreX header takes its scrolled state; a child theme sets its own in `theme.json`. Only
+  pixels are read: anything else, or no token, is 8px, as before.
 - **The phone menu is drawn and behaves as approved** (spec 137 slice 4b, gap G-013; FR-023, FR-024, FR-025,
   FR-025a, FR-026 and FR-018's group; DECISIONS #740, #741). Below the breakpoint a header whose phone menu holds
   its actions shows the logo and the menu button only, on one row. The opened menu takes the theme's surface and
@@ -357,6 +361,11 @@ to the wave's own entry when it is tagged from `release/gap-line`.
       bar: its links gain padding, a hover ground and the ink-soft colour, and sit 4px apart instead of the block
       gap, which `corex-navigation.css` sets (about 1 KB more on every page with a CoreX header). Muva and Perego run
       their own themes, which load no `corex-navigation.css`.
+  - **Spec 137 slice 6 (G-013).** No page changes, no stored data changes, and there is no upgrade step.
+    - **Muva** and **Perego** run their own themes, which ship no `corex-navigation.js`, so nothing changes.
+    - **Mizzey** is not on this line.
+    - **A site on the CoreX theme**: its transparent and sticky headers turn at 8px as before. A child theme that
+      sets `custom.header.scrollDistance` moves that point; one that does not is read as 8px.
 
 The CoreX theme in CoreX colours (spec 134, revamp release R2.2; DECISIONS #633 to #647, #649). Built on the visitor kit
 the owner approved on 15 November 2026 and the logo set he approved on 16 November 2026. Every template before and
