@@ -197,8 +197,9 @@ test.describe( 'the language switcher (US-NAV-05)', () => {
 		expect( await page.content() ).not.toContain(
 			'language-switcher/view'
 		);
-		expect( await page.content() ).not.toContain(
-			'.corex-language-switcher'
+		// The block's own root rule; the theme's header styles name the switcher's parts (spec 137 FR-037).
+		expect( await page.content() ).not.toMatch(
+			/\.corex-language-switcher\s*\{/
 		);
 		// The address WordPress names the block's style by, which the next test finds when it prints.
 		expect( await page.content() ).not.toContain(
