@@ -55,13 +55,19 @@ stays a presentation-only skin (constitution Principle I).
 ## Tokens
 
 Everything consumes M2 `theme.json` tokens (color, typography, spacing, radius, border, shadow, focus, `z`). The only
-tokens this system adds are three layout-only custom properties: `--wp--custom--header--height`,
-`--wp--custom--header--height-compact`, and `--wp--custom--nav--breakpoint`. The last is the navigation breakpoint,
-`settings.custom.nav.breakpoint` in `theme.json`: the one width at which a CoreX header changes between its phone form
-and its desktop form, `782px` in the CoreX theme. A child theme sets its own in its `theme.json`. It must be a whole or
-decimal number of `px` (`1024px`, `1023.5px`); anything else, such as `64em` or a bare `1024`, is read as `782px`, and
-a value below `600px` is read as `600px`. WordPress's own Navigation block folds at 600px; inside a `.corex-header` it
-folds at the token instead (spec 137).
+tokens this system adds are four layout-only custom properties: `--wp--custom--header--height`,
+`--wp--custom--header--height-compact`, `--wp--custom--header--scroll-distance` and `--wp--custom--nav--breakpoint`.
+
+The scroll distance, `settings.custom.header.scrollDistance` in `theme.json` (`8px` in the CoreX theme), is how far
+the page scrolls before a transparent or sticky header takes its scrolled state. The script reads it once, when it
+starts. It must be a whole or decimal number of `px`; anything else, a negative number among them, is read as `8px`,
+and so is a theme that does not set it.
+
+The navigation breakpoint is `settings.custom.nav.breakpoint` in `theme.json`: the one width at which a CoreX header
+changes between its phone form and its desktop form, `782px` in the CoreX theme. A child theme sets its own in its
+`theme.json`. It must be a whole or decimal number of `px` (`1024px`, `1023.5px`); anything else, such as `64em` or a
+bare `1024`, is read as `782px`, and a value below `600px` is read as `600px`. WordPress's own Navigation block folds
+at 600px; inside a `.corex-header` it folds at the token instead (spec 137).
 
 There are no raw color or font literals in the patterns or in `theme/assets/css/corex-navigation.css`; the one size
 that file writes itself is the search toggle's, a `2.75rem` target holding a `1.25rem` icon. CSS `@media` cannot read

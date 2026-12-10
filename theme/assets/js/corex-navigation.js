@@ -14,8 +14,10 @@
  *     `.corex-header--sticky` element gets `data-corex-header-state="top|scrolled"`
  *     toggled on a passive, rAF-throttled scroll listener so CSS can resolve a
  *     transparent header to a solid one and give a solid sticky header its scrolled
- *     elevation. The JS only flips state; the visual transition (and its reduced-motion
- *     gating) lives in CSS, so the module is inherently reduced-motion-safe.
+ *     elevation, once the page has scrolled past the theme's scroll distance token
+ *     (`--wp--custom--header--scroll-distance`, 8px by default). The JS only flips
+ *     state; the visual transition (and its reduced-motion gating) lives in CSS, so
+ *     the module is inherently reduced-motion-safe.
  *
  *   - Phone menu groups (spec 137, FR-025): inside an opened phone menu (WordPress's, or
  *     the theme's phone menu part) one group is open at a time. WordPress opens and closes
@@ -38,7 +40,11 @@
 ( function ( window, document ) {
 	'use strict';
 
-	const SCROLL_THRESHOLD = 8;
+	// Spec 137 FR-046, FR-047: how far the page scrolls before a transparent or sticky header
+	// takes its scrolled state, from the theme's `custom.header.scrollDistance` token.
+	const SCROLL_DISTANCE_PROPERTY = '--wp--custom--header--scroll-distance';
+	const SCROLL_DISTANCE_DEFAULT = 8;
+	const PIXELS = /^\d+(?:\.\d+)?px$/;
 	const PHONE_MENU =
 		'.wp-block-navigation__responsive-container.is-menu-open, .corex-mobile-menu';
 	const SUBMENU_TOGGLE = '.wp-block-navigation-submenu__toggle';
@@ -137,6 +143,23 @@
 
 	let headerCleanup = null;
 
+	/**
+	 * The theme's scroll distance in pixels. Pixels only: a missing value, another unit, a
+	 * negative number or anything that is not a number reads as the default (FR-043).
+	 *
+	 * @return {number} The distance, in pixels.
+	 */
+	function scrollDistance() {
+		const value = window
+			.getComputedStyle( document.documentElement )
+			.getPropertyValue( SCROLL_DISTANCE_PROPERTY )
+			.trim();
+
+		return PIXELS.test( value )
+			? parseFloat( value )
+			: SCROLL_DISTANCE_DEFAULT;
+	}
+
 	function initHeaderState( root ) {
 		const headers = root.querySelectorAll
 			? Array.prototype.slice.call(
@@ -149,10 +172,10 @@
 			return;
 		}
 
+		const distance = scrollDistance();
 		let ticking = false;
 		function apply() {
-			const state =
-				window.scrollY > SCROLL_THRESHOLD ? 'scrolled' : 'top';
+			const state = window.scrollY > distance ? 'scrolled' : 'top';
 			headers.forEach( function ( header ) {
 				header.setAttribute( 'data-corex-header-state', state );
 			} );
