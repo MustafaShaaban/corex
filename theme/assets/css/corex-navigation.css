@@ -138,6 +138,11 @@
 	text-decoration: underline;
 }
 
+/* The row sits on the bar, with no block gap between them. */
+.corex-header__utility + .corex-header__main {
+	margin-block-start: 0;
+}
+
 /* As on the top bar: the row's links ring in primary, which holds 3:1 on the
    quiet band where brass may not. */
 .corex-header__utility a:focus-visible {

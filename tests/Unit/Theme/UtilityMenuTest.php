@@ -104,5 +104,6 @@ it('FR-037: a utility row with no link and no button is hidden, and below the br
     $collapse = corexUtilityFile('theme/assets/css/corex-navigation-collapse.css');
 
     expect($css)->toMatch('/\.corex-header__utility:not\(:has\(a, button\)\)\s*\{\s*display: none;/')
+        ->and($css)->toMatch('/\.corex-header__utility \+ \.corex-header__main\s*\{\s*margin-block-start: 0;/')
         ->and($collapse)->toContain('.corex-header--menu-holds-actions .corex-header__utility');
 });
