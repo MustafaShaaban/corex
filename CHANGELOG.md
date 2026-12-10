@@ -134,8 +134,7 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   below the navigation breakpoint, on one line. The page is padded by the bar's height so its last content stays
   readable above it; the bar steps aside while the phone menu is open, keeps clear of the safe areas on a site that
   sets `viewport-fit=cover`, and prints nothing when no call-to-action link is set. Its rules load under a header
-  with no menu too. The
-  slide-in drawer is recorded in `ROADMAP.md` as later work.
+  with no menu too. The slide-in drawer is recorded in `ROADMAP.md` as later work.
 - **The phone menu is drawn and behaves as approved** (spec 137 slice 4b, gap G-013; FR-023, FR-024, FR-025,
   FR-025a, FR-026 and FR-018's group; DECISIONS #740, #741). Below the breakpoint a header whose phone menu holds
   its actions shows the logo and the menu button only, on one row. The opened menu takes the theme's surface and

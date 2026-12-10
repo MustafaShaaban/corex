@@ -198,8 +198,11 @@ it('loads the rules where the phone action bar renders, a header without a Navig
     $collapse->enqueueOnRender('<div></div>', ['blockName' => 'core/group', 'attrs' => ['className' => 'is-style-card']]);
     expect($seen['enqueued'])->toBe([]);
 
-    $bar = '<div class="wp-block-group corex-mobile-action-bar"></div>';
-    expect($collapse->enqueueOnRender($bar, ['blockName' => 'core/group', 'attrs' => ['className' => 'corex-mobile-action-bar']]))->toBe($bar)
+    $collapse->enqueueOnRender('<div></div>', ['blockName' => 'core/group', 'attrs' => ['className' => 'corex-mobile-action-bar-note']]);
+    expect($seen['enqueued'])->toBe([]);
+
+    $bar = '<div class="wp-block-group is-style-card corex-mobile-action-bar"></div>';
+    expect($collapse->enqueueOnRender($bar, ['blockName' => 'core/group', 'attrs' => ['className' => 'is-style-card corex-mobile-action-bar']]))->toBe($bar)
         ->and($seen['enqueued'])->toBe(['corex-navigation-collapse']);
 });
 

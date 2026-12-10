@@ -23605,7 +23605,7 @@ on the owner's standing delegation (2026-12-07). Built in the orchestrating sess
   EN and AR, light and dark): one should-fix, fixed. From 769 to 781px the bar took the post content's 768px width,
   because WordPress's constrained layout comes after the collapse sheet with the same weight; the bar now sets
   `max-inline-size: none` on `.wp-block-group.corex-mobile-action-bar`, and the e2e reads 781px. The bar's top border
-  is the handoff's `surface-strong` (1.27:1, a faint edge by design); the opened phone menu covers the bar.
+  is the handoff's `surface-strong` (1.27:1, a faint edge by design).
 - **FR-028: the slide-in drawer is recorded as later work** in `ROADMAP.md`, beside the full-screen menu that
   shipped.
 - **No Codex round** (paused by the owner until about 2026-12-16): one Opus reviewer and the Guard Gate. The
