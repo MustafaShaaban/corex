@@ -19,7 +19,7 @@
     "docs-app/ (recorded in docs-and-brand.json)",
     "tests/ (recorded as fixtures)"
   ],
-  "count": 1461,
+  "count": 1462,
   "consumers": [
     {
       "path": "addons/corex-assistant/assets/assistant-admin.css",
@@ -13653,7 +13653,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 191, 299, 371: border: var(--wp--custom--border--width--thin) solid transparent; | var(--wp--custom--border--width--thin) solid",
+      "selector_or_context": "lines 191, 299, 400: border: var(--wp--custom--border--width--thin) solid transparent; | var(--wp--custom--border--width--thin) solid",
       "property": "--wp--custom--border--width--thin",
       "owner": "theme",
       "surface": "front-end",
@@ -13713,7 +13713,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 136, 158, 445: background-color var(--wp--custom--motion--duration--base) | box-shadow var(--wp--custom--motion--duration--base) | transform var(--wp--custom--motion--duration--base)",
+      "selector_or_context": "lines 136, 158, 481: background-color var(--wp--custom--motion--duration--base) | box-shadow var(--wp--custom--motion--duration--base) | transform var(--wp--custom--motion--duration--base)",
       "property": "--wp--custom--motion--duration--base",
       "owner": "theme",
       "surface": "front-end",
@@ -13723,7 +13723,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 137, 159, 446: var(--wp--custom--motion--easing--standard);",
+      "selector_or_context": "lines 137, 159, 482: var(--wp--custom--motion--easing--standard);",
       "property": "--wp--custom--motion--easing--standard",
       "owner": "theme",
       "surface": "front-end",
@@ -13743,7 +13743,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 123, 146: z-index: var(--wp--custom--z--sticky);",
+      "selector_or_context": "lines 123, 146, 374: z-index: var(--wp--custom--z--sticky);",
       "property": "--wp--custom--z--sticky",
       "owner": "theme",
       "surface": "front-end",
@@ -13763,7 +13763,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 391, 407: color: var(--wp--preset--color--accent-dark);",
+      "selector_or_context": "lines 427, 443: color: var(--wp--preset--color--accent-dark);",
       "property": "--wp--preset--color--accent-dark",
       "owner": "theme",
       "surface": "front-end",
@@ -13823,7 +13823,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 18, 128, 147, 339: background-color: var(--wp--preset--color--surface);",
+      "selector_or_context": "lines 18, 128, 147, 339, 379: background-color: var(--wp--preset--color--surface);",
       "property": "--wp--preset--color--surface",
       "owner": "theme",
       "surface": "front-end",
@@ -13843,13 +13843,23 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 107, 372: background-color: var(--wp--preset--color--surface-strong); | var(--wp--preset--color--surface-strong);",
+      "selector_or_context": "lines 107, 401: background-color: var(--wp--preset--color--surface-strong); | var(--wp--preset--color--surface-strong);",
       "property": "--wp--preset--color--surface-strong",
       "owner": "theme",
       "surface": "front-end",
       "direction_context": "not-applicable",
       "resolution": "valid",
       "target_definition": "color.surface-strong"
+    },
+    {
+      "path": "theme/assets/css/corex-navigation.css",
+      "selector_or_context": "lines 422: font-family: var(--wp--preset--font-family--arabic);",
+      "property": "--wp--preset--font-family--arabic",
+      "owner": "theme",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "font-family.arabic"
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
@@ -13863,7 +13873,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 383: font-family: var(--wp--preset--font-family--heading);",
+      "selector_or_context": "lines 412: font-family: var(--wp--preset--font-family--heading);",
       "property": "--wp--preset--font-family--heading",
       "owner": "theme",
       "surface": "front-end",
@@ -13893,7 +13903,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 69, 109, 223, 266, 267, 297, 310, 380: padding-inline: var(--wp--preset--spacing--25, var(--wp--preset--spacing--20)); | padding-block: var(--wp--preset--spacing--20); | column-gap: var(--wp--preset--spacing--20);",
+      "selector_or_context": "lines 69, 109, 223, 266, 267, 297, 310, 409: padding-inline: var(--wp--preset--spacing--25, var(--wp--preset--spacing--20)); | padding-block: var(--wp--preset--spacing--20); | column-gap: var(--wp--preset--spacing--20);",
       "property": "--wp--preset--spacing--20",
       "owner": "theme",
       "surface": "front-end",
@@ -13913,7 +13923,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 41, 46, 261, 433, 434: row-gap: var(--wp--preset--spacing--30); | padding-block: var(--wp--preset--spacing--30); | padding-block: 0 var(--wp--preset--spacing--30);",
+      "selector_or_context": "lines 41, 46, 261, 469, 470: row-gap: var(--wp--preset--spacing--30); | padding-block: var(--wp--preset--spacing--30); | padding-block: 0 var(--wp--preset--spacing--30);",
       "property": "--wp--preset--spacing--30",
       "owner": "theme",
       "surface": "front-end",
@@ -13923,7 +13933,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 40, 45, 296, 301, 309, 403: column-gap: var(--wp--preset--spacing--40); | padding-block-start: var(--wp--preset--spacing--40); | padding-inline-end: var(--wp--preset--spacing--40);",
+      "selector_or_context": "lines 40, 45, 296, 301, 309, 439: column-gap: var(--wp--preset--spacing--40); | padding-block-start: var(--wp--preset--spacing--40); | padding-inline-end: var(--wp--preset--spacing--40);",
       "property": "--wp--preset--spacing--40",
       "owner": "theme",
       "surface": "front-end",

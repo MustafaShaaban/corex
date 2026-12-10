@@ -379,6 +379,15 @@
 	background-color: var(--wp--preset--color--surface);
 }
 
+/* The list is the menu's width, not its widest open row's: a row that kept
+   the width an open group lent it would shrink under the finger when that
+   group closes on focus leaving it, and the tap would miss. */
+.corex-mobile-menu .corex-mobile-menu__nav,
+.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation__container {
+	align-items: stretch;
+	inline-size: 100%;
+}
+
 /* Each row of the menu is at least 48px and the menu's width, its label
    wrapping: a short link is a row to tap, not a word. */
 .corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation-item,
