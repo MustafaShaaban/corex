@@ -57,9 +57,12 @@ renders (Principle VI):
 - **Sticky / transparent headers** — a passive, rAF-throttled scroll listener flips
   `data-corex-header-state="top|scrolled"` on `.corex-header--transparent` and
   `.corex-header--sticky` so CSS can resolve the elevation; reduced-motion is CSS-gated.
-- **Search overlay** — a hidden-until-enhanced toggle reveals the search panel, moving
-  focus into it; Escape or an outside click closes it and returns focus to the toggle.
-  With no JS the panel is a normal inline search form.
+- **Search in the bar**: the SaaS and sticky headers hold WordPress's Search block in its
+  button-only form (spec 137 FR-039); WordPress opens it and moves focus into it, and the
+  script flips it to open toward the inline end where it would leave the window.
+- **Search overlay (headers saved before FR-039)**: a hidden-until-enhanced toggle reveals
+  the search panel, moving focus into it; Escape or an outside click closes it and returns
+  focus to the toggle. With no JS the panel is a normal inline search form.
 
 ## Tokens
 

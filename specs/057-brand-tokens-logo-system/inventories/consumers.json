@@ -19,7 +19,7 @@
     "docs-app/ (recorded in docs-and-brand.json)",
     "tests/ (recorded as fixtures)"
   ],
-  "count": 1464,
+  "count": 1466,
   "consumers": [
     {
       "path": "addons/corex-assistant/assets/assistant-admin.css",
@@ -13653,7 +13653,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 126, 250, 358, 487: border-block-end: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--surface-strong); | border: var(--wp--custom--border--width--thin) solid transparent; | var(--wp--custom--border--width--thin) solid",
+      "selector_or_context": "lines 126, 195, 220, 320, 428, 557: border-block-end: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--surface-strong); | border: var(--wp--custom--border--width--thin) solid transparent; | border: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--ink-soft);",
       "property": "--wp--custom--border--width--thin",
       "owner": "theme",
       "surface": "front-end",
@@ -13663,7 +13663,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 329: color: var(--wp--custom--color--on-accent, var(--wp--preset--color--inverse));",
+      "selector_or_context": "lines 399: color: var(--wp--custom--color--on-accent, var(--wp--preset--color--inverse));",
       "property": "--wp--custom--color--on-accent",
       "owner": "theme",
       "surface": "front-end",
@@ -13673,7 +13673,17 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 94, 268, 314, 378: var(--wp--custom--focus--color);",
+      "selector_or_context": "lines 191, 192, 216: inline-size: var(--wp--custom--control--height); | block-size: var(--wp--custom--control--height); | block-size: calc(var(--wp--custom--control--height) + var(--wp--preset--spacing--10));",
+      "property": "--wp--custom--control--height",
+      "owner": "theme",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "control.height"
+    },
+    {
+      "path": "theme/assets/css/corex-navigation.css",
+      "selector_or_context": "lines 94, 338, 384, 448: var(--wp--custom--focus--color);",
       "property": "--wp--custom--focus--color",
       "owner": "theme",
       "surface": "front-end",
@@ -13683,7 +13693,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 95, 269, 315, 379: outline-offset: var(--wp--custom--focus--offset);",
+      "selector_or_context": "lines 95, 339, 385, 449: outline-offset: var(--wp--custom--focus--offset);",
       "property": "--wp--custom--focus--offset",
       "owner": "theme",
       "surface": "front-end",
@@ -13693,7 +13703,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 93, 267, 313, 377: var(--wp--custom--focus--width) solid",
+      "selector_or_context": "lines 93, 337, 383, 447: var(--wp--custom--focus--width) solid",
       "property": "--wp--custom--focus--width",
       "owner": "theme",
       "surface": "front-end",
@@ -13713,7 +13723,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 195, 217, 589: background-color var(--wp--custom--motion--duration--base) | box-shadow var(--wp--custom--motion--duration--base) | transform var(--wp--custom--motion--duration--base)",
+      "selector_or_context": "lines 265, 287, 659: background-color var(--wp--custom--motion--duration--base) | box-shadow var(--wp--custom--motion--duration--base) | transform var(--wp--custom--motion--duration--base)",
       "property": "--wp--custom--motion--duration--base",
       "owner": "theme",
       "surface": "front-end",
@@ -13723,7 +13733,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 196, 218, 590: var(--wp--custom--motion--easing--standard);",
+      "selector_or_context": "lines 266, 288, 660: var(--wp--custom--motion--easing--standard);",
       "property": "--wp--custom--motion--easing--standard",
       "owner": "theme",
       "surface": "front-end",
@@ -13733,7 +13743,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 70, 251, 327: border-radius: var(--wp--custom--radius--sm);",
+      "selector_or_context": "lines 70, 196, 221, 321, 397: border-radius: var(--wp--custom--radius--sm);",
       "property": "--wp--custom--radius--sm",
       "owner": "theme",
       "surface": "front-end",
@@ -13743,7 +13753,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 182, 205, 439: z-index: var(--wp--custom--z--sticky);",
+      "selector_or_context": "lines 252, 275, 509: z-index: var(--wp--custom--z--sticky);",
       "property": "--wp--custom--z--sticky",
       "owner": "theme",
       "surface": "front-end",
@@ -13753,7 +13763,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 328: background-color: var(--wp--preset--color--accent);",
+      "selector_or_context": "lines 398: background-color: var(--wp--preset--color--accent);",
       "property": "--wp--preset--color--accent",
       "owner": "theme",
       "surface": "front-end",
@@ -13763,7 +13773,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 514, 530: color: var(--wp--preset--color--accent-dark);",
+      "selector_or_context": "lines 584, 600: color: var(--wp--preset--color--accent-dark);",
       "property": "--wp--preset--color--accent-dark",
       "owner": "theme",
       "surface": "front-end",
@@ -13773,7 +13783,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 359: var(--wp--preset--color--border);",
+      "selector_or_context": "lines 429: var(--wp--preset--color--border);",
       "property": "--wp--preset--color--border",
       "owner": "theme",
       "surface": "front-end",
@@ -13783,7 +13793,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 19, 85, 148, 343, 399, 416: color: var(--wp--preset--color--ink);",
+      "selector_or_context": "lines 19, 85, 148, 198, 223, 413, 469, 486: color: var(--wp--preset--color--ink);",
       "property": "--wp--preset--color--ink",
       "owner": "theme",
       "surface": "front-end",
@@ -13793,7 +13803,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 78, 108, 127, 143, 333: color: var(--wp--preset--color--ink-soft);",
+      "selector_or_context": "lines 78, 108, 127, 143, 220, 403: color: var(--wp--preset--color--ink-soft); | border: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--ink-soft);",
       "property": "--wp--preset--color--ink-soft",
       "owner": "theme",
       "surface": "front-end",
@@ -13803,7 +13813,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 329: color: var(--wp--custom--color--on-accent, var(--wp--preset--color--inverse));",
+      "selector_or_context": "lines 399: color: var(--wp--custom--color--on-accent, var(--wp--preset--color--inverse));",
       "property": "--wp--preset--color--inverse",
       "owner": "theme",
       "surface": "front-end",
@@ -13823,7 +13833,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 18, 187, 206, 398, 444: background-color: var(--wp--preset--color--surface);",
+      "selector_or_context": "lines 18, 222, 257, 276, 468, 514: background-color: var(--wp--preset--color--surface);",
       "property": "--wp--preset--color--surface",
       "owner": "theme",
       "surface": "front-end",
@@ -13833,7 +13843,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 84, 262, 342: background-color: var(--wp--preset--color--surface-alt);",
+      "selector_or_context": "lines 84, 202, 332, 412: background-color: var(--wp--preset--color--surface-alt);",
       "property": "--wp--preset--color--surface-alt",
       "owner": "theme",
       "surface": "front-end",
@@ -13843,7 +13853,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 107, 126, 163, 488: background-color: var(--wp--preset--color--surface-strong); | border-block-end: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--surface-strong); | var(--wp--preset--color--surface-strong);",
+      "selector_or_context": "lines 107, 126, 163, 558: background-color: var(--wp--preset--color--surface-strong); | border-block-end: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--surface-strong); | var(--wp--preset--color--surface-strong);",
       "property": "--wp--preset--color--surface-strong",
       "owner": "theme",
       "surface": "front-end",
@@ -13853,7 +13863,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 509: font-family: var(--wp--preset--font-family--arabic);",
+      "selector_or_context": "lines 579: font-family: var(--wp--preset--font-family--arabic);",
       "property": "--wp--preset--font-family--arabic",
       "owner": "theme",
       "surface": "front-end",
@@ -13863,7 +13873,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 56, 287, 304, 361: font-family: var(--wp--preset--font-family--body);",
+      "selector_or_context": "lines 56, 357, 374, 431: font-family: var(--wp--preset--font-family--body);",
       "property": "--wp--preset--font-family--body",
       "owner": "theme",
       "surface": "front-end",
@@ -13873,7 +13883,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 499: font-family: var(--wp--preset--font-family--heading);",
+      "selector_or_context": "lines 569: font-family: var(--wp--preset--font-family--heading);",
       "property": "--wp--preset--font-family--heading",
       "owner": "theme",
       "surface": "front-end",
@@ -13883,7 +13893,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 465: font-size: var(--wp--preset--font-size--base);",
+      "selector_or_context": "lines 535: font-size: var(--wp--preset--font-size--base);",
       "property": "--wp--preset--font-size--base",
       "owner": "theme",
       "surface": "front-end",
@@ -13893,7 +13903,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 128: font-size: var(--wp--preset--font-size--sm);",
+      "selector_or_context": "lines 128, 224: font-size: var(--wp--preset--font-size--sm);",
       "property": "--wp--preset--font-size--sm",
       "owner": "theme",
       "surface": "front-end",
@@ -13903,7 +13913,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 188, 210: box-shadow: var(--wp--preset--shadow--sm);",
+      "selector_or_context": "lines 258, 280: box-shadow: var(--wp--preset--shadow--sm);",
       "property": "--wp--preset--shadow--sm",
       "owner": "theme",
       "surface": "front-end",
@@ -13913,17 +13923,17 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 60, 132: gap: var(--wp--preset--spacing--10); | gap: var(--wp--preset--spacing--10) var(--wp--preset--spacing--40);",
+      "selector_or_context": "lines 60, 132, 213, 216, 232: gap: var(--wp--preset--spacing--10); | gap: var(--wp--preset--spacing--10) var(--wp--preset--spacing--40); | inset-inline-end: calc(var(--wp--preset--spacing--10) / -2);",
       "property": "--wp--preset--spacing--10",
       "owner": "theme",
       "surface": "front-end",
-      "direction_context": "not-applicable",
+      "direction_context": "logical",
       "resolution": "valid",
       "target_definition": "spacing.10"
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 69, 109, 282, 325, 326, 356, 369, 456, 496: padding-inline: var(--wp--preset--spacing--25, var(--wp--preset--spacing--20)); | padding-block: var(--wp--preset--spacing--20); | column-gap: var(--wp--preset--spacing--20);",
+      "selector_or_context": "lines 69, 109, 352, 395, 396, 426, 439, 526, 566: padding-inline: var(--wp--preset--spacing--25, var(--wp--preset--spacing--20)); | padding-block: var(--wp--preset--spacing--20); | column-gap: var(--wp--preset--spacing--20);",
       "property": "--wp--preset--spacing--20",
       "owner": "theme",
       "surface": "front-end",
@@ -13933,7 +13943,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 69, 139, 421: padding-inline: var(--wp--preset--spacing--25, var(--wp--preset--spacing--20)); | margin-inline-start: calc(var(--wp--preset--spacing--25) * -1); | gap: var(--wp--preset--spacing--25);",
+      "selector_or_context": "lines 69, 139, 491: padding-inline: var(--wp--preset--spacing--25, var(--wp--preset--spacing--20)); | margin-inline-start: calc(var(--wp--preset--spacing--25) * -1); | gap: var(--wp--preset--spacing--25);",
       "property": "--wp--preset--spacing--25",
       "owner": "theme",
       "surface": "front-end",
@@ -13943,7 +13953,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 41, 46, 320, 577, 578: row-gap: var(--wp--preset--spacing--30); | padding-block: var(--wp--preset--spacing--30); | padding-block: 0 var(--wp--preset--spacing--30);",
+      "selector_or_context": "lines 41, 46, 219, 234, 390, 647, 648: row-gap: var(--wp--preset--spacing--30); | padding-inline: var(--wp--preset--spacing--30) var(--wp--preset--spacing--60); | padding-inline: var(--wp--preset--spacing--60) var(--wp--preset--spacing--30);",
       "property": "--wp--preset--spacing--30",
       "owner": "theme",
       "surface": "front-end",
@@ -13953,7 +13963,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 40, 45, 132, 355, 360, 368, 415, 526: column-gap: var(--wp--preset--spacing--40); | gap: var(--wp--preset--spacing--10) var(--wp--preset--spacing--40); | padding-block-start: var(--wp--preset--spacing--40);",
+      "selector_or_context": "lines 40, 45, 132, 425, 430, 438, 485, 596: column-gap: var(--wp--preset--spacing--40); | gap: var(--wp--preset--spacing--10) var(--wp--preset--spacing--40); | padding-block-start: var(--wp--preset--spacing--40);",
       "property": "--wp--preset--spacing--40",
       "owner": "theme",
       "surface": "front-end",
@@ -13963,13 +13973,23 @@
     },
     {
       "path": "theme/assets/css/corex-navigation.css",
-      "selector_or_context": "lines 349, 350: column-gap: var(--wp--preset--spacing--50); | row-gap: var(--wp--preset--spacing--50);",
+      "selector_or_context": "lines 419, 420: column-gap: var(--wp--preset--spacing--50); | row-gap: var(--wp--preset--spacing--50);",
       "property": "--wp--preset--spacing--50",
       "owner": "theme",
       "surface": "front-end",
       "direction_context": "not-applicable",
       "resolution": "valid",
       "target_definition": "spacing.50"
+    },
+    {
+      "path": "theme/assets/css/corex-navigation.css",
+      "selector_or_context": "lines 219, 234: padding-inline: var(--wp--preset--spacing--30) var(--wp--preset--spacing--60); | padding-inline: var(--wp--preset--spacing--60) var(--wp--preset--spacing--30);",
+      "property": "--wp--preset--spacing--60",
+      "owner": "theme",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "spacing.60"
     },
     {
       "path": "theme/patterns/footer-corporate.php",
@@ -14103,7 +14123,7 @@
     },
     {
       "path": "theme/patterns/header-saas.php",
-      "selector_or_context": "lines 18, 18: <header class=\"wp-block-group corex-header corex-header--saas corex-header--menu-holds-actions\" style=\"padding-top:var(--wp--preset--spacing--30);padding-bottom:var(--wp--preset--spacing--30)\">",
+      "selector_or_context": "lines 17, 17: <header class=\"wp-block-group corex-header corex-header--saas corex-header--menu-holds-actions\" style=\"padding-top:var(--wp--preset--spacing--30);padding-bottom:var(--wp--preset--spacing--30)\">",
       "property": "--wp--preset--spacing--30",
       "owner": "theme",
       "surface": "front-end",
@@ -14123,7 +14143,7 @@
     },
     {
       "path": "theme/patterns/header-sticky.php",
-      "selector_or_context": "lines 18, 18: <header class=\"wp-block-group corex-header corex-header--sticky corex-header--menu-holds-actions\" style=\"padding-top:var(--wp--preset--spacing--30);padding-bottom:var(--wp--preset--spacing--30)\">",
+      "selector_or_context": "lines 17, 17: <header class=\"wp-block-group corex-header corex-header--sticky corex-header--menu-holds-actions\" style=\"padding-top:var(--wp--preset--spacing--30);padding-bottom:var(--wp--preset--spacing--30)\">",
       "property": "--wp--preset--spacing--30",
       "owner": "theme",
       "surface": "front-end",

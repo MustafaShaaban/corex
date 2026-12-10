@@ -14,14 +14,18 @@
  * (`tests/e2e/fixtures/themes/corex-e2e-nav-child`, drawn for a request by the
  * `corex-e2e-child-theme.php` fixture).
  *
- * The header is read in the default header part (the front page) and in the SaaS header pattern,
- * the one that holds a mega panel and the search, on a page provisioned through the REST API. The
+ * The header is read in the default header part (the front page) and in a SaaS header saved at
+ * v0.48.1 (`fixtures/header-saas-v0.48.1.html`), the one that holds a mega panel and the raw search:
+ * the shipped pattern holds neither since spec 137 FR-039, and a saved one must keep working. Its
+ * page is provisioned through the REST API. The
  * collapse rules are also read where they are drawn, on the page and in the editor's canvas, at
  * the token's width.
  *
  * ENVIRONMENT-GATED: needs the site at COREX_BASE_URL with the `corex-e2e-*.php` fixtures in its
  * mu-plugins, and `npx playwright install`.
  */
+const fs = require( 'fs' );
+const path = require( 'path' );
 const { test, expect } = require( '@playwright/test' );
 
 const { STORAGE_STATE } = require( './global-setup' );
@@ -53,7 +57,7 @@ const HEADERS = [
 		selector: '.corex-header--simple',
 	},
 	{
-		name: 'the SaaS header pattern',
+		name: 'a SaaS header saved at v0.48.1',
 		path: null,
 		selector: '.corex-header--saas',
 		panels: true,
@@ -170,8 +174,11 @@ test.beforeAll( async ( { browser } ) => {
 	const response = await session.page.request.post( '/wp-json/wp/v2/pages', {
 		headers: { 'X-WP-Nonce': session.nonce },
 		data: {
-			title: `${ MARK } SaaS header`,
-			content: '<!-- wp:pattern {"slug":"corex/header-saas"} /-->',
+			title: `${ MARK } saved SaaS header`,
+			content: fs.readFileSync(
+				path.join( __dirname, 'fixtures', 'header-saas-v0.48.1.html' ),
+				'utf8'
+			),
 			status: 'publish',
 		},
 	} );

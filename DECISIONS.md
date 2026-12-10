@@ -23660,4 +23660,57 @@ session on the owner's standing delegation (2026-12-07).
   the `tel:` and `mailto:` links; with neither set it has 0 height; at 781px it is hidden.
 - **A test assumption fixed:** `verify-client-theme.test.js` reversed the parent's `templateParts` to prove an
   out-of-order list fails; with an odd number of parts the middle entry stayed put. It now rotates the list by one.
+
+## #746 -- Spec 137 slice 5b: the language switcher in every header's actions
+
+**Date:** 2026-12-10. **Spec:** 137 (FR-038), gap G-013. **Decided:** by the gap programme's slice session on the
+owner's standing delegation (2026-12-07).
+
+- **Where:** the default `header` part and `corex/header-docs`, `-saas`, `-simple`, `-sticky` and `-transparent`
+  hold `corex/language-switcher {"form":"menu"}` in `corex-header__actions`, after the menu (and the docs search)
+  and just before the `header-actions` part, as the kit's SiteHeader and step 2's "standard header" board draw it.
+  The corporate header holds it in its utility row (#745); `corex/header-minimal` has no actions.
+- **The menu form**, the block's default: it names the current language and stays one control however many
+  languages a site has. An owner picks the list or the toggle in the editor (step 2a).
+- **Nothing new below the breakpoint:** every header with actions is `corex-header--menu-holds-actions`, whose
+  actions other than the menu leave the bar; the phone menus already hold the list form as their Language row.
+- **A guard test** fails when a new header pattern with actions is shipped without the switcher, and checks the
+  corporate one in its utility row. So this slice lands after 5a (#547), whose branch it merges.
+- **Saved headers keep their markup:** a site that edited its `header` part or inserted a header pattern before
+  gets no switcher there until the block is added; the CHANGELOG's Client impact says so.
+- **Left as is:** the switcher button's colour is the kit's `ink`, not the header's own text colour, so on a header
+  an owner gives light text over a dark hero it would not follow. The shipped headers set no text colour.
+- **The browser proof** (`tests/e2e/header-language-switcher.spec.js`): on the front page at 1280px, English and
+  Arabic, one switcher in the actions after the menu, its dropdown inside the window; none with one language;
+  hidden at 781px. Measured: centred on the menu's line, 24px after it, no sideways scroll. No measured UI review
+  beyond that: the switcher is slice 2's approved control and step 2 draws it in the standard header's actions.
+- **No Codex round** (paused by the owner until about 2026-12-16): one Opus reviewer and the Guard Gate.
+
+## #747 -- Spec 137 slice 5c: search as blocks, no raw HTML in the theme
+
+**Date:** 2026-12-10. **Spec:** 137 (FR-039, FR-020), gap G-013. **Decided:** by the gap programme's slice session
+on the owner's standing delegation (2026-12-07). Branched from 5b (#548), which edits the same two patterns.
+
+- **The block:** `corex/header-saas` and `corex/header-sticky` hold `core/search` with `buttonPosition:
+  button-only`, `buttonUseIcon` and `isSearchFieldHidden`, where they held a `wp:html` form with its own toggle.
+  WordPress's own script (the Interactivity API) opens it, moves focus into the field and closes it on Escape,
+  returning focus to the button.
+- **Step 3's look**, in `corex-navigation.css` against the block's own markup: closed, a ghost icon button one
+  control square; open, a 14rem field on the surface with an `ink-soft` border (3:1 against the page), laid over
+  the end of the menu from the button toward the inline start, the button inside it. Measured at 1280px in English
+  and Arabic: the menu and the button do not move. No motion under `prefers-reduced-motion: reduce`.
+- **The button's name is WordPress's**: "Expand search field" closed and "Submit Search" open, translated by
+  WordPress, not the drawn "Search". The block sets them; overriding them would mean replacing its script.
+- **The SaaS header's `details` panel is gone** (FR-020: no panel beside the menu); a mega item lives in the menu
+  since slice 3. The raw search's script and styles stay for saved headers (FR-039), and
+  `navigation-width.spec.js` now reads a SaaS header saved at v0.48.1 to keep proving them at the breakpoint.
+- **The field stays in the window:** where the button starts a wrapped row (782 to about 1100px, measured 150px
+  off the window at 800px in English), `corex-navigation.js` flips the form (`corex-header__search--flip`) once
+  WordPress has drawn the field, and it opens toward the inline end, over the switcher and the call to action
+  instead of the menu. WordPress's 0.3s width transition is off for this field, so it is measured at its width and
+  nothing animates. Found by the reviewer; checked at 800 and 1024px, English and Arabic.
+- **Without script** the button-only search does nothing (WordPress hides the field until its script runs); the
+  raw form worked without script. The spec does not ask for it; the phone menu's search works without script.
+- **Owner sign-off owed:** the button's name is WordPress's, not the approved "Search" (`header-system.md:131`).
+- **No `wp:html` anywhere** in `theme/patterns`, `theme/parts` or `theme/templates`; a unit test guards it.
 - **No Codex round** (paused by the owner until about 2026-12-16): one Opus reviewer and the Guard Gate.
