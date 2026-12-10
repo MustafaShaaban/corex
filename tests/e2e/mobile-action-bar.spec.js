@@ -2,8 +2,8 @@
  * Corex E2E: the phone action bar as a visitor meets it (spec 137 slice 4c, FR-027).
  *
  * A page holding the `corex/mobile-action-bar` pattern and enough text to scroll. Read in the
- * browser at 375px, in English and Arabic, with a Brand call-to-action link: the bar is fixed to
- * the foot of the screen, its button spans the bar and is at least 44px tall, the bar takes the
+ * browser at 375px in English and Arabic and at 781px in English, with a Brand call-to-action
+ * link: the bar is fixed to the foot of the screen, its button spans the bar and is at least 44px tall, the bar takes the
  * theme's surface, nothing scrolls sideways, and at the end of the page the site's last content
  * sits above the bar. At 1280px the bar is not shown; with no Brand link it is not shown and the
  * page is not padded for it.
@@ -119,8 +119,13 @@ const WITH_LINK = {
 	corex_e2e_action_label: LABEL,
 };
 
-for ( const locale of [ 'en', 'ar' ] ) {
-	test( `FR-027: at 375px in ${ locale }, the bar is fixed to the foot, its button spans it, and the page ends above it`, async ( {
+// 781px is the last width below the breakpoint, wider than the page's content width (768px).
+for ( const [ width, locale ] of [
+	[ 375, 'en' ],
+	[ 781, 'en' ],
+	[ 375, 'ar' ],
+] ) {
+	test( `FR-027: at ${ width }px in ${ locale }, the bar is fixed to the foot, its button spans it, and the page ends above it`, async ( {
 		browser,
 		baseURL,
 	} ) => {
@@ -129,7 +134,7 @@ for ( const locale of [ 'en', 'ar' ] ) {
 				? { ...WITH_LINK, corex_e2e_locale: 'ar' }
 				: WITH_LINK;
 		const { context, page } = await openPage( browser, baseURL, {
-			width: 375,
+			width,
 			cookies,
 		} );
 

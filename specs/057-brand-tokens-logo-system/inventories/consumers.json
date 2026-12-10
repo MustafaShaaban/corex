@@ -13563,7 +13563,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation-collapse.css",
-      "selector_or_context": "lines 29, 48, 84, 101: var(--wp--custom--border--width--thin) solid | padding-block-end: calc(var(--wp--custom--control--height) + var(--wp--preset--spacing--25) * 2 + var(--wp--custom--border--width--thin) + env(safe-area-inset-bottom));",
+      "selector_or_context": "lines 29, 48, 84, 108: var(--wp--custom--border--width--thin) solid | padding-block-end: calc(var(--wp--custom--control--height) + var(--wp--preset--spacing--25) * 2 + var(--wp--custom--border--width--thin) + env(safe-area-inset-bottom));",
       "property": "--wp--custom--border--width--thin",
       "owner": "theme",
       "surface": "front-end",
@@ -13573,7 +13573,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation-collapse.css",
-      "selector_or_context": "lines 97, 101: min-block-size: var(--wp--custom--control--height); | padding-block-end: calc(var(--wp--custom--control--height) + var(--wp--preset--spacing--25) * 2 + var(--wp--custom--border--width--thin) + env(safe-area-inset-bottom));",
+      "selector_or_context": "lines 104, 108: min-block-size: var(--wp--custom--control--height); | padding-block-end: calc(var(--wp--custom--control--height) + var(--wp--preset--spacing--25) * 2 + var(--wp--custom--border--width--thin) + env(safe-area-inset-bottom));",
       "property": "--wp--custom--control--height",
       "owner": "theme",
       "surface": "front-end",
@@ -13683,7 +13683,7 @@
     },
     {
       "path": "theme/assets/css/corex-navigation-collapse.css",
-      "selector_or_context": "lines 81, 81, 101: padding-block: var(--wp--preset--spacing--25) calc(var(--wp--preset--spacing--25) + env(safe-area-inset-bottom)); | padding-block-end: calc(var(--wp--custom--control--height) + var(--wp--preset--spacing--25) * 2 + var(--wp--custom--border--width--thin) + env(safe-area-inset-bottom));",
+      "selector_or_context": "lines 81, 81, 108: padding-block: var(--wp--preset--spacing--25) calc(var(--wp--preset--spacing--25) + env(safe-area-inset-bottom)); | padding-block-end: calc(var(--wp--custom--control--height) + var(--wp--preset--spacing--25) * 2 + var(--wp--custom--border--width--thin) + env(safe-area-inset-bottom));",
       "property": "--wp--preset--spacing--25",
       "owner": "theme",
       "surface": "front-end",

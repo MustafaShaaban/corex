@@ -51,6 +51,7 @@ it('FR-027: below the breakpoint the bar is fixed to the foot, clear of the safe
     expect($phone)
         ->toContain('.corex-mobile-action-bar')
         ->toContain('position: fixed')
+        ->toContain('max-inline-size: none')
         ->toContain('inset-block-end: 0')
         ->toContain('env(safe-area-inset-bottom)')
         ->toContain('env(safe-area-inset-left)')
