@@ -115,6 +115,41 @@
 	outline-color: var(--wp--preset--color--primary);
 }
 
+/* Spec 137 FR-037: the corporate header's utility row, on the quiet band above
+   the bar: the utility menu at the inline start, the language switcher at the
+   inline end. The top bar above is kept for headers saved before it. */
+.corex-header__utility {
+	padding-block: var(--wp--preset--spacing--20);
+	color: var(--wp--preset--color--ink-soft);
+	font-size: var(--wp--preset--font-size--xs);
+}
+
+.corex-header__utility .corex-header__utility-list {
+	gap: var(--wp--preset--spacing--40);
+}
+
+.corex-header__utility .corex-header__utility-link a {
+	color: inherit;
+	text-decoration: none;
+}
+
+.corex-header__utility .corex-header__utility-link a:hover {
+	color: var(--wp--preset--color--ink);
+	text-decoration: underline;
+}
+
+/* As on the top bar: the row's links ring in primary, which holds 3:1 on the
+   quiet band where brass may not. */
+.corex-header__utility a:focus-visible {
+	outline-color: var(--wp--preset--color--primary);
+}
+
+/* WordPress prints a part's wrapper even when its pattern prints nothing, so a
+   row with no link and no button takes no room. */
+.corex-header__utility:not(:has(a, button)) {
+	display: none;
+}
+
 /* Transparent header overlays a hero and sticks; the script flips the state on
    scroll so it resolves to a solid, readable background. */
 .corex-header--transparent {

@@ -274,3 +274,41 @@ if (! function_exists('corex_pattern_contact')) {
         };
     }
 }
+
+if (! function_exists('corex_pattern_utility_menu')) {
+    /**
+     * The utility menu as it ships (spec 137 FR-036): a Navigation block named "Utility" that never folds, whose
+     * links are the brand settings' phone and email, in that order. '' when neither makes a link.
+     *
+     * @param string $phone Phone number from the brand settings.
+     * @param string $email Email address from the brand settings.
+     */
+    function corex_pattern_utility_menu(string $phone, string $email): string
+    {
+        $links = '';
+
+        foreach ([[$phone, corex_pattern_tel_url($phone)], [$email, corex_pattern_mailto_url($email)]] as [$label, $url]) {
+            if ($url === '') {
+                continue;
+            }
+
+            $links .= get_comment_delimited_block_content('navigation-link', [
+                'label'     => $label,
+                'url'       => $url,
+                'kind'      => 'custom',
+                'className' => 'corex-header__utility-link',
+            ], '');
+        }
+
+        if ($links === '') {
+            return '';
+        }
+
+        return get_comment_delimited_block_content('navigation', [
+            'overlayMenu' => 'never',
+            'ariaLabel'   => _x('Utility', 'navigation landmark label', 'corex'),
+            'className'   => 'corex-header__utility-list',
+            'layout'      => ['type' => 'flex', 'flexWrap' => 'wrap'],
+        ], $links);
+    }
+}
