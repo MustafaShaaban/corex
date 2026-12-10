@@ -23595,4 +23595,9 @@ bound the rest). **Decided:** by the gap programme's slice session, on the progr
 - **Not run locally: the root and docs builds against the new tree.** This checkout's `node_modules` is the root
   checkout's, shared with other sessions, so it was not reinstalled; CI installs from the lock.
 - **When to remove the override:** once `css-select` and `svgo` ask for `css-what` 8.1.0 or later.
+- **Also here: the inbox date check waits for its rows.** `admin-datetime.spec.js` read the inbox's `<time>`
+  elements as soon as the table showed, but the table mounts before its rows load, so on a fast runner it read none.
+  It failed the required browser job on `main` on 2026-12-07, 2026-12-09 and 2026-12-10, and on #544 and this PR,
+  passing in between. It now waits up to 10 seconds for the first date; with the three submissions CI seeds, the file
+  passed three runs in a row under wp-env.
 

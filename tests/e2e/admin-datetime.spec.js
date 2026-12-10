@@ -89,6 +89,12 @@ test.describe( 'dates an operator can read', () => {
 		// have, which is worse for a parser than no markup at all.
 		await page.goto( '/wp-admin/admin.php?page=corex-submissions' );
 		await expect( page.locator( '.corex-inbox__table' ) ).toBeVisible();
+		// The table mounts before its rows load: read the dates once the first one is drawn, or
+		// this reads none on a fast runner (failed on `main` on 2026-12-07, 2026-12-09 and
+		// 2026-12-10, passed between).
+		await expect(
+			page.locator( '.corex-inbox__table tbody time' ).first()
+		).toBeAttached( { timeout: 10_000 } );
 
 		const times = await page
 			.locator( '.corex-admin time' )
