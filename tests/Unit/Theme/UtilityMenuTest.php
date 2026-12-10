@@ -105,5 +105,6 @@ it('FR-037: a utility row with no link and no button is hidden, and below the br
 
     expect($css)->toMatch('/\.corex-header__utility:not\(:has\(a, button\)\)\s*\{\s*display: none;/')
         ->and($css)->toMatch('/\.corex-header__utility \+ \.corex-header__main\s*\{\s*margin-block-start: 0;/')
+        ->and($css)->toMatch('/\.corex-header__utility-link a\[href\^="tel:"\]\s*\{\s*direction: ltr;/')
         ->and($collapse)->toContain('.corex-header--menu-holds-actions .corex-header__utility');
 });

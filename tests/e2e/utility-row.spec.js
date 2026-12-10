@@ -116,7 +116,7 @@ for ( const locale of [ 'en', 'ar' ] ) {
 		await expect( nav ).toHaveCount( 1 );
 		await expect( nav ).toHaveAttribute(
 			'aria-label',
-			locale === 'ar' ? 'الخدمات' : 'Utility'
+			locale === 'ar' ? 'روابط سريعة' : 'Utility'
 		);
 
 		const links = nav.locator( 'a' );
@@ -129,6 +129,10 @@ for ( const locale of [ 'en', 'ar' ] ) {
 			'href',
 			'mailto:hello@example.com'
 		);
+		await expect(
+			links.nth( 0 ),
+			'a phone number reads left to right'
+		).toHaveCSS( 'direction', 'ltr' );
 
 		const [ rowBox, barBox ] = [
 			await row.boundingBox(),

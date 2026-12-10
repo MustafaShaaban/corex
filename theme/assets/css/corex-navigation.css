@@ -115,38 +115,58 @@
 	outline-color: var(--wp--preset--color--primary);
 }
 
-/* Spec 137 FR-037: the corporate header's utility row, on the quiet band above
-   the bar: the utility menu at the inline start, the language switcher at the
-   inline end. The top bar above is kept for headers saved before it. */
+/* Spec 137 FR-037: the corporate header's utility row, the quiet band above the
+   bar (header-system.css.txt section 2): the utility menu at the inline start,
+   the language switcher at the inline end, one control tall with a thin line
+   under it. The top bar above is kept for headers saved before it. */
 .corex-header__utility {
-	padding-block: var(--wp--preset--spacing--20);
+	box-sizing: border-box;
+	min-block-size: 2.5rem;
+	padding-block: 0;
+	border-block-end: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--surface-strong);
 	color: var(--wp--preset--color--ink-soft);
-	font-size: var(--wp--preset--font-size--xs);
+	font-size: var(--wp--preset--font-size--sm);
 }
 
-.corex-header__utility .corex-header__utility-list {
-	gap: var(--wp--preset--spacing--40);
+.corex-header__utility .corex-header__utility-inner {
+	gap: var(--wp--preset--spacing--10) var(--wp--preset--spacing--40);
 }
 
-.corex-header__utility .corex-header__utility-link a {
-	color: inherit;
+/* The links' own inline padding is pulled back, so their text starts on the
+   content edge. WordPress puts the block's class on its list too, so only the
+   nav is pulled. */
+.corex-header__utility nav.corex-header__utility-list {
+	margin-inline-start: calc(var(--wp--preset--spacing--25) * -1);
+}
+
+.corex-header__utility .corex-header__utility-list .wp-block-navigation__container > .corex-header__utility-link > .wp-block-navigation-item__content {
+	color: var(--wp--preset--color--ink-soft);
 	text-decoration: none;
 }
 
-.corex-header__utility .corex-header__utility-link a:hover {
+.corex-header__utility .corex-header__utility-list .wp-block-navigation__container > .corex-header__utility-link > .wp-block-navigation-item__content:hover {
 	color: var(--wp--preset--color--ink);
 	text-decoration: underline;
+}
+
+/* A phone number reads left to right in Arabic too, in the row and in the
+   phone menu. */
+.corex-header__utility-link a[href^="tel:"] {
+	direction: ltr;
+	unicode-bidi: isolate;
+}
+
+/* On the quiet band a hover ground is one step stronger, or it would not
+   show. */
+.corex-header__utility .corex-language-switcher--menu > .corex-language-switcher__button:hover,
+.corex-header__utility .corex-language-switcher--menu > [aria-expanded="true"],
+.corex-header__utility a.corex-language-switcher__item:hover {
+	background-color: var(--wp--preset--color--surface-strong);
 }
 
 /* The row sits on the bar, with no block gap between them. */
 .corex-header__utility + .corex-header__main {
 	margin-block-start: 0;
-}
-
-/* As on the top bar: the row's links ring in primary, which holds 3:1 on the
-   quiet band where brass may not. */
-.corex-header__utility a:focus-visible {
-	outline-color: var(--wp--preset--color--primary);
 }
 
 /* WordPress prints a part's wrapper even when its pattern prints nothing, so a
