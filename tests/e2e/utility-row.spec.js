@@ -212,10 +212,24 @@ test( 'FR-036: at 375px the opened phone menu holds the Brand phone and email', 
 		'mailto:hello@example.com'
 	);
 
-	const [ phone, email ] = [
-		await utility.nth( 0 ).boundingBox(),
-		await utility.nth( 1 ).boundingBox(),
-	];
+	// WordPress opens the phone menu with a short fade that slides it 0.5em, so
+	// the rows are measured once it has settled, both in the same frame: two
+	// separate reads mid-slide put the email row above the phone row's end.
+	await page
+		.locator( '.corex-header--corporate .is-menu-open' )
+		.evaluate( ( menu ) =>
+			Promise.all(
+				menu
+					.getAnimations( { subtree: true } )
+					.map( ( motion ) => motion.finished )
+			)
+		);
+	const [ phone, email ] = await utility.evaluateAll( ( links ) =>
+		links.map( ( link ) => {
+			const { y, height } = link.getBoundingClientRect();
+			return { y, height };
+		} )
+	);
 	expect(
 		phone.height,
 		'a utility row is a 48px target'

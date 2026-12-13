@@ -191,6 +191,21 @@ it('loads the rules on the page only where a Navigation block renders (constitut
         ->and($seen['enqueued'])->toBe(['corex-navigation-collapse']);
 });
 
+it('loads the rules where the phone action bar renders, a header without a Navigation block too (FR-027)', function () {
+    $seen = corexCollapseStubs('782px');
+    $collapse = corexCollapse();
+
+    $collapse->enqueueOnRender('<div></div>', ['blockName' => 'core/group', 'attrs' => ['className' => 'is-style-card']]);
+    expect($seen['enqueued'])->toBe([]);
+
+    $collapse->enqueueOnRender('<div></div>', ['blockName' => 'core/group', 'attrs' => ['className' => 'corex-mobile-action-bar-note']]);
+    expect($seen['enqueued'])->toBe([]);
+
+    $bar = '<div class="wp-block-group is-style-card corex-mobile-action-bar"></div>';
+    expect($collapse->enqueueOnRender($bar, ['blockName' => 'core/group', 'attrs' => ['className' => 'is-style-card corex-mobile-action-bar']]))->toBe($bar)
+        ->and($seen['enqueued'])->toBe(['corex-navigation-collapse']);
+});
+
 it('loads the rules wherever WordPress loads every block\'s style, the editor\'s canvas among them (FR-004)', function () {
     $seen = corexCollapseStubs('1024px', onDemand: false);
     $collapse = corexCollapse();

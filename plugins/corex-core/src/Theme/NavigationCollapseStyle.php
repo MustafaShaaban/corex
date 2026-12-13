@@ -21,9 +21,9 @@ defined('ABSPATH') || exit;
  * The file is found where WordPress finds a theme file, in the child first and then in its parent;
  * where neither ships it (a theme that is not the CoreX theme or built on it) nothing happens.
  *
- * The rules load where a Navigation block renders, as WordPress loads a block's own style on
- * demand, and wherever WordPress loads every block's style instead, the editor's canvas among
- * those (constitution VI). The token is read only when the rules are first registered in a style
+ * The rules load where a Navigation block or the phone action bar renders, as WordPress loads a
+ * block's own style on demand, and wherever WordPress loads every block's style instead, the
+ * editor's canvas among those (constitution VI). The token is read only when the rules are first registered in a style
  * registry, at one of those two moments, and never at `init`; where WordPress loads every block's
  * style, that is so whether or not the request draws a menu.
  */
@@ -33,24 +33,44 @@ final class NavigationCollapseStyle
 
     public const RELATIVE_PATH = 'assets/css/corex-navigation-collapse.css';
 
+    /** The class of the phone action bar's group (`corex/mobile-action-bar`, spec 137 FR-027). */
+    public const ACTION_BAR_CLASS = 'corex-mobile-action-bar';
+
     public function __construct(private readonly NavigationBreakpoint $breakpoint)
     {
     }
 
     /**
-     * `render_block`: a Navigation block on a page that loads block styles on demand brings the
-     * rules with it.
+     * `render_block`: a Navigation block, or the phone action bar, on a page that loads block
+     * styles on demand brings the rules with it. The bar's rules are in this sheet, and a header
+     * may hold no Navigation block.
      *
      * @param string               $content The block's markup, returned unchanged.
      * @param array<string, mixed> $block   The parsed block.
      */
     public function enqueueOnRender(string $content, array $block): string
     {
-        if (($block['blockName'] ?? '') === 'core/navigation' && wp_should_load_block_assets_on_demand()) {
+        if ($this->bringsTheRules($block) && wp_should_load_block_assets_on_demand()) {
             $this->enqueue();
         }
 
         return $content;
+    }
+
+    /** @param array<string, mixed> $block The parsed block. */
+    private function bringsTheRules(array $block): bool
+    {
+        $name = $block['blockName'] ?? '';
+
+        if ($name === 'core/navigation') {
+            return true;
+        }
+
+        $className = $block['attrs']['className'] ?? '';
+
+        return $name === 'core/group'
+            && is_string($className)
+            && in_array(self::ACTION_BAR_CLASS, preg_split('/\s+/', $className) ?: [], true);
     }
 
     /** `enqueue_block_assets`: where WordPress loads every block's style, it loads these rules too. */
