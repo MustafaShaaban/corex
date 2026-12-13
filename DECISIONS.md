@@ -23758,3 +23758,56 @@ on the owner's standing delegation (2026-12-07). Branched from 5b (#548), which 
   owner can overrule; the change would then be a script of our own for this block.
 - **No `wp:html` anywhere** in `theme/patterns`, `theme/parts` or `theme/templates`; a unit test guards it.
 - **No Codex round** (paused by the owner until about 2026-12-16): one Opus reviewer and the Guard Gate.
+
+## #748 -- Spec 136 slice 6a: tabs hold blocks and behave as tabs
+
+**Date:** 2026-12-13. **Spec:** 136, slice 6a (FR-033, FR-034, FR-039; gap G-004; User Story 5 criteria 1 to 8).
+**Decided:** drafted by the slice's builder on the gap programme's brief; the orchestrator finalises.
+
+- **The markup is the scripts-off view.** `corex/tab` prints `div.corex-tabs__section` > `div.corex-tabs__title`
+  (the label, plain text, no heading: the spec gives tabs no heading level) + `div.corex-tabs__panel#<fragment>`
+  (its blocks). `corex/tabs` prints `div.corex-tabs` around them. Nothing is hidden and nothing carries a role, so
+  with scripts off every panel shows under its title, in order (criterion 6). The editor draws the same tree,
+  stacked, each label typed in its title and each panel's blocks edited where they stand; it does not draw the
+  desktop tab bar, which would hide every panel but one while editing.
+- **One view script enhances it** (`viewScript`, `tabs/view.js`), and never moves a panel (a video or a form in one
+  is not reloaded). It inserts a `div.corex-tabs__list[role=tablist]` of `button.corex-tabs__label[role=tab]` (the
+  old tabs' look), makes each panel a `tabpanel` named by its tab (`aria-labelledby`), focusable when it holds
+  nothing focusable, and turns each title into a `button.corex-tabs__toggle` with `aria-expanded` for the phone. The
+  root is marked `is-tabs` or `is-accordion`; selection follows focus (automatic activation); Left/Right reverse when
+  the block's direction is right to left; the tab list's keys wrap at both ends.
+- **The phone accordion reuses the accordion block's look literally**: the tabs' sheet `@use`s
+  `accordion/style.scss`, and the script gives the rows its classes (`corex-accordion__item`, `__summary`,
+  `__question`, `__icon` with the same chevron path, `__content`) only below the breakpoint. Pressing the open
+  section's title closes it; crossing the breakpoint opens the chosen section again.
+- **The breakpoint's source** is the theme's `settings.custom.nav.breakpoint` token, read as
+  `--wp--custom--nav--breakpoint` at load, by `NavigationBreakpoint`'s rule: a width in px, never below 600px,
+  anything else 782px. One `matchMedia` for the page; crossing it re-draws every block.
+- **Fragments.** One rule in PHP (`TabFragments::fragmentOf()`) and JavaScript (`tab/fragment.js`): tags and
+  character references removed, lower case, every run of characters that is not a Unicode letter, mark or digit one
+  hyphen, hyphens trimmed. The editor stores the fragment while the tab is new (it had none when opened) and stops
+  following the label once the tab is left with a label typed; the inspector's "Tab address" writes it, normalised
+  on blur. The page uses the saved fragment, or one made from the label, or `tab`.
+- **The uniqueness record** is `TabFragments`, a container singleton: every fragment printed in the request, a
+  number added (`-2`, `-3`, skipping any already printed). It sees only tabs: an anchor another block prints is not
+  in it (uniqueness there stays the editor's, as WordPress has it), and content drawn twice in one request (a
+  plug-in that renders it first for a description) gets the numbers in its second drawing.
+- **The address.** A fragment that is a panel's `id`, or the `id` of anything inside a panel, opens that tab on
+  load and on `hashchange` (then scrolled into view); an outer tab holding a nested tabs block opens too. Choosing a
+  tab calls `history.replaceState`, so Back leaves the page (TC-BLK-01-04). Loading the page never rewrites it.
+- **Old tabs load no script.** WordPress enqueues a `viewScript` for every block of the type, after its render.
+  `TabsViewScript` notes the script queue before each `corex/tabs` (`render_block_data`) and, for one with no inner
+  blocks, dequeues the view script after it (`render_block_corex/tabs`) unless the queue held it before. A page with
+  only old tabs therefore prints today's markup byte for byte and loads what it loaded before; tabs that hold blocks
+  drawn after them enqueue it again. The byte test compares with markup captured through WordPress before the change,
+  from a checkout whose tabs renderer, block registrar, wrapper and `block.json` matched `main` at `37c7c001`
+  byte for byte (`tests/Fixtures/Blocks/tabs-old-shape/`).
+- **The Convert button** is WordPress's `Notice` (warning, not dismissible) with one primary action. It calls
+  `replaceInnerBlocks` first, then empties `tabs`, so the new editor finds its tabs and inserts no template tab. Each
+  old tab becomes a `corex/tab` with the same label, a fragment made from it, and its text as one paragraph (none for
+  an empty text); a tab with no label is kept so its text is not lost, and the page skips it. Old tabs stay editable
+  in place (labels, text, add, remove) as before, so an editor who does not convert loses nothing. No deprecation:
+  opening and saving leaves them as they were (#675).
+- **Template:** new tabs start with two tabs (the accordion starts with one item); a tab starts with a paragraph.
+- **`corex/tab` declares no anchor** (FR-004's exception) and supports a top and bottom margin, as every insertable
+  block does. It stays out of the design system catalogue's drift test, as the accordion item does (#683).

@@ -9980,23 +9980,24 @@ msgstr "التسمية"
 msgid "Description (optional)"
 msgstr "الوصف (اختياري)"
 
-#: addons/corex-ui/src/Blocks/tabs/index.js
+#: addons/corex-ui/src/Blocks/tabs/legacy.js
 msgid "Tabs"
 msgstr "علامات التبويب"
 
-#: addons/corex-ui/src/Blocks/tabs/index.js
+#: addons/corex-ui/src/Blocks/tabs/legacy.js
 msgid "Add tab"
 msgstr "إضافة علامة تبويب"
 
-#: addons/corex-ui/src/Blocks/tabs/index.js
+#: addons/corex-ui/src/Blocks/tab/index.js
+#: addons/corex-ui/src/Blocks/tabs/legacy.js
 msgid "Tab label"
 msgstr "تسمية علامة التبويب"
 
-#: addons/corex-ui/src/Blocks/tabs/index.js
+#: addons/corex-ui/src/Blocks/tabs/legacy.js
 msgid "Tab content"
 msgstr "محتوى علامة التبويب"
 
-#: addons/corex-ui/src/Blocks/tabs/index.js
+#: addons/corex-ui/src/Blocks/tabs/legacy.js
 msgid "Remove tab"
 msgstr "إزالة علامة التبويب"
 
@@ -15008,10 +15009,11 @@ msgctxt "block title"
 msgid "Corex Tabs"
 msgstr "علامات تبويب Corex"
 
+# Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/tabs/block.json
 msgctxt "block description"
-msgid "Tabbed content with no front-end JavaScript — a CSS-only accessible tabs pattern (dynamic, edited inline)."
-msgstr "محتوى بعلامات تبويب دون JavaScript في الواجهة الأمامية، بنمط علامات تبويب سهل الوصول يعتمد على CSS فقط (ديناميكي، يُحرَّر في مكانه)."
+msgid "Tabs that each hold any blocks: a tab list on wide screens, an accordion on phones, and every panel in order without JavaScript."
+msgstr "علامات تبويب تحتوي كلٌّ منها على أي مكوّنات: قائمة علامات تبويب على الشاشات العريضة، وأكورديون على الهواتف، وكل اللوحات بالترتيب دون JavaScript."
 
 #: addons/corex-ui/src/Blocks/team/block.json
 msgctxt "block title"
@@ -21904,3 +21906,47 @@ msgstr "ماذا يحدث بعد أن أتواصل معكم؟"
 #: addons/corex-ui/src/Patterns/PatternLibrary.php
 msgid "Describe the next steps, so a visitor knows what to expect."
 msgstr "صِف الخطوات التالية، ليعرف الزائر ما يتوقعه."
+
+# Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/tab/block.json
+msgctxt "block title"
+msgid "Corex Tab"
+msgstr "علامة تبويب Corex"
+
+# Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/tab/block.json
+msgctxt "block description"
+msgid "One tab: its label, and a panel that holds any blocks."
+msgstr "علامة تبويب واحدة: تسميتها، ولوحة تحتوي على أي مكوّنات."
+
+# Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/tab/index.js
+msgid "Tab settings"
+msgstr "إعدادات علامة التبويب"
+
+# Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/tab/index.js
+msgid "Tab address"
+msgstr "عنوان علامة التبويب"
+
+# Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %s: the tab's address fragment, such as "pricing".
+#: addons/corex-ui/src/Blocks/tab/index.js
+#, javascript-format
+msgid "A link to this page that ends in #%s opens this tab. It is made from the label when the tab is new, and kept when the label changes."
+msgstr "رابط إلى هذه الصفحة ينتهي بـ #%s يفتح علامة التبويب هذه. يُنشأ من التسمية عندما تكون علامة التبويب جديدة، ويبقى كما هو عند تغيير التسمية."
+
+# Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/tab/index.js
+msgid "Made from the label when the tab is new, and kept when the label changes. A link to this page that ends in it opens this tab."
+msgstr "يُنشأ من التسمية عندما تكون علامة التبويب جديدة، ويبقى كما هو عند تغيير التسمية. رابط إلى هذه الصفحة ينتهي به يفتح علامة التبويب هذه."
+
+# Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/tabs/legacy.js
+msgid "Convert"
+msgstr "تحويل"
+
+# Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/tabs/legacy.js
+msgid "These tabs were saved before a tab could hold blocks, and the page shows them as it always has. Converting makes each tab a tab block: its label stays, its text becomes a paragraph you can add any blocks to, and the page shows the tabs with keyboard keys, a link to each tab and an accordion on phones."
+msgstr "حُفظت علامات التبويب هذه قبل أن تتمكن علامة التبويب من احتواء المكوّنات، وتعرضها الصفحة كما كانت دائمًا. يجعل التحويل كل علامة تبويب مكوّن علامة تبويب: تبقى تسميتها، ويصبح نصها فقرة يمكنك إضافة أي مكوّنات إليها، وتعرض الصفحة علامات التبويب مع مفاتيح لوحة المفاتيح ورابط لكل علامة تبويب وأكورديون على الهواتف."

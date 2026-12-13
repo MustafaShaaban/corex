@@ -1,0 +1,321 @@
+/**
+ * corex/tabs on the page (spec 136 slice 6a, User Story 5 criteria 2 to 7; FR-033, FR-034). Loaded
+ * only where the block is (`viewScript`).
+ *
+ * The page prints every tab as its title, then its panel, so with scripts off every panel is shown
+ * under its title, in order. This script makes them tabs, the WAI-ARIA tabs pattern, at and above
+ * the theme's navigation breakpoint (the `nav.breakpoint` token, 782px in the CoreX theme), and an
+ * accordion with one section open below it; crossing the breakpoint keeps the chosen section open.
+ *
+ * - A tab list before the panels, one tab per title: `aria-selected`, `aria-controls`, a roving
+ *   `tabindex`. Left and Right move between tabs (reversed right to left), Home and End go to the
+ *   first and the last, and selection follows focus. A panel is a `tabpanel` named by its tab, and
+ *   a stop of its own when it holds nothing to focus, so Tab moves from the tab into it.
+ * - The address: a fragment that is a panel's `id`, or the `id` of something inside a panel, opens
+ *   that tab on load and when a link to it is followed. Choosing a tab replaces the address, adding
+ *   no history step.
+ * - Below the breakpoint each title holds a button that opens and closes its panel, drawn with the
+ *   accordion block's classes (its item, its summary, its chevron), so the rows take its look.
+ *
+ * The panels are never moved, so what they hold (a video, a form) is not reloaded. Each tabs block
+ * works on its own: a second one, or one inside a tab, has its own state. Tabs saved in the old shape
+ * (radio inputs) hold no titles, and are left as they are.
+ */
+( function () {
+	const DEFAULT_WIDTH = 782;
+	const MIN_WIDTH = 600;
+	const SVG = 'http://www.w3.org/2000/svg';
+
+	let blocks = 0;
+
+	/**
+	 * The width of the theme's navigation breakpoint: its token, when it is a width in px, never
+	 * below WordPress's own 600px; otherwise the CoreX theme's 782px (as `NavigationBreakpoint`).
+	 *
+	 * @return {string} The media condition at and above the breakpoint.
+	 */
+	function wideQuery() {
+		const token = window
+			.getComputedStyle( document.documentElement )
+			.getPropertyValue( '--wp--custom--nav--breakpoint' )
+			.trim();
+		const match = /^(\d+(?:\.\d+)?)px$/.exec( token );
+		const width =
+			match && Number.isFinite( Number( match[ 1 ] ) )
+				? Math.max( Number( match[ 1 ] ), MIN_WIDTH )
+				: DEFAULT_WIDTH;
+
+		return `(min-width: ${ width }px)`;
+	}
+
+	/**
+	 * @param {Element} element An element.
+	 * @return {boolean} Whether it is drawn right to left.
+	 */
+	function isRtl( element ) {
+		if ( window.getComputedStyle( element ).direction === 'rtl' ) {
+			return true;
+		}
+		const scope = element.closest( '[dir]' ) || document.documentElement;
+
+		return scope.getAttribute( 'dir' ) === 'rtl';
+	}
+
+	/**
+	 * @param {Element} panel A panel.
+	 * @return {boolean} Whether it holds something the keyboard can reach.
+	 */
+	function holdsFocusable( panel ) {
+		return (
+			panel.querySelector(
+				'a[href], button, input, select, textarea, iframe, audio[controls], video[controls], [contenteditable], [tabindex]:not([tabindex="-1"])'
+			) !== null
+		);
+	}
+
+	/**
+	 * @return {Element} The accordion's chevron, as `AccordionItemMarkup::CHEVRON` draws it.
+	 */
+	function chevron() {
+		const icon = document.createElementNS( SVG, 'svg' );
+		icon.setAttribute( 'class', 'corex-accordion__icon' );
+		icon.setAttribute( 'viewBox', '0 0 24 24' );
+		icon.setAttribute( 'aria-hidden', 'true' );
+		icon.setAttribute( 'focusable', 'false' );
+		const path = document.createElementNS( SVG, 'path' );
+		path.setAttribute( 'd', 'm6 9 6 6 6-6' );
+		path.setAttribute( 'fill', 'none' );
+		path.setAttribute( 'stroke', 'currentColor' );
+		path.setAttribute( 'stroke-width', '1.75' );
+		path.setAttribute( 'stroke-linecap', 'round' );
+		path.setAttribute( 'stroke-linejoin', 'round' );
+		icon.appendChild( path );
+
+		return icon;
+	}
+
+	/**
+	 * @param {string} tag       The element.
+	 * @param {Object} attrs     Its attributes.
+	 * @param {string} [content] Its markup: the label of a title, already on the page.
+	 * @return {Element} The element.
+	 */
+	function make( tag, attrs, content ) {
+		const element = document.createElement( tag );
+		Object.entries( attrs ).forEach( ( [ name, value ] ) =>
+			element.setAttribute( name, value )
+		);
+		if ( content !== undefined ) {
+			element.innerHTML = content;
+		}
+
+		return element;
+	}
+
+	/**
+	 * @return {Element|null} The element the address's fragment names, if any.
+	 */
+	function target() {
+		const fragment = window.location.hash.slice( 1 );
+		if ( fragment === '' ) {
+			return null;
+		}
+		try {
+			return document.getElementById( decodeURIComponent( fragment ) );
+		} catch {
+			return document.getElementById( fragment );
+		}
+	}
+
+	/**
+	 * @param {Element}        root  A tabs block that holds tabs.
+	 * @param {MediaQueryList} media At and above the breakpoint.
+	 */
+	function enhance( root, media ) {
+		const parts = Array.from( root.children )
+			.filter( ( section ) =>
+				section.classList.contains( 'corex-tabs__section' )
+			)
+			.map( ( section ) => ( {
+				section,
+				title: section.querySelector( ':scope > .corex-tabs__title' ),
+				panel: section.querySelector( ':scope > .corex-tabs__panel' ),
+			} ) )
+			.filter( ( part ) => part.title && part.panel && part.panel.id );
+
+		if ( parts.length === 0 ) {
+			return;
+		}
+
+		const block = ++blocks;
+		const list = make( 'div', {
+			class: 'corex-tabs__list',
+			role: 'tablist',
+		} );
+		const state = { selected: 0, expanded: true, wide: media.matches };
+
+		parts.forEach( ( part, index ) => {
+			const label = part.title.innerHTML;
+			part.tab = make(
+				'button',
+				{
+					type: 'button',
+					class: 'corex-tabs__label',
+					role: 'tab',
+					id: `corex-tabs-${ block }-tab-${ index }`,
+					'aria-controls': part.panel.id,
+				},
+				label
+			);
+			part.toggle = make( 'button', {
+				type: 'button',
+				class: 'corex-tabs__toggle corex-accordion__summary',
+				'aria-controls': part.panel.id,
+			} );
+			part.toggle.appendChild(
+				make( 'span', { class: 'corex-accordion__question' }, label )
+			);
+			part.toggle.appendChild( chevron() );
+			part.title.replaceChildren( part.toggle );
+			list.appendChild( part.tab );
+
+			part.tab.addEventListener( 'click', () => choose( index ) );
+			part.toggle.addEventListener( 'click', () => {
+				if ( index === state.selected && state.expanded ) {
+					state.expanded = false;
+					draw();
+				} else {
+					choose( index );
+				}
+			} );
+		} );
+
+		root.insertBefore( list, root.firstChild );
+		list.addEventListener( 'keydown', move );
+
+		function draw() {
+			root.classList.toggle( 'is-tabs', state.wide );
+			root.classList.toggle( 'is-accordion', ! state.wide );
+			list.hidden = ! state.wide;
+
+			parts.forEach( ( part, index ) => {
+				const chosen = index === state.selected;
+				part.section.classList.toggle(
+					'corex-accordion__item',
+					! state.wide
+				);
+				part.panel.classList.toggle(
+					'corex-accordion__content',
+					! state.wide
+				);
+				part.tab.setAttribute( 'aria-selected', String( chosen ) );
+				part.tab.tabIndex = chosen ? 0 : -1;
+				part.toggle.setAttribute(
+					'aria-expanded',
+					String( chosen && state.expanded )
+				);
+
+				part.title.hidden = state.wide;
+				if ( state.wide ) {
+					part.section.hidden = ! chosen;
+					part.panel.hidden = false;
+					part.panel.setAttribute( 'role', 'tabpanel' );
+					part.panel.setAttribute( 'aria-labelledby', part.tab.id );
+					if ( holdsFocusable( part.panel ) ) {
+						part.panel.removeAttribute( 'tabindex' );
+					} else {
+						part.panel.tabIndex = 0;
+					}
+				} else {
+					part.section.hidden = false;
+					part.panel.hidden = ! ( chosen && state.expanded );
+					part.panel.removeAttribute( 'role' );
+					part.panel.removeAttribute( 'aria-labelledby' );
+					part.panel.removeAttribute( 'tabindex' );
+				}
+			} );
+		}
+
+		function choose( index ) {
+			state.selected = index;
+			state.expanded = true;
+			draw();
+			const url = new URL( window.location.href );
+			url.hash = parts[ index ].panel.id;
+			window.history.replaceState( window.history.state, '', url.href );
+		}
+
+		/**
+		 * Opens the tab that holds what the address names, if this block has it.
+		 *
+		 * @param {boolean} scroll Whether to bring what it names into view: a link followed later.
+		 */
+		function follow( scroll ) {
+			const named = target();
+			const index = named
+				? parts.findIndex( ( part ) => part.panel.contains( named ) )
+				: -1;
+			if ( index === -1 ) {
+				return;
+			}
+			state.selected = index;
+			state.expanded = true;
+			draw();
+			if ( scroll ) {
+				named.scrollIntoView();
+			}
+		}
+
+		/**
+		 * The keys of a tab list: Left and Right (reversed right to left), Home and End.
+		 *
+		 * @param {KeyboardEvent} event A key pressed on a tab.
+		 */
+		function move( event ) {
+			const current = parts.findIndex(
+				( part ) => part.tab === event.target
+			);
+			if ( current === -1 ) {
+				return;
+			}
+			const forward = isRtl( root ) ? 'ArrowLeft' : 'ArrowRight';
+			const back = isRtl( root ) ? 'ArrowRight' : 'ArrowLeft';
+			const last = parts.length - 1;
+			const next = {
+				[ forward ]: current === last ? 0 : current + 1,
+				[ back ]: current === 0 ? last : current - 1,
+				Home: 0,
+				End: last,
+			}[ event.key ];
+			if ( next === undefined ) {
+				return;
+			}
+			event.preventDefault();
+			choose( next );
+			parts[ next ].tab.focus();
+		}
+
+		media.addEventListener( 'change', ( event ) => {
+			state.wide = event.matches;
+			state.expanded = true;
+			draw();
+		} );
+		window.addEventListener( 'hashchange', () => follow( true ) );
+
+		draw();
+		follow( false );
+	}
+
+	function init() {
+		const media = window.matchMedia( wideQuery() );
+		document
+			.querySelectorAll( '.corex-tabs' )
+			.forEach( ( root ) => enhance( root, media ) );
+	}
+
+	if ( document.readyState !== 'loading' ) {
+		init();
+	} else {
+		document.addEventListener( 'DOMContentLoaded', init );
+	}
+} )();

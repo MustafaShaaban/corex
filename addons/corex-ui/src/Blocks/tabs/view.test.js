@@ -1,0 +1,457 @@
+/**
+ * Jest: the tabs as a visitor's browser makes them (spec 136 slice 6a, User Story 5 criteria 2 to 7;
+ * FR-033, FR-034), over jsdom. The page prints every panel under its title; this script turns them
+ * into a tab list at and above the theme's navigation breakpoint, and an accordion below it.
+ * `matchMedia` is stubbed (jsdom has none), so the tests say which side of the breakpoint they are on.
+ * The same cases run in a browser in `tests/e2e/tabs.spec.js`.
+ */
+
+/**
+ * The markup `TabsRenderer` and `TabRenderer` print.
+ *
+ * @param {Array<Array<string>>} tabs  Each tab's label, fragment and panel markup.
+ * @param {string}               [dir] The block's direction, when it has one.
+ * @return {string} The tabs.
+ */
+function tabsHtml( tabs, dir ) {
+	return (
+		`<div class="corex-tabs wp-block-corex-tabs"${
+			dir ? ` dir="${ dir }"` : ''
+		}>` +
+		tabs
+			.map(
+				( [ label, id, panel = '<p>Text</p>' ] ) =>
+					`<div class="corex-tabs__section wp-block-corex-tab"><div class="corex-tabs__title">${ label }</div>` +
+					`<div class="corex-tabs__panel" id="${ id }">${ panel }</div></div>`
+			)
+			.join( '' ) +
+		'</div>'
+	);
+}
+
+const THREE = [
+	[ 'Overview', 'overview' ],
+	[ 'Pricing', 'pricing', '<p>Plans</p><a href="/plans">See the plans</a>' ],
+	[ 'FAQ', 'faq' ],
+];
+
+let listeners;
+let wide;
+let query;
+
+/**
+ * Loads the page and runs the script once.
+ *
+ * @param {string}  html              The body.
+ * @param {Object}  [options]
+ * @param {boolean} [options.desktop] Whether the window is at or above the breakpoint.
+ * @param {string}  [options.hash]    The address's fragment on load.
+ * @param {string}  [options.token]   The theme's breakpoint token.
+ */
+function load( html, { desktop = true, hash = '', token = '782px' } = {} ) {
+	document.body.innerHTML = html;
+	document.documentElement.style.setProperty(
+		'--wp--custom--nav--breakpoint',
+		token
+	);
+	window.history.replaceState( null, '', `/page/${ hash }` );
+	window.history.replaceState.mockClear();
+	wide = desktop;
+	jest.resetModules();
+	require( './view.js' );
+}
+
+/**
+ * Crosses the breakpoint, as resizing the window does.
+ *
+ * @param {boolean} desktop Whether the window is now at or above the breakpoint.
+ */
+function resize( desktop ) {
+	wide = desktop;
+	listeners.forEach( ( listener ) => listener( { matches: wide } ) );
+}
+
+const roots = () => [ ...document.querySelectorAll( '.corex-tabs' ) ];
+const tabsOf = ( root ) => [
+	...root.querySelectorAll( ':scope > [role="tablist"] > [role="tab"]' ),
+];
+const sectionsOf = ( root ) => [
+	...root.querySelectorAll( ':scope > .corex-tabs__section' ),
+];
+const panelOf = ( section ) =>
+	section.querySelector( ':scope > .corex-tabs__panel' );
+const shown = ( root ) =>
+	sectionsOf( root ).map(
+		( section ) => ! section.hidden && ! panelOf( section ).hidden
+	);
+const press = ( element, key ) =>
+	element.dispatchEvent(
+		new window.KeyboardEvent( 'keydown', { key, bubbles: true } )
+	);
+
+beforeEach( () => {
+	listeners = [];
+	window.matchMedia = jest.fn( ( media ) => {
+		query = media;
+
+		return {
+			get matches() {
+				return wide;
+			},
+			addEventListener: ( _type, listener ) => listeners.push( listener ),
+		};
+	} );
+	window.history.replaceState = jest.fn(
+		window.history.replaceState.bind( window.history )
+	);
+	window.HTMLElement.prototype.scrollIntoView = jest.fn();
+} );
+
+afterEach( () => {
+	document.body.innerHTML = '';
+	document.documentElement.removeAttribute( 'style' );
+} );
+
+describe( 'criterion 2: a tab list, each tab with its state, each panel named by its tab', () => {
+	test( 'one tablist before the panels; three tabs, the first selected; each panel a tabpanel named by its tab', () => {
+		load( tabsHtml( THREE ) );
+		const [ root ] = roots();
+		const tabs = tabsOf( root );
+
+		expect( root.querySelectorAll( '[role="tablist"]' ) ).toHaveLength( 1 );
+		expect( root.firstElementChild.getAttribute( 'role' ) ).toBe(
+			'tablist'
+		);
+		expect( tabs.map( ( tab ) => tab.textContent ) ).toEqual( [
+			'Overview',
+			'Pricing',
+			'FAQ',
+		] );
+		expect(
+			tabs.map( ( tab ) => tab.getAttribute( 'aria-selected' ) )
+		).toEqual( [ 'true', 'false', 'false' ] );
+		expect( tabs.every( ( tab ) => tab.tagName === 'BUTTON' ) ).toBe(
+			true
+		);
+		sectionsOf( root ).forEach( ( section, index ) => {
+			const panel = panelOf( section );
+			expect( panel.getAttribute( 'role' ) ).toBe( 'tabpanel' );
+			expect( tabs[ index ].getAttribute( 'aria-controls' ) ).toBe(
+				panel.id
+			);
+			expect(
+				document.getElementById(
+					panel.getAttribute( 'aria-labelledby' )
+				)
+			).toBe( tabs[ index ] );
+		} );
+		expect( shown( root ) ).toEqual( [ true, false, false ] );
+		expect( root.querySelectorAll( 'input' ) ).toHaveLength( 0 );
+		expect( root.classList.contains( 'is-tabs' ) ).toBe( true );
+	} );
+
+	test( 'a tab keeps the inline markup of its label', () => {
+		load( tabsHtml( [ [ 'Our <strong>plans</strong>', 'plans' ] ] ) );
+
+		expect( tabsOf( roots()[ 0 ] )[ 0 ].innerHTML ).toBe(
+			'Our <strong>plans</strong>'
+		);
+	} );
+} );
+
+describe( 'criterion 3: the keyboard', () => {
+	test( 'roving tabindex: only the selected tab is in the tab order', () => {
+		load( tabsHtml( THREE ) );
+
+		expect( tabsOf( roots()[ 0 ] ).map( ( tab ) => tab.tabIndex ) ).toEqual(
+			[ 0, -1, -1 ]
+		);
+	} );
+
+	test( 'Right, Right, Home, End move focus and selection: second, third, first, third', () => {
+		load( tabsHtml( THREE ) );
+		const [ root ] = roots();
+		const tabs = tabsOf( root );
+		const steps = [];
+		tabs[ 0 ].focus();
+
+		[ 'ArrowRight', 'ArrowRight', 'Home', 'End' ].forEach( ( key ) => {
+			press( document.activeElement, key );
+			steps.push( [
+				tabs.indexOf( document.activeElement ),
+				tabs.findIndex(
+					( tab ) => tab.getAttribute( 'aria-selected' ) === 'true'
+				),
+			] );
+		} );
+
+		expect( steps ).toEqual( [
+			[ 1, 1 ],
+			[ 2, 2 ],
+			[ 0, 0 ],
+			[ 2, 2 ],
+		] );
+		expect( shown( root ) ).toEqual( [ false, false, true ] );
+		expect( tabs.map( ( tab ) => tab.tabIndex ) ).toEqual( [ -1, -1, 0 ] );
+	} );
+
+	test( 'Right from the last tab goes to the first, Left from the first to the last', () => {
+		load( tabsHtml( THREE ) );
+		const tabs = tabsOf( roots()[ 0 ] );
+		tabs[ 0 ].focus();
+
+		press( tabs[ 0 ], 'ArrowLeft' );
+		expect( document.activeElement ).toBe( tabs[ 2 ] );
+		press( tabs[ 2 ], 'ArrowRight' );
+		expect( document.activeElement ).toBe( tabs[ 0 ] );
+	} );
+
+	test( 'right to left, Left moves forward and Right back', () => {
+		load(
+			tabsHtml(
+				[
+					[ 'نظرة عامة', 'نظرة-عامة' ],
+					[ 'الأسعار', 'الأسعار' ],
+					[ 'الأسئلة', 'الأسئلة' ],
+				],
+				'rtl'
+			)
+		);
+		const tabs = tabsOf( roots()[ 0 ] );
+		tabs[ 0 ].focus();
+
+		press( tabs[ 0 ], 'ArrowLeft' );
+		expect( document.activeElement ).toBe( tabs[ 1 ] );
+		press( tabs[ 1 ], 'ArrowRight' );
+		expect( document.activeElement ).toBe( tabs[ 0 ] );
+	} );
+
+	test( 'a panel with nothing to focus is a stop of its own, so Tab moves from the tab into it; one with a link is not', () => {
+		load( tabsHtml( THREE ) );
+		const panels = sectionsOf( roots()[ 0 ] ).map( panelOf );
+
+		expect( panels[ 0 ].tabIndex ).toBe( 0 );
+		expect( panels[ 1 ].hasAttribute( 'tabindex' ) ).toBe( false );
+	} );
+
+	test( 'other keys do nothing', () => {
+		load( tabsHtml( THREE ) );
+		const tabs = tabsOf( roots()[ 0 ] );
+		tabs[ 0 ].focus();
+
+		press( tabs[ 0 ], 'ArrowDown' );
+		expect( document.activeElement ).toBe( tabs[ 0 ] );
+		expect( tabs[ 0 ].getAttribute( 'aria-selected' ) ).toBe( 'true' );
+	} );
+} );
+
+describe( 'criterion 4: each tab has a stable address fragment', () => {
+	test( 'a fragment on load opens its tab', () => {
+		load( tabsHtml( THREE ), { hash: '#pricing' } );
+
+		expect( shown( roots()[ 0 ] ) ).toEqual( [ false, true, false ] );
+		expect(
+			tabsOf( roots()[ 0 ] )[ 1 ].getAttribute( 'aria-selected' )
+		).toBe( 'true' );
+	} );
+
+	test( 'an Arabic fragment, as the address encodes it, opens its tab', () => {
+		load(
+			tabsHtml( [
+				[ 'نظرة عامة', 'نظرة-عامة' ],
+				[ 'الأسعار', 'الأسعار' ],
+			] ),
+			{ hash: `#${ encodeURIComponent( 'الأسعار' ) }` }
+		);
+
+		expect( shown( roots()[ 0 ] ) ).toEqual( [ false, true ] );
+	} );
+
+	test( 'choosing a tab replaces the address, adding no history step', () => {
+		load( tabsHtml( THREE ) );
+		tabsOf( roots()[ 0 ] )[ 2 ].click();
+
+		expect( window.history.replaceState ).toHaveBeenLastCalledWith(
+			window.history.state,
+			'',
+			expect.stringMatching( /#faq$/ )
+		);
+		expect( window.location.hash ).toBe( '#faq' );
+		expect( shown( roots()[ 0 ] ) ).toEqual( [ false, false, true ] );
+	} );
+
+	test( 'loading the page does not touch the address', () => {
+		load( tabsHtml( THREE ) );
+
+		expect( window.history.replaceState ).not.toHaveBeenCalled();
+	} );
+
+	test( 'a link to a fragment followed later opens its tab and brings it into view', () => {
+		load( tabsHtml( THREE ) );
+		window.location.hash = '#faq';
+		window.dispatchEvent( new window.HashChangeEvent( 'hashchange' ) );
+
+		expect( shown( roots()[ 0 ] ) ).toEqual( [ false, false, true ] );
+		expect(
+			window.HTMLElement.prototype.scrollIntoView
+		).toHaveBeenCalled();
+	} );
+
+	test( 'a fragment of an element inside a panel opens that panel', () => {
+		load(
+			tabsHtml( [
+				[ 'Overview', 'overview' ],
+				[ 'FAQ', 'faq', '<h3 id="refunds">Refunds</h3>' ],
+			] ),
+			{ hash: '#refunds' }
+		);
+
+		expect( shown( roots()[ 0 ] ) ).toEqual( [ false, true ] );
+	} );
+} );
+
+describe( 'criterion 5: below the navigation breakpoint, an accordion with one section open', () => {
+	test( "the breakpoint is the theme's token", () => {
+		load( tabsHtml( THREE ), { token: '900px' } );
+
+		expect( query ).toBe( '(min-width: 900px)' );
+	} );
+
+	test( "a token that is not a width in px is the CoreX theme's own, and none is below WordPress's 600px", () => {
+		load( tabsHtml( THREE ), { token: 'calc(1px)' } );
+		expect( query ).toBe( '(min-width: 782px)' );
+		load( tabsHtml( THREE ), { token: '320px' } );
+		expect( query ).toBe( '(min-width: 600px)' );
+	} );
+
+	test( 'the titles are buttons that open and close their panels, the first open, the tab list hidden', () => {
+		load( tabsHtml( THREE ), { desktop: false } );
+		const [ root ] = roots();
+		const toggles = sectionsOf( root ).map( ( section ) =>
+			section.querySelector( ':scope > .corex-tabs__title > button' )
+		);
+
+		expect( root.classList.contains( 'is-accordion' ) ).toBe( true );
+		expect( root.querySelector( '[role="tablist"]' ).hidden ).toBe( true );
+		expect( toggles.map( ( toggle ) => toggle.textContent ) ).toEqual( [
+			'Overview',
+			'Pricing',
+			'FAQ',
+		] );
+		expect(
+			toggles.map( ( toggle ) => toggle.getAttribute( 'aria-expanded' ) )
+		).toEqual( [ 'true', 'false', 'false' ] );
+		expect( shown( root ) ).toEqual( [ true, false, false ] );
+		sectionsOf( root ).forEach( ( section, index ) => {
+			expect( toggles[ index ].getAttribute( 'aria-controls' ) ).toBe(
+				panelOf( section ).id
+			);
+			expect( panelOf( section ).hasAttribute( 'role' ) ).toBe( false );
+		} );
+	} );
+
+	test( "the rows take the accordion's look: its item, its summary, its chevron", () => {
+		load( tabsHtml( THREE ), { desktop: false } );
+		const [ section ] = sectionsOf( roots()[ 0 ] );
+
+		expect( section.classList.contains( 'corex-accordion__item' ) ).toBe(
+			true
+		);
+		expect(
+			section
+				.querySelector( 'button' )
+				.classList.contains( 'corex-accordion__summary' )
+		).toBe( true );
+		const icon = section.querySelector( 'svg.corex-accordion__icon' );
+		expect( icon.getAttribute( 'aria-hidden' ) ).toBe( 'true' );
+		expect(
+			panelOf( section ).classList.contains( 'corex-accordion__content' )
+		).toBe( true );
+	} );
+
+	test( 'opening one closes the other; the open one closes when pressed again', () => {
+		load( tabsHtml( THREE ), { desktop: false } );
+		const [ root ] = roots();
+		const toggle = ( index ) =>
+			sectionsOf( root )[ index ].querySelector( 'button' );
+
+		toggle( 2 ).click();
+		expect( shown( root ) ).toEqual( [ false, false, true ] );
+		expect( window.location.hash ).toBe( '#faq' );
+		toggle( 2 ).click();
+		expect( shown( root ) ).toEqual( [ false, false, false ] );
+		expect( toggle( 2 ).getAttribute( 'aria-expanded' ) ).toBe( 'false' );
+	} );
+
+	test( 'crossing the breakpoint keeps the chosen section open, both ways', () => {
+		load( tabsHtml( THREE ) );
+		const [ root ] = roots();
+		tabsOf( root )[ 1 ].click();
+
+		resize( false );
+		expect( root.classList.contains( 'is-accordion' ) ).toBe( true );
+		expect( shown( root ) ).toEqual( [ false, true, false ] );
+		expect( sectionsOf( root )[ 0 ].hidden ).toBe( false );
+
+		sectionsOf( root )[ 2 ].querySelector( 'button' ).click();
+		resize( true );
+		expect( root.classList.contains( 'is-tabs' ) ).toBe( true );
+		expect( shown( root ) ).toEqual( [ false, false, true ] );
+		expect(
+			sectionsOf( root )[ 0 ].classList.contains(
+				'corex-accordion__item'
+			)
+		).toBe( false );
+	} );
+} );
+
+describe( 'criterion 7: two tab blocks, and tabs inside a tab, work independently', () => {
+	test( 'choosing in one leaves the other as it was', () => {
+		load(
+			tabsHtml( THREE ) +
+				tabsHtml( [
+					[ 'One', 'one' ],
+					[ 'Two', 'two' ],
+				] )
+		);
+		const [ first, second ] = roots();
+		tabsOf( second )[ 1 ].click();
+
+		expect( shown( first ) ).toEqual( [ true, false, false ] );
+		expect( shown( second ) ).toEqual( [ false, true ] );
+	} );
+
+	test( 'tabs nested in a tab have their own list, and a fragment inside them opens both', () => {
+		const inner = tabsHtml( [
+			[ 'Monthly', 'monthly' ],
+			[ 'Yearly', 'yearly' ],
+		] );
+		load(
+			tabsHtml( [
+				[ 'Overview', 'overview' ],
+				[ 'Pricing', 'pricing', inner ],
+			] ),
+			{ hash: '#yearly' }
+		);
+		const [ outer, nested ] = roots();
+
+		expect( tabsOf( outer ) ).toHaveLength( 2 );
+		expect( tabsOf( nested ) ).toHaveLength( 2 );
+		expect( shown( outer ) ).toEqual( [ false, true ] );
+		expect( shown( nested ) ).toEqual( [ false, true ] );
+	} );
+} );
+
+describe( 'FR-039: tabs in the old shape are left as they are', () => {
+	test( 'the radio inputs stay, and nothing is added', () => {
+		const old =
+			'<div class="corex-tabs wp-block-corex-tabs"><input type="radio" name="corex-tabs-1" id="corex-tabs-1-0" class="corex-tabs__radio" checked />' +
+			'<label for="corex-tabs-1-0" class="corex-tabs__label">Overview</label><div class="corex-tabs__panel" role="tabpanel">Intro</div></div>';
+		document.body.innerHTML = old;
+		const before = document.body.innerHTML;
+		load( old );
+
+		expect( document.body.innerHTML ).toBe( before );
+		expect( document.querySelector( '[role="tablist"]' ) ).toBeNull();
+	} );
+} );

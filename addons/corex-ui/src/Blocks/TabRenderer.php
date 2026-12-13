@@ -1,0 +1,49 @@
+<?php
+
+/**
+ * @package Corex\Ui
+ */
+
+declare(strict_types=1);
+
+namespace Corex\Ui\Blocks;
+
+defined('ABSPATH') || exit;
+
+use Corex\Blocks\BlockRenderer;
+
+/**
+ * Renders a `corex/tab` (spec 136, FR-033, FR-034): its title, then its panel, which holds whatever its
+ * inner blocks drew. The panel's `id` is the tab's fragment ({@see TabFragments}), unique in the page.
+ *
+ * Nothing is hidden: with scripts off every panel is shown under its title, in order. The tabs' view
+ * script (`tabs/view.js`) turns the titles into a tab list, or into an accordion on a phone. A tab with
+ * no label prints nothing, as a tab with no label did before.
+ */
+final class TabRenderer implements BlockRenderer
+{
+    public function __construct(private readonly TabFragments $fragments)
+    {
+    }
+
+    /**
+     * @param array<string,mixed> $attributes
+     */
+    public function render(array $attributes, string $content, object $block): string
+    {
+        $label = trim((string) ($attributes['label'] ?? ''));
+
+        if ($label === '') {
+            return '';
+        }
+
+        $fragment = $this->fragments->fragmentOf((string) ($attributes['fragment'] ?? ''));
+        $fragment = $fragment === '' ? $this->fragments->fragmentOf($label) : $fragment;
+        $id = $this->fragments->claim($fragment === '' ? TabFragments::FALLBACK : $fragment);
+
+        return '<div class="corex-tabs__section">'
+            . '<div class="corex-tabs__title">' . wp_kses_post($label) . '</div>'
+            . '<div class="corex-tabs__panel" id="' . esc_attr($id) . '">' . $content . '</div>'
+            . '</div>';
+    }
+}

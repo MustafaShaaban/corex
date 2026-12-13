@@ -1,14 +1,23 @@
 /* stylelint-disable @stylistic/max-line-length -- existing module documentation */
 
 /**
- * Corex Tabs — token-only, logical CSS (RTL-correct), NO view JavaScript.
+ * Corex Tabs: token-only, logical CSS (RTL-correct), conditional asset.
  *
- * Front end: a CSS-only disclosure. Each tab is `radio + label + panel`; the hidden radios share
- * a name, so checking one (click the label, or arrow-key between them) reveals exactly one panel
- * via the `:checked` sibling rule. Labels are reordered above the panels with flex `order`.
- * The `.is-editing` class (editor only) opts out of the hiding so all panels stay visible to edit.
+ * Tabs that hold blocks (spec 136, FR-033, FR-034): each tab is its title, then its panel. With
+ * scripts off, and in the editor, every panel is shown under its title, in order. The view script
+ * marks the root `is-tabs` (a tab list, one panel shown) at and above the theme's navigation
+ * breakpoint, and `is-accordion` below it, where the rows take the accordion block's look: its
+ * sheet is part of this one, and the script gives the rows its classes.
+ *
+ * Tabs saved in the old shape (FR-039): a CSS-only disclosure, NO view JavaScript. Each tab is
+ * `radio + label + panel`; the hidden radios share a name, so checking one (click the label, or
+ * arrow-key between them) reveals exactly one panel via the `:checked` sibling rule. Labels are
+ * reordered above the panels with flex `order`. The `.is-editing` class (editor only) opts out of
+ * the hiding so all panels stay visible to edit.
  */
 /* stylelint-enable @stylistic/max-line-length */
+@use "../accordion/style" as accordion;
+
 .corex-tabs {
 	display: flex;
 	flex-wrap: wrap;
@@ -49,7 +58,7 @@
 /* Front-end interactivity; every panel remains visible while editing. */
 .corex-tabs:not(.is-editing) {
 
-	.corex-tabs__panel {
+	.corex-tabs__radio ~ .corex-tabs__panel {
 		display: none;
 	}
 
@@ -66,6 +75,97 @@
 		outline: var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);
 		outline-offset: var(--wp--custom--focus--offset);
 	}
+}
+
+// Tabs that hold blocks (spec 136, FR-033, FR-034). One tab under another:
+// its title, then its panel, as the page is with scripts off.
+.corex-tabs:has(> .corex-tabs__section) {
+	row-gap: var(--wp--preset--spacing--30);
+}
+
+.corex-tabs > .corex-tabs__section {
+	inline-size: 100%;
+}
+
+.corex-tabs__title {
+	margin-block-end: var(--wp--preset--spacing--20);
+	font-size: var(--wp--preset--font-size--lg);
+	font-weight: 600;
+	color: var(--wp--preset--color--ink);
+}
+
+.corex-tabs > .corex-tabs__section > .corex-tabs__panel {
+	border-radius: var(--wp--custom--radius--md);
+}
+
+// At and above the breakpoint: a tab list, then the chosen tab's panel. The
+// tabs are drawn as the old ones were, the chosen one on the panel's surface.
+.corex-tabs.is-tabs {
+	row-gap: var(--wp--preset--spacing--10);
+
+	> .corex-tabs__list {
+		display: flex;
+		flex-wrap: wrap;
+		gap: var(--wp--preset--spacing--10);
+		inline-size: 100%;
+	}
+
+	> .corex-tabs__section > .corex-tabs__panel {
+		border-start-start-radius: 0;
+	}
+}
+
+.corex-tabs__list > .corex-tabs__label {
+	margin: 0;
+	border: 0;
+	background-color: transparent;
+	font: inherit;
+}
+
+.corex-tabs__list > .corex-tabs__label[aria-selected="true"] {
+	background-color: var(--wp--preset--color--surface);
+	color: var(--wp--preset--color--primary);
+}
+
+// Below the breakpoint: the accordion's rows, gap and chevron, one open.
+.corex-tabs.is-accordion {
+	row-gap: var(--wp--preset--spacing--30);
+
+	> .corex-tabs__section > .corex-tabs__title {
+		margin-block-end: 0;
+		font-weight: inherit;
+	}
+
+	> .corex-tabs__section > .corex-tabs__panel {
+		padding-block: 0 var(--wp--preset--spacing--30);
+		padding-inline: var(--wp--preset--spacing--30);
+		font-size: var(--wp--preset--font-size--sm);
+		background-color: transparent;
+		border-radius: 0;
+		box-shadow: none;
+	}
+}
+
+.corex-tabs__toggle {
+	inline-size: 100%;
+	margin: 0;
+	border: 0;
+	background-color: transparent;
+	font-family: inherit;
+	font-weight: inherit;
+	line-height: inherit;
+	text-align: start;
+}
+
+.corex-tabs__toggle[aria-expanded="true"] .corex-accordion__icon {
+	transform: none;
+}
+
+.corex-tabs__list > .corex-tabs__label:focus-visible,
+.corex-tabs__toggle:focus-visible,
+.corex-tabs > .corex-tabs__section > .corex-tabs__panel:focus-visible {
+	outline: var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);
+	outline-offset: var(--wp--custom--focus--offset);
 }
 
 /* Editor: stack each tab's label + panel for editing. */
@@ -96,11 +196,15 @@
 	:where(h1, h2, h3, h4, h5, h6),
 	a:where(:not(.wp-element-button)),
 	.corex-tabs__label,
-	.corex-tabs__panel {
+	.corex-tabs__title,
+	.corex-tabs__panel,
+	.corex-accordion__summary,
+	.corex-accordion__content {
 		color: inherit;
 	}
 
-	.corex-tabs__panel {
+	.corex-tabs__panel,
+	.corex-accordion__item {
 		background-color: transparent;
 	}
 
@@ -116,4 +220,10 @@
 		color: inherit;
 		border-block-end-color: currentcolor;
 	}
+}
+
+.wp-block-corex-tabs.has-text-color .corex-tabs__list > .corex-tabs__label[aria-selected="true"] {
+	background-color: transparent;
+	color: inherit;
+	border-block-end-color: currentcolor;
 }

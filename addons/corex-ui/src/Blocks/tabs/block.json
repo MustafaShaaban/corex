@@ -5,11 +5,12 @@
 	"title": "Corex Tabs",
 	"category": "corex",
 	"icon": "table-row-after",
-	"description": "Tabbed content with no front-end JavaScript — a CSS-only accessible tabs pattern (dynamic, edited inline).",
+	"description": "Tabs that each hold any blocks: a tab list on wide screens, an accordion on phones, and every panel in order without JavaScript.",
 	"textdomain": "corex",
 	"attributes": {
 		"tabs": { "type": "array", "default": [] }
 	},
+	"allowedBlocks": [ "corex/tab" ],
 	"supports": {
 		"html": false,
 		"anchor": true,
@@ -18,6 +19,7 @@
 		"color": { "background": true, "text": true }
 	},
 	"editorScript": "file:./index.js",
+	"viewScript": "file:./view.js",
 	"style": "file:./style-index.css",
-	"corex": { "renderer": "Corex\\Ui\\Blocks\\TabsRenderer", "editor": "pending" }
+	"corex": { "renderer": "Corex\\Ui\\Blocks\\TabsRenderer", "editor": "in-place" }
 }
