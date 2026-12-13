@@ -6,20 +6,24 @@
  */
 
 /**
+ * Reads a label's text the way the browser would show it. The label is parsed into an inert
+ * document (no script runs and nothing is inserted into the page), and only its text is kept, so
+ * its markup and character references are read in one step.
+ *
  * @param {string} text Text that may hold inline markup and character references.
  * @return {string} The text alone, its references read.
  */
 function plainText( text ) {
-	const tagless = String( text ?? '' ).replace( /<[^>]*>/g, '' );
+	const source = String( text ?? '' );
 
-	if ( typeof document === 'undefined' ) {
-		return tagless;
+	if ( typeof window === 'undefined' || ! window.DOMParser ) {
+		return source;
 	}
 
-	const reader = document.createElement( 'textarea' );
-	reader.innerHTML = tagless;
-
-	return reader.value;
+	return (
+		new window.DOMParser().parseFromString( source, 'text/html' ).body
+			.textContent ?? ''
+	);
 }
 
 /**
