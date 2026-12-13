@@ -84,26 +84,9 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
     UI review of the chevron (Arabic heading line height fixed), the Codex round ("ship", one P2 fixed) and the
     Guard Gate (two docs sentences fixed). Its non-blocking leftovers are listed in #534. Next: slices 6a, 7 and 9. Slices 6b
     and 8 are no longer blocked: the owner approved D-1 and D-2 on 2026-12-07 (DECISIONS #737).
-  - Spec 137 slice 4a (the phone menu parts, `header-actions`, the same-menu rule; FR-022 to FR-024): merged by
-    #542 (`40b4119d`, DECISIONS #739: slice 4 split into 4a, 4b and 4c for the budget).
-  - Spec 137 slice 6 (the header's scroll distance token, FR-046 to FR-048): PR #546 from
-    `spec/137-slice-6-scroll-distance` (DECISIONS #744).
-  - Spec 137 slice 5a (the utility menu part and the corporate header's utility row, FR-036, FR-037): PR #547
-    from `spec/137-slice-5-utility-search` (DECISIONS #745). 5b (FR-038) and 5c (FR-039) are not built.
-  - Spec 137 slice 5b (the language switcher in every header's actions, FR-038): PR #548 from
-    `spec/137-slice-5b-language-switcher` (DECISIONS #746), merged on 5a (#547) and landing after it.
-  - Spec 137 slice 5c (search as blocks, no `wp:html`, FR-039): PR #549 from `spec/137-slice-5c-search-blocks`
-    (DECISIONS #747), landing after 5b.
-  - Spec 137 slice 4b (the phone menu's groups, bar, look, focus and WordPress 7.0; FR-023 to FR-026, FR-025a):
-    merged by #543 (`d28dbf95`, DECISIONS #740, #741).
-  - Spec 137 slice 4c (the phone action bar, FR-027; the drawer in `ROADMAP.md`, FR-028): PR #544 from
-    `spec/137-slice-4c-action-bar` (DECISIONS #742). Next: slices 5 and 6.
-  - Spec 137 slice 3 (the mega menu item): merged by #535 (DECISIONS #738). Measured UI review (1 blocking, 3
-    should, 2 nits: the Arabic `.po` entry fixed, an entry made one target, the badge row aligned, the no-script caret
-    turned; the dark quiet ground is #536, the `.po` check gap #537), Codex round clean, Guard Gate clean after two
-    fixes. Side card copy approved on 2026-12-07 by the Blackstone coordinator on the owner's delegation. Uses spacing
-    step 25 from spec 121 with a fallback (PR body). No second raise of the form pages' byte budgets before someone
-    finds what made them grow about 9.6% before #704. Next: slices 4 (phone menu), 5 and 6.
+  - Spec 137 (the header system, G-013 and G-054) is complete on `main`: slices 1 to 6, the last (4c, the phone
+    action bar) by #544 on 2026-12-13. #548 (5b) was closed as landed: #549 carried its commits. Each slice's
+    commit and decisions are in the G-013 row below.
   - Then the release: `release/gap-line` from `v0.48.1`, the wave carried slice by slice, `0.49.0`, the changelog,
     `scripts/client-merge-check.mjs`, `build:dist` and `verify:dist`, the tag.
   - Spec 135's G-055 slices 7 to 9 (#518) build only when the order above leaves a slot. The spec 149 design
@@ -164,7 +147,7 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
 | G-010 | High | Carousel: text slides, fixed timing, no ticker | `v0.50.0` | 149 | 2, 3, 4 | | | specced: items from slides, a Query Loop or a Gallery (#723); sizes, controls, loop, timing, edge fade (#724); a ticker mode with Pause always shown (#725). Slice 2 rests on spec 136 slice 7; 3 and 4 wait on drawings 149-D1, 149-D2; a saved carousel keeps its layout and gains only the Pause button and larger controls (#724) |
 | G-011 | Medium | Hero: one button, no media background, lazy image | 1 | 136 | 9 (waits on design D-3) | | | spec written; the hero drawing (D-3) approved 2026-11-23 (DECISIONS #677, `design/handoffs/spec-136-hero.md`); slice 9 waits on slice 3 and on the design system gaining its scrim tokens and icons |
 | G-012 | Medium | No reveal on scroll, no count-up | `v0.50.0` | 149 | 5, 6 | | | specced: count-up on `corex/stat` and the attribute `data-corex-count-up` (#727); reveal as a block setting that never hides content without the script (#726). Both wait on drawing 149-D3. Their motion tokens are new keys with literal defaults, not `main`'s spec 121 durations |
-| G-013 | High | Header system: panels beside the menu, three breakpoints, no utility menu or language slot | 1 | 137 | spec written; six slices: 1 one width, 2 language switcher, 3 mega menu item, 4 phone menu, 5 utility menu, search and patterns, 6 the header scroll distance (DECISIONS #698, from #701) | spec: #493; slice 1: #520; slice 2: #522; slice 3: #535; slice 5a: #547; slice 5b: #548; slice 5c: #549; slice 6: #546 | | open: spec merged (`4d0a2b8d`); every drawing approved by the owner on 2026-11-22 (`design/handoffs/header-system.md`, DECISIONS #696); slice 1 (one width, FR-001 to FR-008) merged (#520, `fbe03540`; DECISIONS #692, #699, #704), carried to the line only with slice 4; slice 2 (the language source and the switcher in its menu, list and toggle forms) merged (#522, `78b00c0e`; DECISIONS #703); slice 3 (mega menu item, FR-009 to FR-021 but the phone group of FR-018, slice 4's, and FR-020's first sentence, slice 5's: `corex/header-saas` keeps its `wp:details` until FR-039) merged by #535 (DECISIONS #705, #706, #738; side card copy approved 2026-12-07 on the owner's delegation; follow-ups #536, #537), resting on slice 1, spec 136's base (#496, #506, #511) and spec 121 (#470); slice 4a merged (#542, DECISIONS #739), 4b merged (#543, `d28dbf95`, DECISIONS #740, #741), 4c in review (#544, DECISIONS #742); 5a merged (#547, `9101efb3`, DECISIONS #745); 5b and 5c merged together by #549 (`bbf9e0c9`, DECISIONS #746, #747; #548 carries the records); G-013 closes when these merge; 6 merged (#546, `f7d82393`, DECISIONS #744) |
+| G-013 | High | Header system: panels beside the menu, three breakpoints, no utility menu or language slot | 1 | 137 | all six: 1 one width, 2 language switcher, 3 mega menu item, 4 phone menu (4a, 4b, 4c), 5 utility menu, search and patterns (5a, 5b, 5c), 6 the header scroll distance (DECISIONS #698, from #701) | spec: #493; 1: #520; 2: #522; 3: #535; 4a: #542; 4b: #543; 4c: #544; 5a: #547; 5b and 5c: #549 (#548 closed, its commits carried by #549); 6: #546 | | merged into `main`, complete with #544 (2026-12-13). Spec `4d0a2b8d`; every drawing approved by the owner on 2026-11-22 (`design/handoffs/header-system.md`, DECISIONS #696). Slice 1 `fbe03540` (DECISIONS #692, #699, #704); 2 `78b00c0e` (#703); 3 by #535 (#705, #706, #738; follow-ups #536, #537); 4a `40b4119d` (#739); 4b `d28dbf95` (#740, #741); 4c #544 (#742); 5a `9101efb3` (#745); 5b and 5c `bbf9e0c9` (#746, #747: the search button keeps WordPress's names, decided 2026-12-10 on the owner's delegation); 6 `f7d82393` (#744). Rests on spec 136's base (#496, #506, #511) and spec 121 (#470). Polish left for later: the switcher keeps the kit's `ink` on a header an owner gives light text (#746); no search without script (#747) |
 | G-014 | Medium | Breadcrumbs print Home and the title only | `v0.51.0` | 150 | | | | open: the visible trail moved from spec 144 to 150; the `BreadcrumbList` data stays with 144 (DECISIONS #701) |
 | G-015 | Medium | No in-page section navigation | `v0.51.0` | 150 | | | | open (DECISIONS #701) |
 | G-016 | Medium | Blocks print images with no `srcset` or size | `v0.51.0` | 150 | | | | open (DECISIONS #701) |
@@ -205,7 +188,7 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
 | G-051 | High | The hero takes no child block, so a site block cannot sit inside its media and scrim | 1 | 136 | 9 (with G-011) | | | spec written (DECISIONS #679); addendum board D-3a approved (DECISIONS #681) |
 | G-052 | Medium | Repeatable items in a locked section, if content-only mode cannot add or reorder them (conditional) | `v0.51.0` | 153 | | | | open (DECISIONS #701) |
 | G-053 | Low | No pre-publish checks (alt text, sample text, empty required fields) | `v0.51.0` | 153 | | | | open (DECISIONS #701) |
-| G-054 | Medium | The language switcher cannot print only the other language's name (a toggle) | 1 | 137 | 2 | | | open: FR-032a written (DECISIONS #697); drawing approved by the owner on 2026-11-23 (step 2a, DECISIONS #702); built with slice 2 on `spec/137-slice-2-language-switcher`, not yet merged, ships in `v0.49.0` |
+| G-054 | Medium | The language switcher cannot print only the other language's name (a toggle) | 1 | 137 | 2 | #522 | | merged into `main` with spec 137 slice 2 (`78b00c0e`): FR-032a (DECISIONS #697), drawing step 2a approved by the owner on 2026-11-23 (DECISIONS #702), built as the switcher's toggle form (#703) |
 | G-055 | High | A client site on Azure DevOps gets no CI from `make:site`, and a pipeline-built package ships a site plugin's blocks unbuilt | 1 or 2 | 135 | 7, 8, 9, 10 | | | specced (DECISIONS #669, #712, #713): v0.49.0 if a building slot frees before wave 1's last slice, else v0.50.0; slice 10 (Playwright) v0.50.0 at the earliest |
 
 State is one of: open, specced (the spec is on `main`), built (every slice on `main`), released (in the tag
