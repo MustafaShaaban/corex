@@ -129,6 +129,22 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   its `hreflang` and a 44px target. Its script and style load only where it prints something. It sits beside a
   Navigation block, never inside one. `docs/internal/COREX-FRAMEWORK.md` describes the source in place of the
   `I18nHandler`, which was never built.
+- **The corporate header has a utility row** (spec 137 slice 5a, gap G-013; FR-036, FR-037, FR-040; DECISIONS
+  #745). A new `utility-menu` template part shows the `corex/utility-menu` pattern: a Navigation block named
+  "Utility" that never folds, whose links are the Brand phone (`tel:`) and email (`mailto:`) until an owner edits
+  the part. `corex/header-corporate` holds it and the language switcher in a quiet row above its bar; a row with no
+  link and no button takes no room, and below the breakpoint the row leaves the bar.
+- **The SaaS and sticky headers search with WordPress's Search block** (spec 137 slice 5c, gap G-013; FR-039,
+  FR-020; DECISIONS #747). Their raw-HTML search is the Search block's button-only form: an icon button that opens a
+  14rem field over the end of the menu, so nothing in the bar moves, with focus moved into it and Escape closing it.
+  The SaaS header loses its `details` mega panel beside the menu (a mega item now lives in the menu, slice 3). No
+  shipped pattern, part or template holds a `wp:html` block. The raw search's script and styles stay for headers
+  saved earlier.
+- **Every CoreX header with actions offers the language switcher** (spec 137 slice 5b, gap G-013; FR-038; DECISIONS
+  #746). The default `header` part and the docs, SaaS, simple, sticky and transparent header patterns hold
+  `corex/language-switcher` in its menu form after the menu and before the call to action; the corporate header
+  holds it in its utility row. With the site's one language it prints nothing; below the breakpoint it leaves the
+  bar for the phone menu's own Language row.
 - **A phone action bar** (spec 137 slice 4c, gap G-013; FR-027, FR-028; DECISIONS #742). The pattern
   `corex/mobile-action-bar` puts the Brand call to action in a full-width button fixed to the foot of the screen
   below the navigation breakpoint, on one line. The page is padded by the bar's height so its last content stays
@@ -367,6 +383,26 @@ to the wave's own entry when it is tagged from `release/gap-line`.
       bar: its links gain padding, a hover ground and the ink-soft colour, and sit 4px apart instead of the block
       gap, which `corex-navigation.css` sets (about 1 KB more on every page with a CoreX header). Muva and Perego run
       their own themes, which load no `corex-navigation.css`.
+  - **Spec 137 slice 5a (G-013).** No stored data changes, and there is no upgrade step.
+    - **Muva** and **Perego** run their own themes, so nothing changes.
+    - **Mizzey** is not on this line.
+    - **A site on the CoreX theme** that uses the corporate header: its top bar becomes the utility row, with the
+      phone first, then the email (the bar had the email first), and the language switcher where the site has more
+      than one language. A phone with no digit or an address that is not valid is no longer printed as plain text.
+      The same links are now in the opened phone menu. A header saved into the site's database before this keeps its old top bar, which is still styled.
+  - **Spec 137 slice 5c (G-013).** No stored data changes, and there is no upgrade step.
+    - **Muva** and **Perego** run their own themes, so nothing changes.
+    - **Mizzey** is not on this line.
+    - **A site on the CoreX theme** that inserts the SaaS or sticky header from now on gets the Search block and,
+      for the SaaS one, no Product panel beside the menu. A header inserted before keeps its saved markup, and its
+      search and panel keep working.
+  - **Spec 137 slice 5b (G-013).** No stored data changes, and there is no upgrade step.
+    - **Muva** and **Perego** run their own themes, so nothing changes.
+    - **Mizzey** is not on this line.
+    - **A site on the CoreX theme** with more than one language (a multilingual plugin that binds a language
+      source): its header shows the language menu beside the call to action. A one-language site sees no change.
+      A site that edited its `header` part in the Site Editor, or inserted one of these header patterns before,
+      keeps that saved markup and gets no switcher until the block is added there.
   - **Spec 137 slice 6 (G-013).** No page changes, no stored data changes, and there is no upgrade step.
     - **Muva** and **Perego** run their own themes, which ship no `corex-navigation.js`, so nothing changes.
     - **Mizzey** is not on this line.

@@ -106,11 +106,10 @@ it('FR-022: the search part starts with the Search block and the utility part ad
     expect(strpos($search, '<!-- wp:search'))->toBeInt()
         ->and(strpos($search, '<!-- wp:search'))->toBeLessThan((int) strpos($search, 'corex-mobile-menu__nav'));
 
-    $utilityAt = strpos($utility, '"className":"corex-mobile-menu__utility"');
+    // Spec 137 FR-036: the phone menu shows the same utility-menu part as the corporate header's row.
+    $utilityAt = strpos($utility, '<!-- wp:template-part {"slug":"utility-menu","className":"corex-mobile-menu__utility"} /-->');
     expect($utilityAt)->toBeInt()
-        ->and($utilityAt)->toBeLessThan((int) strpos($utility, '"slug":"header-actions"'))
-        ->and((string) preg_replace('/.*<!-- wp:navigation (\{[^}]*corex-mobile-menu__utility[^}]*\}).*/s', '$1', $utility))
-        ->not->toContain('"ref"');
+        ->and($utilityAt)->toBeLessThan((int) strpos($utility, '"slug":"header-actions"'));
 });
 
 it('FR-023: the header-actions part names the pattern that prints the header action', function () {

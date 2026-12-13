@@ -115,6 +115,135 @@
 	outline-color: var(--wp--preset--color--primary);
 }
 
+/* Spec 137 FR-037: the corporate header's utility row, the quiet band above the
+   bar (header-system.css.txt section 2): the utility menu at the inline start,
+   the language switcher at the inline end, one control tall with a thin line
+   under it. The top bar above is kept for headers saved before it. */
+.corex-header__utility {
+	box-sizing: border-box;
+	min-block-size: 2.5rem;
+	padding-block: 0;
+	border-block-end: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--surface-strong);
+	color: var(--wp--preset--color--ink-soft);
+	font-size: var(--wp--preset--font-size--sm);
+}
+
+.corex-header__utility .corex-header__utility-inner {
+	gap: var(--wp--preset--spacing--10) var(--wp--preset--spacing--40);
+}
+
+/* The links' own inline padding is pulled back, so their text starts on the
+   content edge. WordPress puts the block's class on its list too, so only the
+   nav is pulled. */
+.corex-header__utility nav.corex-header__utility-list {
+	margin-inline-start: calc(var(--wp--preset--spacing--25) * -1);
+}
+
+.corex-header__utility .corex-header__utility-list .wp-block-navigation__container > .corex-header__utility-link > .wp-block-navigation-item__content {
+	color: var(--wp--preset--color--ink-soft);
+	text-decoration: none;
+}
+
+.corex-header__utility .corex-header__utility-list .wp-block-navigation__container > .corex-header__utility-link > .wp-block-navigation-item__content:hover {
+	color: var(--wp--preset--color--ink);
+	text-decoration: underline;
+}
+
+/* A phone number reads left to right in Arabic too. */
+.corex-header__utility-link a[href^="tel:"] {
+	direction: ltr;
+	unicode-bidi: isolate;
+}
+
+/* On the quiet band a hover ground is one step stronger, or it would not
+   show. */
+.corex-header__utility .corex-language-switcher--menu > .corex-language-switcher__button:hover,
+.corex-header__utility .corex-language-switcher--menu > [aria-expanded="true"],
+.corex-header__utility a.corex-language-switcher__item:hover {
+	background-color: var(--wp--preset--color--surface-strong);
+}
+
+/* The row sits on the bar, with no block gap between them. */
+.corex-header__utility + .corex-header__main {
+	margin-block-start: 0;
+}
+
+/* WordPress prints a part's wrapper even when its pattern prints nothing, so a
+   row with no link and no button takes no room. */
+.corex-header__utility:not(:has(a, button)) {
+	display: none;
+}
+
+/* Spec 137 FR-039, step 3: the bar's search is the Search block's button-only
+   form. Closed it is a ghost icon button named "Search"; open, the field lies
+   over the end of the menu, from the button toward the inline start, with the
+   button inside it, so nothing in the bar moves. */
+.corex-header .corex-header__search.wp-block-search__button-only .wp-block-search__inside-wrapper {
+	position: relative;
+	padding: 0;
+	border: 0;
+}
+
+.corex-header .corex-header__search.wp-block-search__button-only .wp-block-search__button {
+	position: relative;
+	z-index: 2;
+	box-sizing: border-box;
+	inline-size: var(--wp--custom--control--height);
+	block-size: var(--wp--custom--control--height);
+	margin: 0;
+	padding: 0;
+	border: var(--wp--custom--border--width--thin) solid transparent;
+	border-radius: var(--wp--custom--radius--sm);
+	background-color: transparent;
+	color: var(--wp--preset--color--ink);
+}
+
+.corex-header .corex-header__search.wp-block-search__button-only .wp-block-search__button:hover {
+	background-color: var(--wp--preset--color--surface-alt);
+}
+
+.corex-header .corex-header__search.wp-block-search__button-only .wp-block-search__button svg {
+	fill: currentcolor;
+}
+
+.corex-header .corex-header__search.wp-block-search__button-only:not(.wp-block-search__searchfield-hidden) .wp-block-search__input {
+	position: absolute;
+	z-index: 1;
+	inset-block-start: 50%;
+	inset-inline-end: calc(var(--wp--preset--spacing--10) / -2);
+	box-sizing: border-box;
+	inline-size: 14rem;
+	block-size: calc(var(--wp--custom--control--height) + var(--wp--preset--spacing--10));
+	margin: 0;
+	padding-block: 0;
+	padding-inline: var(--wp--preset--spacing--30) var(--wp--preset--spacing--60);
+	border: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--ink-soft);
+	border-radius: var(--wp--custom--radius--sm);
+	background-color: var(--wp--preset--color--surface);
+	color: var(--wp--preset--color--ink);
+	font-size: var(--wp--preset--font-size--sm);
+	transform: translateY(-50%);
+	transition: none;
+}
+
+/* Where the field would leave the window, the script opens it toward the
+   inline end, the button at its inline start. */
+.corex-header .corex-header__search--flip.wp-block-search__button-only:not(.wp-block-search__searchfield-hidden) .wp-block-search__input {
+	inset-inline-start: calc(var(--wp--preset--spacing--10) / -2);
+	inset-inline-end: auto;
+	padding-inline: var(--wp--preset--spacing--60) var(--wp--preset--spacing--30);
+}
+
+.corex-header .corex-header__search--flip.wp-block-search__button-only .wp-block-search__inside-wrapper {
+	flex-direction: row-reverse;
+}
+
+/* The field shows at its width at once, as drawn, so it is measured as it
+   will stay; nothing in the bar moves, so there is no motion to reduce. */
+.corex-header .corex-header__search.wp-block-search__button-only .wp-block-search__inside-wrapper {
+	transition: none;
+}
+
 /* Transparent header overlays a hero and sticks; the script flips the state on
    scroll so it resolves to a solid, readable background. */
 .corex-header--transparent {
@@ -383,6 +512,27 @@
 
 .corex-header .wp-block-navigation:not(.has-background) .corex-mobile-menu__head {
 	background-color: var(--wp--preset--color--surface);
+}
+
+/* Spec 137 FR-036: the utility menu inside the phone menu is the same list as
+   quiet rows, one under another, each as tall as the menu's own rows. */
+.corex-mobile-menu .corex-header__utility-list {
+	display: grid;
+	gap: 0;
+	margin-inline: 0;
+}
+
+.corex-mobile-menu nav.corex-header__utility-list {
+	padding-block-start: var(--wp--preset--spacing--20);
+}
+
+.corex-mobile-menu .corex-header__utility-link .wp-block-navigation-item__content {
+	display: flex;
+	align-items: center;
+	box-sizing: border-box;
+	min-block-size: 3rem;
+	padding-inline: 0;
+	font-size: var(--wp--preset--font-size--base);
 }
 
 /* The list is the menu's width, not its widest open row's: a row that kept

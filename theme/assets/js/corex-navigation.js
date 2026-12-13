@@ -31,6 +31,11 @@
  *     outside click closes it and returns focus to the toggle. Purely progressive — with
  *     no JS the panel is a normal (visible) search form and the toggle a no-op link/anchor.
  *
+ *   - The bar's Search block (spec 137 FR-039): its button-only field opens toward the inline
+ *     start, over the end of the menu. Where that would leave the window (the button starts a
+ *     wrapped row), the form gets `corex-header__search--flip` and the field opens toward the
+ *     inline end instead. WordPress's own script opens and closes it.
+ *
  * Exposed as `window.Corex.navigation = { init, destroy }` for testing; auto-inits on
  * DOMContentLoaded. Loaded only where a CoreX header/navigation renders (Principle VI).
  *
@@ -112,8 +117,62 @@
 		document.addEventListener( 'click', onGroupClick, true );
 		bound.push( { group: true } );
 
+		document.addEventListener( 'focusin', onSearchFocus );
+		bound.push( { searchBlock: true } );
+
 		initHeaderState( root );
 		initSearch( root );
+	}
+
+	/**
+	 * When WordPress has opened the bar's search field and moved focus into it, keeps the field
+	 * in the window.
+	 *
+	 * @param {FocusEvent} event The focus.
+	 */
+	function onSearchFocus( event ) {
+		const input =
+			event.target && event.target.closest
+				? event.target.closest(
+						'.corex-header__search.wp-block-search__button-only .wp-block-search__input'
+					)
+				: null;
+		if ( input ) {
+			// WordPress focuses the field before it shows it: measure once it is drawn.
+			keepSearchInWindow( input.closest( '.corex-header__search' ), 10 );
+		}
+	}
+
+	/**
+	 * Opens the bar's search field toward the inline end when, opened toward the inline start,
+	 * it would leave the window (spec 137 FR-039).
+	 *
+	 * @param {HTMLElement} form   The Search block's form.
+	 * @param {number}      frames How many more frames to wait for the field to show.
+	 */
+	function keepSearchInWindow( form, frames ) {
+		const input = form.querySelector( '.wp-block-search__input' );
+		if ( ! input ) {
+			return;
+		}
+		if (
+			form.classList.contains( 'wp-block-search__searchfield-hidden' )
+		) {
+			if ( frames > 0 ) {
+				window.requestAnimationFrame( function () {
+					keepSearchInWindow( form, frames - 1 );
+				} );
+			}
+			return;
+		}
+		form.classList.remove( 'corex-header__search--flip' );
+		const box = input.getBoundingClientRect();
+		if (
+			box.left < 0 ||
+			box.right > document.documentElement.clientWidth
+		) {
+			form.classList.add( 'corex-header__search--flip' );
+		}
 	}
 
 	/**
@@ -284,6 +343,10 @@
 
 	function destroy() {
 		bound.forEach( function ( entry ) {
+			if ( entry.searchBlock ) {
+				document.removeEventListener( 'focusin', onSearchFocus );
+				return;
+			}
 			if ( entry.group ) {
 				document.removeEventListener( 'click', onGroupClick, true );
 				return;

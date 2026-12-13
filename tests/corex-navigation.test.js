@@ -373,3 +373,65 @@ describe( 'FR-025: one group open at a time in the phone menu', () => {
 		remove.mockRestore();
 	} );
 } );
+
+describe( "FR-039: the bar's search field stays in the window", () => {
+	function setSearchBlockDom() {
+		document.body.innerHTML =
+			'<header class="corex-header"><form class="corex-header__search wp-block-search__button-only wp-block-search__searchfield-hidden">' +
+			'<div class="wp-block-search__inside-wrapper"><input class="wp-block-search__input" />' +
+			'<button type="button" class="wp-block-search__button">Search</button></div></form></header>';
+		const form = document.querySelector( 'form' );
+		// WordPress's script opens the field on the button's click, then moves focus into it.
+		form.querySelector( 'button' ).addEventListener( 'click', () => {
+			form.querySelector( 'input' ).focus();
+			form.classList.remove( 'wp-block-search__searchfield-hidden' );
+		} );
+		Object.defineProperty( document.documentElement, 'clientWidth', {
+			value: 800,
+			configurable: true,
+		} );
+		return form;
+	}
+
+	function openWith( form, left, right ) {
+		form.querySelector( 'input' ).getBoundingClientRect = () => ( {
+			left,
+			right,
+		} );
+		form.querySelector( 'button' ).click();
+		form.querySelector( 'input' ).blur();
+		return new Promise( ( resolve ) => setTimeout( resolve, 5 ) );
+	}
+
+	afterEach( () => {
+		window.Corex?.navigation?.destroy();
+		document.body.innerHTML = '';
+	} );
+
+	it( 'flips a field that would leave the window at either edge, and only then', async () => {
+		const form = setSearchBlockDom();
+		load().init( document );
+
+		await openWith( form, -150, 74 );
+		expect( form.classList ).toContain( 'corex-header__search--flip' );
+
+		form.classList.add( 'wp-block-search__searchfield-hidden' );
+		await openWith( form, 500, 724 );
+		expect( form.classList ).not.toContain( 'corex-header__search--flip' );
+
+		form.classList.add( 'wp-block-search__searchfield-hidden' );
+		await openWith( form, 600, 824 );
+		expect( form.classList ).toContain( 'corex-header__search--flip' );
+	} );
+
+	it( 'leaves a field that is focused while closed alone', async () => {
+		const form = setSearchBlockDom();
+		load().init( document );
+		const input = form.querySelector( 'input' );
+		input.getBoundingClientRect = () => ( { left: -150, right: 74 } );
+
+		input.focus();
+		await new Promise( ( resolve ) => setTimeout( resolve, 5 ) );
+		expect( form.classList ).not.toContain( 'corex-header__search--flip' );
+	} );
+} );

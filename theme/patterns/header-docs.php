@@ -24,6 +24,8 @@ defined('ABSPATH') || exit;
 
 			<!-- wp:search {"label":"<?php echo esc_attr__('Search docs', 'corex'); ?>","showLabel":false,"placeholder":"<?php echo esc_attr__('Search docs…', 'corex'); ?>","buttonText":"<?php echo esc_attr__('Search', 'corex'); ?>","className":"corex-header__search"} /-->
 
+			<!-- wp:corex/language-switcher {"form":"menu"} /-->
+
 			<!-- wp:template-part {"slug":"header-actions"} /-->
 		</div>
 		<!-- /wp:group -->

@@ -313,6 +313,7 @@
         { "name": "header", "title": "Header", "area": "header" },
         { "name": "footer", "title": "Footer", "area": "footer" },
         { "name": "header-actions", "title": "Header actions", "area": "uncategorized" },
+        { "name": "utility-menu", "title": "Utility menu", "area": "uncategorized" },
         { "name": "mobile-menu", "title": "Phone menu", "area": "navigation-overlay" },
         { "name": "mobile-menu-search", "title": "Phone menu with search", "area": "navigation-overlay" },
         { "name": "mobile-menu-utility", "title": "Phone menu with utility menu", "area": "navigation-overlay" }
