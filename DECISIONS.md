@@ -23751,6 +23751,10 @@ on the owner's standing delegation (2026-12-07). Branched from 5b (#548), which 
   nothing animates. Found by the reviewer; checked at 800 and 1024px, English and Arabic.
 - **Without script** the button-only search does nothing (WordPress hides the field until its script runs); the
   raw form worked without script. The spec does not ask for it; the phone menu's search works without script.
-- **Owner sign-off owed:** the button's name is WordPress's, not the approved "Search" (`header-system.md:131`).
+- **The name is settled: WordPress's stays** (2026-12-10, by the Blackstone coordinator on the owner's delegation;
+  recorded after #549 merged, comment on #549). The button keeps "Expand search field" / "Submit Search" in place
+  of the approved "Search" (`header-system.md:131`), and the core Search block's script is not replaced. Why:
+  core API first, no forked script to keep in step with WordPress, and both names say what the button does. The
+  owner can overrule; the change would then be a script of our own for this block.
 - **No `wp:html` anywhere** in `theme/patterns`, `theme/parts` or `theme/templates`; a unit test guards it.
 - **No Codex round** (paused by the owner until about 2026-12-16): one Opus reviewer and the Guard Gate.
