@@ -28,6 +28,13 @@ final class TabsViewScript
     /** @var list<list<string>> the script queue before each tabs block being drawn, innermost last */
     private array $queues = [];
 
+    /**
+     * Whether tabs that hold blocks were drawn in this request. Once they were, the script is never
+     * taken back: a tabs block drawn without `render_block_data` (a `WP_Block` rendered directly) pops
+     * the wrong queue, and old tabs after it must not take the script from the new ones.
+     */
+    private bool $needed = false;
+
     public function register(): void
     {
         add_filter('render_block_data', [$this, 'before']);
@@ -68,7 +75,9 @@ final class TabsViewScript
             ? (array) ($instance->block_type->view_script_handles ?? [])
             : [];
 
-        if (($parsedBlock['innerBlocks'] ?? []) === []) {
+        if (($parsedBlock['innerBlocks'] ?? []) !== []) {
+            $this->needed = true;
+        } elseif (! $this->needed) {
             foreach ($handles as $handle) {
                 if (is_string($handle) && ! in_array($handle, $before, true)) {
                     wp_dequeue_script($handle);

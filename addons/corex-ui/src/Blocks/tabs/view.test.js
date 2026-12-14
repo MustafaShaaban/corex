@@ -246,13 +246,24 @@ describe( 'criterion 3: the keyboard', () => {
 } );
 
 describe( 'criterion 4: each tab has a stable address fragment', () => {
-	test( 'a fragment on load opens its tab', () => {
+	test( 'a fragment on load opens its tab and brings it into view, the panels above it now closed', () => {
 		load( tabsHtml( THREE ), { hash: '#pricing' } );
 
 		expect( shown( roots()[ 0 ] ) ).toEqual( [ false, true, false ] );
 		expect(
 			tabsOf( roots()[ 0 ] )[ 1 ].getAttribute( 'aria-selected' )
 		).toBe( 'true' );
+		expect(
+			window.HTMLElement.prototype.scrollIntoView
+		).toHaveBeenCalled();
+	} );
+
+	test( 'with no fragment on load, nothing is scrolled', () => {
+		load( tabsHtml( THREE ) );
+
+		expect(
+			window.HTMLElement.prototype.scrollIntoView
+		).not.toHaveBeenCalled();
 	} );
 
 	test( 'an Arabic fragment, as the address encodes it, opens its tab', () => {

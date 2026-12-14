@@ -246,11 +246,10 @@
 		}
 
 		/**
-		 * Opens the tab that holds what the address names, if this block has it.
-		 *
-		 * @param {boolean} scroll Whether to bring what it names into view: a link followed later.
+		 * Opens the tab that holds what the address names, if this block has it, and brings what it
+		 * names into view: on load too, since the browser scrolled to it while every panel was shown.
 		 */
-		function follow( scroll ) {
+		function follow() {
 			const named = target();
 			const index = named
 				? parts.findIndex( ( part ) => part.panel.contains( named ) )
@@ -261,9 +260,7 @@
 			state.selected = index;
 			state.expanded = true;
 			draw();
-			if ( scroll ) {
-				named.scrollIntoView();
-			}
+			named.scrollIntoView();
 		}
 
 		/**
@@ -300,10 +297,10 @@
 			state.expanded = true;
 			draw();
 		} );
-		window.addEventListener( 'hashchange', () => follow( true ) );
+		window.addEventListener( 'hashchange', follow );
 
 		draw();
-		follow( false );
+		follow();
 	}
 
 	function init() {

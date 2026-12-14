@@ -113,14 +113,16 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   a panel that holds any blocks (cards, a pricing group, a table, a form, an accordion); tabs are added, moved and
   removed as blocks. Each tab has an address fragment, the `id` of its panel: made from the label while the tab is
   new, kept when the label changes later, shown and editable as "Tab address" in its side panel. It keeps the
-  letters of any script (an Arabic label gives an Arabic fragment), and a fragment already printed on the page gets
-  a number added, so two tabs with the same label, in one block or two, differ. The page prints every panel under
+  letters of any script (an Arabic label gives an Arabic fragment), and a fragment another tab already printed on the
+  page gets a number added, so two tabs with the same label, in one block or two, differ (an anchor another block
+  prints stays the editor's to keep unique). A label keeps bold and italic only. The page prints every panel under
   its label, so with scripts off all show in order. One view script, loaded only where the block is, makes them a
   tab list at and above the theme's navigation breakpoint (the `nav.breakpoint` token, 782px in the CoreX theme): a
   tab list, each tab with its selected state, each panel named by its tab; Left and Right move between tabs
   (reversed right to left), Home and End go to the first and the last, and Tab moves into the panel; a link to a
-  tab's fragment opens it, and choosing a tab changes the address without a history step. Below the breakpoint the
-  same content is an accordion drawn with the accordion block's rows and chevron, one section open. Two tabs
+  tab's fragment opens it (on load, scrolled into view), and choosing a tab changes the address without a history
+  step. Below the breakpoint the same content is an accordion drawn with the accordion block's rows and chevron,
+  one section open. Convert is one Undo step. Two tabs
   blocks on a page, and tabs inside a tab, work apart. A tab with no label is shown in the editor and not printed.
   Tabs saved before keep printing exactly their old markup, radio inputs and no script (the view script is not
   loaded for them), until an editor presses "Convert" in the notice the editor shows above them, which turns each

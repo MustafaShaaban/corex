@@ -165,6 +165,14 @@ it('FR-033: two tabs with the same label, in one block or two, have different id
         ->and($ids[3])->toStartWith('خطط-الأسعار');
 });
 
+it('FR-033: a label keeps bold and italic, and loses a link and an id, which the tab and phone row would repeat', function () {
+    $html = do_blocks(tabsTestBlock(tabsTestTab('Our <strong id="plans-note">plans</strong> <em>now</em> <a href="/elsewhere">here</a>', '')));
+
+    expect($html)->toContain('<div class="corex-tabs__title">Our <strong>plans</strong> <em>now</em> here</div>')
+        ->not->toContain('plans-note')
+        ->not->toContain('href="/elsewhere"');
+});
+
 it('FR-033: a tab with no label is skipped on the page, and tabs of such tabs print nothing', function () {
     $html = do_blocks(tabsTestBlock(tabsTestTab('', tabsTestParagraph('Orphan panel')) . tabsTestTab('Kept', tabsTestParagraph('A'))));
 

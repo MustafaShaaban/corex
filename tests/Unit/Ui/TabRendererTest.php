@@ -21,7 +21,7 @@ use Corex\Ui\Blocks\TabRenderer;
 
 beforeEach(function () {
     Functions\when('esc_attr')->returnArg();
-    Functions\when('wp_kses_post')->returnArg();
+    Functions\when('wp_kses')->returnArg();
     Functions\when('wp_strip_all_tags')->alias(static fn (string $text): string => trim(strip_tags($text)));
 });
 

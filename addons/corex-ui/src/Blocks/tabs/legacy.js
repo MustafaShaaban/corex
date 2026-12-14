@@ -16,7 +16,7 @@ import {
 	store as blockEditorStore,
 } from '@wordpress/block-editor';
 import { PanelBody, Button, Notice } from '@wordpress/components';
-import { useDispatch } from '@wordpress/data';
+import { useDispatch, useRegistry } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
 import { fragmentOf } from '../tab/fragment';
 
@@ -51,6 +51,7 @@ export function isOldShape( tabs, innerBlocks ) {
 
 export function OldTabs( { attributes, setAttributes, clientId } ) {
 	const { replaceInnerBlocks } = useDispatch( blockEditorStore );
+	const registry = useRegistry();
 	const blockProps = useBlockProps( { className: 'corex-tabs is-editing' } );
 	const tabs = attributes.tabs;
 
@@ -64,11 +65,13 @@ export function OldTabs( { attributes, setAttributes, clientId } ) {
 		setAttributes( { tabs: [ ...tabs, { label: '', content: '' } ] } );
 	const removeTab = ( index ) =>
 		setAttributes( { tabs: tabs.filter( ( _tab, i ) => i !== index ) } );
-	// The tab blocks first, so the editor of the new shape finds them and adds no tab of its own.
-	const convert = () => {
-		replaceInnerBlocks( clientId, tabsToBlocks( tabs ) );
-		setAttributes( { tabs: [] } );
-	};
+	// The tab blocks first, so the editor of the new shape finds them and adds no tab of its own; both
+	// in one batch, so one Undo takes the whole conversion back.
+	const convert = () =>
+		registry.batch( () => {
+			replaceInnerBlocks( clientId, tabsToBlocks( tabs ) );
+			setAttributes( { tabs: [] } );
+		} );
 
 	return (
 		<div { ...blockProps }>

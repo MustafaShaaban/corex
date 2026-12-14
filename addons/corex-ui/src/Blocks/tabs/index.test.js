@@ -17,6 +17,13 @@ const ButtonMock = () => null;
 const innerBlocksOptions = [];
 const mockBlockCounts = {};
 const mockReplaceInnerBlocks = jest.fn();
+// Runs the batch at once; `mockBatching` says whether a call is inside it (one batch is one Undo step).
+let mockBatching = false;
+const mockBatch = jest.fn( ( run ) => {
+	mockBatching = true;
+	run();
+	mockBatching = false;
+} );
 
 jest.mock( './style.scss', () => ( {} ), { virtual: true } );
 jest.mock(
@@ -71,6 +78,7 @@ jest.mock(
 		useDispatch: () => ( {
 			replaceInnerBlocks: mockReplaceInnerBlocks,
 		} ),
+		useRegistry: () => ( { batch: mockBatch } ),
 	} ),
 	{ virtual: true }
 );
@@ -224,8 +232,12 @@ describe( 'FR-039: tabs saved in the old shape', () => {
 	} );
 
 	test( 'Convert turns each old tab into a tab block holding a paragraph with its text, and empties tabs', () => {
-		const setAttributes = jest.fn();
+		const inBatch = [];
+		const setAttributes = jest.fn( () => inBatch.push( mockBatching ) );
 		mockReplaceInnerBlocks.mockClear();
+		mockReplaceInnerBlocks.mockImplementation( () =>
+			inBatch.push( mockBatching )
+		);
 		const [ notice ] = collect(
 			draw( OLD, 0, setAttributes ),
 			byType( NoticeMock )
@@ -284,6 +296,9 @@ describe( 'FR-039: tabs saved in the old shape', () => {
 		expect(
 			mockReplaceInnerBlocks.mock.invocationCallOrder[ 0 ]
 		).toBeLessThan( setAttributes.mock.invocationCallOrder[ 0 ] );
+		// Both in one batch, so one Undo takes the whole conversion back.
+		expect( inBatch ).toEqual( [ true, true ] );
+		mockReplaceInnerBlocks.mockReset();
 	} );
 
 	test( 'tabs that hold blocks are drawn in the new shape, even with old tabs left in the attribute', () => {

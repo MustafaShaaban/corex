@@ -23761,11 +23761,13 @@ on the owner's standing delegation (2026-12-07). Branched from 5b (#548), which 
 
 ## #748 -- Spec 136 slice 6a: tabs hold blocks and behave as tabs
 
-**Date:** 2026-12-13. **Spec:** 136, slice 6a (FR-033, FR-034, FR-039; gap G-004; User Story 5 criteria 1 to 8).
-**Decided:** drafted by the slice's builder on the gap programme's brief; the orchestrator finalises.
+**Date:** 2026-12-13, settled 2026-12-14. **Spec:** 136, slice 6a (FR-033, FR-034, FR-039; gap G-004; User Story 5
+criteria 1 to 8). **Decided:** by the gap programme's orchestrator on the owner's delegation, from the builder's draft
+and one Opus review (Codex is paused until about 2026-12-16); the owner can overrule any of it.
 
 - **The markup is the scripts-off view.** `corex/tab` prints `div.corex-tabs__section` > `div.corex-tabs__title`
-  (the label, plain text, no heading: the spec gives tabs no heading level) + `div.corex-tabs__panel#<fragment>`
+  (the label, inline text with bold and italic only, no heading: the spec gives tabs no heading level; a
+  heading-level option can come later) + `div.corex-tabs__panel#<fragment>`
   (its blocks). `corex/tabs` prints `div.corex-tabs` around them. Nothing is hidden and nothing carries a role, so
   with scripts off every panel shows under its title, in order (criterion 6). The editor draws the same tree,
   stacked, each label typed in its title and each panel's blocks edited where they stand; it does not draw the
@@ -23791,23 +23793,42 @@ on the owner's standing delegation (2026-12-07). Branched from 5b (#548), which 
 - **The uniqueness record** is `TabFragments`, a container singleton: every fragment printed in the request, a
   number added (`-2`, `-3`, skipping any already printed). It sees only tabs: an anchor another block prints is not
   in it (uniqueness there stays the editor's, as WordPress has it), and content drawn twice in one request (a
-  plug-in that renders it first for a description) gets the numbers in its second drawing.
+  plug-in that renders it first for a description) gets the numbers in its second drawing, as does one REST
+  collection request that renders several pages (`wp/v2/pages` gives a later page's tab `pricing-2`). FR-033 said
+  "an `id` already printed on the page"; it is amended to match (2026-12-14): a fragment another tab printed.
+- **A label keeps bold and italic only** (`wp_kses()` with `strong`, `em`, `b`, `i` and no attribute), the formats
+  the tab's editor offers. The view script copies a label into its tab and its phone row, both buttons, so a link
+  or an `id` (old labels allowed them, and Convert carries them over) would nest a link in a button and print the
+  `id` twice. The text stays; the link and the `id` go.
 - **The address.** A fragment that is a panel's `id`, or the `id` of anything inside a panel, opens that tab on
-  load and on `hashchange` (then scrolled into view); an outer tab holding a nested tabs block opens too. Choosing a
+  load and on `hashchange`, then is scrolled into view (on load too: the browser scrolled to it while every panel
+  was shown, and the sections above it then close); an outer tab holding a nested tabs block opens too. Choosing a
   tab calls `history.replaceState`, so Back leaves the page (TC-BLK-01-04). Loading the page never rewrites it.
 - **Old tabs load no script.** WordPress enqueues a `viewScript` for every block of the type, after its render.
   `TabsViewScript` notes the script queue before each `corex/tabs` (`render_block_data`) and, for one with no inner
   blocks, dequeues the view script after it (`render_block_corex/tabs`) unless the queue held it before. A page with
   only old tabs therefore prints today's markup byte for byte and loads what it loaded before; tabs that hold blocks
-  drawn after them enqueue it again. The byte test compares with markup captured through WordPress before the change,
+  drawn after them enqueue it again. Once tabs that hold blocks were drawn in the request the script is never taken
+  back, so a queue note out of step (a `WP_Block` rendered without `render_block_data`) cannot strip it from them. The byte test compares with markup captured through WordPress before the change,
   from a checkout whose tabs renderer, block registrar, wrapper and `block.json` matched `main` at `37c7c001`
   byte for byte (`tests/Fixtures/Blocks/tabs-old-shape/`).
 - **The Convert button** is WordPress's `Notice` (warning, not dismissible) with one primary action. It calls
   `replaceInnerBlocks` first, then empties `tabs`, so the new editor finds its tabs and inserts no template tab. Each
   old tab becomes a `corex/tab` with the same label, a fragment made from it, and its text as one paragraph (none for
   an empty text); a tab with no label is kept so its text is not lost, and the page skips it. Old tabs stay editable
-  in place (labels, text, add, remove) as before, so an editor who does not convert loses nothing. No deprecation:
+  in place (labels, text, add, remove) as before, so an editor who does not convert loses nothing. The two changes
+  run in one `registry.batch()`, so one Undo takes the whole conversion back. No deprecation:
   opening and saving leaves them as they were (#675).
 - **Template:** new tabs start with two tabs (the accordion starts with one item); a tab starts with a paragraph.
 - **`corex/tab` declares no anchor** (FR-004's exception) and supports a top and bottom margin, as every insertable
   block does. It stays out of the design system catalogue's drift test, as the accordion item does (#683).
+- **Selection follows focus** (automatic activation) and the tab list's keys wrap at both ends: the panels are
+  already in the page, so showing one costs nothing.
+- **Measured** at 1280px and 375px, left to right and right to left: arrow keys move focus and selection (reversed
+  right to left), Tab from the chosen tab reaches the first link in its panel, focus rings show (2px, the focus
+  token), tab text is 6.2:1 (unselected) and 18.2:1 (selected) on its surface, tabs are 42px high and phone rows
+  61px.
+- **Later, not in this slice** (issue #551): the chosen tab differs from the others by its text colour only, at
+  2.9:1 between the two, as the old tabs always did; a marker (an underline in the primary colour) needs a design
+  and covers both shapes. The tab list has no accessible name (the WAI-ARIA pattern suggests one, WCAG does not
+  require it). The block registrar makes every view script depend on `wp-i18n`, so this string-free one loads it.

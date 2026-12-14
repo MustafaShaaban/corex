@@ -69,6 +69,21 @@ it('FR-034: old tabs drawn after tabs that hold blocks leave the script those ne
         ->and($this->queue->queue)->toBe(['corex-tabs-view-script']);
 });
 
+it('FR-034: once tabs that hold blocks were drawn, old tabs never take the script back, even when the queues noted are out of step', function () {
+    $script = new TabsViewScript();
+    [$old, $oldInstance] = tabsViewScriptBlock();
+    [$new, $newInstance] = tabsViewScriptBlock([['blockName' => 'corex/tab']]);
+    // Old tabs note an empty queue; tabs that hold blocks are then drawn with no `render_block_data`
+    // (a WP_Block rendered directly), so they take the old tabs' note and leave none for them.
+    $script->before($old);
+    $this->queue->queue = ['corex-tabs-view-script'];
+    $script->after('<div class="corex-tabs"></div>', $new, $newInstance);
+    $script->after('<div class="corex-tabs"></div>', $old, $oldInstance);
+
+    expect($this->dequeued)->toBe([])
+        ->and($this->queue->queue)->toBe(['corex-tabs-view-script']);
+});
+
 it('FR-034: tabs that hold blocks drawn after old tabs enqueue it again', function () {
     $script = new TabsViewScript();
     tabsViewScriptDraw($script, $this->queue);
