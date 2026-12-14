@@ -84,6 +84,16 @@ it('FR-034: once tabs that hold blocks were drawn, old tabs never take the scrip
         ->and($this->queue->queue)->toBe(['corex-tabs-view-script']);
 });
 
+it('FR-039: once the script tabs needed is dequeued by someone else, old tabs drawn after take it back again', function () {
+    $script = new TabsViewScript();
+    tabsViewScriptDraw($script, $this->queue, [['blockName' => 'corex/tab']]);
+    $this->queue->queue = [];
+    tabsViewScriptDraw($script, $this->queue);
+
+    expect($this->dequeued)->toBe(['corex-tabs-view-script'])
+        ->and($this->queue->queue)->toBe([]);
+});
+
 it('FR-034: tabs that hold blocks drawn after old tabs enqueue it again', function () {
     $script = new TabsViewScript();
     tabsViewScriptDraw($script, $this->queue);

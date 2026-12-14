@@ -23808,8 +23808,9 @@ and one Opus review (Codex is paused until about 2026-12-16); the owner can over
   `TabsViewScript` notes the script queue before each `corex/tabs` (`render_block_data`) and, for one with no inner
   blocks, dequeues the view script after it (`render_block_corex/tabs`) unless the queue held it before. A page with
   only old tabs therefore prints today's markup byte for byte and loads what it loaded before; tabs that hold blocks
-  drawn after them enqueue it again. Once tabs that hold blocks were drawn in the request the script is never taken
-  back, so a queue note out of step (a `WP_Block` rendered without `render_block_data`) cannot strip it from them. The byte test compares with markup captured through WordPress before the change,
+  drawn after them enqueue it again. A script tabs that hold blocks needed is never taken back while it stays in the
+  queue, so a queue note out of step (a `WP_Block` rendered without `render_block_data`) cannot strip it from them;
+  once someone else dequeues it, old tabs drawn after take it back again (a new page, in a test run). The byte test compares with markup captured through WordPress before the change,
   from a checkout whose tabs renderer, block registrar, wrapper and `block.json` matched `main` at `37c7c001`
   byte for byte (`tests/Fixtures/Blocks/tabs-old-shape/`).
 - **The Convert button** is WordPress's `Notice` (warning, not dismissible) with one primary action. It calls

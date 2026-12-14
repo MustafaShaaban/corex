@@ -29,11 +29,14 @@ final class TabsViewScript
     private array $queues = [];
 
     /**
-     * Whether tabs that hold blocks were drawn in this request. Once they were, the script is never
-     * taken back: a tabs block drawn without `render_block_data` (a `WP_Block` rendered directly) pops
-     * the wrong queue, and old tabs after it must not take the script from the new ones.
+     * The view scripts that tabs holding blocks have needed, while they stay in the queue. Old tabs
+     * never take one of these back, even when the queue noted before them is out of step (a tabs block
+     * drawn without `render_block_data`, a `WP_Block` rendered directly, takes another block's note).
+     * A script dequeued by someone else is dropped from it when the next tabs block is drawn.
+     *
+     * @var list<string>
      */
-    private bool $needed = false;
+    private array $needed = [];
 
     public function register(): void
     {
@@ -50,7 +53,9 @@ final class TabsViewScript
     public function before(array $parsedBlock): array
     {
         if (($parsedBlock['blockName'] ?? null) === self::TABS) {
-            $this->queues[] = $this->queue();
+            $queue = $this->queue();
+            $this->needed = array_values(array_intersect($this->needed, $queue));
+            $this->queues[] = $queue;
         }
 
         return $parsedBlock;
@@ -76,10 +81,11 @@ final class TabsViewScript
             : [];
 
         if (($parsedBlock['innerBlocks'] ?? []) !== []) {
-            $this->needed = true;
-        } elseif (! $this->needed) {
+            $this->needed = array_values(array_unique([...$this->needed, ...array_filter($handles, 'is_string')]));
+        } else {
             foreach ($handles as $handle) {
-                if (is_string($handle) && ! in_array($handle, $before, true)) {
+                $taken = in_array($handle, $before, true) || in_array($handle, $this->needed, true);
+                if (is_string($handle) && ! $taken) {
                     wp_dequeue_script($handle);
                 }
             }
