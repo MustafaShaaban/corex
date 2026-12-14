@@ -29,6 +29,9 @@ use Corex\Tests\Support\WatchedTransients;
 /** The blocks whose root is not always their first element name it in block.json (`corex.root`, FR-003). */
 const WRAPPER_TEST_NAMED_ROOTS = ['corex/form' => ['corex-flow', 'corex-form']];
 
+/** The blocks that declare no anchor: a tab, whose fragment is the `id` of its panel (FR-004, FR-033). */
+const WRAPPER_TEST_NO_ANCHOR = ['corex/tab'];
+
 /** The slug of the mega menu panel the mega menu item is printed with. */
 const WRAPPER_TEST_MEGA_MENU_PANEL = 'wrapper-mega-menu-panel';
 
@@ -116,6 +119,8 @@ function wrapperTestMinimalAttributes(int $flowId): array
         'corex/projects'          => [],
         'corex/social-share'      => [],
         'corex/stat'              => ['value' => '1'],
+        // A child block, drawn alone here; it declares no anchor, its fragment is its panel's id (FR-004).
+        'corex/tab'               => ['label' => 'One'],
         'corex/tabs'              => ['tabs' => [['label' => 'One', 'content' => 'C']]],
         'corex/team'              => ['members' => [['name' => 'N']]],
         'corex/testimonial'       => ['quote' => 'Q'],
@@ -198,9 +203,9 @@ it('FR-006: prints a hero\'s anchor, alignment and class on its section, beside 
         ->and($root?->has_class('wp-block-corex-hero'))->toBeTrue();
 });
 
-it('FR-004: every CoreX block a person can insert declares the anchor', function () {
+it('FR-004: every CoreX block a person can insert declares the anchor, but a tab', function () {
     $missing = [];
-    foreach (wrapperTestInsertableBlocks() as $name) {
+    foreach (array_diff(wrapperTestInsertableBlocks(), WRAPPER_TEST_NO_ANCHOR) as $name) {
         $type = WP_Block_Type_Registry::get_instance()->get_registered($name);
         if (($type->supports['anchor'] ?? false) !== true) {
             $missing[] = $name;
@@ -249,7 +254,7 @@ it('FR-001, FR-006: an anchor reaches the root of every CoreX block a person can
 
     $missed = [];
     try {
-        foreach (wrapperTestInsertableBlocks() as $name) {
+        foreach (array_diff(wrapperTestInsertableBlocks(), WRAPPER_TEST_NO_ANCHOR) as $name) {
             $html = do_blocks(sprintf('<!-- wp:%s %s /-->', $name, wp_json_encode(['anchor' => 'about'] + $minimal[$name], JSON_UNESCAPED_SLASHES)));
             $root = wrapperTestRoot($html, WRAPPER_TEST_NAMED_ROOTS[$name] ?? []);
             // The id must sit on the block's own element: one that carries a class of CoreX's.

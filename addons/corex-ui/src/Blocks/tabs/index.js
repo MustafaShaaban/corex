@@ -1,82 +1,58 @@
 /**
- * Corex Tabs — DYNAMIC block edited INLINE (spec 029). Tabs are repeatable rows; each label and
- * content is a RichText region. The PHP TabsRenderer renders an accessible, CSS-only (no view JS)
- * tabs widget server-side (save: () => null). In the editor each tab is shown stacked for editing.
+ * Corex Tabs: tabs that each hold any blocks (spec 136 slice 6a, User Story 5; FR-033, FR-034,
+ * FR-039; DECISIONS #675).
+ *
+ * In place: the editor draws the tabs' root as the element that holds its tab blocks, as the page
+ * does, and each tab's label and blocks are edited where they stand; tabs are added, moved and removed
+ * as blocks. The block saves its inner blocks only; `TabsRenderer` prints the page, every panel under
+ * its title, and the view script (`./view.js`, loaded only where the block is) makes them tabs, or an
+ * accordion below the theme's navigation breakpoint. Tabs saved before they held blocks are shown as
+ * they are until an editor presses "Convert" (`./legacy`).
  */
 import './style.scss';
 
 import { registerBlockType } from '@wordpress/blocks';
 import {
 	useBlockProps,
-	RichText,
-	InspectorControls,
+	useInnerBlocksProps,
+	InnerBlocks,
+	store as blockEditorStore,
 } from '@wordpress/block-editor';
-import { PanelBody, Button } from '@wordpress/components';
-import { __ } from '@wordpress/i18n';
+import { useSelect } from '@wordpress/data';
 import metadata from './block.json';
+import { OldTabs, isOldShape } from './legacy';
 
-function Edit( { attributes, setAttributes } ) {
-	const blockProps = useBlockProps( {
-		className: 'corex-tabs is-editing',
-	} );
-	const tabs = Array.isArray( attributes.tabs ) ? attributes.tabs : [];
+const TAB = 'corex/tab';
 
-	const setTab = ( index, key, value ) =>
-		setAttributes( {
-			tabs: tabs.map( ( t, i ) =>
-				i === index ? { ...t, [ key ]: value } : t
-			),
-		} );
-	const addTab = () =>
-		setAttributes( { tabs: [ ...tabs, { label: '', content: '' } ] } );
-	const removeTab = ( index ) =>
-		setAttributes( { tabs: tabs.filter( ( _t, i ) => i !== index ) } );
+function BlockTabs() {
+	const innerBlocksProps = useInnerBlocksProps(
+		useBlockProps( { className: 'corex-tabs' } ),
+		{
+			allowedBlocks: [ TAB ],
+			template: [ [ TAB ], [ TAB ] ],
+			defaultBlock: { name: TAB },
+			directInsert: true,
+		}
+	);
 
-	return (
-		<div { ...blockProps }>
-			<InspectorControls>
-				<PanelBody title={ __( 'Tabs', 'corex' ) }>
-					<Button variant="secondary" onClick={ addTab }>
-						{ __( 'Add tab', 'corex' ) }
-					</Button>
-				</PanelBody>
-			</InspectorControls>
+	return <div { ...innerBlocksProps } />;
+}
 
-			{ tabs.map( ( tab, index ) => (
-				<div className="corex-tabs__edit-row" key={ index }>
-					<RichText
-						tagName="span"
-						className="corex-tabs__label"
-						value={ tab.label }
-						onChange={ ( v ) => setTab( index, 'label', v ) }
-						placeholder={ __( 'Tab label', 'corex' ) }
-					/>
-					<div className="corex-tabs__panel">
-						<RichText
-							tagName="div"
-							value={ tab.content }
-							onChange={ ( v ) => setTab( index, 'content', v ) }
-							placeholder={ __( 'Tab content', 'corex' ) }
-						/>
-						<Button
-							isDestructive
-							variant="link"
-							onClick={ () => removeTab( index ) }
-						>
-							{ __( 'Remove tab', 'corex' ) }
-						</Button>
-					</div>
-				</div>
-			) ) }
+function Edit( props ) {
+	const { attributes, clientId } = props;
+	const innerBlocks = useSelect(
+		( select ) => select( blockEditorStore ).getBlockCount( clientId ),
+		[ clientId ]
+	);
 
-			<Button variant="secondary" onClick={ addTab }>
-				{ __( 'Add tab', 'corex' ) }
-			</Button>
-		</div>
+	return isOldShape( attributes.tabs, innerBlocks ) ? (
+		<OldTabs { ...props } />
+	) : (
+		<BlockTabs { ...props } />
 	);
 }
 
 registerBlockType( metadata.name, {
 	edit: Edit,
-	save: () => null,
+	save: () => <InnerBlocks.Content />,
 } );

@@ -108,6 +108,28 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   (`context`), and a child block's first root carries a class of its parent's prefix. A browser test covers
   TC-BLK-02-01 to 06 on one site, with scripts on and off and in Arabic. The new words have a first Arabic
   draft, waiting for review.
+- **Tabs hold any blocks and behave as tabs** (spec 136 slice 6a, gap G-004, US-BLK-01; FR-033, FR-034, FR-039;
+  DECISIONS #675, #748). `corex/tabs` holds a new child block, `corex/tab` ("Corex Tab"): a label typed in place and
+  a panel that holds any blocks (cards, a pricing group, a table, a form, an accordion); tabs are added, moved and
+  removed as blocks. Each tab has an address fragment, the `id` of its panel: made from the label while the tab is
+  new, kept when the label changes later, shown and editable as "Tab address" in its side panel. It keeps the
+  letters of any script (an Arabic label gives an Arabic fragment), and a fragment another tab already printed on the
+  page gets a number added, so two tabs with the same label, in one block or two, differ (an anchor another block
+  prints stays the editor's to keep unique). A label keeps bold and italic only. The page prints every panel under
+  its label, so with scripts off all show in order. One view script, loaded only where the block is, makes them a
+  tab list at and above the theme's navigation breakpoint (the `nav.breakpoint` token, 782px in the CoreX theme): a
+  tab list, each tab with its selected state, each panel named by its tab; Left and Right move between tabs
+  (reversed right to left), Home and End go to the first and the last, and Tab moves into the panel; a link to a
+  tab's fragment opens it (on load, scrolled into view), and choosing a tab changes the address without a history
+  step. Below the breakpoint the same content is an accordion drawn with the accordion block's rows and chevron,
+  one section open. Convert is one Undo step. Two tabs
+  blocks on a page, and tabs inside a tab, work apart. A tab with no label is shown in the editor and not printed.
+  Tabs saved before keep printing exactly their old markup, radio inputs and no script (the view script is not
+  loaded for them), until an editor presses "Convert" in the notice the editor shows above them, which turns each
+  tab into a Corex Tab holding its text as a paragraph; saving the page for another reason leaves them as they were.
+  Both blocks are `in-place` with a `parity.json`, and the tabs leave the gate's waiting list. A browser test covers
+  TC-BLK-01-01 to 07 on one site, in English and Arabic, with scripts on and off and at 375px. The new words have a
+  first Arabic draft, waiting for review.
 - **`npm run verify:client-theme`** checks every client theme that is a child: a preset list it declares names
   every entry of the CoreX theme's (WordPress replaces the parent's whole list with a child's), in its
   `theme.json` and its style variations, and every font file it lists exists. The generated site workflow, the
@@ -349,6 +371,15 @@ to the wave's own entry when it is tagged from `release/gap-line`.
       until one is edited. Where the pattern was inserted by hand, the page holds the bare
       `<!-- wp:corex/accordion /-->` it inserted then: it prints nothing on the page, as before, and shows
       one empty item in the editor, waiting for a question.
+    - **Mizzey** is not on this line.
+  - **Spec 136 slice 6a (G-004).** No upgrade step, and no stored data changes until an editor presses Convert.
+    - **Muva** and **Perego** have tabs saved in the old shape where they use the block (Perego has corex-ui
+      active): those print exactly the markup they printed before, radio inputs and no script, and load no new
+      file, until an editor opens the page and presses "Convert" on the tabs. Opening and saving the page for
+      another reason leaves them as they were. After Convert, the page prints the new markup (each tab's label
+      and panel, made tabs by a script) and loads the tabs' view script; a style or a script that matched the
+      radio inputs by exact strings needs a look then. Editors gain a notice above old tabs, and the "Corex Tab"
+      block inside new ones.
     - **Mizzey** is not on this line.
   - **Spec 137 slice 1 (G-013).** No upgrade step, no stored data changed.
     - **Muva** runs its own theme, which ships no `corex-navigation-collapse.css`, so the breakpoint writer does

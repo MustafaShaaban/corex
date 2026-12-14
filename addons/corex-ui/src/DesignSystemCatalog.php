@@ -85,6 +85,7 @@ final class DesignSystemCatalog
         'pricing'     => 'Pricing',
         // Its child block, `corex/accordion-item`, is part of this entry (spec 136, FR-030).
         'accordion'   => 'Accordion',
+        // Its child block, `corex/tab`, is part of this entry (spec 136, FR-033).
         'tabs'        => 'Tabs',
         'team'        => 'Team',
         'gallery'     => 'Gallery',

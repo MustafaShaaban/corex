@@ -419,7 +419,9 @@ network log shows no request for the video; the LCP entry is the poster.
   still announced as a control that is expanded or collapsed.
 - **FR-033**: `corex/tabs` MUST hold `corex/tab` blocks; a tab has a label (typed in place) and a fragment (made
   from its label, kept when the label changes, editable), and holds any blocks. The fragment keeps the letters
-  of any script and is the `id` of the tab's panel; an `id` already printed on the page gets a number added.
+  of any script and is the `id` of the tab's panel; a fragment another tab already printed on the page gets a
+  number added. An `id` another block prints (an anchor an editor set) stays the editor's to keep unique, as
+  WordPress has it for anchors (amended 2026-12-14, DECISIONS #748).
 - **FR-034**: The tabs MUST meet criteria 2 to 7 of User Story 5 with one view script loaded only where the block
   is, and MUST print every panel under its title when the script has not run.
 - **FR-035**: The tabs MUST offer "Advance by itself" as criterion 9 says. The seconds have a floor of 4.

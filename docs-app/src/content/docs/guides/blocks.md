@@ -123,7 +123,7 @@ category — all server-rendered, token-only, and RTL-correct:
 | `corex/cta` | A call-to-action banner — heading, supporting line, button |
 | `corex/team` | A responsive grid of team members — photo, name, role, bio |
 | `corex/gallery` | A responsive image gallery from the media library, with captions |
-| `corex/tabs` | Tabbed content with **no front-end JavaScript** (a CSS-only accessible tabs pattern) |
+| `corex/tabs` | Tabs that each hold any blocks: a tab list on wide screens, an accordion on phones, every panel in order without JavaScript |
 
 Together these are enough to build a full landing page — **hero → stats → team → gallery → cta** —
 entirely from Corex blocks, with no theme code. (A "stats grid" is just several `corex/stat` blocks
@@ -131,13 +131,12 @@ inside a columns/grid container.)
 
 ## Inline editing (modern, in-canvas)
 
-The component blocks (`stat`/`testimonial`/`pricing`/`hero`/`cta`/`team`/`gallery`/
-`tabs`) are edited **inline on the canvas** — you type the heading, quote, price, or panel text
+The component blocks (`stat`/`testimonial`/`pricing`/`hero`/`cta`/`team`/`gallery`) are edited **inline on the canvas**: you type the heading, quote, price, or panel text
 directly into the block like a modern page builder (not only in the right sidebar). They stay
 **dynamic**: the text lives in block attributes, `save` returns `null`, and the PHP renderer
 produces the markup from those attributes (so the editor and the front end share one source of
 truth). Rich text (bold, italic, links) is preserved safely with `wp_kses_post`. Repeatable lists
-(pricing features, team members, gallery images, tabs) are added and removed as inline rows.
+(pricing features, team members, gallery images) are added and removed as inline rows.
 
 The accordion holds blocks instead (spec 136). Each question is a **Corex Accordion item** inside
 it: you type the question where it stands, and its answer holds any blocks, such as paragraphs,
@@ -150,10 +149,27 @@ question a heading of that level for the page outline. A question with no answer
 paragraph, opens to nothing on the page, and an item with no question is not printed. An accordion
 saved before it held blocks as a list of questions and answers still prints them, and becomes
 accordion items the first time it is opened in the editor; one saved in the older text shape (one
-`Question | Answer` per line) prints nothing until it is opened in the editor, which migrates it. Image blocks (`hero`/`team`/`gallery`) pick from the **media library** (no pasted
-URLs), storing `{id, url, alt}` and rendering real `<img>` with alt text + lazy loading. `tabs`
-renders an accessible tabbed widget with **zero view JavaScript** (a CSS-only radio/label pattern),
-so it works even with scripts disabled.
+`Question | Answer` per line) prints nothing until it is opened in the editor, which migrates it.
+
+The tabs hold blocks too (spec 136 slice 6a). Each tab is a **Corex Tab** inside them: you type its
+label where it stands, and its panel holds any blocks, such as cards, a pricing group, a table, a form
+or an accordion. Add a tab with the tabs' appender, and move or remove one as any block. Each tab has
+an address: a link to the page that ends in `#pricing` opens the tab whose address is `pricing`. The
+address is made from the label while the tab is new, keeps the letters of any language (an Arabic
+label gives an Arabic address), and is kept when the label changes later; it is shown, and can be
+written, in the tab's side panel (**Tab address**). Two tabs with the same address get a number added
+on the page (`pricing-2`). On the page the tabs are a tab list at and above the theme's navigation
+breakpoint (782px in the CoreX theme): the arrow keys move between tabs (reversed right to left), Home
+and End go to the first and the last, and choosing a tab changes the address without a step in the
+browser's history. Below the breakpoint they are an accordion, one section open at a time. With
+scripts off every panel is shown under its label, in order. A tab with no label is shown in the editor
+so it can be filled, and is not printed. Tabs saved before they held blocks keep printing exactly as
+before, a CSS-only radio/label pattern that loads no script, until an editor presses **Convert** in the
+notice the editor shows above them: each tab then becomes a Corex Tab holding its text as a paragraph.
+Saving the page for another reason leaves them as they were.
+
+Image blocks (`hero`/`team`/`gallery`) pick from the **media library** (no pasted
+URLs), storing `{id, url, alt}` and rendering real `<img>` with alt text + lazy loading.
 
 The **form** block lets you **pick a form from a dropdown** of the registered forms (no more
 typing a slug); the list comes from the cap-gated `corex/v1/forms` route.
