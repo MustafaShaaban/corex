@@ -1,5 +1,5 @@
 /**
- * Jest: the tabs' editor (spec 136 slice 6a, User Story 5; FR-033, FR-039).
+ * Jest: the tabs' editor (spec 136 slices 6a and 6b, User Story 5; FR-033, FR-035, FR-039).
  *
  * Tabs hold tab blocks, and only them, and save their inner blocks. Tabs saved in the old shape
  * (their labels and text in `tabs`, no inner blocks) are shown as they are, with WordPress's Notice
@@ -14,6 +14,8 @@ const RichTextMock = () => null;
 const InnerBlocksContent = () => null;
 const NoticeMock = () => null;
 const ButtonMock = () => null;
+const ToggleMock = () => null;
+const RangeMock = () => null;
 const innerBlocksOptions = [];
 const mockBlockCounts = {};
 const mockReplaceInnerBlocks = jest.fn();
@@ -65,6 +67,8 @@ jest.mock(
 		PanelBody: ( { children } ) => children,
 		Button: ButtonMock,
 		Notice: NoticeMock,
+		ToggleControl: ToggleMock,
+		RangeControl: RangeMock,
 	} ),
 	{ virtual: true }
 );
@@ -105,6 +109,8 @@ function collect( node, test, out = [] ) {
 }
 
 const byType = ( type ) => ( node ) => node.type === type;
+const byClass = ( className ) => ( node ) =>
+	node.props?.className === className;
 
 const [ name, config ] = registerBlockType.mock.calls[ 0 ];
 
@@ -149,7 +155,7 @@ describe( 'FR-033: tabs hold tab blocks', () => {
 
 	test( 'draw their root as the element that holds the tabs, and allow only tabs', () => {
 		innerBlocksOptions.length = 0;
-		const element = draw( {}, 2 );
+		const [ element ] = collect( draw( {}, 2 ), byClass( 'corex-tabs' ) );
 
 		expect( element.type ).toBe( 'div' );
 		expect( element.props.className ).toBe( 'corex-tabs' );
@@ -177,6 +183,64 @@ describe( 'FR-033: tabs hold tab blocks', () => {
 			},
 			color: { background: true, text: true },
 		} );
+	} );
+} );
+
+describe( 'FR-035: "Advance by itself"', () => {
+	const controls = ( attributes, setAttributes ) => {
+		const element = draw( attributes, 2, setAttributes );
+
+		return {
+			toggle: collect( element, byType( ToggleMock ) )[ 0 ],
+			seconds: collect( element, byType( RangeMock ) )[ 0 ],
+		};
+	};
+
+	test( 'is off by default, with 5 seconds ready for when it is on', () => {
+		expect( metadata.attributes.advance ).toEqual( {
+			type: 'boolean',
+			default: false,
+		} );
+		expect( metadata.attributes.seconds ).toEqual( {
+			type: 'number',
+			default: 5,
+		} );
+		const { toggle, seconds } = controls( { advance: false, seconds: 5 } );
+		expect( toggle.props.label ).toBe( 'Advance by itself' );
+		expect( toggle.props.checked ).toBe( false );
+		expect( seconds ).toBeUndefined();
+	} );
+
+	test( 'turned on, it shows the seconds, from 4 to 60', () => {
+		const setAttributes = jest.fn();
+		controls( { advance: false }, setAttributes ).toggle.props.onChange(
+			true
+		);
+		expect( setAttributes ).toHaveBeenLastCalledWith( { advance: true } );
+
+		const { seconds } = controls( { advance: true, seconds: 8 } );
+		expect( seconds.props ).toMatchObject( { value: 8, min: 4, max: 60 } );
+	} );
+
+	test.each( [
+		[ 'as chosen', 12, 12 ],
+		[ 'never under 4', 1, 4 ],
+		[ 'never over 60', 300, 60 ],
+		[ '5 when the field is emptied', undefined, 5 ],
+	] )( 'the seconds are %s', ( _name, typed, kept ) => {
+		const setAttributes = jest.fn();
+		controls(
+			{ advance: true, seconds: 8 },
+			setAttributes
+		).seconds.props.onChange( typed );
+
+		expect( setAttributes ).toHaveBeenLastCalledWith( { seconds: kept } );
+	} );
+
+	test( 'tabs in the old shape have no such setting', () => {
+		expect(
+			collect( draw( { ...OLD, advance: true } ), byType( ToggleMock ) )
+		).toEqual( [] );
 	} );
 } );
 
@@ -304,7 +368,7 @@ describe( 'FR-039: tabs saved in the old shape', () => {
 	test( 'tabs that hold blocks are drawn in the new shape, even with old tabs left in the attribute', () => {
 		const element = draw( OLD, 2 );
 
-		expect( element.props.className ).toBe( 'corex-tabs' );
+		expect( collect( element, byClass( 'corex-tabs' ) ) ).toHaveLength( 1 );
 		expect( collect( element, byType( NoticeMock ) ) ).toEqual( [] );
 	} );
 

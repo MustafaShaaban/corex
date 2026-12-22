@@ -1,5 +1,5 @@
 /**
- * Spec 136, slice 6a (User Story 5 criteria 1 to 8; FR-033, FR-034, FR-039): the tabs as a browser
+ * Spec 136, slices 6a and 6b (User Story 5; FR-033, FR-034, FR-035, FR-039): the tabs as a browser
  * draws them, TC-BLK-01-01 to 07 as far as one site reaches (07 on Perego's database is the owner's).
  *
  * A published page holds two tabs blocks: the first with "Overview", "Pricing" (two pricing plans in
@@ -21,12 +21,20 @@
  *   in the editor they show WordPress's Notice and a Convert button, stay as they are untouched,
  *   and become tab blocks when Convert is pressed.
  *
+ * Criterion 9, "Advance by itself" (FR-035, design D-1), on a page of its own with Playwright's clock
+ * stopped and moved by the test, so nothing waits: it advances and wraps; Pause and Play; the pointer
+ * and the focus hold it; a person choosing a tab stops it; the address and the history stay as they
+ * were; none of it under reduced motion, at 375px or with scripts off; its words, its side and its mark
+ * in Arabic; and the row's sizes and colours, in both themes, against the drawing's numbers.
+ *
  * The spec makes the pages and the drafts and removes them. ENVIRONMENT-GATED: needs the site at
  * COREX_BASE_URL.
  */
 const { test, expect } = require( '@playwright/test' );
 
 const { STORAGE_STATE } = require( './global-setup' );
+const { contrast } = require( './helpers' );
+const { MODES, settle, showDarkVariation } = require( './theme-colours' );
 
 const VISITOR = { cookies: [], origins: [] };
 const DESKTOP = { width: 1280, height: 900 };
@@ -97,7 +105,119 @@ const OLD = `<!-- wp:corex/tabs ${ JSON.stringify( {
 	],
 } ) } /-->`;
 
-const made = { page: null, old: null, draft: null, saved: null };
+/** Tabs that advance every 5 seconds; tabs that do not; and advancing tabs that do not fit their row. */
+const SECONDS = 5;
+const PROJECT_TABS =
+	tab( 'Plan', 'plan', paragraph( 'What it is for, and what it costs.' ) ) +
+	tab(
+		'Design',
+		'design',
+		paragraph( 'Every screen, before any code. <a href="/">See one</a>' )
+	) +
+	tab( 'Build', 'build', paragraph( 'A slice at a time.' ) );
+
+/** The grounds a tabs block may stand on where brass on it would not show: by class, its blocks. */
+const GROUNDS = {
+	'cx136-dark': [ 'is-style-corex-band-dark', {} ],
+	'cx136-brass': [ 'is-style-corex-band-brass', {} ],
+	'cx136-colour': [
+		'cx136-plain',
+		{ style: { color: { text: '#7a1f1f', background: '#fdf0e6' } } },
+	],
+};
+const onGrounds = Object.entries( GROUNDS ).map(
+	( [ name, [ className, attributes ] ] ) =>
+		block(
+			'group',
+			{ className },
+			`<div class="wp-block-group ${ className }">${ block(
+				'corex/tabs',
+				{ className: name, ...attributes },
+				PROJECT_TABS.replaceAll(
+					'"fragment":"',
+					`"fragment":"${ name }-`
+				)
+			) }</div>`
+		)
+);
+const ADVANCE = [
+	paragraph( '<a class="cx136-link" href="#design">To the design</a>' ),
+	block(
+		'corex/tabs',
+		{ className: 'cx136-advance', advance: true, seconds: SECONDS },
+		PROJECT_TABS
+	),
+	block(
+		'corex/tabs',
+		{ className: 'cx136-still' },
+		PROJECT_TABS.replaceAll( '"fragment":"', '"fragment":"still-' )
+	),
+	block(
+		'corex/tabs',
+		{ className: 'cx136-many', advance: true, seconds: SECONDS },
+		Array.from( { length: 14 }, ( _, index ) =>
+			tab(
+				`A tab with a name ${ index + 1 }`,
+				`many-${ index + 1 }`,
+				paragraph( 'Text.' )
+			)
+		).join( '' )
+	),
+	...onGrounds,
+	block(
+		'corex/tabs',
+		{ className: 'cx136-frame', advance: true, seconds: SECONDS },
+		tab(
+			'Video',
+			'video',
+			block(
+				'html',
+				null,
+				'<iframe class="cx136-player" title="A player" src="/?cx136-player" width="280" height="200"></iframe>'
+			)
+		) + tab( 'Notes', 'notes', paragraph( 'Text.' ) )
+	),
+	block(
+		'corex/tabs',
+		{
+			className: 'cx136-full',
+			align: 'full',
+			advance: true,
+			seconds: SECONDS,
+		},
+		PROJECT_TABS.replaceAll( '"fragment":"', '"fragment":"full-' )
+	),
+	block(
+		'corex/tabs',
+		{
+			className: 'cx136-own-padding',
+			align: 'full',
+			backgroundColor: 'surface-alt',
+			style: { spacing: { padding: { left: '7px', right: '7px' } } },
+		},
+		PROJECT_TABS.replaceAll( '"fragment":"', '"fragment":"own-' )
+	),
+	block(
+		'corex/tabs',
+		{ className: 'cx136-wide-tab', advance: true, seconds: SECONDS },
+		tab( 'Short', 'wide-short', paragraph( 'Text.' ) ) +
+			tab(
+				'A tab with a name longer than any row could show at once '.repeat(
+					4
+				),
+				'wide-long',
+				paragraph( 'Text.' )
+			) +
+			tab( 'After', 'wide-after', paragraph( 'Text.' ) )
+	),
+	`<!-- wp:html --><details class="cx136-details"><summary>Tabs in a closed answer</summary><!-- /wp:html -->${ block(
+		'corex/tabs',
+		{ className: 'cx136-closed', advance: true, seconds: SECONDS },
+		PROJECT_TABS.replaceAll( '"fragment":"', '"fragment":"closed-' )
+	) }<!-- wp:html --></details><!-- /wp:html -->`,
+].join( '' );
+
+const made = { page: null, old: null, draft: null, saved: null, advance: null };
 
 async function adminSession( browser ) {
 	// The test beside it may run with scripts off; this session reads the REST nonce, so it keeps them.
@@ -134,6 +254,11 @@ test.beforeAll( async ( { browser } ) => {
 		status: 'publish',
 		content: OLD,
 	} );
+	made.advance = await create( 'pages', {
+		title: 'cx136-tabs-advance',
+		status: 'publish',
+		content: ADVANCE,
+	} );
 	made.draft = await create( 'posts', {
 		title: 'cx136 old tabs in the editor',
 		status: 'draft',
@@ -152,6 +277,7 @@ test.afterAll( async ( { browser } ) => {
 	for ( const [ type, entry ] of [
 		[ 'pages', made.page ],
 		[ 'pages', made.old ],
+		[ 'pages', made.advance ],
 		[ 'posts', made.draft ],
 		[ 'posts', made.saved ],
 	] ) {
@@ -175,16 +301,27 @@ test.afterAll( async ( { browser } ) => {
  * @param {boolean}                            [options.arabic]   Whether the request is in Arabic.
  * @param {string}                             [options.baseURL]  The site, for the locale cookie.
  * @param {Object}                             [options.viewport] The window's size.
+ * @param {string}                             [options.motion]   What the visitor asked of motion.
+ * @param {boolean}                            [options.clock]    Whether time stands still until the test moves it.
  * @return {Promise<{context: import('@playwright/test').BrowserContext, page: import('@playwright/test').Page}>} The page, loaded.
  */
 async function visit(
 	browser,
-	{ url, scripts = true, arabic = false, baseURL, viewport = DESKTOP }
+	{
+		url,
+		scripts = true,
+		arabic = false,
+		baseURL,
+		viewport = DESKTOP,
+		motion = 'no-preference',
+		clock = false,
+	}
 ) {
 	const context = await browser.newContext( {
 		storageState: VISITOR,
 		javaScriptEnabled: scripts,
 		viewport,
+		reducedMotion: motion,
 	} );
 	if ( arabic ) {
 		await context.addCookies( [
@@ -192,6 +329,10 @@ async function visit(
 		] );
 	}
 	const page = await context.newPage();
+	if ( clock ) {
+		await page.clock.install( { time: 0 } );
+		await page.clock.pauseAt( 1000 );
+	}
 	await page.goto( url );
 
 	return { context, page };
@@ -473,6 +614,746 @@ test( 'TC-BLK-01-07: tabs saved before the change keep their labels and text, as
 } );
 
 /**
+ * A visitor on the page of advancing tabs, time standing still.
+ *
+ * @param {import('@playwright/test').Browser} browser   The browser.
+ * @param {Object}                             [options] As `visit()`.
+ * @return {Promise<Object>} The page, its tabs, their button, and ways to pass seconds and read the tab shown.
+ */
+async function visitAdvancing( browser, options = {} ) {
+	const { context, page } = await visit( browser, {
+		url: made.advance.link,
+		clock: true,
+		...options,
+	} );
+	const tabs = page.locator( '.cx136-advance' );
+
+	return {
+		context,
+		page,
+		tabs,
+		button: tabs.locator( '.corex-play-pause' ),
+		pass: ( seconds ) => page.clock.runFor( seconds * 1000 ),
+		chosen: () =>
+			tabs
+				.locator( '[role="tab"]' )
+				.evaluateAll( ( all ) =>
+					all.findIndex(
+						( one ) =>
+							one.getAttribute( 'aria-selected' ) === 'true'
+					)
+				),
+	};
+}
+
+test( 'FR-035: the tabs advance after the set seconds and wrap, the address, the history, the focus and the scroll as they were', async ( {
+	browser,
+} ) => {
+	const { context, page, tabs, pass, chosen } =
+		await visitAdvancing( browser );
+	const place = () =>
+		page.evaluate( () => [
+			window.location.href,
+			window.history.length,
+			window.scrollY,
+			document.querySelector( ':focus' )?.tagName,
+		] );
+	const before = await place();
+	const seen = [ await chosen() ];
+	for ( const seconds of [ SECONDS - 1, 1, SECONDS, SECONDS ] ) {
+		await pass( seconds );
+		seen.push( await chosen() );
+	}
+
+	expect( seen ).toEqual( [ 0, 0, 1, 2, 0 ] );
+	expect( await shownPanels( tabs ) ).toEqual( [ true, false, false ] );
+	expect( await place() ).toEqual( before );
+	// The tabs beside them, not set to advance, have not moved, and have no button.
+	await expect(
+		page.locator( '.cx136-still [role="tab"]' ).first()
+	).toHaveAttribute( 'aria-selected', 'true' );
+	await expect(
+		page.locator( '.cx136-still .corex-play-pause' )
+	).toHaveCount( 0 );
+	await context.close();
+} );
+
+test( 'FR-035: Pause stops them until Play, by keyboard, the focus staying on the button, which comes before the tabs', async ( {
+	browser,
+} ) => {
+	const { context, page, tabs, button, pass, chosen } =
+		await visitAdvancing( browser );
+
+	await page.locator( '.cx136-link' ).focus();
+	await page.keyboard.press( 'Tab' );
+	await expect( button ).toBeFocused();
+	await expect( button ).toHaveAccessibleName( 'Pause the tabs' );
+	await expect( button ).toHaveText( 'Pause' );
+	await page.keyboard.press( 'Enter' );
+	await expect( button ).toBeFocused();
+	await expect( button ).toHaveAccessibleName( 'Play the tabs' );
+	await expect( button ).toHaveText( 'Play' );
+	await pass( 60 );
+	expect( await chosen() ).toBe( 0 );
+
+	await page.keyboard.press( 'Space' );
+	await expect( button ).toHaveText( 'Pause' );
+	await pass( SECONDS - 1 );
+	expect( await chosen() ).toBe( 0 );
+	await pass( 1 );
+	expect( await chosen() ).toBe( 1 );
+	await expect( button ).toBeFocused();
+
+	// Then the chosen tab, then the first thing in its panel.
+	await page.keyboard.press( 'Tab' );
+	await expect( tabs.getByRole( 'tab', { name: 'Design' } ) ).toBeFocused();
+	await page.keyboard.press( 'Tab' );
+	await expect( tabs.getByRole( 'link', { name: 'See one' } ) ).toBeFocused();
+	await context.close();
+} );
+
+test( 'FR-035: the pointer and the focus inside hold them, the button still saying Pause; released, a full interval starts', async ( {
+	browser,
+} ) => {
+	const { context, page, tabs, button, pass, chosen } =
+		await visitAdvancing( browser );
+
+	await pass( SECONDS - 1 );
+	await tabs.locator( '#plan' ).hover();
+	await pass( 60 );
+	expect( await chosen() ).toBe( 0 );
+	await expect( button ).toHaveText( 'Pause' );
+	await page.mouse.move( 0, 0 );
+	await pass( SECONDS - 1 );
+	expect( await chosen() ).toBe( 0 );
+	await pass( 1 );
+	expect( await chosen() ).toBe( 1 );
+
+	await tabs.getByRole( 'link', { name: 'See one' } ).focus();
+	await pass( 60 );
+	expect( await chosen() ).toBe( 1 );
+	await expect( button ).toHaveText( 'Pause' );
+	await page.locator( '.cx136-link' ).focus();
+	await pass( SECONDS );
+	expect( await chosen() ).toBe( 2 );
+	await context.close();
+} );
+
+test( 'FR-035: the focus in an embedded frame holds them, though the page hears nothing of it; a full interval starts after it leaves', async ( {
+	browser,
+} ) => {
+	const { context, page, pass } = await visitAdvancing( browser );
+	const frameTabs = page.locator( '.cx136-frame' );
+	const shown = () => shownPanels( frameTabs );
+	const player = frameTabs.locator( '.cx136-player' );
+	// A frame that holds the focus is the page's active element, and does not match `:focus`.
+	const focused = () =>
+		player.evaluate(
+			( frame ) => frame.ownerDocument.activeElement === frame
+		);
+
+	await player.scrollIntoViewIfNeeded();
+	for ( const leave of [
+		() => page.locator( '.cx136-link' ).focus(),
+		() => page.mouse.click( 2, 400 ),
+	] ) {
+		await player.contentFrame().locator( 'body a' ).first().focus();
+		await expect.poll( focused ).toBe( true );
+		await pass( 60 );
+		expect( await shown() ).toEqual( [ true, false ] );
+		await expect( frameTabs.locator( '.corex-play-pause' ) ).toHaveText(
+			'Pause'
+		);
+
+		await leave();
+		await expect.poll( focused ).toBe( false );
+		await pass( SECONDS - 0.5 );
+		expect( await shown() ).toEqual( [ true, false ] );
+		await pass( 1 );
+		expect( await shown() ).toEqual( [ false, true ] );
+		// Back to the first tab, for the other way out.
+		await pass( SECONDS );
+		expect( await shown() ).toEqual( [ true, false ] );
+	}
+	await context.close();
+} );
+
+test( 'FR-035: tabs in a closed <details> wait, and start a full interval when it opens', async ( {
+	browser,
+} ) => {
+	const { context, page, pass } = await visitAdvancing( browser );
+	const chosen = () =>
+		page
+			.locator( '.cx136-closed [role="tab"]' )
+			.evaluateAll( ( all ) =>
+				all.findIndex(
+					( one ) => one.getAttribute( 'aria-selected' ) === 'true'
+				)
+			);
+
+	await pass( 60 );
+	expect( await chosen() ).toBe( 0 );
+	await page.locator( '.cx136-details > summary' ).click();
+	await page.mouse.move( 0, 0 );
+	await expect( page.locator( '.cx136-closed' ) ).toBeVisible();
+	await pass( SECONDS - 1 );
+	expect( await chosen() ).toBe( 0 );
+	await pass( 1 );
+	expect( await chosen() ).toBe( 1 );
+	await context.close();
+} );
+
+test( 'FR-035: a person choosing a tab, or following a link to one, stops them; the button becomes Play', async ( {
+	browser,
+} ) => {
+	const { context, page, tabs, button, pass, chosen } =
+		await visitAdvancing( browser );
+
+	await tabs.getByRole( 'tab', { name: 'Build' } ).click();
+	await page.mouse.move( 0, 0 );
+	await page.locator( '.cx136-link' ).focus();
+	await expect( button ).toHaveText( 'Play' );
+	await expect( page ).toHaveURL( /#build$/ );
+	await pass( 60 );
+	expect( await chosen() ).toBe( 2 );
+
+	await button.click();
+	await page.mouse.move( 0, 0 );
+	await pass( SECONDS );
+	expect( await chosen() ).toBe( 0 );
+	await expect( page ).toHaveURL( /#build$/ );
+	await page.locator( '.cx136-link' ).click();
+	await expect( button ).toHaveText( 'Play' );
+	expect( await chosen() ).toBe( 1 );
+
+	// The same link once more: the address does not change, and the tab is opened all the same.
+	await button.click();
+	await page.mouse.move( 0, 0 );
+	await pass( SECONDS );
+	expect( await chosen() ).toBe( 2 );
+	await page.locator( '.cx136-link' ).click();
+	await expect( button ).toHaveText( 'Play' );
+	expect( await chosen() ).toBe( 1 );
+
+	await page.goto( 'about:blank' );
+	await page.goto( `${ made.advance.link }#build` );
+	expect( await chosen() ).toBe( 2 );
+	await expect( button ).toHaveText( 'Play' );
+	await context.close();
+} );
+
+test( 'FR-035: under reduced motion nothing advances and there is no button; the setting is followed while the page is open', async ( {
+	browser,
+} ) => {
+	const { context, page, tabs, button, pass, chosen } = await visitAdvancing(
+		browser,
+		{ motion: 'reduce' }
+	);
+
+	await expect( tabs.getByRole( 'tablist' ) ).toBeVisible();
+	await expect( button ).toHaveCount( 0 );
+	await pass( 60 );
+	expect( await chosen() ).toBe( 0 );
+
+	await page.emulateMedia( { reducedMotion: 'no-preference' } );
+	await expect( button ).toHaveText( 'Pause' );
+	await pass( SECONDS );
+	expect( await chosen() ).toBe( 1 );
+	await page.emulateMedia( { reducedMotion: 'reduce' } );
+	await expect( button ).toHaveCount( 0 );
+	await context.close();
+} );
+
+test( 'FR-035: at 375px they are the accordion, still, with no button; widened, Pause, or Play when a person had stopped them', async ( {
+	browser,
+} ) => {
+	const { context, page, tabs, button, pass, chosen } = await visitAdvancing(
+		browser,
+		{ viewport: PHONE }
+	);
+
+	await expect( button ).toHaveCount( 0 );
+	await pass( 60 );
+	expect( await shownPanels( tabs ) ).toEqual( [ true, false, false ] );
+	expect(
+		await page.evaluate( () => document.documentElement.scrollWidth )
+	).toBe( PHONE.width );
+
+	await page.setViewportSize( DESKTOP );
+	await expect( button ).toHaveText( 'Pause' );
+	await pass( SECONDS );
+	expect( await chosen() ).toBe( 1 );
+
+	await button.click();
+	await page.setViewportSize( PHONE );
+	await expect( button ).toHaveCount( 0 );
+	await page.setViewportSize( DESKTOP );
+	await expect( button ).toHaveText( 'Play' );
+	await context.close();
+} );
+
+test( 'FR-035: with scripts off every panel is shown and there is no button', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.advance.link,
+		scripts: false,
+	} );
+	const tabs = page.locator( '.cx136-advance' );
+
+	expect( await shownPanels( tabs ) ).toEqual( [ true, true, true ] );
+	await expect( tabs.locator( 'button' ) ).toHaveCount( 0 );
+	await context.close();
+} );
+
+/**
+ * What design D-1 gives numbers for, read from the page.
+ *
+ * @param {import('@playwright/test').Locator} root A tabs block that is a tab list.
+ * @return {Promise<Object>} Its boxes, from the block's start edge, and its styles.
+ */
+const measure = ( root ) =>
+	root.evaluate( ( element ) => {
+		const { getComputedStyle } = element.ownerDocument.defaultView;
+		const rtl = getComputedStyle( element ).direction === 'rtl';
+		const around = element.getBoundingClientRect();
+		const boxOf = ( part ) => {
+			const box = part.getBoundingClientRect();
+
+			return {
+				start: rtl ? around.right - box.right : box.left - around.left,
+				end: rtl ? around.right - box.left : box.right - around.left,
+				top: box.top - around.top,
+				bottom: box.bottom - around.top,
+				height: box.height,
+				width: box.width,
+			};
+		};
+		const styleOf = ( part ) => {
+			const style = getComputedStyle( part );
+
+			return {
+				ground: style.backgroundColor,
+				ink: style.color,
+				edge: style.borderInlineStartColor,
+				line: style.borderBlockEndColor,
+				lineWidth: style.borderBlockEndWidth,
+				face: style.fontFamily,
+				size: style.fontSize,
+				weight: style.fontWeight,
+				padding: style.paddingInlineStart,
+				gap: style.columnGap,
+				radius: style.borderStartStartRadius,
+				hairline: style.backgroundImage,
+			};
+		};
+		const button = element.querySelector( '.corex-play-pause' );
+		const list = element.querySelector( '[role="tablist"]' );
+		const all = [ ...list.children ];
+		const panel = element.querySelector(
+			'.corex-tabs__section:not([hidden]) > .corex-tabs__panel'
+		);
+
+		return {
+			width: around.width,
+			scrolls: [
+				list.scrollWidth > list.clientWidth,
+				list.scrollHeight > list.clientHeight,
+			],
+			button: button && {
+				...boxOf( button ),
+				...styleOf( button ),
+				icon: boxOf( button.querySelector( 'svg' ) ),
+				turn: getComputedStyle( button.querySelector( 'svg' ) )
+					.transform,
+			},
+			list: { ...boxOf( list ), ...styleOf( list ) },
+			tabs: all.map( ( one ) => ( {
+				...boxOf( one ),
+				...styleOf( one ),
+			} ) ),
+			panel: { ...boxOf( panel ), ...styleOf( panel ) },
+			text: boxOf( panel.firstElementChild ),
+		};
+	} );
+
+for ( const [ mode, { preset: palette } ] of Object.entries( MODES ) ) {
+	test( `D-1: the row, the button and the panel measure as drawn, ${ mode }`, async ( {
+		browser,
+	} ) => {
+		// Time runs here, for the colours' transitions, and the pointer in the panel holds the tabs.
+		const { context, page, tabs, button } = await visitAdvancing( browser, {
+			clock: false,
+		} );
+		await tabs.locator( '#plan' ).hover();
+		if ( mode === 'dark' ) {
+			await showDarkVariation( page );
+		}
+		await settle( page );
+		const {
+			width,
+			button: pause,
+			list,
+			tabs: all,
+			panel,
+			text,
+			scrolls,
+		} = await measure( tabs );
+		const near = ( value, wanted ) =>
+			expect( Math.abs( value - wanted ) ).toBeLessThan( 0.6 );
+
+		// The button: 48px tall, 95px wide or more, 16px each side, a 20px mark, at the end of the row.
+		near( pause.height, 48 );
+		expect( pause.width ).toBeGreaterThanOrEqual( 95 );
+		expect( pause ).toMatchObject( {
+			padding: '16px',
+			gap: '8px',
+			radius: '10px',
+			size: '16px',
+			weight: '600',
+			ground: palette[ 'surface-raised' ],
+			ink: palette.ink,
+			edge: palette.border,
+		} );
+		expect( pause.face ).toContain( 'Space Grotesk' );
+		near( pause.icon.width, 20 );
+		near( pause.end, width );
+		// 24px from the list, its foot 8px above the tabs' line, the row 56px tall.
+		near( pause.start - list.end, 24 );
+		near( all[ 0 ].bottom - pause.bottom, 8 );
+		near( all[ 0 ].bottom - pause.top, 56 );
+
+		// The tabs: 48px tall, 24px apart, no padding of their own, from the block's start edge.
+		all.forEach( ( one ) => {
+			near( one.height, 48 );
+			expect( one ).toMatchObject( {
+				padding: '0px',
+				size: '16px',
+				weight: '600',
+				lineWidth: '2px',
+			} );
+		} );
+		near( all[ 0 ].start, 0 );
+		near( all[ 1 ].start - all[ 0 ].end, 24 );
+		expect( all[ 0 ] ).toMatchObject( {
+			ink: palette.ink,
+			line: palette.accent,
+		} );
+		expect( all[ 1 ].ink ).toBe( palette[ 'ink-soft' ] );
+		expect( all[ 1 ].line ).toBe( 'rgba(0, 0, 0, 0)' );
+		expect(
+			contrast( palette.accent, palette.surface )
+		).toBeGreaterThanOrEqual( 3 );
+		expect( list.hairline ).toContain( palette[ 'surface-strong' ] );
+		expect( scrolls ).toEqual( [ false, false ] );
+
+		// The panel: no card, its text 24px under the row.
+		expect( panel ).toMatchObject( {
+			ground: 'rgba(0, 0, 0, 0)',
+			padding: '0px',
+			radius: '0px',
+		} );
+		near( text.top - all[ 0 ].bottom, 24 );
+		near( text.start, 0 );
+
+		await button.hover();
+		await expect( button ).toHaveCSS(
+			'background-color',
+			palette[ 'surface-alt' ]
+		);
+		await expect( button ).toHaveCSS( 'border-color', palette.ink );
+		await context.close();
+	} );
+}
+
+test( 'D-1: tabs that do not advance take the same look, their line as wide as the block', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visitAdvancing( browser );
+	const { width, button, list, tabs, panel } = await measure(
+		page.locator( '.cx136-still' )
+	);
+
+	expect( button ).toBeNull();
+	expect( Math.abs( list.end - width ) ).toBeLessThan( 0.6 );
+	expect( tabs[ 0 ].lineWidth ).toBe( '2px' );
+	expect( Math.abs( tabs[ 0 ].height - 48 ) ).toBeLessThan( 0.6 );
+	expect( panel.ground ).toBe( 'rgba(0, 0, 0, 0)' );
+	await context.close();
+} );
+
+test( "D-1: the chosen tab's line keeps 3:1 on the dark band, on brass and under a text colour an editor chose", async ( {
+	browser,
+} ) => {
+	const { context, page } = await visitAdvancing( browser );
+
+	for ( const name of Object.keys( GROUNDS ) ) {
+		const root = page.locator( `.${ name }` );
+		const { tabs } = await measure( root );
+		const ground = await root.evaluate( ( element ) => {
+			const { getComputedStyle } = element.ownerDocument.defaultView;
+			let at = element;
+			while (
+				getComputedStyle( at ).backgroundColor === 'rgba(0, 0, 0, 0)'
+			) {
+				at = at.parentElement;
+			}
+
+			return getComputedStyle( at ).backgroundColor;
+		} );
+
+		expect( tabs[ 0 ].lineWidth ).toBe( '2px' );
+		expect( contrast( tabs[ 0 ].line, ground ) ).toBeGreaterThanOrEqual(
+			3
+		);
+		expect( contrast( tabs[ 1 ].ink, ground ) ).toBeGreaterThanOrEqual(
+			4.5
+		);
+	}
+	await context.close();
+} );
+
+test( 'D-1: tabs that do not fit scroll inside the list, the button in its place; the tab moved to is in view, and a focus ring has its room', async ( {
+	browser,
+} ) => {
+	const { context, page, pass } = await visitAdvancing( browser );
+	const many = page.locator( '.cx136-many' );
+	const inView = () =>
+		many.evaluate( ( element ) => {
+			const list = element
+				.querySelector( '[role="tablist"]' )
+				.getBoundingClientRect();
+			const shown = element
+				.querySelector( '[role="tab"][aria-selected="true"]' )
+				.getBoundingClientRect();
+
+			return shown.left >= list.left - 1 && shown.right <= list.right + 1;
+		} );
+	const { width, button, list, scrolls } = await measure( many );
+
+	expect( scrolls ).toEqual( [ true, false ] );
+	expect( Math.abs( button.end - width ) ).toBeLessThan( 0.6 );
+	expect( Math.abs( button.start - list.end - 24 ) ).toBeLessThan( 0.6 );
+	for ( let index = 0; index < 14; index++ ) {
+		expect( await inView() ).toBe( true );
+		await pass( SECONDS );
+	}
+	expect( await inView() ).toBe( true );
+	expect(
+		await page.evaluate( () => [
+			window.scrollY,
+			document.documentElement.scrollWidth,
+		] )
+	).toEqual( [ 0, DESKTOP.width ] );
+
+	// The ring is 2px, 2px away: 4px inside what the list shows, on every side of the first and last tab.
+	await many.getByRole( 'tab' ).first().focus();
+	for ( const key of [ 'Home', 'End' ] ) {
+		await page.keyboard.press( key );
+		const room = await many.evaluate( ( element ) => {
+			const focused = element.ownerDocument.activeElement;
+			const style =
+				element.ownerDocument.defaultView.getComputedStyle( focused );
+			const ring =
+				parseFloat( style.outlineWidth ) +
+				parseFloat( style.outlineOffset );
+			const box = focused.getBoundingClientRect();
+			const clip = focused.parentElement.getBoundingClientRect();
+			const sides = [
+				box.top - clip.top,
+				clip.bottom - box.bottom,
+				box.left - clip.left,
+				clip.right - box.right,
+			];
+
+			return { ring, least: Math.min( ...sides ) };
+		} );
+		expect( room.ring ).toBe( 4 );
+		expect( room.least ).toBeGreaterThanOrEqual( room.ring - 0.5 );
+	}
+	await context.close();
+} );
+
+test( 'D-1: with scrollbars drawn, a crowded row has none: its line, the button and the panel stand as drawn', async ( {
+	browser,
+} ) => {
+	const drawn = await browser.browserType().launch( {
+		ignoreDefaultArgs: [ '--hide-scrollbars' ],
+	} );
+	const { context, page } = await visitAdvancing( drawn );
+	const many = page.locator( '.cx136-many' );
+	const { button, list, tabs, text, scrolls } = await measure( many );
+	const near = ( value, wanted ) =>
+		expect( Math.abs( value - wanted ) ).toBeLessThan( 0.6 );
+
+	expect(
+		await page.evaluate(
+			() => window.innerWidth - document.documentElement.clientWidth
+		)
+	).toBeGreaterThan( 0 );
+	expect( scrolls ).toEqual( [ true, false ] );
+	near( list.height, 48 + 8 );
+	near( tabs[ 0 ].bottom - button.bottom, 8 );
+	near( text.top - tabs[ 0 ].bottom, 24 );
+	await context.close();
+	await drawn.close();
+} );
+
+for ( const arabic of [ false, true ] ) {
+	test( `D-1: beside the chosen tab a part of the next one shows, both sides, and a tab wider than the row shows its start, ${
+		arabic ? 'in Arabic' : 'in English'
+	}`, async ( { browser, baseURL } ) => {
+		const { context, page, pass } = await visitAdvancing( browser, {
+			arabic,
+			baseURL,
+		} );
+		// How much of a tab the row shows, and how far its start is from the row's.
+		const seen = ( root, index ) =>
+			root.evaluate( ( element, at ) => {
+				const list = element.querySelector( '[role="tablist"]' );
+				const view = list.getBoundingClientRect();
+				const box = list.children[ at ].getBoundingClientRect();
+				const rtl =
+					element.ownerDocument.defaultView.getComputedStyle( list )
+						.direction === 'rtl';
+
+				return {
+					part:
+						Math.min( box.right, view.right ) -
+						Math.max( box.left, view.left ),
+					start: rtl ? view.right - box.right : box.left - view.left,
+				};
+			}, index );
+		const many = page.locator( '.cx136-many' );
+		for ( let index = 0; index < 14; index++ ) {
+			for ( const beside of [ index - 1, index + 1 ] ) {
+				if ( beside >= 0 && beside < 14 ) {
+					expect(
+						( await seen( many, beside ) ).part
+					).toBeGreaterThan( 30 );
+				}
+			}
+			await pass( SECONDS );
+		}
+
+		const wide = page.locator( '.cx136-wide-tab' );
+		await wide.getByRole( 'tab' ).nth( 1 ).click();
+		// 4px: the room of a focus ring.
+		expect( Math.abs( ( await seen( wide, 1 ) ).start - 4 ) ).toBeLessThan(
+			0.6
+		);
+		await context.close();
+	} );
+}
+
+test( "tabs at full width and on a background keep 24px from their edge; a padding an editor chose wins; the button's ring is whole", async ( {
+	browser,
+} ) => {
+	const { context, page } = await visitAdvancing( browser );
+	const paddingOf = ( name ) =>
+		page.locator( `.${ name }` ).evaluate( ( element ) => {
+			const style =
+				element.ownerDocument.defaultView.getComputedStyle( element );
+
+			return [ 'Top', 'Right', 'Bottom', 'Left' ].map(
+				( side ) => style[ `padding${ side }` ]
+			);
+		} );
+
+	expect( await paddingOf( 'cx136-advance' ) ).toEqual(
+		Array( 4 ).fill( '0px' )
+	);
+	expect( await paddingOf( 'cx136-full' ) ).toEqual( [
+		'0px',
+		'24px',
+		'0px',
+		'24px',
+	] );
+	expect( await paddingOf( 'cx136-colour' ) ).toEqual(
+		Array( 4 ).fill( '24px' )
+	);
+	expect( await paddingOf( 'cx136-own-padding' ) ).toEqual( [
+		'24px',
+		'7px',
+		'24px',
+		'7px',
+	] );
+	const full = page.locator( '.cx136-full' );
+	const box = await full.boundingBox();
+	const button = await full.locator( '.corex-play-pause' ).boundingBox();
+	expect( [ box.x, box.width ] ).toEqual( [ 0, DESKTOP.width ] );
+	expect( DESKTOP.width - button.x - button.width ).toBeGreaterThanOrEqual(
+		4
+	);
+	// The room is inside the width: a block on a background is as wide as its neighbours.
+	expect(
+		( await page.locator( '.cx136-colour' ).boundingBox() ).width
+	).toBe( ( await page.locator( '.cx136-dark' ).boundingBox() ).width );
+	await context.close();
+} );
+
+test( 'in forced colours only the chosen tab has a line, and the row keeps its hairline', async ( {
+	browser,
+} ) => {
+	const { context, page, tabs } = await visitAdvancing( browser );
+	await page.emulateMedia( { forcedColors: 'active' } );
+	const { list, tabs: all } = await measure( tabs );
+	const ground = await page.evaluate( () => {
+		const probe = document.createElement( 'i' );
+		probe.style.color = 'Canvas';
+		document.body.append( probe );
+		const { color } = window.getComputedStyle( probe );
+		probe.remove();
+
+		return color;
+	} );
+
+	expect( all.map( ( one ) => one.lineWidth ) ).toEqual( [
+		'2px',
+		'0px',
+		'0px',
+	] );
+	expect( all.map( ( one ) => Math.round( one.height ) ) ).toEqual( [
+		48, 48, 48,
+	] );
+	expect( contrast( all[ 0 ].line, ground ) ).toBeGreaterThanOrEqual( 3 );
+	expect( list.hairline ).toContain( 'linear-gradient' );
+	await context.close();
+} );
+
+test( 'FR-035, FR-060: in Arabic the button is at the left, its words are Arabic, and the play mark points left', async ( {
+	browser,
+	baseURL,
+} ) => {
+	const { context, page, tabs, button } = await visitAdvancing( browser, {
+		arabic: true,
+		baseURL,
+	} );
+
+	await expect( button ).toHaveText( 'إيقاف مؤقت' );
+	await expect( button ).toHaveAccessibleName( 'إيقاف التبويبات مؤقتًا' );
+	const pause = await measure( tabs );
+	// From the block's start edge, which is the right: the button ends at the left one.
+	expect( Math.abs( pause.button.end - pause.width ) ).toBeLessThan( 0.6 );
+	expect( Math.abs( pause.tabs[ 0 ].start ) ).toBeLessThan( 0.6 );
+	expect( Math.abs( pause.button.height - 48 ) ).toBeLessThan( 0.6 );
+	expect( pause.button.turn ).toBe( 'none' );
+	expect( pause.button.face ).toContain( 'IBM Plex Sans Arabic' );
+	expect( pause.tabs[ 0 ].face ).toContain( 'IBM Plex Sans Arabic' );
+
+	await button.click();
+	await expect( button ).toHaveText( 'تشغيل' );
+	await expect( button ).toHaveAccessibleName( 'تشغيل التبويبات' );
+	expect( ( await measure( tabs ) ).button.turn ).toBe(
+		'matrix(-1, 0, 0, 1, 0, 0)'
+	);
+	expect(
+		await page.evaluate( () => window.__corexArabicMissing )
+	).not.toEqual( expect.arrayContaining( [ 'Pause', 'Play' ] ) );
+	await context.close();
+} );
+
+/**
  * Opens a draft in the editor and waits for its tabs.
  *
  * @param {import('@playwright/test').Page} page The admin's page.
@@ -583,4 +1464,41 @@ test( 'FR-039: old tabs in the editor show a Notice and Convert, stay as they ar
 		],
 	} );
 	await expect( canvas.locator( '.components-notice' ) ).toHaveCount( 0 );
+} );
+
+test( 'FR-035: "Advance by itself" and its seconds are set in the sidebar and saved with the block', async ( {
+	page,
+} ) => {
+	await openInEditor( page, made.saved.id );
+	await page.evaluate( () => {
+		const [ tabs ] = window.wp.data
+			.select( 'core/block-editor' )
+			.getBlocks();
+		window.wp.data
+			.dispatch( 'core/block-editor' )
+			.selectBlock( tabs.clientId );
+		window.wp.data
+			.dispatch( 'core/interface' )
+			.enableComplementaryArea( 'core', 'edit-post/block' );
+	} );
+	const toggle = page.getByRole( 'checkbox', { name: 'Advance by itself' } );
+	const seconds = page.getByRole( 'spinbutton', {
+		name: 'Seconds for each tab',
+	} );
+
+	await expect( toggle ).not.toBeChecked();
+	await expect( seconds ).toHaveCount( 0 );
+	await toggle.check();
+	await expect( seconds ).toHaveValue( '5' );
+	await seconds.fill( '2' );
+	await seconds.blur();
+	const saved = () =>
+		page.evaluate( () => {
+			const { advance, seconds: kept } = window.wp.data
+				.select( 'core/block-editor' )
+				.getBlocks()[ 0 ].attributes;
+
+			return { advance, seconds: kept };
+		} );
+	await expect.poll( saved ).toEqual( { advance: true, seconds: 4 } );
 } );

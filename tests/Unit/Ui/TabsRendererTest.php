@@ -1,7 +1,8 @@
 <?php
 
 /**
- * The tabs and their tabs, drawn (spec 136 slice 6a, User Story 5; FR-033, FR-034, FR-039).
+ * The tabs and their tabs, drawn (spec 136 slices 6a and 6b, User Story 5; FR-033, FR-034, FR-035,
+ * FR-039).
  *
  * Tabs that hold `corex/tab` blocks print their root around what the tabs drew. Each tab prints its
  * title, then its panel, whose `id` is the tab's fragment: with scripts off, every panel is shown
@@ -77,4 +78,47 @@ it('FR-033: tabs that hold tabs print their root around what the tabs drew, and 
 
 it('FR-033: tabs whose tabs all drew nothing print nothing', function () {
     expect((new TabsRenderer(new InnerContent()))->render([], "\n\n", tabsBlock([(object) []])))->toBe('');
+});
+
+/** The root these settings print, around one tab. */
+function tabsRoot(array $attributes): string
+{
+    $html = (new TabsRenderer(new InnerContent()))->render($attributes, tabHtml('Overview', 'overview'), tabsBlock([(object) []]));
+
+    return substr($html, 0, (int) strpos($html, '>') + 1);
+}
+
+it('FR-035: tabs that do not advance print the root they printed, with no attribute', function (array $attributes) {
+    expect(tabsRoot($attributes))->toBe('<div class="corex-tabs">');
+})->with([
+    'nothing set' => [[]],
+    'off' => [['advance' => false, 'seconds' => 8]],
+    'seconds alone' => [['seconds' => 8]],
+    'a word for on' => [['advance' => 'yes']],
+]);
+
+it('FR-035: tabs that advance print the seconds: 5 when none are set, never under 4 nor over 60', function (mixed $seconds, string $printed) {
+    expect(tabsRoot(['advance' => true, 'seconds' => $seconds]))
+        ->toBe('<div class="corex-tabs" data-corex-tabs-advance="' . $printed . '">');
+})->with([
+    'none' => [null, '5'],
+    'as set' => [8, '8'],
+    'the floor' => [4, '4'],
+    'under the floor' => [3, '4'],
+    'zero' => [0, '4'],
+    'below zero' => [-10, '4'],
+    'a part of a second' => [6.7, '6'],
+    'a number in quotes' => ['9', '9'],
+    'over the top' => [61, '60'],
+    'more than a timer can wait' => [1e300, '60'],
+    'words' => ['soon', '5'],
+    'markup' => ['"><script>', '5'],
+    'a list' => [[7], '5'],
+]);
+
+it('FR-035: tabs in the old shape never advance, whatever is set on them', function () {
+    $attributes = ['advance' => true, 'seconds' => 8] + tabsOldShapeAttributes();
+
+    expect((new TabsRenderer(new InnerContent()))->render($attributes, '', tabsBlock()))
+        ->toBe((string) file_get_contents(TABS_OLD_SHAPE_FIXTURES . '/renderer.html'));
 });
