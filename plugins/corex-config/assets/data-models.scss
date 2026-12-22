@@ -233,30 +233,6 @@
 	gap: var(--corex-admin-space-lg);
 }
 
-.corex-admin .corex-data-models__tabs {
-	display: flex;
-	gap: var(--corex-admin-space-xs);
-	overflow-x: auto;
-	border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border);
-}
-
-.corex-admin .corex-data-models__tabs button {
-	padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);
-	color: var(--corex-admin-text-muted);
-	background: transparent;
-	border: 0;
-	border-block-end: calc(var(--corex-admin-border-width) * 2) solid transparent;
-	font: inherit;
-	cursor: pointer;
-	min-block-size: var(--corex-admin-touch-target);
-}
-
-.corex-admin .corex-data-models__tabs button.is-active {
-	color: var(--corex-admin-text);
-	border-block-end-color: var(--corex-admin-chart);
-	font-weight: 600;
-}
-
 .corex-admin .corex-data-models__card,
 .corex-admin .corex-data-models__workspace {
 	padding: var(--corex-admin-space-card);
@@ -271,18 +247,6 @@
 .corex-admin .corex-data-models__workspace > header p,
 .corex-admin .corex-data-models__migration-list h3 {
 	margin-block-start: 0;
-}
-
-.corex-admin .corex-data-models__access,
-/* stylelint-disable-next-line no-descending-specificity */
-.corex-admin .corex-data-models__capabilities span {
-	padding: var(--corex-admin-space-2xs) var(--corex-admin-space-sm);
-	font-family: var(--corex-admin-font-mono);
-	font-size: var(--corex-admin-font-xs);
-	text-transform: capitalize;
-	background: var(--corex-admin-surface-alt);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
-	border-radius: var(--corex-admin-radius-pill);
 }
 
 /* What a model can be used for, in plain language. The state is carried by
@@ -401,23 +365,6 @@
 .corex-admin .corex-capability__gaps p {
 	margin: 0;
 	color: var(--corex-admin-text);
-}
-
-.corex-admin .corex-data-models__access {
-	display: inline-flex;
-	align-items: center;
-	min-block-size: 1.5rem;
-	padding-block: 0;
-	background: transparent;
-	border-color: currentcolor;
-}
-
-.corex-admin .corex-data-models__access.is-allowed {
-	color: var(--corex-admin-success);
-}
-
-.corex-admin .corex-data-models__access.is-denied {
-	color: var(--corex-admin-error);
 }
 
 .corex-admin .corex-data-models__capabilities,
@@ -607,4 +554,3 @@
 	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
 	outline-offset: var(--corex-admin-focus-offset);
 }
-

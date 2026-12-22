@@ -281,6 +281,11 @@ body.corex-admin-screen .corex-admin__shell {
 	font-size: var(--corex-admin-font-md);
 }
 
+/* WordPress writes its help lines in a grey of its own, 3:1 on a dark card. */
+.corex-admin p.description {
+	color: var(--corex-admin-text-muted);
+}
+
 /* Notification bell — the header-actions region on CoreX screens
    (spec 072 FR-016). */
 .corex-admin__header-actions {
@@ -442,11 +447,18 @@ body.corex-admin-screen .corex-admin__shell {
 
 .corex-notification-drawer__mark,
 .corex-notification-drawer__mark-all {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: var(--corex-admin-control-height);
+	padding: 0 var(--corex-admin-space-xs);
 	color: var(--corex-admin-link);
 	background: transparent;
-	border: 0;
+	border: var(--corex-admin-border-width) solid transparent;
+	border-radius: var(--corex-admin-radius-sm);
+	font-family: var(--corex-admin-font-display);
 	font-size: var(--corex-admin-font-sm);
 	font-weight: 600;
+	line-height: var(--corex-admin-line-tight);
 	cursor: pointer;
 }
 
@@ -457,28 +469,7 @@ body.corex-admin-screen .corex-admin__shell {
 
 /* Notifications screen — the full filtered center (spec 072 FR-018). */
 .corex-notifications-screen__views {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--corex-admin-space-xs);
 	margin-block-end: var(--corex-admin-space-md);
-	border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border);
-}
-
-.corex-notifications-screen__view {
-	padding-block: var(--corex-admin-space-xs);
-	padding-inline: var(--corex-admin-space-md);
-	color: var(--corex-admin-text-muted);
-	background: transparent;
-	border: 0;
-	font-size: var(--corex-admin-font-sm);
-	font-weight: 600;
-	cursor: pointer;
-	min-block-size: var(--corex-admin-touch-target);
-}
-
-.corex-notifications-screen__view.is-active {
-	color: var(--corex-admin-text);
-	box-shadow: inset 0 -2px 0 0 var(--corex-admin-chart); /* corex-token-allow: active tab underline */
 }
 
 .corex-notifications-screen__filters {
@@ -486,6 +477,7 @@ body.corex-admin-screen .corex-admin__shell {
 	align-items: center;
 	gap: var(--corex-admin-space-md);
 	margin-block-end: var(--corex-admin-space-lg);
+	flex-wrap: wrap;
 }
 
 .corex-notifications-screen__filter {
@@ -498,12 +490,6 @@ body.corex-admin-screen .corex-admin__shell {
 
 .corex-notifications-screen__mark-all {
 	margin-inline-start: auto;
-	color: var(--corex-admin-link);
-	background: transparent;
-	border: 0;
-	font-size: var(--corex-admin-font-sm);
-	font-weight: 600;
-	cursor: pointer;
 }
 
 .corex-notifications-screen__state {
@@ -585,14 +571,12 @@ body.corex-admin-screen .corex-admin__shell {
    for first. It keeps the body's ink rather than the link colour: a list
    where some titles are brass and some are not reads as two kinds of record
    (spec 087, FR-013). */
-.corex-admin .corex-notification__title a,
-.corex-admin .corex-notification__title a:visited {
+.corex-admin .corex-notification .corex-notification__title a[href] {
 	color: var(--corex-admin-text);
 	text-decoration: none;
 }
 
-.corex-admin .corex-notification__title a:hover,
-.corex-admin .corex-notification__title a:focus {
+.corex-admin .corex-notification .corex-notification__title a[href]:is(:hover, :focus) {
 	color: var(--corex-admin-link-hover);
 	text-decoration: underline;
 }
@@ -613,34 +597,6 @@ body.corex-admin-screen .corex-admin__shell {
 	font-size: var(--corex-admin-font-xs);
 }
 
-.corex-notification__severity {
-	padding: 0 var(--corex-admin-space-xs);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
-	border-radius: var(--corex-admin-radius-pill);
-	font-weight: 700;
-	text-transform: uppercase;
-	display: inline-flex;
-	align-items: center;
-	min-block-size: 1.5rem;
-}
-
-.corex-notification__severity.is-critical,
-.corex-notification__severity.is-error {
-	color: var(--corex-admin-error);
-	border-color: var(--corex-admin-error);
-}
-
-.corex-notification__severity.is-warning,
-.corex-notification__severity.is-action {
-	color: var(--corex-admin-warning);
-	border-color: var(--corex-admin-warning);
-}
-
-.corex-notification__severity.is-success {
-	color: var(--corex-admin-success);
-	border-color: var(--corex-admin-success);
-}
-
 .corex-notification__unread {
 	color: var(--corex-admin-link);
 	font-weight: 700;
@@ -655,11 +611,18 @@ body.corex-admin-screen .corex-admin__shell {
 }
 
 .corex-notification__actions button {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: var(--corex-admin-control-height);
+	padding: 0 var(--corex-admin-space-xs);
 	color: var(--corex-admin-link);
 	background: transparent;
-	border: 0;
+	border: var(--corex-admin-border-width) solid transparent;
+	border-radius: var(--corex-admin-radius-sm);
+	font-family: var(--corex-admin-font-display);
 	font-size: var(--corex-admin-font-sm);
 	font-weight: 600;
+	line-height: var(--corex-admin-line-tight);
 	cursor: pointer;
 }
 
@@ -677,7 +640,16 @@ body.corex-admin-screen .corex-admin__shell {
 	text-decoration: underline;
 }
 
-.corex-notification__actions button.is-destructive {
+.corex-notification__actions button:hover:not(.button-primary),
+.corex-notifications-screen__mark:hover,
+.corex-notification-drawer__mark:hover,
+.corex-notification-drawer__mark-all:hover {
+	color: var(--corex-admin-link-hover);
+	background: var(--corex-admin-surface-alt);
+}
+
+.corex-notification__actions button.is-destructive,
+.corex-notification__actions button.is-destructive:hover:not(.button-primary) {
 	color: var(--corex-admin-error);
 }
 
@@ -687,11 +659,18 @@ body.corex-admin-screen .corex-admin__shell {
 }
 
 .corex-notifications-screen__mark {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: var(--corex-admin-control-height);
+	padding: 0 var(--corex-admin-space-xs);
 	color: var(--corex-admin-link);
 	background: transparent;
-	border: 0;
+	border: var(--corex-admin-border-width) solid transparent;
+	border-radius: var(--corex-admin-radius-sm);
+	font-family: var(--corex-admin-font-display);
 	font-size: var(--corex-admin-font-sm);
 	font-weight: 600;
+	line-height: var(--corex-admin-line-tight);
 	cursor: pointer;
 	flex-shrink: 0;
 }
@@ -824,11 +803,17 @@ body.corex-admin-screen .corex-admin__shell {
 	line-height: var(--corex-admin-line-tight);
 }
 
+/* WordPress paints code on a grey of its own. */
+.corex-admin :where(code, kbd) {
+	background: var(--corex-admin-surface-alt);
+}
+
 /* No wp-admin default links in the CoreX surface: content links use the brass
    token; buttons keep their styling. Real specificity (not :where) so wp-admin
-   colours never leak; underline only on hover (no layout shift). */
-.corex-admin a:not([class*="button"]):not(.components-button),
-.corex-admin a:not([class*="button"]):not(.components-button):visited {
+   colours never leak; underline only on hover (no layout shift).
+   No rule here names a visited link: this one covers it, and a rule that names
+   it outweighs every quieter link (the rail, a tab). */
+.corex-admin a:not([class*="button"]):not(.components-button) {
 	color: var(--corex-admin-link);
 	text-decoration: none;
 	transition: color var(--corex-admin-motion-fast, 120ms) ease;
@@ -875,6 +860,12 @@ body.corex-admin-screen .corex-admin__shell {
 	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
 	outline-offset: var(--corex-admin-focus-offset);
 	box-shadow: none;
+}
+
+/* A box that scrolls brings the focused control to its very edge, which cuts
+   the ring: this is the ring's room. */
+.corex-admin :where(a, button, input, select, textarea, [tabindex]) {
+	scroll-margin: calc(var(--corex-admin-focus-offset) + var(--corex-admin-focus-width));
 }
 
 /* A finger needs more than a pointer: every control is 44px high on a phone
@@ -992,6 +983,40 @@ body.corex-admin-screen .corex-admin__shell {
 	border: 0;
 }
 
+/* WordPress rings it in blue, on every click too. */
+.corex-admin .button-link:focus {
+	color: var(--corex-admin-link);
+	box-shadow: none;
+}
+
+.corex-admin .button-link:focus-visible {
+	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
+	outline-offset: var(--corex-admin-focus-offset);
+}
+
+/* WordPress keeps a small button for a table row. The kit draws one height,
+   so a row's button is as tall as any other (spec 133, FR-002). */
+.corex-admin button.button.button-small,
+.corex-admin a.button.button-small {
+	min-block-size: var(--corex-admin-control-height);
+	padding: var(--corex-admin-space-xs) var(--corex-admin-space-md);
+	font-size: var(--corex-admin-font-sm);
+	line-height: var(--corex-admin-line-tight);
+}
+
+/* A button that removes something: its edge and its word say so, on the
+   ground behind it. */
+.corex-admin button.button.corex-danger,
+.corex-admin button.button.corex-danger:is(:hover, :focus) {
+	color: var(--corex-admin-error);
+	background: transparent;
+	border-color: var(--corex-admin-error);
+}
+
+.corex-admin button.button.corex-danger:hover {
+	background: var(--corex-admin-surface-alt);
+}
+
 .corex-admin .button-link.corex-danger,
 .corex-admin .corex-data__delete {
 	color: var(--corex-admin-error);
@@ -1034,7 +1059,7 @@ body.corex-admin-screen .corex-admin__shell {
 }
 
 /* Gutenberg's own sizes are 32px and 36px with 2px corners. */
-.corex-admin .components-button:is(.is-primary, .is-secondary):not(.is-small),
+.corex-admin .components-button:is(.is-primary, .is-secondary),
 .corex-admin .corex-inbox__pagination .components-button {
 	justify-content: center;
 	block-size: auto;
@@ -1128,6 +1153,19 @@ body.corex-admin-screen .corex-admin__shell {
 	color: var(--corex-admin-action-ink);
 }
 
+/* As a removing `.button` above. Gutenberg colours the border again for each
+   state, so the states are named, as on `.is-secondary`. */
+.corex-admin .components-button.is-secondary.is-destructive,
+.corex-admin .components-button.is-secondary.is-destructive:is(:hover, :focus, :active, :disabled, [aria-disabled="true"]):not(.is-link, .is-tertiary) {
+	color: var(--corex-admin-error);
+	background: transparent;
+	border-color: var(--corex-admin-error);
+}
+
+.corex-admin .components-button.is-secondary.is-destructive:hover:not(:disabled, [aria-disabled="true"], .is-link, .is-tertiary) {
+	background: var(--corex-admin-surface-alt);
+}
+
 .corex-admin :where(button, input, select, textarea):disabled,
 .corex-admin [aria-disabled="true"] {
 	opacity: var(--corex-admin-disabled-opacity);
@@ -1146,6 +1184,14 @@ body.corex-admin-screen .corex-admin__shell {
 /* A button that says "Saving…" has something to read, so it is not dimmed. */
 .corex-admin [aria-disabled="true"][aria-busy="true"] {
 	opacity: 1;
+}
+
+/* An iPhone zooms the page into a field whose text is under 16px. */
+@media (max-width: 782px) {
+
+	.corex-admin :is(input, select, textarea) {
+		font-size: 1rem;
+	}
 }
 
 .corex-admin input:not([type]),
@@ -1193,14 +1239,19 @@ body.corex-admin-screen .corex-admin__shell {
 	   match the input control height. */
 	line-height: normal;
 	padding-inline-end: var(--corex-admin-space-xl);
-	background-image: url(../icons/chevron-down.svg);
+
+	/* Drawn from the text colour, so it follows the theme; a picture of a
+	   chevron cannot. */
+	background-image:
+		linear-gradient(45deg, transparent 40%, var(--corex-admin-text-muted) 40% 60%, transparent 60%),
+		linear-gradient(-45deg, transparent 40%, var(--corex-admin-text-muted) 40% 60%, transparent 60%);
 	background-repeat: no-repeat;
-	background-position: right var(--corex-admin-space-sm) center;
-	background-size: 14px;
+	background-position: right 0.9375rem center, right 0.625rem center;
+	background-size: 0.3125rem 0.3125rem;
 }
 
 [dir="rtl"] .corex-admin select {
-	background-position: left var(--corex-admin-space-sm) center;
+	background-position: left 0.625rem center, left 0.9375rem center;
 }
 
 /* Readable native <select> options in dark/light on every admin page. Browsers
@@ -1258,6 +1309,13 @@ body.corex-admin-screen .corex-admin__shell {
 	outline-offset: var(--corex-admin-focus-offset);
 }
 
+/* A refused field: its edge says so in every state, beside the sentence
+   under it that says why. */
+.corex-admin :is(input, select, textarea)[aria-invalid="true"],
+.corex-admin :is(input, select, textarea)[aria-invalid="true"]:is(:hover, :focus) {
+	border-color: var(--corex-admin-error);
+}
+
 /* Checkboxes and radios, drawn by CoreX.
    wp-admin's forms.css gives both `appearance: none` and paints them itself,
    checked in the admin theme's blue with a white SVG tick, so an
@@ -1300,7 +1358,7 @@ body.corex-admin-screen .corex-admin__shell {
 }
 
 .corex-admin input[type="checkbox"]:not(.corex-switch__input) {
-	border-radius: var(--corex-admin-radius-xs);
+	border-radius: 0.25rem; /* corex-token-allow: the drawn corner of an 18px box */
 }
 
 .corex-admin input:is([type="checkbox"], [type="radio"]):not(.corex-switch__input):hover {
@@ -1311,6 +1369,11 @@ body.corex-admin-screen .corex-admin__shell {
 .corex-admin input[type="radio"]:checked {
 	background: var(--corex-admin-action);
 	border-color: var(--corex-admin-action);
+}
+
+/* On a selected row's tint the brass alone is under 3:1. */
+.corex-admin tr.is-selected input[type="checkbox"]:not(.corex-switch__input) {
+	border-color: var(--corex-admin-text-muted);
 }
 
 /* The mark fills the box (a grid item stretches) and is cut to shape. */
@@ -2121,34 +2184,72 @@ body.corex-admin-screen .corex-admin__shell {
 	mask-image: url(../icons/nav-access.svg);
 }
 
-/* Shared CoreX tab strip (AdminPage::tabs) — tokenized, no default links,
-   hover/active/focus with no layout shift, RTL-correct. */
-.corex-admin__tabs {
+/* Tabs: one part for every strip (spec 133, FR-002). The current one has the
+   line and the text colour. The ring is drawn inside the tab, so a strip that
+   scrolls sideways does not cut it. */
+.corex-admin :is(
+	.corex-admin__tabs, .corex-settings-tabs, .corex-email-app__tabs,
+	.corex-data-models__tabs, .corex-notifications-screen__views,
+	.corex-flows-app__views
+) {
 	display: flex;
 	flex-wrap: wrap;
 	gap: var(--corex-admin-space-2xs);
-	margin-block-end: var(--corex-admin-space-lg);
 	border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border);
 }
 
-.corex-admin .corex-admin__tab {
-	padding-block: var(--corex-admin-space-xs);
-	padding-inline: var(--corex-admin-space-md);
-	font-weight: 600;
-	text-decoration: none;
-	border-block-end: 2px solid transparent;
-	margin-block-end: -1px;
-	transition:
-		color var(--corex-admin-motion-fast) ease,
-		border-color var(--corex-admin-motion-fast) ease;
+.corex-admin__tabs {
+	margin-block-end: var(--corex-admin-space-lg);
+}
+
+.corex-admin :is(
+	.corex-admin__tab, .corex-settings-tab, .corex-email-app__tabs button,
+	.corex-data-models__tabs button, .corex-notifications-screen__view,
+	.corex-flows-app__views button
+) {
 	display: inline-flex;
 	align-items: center;
 	min-block-size: var(--corex-admin-touch-target);
+	margin-block-end: calc(-1 * var(--corex-admin-border-width));
+	padding: 0 var(--corex-admin-space-sm);
+	color: var(--corex-admin-text-muted);
+	background: transparent;
+	border: 0;
+	border-block-end: 2px solid transparent;
+	border-radius: 0;
+	font-family: var(--corex-admin-font-display);
+	font-size: var(--corex-admin-font-sm);
+	font-weight: 600;
+	line-height: var(--corex-admin-line-tight);
+	text-decoration: none;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: color var(--corex-admin-motion-fast) ease, border-color var(--corex-admin-motion-fast) ease;
 }
 
-.corex-admin .corex-admin__tab:hover,
-.corex-admin .corex-admin__tab:focus-visible {
-	text-decoration: none;
+.corex-admin :is(
+	.corex-admin__tab, .corex-settings-tab, .corex-email-app__tabs button,
+	.corex-data-models__tabs button, .corex-notifications-screen__view,
+	.corex-flows-app__views button
+):is(:hover, .is-active) {
+	color: var(--corex-admin-text);
+}
+
+.corex-admin :is(
+	.corex-admin__tab, .corex-settings-tab, .corex-email-app__tabs button,
+	.corex-data-models__tabs button, .corex-notifications-screen__view,
+	.corex-flows-app__views button
+).is-active {
+	border-block-end-color: var(--corex-admin-chart);
+}
+
+.corex-admin :is(
+	.corex-admin__tab, .corex-settings-tab, .corex-email-app__tabs button,
+	.corex-data-models__tabs button, .corex-notifications-screen__view,
+	.corex-flows-app__views button
+):focus-visible {
+	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
+	outline-offset: calc(-1 * var(--corex-admin-focus-width));
 }
 
 /* The page's link rule reaches these too, so their colours carry its weight. */
@@ -2160,15 +2261,55 @@ body.corex-admin-screen .corex-admin__shell {
 	color: var(--corex-admin-text);
 }
 
-.corex-admin .corex-admin__tabs .corex-admin__tab.is-active {
-	border-block-end-color: var(--corex-admin-chart);
-}
-
 @media (prefers-reduced-motion: reduce) {
 
-	.corex-admin .corex-admin__tab {
+	.corex-admin :is(
+		.corex-admin__tab, .corex-settings-tab, .corex-email-app__tabs button,
+		.corex-data-models__tabs button, .corex-notifications-screen__view,
+		.corex-flows-app__views button
+	) {
 		transition: none;
 	}
+}
+
+/* A choice of two or three views of one thing, in a box. The current one has
+   the drawn ground and a line round it: the ground alone is too close to the
+   box's to say so (spec 133, FR-006). */
+.corex-admin :is(.corex-inbox__views, .corex-email-app__segmented) {
+	display: inline-flex;
+	padding: 0.1875rem; /* corex-token-allow: the drawn inset of the box */
+	background: var(--corex-admin-surface-raised);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
+	border-radius: var(--corex-admin-radius-md);
+}
+
+.corex-admin :is(.corex-inbox__view, .corex-email-app__segmented button) {
+	min-block-size: 2rem;
+	padding: 0 var(--corex-admin-space-sm);
+	color: var(--corex-admin-text-muted);
+	background: transparent;
+	border: 0;
+	border-radius: var(--corex-admin-radius-xs);
+	font-family: var(--corex-admin-font-display);
+	font-size: 0.8125rem; /* corex-token-allow: the drawn size, between two steps */
+	font-weight: 600;
+	line-height: var(--corex-admin-line-tight);
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.corex-admin :is(.corex-inbox__view, .corex-email-app__segmented button):is(:hover, .is-active, [aria-pressed="true"]) {
+	color: var(--corex-admin-text);
+}
+
+.corex-admin :is(.corex-inbox__view, .corex-email-app__segmented button):is(.is-active, [aria-pressed="true"]) {
+	background: var(--corex-admin-track);
+	box-shadow: inset 0 0 0 var(--corex-admin-border-width) var(--corex-admin-field-edge);
+}
+
+.corex-admin :is(.corex-inbox__view, .corex-email-app__segmented button):focus-visible {
+	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
+	outline-offset: var(--corex-admin-focus-offset);
 }
 
 .corex-admin__nav-icon--blog {
@@ -2504,7 +2645,6 @@ body.corex-admin-screen .corex-admin__shell {
 		transition: none;
 	}
 }
-
 
 /* CorexDialog (spec 103) — a decision asked in front of the screen.
 
@@ -2855,18 +2995,6 @@ body.corex-admin-screen .corex-admin__shell {
 	gap: var(--corex-admin-space-xs);
 }
 
-.corex-admin .corex-export__tag {
-	padding-inline: var(--corex-admin-space-xs);
-	color: var(--corex-admin-warning);
-	border-radius: var(--corex-admin-radius-pill);
-	font-size: var(--corex-admin-font-xs);
-	font-weight: 600;
-	display: inline-flex;
-	align-items: center;
-	min-block-size: 1.5rem;
-	border: var(--corex-admin-border-width) solid var(--corex-admin-warning);
-}
-
 /* The file type, and beside it whatever that type lets a person choose. */
 .corex-admin .corex-export__format {
 	display: grid;
@@ -2878,9 +3006,9 @@ body.corex-admin-screen .corex-admin__shell {
 	align-items: flex-start;
 	padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);
 	background: var(--corex-admin-surface-raised);
-	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning);
 	border-radius: var(--corex-admin-radius-md);
 	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
+	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning);
 }
 
 .corex-admin .corex-export__outcome {
@@ -3386,6 +3514,13 @@ body.corex-admin-screen .corex-admin__shell {
 	field-sizing: content;
 }
 
+@media (max-width: 782px) {
+
+	.corex-admin .corex-copy-field__value {
+		font-size: 1rem;
+	}
+}
+
 .corex-admin .corex-copy-field__row .button {
 	flex-shrink: 0;
 	min-block-size: var(--corex-admin-control-height);
@@ -3483,11 +3618,10 @@ body.corex-admin-screen .corex-admin__shell {
 
 .corex-admin .corex-toggle__state,
 .corex-admin .corex-switch__state {
-	font-family: var(--corex-admin-font-mono);
 	font-size: var(--corex-admin-font-xs);
 	font-weight: 600;
-	letter-spacing: var(--corex-admin-letter-wide);
-	text-transform: uppercase;
+	font-family: var(--corex-admin-font-body);
+	line-height: 1.4;
 }
 
 .corex-admin .corex-toggle[aria-checked="true"] .corex-toggle__track {
@@ -3585,20 +3719,8 @@ body.corex-admin-screen .corex-admin__shell {
    (spec 117, US-SHL-06): a chip beside the title, a sentence under the
    header, and every control in the content shown as unavailable. */
 .corex-admin__chip {
-	display: inline-flex;
 	margin-inline-start: var(--corex-admin-space-sm);
-	padding-block: 0;
-	padding-inline: var(--corex-admin-space-xs);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
-	border-radius: var(--corex-admin-radius-pill);
-	color: var(--corex-admin-text-muted);
-	font-family: var(--corex-admin-font-mono);
-	font-size: var(--corex-admin-font-xs);
-	font-weight: 600;
-	letter-spacing: var(--corex-admin-letter-wide);
 	vertical-align: middle;
-	align-items: center;
-	min-block-size: 1.5rem;
 }
 
 .corex-readonly-note {
@@ -3627,26 +3749,201 @@ body.corex-admin-screen .corex-admin__shell {
 }
 
 /* ---------------------------------------------------------------------------
+   Chips (spec 133, FR-002): one part for every small word in an outline. The
+   word is the text colour, so it holds 4.5:1 in both themes. A chip that says
+   a state takes the state's tone on its edge and its icon (3:1), and no state
+   is told by the tone alone. A screen places a chip and never draws one.
+   ------------------------------------------------------------------------- */
+.corex-admin :is(
+	.corex-admin__chip, .corex-state-chip, .corex-badge, .corex-export__tag,
+	.corex-notification__severity, .corex-inbox__status,
+	.corex-inbox__row-button em, .corex-addons__philosophy-tag,
+	.corex-addon-card__chips li, .corex-access__chip, .corex-access__window,
+	.corex-access__origin, .corex-email-app__badge, .corex-flow-list__state,
+	.corex-flow-list__source, .corex-data-models__access,
+	.corex-data-models__capabilities span, .corex-data__qb,
+	.corex-overview__env-version, .corex-overview__count, .corex-overview__pill,
+	.corex-opsec__mode-pill, .corex-security__count, .corex-blog-pro__flag
+) {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.375rem;
+	min-block-size: 1.5rem;
+	padding: 0 0.625rem;
+	color: var(--corex-admin-text);
+	background: transparent;
+	border: var(--corex-admin-border-width) solid var(--corex-admin-field-edge);
+	border-radius: var(--corex-admin-radius-pill);
+	font-family: var(--corex-admin-font-body);
+	font-size: var(--corex-admin-font-xs);
+	font-style: normal;
+	font-weight: 600;
+	line-height: 1.2;
+	letter-spacing: 0;
+	text-transform: none;
+	white-space: nowrap;
+}
+
+.corex-admin :is(
+	.corex-badge--success, .corex-badge.is-configured,
+	.corex-notification__severity.is-success, .corex-inbox__status.is-replied,
+	.corex-inbox__status.is-closed, .corex-email-app__badge.is-sent,
+	.corex-email-app__badge.is-captured, .corex-flow-list__state.is-published,
+	.corex-data-models__access.is-allowed
+) {
+	border-color: var(--corex-admin-success);
+}
+
+.corex-admin :is(
+	.corex-inbox__status.is-in_progress, .corex-flow-list__state.is-draft,
+	.corex-badge.is-needs_setup, .corex-badge--warning,
+	.corex-badge--tier-requires_woocommerce,
+	.corex-notification__severity.is-warning,
+	.corex-notification__severity.is-action, .corex-inbox__row-button em,
+	.corex-access__chip.is-warning, .corex-access__chip.is-locked,
+	.corex-export__tag, .corex-blog-pro__flag
+) {
+	border-color: var(--corex-admin-warning);
+}
+
+.corex-admin :is(
+	.corex-badge--danger, .corex-badge.is-error,
+	.corex-notification__severity.is-critical,
+	.corex-notification__severity.is-error, .corex-inbox__status.is-spam,
+	.corex-access__chip.is-danger, .corex-email-app__badge.is-failed,
+	.corex-email-app__badge.is-rejected, .corex-flow-list__state.is-expired,
+	.corex-data-models__access.is-denied
+) {
+	border-color: var(--corex-admin-error);
+}
+
+.corex-admin :is(
+	.corex-inbox__status.is-new, .corex-email-app__badge:not(.is-sent,
+	.is-captured, .is-failed, .is-rejected),
+	.corex-flow-list__state.is-scheduled,
+	.corex-notification__severity.is-information
+) {
+	border-color: var(--corex-admin-info);
+}
+
+/* The two edges that mark a choice, not a state. */
+.corex-admin :is(
+	.corex-badge--tier-recommended, .corex-access__origin.is-custom,
+	.corex-flow-list__source.is-visual_flow
+) {
+	border-color: var(--corex-admin-chart);
+}
+
+/* The icon is a box made of its own border, which inherits the chip's edge:
+   one list of tones, not two. A mask cuts it to shape; with none it is the dot
+   of a new thing. */
+.corex-admin :is(
+	.corex-badge--success, .corex-badge.is-configured,
+	.corex-notification__severity.is-success, .corex-inbox__status.is-replied,
+	.corex-inbox__status.is-closed, .corex-email-app__badge.is-sent,
+	.corex-email-app__badge.is-captured, .corex-flow-list__state.is-published,
+	.corex-data-models__access.is-allowed, .corex-inbox__status.is-in_progress,
+	.corex-flow-list__state.is-draft, .corex-badge.is-needs_setup,
+	.corex-badge--warning, .corex-badge--tier-requires_woocommerce,
+	.corex-notification__severity.is-warning,
+	.corex-notification__severity.is-action, .corex-inbox__row-button em,
+	.corex-access__chip.is-warning, .corex-access__chip.is-locked,
+	.corex-export__tag, .corex-blog-pro__flag, .corex-badge--danger,
+	.corex-badge.is-error, .corex-notification__severity.is-critical,
+	.corex-notification__severity.is-error, .corex-inbox__status.is-spam,
+	.corex-access__chip.is-danger, .corex-email-app__badge.is-failed,
+	.corex-email-app__badge.is-rejected, .corex-flow-list__state.is-expired,
+	.corex-data-models__access.is-denied, .corex-inbox__status.is-new,
+	.corex-email-app__badge:not(.is-sent, .is-captured, .is-failed,
+	.is-rejected), .corex-flow-list__state.is-scheduled,
+	.corex-notification__severity.is-information
+)::before {
+	content: "";
+	flex: none;
+	box-sizing: border-box;
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
+	border: 0.4375rem solid;
+	border-color: inherit;
+	-webkit-mask: no-repeat center / contain;
+	mask: no-repeat center / contain;
+}
+
+.corex-admin :is(
+	.corex-inbox__status.is-new, .corex-email-app__badge:not(.is-sent,
+	.is-captured, .is-failed, .is-rejected),
+	.corex-flow-list__state.is-scheduled,
+	.corex-notification__severity.is-information
+)::before {
+	inline-size: 0.5rem;
+	block-size: 0.5rem;
+	border-width: 0.25rem;
+	border-radius: var(--corex-admin-radius-pill);
+}
+
+.corex-admin :is(
+	.corex-badge--success, .corex-badge.is-configured,
+	.corex-notification__severity.is-success, .corex-inbox__status.is-replied,
+	.corex-inbox__status.is-closed, .corex-email-app__badge.is-sent,
+	.corex-email-app__badge.is-captured, .corex-flow-list__state.is-published,
+	.corex-data-models__access.is-allowed
+)::before {
+	-webkit-mask-image: url(../icons/state-done.svg);
+	mask-image: url(../icons/state-done.svg);
+}
+
+.corex-admin :is(
+	.corex-inbox__status.is-in_progress, .corex-flow-list__state.is-draft,
+	.corex-badge.is-needs_setup
+)::before {
+	-webkit-mask-image: url(../icons/state-pending.svg);
+	mask-image: url(../icons/state-pending.svg);
+}
+
+.corex-admin :is(
+	.corex-badge--warning, .corex-badge--tier-requires_woocommerce,
+	.corex-notification__severity.is-warning,
+	.corex-notification__severity.is-action, .corex-inbox__row-button em,
+	.corex-access__chip.is-warning, .corex-access__chip.is-locked,
+	.corex-export__tag, .corex-blog-pro__flag
+)::before {
+	-webkit-mask-image: url(../icons/state-attention.svg);
+	mask-image: url(../icons/state-attention.svg);
+}
+
+.corex-admin :is(
+	.corex-badge--danger, .corex-badge.is-error,
+	.corex-notification__severity.is-critical,
+	.corex-notification__severity.is-error, .corex-inbox__status.is-spam,
+	.corex-access__chip.is-danger, .corex-email-app__badge.is-failed,
+	.corex-email-app__badge.is-rejected, .corex-flow-list__state.is-expired,
+	.corex-data-models__access.is-denied
+)::before {
+	-webkit-mask-image: url(../icons/state-failed.svg);
+	mask-image: url(../icons/state-failed.svg);
+}
+
+/* A state that asks for nothing: the outline stays quiet. */
+.corex-admin :is(.corex-inbox__status.is-archived, .corex-flow-list__state.is-closed)::before {
+	content: "";
+	flex: none;
+	box-sizing: border-box;
+	inline-size: 0.875rem;
+	block-size: 0.875rem;
+	border: 0.4375rem solid;
+	border-color: inherit;
+	-webkit-mask: url(../icons/state-inapplicable.svg) no-repeat center / contain;
+	mask: url(../icons/state-inapplicable.svg) no-repeat center / contain;
+}
+
+/* ---------------------------------------------------------------------------
    State chip (spec 118, US-INS-02): one look for a state wherever it is shown.
    An icon and a word, in the state's tone. The word is the text colour, so it
    holds 4.5:1 in both themes; the tone is the icon and the edge (3:1). No state
    is told by colour alone: each has its own icon.
    ------------------------------------------------------------------------- */
 .corex-admin .corex-state-chip {
-	display: inline-flex;
 	flex: none;
-	align-items: center;
-	gap: var(--corex-admin-space-2xs);
-	min-block-size: 1.5rem;
-	padding: 0 var(--corex-admin-space-xs);
-	color: var(--corex-admin-text);
-	background: transparent;
-	border: var(--corex-admin-border-width) solid var(--corex-admin-text-muted);
-	border-radius: var(--corex-admin-radius-pill);
-	font-size: var(--corex-admin-font-xs);
-	font-weight: 600;
-	line-height: 1.2;
-	white-space: nowrap;
 }
 
 .corex-admin .corex-state-chip__icon {

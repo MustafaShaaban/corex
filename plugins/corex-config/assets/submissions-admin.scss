@@ -320,12 +320,6 @@
 
 .corex-admin .corex-inbox__row-button em {
 	inline-size: fit-content;
-	padding-inline: var(--corex-admin-space-xs);
-	color: var(--corex-admin-warning);
-	border-radius: var(--corex-admin-radius-pill);
-	font-size: var(--corex-admin-font-xs);
-	font-style: normal;
-	border: var(--corex-admin-border-width) solid var(--corex-admin-warning);
 }
 
 .corex-admin .corex-inbox__row-button > .corex-inbox__unread {
@@ -340,36 +334,6 @@
 
 .corex-admin tr:not(.is-unread) .corex-inbox__unread {
 	display: none;
-}
-
-.corex-admin .corex-inbox__status {
-	display: inline-flex;
-	padding: 0 var(--corex-admin-space-xs);
-	color: var(--corex-admin-text);
-	background: transparent;
-	border-radius: var(--corex-admin-radius-pill);
-	font-size: var(--corex-admin-font-xs);
-	font-weight: 700;
-	align-items: center;
-	min-block-size: 1.5rem;
-	border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
-}
-
-.corex-admin .corex-inbox__status.is-new,
-.corex-admin .corex-inbox__status.is-in_progress {
-	color: var(--corex-admin-info);
-	border-color: var(--corex-admin-info);
-}
-
-.corex-admin .corex-inbox__status.is-replied,
-.corex-admin .corex-inbox__status.is-closed {
-	color: var(--corex-admin-success);
-	border-color: var(--corex-admin-success);
-}
-
-.corex-admin .corex-inbox__status.is-spam {
-	color: var(--corex-admin-error);
-	border-color: var(--corex-admin-error);
 }
 
 /* Notification-delivery badge: icon + text so the state never relies on
@@ -635,7 +599,6 @@
 	border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border);
 }
 
-
 @media (max-width: 480px) { /* corex-token-allow: compact mobile breakpoint */
 	.corex-admin .corex-inbox__header,
 	.corex-admin .corex-inbox__bulk,
@@ -651,38 +614,7 @@
  * filters and the same table.
  */
 .corex-admin .corex-inbox__views {
-	display: inline-flex;
 	justify-self: start;
-	gap: var(--corex-admin-space-2xs);
-	padding: var(--corex-admin-space-2xs);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
-	border-radius: var(--corex-admin-radius-md);
-	background: var(--corex-admin-surface);
-}
-
-.corex-admin .corex-inbox__view {
-	min-block-size: var(--corex-admin-control-height);
-	padding-block: 0;
-	padding-inline: var(--corex-admin-space-md);
-	border: 0;
-	border-radius: var(--corex-admin-radius-sm);
-	color: var(--corex-admin-text-muted);
-	background: transparent;
-	font: inherit;
-	font-size: var(--corex-admin-font-sm);
-	cursor: pointer;
-}
-
-.corex-admin .corex-inbox__view[aria-pressed="true"] {
-	color: var(--corex-admin-text);
-	background: var(--corex-admin-track);
-	font-weight: 600;
-	box-shadow: inset 0 0 0 var(--corex-admin-border-width) var(--corex-admin-field-edge);
-}
-
-.corex-admin .corex-inbox__view:focus-visible {
-	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
-	outline-offset: var(--corex-admin-focus-offset);
 }
 
 /* A notice with something to do beside what it says: "Undo". */

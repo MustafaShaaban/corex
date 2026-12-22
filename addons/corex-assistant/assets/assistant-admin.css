@@ -113,6 +113,12 @@
 		grid-template-columns: 1fr;
 	}
 
+	/* Room for a focus ring: a box that scrolls cuts what leaves it. */
+	.corex-assistant-services-wrap {
+		margin-inline: calc(-1 * var(--corex-admin-space-xs));
+		padding-inline: var(--corex-admin-space-xs);
+	}
+
 	/* On a phone each service is a block of its own: every field carries
 	   its service's name. */
 	.corex-assistant-services,

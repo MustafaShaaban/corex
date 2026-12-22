@@ -275,9 +275,16 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   is brass with a dark word in both themes, and brass is never a text colour: links, current lines and field edges have
   colours of their own that meet contrast. Buttons and fields are 40px tall (44px on a phone), a checkbox is 18px, cards
   have one line and no shadow, a state is an outlined chip, and the focus ring is 3px wide and 2px away everywhere.
-  Layouts and names are as they were. Emails, the theme, the Maintenance page and the plain Coming soon page do not change.
+  Layouts and names are as they were. Emails, the theme, the Maintenance page, the plain Coming soon page and the bar over
+  a site in preview do not change.
 
 ### Fixed
+
+- **Old faults in the admin's parts, fixed with the new look** (spec 133 slice 1, FR-002, FR-004, FR-006). In the dark, the links
+  under the sign-in form and the help text of a form flow had too little contrast. The focus ring was cut off on the
+  Email Studio tabs, the access matrix and the Assistant's services on a phone. On a phone, "Mark all as read" was off
+  the screen, and an iPhone zoomed into every field. The buttons that move or remove a flow's fields, and Blog Pro's
+  Refresh, looked like the browser's own.
 
 - **The Inbox's count is marked as loading while it loads,** as its list already was, so a screen reader is told the same of
   both. It showed only on a slow server.

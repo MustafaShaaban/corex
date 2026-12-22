@@ -20,6 +20,7 @@ use Corex\Tests\Support\ThemeContract;
 
 const BRAND_CONTRACT_ADMIN_CSS = 'plugins/corex-core/assets/css/corex-admin-tokens.css';
 const BRAND_CONTRACT_VISITOR_CSS = 'plugins/corex-core/assets/css/corex-visitor-page.css';
+const BRAND_CONTRACT_BAR_CSS = 'plugins/corex-config/assets/css/coming-soon-bar.css';
 
 /** @return array<string,mixed> */
 function brand_contract(): array
@@ -168,9 +169,16 @@ it('holds the visitor pages at the brand\'s values, dark, light and by the syste
         }
     }
 
+    // The shared sheet draws a field's edge and a mark in two colours the brand does not have. The
+    // admin's own light rules are as heavy as these, so each block says them again.
+    foreach ($sets as $mode => $set) {
+        expect(brand_contract_resolve($set, '--corex-admin-field-edge'))->toBe(brand_contract_normal($set['--corex-admin-border-strong']), $mode)
+            ->and(brand_contract_resolve($set, '--corex-admin-chart'))->toBe(brand_contract_normal($set['--corex-admin-action']), $mode);
+    }
+
     // What the two pages were drawn with before the admin had colours of its own.
     expect($differences)->toBe([])
-        ->and($listed)->toBe(count($sets['light']))
+        ->and($listed)->toBe(count($sets['light']) - 2)
         ->and($sets['system'])->toBe($sets['light'])
         ->and($sets['dark']['--corex-admin-shell'])->toBe('#0d0e11')
         ->and($sets['dark']['--corex-admin-action'])->toBe('#c9a25e')
@@ -185,6 +193,28 @@ it('gives the visitor pages every admin colour the standalone sheet draws with (
     $held = array_keys(brand_contract_visitor()['dark']);
 
     expect(array_values(array_diff(array_intersect(array_unique($used[1]), $admin), $held)))->toBe([]);
+});
+
+// Spec 133, FR-005: the bar above the site is seen by whoever was given a preview link.
+it('holds the Coming soon bar at the brand\'s values, dark and light', function () {
+    $css = (string) file_get_contents(ThemeContract::root() . '/' . BRAND_CONTRACT_BAR_CSS);
+    preg_match_all('/var\((--corex-admin-[a-z0-9-]+)\)/', $css, $used);
+    $sets = brand_contract_sets(BRAND_CONTRACT_BAR_CSS, [
+        'dark' => "\n.corex-admin.corex-coming-soon-bar {",
+        'light' => "\t.corex-admin.corex-coming-soon-bar {",
+    ]);
+    $admin = array_column(brand_contract()['admin'], 'admin');
+    $brand = array_column(brand_contract()['colors'], null, 'visitor');
+    $coloured = array_values(array_intersect(array_unique($used[1]), $admin));
+
+    expect($coloured)->not->toBe([])
+        ->and($css)->toMatch('/@media \(prefers-color-scheme: light\) \{\s*\.corex-admin\.corex-coming-soon-bar \{/');
+    foreach ($sets as $mode => $set) {
+        expect(array_values(array_diff($coloured, array_keys($set))))->toBe([], $mode);
+        foreach ($set as $property => $value) {
+            expect(brand_contract_normal($value))->toBe(brand_contract_normal($brand[$property][$mode]), "{$mode} {$property}");
+        }
+    }
 });
 
 it('gives Light and System on a light computer the same admin', function () {

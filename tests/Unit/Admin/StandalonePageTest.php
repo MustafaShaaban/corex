@@ -21,6 +21,11 @@ beforeEach(function () {
     Functions\when('esc_attr')->returnArg();
     Functions\when('esc_html')->returnArg();
     Functions\when('esc_url')->returnArg();
+
+    // A test that ran before this one may have defined it, and then it has to answer.
+    if (function_exists('is_rtl')) {
+        Functions\when('is_rtl')->justReturn(false);
+    }
 });
 
 function standalonePage(): StandalonePage

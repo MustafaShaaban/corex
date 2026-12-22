@@ -1,4 +1,5 @@
 import { __ } from '@wordpress/i18n';
+import { showWhole } from '../admin/showWhole.js';
 
 const STAGES = [
 	[ 'form', __( 'Form', 'corex' ) ],
@@ -21,6 +22,7 @@ export function StageRail( { active, statuses, onChange } ) {
 		<nav
 			className="corex-flow-editor__stages"
 			aria-label={ __( 'Flow stages', 'corex' ) }
+			onFocus={ showWhole }
 		>
 			{ STAGES.map( ( [ key, label ], index ) => (
 				<button

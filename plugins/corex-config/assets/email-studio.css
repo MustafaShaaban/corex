@@ -10,29 +10,6 @@
 	gap: var(--corex-admin-space-lg);
 }
 
-.corex-admin .corex-email-app__tabs {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--corex-admin-space-2xs);
-	padding-block-end: var(--corex-admin-space-xs);
-	border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border);
-}
-
-.corex-admin .corex-email-app__tabs button,
-.corex-admin .corex-email-app__segmented button {
-	min-block-size: var(--corex-admin-touch-target);
-	padding-inline: var(--corex-admin-space-md);
-	color: var(--corex-admin-text-muted);
-	background: transparent;
-	border: var(--corex-admin-border-width) solid transparent;
-	border-radius: var(--corex-admin-radius-sm);
-	font: inherit;
-	font-size: var(--corex-admin-font-sm);
-	font-weight: 600;
-	white-space: nowrap;
-	cursor: pointer;
-}
-
 .corex-admin .corex-email-app__stack {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
@@ -281,7 +258,10 @@
 	border-radius: var(--corex-admin-radius-sm);
 }
 
+/* One fact under another: side by side, a long name runs into the next. */
 .corex-admin .corex-email-app__list > li > button {
+	grid-template-columns: minmax(0, 1fr);
+	justify-items: start;
 	cursor: pointer;
 }
 
@@ -313,29 +293,6 @@
 
 .corex-admin .corex-email-app__badge {
 	align-self: start;
-	padding: 0 var(--corex-admin-space-xs);
-	color: var(--corex-admin-info);
-	background: transparent;
-	border-radius: var(--corex-admin-radius-pill);
-	font-family: var(--corex-admin-font-mono);
-	font-size: var(--corex-admin-font-xs);
-	text-transform: uppercase;
-	display: inline-flex;
-	align-items: center;
-	min-block-size: 1.5rem;
-	border: var(--corex-admin-border-width) solid var(--corex-admin-info);
-}
-
-.corex-admin .corex-email-app__badge.is-sent,
-.corex-admin .corex-email-app__badge.is-captured {
-	color: var(--corex-admin-success);
-	border-color: var(--corex-admin-success);
-}
-
-.corex-admin .corex-email-app__badge.is-failed,
-.corex-admin .corex-email-app__badge.is-rejected {
-	color: var(--corex-admin-error);
-	border-color: var(--corex-admin-error);
 }
 
 .corex-admin .corex-email-app__preview-panel > header {
@@ -348,11 +305,6 @@
 
 .corex-admin .corex-email-app__preview-panel > header p {
 	color: var(--corex-admin-text-muted);
-}
-
-.corex-admin .corex-email-app__segmented {
-	display: flex;
-	gap: var(--corex-admin-space-2xs);
 }
 
 .corex-admin .corex-email-app__preview-frame {
@@ -541,32 +493,6 @@
 	border-radius: var(--corex-admin-radius-md);
 }
 
-/* stylelint-disable no-descending-specificity --
- * Disjoint tab/list button states share the button terminal. */
-.corex-admin .corex-email-app__tabs button:hover,
-.corex-admin .corex-email-app__segmented button:hover {
-	color: var(--corex-admin-text);
-	background: var(--corex-admin-surface-raised);
-}
-
-.corex-admin .corex-email-app__tabs button.is-active,
-.corex-admin .corex-email-app__segmented button.is-active {
-	color: var(--corex-admin-text);
-	background: var(--corex-admin-action-subtle);
-	border-color: var(--corex-admin-chart);
-}
-
-/* A tab says where you are with its line, a segment with its edge. */
-.corex-admin .corex-email-app__tabs button.is-active {
-	background: transparent;
-	border-color: transparent;
-	border-block-end: calc(var(--corex-admin-border-width) * 2) solid var(--corex-admin-chart);
-	border-end-start-radius: 0;
-	border-end-end-radius: 0;
-}
-
-/* stylelint-enable no-descending-specificity */
-
 @media (max-width: 960px) { /* corex-token-allow: responsive breakpoint */
 	.corex-admin .corex-email-app__metrics {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -581,6 +507,11 @@
 	.corex-admin .corex-email-app__tabs {
 		flex-wrap: nowrap;
 		overflow-x: auto;
+	}
+
+	/* A row that scrolls cuts what hangs over its edge, the focus ring too. */
+	.corex-admin .corex-email-app__tabs button {
+		margin-block-end: 0;
 	}
 
 	.corex-admin .corex-email-app__metrics,

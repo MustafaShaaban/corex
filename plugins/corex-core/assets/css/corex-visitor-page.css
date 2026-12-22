@@ -58,6 +58,8 @@ body.corex-standalone.corex-admin-screen {
 		--corex-admin-border: #e2e5ea;
 		--corex-admin-border-soft: #eef0f3;
 		--corex-admin-border-strong: #c2c8d1;
+		--corex-admin-field-edge: var(--corex-admin-border-strong);
+		--corex-admin-chart: #ad8643;
 		--corex-admin-action: #ad8643;
 		--corex-admin-action-hover: #8b6427;
 		--corex-admin-action-ink: #fff;
@@ -84,6 +86,8 @@ body.corex-standalone.corex-admin-screen.corex-appearance-light {
 	--corex-admin-border: #e2e5ea;
 	--corex-admin-border-soft: #eef0f3;
 	--corex-admin-border-strong: #c2c8d1;
+	--corex-admin-field-edge: var(--corex-admin-border-strong);
+	--corex-admin-chart: #ad8643;
 	--corex-admin-action: #ad8643;
 	--corex-admin-action-hover: #8b6427;
 	--corex-admin-action-ink: #fff;

@@ -3,7 +3,7 @@
   "authority": "theme/theme.json",
   "summary": {
     "definitions": 110,
-    "consumer_records": 1803,
+    "consumer_records": 1531,
     "retained": 89,
     "added": 10,
     "aliased": 11,
@@ -711,7 +711,7 @@
         "--corex-admin-chart",
         "--corex-admin-control-height",
         "--corex-admin-error",
-        "--corex-admin-error-soft",
+        "--corex-admin-field-edge",
         "--corex-admin-focus",
         "--corex-admin-focus-offset",
         "--corex-admin-focus-width",
@@ -736,7 +736,6 @@
         "--corex-admin-space-xs",
         "--corex-admin-state-border",
         "--corex-admin-success",
-        "--corex-admin-success-soft",
         "--corex-admin-surface-alt",
         "--corex-admin-surface-raised",
         "--corex-admin-text",
@@ -788,8 +787,6 @@
         "--corex-admin-control-height",
         "--corex-admin-disabled-opacity",
         "--corex-admin-error",
-        "--corex-admin-error-soft",
-        "--corex-admin-field-edge",
         "--corex-admin-focus",
         "--corex-admin-focus-offset",
         "--corex-admin-focus-width",
@@ -834,9 +831,7 @@
         "--corex-admin-text-muted",
         "--corex-admin-text-subtle",
         "--corex-admin-touch-target",
-        "--corex-admin-track",
-        "--corex-admin-warning",
-        "--corex-admin-warning-soft"
+        "--corex-admin-warning"
       ]
     },
     {
@@ -937,6 +932,7 @@
         "--corex-admin-text-muted",
         "--corex-admin-text-subtle",
         "--corex-admin-touch-target",
+        "--corex-admin-track",
         "--corex-admin-warning"
       ]
     }

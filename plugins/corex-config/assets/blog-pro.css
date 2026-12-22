@@ -269,14 +269,6 @@
 	color: var(--corex-admin-text);
 }
 
-/* A word, so the signal survives a monochrome display or a screen reader. */
-.corex-admin .corex-blog-pro__flag {
-	padding-inline: var(--corex-admin-space-2xs);
-	color: var(--corex-admin-warning);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-warning);
-	border-radius: var(--corex-admin-radius-pill);
-}
-
 .corex-admin .corex-blog-pro__comment-actions {
 	display: flex;
 	flex-wrap: wrap;

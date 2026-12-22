@@ -125,31 +125,160 @@ it('takes the outline off nothing that shows no ring of its own (FR-004)', funct
 it('draws every field\'s edge in the field-edge colour (FR-002, FR-004)', function () {
     // A border colour that is no 3:1 against its ground is a line between things, not a field's edge.
     expect(admin_rules_where(
-        static fn (string $selector, string $body): bool => preg_match('/(\binput\b|\btextarea\b|\bselect\b|corex-select__button|__search-input|__copy-value)(?!-|_)/', $selector) === 1
+        static fn (string $selector, string $body): bool => preg_match('/(\binput\b|\btextarea\b|\bselect\b|corex-select__button|__search-input|__copy-value|language-switcher-locales)(?!-|_)/', $selector) === 1
             && preg_match('/(file-selector-button|\.button|readonly|disabled)/', $selector) !== 1
             && preg_match('/border(-color)?:[^;]*--corex-admin-border(-strong|-soft)?\)/', $body) === 1,
     ))->toBe([]);
 });
 
 it('leaves fields and buttons to the shared stylesheet (FR-002)', function () {
-    $sheets = [
-        'plugins/corex-config/assets/forms-admin.css',
-        'plugins/corex-config/assets/forms-admin.scss',
-        'plugins/corex-config/assets/submissions-admin.css',
-        'plugins/corex-config/assets/submissions-admin.scss',
-        'plugins/corex-config/assets/email-studio.css',
-        'plugins/corex-config/assets/email-studio.scss',
-        'plugins/corex-config/assets/control-panel.css',
-        'addons/corex-guides/assets/guides.css',
+    // The part itself, and the two pages that load no admin shell to take it from.
+    $parts = ['corex-admin-shell.css', 'corex-admin-login.css', 'corex-admin-standalone.css', 'corex-visitor-page.css', 'coming-soon-bar.css'];
+    $own = [
+        // Addresses are read digit by digit, one a line: the one field drawn in the code face.
+        'plugins/corex-config/assets/operations-security.css: .corex-admin .corex-login__field textarea',
     ];
 
     // What a screen may still say of a field is where it goes and how wide it is.
-    expect(admin_rules_where(
+    expect(array_values(array_diff(admin_rules_where(
         static fn (string $selector, string $body): bool => preg_match('/(\binput\b|\btextarea\b|\bselect\b|\.button\b|\.components-button\b|__search-input)[^ ,]*(,|$)/', $selector) === 1
             && preg_match('/(checkbox"\]|radio"\])(,|$)/', $selector) !== 1
             && preg_match('/(?<![a-z-])(color|background|background-color|border|border-color|border-radius|box-shadow|outline|block-size|padding|padding-block|padding-inline|font|font-size):/', $body) === 1,
-        $sheets,
+        array_values(array_filter(
+            admin_stylesheets(),
+            static fn (string $path): bool => ! in_array(basename($path), $parts, true),
+        )),
+    ), $own)))->toBe([]);
+});
+
+it('gives a link one colour whether it was opened before or not (FR-004)', function () {
+    // No browser tells a script, or axe, that a `:visited` rule won: it can only be held here.
+    expect(admin_rules_where(
+        static fn (string $selector): bool => str_contains($selector, ':visited'),
     ))->toBe([]);
+});
+
+it('never takes a state\'s bar away with the border of the box (FR-002, FR-006)', function () {
+    // `border` sets all four sides, so after `border-inline-start` it erases it.
+    expect(admin_rules_where(
+        static fn (string $selector, string $body): bool => preg_match('/border-inline-start(-color|-width|-style)?:[^;]*;.*(?<![a-z-])border(-color|-width|-style)?:/', $body) === 1,
+    ))->toBe([]);
+});
+
+/**
+ * Every class of the admin that is a chip: a word, or an icon and a word, in a pill.
+ *
+ * @return list<string>
+ */
+function admin_chips(): array
+{
+    return [
+        '.corex-state-chip', '.corex-admin__chip', '.corex-badge', '.corex-export__tag', '.corex-notification__severity',
+        '.corex-inbox__status', '.corex-inbox__row-button em', '.corex-addons__philosophy-tag', '.corex-addon-card__chips li',
+        '.corex-access__chip', '.corex-access__window', '.corex-access__origin', '.corex-email-app__badge',
+        '.corex-flow-list__state', '.corex-flow-list__source', '.corex-data-models__access',
+        '.corex-data-models__capabilities span', '.corex-data__qb', '.corex-overview__env-version', '.corex-overview__count',
+        '.corex-overview__pill', '.corex-opsec__mode-pill', '.corex-security__count', '.corex-blog-pro__flag',
+    ];
+}
+
+it('draws every chip as one part, in the shared stylesheet (FR-002)', function () {
+    $shell = 'plugins/corex-core/assets/css/corex-admin-shell.css';
+    $part = array_values(array_filter(
+        admin_rules($shell),
+        static fn (array $rule): bool => str_contains($rule['selector'], ' .corex-state-chip,') && str_contains($rule['body'], 'min-block-size'),
+    ));
+
+    expect($part)->toHaveCount(1);
+    foreach (admin_chips() as $chip) {
+        expect($part[0]['selector'])->toContain($chip);
+    }
+    expect($part[0]['body'])->toContain(
+        'min-block-size: 1.5rem',
+        'padding: 0 0.625rem',
+        'border: var(--corex-admin-border-width) solid var(--corex-admin-field-edge)',
+        'border-radius: var(--corex-admin-radius-pill)',
+        'color: var(--corex-admin-text)',
+        'font-family: var(--corex-admin-font-body)',
+        'font-size: var(--corex-admin-font-xs)',
+        'font-weight: 600',
+        'text-transform: none',
+        'letter-spacing: 0',
+    );
+});
+
+it('leaves a chip\'s look to the shared stylesheet (FR-002)', function () {
+    $chips = implode('|', array_map(static fn (string $chip): string => preg_quote($chip, '/'), admin_chips()));
+
+    expect(admin_rules_where(
+        static fn (string $selector, string $body): bool => preg_match('/(' . $chips . ')(?![\w-])(\.[\w-]+|:[\w-]+)*(,|$)/', $selector) === 1
+            && preg_match('/(?<![a-z-])(color|background|background-color|border|border-color|border-radius|min-block-size|padding|padding-block|padding-inline|font|font-family|font-size|font-weight|text-transform|letter-spacing):/', $body) === 1,
+        array_values(array_filter(
+            admin_stylesheets(),
+            static fn (string $path): bool => ! str_ends_with($path, 'corex-admin-shell.css'),
+        )),
+    ))->toBe([]);
+});
+
+it('draws every row of tabs as one part, in the shared stylesheet (FR-002)', function () {
+    $tabs = [
+        '.corex-admin__tab', '.corex-settings-tab', '.corex-email-app__tabs button', '.corex-data-models__tabs button',
+        '.corex-notifications-screen__view', '.corex-flows-app__views button',
+    ];
+    $part = array_values(array_filter(
+        admin_rules('plugins/corex-core/assets/css/corex-admin-shell.css'),
+        static fn (array $rule): bool => str_contains($rule['selector'], '.corex-settings-tab') && str_contains($rule['body'], 'min-block-size'),
+    ));
+
+    expect($part)->toHaveCount(1);
+    foreach ($tabs as $tab) {
+        expect($part[0]['selector'])->toContain($tab);
+    }
+    expect($part[0]['body'])->toContain(
+        'min-block-size: var(--corex-admin-touch-target)',
+        'padding: 0 var(--corex-admin-space-sm)',
+        'font-family: var(--corex-admin-font-display)',
+        'font-size: var(--corex-admin-font-sm)',
+        'font-weight: 600',
+    );
+});
+
+it('marks a refused field on every screen, at rest, under the pointer and in focus (FR-002)', function () {
+    $refused = array_values(array_filter(
+        admin_rules('plugins/corex-core/assets/css/corex-admin-shell.css'),
+        static fn (array $rule): bool => str_contains($rule['selector'], '[aria-invalid="true"]')
+            && $rule['body'] === 'border-color: var(--corex-admin-error);',
+    ));
+
+    expect($refused)->toHaveCount(1)
+        ->and($refused[0]['selector'])->toContain(':is(input, select, textarea)', ':hover', ':focus');
+});
+
+it('answers the greys and blues WordPress writes into the page (FR-002, FR-004)', function () {
+    // Each is an ID or a tag and a class in WordPress's own sheets, so the general rule never reached it.
+    $says = static fn (string $path, string $selector, string $declaration): array => array_filter(
+        admin_rules($path),
+        static fn (array $rule): bool => $rule['selector'] === $selector && str_contains($rule['body'], $declaration),
+    );
+    $shell = 'plugins/corex-core/assets/css/corex-admin-shell.css';
+    $login = 'plugins/corex-core/assets/css/corex-admin-login.css';
+
+    expect($says($shell, '.corex-admin p.description', 'color: var(--corex-admin-text-muted);'))->toHaveCount(1)
+        ->and($says($login, 'body.login.corex-login :is(#nav, #backtoblog) a', 'color: var(--corex-admin-link);'))->toHaveCount(1)
+        ->and($says($login, 'body.login.corex-login :is(#nav, #backtoblog) a:hover', 'color: var(--corex-admin-link-hover);'))->toHaveCount(1)
+        ->and($says($login, 'body.login.corex-login .wp-tooltip__toggle', 'color: var(--corex-admin-text-muted);'))->toHaveCount(1);
+});
+
+it('writes a field at 16px on a phone, so an iPhone does not zoom into it (FR-002)', function () {
+    $css = (string) file_get_contents(ThemeContract::root() . '/plugins/corex-core/assets/css/corex-admin-shell.css');
+    $fields = array_values(array_filter(
+        admin_rules('plugins/corex-core/assets/css/corex-admin-shell.css'),
+        static fn (array $rule): bool => $rule['body'] === 'font-size: 1rem;' && str_contains($rule['selector'], 'textarea'),
+    ));
+
+    expect($fields)->toHaveCount(1)
+        ->and($fields[0]['selector'])->toContain('input', 'select')
+        ->and($css)->toMatch('/@media \(max-width: 782px\) \{[^@]*textarea[^{]*\{\s*font-size: 1rem;/');
 });
 
 it('rounds nothing outside the shared radii and shadows only what floats (FR-002)', function () {

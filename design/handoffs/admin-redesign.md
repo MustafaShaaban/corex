@@ -20,7 +20,8 @@ dark and light, English and Arabic. Its other tabs and its loading, empty, faile
 states are drawn once, in dark English at 1280px, and follow the same rules in the rest.
 
 **Not in scope:** emails and anything a site's visitor sees keep today's look, the Maintenance page and the plain Coming
-soon page included, although both read the admin's colours today. The sign-in page and the access-denied page are not drawn:
+soon page included, although both read the admin's colours today. So does the bar over the site that says a preview is
+private: a client with a preview link sees it. The sign-in page and the access-denied page are not drawn:
 they take the new colours and nothing else about them changes.
 
 ## The map
@@ -218,6 +219,16 @@ is a navigation landmark with named groups, and "Skip to content" comes first. N
 
 Keyboard use, a screen reader and a real phone: the drawings cannot show them, so each slice checks them on the built
 screen. The Arabic wording has not been read by a native reader.
+
+## Left for a later slice
+
+Found while slice 1 was reviewed, and not part of it.
+
+- **Slice 2, the frame.** At 1280px the pages are 1560px wide when the text is at 200%, so words are cut on Overview,
+  Assistant, Updates, Notifications, Add-ons and Settings. At 375px they are 553px and 521px wide. WordPress's menu
+  beside the CoreX rail is the first cause, and slice 2 changes it: measure again there, and give what remains to the
+  screen's own slice.
+- **Each screen's own slice.** A table as cards on a phone, and four or more tabs as one select.
 
 ## Open questions
 

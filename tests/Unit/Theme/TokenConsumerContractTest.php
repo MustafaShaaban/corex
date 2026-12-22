@@ -85,6 +85,8 @@ it('rejects unrecorded raw design values outside approved allowances', function 
                 'plugins/corex-core/assets/css/corex-admin-tokens.css',
                 // The visitor pages' own values, held to the contract's `visitor` group (spec 133, FR-005).
                 'plugins/corex-core/assets/css/corex-visitor-page.css',
+                // The preview bar a visitor sees: the same values, held by BrandContractTest (spec 133, FR-005).
+                'plugins/corex-config/assets/css/coming-soon-bar.css',
                 'plugins/corex-core/assets/css/corex-admin-shell.css',
                 'plugins/corex-core/assets/css/corex-admin-login.css',
                 'plugins/corex-core/assets/css/corex-admin-standalone.css',

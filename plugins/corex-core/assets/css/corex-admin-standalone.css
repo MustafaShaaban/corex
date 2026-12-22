@@ -259,6 +259,21 @@
 	border-color: var(--corex-admin-chart);
 }
 
+/* The kit's button on every page of this sheet but the two a visitor sees,
+   Maintenance and Coming soon, which keep their look (spec 133, FR-005). */
+.corex-standalone:not(.corex-standalone--maintenance, .corex-standalone--coming-soon) :is(.button, .corex-standalone__btn) {
+	min-block-size: var(--corex-admin-control-height);
+	font-family: var(--corex-admin-font-display);
+	font-size: var(--corex-admin-font-sm);
+}
+
+@media (max-width: 782px) {
+
+	.corex-standalone:not(.corex-standalone--maintenance, .corex-standalone--coming-soon) :is(.button, .corex-standalone__btn) {
+		min-block-size: var(--corex-admin-touch-target);
+	}
+}
+
 /* The attribute loses to any rule that sets display: the one above does. */
 .corex-standalone .button[hidden] {
 	display: none;

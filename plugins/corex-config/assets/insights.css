@@ -139,9 +139,9 @@
 	padding: var(--corex-admin-space-sm);
 	color: var(--corex-admin-error);
 	background: var(--corex-admin-surface-raised);
-	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-error);
 	border-radius: var(--corex-admin-radius-sm);
 	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
+	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-error);
 }
 
 .corex-admin .corex-insight-card__foot {

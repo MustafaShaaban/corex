@@ -214,7 +214,8 @@ CoreX's own admin screens, its login screen and the Coming soon bar read a scope
   computer is in light mode; the two are one list, checked by the brand contract test.
 - **Right to left.** Body and display text switch to IBM Plex Sans Arabic, at line heights 1.8 and 1.4.
 - **Visitor pages keep the brand's values.** The Maintenance page and the plain Coming soon page load
-  `corex-visitor-page.css` after the set, so they do not change with the admin's colours.
+  `corex-visitor-page.css` after the set, so they do not change with the admin's colours. The bar over a site in preview
+  names its values in its own sheet.
 
 Which colour does which job, for an add-on that draws its own screen:
 

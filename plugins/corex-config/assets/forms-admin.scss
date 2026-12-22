@@ -129,7 +129,9 @@
    rule below still stacks the row entirely. */
 .corex-admin .corex-flow-list__rows > li > button {
 	display: grid;
-	grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr)) minmax(0, 1fr);
+
+	/* The state is a chip on one line, so its track is the wider one. */
+	grid-template-columns: minmax(0, 2fr) minmax(0, 1.5fr) minmax(0, 0.75fr) minmax(0, 1.15fr) minmax(0, 1.1fr);
 	align-items: center;
 	gap: var(--corex-admin-space-sm);
 	inline-size: 100%;
@@ -165,16 +167,6 @@
 	font-size: var(--corex-admin-font-xs);
 }
 
-.corex-admin .corex-flow-list__state {
-	justify-self: start;
-	padding: var(--corex-admin-space-2xs) var(--corex-admin-space-xs);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
-	border-radius: var(--corex-admin-radius-pill);
-	font-size: var(--corex-admin-font-xs);
-	font-weight: 700;
-	text-transform: uppercase;
-}
-
 /* The stage being edited: a line under it, so hover and here differ. */
 /* stylelint-disable-next-line no-descending-specificity */
 .corex-admin .corex-flow-editor__stages button.is-active {
@@ -185,19 +177,9 @@
 /* Where a form came from, said in words. A form that cannot be edited here
    has to explain itself, and a colour alone would not survive a screen reader
    or a monochrome display. */
+.corex-admin .corex-flow-list__state,
 .corex-admin .corex-flow-list__source {
 	justify-self: start;
-	padding: 0 var(--corex-admin-space-xs);
-	color: var(--corex-admin-text-muted);
-	background: var(--corex-admin-surface-alt);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);
-	border-radius: var(--corex-admin-radius-pill);
-	font-size: var(--corex-admin-font-xs);
-}
-
-.corex-admin .corex-flow-list__source.is-visual_flow {
-	color: var(--corex-admin-text);
-	border-color: var(--corex-admin-chart);
 }
 
 /* stylelint-disable-next-line no-descending-specificity */
@@ -265,8 +247,12 @@
 	display: flex;
 	gap: var(--corex-admin-space-xs);
 	overflow-x: auto;
-	padding-block-end: var(--corex-admin-space-xs);
 	scrollbar-gutter: stable;
+
+	/* Room for the focus ring of a stage: a box that scrolls cuts what leaves
+	   it. */
+	margin: calc(-1 * var(--corex-admin-space-xs));
+	padding: var(--corex-admin-space-xs);
 }
 
 /* stylelint-disable-next-line no-descending-specificity */
@@ -319,7 +305,10 @@
 
 .corex-admin .corex-flow-editor__field-list li {
 	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto;
+
+	/* The field's name, then its three buttons under it: beside them the name
+	   had no room left. */
+	grid-template-columns: minmax(0, 1fr);
 	gap: var(--corex-admin-space-xs);
 	padding: var(--corex-admin-space-xs);
 	border: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);
@@ -343,6 +332,7 @@
 
 .corex-admin .corex-flow-editor__field-list li > div {
 	display: flex;
+	flex-wrap: wrap;
 	gap: var(--corex-admin-space-2xs);
 }
 
@@ -499,6 +489,10 @@
 	min-inline-size: 0;
 }
 
+.corex-admin .corex-flow-editor__identity code {
+	justify-self: start;
+}
+
 .corex-admin .corex-flow-editor__eyebrow {
 	margin: 0;
 	color: var(--corex-admin-text-muted);
@@ -536,36 +530,6 @@
 	display: grid;
 	gap: var(--corex-admin-space-2xs);
 	justify-items: start;
-}
-
-.corex-admin .corex-flow-list__state.is-published {
-	color: var(--corex-admin-success);
-	border-color: var(--corex-admin-success);
-}
-
-.corex-admin .corex-flow-list__state.is-draft {
-	color: var(--corex-admin-warning);
-	border-color: var(--corex-admin-warning);
-}
-
-.corex-admin .corex-flow-list__state.is-scheduled {
-	color: var(--corex-admin-info);
-	border-color: var(--corex-admin-info);
-}
-
-.corex-admin .corex-flow-list__state.is-expired {
-	color: var(--corex-admin-error);
-	border-color: var(--corex-admin-error);
-}
-
-.corex-admin .corex-flow-list__state.is-closed {
-	color: var(--corex-admin-text-muted);
-}
-
-.corex-admin .corex-flows-app__views {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--corex-admin-space-xs);
 }
 
 .corex-admin .corex-flow-teams {
