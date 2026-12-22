@@ -305,6 +305,8 @@ final class ConfigServiceProvider extends ServiceProvider
                 $c->make(\Corex\Config\Submissions\SubmissionTrashRetention::class),
                 // Sign-in records, with the login settings' window (spec 124, FR-019).
                 $c->make(\Corex\Config\Security\LoginProtection\LoginAttemptRetention::class),
+                $c->make(\Corex\Config\Activity\ActivityRetention::class),
+                $c->make(\Corex\Config\Blog\ReadingEventRetention::class),
             ]),
         );
         $this->container->singleton(\Corex\Config\Retention\RetentionScheduler::class);
