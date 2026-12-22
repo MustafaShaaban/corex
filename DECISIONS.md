@@ -24011,6 +24011,20 @@ front end", step 7: the design system is extended first, then the code. **Decide
 *Not chosen.* Colours with the opacity baked in (`rgba(20, 21, 26, 0.75)`): two sets, light and dark, that drift from
 the band a client changes.
 
+## #752 -- Spec 149: the owner approves the carousel's, the ticker's and the motion drawings as drawn
+
+**Date:** 2026-12-22. **Decided:** by the owner, in session (relayed by the planning session): designs 149-D1, 149-D2 and
+149-D3 as drawn. **Records:** `design/handoffs/spec-149-carousel.md`, `spec-149-ticker.md`, `spec-149-motion.md` (#554).
+
+Slices 3 to 6 of spec 149 no longer wait on a drawing. 149-D4 (the filters: slices 7a, 7b and 8) is not drawn. The
+approval changes spec 149 in four places:
+
+- FR-084 gains `carousel.dotSizeCurrent`, `carousel.arrowBackgroundActive`, `carousel.slideDuration`,
+  `carousel.slideEasing` and `reveal.staggerMax`.
+- FR-023: the editor chooses where the arrows stand, under the row (the default) or at the sides.
+- FR-024 and FR-031: the focus on Pause or Play does not hold the movement.
+- FR-026: no start fade below the tablet width.
+
 ## #770 -- CoreX's agents run on Opus 5.6 and Sonnet 5.6, pinned by full id
 
 **Date:** 2026-12-22. **Decided:** by the owner, in session, that CoreX takes the two models Anthropic released on
