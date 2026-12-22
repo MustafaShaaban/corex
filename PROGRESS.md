@@ -191,13 +191,13 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
 | G-021 | Medium | Portfolio kit cannot be relabelled or reshaped | `v0.54.0` | 151 | | | | open (DECISIONS #701) |
 | G-022 | Medium | No people record | 2 | 143 | | | | open |
 | G-023 | Medium | Settings: no list type, no live binding (the admin field control knows `textarea` and `json`; no setting declares them) | 2 | 143 | | | | open |
-| G-024 | Medium | An editor-built form cannot take a file | 2 | 138 | | | | open |
-| G-025 | Medium | Captcha: opt-in for code forms, script not deferred or tied to consent, no notice helper (the silent refusal on half-set keys is fixed on `main`) | 2, consent half in 3 | 138, 145 | | | | open |
-| G-026 | High | A stored submission answered 502 when its email failed | 2 | 122 (revamp R3.9), 138 for what is left | | #446 | | fixed on `main`, in no release: it is revamp work, so the line cannot carry it (#651) and it ships with `main`'s own tag. Left for 138: say at launch when production mail is still held |
-| G-027 | High | Forms fail on pages cached longer than the nonce lives | 2 | 138 | | | | open |
-| G-028 | Medium | Form runtime: steps, conditions, error summary, ids | 2 | 138 | | | | open |
-| G-029 | Medium | Forms hand-off: no webhook, no `dataLayer` push (campaign capture is on `main`, unreleased) | 2 | 138 | | | | open |
-| G-030 | Medium | Public write routes without a rate limit or nonce: newsletter subscribe, careers apply, bookings request, and the four account routes of `corex-profile` | 2 | 138 | | | | open |
+| G-024 | Medium | An editor-built form cannot take a file | `v0.52.0` | 138 | 5 | | | specced (DECISIONS #801). Ready, waits on no drawing |
+| G-025 | Medium | Captcha: opt-in for code forms, script not deferred or tied to consent, no notice helper (the silent refusal on half-set keys is fixed on `main`) | `v0.52.0`, consent half in `v0.53.0` | 138, 145 | 3, 12 | | | specced for 138 (DECISIONS #804): reCAPTCHA at the first touch of a form, the notice, a time check. Ready |
+| G-026 | High | A stored submission answered 502 when its email failed | 2 | 122 (revamp R3.9), 138 for what is left | | #446 | | fixed on `main`, in no release: it is revamp work, so the line cannot carry it (#651) and it ships with `main`'s own tag. Left for 138, slice 12: say at launch when production mail is still held |
+| G-027 | High | Forms fail on pages cached longer than the nonce lives | `v0.52.0` | 138 | 2 | | | specced (DECISIONS #800): the runtime fetches a fresh nonce and sends once more. Ready |
+| G-028 | Medium | Form runtime: steps, conditions, error summary, ids | `v0.52.0` | 138 | 4 (ids, words of errors), 6 (the look, the box of errors), 8 (conditions), 9 (steps), 13 (scripts off) | | | specced (DECISIONS #801, #802). 6 and 9 wait for the owner's approval of 138-D1, drawn 2026-12-23 (`design/handoffs/spec-138-forms.md`) |
+| G-029 | Medium | Forms hand-off: no webhook, no `dataLayer` push, no campaign capture (`main` accepts and stores the values, but no script sends them) | `v0.52.0` | 138 | 11 | | | specced (DECISIONS #804), each off by default. Ready after slice 2 |
+| G-030 | Medium | Public write routes without a rate limit: newsletter subscribe, careers apply, bookings request, the four account routes of `corex-profile`, the assistant's | `v0.52.0` | 138 | 3 | | | specced (DECISIONS #800): a limit by visitor and by address, and no nonce asked. Ready |
 | G-031 | Medium | Privacy: no WordPress exporter or eraser, no blocked-attempts log, anonymising leaves files, no retention for subscribers or applications (submission retention is on `main`, unreleased) | 2 | 142 | | | | open |
 | G-032 | High | Mail: `wp_mail` is the only provider; no DNS check, no bounces | 2 | 139 | | | | open |
 | G-033 | High | The private upload folder is closed on Apache and IIS only; no nginx rule, no probe (files are now served through a viewer check) | 2 | 142 | | | | open |
@@ -230,6 +230,11 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
 | G-061 | Medium | A list cannot be grouped under year headings with a count | with G-009 | 149 | 9 | | | specced (DECISIONS #798): a setting of the Query Loop. Waits on 149-D4 and slices 7b and 8 |
 | G-062 | Medium | The numbers around a filtered list, and fewer items at first on a phone | with G-009 | 149 | 7a, 7b, 8 | | | specced (DECISIONS #797). Waits on 149-D4 |
 | G-063 | Medium | A page cache keeps a list as it was when its records change, or when a date passes | `v0.51.0` | 156 | 1, 2 | | | specced (DECISIONS #799). Waits on no drawing; slice 2 waits on spec 149 slice 7b |
+| G-064 | Medium | `corex/form` cannot set the button's words or hide the heading | `v0.52.0` | 138 | 4 | | | specced: on the flow and on the block. Ready |
+| G-065 | Medium | What a field of a flow cannot say: a first line in a list, what it is for, a link in the consent; an email's direction; rules with commas | `v0.52.0` | 138 | 1 (the two bugs), 4 | | | specced. Slice 1 can go in the next patch |
+| G-066 | Medium | Options as cards with an icon and a second line | `v0.52.0` | 138 | 7b | | | specced. Waits on 138-D1 |
+| G-067 | Medium | A first value from the page's address, and short buttons that fill a field | `v0.52.0` | 138 | 7a, 7b | | | specced (DECISIONS #803). 7a is ready after slice 4; 7b waits on 138-D1 |
+| G-068 | Medium | A form cannot send to a mailbox chosen by an answer | `v0.52.0` | 138 | 10 | | | specced (DECISIONS #804). Ready |
 
 State is one of: open, specced (the spec is on `main`), built (every slice on `main`), released (in the tag
 named), not fixed (with the reason beside it). A row with two specs is released when both are.

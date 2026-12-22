@@ -24827,3 +24827,59 @@ Query Loop per year: a new year would need an editor, and paging would break.
 *Not chosen.* Clearing everything on each save: a busy editor would leave the site without a cache. Searching the content of all
 pages for a list on each save: it misses lists in templates and patterns, and costs most on the largest sites. A script that
 corrects the dates in the browser: the page would still be wrong with scripts off and for a search engine.
+
+## #800 -- A stale nonce is replaced once by the runtime, and a public write route needs a rate limit, not a nonce
+
+**Date:** 2026-12-23. **Spec:** 138 (G-027, G-030). **Decided:** by the waves 2 and 3 planning session.
+
+- **WordPress itself refuses the old nonce of a cached page,** with 403, before CoreX sees the request and before anything is counted or
+  stored. So the runtime fetches a fresh one and sends the same request again, once. It is in `Corex.api`, so every add-on's form gains it.
+- **Signed out, the nonce comes from a small route that nothing may keep;** signed in, from WordPress's own `rest-nonce`.
+- **The routes without a rate limit get one,** by visitor, and by address where an email is sent. They do not begin to ask for a nonce: for a
+  signed-out visitor it proves nothing, and clients' own scripts would stop working.
+
+*Not chosen.* Fetching a nonce before every form: a request more for each visitor, for a page that is seldom stale. Taking the nonce
+away from the form routes: it guards signed-in people. Telling sites to cache for eight hours: that is today's workaround.
+
+## #801 -- The form's look is asked for by the active theme itself, and every new part is absent until it is used
+
+**Date:** 2026-12-23. **Spec:** 138 (G-028, G-064 to G-066). **Decided:** by the waves 2 and 3 planning session, within the owner's
+VIS-D1 (only where the theme opts in; CoreX's theme does). The drawing 138-D1 waits for the owner.
+
+- **`add_theme_support('corex-form-look')`, said by the active theme.** CoreX's theme does not say it for its children: a client site
+  on a child theme would change without anyone asking.
+- **Without it a form is today's, byte for byte,** and a test holds the copy.
+- **A new setting is not written into a flow until it is used,** because a flow's checksum covers its whole configuration.
+- **A list gets a first line that is no answer.** New fields have it; saved ones are not touched, since their first option may be meant.
+
+## #802 -- Conditions and steps: judged on both sides, by one table of cases, and steps are a setting
+
+**Date:** 2026-12-23. **Spec:** 138 (G-028). **Decided:** by the waves 2 and 3 planning session, from US-FLW-09 and US-FLW-10.
+
+- **The server judges the conditions again** and drops an answer for a hidden field before any rule runs. A browser's word is never enough.
+- **A flow with step fields keeps its headings** until "Show in steps" is on: such flows exist, and today they are one page.
+- **The steps leave nothing in the address or the browser.** Answers are personal.
+- **With scripts off every question shows,** and the form can still be sent.
+
+## #803 -- A first value from the address is a choice the form already offers, never text
+
+**Date:** 2026-12-23. **Spec:** 138 (G-067). **Decided:** by the waves 2 and 3 planning session.
+
+- **Read in the browser,** so one cached page serves every address.
+- **Only a choice field, only a value it offers.** Free text from a link would let anyone put words into a form in the site's name.
+- **Never over an answer** that the visitor gave.
+
+## #804 -- A mailbox is a place to send to, and what leaves the site is off until someone turns it on
+
+**Date:** 2026-12-23. **Spec:** 138 (G-029, G-068, G-025). **Decided:** by the waves 2 and 3 planning session, within the owner's D3 and D12 for the
+gap programme.
+
+- **A route may lead to an address with a name.** It gives no access and is no person: the inbox shows where the email went, and nobody handles it
+  until someone takes it.
+- **Campaign facts were accepted but never sent.** The runtime will send them where a form asks for it, from its own page only: keeping them from page
+  to page needs consent (spec 145).
+- **`dataLayer` says that a form was sent, never what was in it.**
+- **The webhook sends only ticked fields, signed, to a public `https` address, after the visitor was answered.** Its key stands with the other keys, not in
+  the flow.
+- **reCAPTCHA loads at the first touch of a form** (the owner's D3). Code forms still ask for protection themselves, and the settings list those that do
+  not: turning it on for them would refuse the forms of a theme that prints its own markup.
