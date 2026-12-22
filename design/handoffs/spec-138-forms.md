@@ -1,6 +1,9 @@
 # Forms Handoff (spec 138, design 138-D1)
 
-**Status:** Waiting for the owner's approval
+**Status:** Approved
+
+**Approved:** 2026-12-23, by the owner, as drawn: shown the four choices and the boards, and asked "Do you approve the forms drawing as
+drawn, or which of its four numbers should change?", the owner answered "Yes, as drawn" (DECISIONS #806).
 
 **Drawn:** 2026-12-23
 
@@ -9,7 +12,7 @@ https://claude.ai/artifact/RQJQkLkUCw7wA6TS36tPeZ#page-m1. The boards stay on th
 keeps no design-tool export.
 
 **Engineering target:** `specs/138-forms-that-hold/spec.md`, slices 6, 7b and 9b (FR-030, FR-030a, FR-032, FR-043 to FR-045, FR-050
-to FR-055). Gaps G-028, G-066 and G-067 of the Blackstone gap programme; DECISIONS #801 and #802.
+to FR-055). Gaps G-028, G-066 and G-067 of the Blackstone gap programme; DECISIONS #801, #802 and #806.
 
 ## Scope
 
@@ -21,7 +24,9 @@ a phone in Arabic with errors, in steps (wide and phone), each state of a card a
 - **Errors:** a red edge, a sign and words at the field, and a box above the button that names each and leads to it.
 - **Steps:** where the visitor is, the name of the step, "Back" and "Next" at the two ends of one row.
 
-## What the owner chooses
+## What the owner chose
+
+The left column, all four.
 
 | | As drawn | The other way |
 |---|---|---|
@@ -32,8 +37,9 @@ a phone in Arabic with errors, in steps (wide and phone), each state of a card a
 
 2 and 4 are drawn as the owner's planning story US-VIS-05 describes them.
 
-Whatever is chosen, a site can turn the sign of 2 off by its theme or for one form, and a form can show all its steps open, with or without
-a number before each heading, with no line and no bar.
+A site can still turn the sign of 2 off by its theme or for one form, and a form can show all its steps open, with or without
+a number before each heading, with no line and no bar. An answer can also change the label of another field. None of the three changes what is drawn
+(spec 138 FR-041a, FR-043, FR-051).
 
 ## Values
 

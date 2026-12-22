@@ -308,11 +308,12 @@ a question only when it applies.
 
 ## Design first
 
-| Design | What is drawn | Slices that wait |
+| Design | What is drawn | Slices that build it |
 |---|---|---|
 | 138-D1 | The form wide, dark, on a phone and in Arabic; cards; shortcuts; the states of a field and a card; errors and their box; steps; sending, sent and not sent; four choices | 6, 7b, 9b |
 
-Drawn 2026-12-23 and recorded in `design/handoffs/spec-138-forms.md`. **It waits for the owner's approval.** The builder's new controls use the
+Drawn 2026-12-23 and recorded in `design/handoffs/spec-138-forms.md`. **The owner approved it the same day, as drawn, all four
+choices** (DECISIONS #806), so no slice waits on a drawing. The builder's new controls use the
 admin's own parts (spec 133), so they have no drawing here.
 
 ## Client impact
@@ -336,18 +337,18 @@ One pull request each, test first, merged into `main` on green. All for `v0.52.0
 
 | Slice | What | Requirements | Waits on | Principles | Rests on |
 |---|---|---|---|---|---|
-| 0 | This spec, DECISIONS #800 to #804, the gap rows, the handoff | | | X | nothing |
+| 0 | This spec, DECISIONS #800 to #804 and #806, the gap rows, the handoff | | | X | nothing |
 | 1 | The two small bugs | FR-001, FR-002 | 0 | VIII | nothing |
 | 2 | A fresh nonce on a cached page, and a form that changed | FR-003 to FR-004 with FR-003a to FR-003d | 0 | VII | nothing |
 | 3 | Rate limits on public routes, the time check | FR-070 to FR-071 with FR-070a and FR-070b, FR-074 | 0 | VII | nothing |
 | 4 | What a field can say | FR-010 to FR-015 with FR-014a, FR-090 | 1 | VIII | nothing |
 | 5 | Files in a flow, and a refused captcha in words | FR-020 to FR-023 | 2 | III, VII | nothing |
-| 6 | The look | FR-050 to FR-053, FR-055 | 138-D1, 4 | I, V, VI, VIII | the design system on `main` |
+| 6 | The look | FR-050 to FR-053, FR-055 | 4 | I, V, VI, VIII | the design system on `main` |
 | 7a | First value from the address | FR-031 | 4 | VII | nothing |
-| 7b | Cards and shortcuts | FR-030, FR-030a, FR-032, FR-054 | 138-D1, 6, 7a | V, VIII | slice 6 |
+| 7b | Cards and shortcuts | FR-030, FR-030a, FR-032, FR-054 | 6, 7a | V, VIII | slice 6 |
 | 8 | Conditions | FR-040 to FR-042 with FR-041a | 4 | III, VII | nothing |
 | 9a | Steps all open, with a number before each heading | FR-043 (its first two ways) | 8 | V, VIII | slice 8 |
-| 9b | Steps one at a time | FR-043 to FR-045, FR-054 | 138-D1, 6, 9a | V, VIII | slices 6 and 9a |
+| 9b | Steps one at a time | FR-043 to FR-045, FR-054 | 6, 9a | V, VIII | slices 6 and 9a |
 | 10 | A mailbox by an answer | FR-060, FR-060a | 0 | III, VII | nothing |
 | 11 | Campaign facts, `dataLayer`, the webhook | FR-061 to FR-063a | 2, 4 | VII, IX | nothing |
 | 12 | Captcha on first touch, its notice, the lists and the mail warning | FR-072, FR-073, FR-075, FR-076 | 2 | VI, VII | nothing |

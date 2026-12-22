@@ -24874,7 +24874,7 @@ away from the form routes: it guards signed-in people. Telling sites to cache fo
 ## #801 -- The form's look is asked for by the active theme itself, and every new part is absent until it is used
 
 **Date:** 2026-12-23. **Spec:** 138 (G-028, G-064 to G-066). **Decided:** by the waves 2 and 3 planning session, within the owner's
-VIS-D1 (only where the theme opts in; CoreX's theme does). The drawing 138-D1 waits for the owner.
+VIS-D1 (only where the theme opts in; CoreX's theme does). The drawing 138-D1 is approved (#806).
 
 - **`add_theme_support('corex-form-look')`, said by the active theme.** CoreX's theme does not say it for its children: a client site
   on a child theme would change without anyone asking.
@@ -24932,3 +24932,17 @@ on "Load more" is off; the year's number stands beside it. Each stays a setting 
 
 The filters, the year groups, the section navigation, the contents list and the author box wait on no drawing. A client theme can move the actions of the
 phone's sheet to its top, use a word for the way out, show the choices inside it and let it float (spec 149 FR-072a to FR-072c, slice 8).
+
+## #806 -- The forms are approved as drawn
+
+**Date:** 2026-12-23. **Spec:** 138 (G-028, G-066, G-067). **Decided:** by the owner, in the session that coordinates the gap programme: shown
+the table of choices and the boards, and asked "Do you approve the forms drawing as drawn, or which of its four numbers should
+change?", the owner answered "Yes, as drawn". **Record:** `design/handoffs/spec-138-forms.md`.
+
+All four choices of design 138-D1 are the left column of its table: a chosen card has a brass edge and a quiet ground; a right answer gets a
+mark and "Looks good."; a form in steps says "Step 2 of 3" over a thin bar; a panel takes the place of a form that was sent.
+
+Three things that a client theme needs stand beside it and change none of the drawing: all steps open, with a number before each heading; no mark
+on a right answer, by the theme or by one form; a label that follows an answer (spec 138 FR-043, FR-051, FR-041a).
+
+Slices 6, 7b and 9b wait on no drawing, only on the slices before them.
