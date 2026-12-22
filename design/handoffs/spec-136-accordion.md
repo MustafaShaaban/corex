@@ -1,16 +1,18 @@
 # Accordion Picture Handoff (spec 136, design D-4)
 
-**Status:** Drawn 2026-12-22, waiting for the owner's approval. Nothing here is approved yet, and slice 10b is not
-built before it is.
+**Status:** Approved
+
+**Approved:** 2026-12-22, by the owner, as drawn: shown the five choices and the boards, and asked "Do you approve it
+as drawn, or which numbers should change?", the owner answered "Yes, as drawn" (DECISIONS #766).
 
 **Design source:** a Design on the CoreX design system in Claude Design, private to the owner:
 https://claude.ai/artifact/RQJQkLkUCw7wA6TS36tPeZ#page-d4, the canvas that also holds spec 149's drawings. The boards
 stay on the owner's private canvas; the repository keeps no design-tool export.
 
 **Engineering target:** `specs/136-block-editor-standard/spec.md`, slice 10b (FR-043, FR-044). Gap G-056 of the
-Blackstone gap programme; decision #769.
+Blackstone gap programme; decisions #766 and #769.
 
-## Proposed scope
+## Approved scope
 
 One picture at the start of an accordion item's question. Seven boards: desktop, dark theme, Arabic, phone, Arabic on a
 phone in the dark theme, every state, and the choices drawn both ways. The first one works (press Play on the board,
@@ -41,17 +43,22 @@ New keys under `settings.custom.accordion`, each a value a client theme can chan
 The ring is CoreX's own (2px, 2px away) round the whole question: 3.35:1 in the light theme and 7.45:1 in the dark,
 computed from the token values.
 
-**Seen while drawing, not changed here:** on an open item the ring comes within a pixel or two of the answer's first
-line, most of all in Arabic. The accordion does this today, with or without a picture.
+**A follow-up, not part of slice 10b:** on an open item the ring comes within a pixel or two of the answer's first
+line. The accordion does this today, with or without a picture. It is listed under spec 136's slices.
 
 ## Right to left and dark theme
 
 In Arabic the picture is at the right, where the line starts, and the chevron at the left. The picture is neither
 mirrored nor dimmed.
 
-## What the owner chooses
+## A client theme may look different
 
-What is drawn, then the other way. Board 7 shows both, side by side:
+Size, corners and gap are values (above). A theme may also hide the picture on an open item with its own style, using the
+picture's class and the item's `open` attribute (FR-043). CoreX's own look keeps it.
+
+## What the owner chose
+
+What is approved, then the other way that was offered. Board 7 shows both, side by side:
 
 1. The picture is 48px; or 64px, with lines 96px tall and less room for words on a phone.
 2. It is a square with soft corners; or a circle, which cuts the corners off logos and icons.
