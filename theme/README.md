@@ -50,9 +50,25 @@ Richer composition patterns (`corex/hero`, `corex/features`, `corex/cta`,
 ## Navigation behavior (`assets/js/corex-navigation.js`)
 
 Buildless, framework-free progressive enhancement, loaded only where a CoreX header
-renders (Principle VI):
+renders (Principle VI). `corex-navigation.css` and `.js` hold what every header and footer
+needs, one phone-menu group open at a time among it. The rest is in parts beside them, each
+loaded after the main file on a page whose markup holds the class it is for:
 
-- **Mega menus** — opening one panel closes its siblings; Escape or an outside click
+| Part | For |
+|---|---|
+| `corex-navigation-saved` (css, js) | Headers saved by an earlier version: the top bar, the search overlay, the `<details>` mega panels |
+| `corex-navigation-sticky` (css, js) | `.corex-header--sticky` and `.corex-header--transparent` |
+| `corex-navigation-search` (css, js) | The bar's button-only Search block |
+| `corex-navigation-utility` (css) | The utility row and its links |
+| `corex-navigation-phone-menu` (css) | The menu a phone opens |
+
+A child theme may ship its own copy of any of them at the same path. One that ships its own
+`corex-navigation.css` or `.js` owns the whole of it: the parent's parts are not added to it.
+
+These files are served as written, so they hold no comments. The reason for each rule is in
+`specs/137-header-system/design/navigation-assets.md`, by selector.
+
+- **Mega menus of saved headers**: opening one panel closes its siblings; Escape or an outside click
   closes the open panel and returns focus to its summary. Fully usable with no JS.
 - **Sticky / transparent headers** — a passive, rAF-throttled scroll listener flips
   `data-corex-header-state="top|scrolled"` on `.corex-header--transparent` and

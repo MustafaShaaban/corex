@@ -62,6 +62,6 @@ it('FR-039: no shipped pattern, part or template holds a wp:html block', functio
 it('FR-039: the raw search\'s script and styles stay for headers saved earlier', function () {
     $root = ThemeContract::root() . '/theme/assets/';
 
-    expect((string) file_get_contents("{$root}js/corex-navigation.js"))->toContain('data-corex-search-toggle')
-        ->and((string) file_get_contents("{$root}css/corex-navigation.css"))->toContain('.corex-header__search-panel');
+    expect((string) file_get_contents("{$root}js/corex-navigation-saved.js"))->toContain('data-corex-search-toggle')
+        ->and((string) file_get_contents("{$root}css/corex-navigation-saved.css"))->toContain('.corex-header__search-panel');
 });
