@@ -58,6 +58,10 @@ five parts, loaded by what the page's markup holds, so a plain page went from 39
 JavaScript. A slice that adds header rules puts them in the part they belong to, or a new one, never in the main file
 unless every header needs them. It changes spec 137's files, so `release/gap-line` takes it with spec 137.
 
+**The admin redesign, 2026-12-22 (spec 133, DECISIONS #795).** The owner approved the drawings of all sixteen CoreX screens.
+Spec 133 has 15 slices: colours and parts, then the frame, then the screens. Next: slice 1. Its screens are the revamp
+lane's files too, so slice 12 (Security & mode) waits for spec 124 slices 8 to 11.
+
 **Dependency advisories, 2026-12-22 (DECISIONS #749).** Six more turned "Validate dependency advisories" red: `fpdi` and
 `phpdotenv` (two each, both ship to sites), `semver` and `parse5` (build and test tooling). All closed with patched
 releases; the policy file holds no exception. Branch `fix/dependency-advisories-2026-12-22`.
