@@ -58,7 +58,8 @@ records that have a page, and none knows a date.
 
 - **A list in a header, a footer or a template that every page uses**: FR-006 clears the whole cache.
 - **A page whose list was removed**: its next draw takes it off the record.
-- **A page that was deleted**: its row goes at the first clearing.
+- **A page that was deleted, or whose address changed**: its old row goes with it, after that address has been cleared.
+- **A cache plugin that ignores a call**, as WP Rocket does during an import: the row stays, so the next change asks again.
 - **The list of related articles on an article**: it waits for the cache's own time (FR-001b).
 - **A record changed by WP-CLI, an import or the REST API**: the same, since the hooks are WordPress's.
 - **Clocks that change**: midnight is worked out for each day, never as 24 hours after the last.
@@ -73,11 +74,14 @@ records that have a page, and none knows a date.
   record as itself, and a visitor cannot add rows by inventing addresses.
 - **FR-001a**: One row holds an address, a post type, and the start and end date fields when the list follows dates. The address and
   type are unique by a hash. A row is written only when it is new or different, and an address that no longer shows a type
-  loses that row at its next draw. A row goes away when its address has been cleared, since the next draw writes it again; it
-  stays when a plugin failed to clear it.
+  loses that row at its next draw. A clearing MUST NOT remove a row: CoreX knows what it asked for, not what was cleared, and a page that
+  stayed in the cache without a row would never be cleared again. A row goes only with its page, term or address: at a deletion, a
+  new slug, or a new permalink structure, which empties the table and clears the whole page cache.
 - **FR-001b**: The page of a single record MUST NOT be recorded, except of the type `page`: a "more like this" list under an article
-  is not worth clearing every article for each new one. CoreX's own theme has such a list in `single.html`. A site can add a
-  type by a filter.
+  is not worth clearing every article for each new one. CoreX's own theme has such a list in `single.html`. For the same reason the archive of a
+  term, a date or an author MUST NOT be recorded for a public type: there can be hundreds, and the plugins clear the archives a
+  record belongs to. The archive of a type and the posts page are recorded, one address each, and so is a term's archive for a type that is
+  not public. The same rule decides what LiteSpeed tags. A site can change it by a filter.
 - **FR-002**: It MUST be kept only while someone can use it: one of the six plugins is active, or something listens to FR-008.
 - **FR-003**: What counts: every Query Loop and every CoreX block that prints records, by the post types of its query. A site
   block or a value that shows records says so with the action `corex_page_shows`, given the post type and, when the list follows
@@ -90,14 +94,16 @@ records that have a page, and none knows a date.
   below an address, so for the home page slice 1 finds the call that SiteGround uses itself for one page. CoreX clears pages
   only, never an object cache, where rate limits and spent tokens can live (spec 078).
 - **FR-006**: A type MUST have 100 rows at most (a filter changes the number). When it would need more, its rows are replaced by one
-  that says "everywhere", and a change to that type clears the whole page cache once. After a whole clearing the table is
-  emptied and fills again as pages are drawn. This keeps the table small, and it is reached only when more than 100 pages or
+  that says "everywhere", and a change to that type clears the whole page cache once. That row stays until something that
+  every page uses changes: the theme, a template or a template part. Then the table is emptied, the whole page cache is cleared, and
+  the table fills again as pages are drawn. This keeps the table small, and it is reached only when more than 100 pages or
   archives list one type, as with a list in the footer.
-- **FR-007**: With LiteSpeed Cache a page MUST be tagged with the types it shows and the tag cleared, so FR-006's "everywhere" is not
+- **FR-007**: With LiteSpeed Cache a page MUST be tagged with the types that FR-001b would record for it and the tag cleared, so FR-006's "everywhere" is not
   needed there. With the other five, an address that carries a list's filter or page in its query (`filter-*`, `query-*-page`)
   MUST NOT be kept by a page cache at all: CoreX defines `DONOTCACHEPAGE`, which WP Rocket, W3 Total Cache, WP Super Cache and
-  WP Fastest Cache obey, adds its parameters to SiteGround's `sgo_bypass_query_params`, and sends WordPress's no-cache headers for
-  a cache in front of the site. Most of the plugins already leave such an address alone. A parameter that no list on the
+  WP Fastest Cache obey, and sends WordPress's no-cache headers for a cache in front of the site. SiteGround writes its list of
+  parameters (`sgo_bypass_query_params`) once into its own settings file, and these names carry the list's id, so they cannot stand
+  there: slice 1 shows by a test that the headers keep such a page out of its cache, or its docs name this as a limit with that plugin. Most of the plugins already leave such an address alone. A parameter that no list on the
   page knows changes nothing. A test for each plugin, or for its published rule, shows it.
 - **FR-008**: The action `corex_pages_stale` MUST pass the addresses (or that all are stale) to any other cache: a CDN, a host.
 - **FR-009**: When a list on record follows dates (spec 149's status filter, or a site's own list), a daily event MUST run just after
