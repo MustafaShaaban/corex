@@ -269,7 +269,7 @@ and approved first, a spec ends in slices, and nothing merges without the review
   `github.io/corex/` address redirects to the same page (the docs workflow's own check passed). Slice 2, branch
   `spec/130-slice-2`: the admin's links, the README and the docs build's defaults name the new address. One step is
   left for the owner, `switch.sh`'s first stage: verify `mustafashaaban.com` on GitHub. The other four hosts still
-  reach the owner's server through Cloudflare's tunnel.
+  reach the owner's server through Cloudflare's proxy.
 - **Spec 110, deploy to production from the local admin**, draft PR #417: waits on the owner's three questions.
 - **Lead left by this pass, not built:** the Settings guide still asks for "Manage settings", so a holder of the
   view ability does not see it (a guide takes one capability).
