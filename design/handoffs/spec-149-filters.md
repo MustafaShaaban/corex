@@ -33,7 +33,34 @@ open (light, dark and Arabic), the phone with scripts off, the other forms with 
 | 4. The end of a list that has more | a line, "Showing 6 of 14 articles", and a plain button | one button, "Load more (8 remaining)" |
 | 5. The year above a group | the number beside the year, and a thin line | the number under the year, no line |
 
-3 and 4 are settings: a site can still have the other way.
+3 and 4 are settings: a site can still have the other way, and both parts of 4 together.
+
+## What a site can change without a new drawing
+
+By a setting: the sheet's actions at its top in place of its foot, a word in place of the cross, the choices as chips inside the
+sheet, and every word. By a token: the sheet's distance from the screen's edges and its corners (FR-072b, FR-072c).
+
+## Values
+
+The defaults, as drawn. Names are those of FR-084, `settings.custom.filters.*` and `settings.custom.yearGroup.*`. A colour is a
+preset, so the dark theme applies.
+
+| Token | Default |
+|---|---|
+| `gap` | spacing `30` |
+| `controlHeight`, `controlPadding`, `controlRadius` | `3rem`, `0.5rem 1rem`, `0.625rem` |
+| `controlBorder`, `controlBackground`, `controlColor` | `border`, `surface`, `ink` |
+| `panelBackground`, `panelRadius`, `panelShadow`, `panelMaxHeight` | `surface-raised`, `1rem`, shadow `lg`, `20rem` |
+| `optionHeight` | `2.75rem` |
+| `chipBackground`, `chipBorder`, `chipColor`, `chipRadius`, `chipPadding`, `chipGap`, `chipRemoveSize` | `surface`, `surface-strong`, `ink`, `9999px`, `0 0.25rem 0 0.75rem`, `0.5rem`, `1.5rem` |
+| `countColor`, `countSize` | `ink`, font size `sm` |
+| `clearColor` | `primary` |
+| `moreGap`, `moreColor` | `0.75rem`, `ink-soft` |
+| `barBackground`, `barBorder`, `barPadding`, `barRadius` | `surface-raised`, `surface-strong`, spacing `40` (`0.75rem` on a phone), `1rem` |
+| `sheetBackground`, `sheetBackdrop`, `sheetPadding`, `sheetMaxHeight` | `surface-raised`, `overlay`, `1.25rem`, `calc(100% - 3rem)` |
+| `sheetRadius`, `sheetRadiusEnd`, `sheetInset` | `1.25rem`, `0`, `0` |
+| `sheetWidth` | `782px` |
+| `yearGroup`: `gap`, `countColor`, `countSize`, `lineColor`, `lineWidth` | spacing `40`, `ink-soft`, font size `base`, `border`, `1px` |
 
 ## Not drawn
 
