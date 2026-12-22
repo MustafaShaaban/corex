@@ -272,6 +272,12 @@
 	.corex-standalone:not(.corex-standalone--maintenance, .corex-standalone--coming-soon) :is(.button, .corex-standalone__btn) {
 		min-block-size: var(--corex-admin-touch-target);
 	}
+
+	/* As tall as its button, and at 16px, so an iPhone does not zoom into it. */
+	.corex-standalone__copy-value {
+		min-block-size: var(--corex-admin-touch-target);
+		font-size: 1rem;
+	}
 }
 
 /* The attribute loses to any rule that sets display: the one above does. */
