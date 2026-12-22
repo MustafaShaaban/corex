@@ -24877,6 +24877,7 @@ VIS-D1 (only where the theme opts in; CoreX's theme does). The drawing 138-D1 wa
 - **`add_theme_support('corex-form-look')`, said by the active theme.** CoreX's theme does not say it for its children: a client site
   on a child theme would change without anyone asking.
 - **Without it a form is today's, byte for byte,** and a test holds the copy.
+- **The sign on a right answer can be turned off** by the theme or by one form.
 - **A new setting is not written into a flow until it is used,** because a flow's checksum covers its whole configuration.
 - **A list gets a first line that is no answer.** New fields have it; saved ones are not touched, since their first option may be meant.
 
@@ -24885,7 +24886,9 @@ VIS-D1 (only where the theme opts in; CoreX's theme does). The drawing 138-D1 wa
 **Date:** 2026-12-23. **Spec:** 138 (G-028). **Decided:** by the waves 2 and 3 planning session, from US-FLW-09 and US-FLW-10.
 
 - **The server judges the conditions again** and drops an answer for a hidden field before any rule runs. A browser's word is never enough.
-- **A flow with step fields keeps its headings** until "Show in steps" is on: such flows exist, and today they are one page.
+- **A flow with step fields keeps its headings, all open,** until an editor chooses numbers or one step at a time: such flows exist, and today they
+  are one page.
+- **An answer can change another field's label,** by the same conditions. The inbox and the emails show the words that the visitor read.
 - **The steps leave nothing in the address or the browser.** Answers are personal.
 - **With scripts off every question shows,** and the form can still be sent.
 

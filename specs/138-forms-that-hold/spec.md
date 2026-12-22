@@ -73,11 +73,12 @@ a question only when it applies.
 
 **Independent Test**: a flow with three steps, where "Company name" shows only for "A company".
 
-1. **Given** "A person" is chosen, **Then** "Company name" is not shown, not required, not sent, and an answer forged for it is ignored.
-2. **Given** step 2 of 3, **When** "Next" is pressed with a wrong answer, **Then** the step stays and says what is wrong; "Back" keeps
+1. **Given** "A person" is chosen, **Then** "Work email" reads "Email", in the form and in the email that the team gets.
+2. **Given** "A person" is chosen, **Then** "Company name" is not shown, not required, not sent, and an answer forged for it is ignored.
+3. **Given** step 2 of 3, **When** "Next" is pressed with a wrong answer, **Then** the step stays and says what is wrong; "Back" keeps
    every answer.
-3. **Given** the server refuses an answer of step 1, **Then** step 1 opens with its message.
-4. **Given** scripts are off, **Then** all questions show in one form, and the server judges the conditions by what was sent.
+4. **Given** the server refuses an answer of step 1, **Then** step 1 opens with its message.
+5. **Given** scripts are off, **Then** all questions show in one form, and the server judges the conditions by what was sent.
 
 ### User Story 3 - The visitor sees what to choose, what is wrong and what happened (Priority: P1)
 
@@ -183,9 +184,13 @@ a question only when it applies.
   out of the tab order, is not required, is not sent, and the server drops an answer sent for it before any rule runs.
 - **FR-042**: The flow MUST NOT be published while a condition points at a field that is gone, at a later step, or in a circle. The editor names
   the field.
-- **FR-043**: A flow MUST have the setting "Show in steps", off by default, offered when it has step fields. A flow with step fields
-  keeps today's headings until it is on. A field before the first step belongs to a first step, whose name the editor is asked for.
-- **FR-044**: In steps the visitor sees one step, "Step 2 of 3", and its name as a heading. "Next" judges this step only. "Back" keeps the answers.
+- **FR-041a**: A field MUST be able to have other words for its label when a condition holds, such as "Email" in place of "Work email" when "A
+  person" is chosen. The first condition that holds decides. The inbox, the emails and the messages use the words that this visitor
+  read, worked out by the same rules on the server. With scripts off the label is the field's own.
+- **FR-043**: A flow with step fields MUST have the setting "Steps": all open with their headings (today's, the default), all open with a
+  number before each heading, or one at a time. With the first two there is no "Step 2 of 3", no bar and no "Next". A step
+  whose fields are all hidden has no heading and no number, and the numbers close up. For one at a time, a field before the first step belongs to a first step, whose name the editor is asked for.
+- **FR-044**: One at a time, the visitor sees one step, "Step 2 of 3", and its name as a heading. "Next" judges this step only. "Back" keeps the answers.
   The focus goes to the heading of the new step. Enter in a field does what "Next" does. An error from the server opens the first step that holds one.
 - **FR-045**: The state of the steps MUST NOT be written to the address or kept in the browser: answers are personal, and a shared
   computer keeps them.
@@ -197,7 +202,8 @@ a question only when it applies.
   code. A theme generated after this has the line. Without it, the markup, classes, words and scripts of a form are those of today, byte for byte; a
   test holds a recorded copy.
 - **FR-051**: With it: hover, a focus ring of 2px or more, a sign on a right answer that the visitor typed and left (138-D1, choice 2), an error with a colour, a sign
-  and words, and messages as wide as the form.
+  and words, and messages as wide as the form. The sign on a right answer can be turned off by the theme
+  (`add_theme_support('corex-form-look', ['valid_sign' => false])`) and by a flow or a code form, whose setting wins over the theme's.
 - **FR-052**: With it, sending with errors shows a titled box above the button that names each wrong answer as a link to its field. The box
   takes the focus, follows each correction, and goes with the last one. In steps it lists the errors of the open step.
 - **FR-053**: With it, a sent form gives its place to a panel with the flow's own message and "Send another message" (138-D1, choice 4), which has the
@@ -305,7 +311,7 @@ One pull request each, test first, merged into `main` on green. All for `v0.52.0
 | 6 | The look | FR-050 to FR-053, FR-055 | 138-D1, 4 | I, V, VI, VIII | the design system on `main` |
 | 7a | First value from the address | FR-031 | 4 | VII | nothing |
 | 7b | Cards and shortcuts | FR-030, FR-032, FR-054 | 138-D1, 6, 7a | V, VIII | slice 6 |
-| 8 | Conditions | FR-040 to FR-042 | 4 | III, VII | nothing |
+| 8 | Conditions | FR-040 to FR-042 with FR-041a | 4 | III, VII | nothing |
 | 9 | Steps | FR-043 to FR-045, FR-054 | 138-D1, 6, 8 | V, VIII | slices 6 and 8 |
 | 10 | A mailbox by an answer | FR-060 | 0 | III, VII | nothing |
 | 11 | Campaign facts, `dataLayer`, the webhook | FR-061 to FR-063 | 2 | VII, IX | nothing |

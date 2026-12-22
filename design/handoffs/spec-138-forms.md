@@ -32,6 +32,9 @@ a phone in Arabic with errors, in steps (wide and phone), each state of a card a
 
 2 and 4 are drawn as the owner's planning story US-VIS-05 describes them.
 
+Whatever is chosen, a site can turn the sign of 2 off by its theme or for one form, and a form can show all its steps open, with or without
+a number before each heading, with no line and no bar.
+
 ## Values
 
 The defaults, as drawn: `settings.custom.form.*`. A colour is a preset, so the dark theme applies. The fields, the buttons, the bar
