@@ -292,9 +292,15 @@
 
 /* A row is as tall as the button in its last cell, which is taller than a
    line of text: the bar standing in for it is that tall, so eight
-   placeholder rows are not thirty-six pixels short of eight real ones. */
+   placeholder rows are not 128 pixels short of eight real ones. */
 .corex-admin .corex-admin-skeleton .corex-data__row-actions .corex-admin-skeleton__bar {
-	block-size: 1.5rem; /* corex-token-allow: the height of WordPress's small button, which has no token */
+	block-size: var(--corex-admin-control-height);
+}
+
+/* The heading row is as tall as its checkbox, which is taller than an icon. */
+.corex-admin .corex-admin-skeleton .corex-data__check .corex-admin-skeleton__box {
+	inline-size: 1.125rem;
+	block-size: 1.125rem;
 }
 
 /* A record's fields: each a label beside its value, a rule between them. */

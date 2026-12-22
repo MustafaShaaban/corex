@@ -36,6 +36,12 @@ const RELEASE_PATHS = [
 /** The admin's spacing tokens, in pixels at the admin's 16px root. */
 const SPACE_SM = 12;
 const SPACE_LG = 24;
+
+/**
+ * A card's inner space: less on a phone (design/handoffs/admin-redesign.md, "Card").
+ * @param width
+ */
+const cardSpaceAt = ( width ) => ( width <= 782 ? 16 : 20 );
 const BORDER = 1;
 
 /** WCAG 2.2 AA for text of this size. */
@@ -189,10 +195,11 @@ for ( const width of [ 1280, 782 ] ) {
 				const line = await box(
 					panels.nth( 0 ).locator( '.corex-releases__line' ).first()
 				);
+				const cardInset = cardSpaceAt( width ) + BORDER;
 				expect( inset( running, heading, direction ) ).toBe(
-					SPACE_LG + BORDER
+					cardInset
 				);
-				expect( heading.top - running.top ).toBe( SPACE_LG + BORDER );
+				expect( heading.top - running.top ).toBe( cardInset );
 				expect( line.top - heading.bottom ).toBe( SPACE_SM );
 
 				// Nothing reaches past the screen's own width.

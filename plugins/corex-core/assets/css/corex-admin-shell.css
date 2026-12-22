@@ -1719,6 +1719,11 @@ body.corex-admin-screen .corex-admin__shell {
 	clip-path: inset(calc((1lh - 0.7em) / 2) 0 round var(--corex-admin-radius-sm));
 }
 
+/* A card is as tall as the buttons in its last row, not as a line of text. */
+.corex-admin .corex-admin-skeleton .corex-notification__actions .corex-admin-skeleton__bar {
+	block-size: var(--corex-admin-control-height);
+}
+
 .corex-admin .corex-admin-skeleton__bar--long {
 	inline-size: 80%;
 }
@@ -1731,7 +1736,7 @@ body.corex-admin-screen .corex-admin__shell {
 	inline-size: 30%;
 }
 
-/* The size of the admin's small icons and of a checkbox. */
+/* The size of the admin's small icons. */
 .corex-admin .corex-admin-skeleton__box {
 	flex: none;
 	inline-size: 1rem;
@@ -3005,6 +3010,12 @@ body.corex-admin-screen .corex-admin__shell {
 	grid-template-columns: auto minmax(0, 1fr);
 	gap: var(--corex-admin-space-sm);
 	align-items: start;
+}
+
+/* A column's line is as tall as a chip, with one in it or not, so its checkbox
+   stays level with its name and the lines are evenly spaced. */
+.corex-admin .corex-export__column :is(.corex-export__box, .corex-export__column-head) {
+	min-block-size: 1.5rem;
 }
 
 .corex-admin .corex-export__column-name {
