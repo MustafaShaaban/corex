@@ -24298,3 +24298,40 @@ what the daily retention run cleans.
 
 *Not chosen.* A cutoff worked out from the row's date, for the reason above. A setting for the period: the screens state a
 fixed one. A clean-up schedule for each: the daily run exists for this.
+
+## #794 -- The mail log and delivery records are deleted after 180 days, by the daily run that deletes captured email
+
+**Date:** 2026-12-22. **Spec:** 113 (FR-020), 068 (FR-149). **Decided:** the period and the permanent deletion by the
+owner; the rest by the session that closed the gap. Follows #793.
+
+- **Promised.** The CoreX Mail plan says old logs are purged, and the submissions guide left a row that names a submitter
+  "to the log's own retention".
+- **Missing.** There was none. `corex_email_log` posts, with full addresses and subjects, and Email Studio's
+  `email_attempt` records, with a masked address and a subject, were kept for good.
+- **One daily run.** `CaptureRetention` deletes all three kinds on its existing hook, by UTC post date, in batches of 50.
+  The kinds take turns, a batch each, so that a large backlog of one does not use the 20 seconds every day while the others
+  wait. A kind that throws, or finds records and can delete none, ends for that day and the others go on; the failure is
+  logged by its kind and class only, as an error's own words can hold an address. A record with no date is kept. The
+  class and the hook keep their names, so no site has a scheduled event to replace.
+- **One number.** `Corex\Mail\MailRecordRetention::DAYS`, in core, because the inbox states it and must not need the
+  email add-on.
+- **A submission can outlive its email's record.** The gateway can now say whether it still has one
+  (`RecordAwareSubmissionEmailGateway`). When it has none, the inbox says there is no delivery record and offers neither
+  Resend nor Open log, and both routes refuse in the same words. It does not say "deleted": a team email whose template
+  has no active version, or any email sent while CoreX Mail was off, never had one, and the two cannot be told apart. The
+  interface is optional, so a client site's own gateway works as before.
+- **A retried email is still found from its submission.** Each attempt keeps the id of the first attempt of the original
+  request (`origin_attempt_id`), carried along a chain of retries, so forgetting a submission's emails (spec 105, FR-011
+  and FR-024b) no longer walks through attempts that may be gone. A retry recorded before this update has no such id: it is
+  found while the attempts before it exist, and otherwise goes at its own 180 days, its captured copy at 30.
+- **A reply still joins its conversation** (spec 106, FR-038). An email leaves under an id made of its attempt's own, which
+  the submission keeps, so the id is made again and nothing more is stored. Only for an email known to have reached the
+  person: a reply that went, or a confirmation with them among its recorded recipients. A confirmation from before v0.47.0
+  has none recorded and a reply from before v0.46.0 left under another id, so neither is joined. A site that has changed
+  its host makes an id the email did not leave under, and a mail program then shows that reply on its own.
+- **Email Studio's words follow.** An empty log says that no attempts are kept, not that none was made, and "No test sends
+  yet" is "No recent test sends".
+
+*Not chosen.* A second cron hook: another event to schedule for the same work on the same day. A setting for the period:
+the screens state a fixed one. Keeping a record while its submission is kept: a form with no retention would keep it for
+good, which is what this ends.

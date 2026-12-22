@@ -58,6 +58,11 @@ five parts, loaded by what the page's markup holds, so a plain page went from 39
 JavaScript. A slice that adds header rules puts them in the part they belong to, or a new one, never in the main file
 unless every header needs them. It changes spec 137's files, so `release/gap-line` takes it with spec 137.
 
+**The records of sent email, 2026-12-22 (DECISIONS #794).** Lines of the mail log and Email Studio's delivery records are
+deleted for good after 180 days, by the daily run that deletes captured email. The inbox says when there is no delivery
+record of an email, a reply still joins its conversation, and forgetting a submission still finds its retried emails.
+Branch `fix/email-log-retention`; the Arabic of its new strings awaits native review.
+
 **Dependency advisories, 2026-12-22 (DECISIONS #749).** Six more turned "Validate dependency advisories" red: `fpdi` and
 `phpdotenv` (two each, both ship to sites), `semver` and `parse5` (build and test tooling). All closed with patched
 releases; the policy file holds no exception. Branch `fix/dependency-advisories-2026-12-22`.
@@ -1339,9 +1344,11 @@ Each is stated with the file that records it in [`PROJECT-STATUS.md`](PROJECT-ST
 - **A captured email that went through the mail queue is not found from its submission** (the queue's
   attempt id is not the capture's). It goes with the 30-day limit on captured mail.
 - **The mail log keeps a line for each email a form defined in code sent**, with its address and
-  subject, after its submission is anonymized or deleted. Spec 105 slice 6 removes them by address.
+  subject, after its submission is anonymized or deleted, until it is 180 days old (DECISIONS #794).
+  Spec 105 slice 6 removes them by address.
 - **Forgetting a submission's emails slows as Email Studio's records grow**: about a second for each
-  email at 20,000 stored attempts, which nothing prunes. A run of 500 could outlast one request, and
+  email at 20,000 stored attempts. They are deleted after 180 days (DECISIONS #794), so only a site
+  that sends that many in the time reaches it. A run of 500 could outlast one request, and
   the activity entry is written at its end. Look attempts up by an indexed key, and record in batches.
 - **The WebP copy the media add-on makes of an uploaded picture is not checked.** The add-on deletes
   it with the picture; if the server refuses that one file, nothing says so.

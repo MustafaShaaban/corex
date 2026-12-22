@@ -10,8 +10,10 @@ namespace Corex\Config\Submissions;
 
 defined('ABSPATH') || exit;
 
+use Corex\Mail\MailRecordRetention;
 use Corex\Mail\MailResult;
 use Corex\Mail\RecipientAwareSubmissionEmailGateway;
+use Corex\Mail\RecordAwareSubmissionEmailGateway;
 use Corex\Mail\SubmissionEmailGateway;
 use Corex\Mail\SubmissionEmailRecipients;
 use DateTimeImmutable;
@@ -258,6 +260,7 @@ final readonly class SubmissionEmailService
     {
         $record = $this->accessible($scope, $submissionId);
         [$event, $binding] = $this->related($record, $attemptId);
+        $this->assertHasRecord($attemptId);
         [$recipients, $basis] = $this->recipientsOf($submissionId, $event, $binding)
             ?? throw new DomainException(__('Who this email was sent to is not known, so it is not sent again: the recipients were not recorded and cannot be confirmed.', 'corex'));
         $result = $this->send($attemptId, $recipients, [
@@ -286,6 +289,7 @@ final readonly class SubmissionEmailService
                 continue;
             }
             $reason = match (true) {
+                $this->hasNoRecord((string) ($binding['attempt_id'] ?? '')) => 'no_record',
                 ! ($binding['retryable'] ?? false) => 'not_retryable',
                 $this->recipientsOf((int) ($record['id'] ?? 0), (string) $event, $binding) === null => 'recipients_unknown',
                 default => null,
@@ -304,7 +308,8 @@ final readonly class SubmissionEmailService
     public function log(SubmissionAccessScope $scope, int $submissionId, string $attemptId): ?array
     {
         $record = $this->accessible($scope, $submissionId);
-        $this->assertRelated($record, $attemptId);
+        $this->related($record, $attemptId);
+        $this->assertHasRecord($attemptId);
 
         return $this->email->log($attemptId);
     }
@@ -331,10 +336,32 @@ final readonly class SubmissionEmailService
         return $recipient;
     }
 
-    /** @param array<string,mixed> $record */
-    private function assertRelated(array $record, string $attemptId): void
+    /**
+     * Whether this email has no delivery record: deleted by age, as a submission can outlive the
+     * records of its emails, or never made, as for a team email whose template has no active version
+     * (DECISIONS #794). Which of the two is not known. A gateway that cannot say is taken to have it.
+     */
+    private function hasNoRecord(string $attemptId): bool
     {
-        $this->related($record, $attemptId);
+        return $attemptId !== ''
+            && $this->email instanceof RecordAwareSubmissionEmailGateway
+            && ! $this->email->hasRecordOf($attemptId);
+    }
+
+    private function assertHasRecord(string $attemptId): void
+    {
+        if ($this->hasNoRecord($attemptId)) {
+            throw new DomainException(sprintf(
+                /* translators: %d: number of days, 180. */
+                _n(
+                    'There is no delivery record of this email, so it cannot be sent again. Records are deleted after %d day.',
+                    'There is no delivery record of this email, so it cannot be sent again. Records are deleted after %d days.',
+                    MailRecordRetention::DAYS,
+                    'corex',
+                ),
+                MailRecordRetention::DAYS,
+            ));
+        }
     }
 
     /**

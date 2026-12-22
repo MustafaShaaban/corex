@@ -355,6 +355,7 @@ function InboxHeader( { view, total, status, onExport } ) {
 				{ status !== 'error' && (
 					<p
 						className="corex-inbox__count"
+						aria-busy={ status === 'loading' ? 'true' : undefined }
 						data-corex-waiting={
 							status === 'refreshing' ? 'true' : undefined
 						}

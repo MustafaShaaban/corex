@@ -19,7 +19,7 @@ use DomainException;
  */
 final class EmailAttemptRepository
 {
-    private const TYPE = 'email_attempt';
+    public const TYPE = 'email_attempt';
 
     /** How many of the newest attempts the launch checklist reads for a test email (spec 118). */
     public const TEST_LOOKBACK = 500;
@@ -43,6 +43,7 @@ final class EmailAttemptRepository
             'uuid'              => $attempt->attemptId,
             'request_id'        => $attempt->requestId,
             'parent_attempt_id' => $attempt->parentAttemptId,
+            'origin_attempt_id' => $attempt->originAttemptId,
             'recipient'         => $attempt->recipient,
             'recipient_hash'    => $attempt->recipientHash,
             'subject'           => $attempt->subject,
@@ -72,6 +73,31 @@ final class EmailAttemptRepository
         $record = $this->store->findBySlug(self::TYPE, $attemptId);
 
         return $record === null ? null : $this->attempt($record);
+    }
+
+    /**
+     * The first attempt of the email this one began with: what an email sent again from it is found
+     * by, once the attempts between are deleted.
+     *
+     * An attempt recorded before that id was kept is followed back through the attempts it was made
+     * again from, then to the first of its request, as far as their records are still kept.
+     */
+    public function originOf(EmailAttempt $attempt): string
+    {
+        $seen = [];
+        while ($attempt->originAttemptId === null && $attempt->parentAttemptId !== null && ! isset($seen[$attempt->attemptId])) {
+            $seen[$attempt->attemptId] = true;
+            $parent = $this->findByAttemptId($attempt->parentAttemptId);
+            if ($parent === null) {
+                return $attempt->parentAttemptId;
+            }
+            $attempt = $parent;
+        }
+
+        $first = $attempt->originAttemptId
+            ?? ($this->store instanceof FirstAttemptLookup ? $this->store->firstAttemptOf($attempt->requestId) : null);
+
+        return $first ?? $attempt->attemptId;
     }
 
     /** @return list<EmailAttempt> */
@@ -134,6 +160,7 @@ final class EmailAttemptRepository
             providerMessageId: is_string($payload['provider_message_id'] ?? null) ? $payload['provider_message_id'] : null,
             errorCode: is_string($payload['error_code'] ?? null) ? $payload['error_code'] : null,
             missingVariables: array_values(array_filter((array) ($payload['missing_variables'] ?? []), 'is_string')),
+            originAttemptId: is_string($payload['origin_attempt_id'] ?? null) ? $payload['origin_attempt_id'] : null,
         );
     }
 
