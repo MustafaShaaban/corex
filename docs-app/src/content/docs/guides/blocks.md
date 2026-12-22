@@ -164,7 +164,17 @@ breakpoint (782px in the CoreX theme): the arrow keys move between tabs (reverse
 and End go to the first and the last, and choosing a tab changes the address without a step in the
 browser's history. Below the breakpoint they are an accordion, one section open at a time. With
 scripts off every panel is shown under its label, in order. A tab with no label is shown in the editor
-so it can be filled, and is not printed. Tabs saved before they held blocks keep printing exactly as
+so it can be filled, and is not printed.
+
+Tabs that hold blocks can advance by themselves (spec 136 slice 6b): turn on **Advance by itself** in
+the tabs' side panel, and set the seconds each tab stays, from 4 to 60. It is off by default. A **Pause**
+button then stands in the row of tabs. Pause stops the tabs until **Play** is pressed, and so does a
+visitor who chooses a tab or follows a link to one; the pointer or the keyboard focus inside the block,
+or a hidden page, only holds them while it lasts. Advancing does not change the address. The tabs never
+advance, and show no button, for a visitor who asked for less motion, below the breakpoint, or with
+scripts off.
+
+Tabs saved before they held blocks keep printing exactly as
 before, a CSS-only radio/label pattern that loads no script, until an editor presses **Convert** in the
 notice the editor shows above them: each tab then becomes a Corex Tab holding its text as a paragraph.
 Saving the page for another reason leaves them as they were.

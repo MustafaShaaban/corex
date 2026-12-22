@@ -218,3 +218,15 @@ it('FR-034: tabs that hold blocks load the view script; old tabs alone load none
         ->and($new)->toBeTrue()
         ->and($enqueued())->toBeTrue();
 });
+
+it('FR-035: tabs set to advance print their seconds on the root, through WordPress; an attribute of the wrong type is its default', function () {
+    $tab = tabsTestTab('One', tabsTestParagraph('A'), ['fragment' => 'advance-one']);
+    $rootOf = static fn (string $html): string => substr($html, 0, (int) strpos($html, '>') + 1);
+
+    expect($rootOf(do_blocks(tabsTestBlock($tab, ['advance' => true, 'seconds' => 8]))))
+        ->toContain('data-corex-tabs-advance="8"')
+        ->and($rootOf(do_blocks(tabsTestBlock($tab, ['advance' => true]))))->toContain('data-corex-tabs-advance="5"')
+        ->and($rootOf(do_blocks(tabsTestBlock($tab, ['advance' => true, 'seconds' => 1]))))->toContain('data-corex-tabs-advance="4"')
+        ->and($rootOf(do_blocks(tabsTestBlock($tab, ['advance' => true, 'seconds' => 'soon']))))->toContain('data-corex-tabs-advance="5"')
+        ->and($rootOf(do_blocks(tabsTestBlock($tab))))->toBe('<div class="corex-tabs wp-block-corex-tabs">');
+});

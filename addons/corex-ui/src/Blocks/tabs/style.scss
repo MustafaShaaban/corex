@@ -7,7 +7,9 @@
  * scripts off, and in the editor, every panel is shown under its title, in order. The view script
  * marks the root `is-tabs` (a tab list, one panel shown) at and above the theme's navigation
  * breakpoint, and `is-accordion` below it, where the rows take the accordion block's look: its
- * sheet is part of this one, and the script gives the rows its classes.
+ * sheet is part of this one, and the script gives the rows its classes. The tab list is the kit's
+ * Tabs (design D-1, slice 6b): a hairline, a line under the chosen tab, a panel with no card; tabs
+ * that advance have the kit's Pause button in the row.
  *
  * Tabs saved in the old shape (FR-039): a CSS-only disclosure, NO view JavaScript. Each tab is
  * `radio + label + panel`; the hidden radios share a name, so checking one (click the label, or
@@ -17,6 +19,13 @@
  */
 /* stylelint-enable @stylistic/max-line-length */
 @use "../accordion/style" as accordion;
+@use "../shared/play-pause";
+
+// What a focus ring takes outside its element, from the focus tokens.
+$ring: calc(var(--wp--custom--focus--width) + var(--wp--custom--focus--offset));
+
+// The line under the chosen tab: two of the kit's hairlines.
+$line: calc(2 * var(--wp--custom--border--width--thin));
 
 .corex-tabs {
 	display: flex;
@@ -94,37 +103,124 @@
 	color: var(--wp--preset--color--ink);
 }
 
+// A panel is as wide as its section, its padding inside, so nothing scrolls
+// sideways on a phone. Old tabs keep the width they had.
 .corex-tabs > .corex-tabs__section > .corex-tabs__panel {
+	box-sizing: border-box;
 	border-radius: var(--wp--custom--radius--md);
 }
 
-// At and above the breakpoint: a tab list, then the chosen tab's panel. The
-// tabs are drawn as the old ones were, the chosen one on the panel's surface.
+// At and above the breakpoint: a tab list, then the chosen tab's panel, as the
+// kit draws Tabs (design D-1). What the panel holds sits flush with it, so the
+// panel's padding is all there is between the row and the text.
 .corex-tabs.is-tabs {
-	row-gap: var(--wp--preset--spacing--10);
-
-	> .corex-tabs__list {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--wp--preset--spacing--10);
-		inline-size: 100%;
-	}
+	row-gap: 0;
 
 	> .corex-tabs__section > .corex-tabs__panel {
-		border-start-start-radius: 0;
+		padding-block: var(--wp--preset--spacing--40) 0;
+		padding-inline: 0;
+		border-radius: 0;
+		background-color: transparent;
+		box-shadow: none;
+
+		> :first-child {
+			margin-block-start: 0;
+		}
+
+		> :last-child {
+			margin-block-end: 0;
+		}
+	}
+}
+
+// The tab list, and the Pause button at the end of the line when the tabs
+// advance. The button is first in the page, so the keyboard reaches it before
+// anything that moves. Its foot is above the tabs' line.
+.corex-tabs__bar {
+	display: flex;
+	align-items: flex-end;
+	gap: var(--wp--preset--spacing--40);
+	inline-size: 100%;
+
+	&[hidden] {
+		display: none;
+	}
+
+	> .corex-tabs__list {
+		flex: 1 1 auto;
+		inline-size: auto;
+		min-inline-size: 0;
+	}
+
+	> .corex-play-pause {
+		order: 2;
+		flex: none;
+		margin-block-end: var(--wp--preset--spacing--20);
+	}
+}
+
+// Tabs that do not fit scroll inside the list, which clips what reaches
+// outside it. So it keeps room for a focus ring, and an equal negative margin
+// takes the room back: no tab moves. At the end the room is the last tab's
+// margin, so the list never reaches past the block. The hairline is a
+// background, which stays while the tabs scroll, as wide as the block, under
+// the line of the chosen tab.
+.corex-tabs__list {
+	display: flex;
+	box-sizing: border-box;
+	gap: var(--wp--preset--spacing--40);
+	inline-size: calc(100% + #{$ring});
+	margin-block: calc(-1 * #{$ring});
+	margin-inline-start: calc(-1 * #{$ring});
+	padding-block: #{$ring};
+	padding-inline-start: #{$ring};
+	overflow: auto hidden;
+	scroll-padding-inline: #{$ring};
+	scrollbar-width: thin;
+	background-image: linear-gradient(var(--wp--preset--color--surface-strong, var(--wp--preset--color--border)) 0 0);
+	background-repeat: no-repeat;
+	background-position: center bottom;
+	background-origin: content-box;
+	background-size: 100% var(--wp--custom--border--width--thin);
+
+	&[hidden] {
+		display: none;
 	}
 }
 
 .corex-tabs__list > .corex-tabs__label {
+	flex: none;
+	box-sizing: border-box;
+	min-block-size: var(--wp--custom--control--height);
 	margin: 0;
+	padding: 0;
 	border: 0;
+	border-block-end: #{$line} solid transparent;
+	border-radius: 0;
 	background-color: transparent;
-	font: inherit;
+	font-family: var(--wp--preset--font-family--heading);
+	font-size: var(--wp--preset--font-size--base);
+	font-weight: 600;
+
+	&:last-child {
+		margin-inline-end: #{$ring};
+	}
+
+	&:hover {
+		color: var(--wp--preset--color--ink);
+	}
 }
 
+// Inside a band the line takes the band's own ring colour: on brass, brass
+// would not show.
 .corex-tabs__list > .corex-tabs__label[aria-selected="true"] {
-	background-color: var(--wp--preset--color--surface);
-	color: var(--wp--preset--color--primary);
+	color: var(--wp--preset--color--ink);
+	border-block-end-color: var(--corex-band-ring, var(--wp--preset--color--accent));
+}
+
+// The heading face is Latin only: an Arabic page's tabs take the Arabic one.
+:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) .corex-tabs__list > .corex-tabs__label {
+	font-family: var(--wp--preset--font-family--arabic);
 }
 
 // Below the breakpoint: the accordion's rows, gap and chevron, one open.
@@ -210,6 +306,10 @@
 
 	.corex-tabs__label {
 		border-block-end: var(--wp--custom--border--width--strong) solid transparent;
+	}
+
+	.corex-tabs__list > .corex-tabs__label {
+		border-block-end-width: $line;
 	}
 }
 

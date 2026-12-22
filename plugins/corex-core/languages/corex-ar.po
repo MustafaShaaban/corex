@@ -9972,6 +9972,7 @@ msgstr "التسمية"
 msgid "Description (optional)"
 msgstr "الوصف (اختياري)"
 
+#: addons/corex-ui/src/Blocks/tabs/index.js
 #: addons/corex-ui/src/Blocks/tabs/legacy.js
 msgid "Tabs"
 msgstr "علامات التبويب"
@@ -9992,6 +9993,46 @@ msgstr "محتوى علامة التبويب"
 #: addons/corex-ui/src/Blocks/tabs/legacy.js
 msgid "Remove tab"
 msgstr "إزالة علامة التبويب"
+
+# Drafted 2026-12-22 (spec 136 slice 6b); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/tabs/index.js
+msgid "Advance by itself"
+msgstr "التقدّم تلقائيًا"
+
+# Drafted 2026-12-22 (spec 136 slice 6b); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/tabs/index.js
+msgid "Moves to the next tab after a few seconds, with a Pause button beside the tabs. It never moves on a phone, or for a visitor who asked for less motion."
+msgstr "ينتقل إلى علامة التبويب التالية بعد بضع ثوانٍ، مع زر إيقاف مؤقت بجوار علامات التبويب. لا يتحرك أبدًا على الهاتف، ولا لزائر طلب تقليل الحركة."
+
+# Drafted 2026-12-22 (spec 136 slice 6b); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/tabs/index.js
+msgid "Seconds for each tab"
+msgstr "عدد الثواني لكل علامة تبويب"
+
+# Drafted 2026-12-22 (spec 136 slice 6b); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/tabs/index.js
+msgid "Give a visitor time to read the longest tab."
+msgstr "امنح الزائر وقتًا كافيًا لقراءة أطول علامة تبويب."
+
+# Drafted 2026-12-22 (spec 136 slice 6b); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/tabs/advance.js
+msgid "Pause the tabs"
+msgstr "إيقاف التبويبات مؤقتًا"
+
+# Drafted 2026-12-22 (spec 136 slice 6b); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/tabs/advance.js
+msgid "Play the tabs"
+msgstr "تشغيل التبويبات"
+
+# Drafted 2026-12-22 (spec 136 slice 6b); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/shared/play-pause.js
+msgid "Pause"
+msgstr "إيقاف مؤقت"
+
+# Drafted 2026-12-22 (spec 136 slice 6b); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/shared/play-pause.js
+msgid "Play"
+msgstr "تشغيل"
 
 #: addons/corex-ui/src/Blocks/team/index.js
 msgid "Add member"

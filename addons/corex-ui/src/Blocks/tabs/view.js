@@ -1,6 +1,6 @@
 /**
- * corex/tabs on the page (spec 136 slice 6a, User Story 5 criteria 2 to 7; FR-033, FR-034). Loaded
- * only where the block is (`viewScript`).
+ * corex/tabs on the page (spec 136 slices 6a and 6b, User Story 5 criteria 2 to 7 and 9; FR-033 to
+ * FR-035). Loaded only where the block is (`viewScript`).
  *
  * The page prints every tab as its title, then its panel, so with scripts off every panel is shown
  * under its title, in order. This script makes them tabs, the WAI-ARIA tabs pattern, at and above
@@ -16,15 +16,19 @@
  *   no history step.
  * - Below the breakpoint each title holds a button that opens and closes its panel, drawn with the
  *   accordion block's classes (its item, its summary, its chevron), so the rows take its look.
+ * - Tabs set to "Advance by itself" carry their seconds in `data-corex-tabs-advance`: `./advance`
+ *   moves them, and puts a Pause button in a row with the tab list.
  *
  * The panels are never moved, so what they hold (a video, a form) is not reloaded. Each tabs block
  * works on its own: a second one, or one inside a tab, has its own state. Tabs saved in the old shape
  * (radio inputs) hold no titles, and are left as they are.
  */
+import { strokeIcon } from '../shared/stroke-icon';
+import { advance } from './advance';
+
 ( function () {
 	const DEFAULT_WIDTH = 782;
 	const MIN_WIDTH = 600;
-	const SVG = 'http://www.w3.org/2000/svg';
 
 	let blocks = 0;
 
@@ -76,23 +80,7 @@
 	/**
 	 * @return {Element} The accordion's chevron, as `AccordionItemMarkup::CHEVRON` draws it.
 	 */
-	function chevron() {
-		const icon = document.createElementNS( SVG, 'svg' );
-		icon.setAttribute( 'class', 'corex-accordion__icon' );
-		icon.setAttribute( 'viewBox', '0 0 24 24' );
-		icon.setAttribute( 'aria-hidden', 'true' );
-		icon.setAttribute( 'focusable', 'false' );
-		const path = document.createElementNS( SVG, 'path' );
-		path.setAttribute( 'd', 'm6 9 6 6 6-6' );
-		path.setAttribute( 'fill', 'none' );
-		path.setAttribute( 'stroke', 'currentColor' );
-		path.setAttribute( 'stroke-width', '1.75' );
-		path.setAttribute( 'stroke-linecap', 'round' );
-		path.setAttribute( 'stroke-linejoin', 'round' );
-		icon.appendChild( path );
-
-		return icon;
-	}
+	const chevron = () => strokeIcon( 'corex-accordion__icon', 'm6 9 6 6 6-6' );
 
 	/**
 	 * @param {string} tag       The element.
@@ -152,7 +140,14 @@
 			class: 'corex-tabs__list',
 			role: 'tablist',
 		} );
+		const seconds = Number( root.dataset.corexTabsAdvance );
+		const advances = seconds > 0 && parts.length > 1;
+		// What stands above the panels: the tab list, in a row with the Pause button when they advance.
+		const row = advances
+			? make( 'div', { class: 'corex-tabs__bar' } )
+			: list;
 		const state = { selected: 0, expanded: true, wide: media.matches };
+		let movement = null;
 
 		parts.forEach( ( part, index ) => {
 			const label = part.title.innerHTML;
@@ -190,13 +185,17 @@
 			} );
 		} );
 
-		root.insertBefore( list, root.firstChild );
+		if ( row !== list ) {
+			row.appendChild( list );
+		}
+		root.insertBefore( row, root.firstChild );
 		list.addEventListener( 'keydown', move );
 
 		function draw() {
 			root.classList.toggle( 'is-tabs', state.wide );
 			root.classList.toggle( 'is-accordion', ! state.wide );
 			list.hidden = ! state.wide;
+			row.hidden = ! state.wide;
 
 			parts.forEach( ( part, index ) => {
 				const chosen = index === state.selected;
@@ -234,12 +233,49 @@
 					part.panel.removeAttribute( 'tabindex' );
 				}
 			} );
+
+			if ( state.wide ) {
+				revealChosen();
+			}
 		}
 
-		function choose( index ) {
+		/**
+		 * When the list holds more tabs than fit, it scrolls to the chosen one, with the room its style
+		 * keeps for a focus ring. Only the list scrolls, never the page.
+		 */
+		function revealChosen() {
+			const room =
+				parseFloat(
+					window.getComputedStyle( list ).scrollPaddingInlineStart
+				) || 0;
+			const tab = parts[ state.selected ].tab.getBoundingClientRect();
+			const view = list.getBoundingClientRect();
+			const before = view.left + room - tab.left;
+			const after = tab.right - ( view.right - room );
+			if ( before > 0 ) {
+				list.scrollLeft -= before;
+			} else if ( after > 0 ) {
+				list.scrollLeft += after;
+			}
+		}
+
+		/**
+		 * @param {number} index The tab to show.
+		 */
+		function show( index ) {
 			state.selected = index;
 			state.expanded = true;
 			draw();
+		}
+
+		/**
+		 * A person chose a tab: it is shown, its fragment is the address, and nothing moves on.
+		 *
+		 * @param {number} index The tab.
+		 */
+		function choose( index ) {
+			movement?.stop();
+			show( index );
 			const url = new URL( window.location.href );
 			url.hash = parts[ index ].panel.id;
 			window.history.replaceState( window.history.state, '', url.href );
@@ -257,10 +293,32 @@
 			if ( index === -1 ) {
 				return;
 			}
-			state.selected = index;
-			state.expanded = true;
-			draw();
+			movement?.stop();
+			show( index );
 			named.scrollIntoView();
+		}
+
+		/**
+		 * Advancing leaves the address as it was, so a link may name the fragment the address already
+		 * has while another tab is shown. Following it changes no address, and the browser says nothing.
+		 *
+		 * @param {MouseEvent} event A click anywhere on the page.
+		 */
+		function followSame( event ) {
+			const link = event.target.closest?.( 'a[href]' );
+			const elsewhere =
+				event.ctrlKey ||
+				event.metaKey ||
+				event.shiftKey ||
+				event.altKey;
+			if (
+				link?.hash &&
+				link.href === window.location.href &&
+				! elsewhere &&
+				! event.defaultPrevented
+			) {
+				follow();
+			}
 		}
 
 		/**
@@ -300,6 +358,16 @@
 		window.addEventListener( 'hashchange', follow );
 
 		draw();
+		if ( advances ) {
+			movement = advance( {
+				root,
+				bar: row,
+				media,
+				seconds,
+				next: () => show( ( state.selected + 1 ) % parts.length ),
+			} );
+			document.addEventListener( 'click', followSame );
+		}
 		follow();
 	}
 

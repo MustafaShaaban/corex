@@ -8,7 +8,9 @@
 	"description": "Tabs that each hold any blocks: a tab list on wide screens, an accordion on phones, and every panel in order without JavaScript.",
 	"textdomain": "corex",
 	"attributes": {
-		"tabs": { "type": "array", "default": [] }
+		"tabs": { "type": "array", "default": [] },
+		"advance": { "type": "boolean", "default": false },
+		"seconds": { "type": "number", "default": 5 }
 	},
 	"allowedBlocks": [ "corex/tab" ],
 	"supports": {
