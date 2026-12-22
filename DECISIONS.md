@@ -24200,6 +24200,26 @@ the wave 1 session on the builder's proposals. Built by a Claude agent; Codex is
 - **Corex Media keeps an `<img>` a block printed from an attachment**, with its sizes and its priority. Its WebP is still the
   full-size file: smaller WebP files are a slice of their own.
 
+## #758 -- v0.49.0 waits, and Blackstone takes one fixed commit of `main`
+
+**Date:** 2026-12-22. **Decided:** the owner, "blackstone only", given to the Blackstone planning session and passed on
+to the wave's session. It replaces the go he gave earlier that day for publishing v0.49.0.
+
+1. **No v0.49.0 for now:** no tag (not a pre-release either), no release pull request, no GitHub release. A later
+   release needs a new go from him.
+2. **Blackstone takes one commit of `main` instead of a tag,** as an exception for this client. It is chosen after spec
+   136 slice 9b merges, with every check green on that exact commit, the optional Quality check read by hand. Its full
+   SHA is recorded in PROGRESS and in the Blackstone repository. Other clients stay on tagged releases.
+3. **The next release is cut from `main`, not from a line.** This part is the wave session's finding, for that release:
+   of the wave's 28 pull requests tried on `v0.48.1`, 24 conflicted, and the hero rests on spec 134's bands. It changes
+   #651 points 1 and 2; `release/gap-line` was never created.
+4. **Open for that release:** the native review of the Arabic (`specs/121-tokens-and-type/arabic-review.md`, no
+   reviewer named), his acceptance of what a person sees, whether it is public at all (his direction of 2026-11-15 is a
+   private, paid version), and how Muva and Perego resolve what `scripts/client-merge-check.mjs` reports.
+
+**Why:** a release would make the whole revamp public as the latest version before those four are answered, and the
+Blackstone site does not need them answered: it starts in English and holds no records yet.
+
 ## #770 -- CoreX's agents run on Opus 5.6 and Sonnet 5.6, pinned by full id
 
 **Date:** 2026-12-22. **Decided:** by the owner, in session, that CoreX takes the two models Anthropic released on

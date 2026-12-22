@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-12
 
-**Status**: Draft (DECISIONS #623, #791). Waits on the owner's go-ahead for slice 1.
+**Status**: Slice 1 done on 2026-12-22 (DECISIONS #623, #791). Next: slice 2, the owner's watched installation.
 
 **Input**: Owner direction, 2026-11-11 and 2026-11-12: "start using the new domains and deploy to it, auto
 deploy and handle these things"; SSH access to his server may be used for staging, updates and demo, never for
@@ -195,7 +195,7 @@ mailbox.
 
 ## Questions for the owner
 
-1. **Go-ahead for slice 1**: adding the staging site to the server, and in Cloudflare an Access application for
+1. Answered on 2026-12-22, yes. **Go-ahead for slice 1**: adding the staging site to the server, and in Cloudflare an Access application for
    `corex-staging.mustafashaaban.com` that lets in the owner's email, with a service token for CI. (Both questions of
    2026-11-12 are answered: the server was read on 2026-12-22, and Access is the recommendation.)
 
@@ -218,6 +218,13 @@ In Cloudflare: the Access application and its policy first, so nothing is ever s
 `X-Robots-Tag`, FR-012, the current release installed by hand, environment `staging`, `blog_public` 0, live delivery off,
 the CI user. Check: SC-002 from CI and from a browser; the home page answers with access; every other site still answers
 as before.
+
+**Done on 2026-12-22.** Staging runs v0.48.1, built from its tag. Measured: `/`, `/wp-login.php`, `/wp-json/`, `/robots.txt`
+and the Releases route each answer a visitor with a redirect to the sign-in wall, a wrong service token gets `401`, and
+CI's own reaches the site (SC-002, checked from the owner's network and not from CI). The Releases route names 0.48.1 as
+running and lists nothing in the way of an installation (FR-012). CI's account reads that route and is refused the plugins
+route (FR-009). Two emails sent from the site were captured, and the site has no way out to the internet (FR-004). Every other site on the server
+answers as before. The service token expires on 2027-12-22.
 
 ### Slice 2: the watched installation from CoreX → Releases (owner, recorded)
 
