@@ -18,9 +18,9 @@ defined('ABSPATH') || exit;
  * be posted back with one field changed, and a value stored before a rule existed (a 30-second window
  * set from the command line, a trusted proxy list the cap or the `/0` rule refuses) is kept while the
  * request does not change it. The counting window and the lockout are sent in whole minutes and
- * stored in seconds (minutes x 60). The previous screen's seconds fields and its
- * `enabled`/`block_default_endpoints` pair are still read, in their old meaning, until slice 10 redraws
- * the screen. Either may come beside its new equivalent when the two agree; a pair that disagrees is
+ * stored in seconds (minutes x 60). The seconds fields and the `enabled`/`block_default_endpoints` pair
+ * of the previous release's screen are still read, in their old meaning, for a tab left open across the
+ * update (FR-014). Either may come beside its new equivalent when the two agree; a pair that disagrees is
  * refused.
  *
  * A changed value outside its range ({@see self::RANGES}), a trusted proxy line that is not an

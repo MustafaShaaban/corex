@@ -19,7 +19,7 @@
     "docs-app/ (recorded in docs-and-brand.json)",
     "tests/ (recorded as fixtures)"
   ],
-  "count": 1558,
+  "count": 1564,
   "consumers": [
     {
       "path": "addons/corex-assistant/assets/assistant-admin.css",
@@ -6783,7 +6783,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 234, 235, 520: color: var(--corex-admin-action); | border-block-end-color: var(--corex-admin-action); | border-color: var(--corex-admin-action);",
+      "selector_or_context": "lines 234, 235, 527: color: var(--corex-admin-action); | border-block-end-color: var(--corex-admin-action); | border-color: var(--corex-admin-action);",
       "property": "--corex-admin-action",
       "owner": "config-plugin",
       "surface": "admin",
@@ -6793,7 +6793,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 9, 33, 77, 174, 212, 255, 275, 356, 390, 420, 515, 581, 611, 689, 790, 928: border: var(--corex-admin-border-width) solid var(--corex-admin-border); | border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border); | border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border);",
+      "selector_or_context": "lines 9, 33, 77, 174, 212, 255, 275, 356, 390, 420, 522, 588, 618, 697, 798, 936: border: var(--corex-admin-border-width) solid var(--corex-admin-border); | border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border); | border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border);",
       "property": "--corex-admin-border",
       "owner": "config-plugin",
       "surface": "admin",
@@ -6803,7 +6803,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 652, 714: border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);",
+      "selector_or_context": "lines 659, 722: border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);",
       "property": "--corex-admin-border-soft",
       "owner": "config-plugin",
       "surface": "admin",
@@ -6823,7 +6823,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 9, 33, 77, 150, 174, 212, 218, 255, 275, 293, 390, 420, 515, 581, 611, 652, 689, 714, 790, 928: border: var(--corex-admin-border-width) solid var(--corex-admin-border); | border: var(--corex-admin-border-width) dashed var(--corex-admin-border-strong); | border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border);",
+      "selector_or_context": "lines 9, 33, 77, 150, 174, 212, 218, 255, 275, 293, 390, 420, 522, 588, 618, 659, 697, 722, 798, 936: border: var(--corex-admin-border-width) solid var(--corex-admin-border); | border: var(--corex-admin-border-width) dashed var(--corex-admin-border-strong); | border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border);",
       "property": "--corex-admin-border-width",
       "owner": "config-plugin",
       "surface": "admin",
@@ -6833,7 +6833,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 91, 122, 195, 753, 845: border-inline-start-color: var(--corex-admin-error); | color: var(--corex-admin-error); | border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-error);",
+      "selector_or_context": "lines 91, 122, 195, 761, 853: border-inline-start-color: var(--corex-admin-error); | color: var(--corex-admin-error); | border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-error);",
       "property": "--corex-admin-error",
       "owner": "config-plugin",
       "surface": "admin",
@@ -6843,7 +6843,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 194, 844: background: var(--corex-admin-error-soft);",
+      "selector_or_context": "lines 194, 852: background: var(--corex-admin-error-soft);",
       "property": "--corex-admin-error-soft",
       "owner": "config-plugin",
       "surface": "admin",
@@ -6853,7 +6853,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 635: font-size: var(--corex-admin-font-2xl);",
+      "selector_or_context": "lines 642: font-size: var(--corex-admin-font-2xl);",
       "property": "--corex-admin-font-2xl",
       "owner": "config-plugin",
       "surface": "admin",
@@ -6863,7 +6863,17 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 19, 50, 436, 524, 602, 634, 669: font-family: var(--corex-admin-font-display);",
+      "selector_or_context": "lines 465: font-family: var(--corex-admin-font-body);",
+      "property": "--corex-admin-font-body",
+      "owner": "config-plugin",
+      "surface": "admin",
+      "direction_context": "not-applicable",
+      "resolution": "raw-allowance",
+      "target_definition": "scoped --corex-admin-* adapter"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "selector_or_context": "lines 19, 50, 436, 531, 609, 641, 676: font-family: var(--corex-admin-font-display);",
       "property": "--corex-admin-font-display",
       "owner": "config-plugin",
       "surface": "admin",
@@ -6873,7 +6883,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 142, 240, 603: font-size: var(--corex-admin-font-lg);",
+      "selector_or_context": "lines 142, 240, 610: font-size: var(--corex-admin-font-lg);",
       "property": "--corex-admin-font-lg",
       "owner": "config-plugin",
       "surface": "admin",
@@ -6883,7 +6893,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 875: font-size: var(--corex-admin-font-md);",
+      "selector_or_context": "lines 883: font-size: var(--corex-admin-font-md);",
       "property": "--corex-admin-font-md",
       "owner": "config-plugin",
       "surface": "admin",
@@ -6893,7 +6903,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 40, 134, 202, 257, 299, 372, 392, 427, 547, 608, 663, 731: font-family: var(--corex-admin-font-mono);",
+      "selector_or_context": "lines 40, 134, 202, 257, 299, 372, 392, 427, 554, 615, 670, 739: font-family: var(--corex-admin-font-mono);",
       "property": "--corex-admin-font-mono",
       "owner": "config-plugin",
       "surface": "admin",
@@ -6903,7 +6913,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 224, 246, 258, 382, 483, 618, 642, 664, 674, 722, 801, 847, 867, 900, 922, 951: font-size: var(--corex-admin-font-sm);",
+      "selector_or_context": "lines 224, 246, 258, 382, 490, 625, 649, 671, 682, 730, 809, 855, 875, 908, 930, 959: font-size: var(--corex-admin-font-sm);",
       "property": "--corex-admin-font-sm",
       "owner": "config-plugin",
       "surface": "admin",
@@ -6923,7 +6933,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 51, 437, 525: font-size: var(--corex-admin-font-xl);",
+      "selector_or_context": "lines 51, 437, 532: font-size: var(--corex-admin-font-xl);",
       "property": "--corex-admin-font-xl",
       "owner": "config-plugin",
       "surface": "admin",
@@ -6933,7 +6943,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 41, 109, 135, 203, 300, 373, 393, 428, 444, 477, 532, 537, 543, 609, 732, 739: font-size: var(--corex-admin-font-xs);",
+      "selector_or_context": "lines 41, 109, 135, 203, 300, 373, 393, 428, 444, 484, 539, 544, 550, 616, 740, 747: font-size: var(--corex-admin-font-xs);",
       "property": "--corex-admin-font-xs",
       "owner": "config-plugin",
       "surface": "admin",
@@ -6943,7 +6953,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 78, 183, 368, 471: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-info); | border-inline-start-color: var(--corex-admin-info); | color: var(--corex-admin-info);",
+      "selector_or_context": "lines 78, 183, 368, 478: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-info); | border-inline-start-color: var(--corex-admin-info); | color: var(--corex-admin-info);",
       "property": "--corex-admin-info",
       "owner": "config-plugin",
       "surface": "admin",
@@ -6973,7 +6983,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 713: line-height: var(--corex-admin-line-normal);",
+      "selector_or_context": "lines 721: line-height: var(--corex-admin-line-normal);",
       "property": "--corex-admin-line-normal",
       "owner": "config-plugin",
       "surface": "admin",
@@ -6983,7 +6993,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 527: line-height: var(--corex-admin-line-tight);",
+      "selector_or_context": "lines 534: line-height: var(--corex-admin-line-tight);",
       "property": "--corex-admin-line-tight",
       "owner": "config-plugin",
       "surface": "admin",
@@ -7013,7 +7023,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 10, 34, 79, 151, 294, 421, 582, 690, 791: border-radius: var(--corex-admin-radius-md);",
+      "selector_or_context": "lines 10, 34, 79, 151, 294, 421, 589, 698, 799: border-radius: var(--corex-admin-radius-md);",
       "property": "--corex-admin-radius-md",
       "owner": "config-plugin",
       "surface": "admin",
@@ -7023,7 +7033,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 391, 612, 808: border-radius: var(--corex-admin-radius-pill);",
+      "selector_or_context": "lines 391, 619, 816: border-radius: var(--corex-admin-radius-pill);",
       "property": "--corex-admin-radius-pill",
       "owner": "config-plugin",
       "surface": "admin",
@@ -7033,7 +7043,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 184, 256, 321, 516, 846: border-radius: var(--corex-admin-radius-sm);",
+      "selector_or_context": "lines 184, 256, 321, 523, 854: border-radius: var(--corex-admin-radius-sm);",
       "property": "--corex-admin-radius-sm",
       "owner": "config-plugin",
       "surface": "admin",
@@ -7043,7 +7053,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 792: box-shadow: var(--corex-admin-shadow-md);",
+      "selector_or_context": "lines 800: box-shadow: var(--corex-admin-shadow-md);",
       "property": "--corex-admin-shadow-md",
       "owner": "config-plugin",
       "surface": "admin",
@@ -7053,7 +7063,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 11, 583: box-shadow: var(--corex-admin-shadow-sm);",
+      "selector_or_context": "lines 11, 590: box-shadow: var(--corex-admin-shadow-sm);",
       "property": "--corex-admin-shadow-sm",
       "owner": "config-plugin",
       "surface": "admin",
@@ -7063,7 +7073,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 856: inset-block-end: calc(var(--corex-admin-space-2xl) * 2);",
+      "selector_or_context": "lines 864: inset-block-end: calc(var(--corex-admin-space-2xl) * 2);",
       "property": "--corex-admin-space-2xl",
       "owner": "config-plugin",
       "surface": "admin",
@@ -7073,7 +7083,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 108, 132, 244, 387, 434, 452, 509, 613, 629, 711, 865, 938: gap: var(--corex-admin-space-2xs); | margin: 0 0 var(--corex-admin-space-2xs); | margin-block: var(--corex-admin-space-2xs) 0;",
+      "selector_or_context": "lines 108, 132, 244, 387, 434, 452, 516, 620, 636, 719, 873, 946: gap: var(--corex-admin-space-2xs); | margin: 0 0 var(--corex-admin-space-2xs); | margin-block: var(--corex-admin-space-2xs) 0;",
       "property": "--corex-admin-space-2xs",
       "owner": "config-plugin",
       "surface": "admin",
@@ -7083,7 +7093,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 6, 7, 27, 31, 71, 75, 128, 147, 157, 211, 273, 274, 579, 687, 761, 788: margin-block-end: var(--corex-admin-space-lg); | padding: var(--corex-admin-space-lg); | margin-block-start: var(--corex-admin-space-lg);",
+      "selector_or_context": "lines 6, 7, 27, 31, 71, 75, 128, 147, 157, 211, 273, 274, 586, 695, 769, 796: margin-block-end: var(--corex-admin-space-lg); | padding: var(--corex-admin-space-lg); | margin-block-start: var(--corex-admin-space-lg);",
       "property": "--corex-admin-space-lg",
       "owner": "config-plugin",
       "surface": "admin",
@@ -7093,7 +7103,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 26, 146, 165, 171, 179, 180, 217, 283, 346, 354, 405, 418, 493, 552, 575, 588, 597, 920, 926, 927, 960: gap: var(--corex-admin-space-md); | margin: var(--corex-admin-space-md) 0 0; | margin-block-start: var(--corex-admin-space-md);",
+      "selector_or_context": "lines 26, 146, 165, 171, 179, 180, 217, 283, 346, 354, 405, 418, 500, 559, 582, 595, 604, 928, 934, 935, 968: gap: var(--corex-admin-space-md); | margin: var(--corex-admin-space-md) 0 0; | margin-block-start: var(--corex-admin-space-md);",
       "property": "--corex-admin-space-md",
       "owner": "config-plugin",
       "surface": "admin",
@@ -7103,7 +7113,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 70, 98, 172, 180, 216, 252, 291, 353, 354, 387, 500, 511, 542, 596, 614, 650, 786, 787, 842, 910, 945, 946: margin-block: var(--corex-admin-space-sm) 0; | gap: var(--corex-admin-space-sm); | padding-inline: var(--corex-admin-space-sm);",
+      "selector_or_context": "lines 70, 98, 172, 180, 216, 252, 291, 353, 354, 387, 507, 518, 549, 603, 621, 657, 794, 795, 850, 918, 953, 954: margin-block: var(--corex-admin-space-sm) 0; | gap: var(--corex-admin-space-sm); | padding-inline: var(--corex-admin-space-sm);",
       "property": "--corex-admin-space-sm",
       "owner": "config-plugin",
       "surface": "admin",
@@ -7113,7 +7123,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 48, 200, 210, 252, 308, 313, 459, 482, 651, 700, 712, 798, 833, 842, 864, 894, 895: margin: var(--corex-admin-space-xs) 0; | margin-inline-start: var(--corex-admin-space-xs); | gap: var(--corex-admin-space-xs);",
+      "selector_or_context": "lines 48, 200, 210, 252, 308, 313, 459, 489, 658, 708, 720, 806, 841, 850, 872, 902, 903: margin: var(--corex-admin-space-xs) 0; | margin-inline-start: var(--corex-admin-space-xs); | gap: var(--corex-admin-space-xs);",
       "property": "--corex-admin-space-xs",
       "owner": "config-plugin",
       "surface": "admin",
@@ -7123,7 +7133,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 62, 78, 183, 356, 845: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning); | border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-info); | border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-border);",
+      "selector_or_context": "lines 62, 78, 183, 356, 853: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning); | border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-info); | border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-border);",
       "property": "--corex-admin-state-border",
       "owner": "config-plugin",
       "surface": "admin",
@@ -7133,7 +7143,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 66, 83, 114, 360, 463, 679, 821: border-inline-start-color: var(--corex-admin-success); | color: var(--corex-admin-success); | background: var(--corex-admin-success);",
+      "selector_or_context": "lines 66, 83, 114, 360, 470, 687, 829: border-inline-start-color: var(--corex-admin-success); | color: var(--corex-admin-success); | background: var(--corex-admin-success);",
       "property": "--corex-admin-success",
       "owner": "config-plugin",
       "surface": "admin",
@@ -7143,7 +7153,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 32, 149, 254, 292, 419, 514: background: var(--corex-admin-surface);",
+      "selector_or_context": "lines 32, 149, 254, 292, 419, 521: background: var(--corex-admin-surface);",
       "property": "--corex-admin-surface",
       "owner": "config-plugin",
       "surface": "admin",
@@ -7163,7 +7173,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 8, 76, 580, 789, 880: background: var(--corex-admin-surface-raised);",
+      "selector_or_context": "lines 8, 76, 587, 797, 888: background: var(--corex-admin-surface-raised);",
       "property": "--corex-admin-surface-raised",
       "owner": "config-plugin",
       "surface": "admin",
@@ -7173,7 +7183,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 18, 49, 166, 181, 230, 253, 377, 435, 512, 637, 723, 812, 843, 933, 950: color: var(--corex-admin-text);",
+      "selector_or_context": "lines 18, 49, 166, 181, 230, 253, 377, 435, 519, 644, 731, 820, 851, 941, 958: color: var(--corex-admin-text);",
       "property": "--corex-admin-text",
       "owner": "config-plugin",
       "surface": "admin",
@@ -7183,7 +7193,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 39, 58, 148, 201, 219, 381, 388, 426, 443, 476, 531, 536, 610, 641, 675, 733, 740, 800, 866, 879, 921: color: var(--corex-admin-text-muted);",
+      "selector_or_context": "lines 39, 58, 148, 201, 219, 381, 388, 426, 443, 483, 538, 543, 617, 648, 683, 741, 748, 808, 874, 887, 929: color: var(--corex-admin-text-muted);",
       "property": "--corex-admin-text-muted",
       "owner": "config-plugin",
       "surface": "admin",
@@ -7193,7 +7203,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 133, 245, 298, 807: color: var(--corex-admin-text-subtle); | background: var(--corex-admin-text-subtle);",
+      "selector_or_context": "lines 133, 245, 298, 815: color: var(--corex-admin-text-subtle); | background: var(--corex-admin-text-subtle);",
       "property": "--corex-admin-text-subtle",
       "owner": "config-plugin",
       "surface": "admin",
@@ -7203,7 +7213,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 510: min-block-size: var(--corex-admin-touch-target);",
+      "selector_or_context": "lines 517: min-block-size: var(--corex-admin-touch-target);",
       "property": "--corex-admin-touch-target",
       "owner": "config-plugin",
       "surface": "admin",
@@ -7213,7 +7223,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "selector_or_context": "lines 62, 87, 118, 190, 364, 467, 683, 727, 817, 899: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning); | border-inline-start-color: var(--corex-admin-warning); | color: var(--corex-admin-warning);",
+      "selector_or_context": "lines 62, 87, 118, 190, 364, 474, 691, 735, 825, 907: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning); | border-inline-start-color: var(--corex-admin-warning); | color: var(--corex-admin-warning);",
       "property": "--corex-admin-warning",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10513,7 +10523,7 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 71, 175, 481, 490: color: var(--corex-admin-action); | border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-action);",
+      "selector_or_context": "lines 71, 175, 429, 438: color: var(--corex-admin-action); | border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-action);",
       "property": "--corex-admin-action",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10523,7 +10533,7 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 22, 42, 121, 415, 526, 527: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-border); | border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border); | border: var(--corex-admin-border-width) solid var(--corex-admin-border);",
+      "selector_or_context": "lines 22, 42, 121, 404, 466, 467, 763: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-border); | border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border); | border: var(--corex-admin-border-width) solid var(--corex-admin-border);",
       "property": "--corex-admin-border",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10533,7 +10543,7 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 241, 278, 332, 414: border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border-soft); | border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border-soft); | border: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);",
+      "selector_or_context": "lines 241, 278, 332, 403, 661, 973: border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border-soft); | border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border-soft); | border: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);",
       "property": "--corex-admin-border-soft",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10543,7 +10553,7 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 95: border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);",
+      "selector_or_context": "lines 95, 716: border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong); | border-color: var(--corex-admin-border-strong);",
       "property": "--corex-admin-border-strong",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10553,7 +10563,7 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 42, 95, 121, 241, 278, 332, 414, 460, 526: border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border); | border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong); | border: var(--corex-admin-border-width) solid var(--corex-admin-border);",
+      "selector_or_context": "lines 42, 95, 121, 241, 278, 332, 403, 466, 661, 728, 763, 807, 973: border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border); | border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong); | border: var(--corex-admin-border-width) solid var(--corex-admin-border);",
       "property": "--corex-admin-border-width",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10563,11 +10573,41 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 264, 538: border-inline-start-color: var(--corex-admin-error);",
+      "selector_or_context": "lines 264, 478, 727, 728, 732, 807: border-inline-start-color: var(--corex-admin-error); | border-color: var(--corex-admin-error); | box-shadow: 0 0 0 var(--corex-admin-border-width) var(--corex-admin-error);",
       "property": "--corex-admin-error",
       "owner": "config-plugin",
       "surface": "admin",
       "direction_context": "logical",
+      "resolution": "raw-allowance",
+      "target_definition": "scoped --corex-admin-* adapter"
+    },
+    {
+      "path": "plugins/corex-config/assets/operations-security.css",
+      "selector_or_context": "lines 809: background: var(--corex-admin-error-soft);",
+      "property": "--corex-admin-error-soft",
+      "owner": "config-plugin",
+      "surface": "admin",
+      "direction_context": "not-applicable",
+      "resolution": "raw-allowance",
+      "target_definition": "scoped --corex-admin-* adapter"
+    },
+    {
+      "path": "plugins/corex-config/assets/operations-security.css",
+      "selector_or_context": "lines 992: outline-offset: calc(-1 * var(--corex-admin-focus-width));",
+      "property": "--corex-admin-focus-width",
+      "owner": "config-plugin",
+      "surface": "admin",
+      "direction_context": "not-applicable",
+      "resolution": "raw-allowance",
+      "target_definition": "scoped --corex-admin-* adapter"
+    },
+    {
+      "path": "plugins/corex-config/assets/operations-security.css",
+      "selector_or_context": "lines 670, 870: font-family: var(--corex-admin-font-body);",
+      "property": "--corex-admin-font-body",
+      "owner": "config-plugin",
+      "surface": "admin",
+      "direction_context": "not-applicable",
       "resolution": "raw-allowance",
       "target_definition": "scoped --corex-admin-* adapter"
     },
@@ -10583,7 +10623,7 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 149, 598: font-size: var(--corex-admin-font-md);",
+      "selector_or_context": "lines 149, 538, 671, 766: font-size: var(--corex-admin-font-md);",
       "property": "--corex-admin-font-md",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10593,7 +10633,7 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 91, 340, 387, 473, 491, 559: font-family: var(--corex-admin-font-mono);",
+      "selector_or_context": "lines 91, 340, 386, 421, 439, 499, 573, 720, 757: font-family: var(--corex-admin-font-mono);",
       "property": "--corex-admin-font-mono",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10603,7 +10643,7 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 52, 65, 72, 119, 161, 176, 203, 229, 252, 297, 346, 422, 485, 502, 570, 607: font-size: var(--corex-admin-font-sm);",
+      "selector_or_context": "lines 52, 65, 72, 119, 161, 176, 203, 229, 252, 297, 346, 411, 433, 450, 510, 547, 613, 622, 700, 709, 721, 733, 780, 811, 1002: font-size: var(--corex-admin-font-sm);",
       "property": "--corex-admin-font-sm",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10613,7 +10653,7 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 92, 341, 388, 474, 560, 580: font-size: var(--corex-admin-font-xs);",
+      "selector_or_context": "lines 92, 341, 387, 422, 500, 520, 590: font-size: var(--corex-admin-font-xs);",
       "property": "--corex-admin-font-xs",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10633,7 +10673,7 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 93, 561: letter-spacing: var(--corex-admin-letter-wide);",
+      "selector_or_context": "lines 93, 501: letter-spacing: var(--corex-admin-letter-wide);",
       "property": "--corex-admin-letter-wide",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10643,7 +10683,7 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 162: line-height: var(--corex-admin-line-normal);",
+      "selector_or_context": "lines 162, 722: line-height: var(--corex-admin-line-normal);",
       "property": "--corex-admin-line-normal",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10653,7 +10693,17 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 123, 416, 461, 470, 482, 499, 528: border-radius: var(--corex-admin-radius-md);",
+      "selector_or_context": "lines 678: max-inline-size: var(--corex-admin-measure);",
+      "property": "--corex-admin-measure",
+      "owner": "config-plugin",
+      "surface": "admin",
+      "direction_context": "logical",
+      "resolution": "raw-allowance",
+      "target_definition": "scoped --corex-admin-* adapter"
+    },
+    {
+      "path": "plugins/corex-config/assets/operations-security.css",
+      "selector_or_context": "lines 123, 405, 418, 430, 447, 468: border-radius: var(--corex-admin-radius-md);",
       "property": "--corex-admin-radius-md",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10663,7 +10713,7 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 96, 384: border-radius: var(--corex-admin-radius-pill);",
+      "selector_or_context": "lines 96, 383: border-radius: var(--corex-admin-radius-pill);",
       "property": "--corex-admin-radius-pill",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10673,7 +10723,17 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 89, 174, 238, 256, 283, 322, 382, 412, 442, 568: padding: var(--corex-admin-space-2xs) var(--corex-admin-space-sm); | padding-block: var(--corex-admin-space-2xs); | gap: var(--corex-admin-space-2xs) var(--corex-admin-space-sm);",
+      "selector_or_context": "lines 764, 808: border-radius: var(--corex-admin-radius-sm);",
+      "property": "--corex-admin-radius-sm",
+      "owner": "config-plugin",
+      "surface": "admin",
+      "direction_context": "not-applicable",
+      "resolution": "raw-allowance",
+      "target_definition": "scoped --corex-admin-* adapter"
+    },
+    {
+      "path": "plugins/corex-config/assets/operations-security.css",
+      "selector_or_context": "lines 89, 174, 238, 256, 283, 322, 381, 401, 508, 620, 677, 697, 778, 816, 981: padding: var(--corex-admin-space-2xs) var(--corex-admin-space-sm); | padding-block: var(--corex-admin-space-2xs); | gap: var(--corex-admin-space-2xs) var(--corex-admin-space-sm);",
       "property": "--corex-admin-space-2xs",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10683,7 +10743,7 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 17, 159, 352, 605: gap: var(--corex-admin-space-lg); | padding-inline-start: var(--corex-admin-space-lg);",
+      "selector_or_context": "lines 17, 159, 352, 545, 565, 584, 658: gap: var(--corex-admin-space-lg); | padding-inline-start: var(--corex-admin-space-lg); | gap: var(--corex-admin-space-sm) var(--corex-admin-space-lg);",
       "property": "--corex-admin-space-lg",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10693,7 +10753,7 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 31, 107, 117, 218, 274, 276, 277, 313, 358, 364, 435, 459, 479, 480, 497, 518, 524: margin: var(--corex-admin-space-md) 0 0; | padding: var(--corex-admin-space-sm) var(--corex-admin-space-md); | margin-block-end: var(--corex-admin-space-md);",
+      "selector_or_context": "lines 31, 107, 117, 218, 274, 276, 277, 313, 358, 364, 427, 428, 445, 458, 464, 596, 660, 761, 772, 798, 806: margin: var(--corex-admin-space-md) 0 0; | padding: var(--corex-admin-space-sm) var(--corex-admin-space-md); | margin-block-end: var(--corex-admin-space-md);",
       "property": "--corex-admin-space-md",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10703,7 +10763,7 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 39, 81, 89, 115, 117, 136, 217, 238, 239, 312, 330, 371, 413, 429, 458, 468, 480, 497, 517, 524, 550, 577, 578, 603: gap: var(--corex-admin-space-xs) var(--corex-admin-space-sm); | padding: var(--corex-admin-space-2xs) var(--corex-admin-space-sm); | gap: var(--corex-admin-space-sm);",
+      "selector_or_context": "lines 39, 81, 89, 115, 117, 136, 217, 238, 239, 312, 330, 371, 402, 416, 428, 445, 457, 464, 490, 517, 518, 543, 658, 690, 806, 972, 980, 981: gap: var(--corex-admin-space-xs) var(--corex-admin-space-sm); | padding: var(--corex-admin-space-2xs) var(--corex-admin-space-sm); | gap: var(--corex-admin-space-sm);",
       "property": "--corex-admin-space-sm",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10713,7 +10773,7 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 30, 39, 41, 63, 81, 105, 157, 181, 294, 295, 331, 383, 404, 451, 496, 617: gap: var(--corex-admin-space-xs); | gap: var(--corex-admin-space-xs) var(--corex-admin-space-sm); | padding-block: var(--corex-admin-space-xs);",
+      "selector_or_context": "lines 30, 39, 41, 63, 81, 105, 157, 181, 294, 295, 331, 382, 393, 444, 558, 588, 604, 749, 778: gap: var(--corex-admin-space-xs); | gap: var(--corex-admin-space-xs) var(--corex-admin-space-sm); | padding-block: var(--corex-admin-space-xs);",
       "property": "--corex-admin-space-xs",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10723,7 +10783,7 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 22, 122, 415, 481, 498, 506, 527: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-border); | border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning); | border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-action);",
+      "selector_or_context": "lines 22, 122, 404, 429, 446, 467: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-border); | border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning); | border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-action);",
       "property": "--corex-admin-state-border",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10733,7 +10793,7 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 189, 393, 533: border-inline-start-color: var(--corex-admin-success); | color: var(--corex-admin-success);",
+      "selector_or_context": "lines 189, 473: border-inline-start-color: var(--corex-admin-success);",
       "property": "--corex-admin-success",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10743,17 +10803,7 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 392: background: var(--corex-admin-success-soft);",
-      "property": "--corex-admin-success-soft",
-      "owner": "config-plugin",
-      "surface": "admin",
-      "direction_context": "not-applicable",
-      "resolution": "raw-allowance",
-      "target_definition": "scoped --corex-admin-* adapter"
-    },
-    {
-      "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 525: background: var(--corex-admin-surface);",
+      "selector_or_context": "lines 465, 762: background: var(--corex-admin-surface);",
       "property": "--corex-admin-surface",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10763,7 +10813,7 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 385, 471, 483: background: var(--corex-admin-surface-alt);",
+      "selector_or_context": "lines 384, 419, 431: background: var(--corex-admin-surface-alt);",
       "property": "--corex-admin-surface-alt",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10773,7 +10823,7 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 56, 118, 147, 160, 251, 257, 296, 443, 484, 554, 597, 606: color: var(--corex-admin-text);",
+      "selector_or_context": "lines 56, 118, 147, 160, 251, 257, 296, 432, 494, 537, 546, 612, 627, 632, 669, 699, 738, 765, 779, 810, 877: color: var(--corex-admin-text);",
       "property": "--corex-admin-text",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10783,7 +10833,7 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 51, 64, 90, 185, 202, 228, 345, 386, 421, 472, 510, 563, 569: color: var(--corex-admin-text-muted);",
+      "selector_or_context": "lines 51, 64, 90, 185, 202, 228, 345, 385, 410, 420, 503, 509, 589, 621, 648, 708, 842, 860, 1001: color: var(--corex-admin-text-muted);",
       "property": "--corex-admin-text-muted",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10793,7 +10843,7 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 579: color: var(--corex-admin-text-subtle);",
+      "selector_or_context": "lines 519: color: var(--corex-admin-text-subtle);",
       "property": "--corex-admin-text-subtle",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10803,7 +10853,17 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 122, 128, 193, 398, 460, 498, 501, 506, 542: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning); | color: var(--corex-admin-warning); | border-inline-start-color: var(--corex-admin-warning);",
+      "selector_or_context": "lines 682, 950: min-block-size: var(--corex-admin-touch-target);",
+      "property": "--corex-admin-touch-target",
+      "owner": "config-plugin",
+      "surface": "admin",
+      "direction_context": "logical",
+      "resolution": "raw-allowance",
+      "target_definition": "scoped --corex-admin-* adapter"
+    },
+    {
+      "path": "plugins/corex-config/assets/operations-security.css",
+      "selector_or_context": "lines 122, 128, 193, 446, 449, 482, 833: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning); | color: var(--corex-admin-warning); | border-inline-start-color: var(--corex-admin-warning);",
       "property": "--corex-admin-warning",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10813,7 +10873,7 @@
     },
     {
       "path": "plugins/corex-config/assets/operations-security.css",
-      "selector_or_context": "lines 120, 397, 462, 500: background: var(--corex-admin-warning-soft);",
+      "selector_or_context": "lines 120, 448, 834: background: var(--corex-admin-warning-soft);",
       "property": "--corex-admin-warning-soft",
       "owner": "config-plugin",
       "surface": "admin",
@@ -12403,7 +12463,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 163, 267, 351, 455, 489, 490, 510, 651, 664, 696, 916, 917, 992, 993, 1159, 1200, 1205, 1206, 1246, 1417, 1605, 1673, 1674, 1729, 1893, 1894, 2044, 2045, 2120, 2595, 2596, 2769, 3059, 3093, 3286, 3359, 3360, 3369, 3413, 3414: color: var(--corex-admin-action); | background: var(--corex-admin-action); | box-shadow: inset 0 -0.125rem 0 0 var(--corex-admin-action); /* corex-token-allow: active tab underline */",
+      "selector_or_context": "lines 163, 267, 351, 455, 489, 490, 510, 651, 664, 696, 916, 917, 994, 995, 1166, 1207, 1212, 1213, 1253, 1424, 1612, 1681, 1682, 1737, 1901, 1902, 2052, 2053, 2128, 2613, 2614, 2787, 3077, 3111, 3304, 3377, 3378, 3387, 3431, 3432: color: var(--corex-admin-action); | background: var(--corex-admin-action); | box-shadow: inset 0 -0.125rem 0 0 var(--corex-admin-action); /* corex-token-allow: active tab underline */",
       "property": "--corex-admin-action",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12413,7 +12473,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 678, 679, 925, 926, 998, 999: background: var(--corex-admin-action-hover); | border-color: var(--corex-admin-action-hover);",
+      "selector_or_context": "lines 678, 679, 927, 928, 1000, 1001: background: var(--corex-admin-action-hover); | border-color: var(--corex-admin-action-hover);",
       "property": "--corex-admin-action-hover",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12423,7 +12483,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 350, 915, 924, 991, 997, 1062, 1217, 1672, 1892, 1951, 3365, 3423: color: var(--corex-admin-action-ink); | background: var(--corex-admin-action-ink); | color: var(--corex-admin-action-ink) !important;",
+      "selector_or_context": "lines 350, 915, 926, 993, 999, 1064, 1224, 1680, 1900, 1959, 3383, 3446: color: var(--corex-admin-action-ink); | background: var(--corex-admin-action-ink); | color: var(--corex-admin-action-ink) !important;",
       "property": "--corex-admin-action-ink",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12433,7 +12493,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 164, 165, 1161, 1418, 3060, 3092, 3287: background: var(--corex-admin-action-subtle); | border-color: var(--corex-admin-action-subtle); | box-shadow: 0 0 0 3px var(--corex-admin-action-subtle);",
+      "selector_or_context": "lines 164, 165, 1168, 1425, 3078, 3110, 3305: background: var(--corex-admin-action-subtle); | border-color: var(--corex-admin-action-subtle); | box-shadow: 0 0 0 3px var(--corex-admin-action-subtle);",
       "property": "--corex-admin-action-subtle",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12443,7 +12503,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 88, 109, 262, 377, 437, 474, 534, 627, 727, 762, 870, 1011, 1030, 1086, 1132, 1339, 1390, 1429, 1441, 1667, 1820, 1832, 1979, 2021, 2072, 2239, 2241, 2350, 2387, 2433, 2493, 2589, 2659, 2799, 2959, 3053, 3068, 3163, 3262, 3301: border: var(--corex-admin-border-width) solid var(--corex-admin-border); | border-inline-end: var(--corex-admin-border-width) solid var(--corex-admin-border); | border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border);",
+      "selector_or_context": "lines 88, 109, 262, 377, 437, 474, 534, 627, 727, 762, 870, 1013, 1032, 1093, 1139, 1346, 1397, 1436, 1448, 1675, 1828, 1840, 1987, 2029, 2080, 2247, 2249, 2368, 2405, 2451, 2511, 2607, 2677, 2817, 2977, 3071, 3086, 3181, 3280, 3319: border: var(--corex-admin-border-width) solid var(--corex-admin-border); | border-inline-end: var(--corex-admin-border-width) solid var(--corex-admin-border); | border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border);",
       "property": "--corex-admin-border",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12453,7 +12513,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 2135, 2177, 2200, 3645: border: var(--corex-admin-border-width) solid var(--corex-admin-border-soft); | border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);",
+      "selector_or_context": "lines 2143, 2185, 2208, 3668: border: var(--corex-admin-border-width) solid var(--corex-admin-border-soft); | border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);",
       "property": "--corex-admin-border-soft",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12463,7 +12523,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 743, 885, 900, 1037, 1139, 1354, 1882, 3236, 3332, 3401, 3452: border-color: var(--corex-admin-border-strong); | border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);",
+      "selector_or_context": "lines 743, 885, 900, 1039, 1146, 1361, 1890, 3254, 3350, 3419, 3475: border-color: var(--corex-admin-border-strong); | border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);",
       "property": "--corex-admin-border-strong",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12473,7 +12533,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 88, 109, 151, 262, 313, 375, 437, 474, 534, 627, 727, 762, 870, 1011, 1086, 1132, 1188, 1339, 1390, 1429, 1441, 1820, 1832, 1882, 1979, 2021, 2072, 2135, 2177, 2200, 2239, 2240, 2350, 2387, 2433, 2493, 2589, 2659, 2799, 2959, 3053, 3068, 3079, 3163, 3236, 3262, 3301, 3332, 3401, 3452, 3502, 3645: border: var(--corex-admin-border-width) solid var(--corex-admin-border); | border-inline-end: var(--corex-admin-border-width) solid var(--corex-admin-border); | border: var(--corex-admin-border-width) solid transparent;",
+      "selector_or_context": "lines 88, 109, 151, 262, 313, 375, 437, 474, 534, 627, 727, 762, 870, 1013, 1093, 1139, 1195, 1346, 1397, 1436, 1448, 1828, 1840, 1890, 1987, 2029, 2080, 2143, 2185, 2208, 2247, 2248, 2368, 2405, 2451, 2511, 2607, 2677, 2817, 2977, 3071, 3086, 3097, 3181, 3254, 3280, 3319, 3350, 3419, 3475, 3525, 3668: border: var(--corex-admin-border-width) solid var(--corex-admin-border); | border-inline-end: var(--corex-admin-border-width) solid var(--corex-admin-border); | border: var(--corex-admin-border-width) solid transparent;",
       "property": "--corex-admin-border-width",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12493,7 +12553,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 722, 865, 1081, 1129, 1331, 1879, 1880, 2452, 2453, 3097, 3231, 3248: min-block-size: var(--corex-admin-control-height); | inline-size: var(--corex-admin-control-height); | block-size: var(--corex-admin-control-height);",
+      "selector_or_context": "lines 722, 865, 1088, 1136, 1338, 1887, 1888, 2470, 2471, 3115, 3249, 3266: min-block-size: var(--corex-admin-control-height); | inline-size: var(--corex-admin-control-height); | block-size: var(--corex-admin-control-height);",
       "property": "--corex-admin-control-height",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12503,7 +12563,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 1067, 1241, 1585, 1592, 3154, 3375, 3484: opacity: var(--corex-admin-disabled-opacity);",
+      "selector_or_context": "lines 1069, 1248, 1592, 1599, 3172, 3393, 3507: opacity: var(--corex-admin-disabled-opacity);",
       "property": "--corex-admin-disabled-opacity",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12513,7 +12573,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 1517, 1569, 1586, 1593, 1609, 1610: animation: corex-loading-appear var(--corex-admin-motion-fast) var(--corex-admin-ease) var(--corex-admin-loading-delay) backwards; | animation: corex-admin-skeleton-shimmer var(--corex-admin-motion-shimmer) var(--corex-admin-ease) infinite; | transition: opacity var(--corex-admin-motion-fast) var(--corex-admin-ease) var(--corex-admin-loading-delay);",
+      "selector_or_context": "lines 1524, 1576, 1593, 1600, 1616, 1617: animation: corex-loading-appear var(--corex-admin-motion-fast) var(--corex-admin-ease) var(--corex-admin-loading-delay) backwards; | animation: corex-admin-skeleton-shimmer var(--corex-admin-motion-shimmer) var(--corex-admin-ease) infinite; | transition: opacity var(--corex-admin-motion-fast) var(--corex-admin-ease) var(--corex-admin-loading-delay);",
       "property": "--corex-admin-ease",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12523,7 +12583,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 559, 577, 635, 636, 687, 951, 1054, 1490, 1495, 1776, 1799, 1821, 2094, 2877, 2976, 3183, 3552, 3556: border-inline-start-color: var(--corex-admin-error); | color: var(--corex-admin-error); | border-color: var(--corex-admin-error);",
+      "selector_or_context": "lines 559, 577, 635, 636, 687, 953, 1056, 1497, 1502, 1784, 1807, 1829, 2102, 2895, 2994, 3201, 3575, 3579: border-inline-start-color: var(--corex-admin-error); | color: var(--corex-admin-error); | border-color: var(--corex-admin-error);",
       "property": "--corex-admin-error",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12533,7 +12593,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 2093, 2760: background: var(--corex-admin-error-soft);",
+      "selector_or_context": "lines 2101, 2778: background: var(--corex-admin-error-soft);",
       "property": "--corex-admin-error-soft",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12543,7 +12603,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 691, 737, 852, 908, 937, 975, 1257, 1358, 2285, 2333, 2468, 2605, 2669, 2882, 3006: outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);",
+      "selector_or_context": "lines 691, 737, 852, 908, 939, 977, 1264, 1365, 2295, 2351, 2486, 2623, 2687, 2900, 3024, 3436: outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);",
       "property": "--corex-admin-focus",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12553,7 +12613,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 692, 738, 853, 909, 938, 976, 1258, 1359, 2286, 2334, 2469, 2606, 2670, 2883, 3007: outline-offset: var(--corex-admin-focus-offset);",
+      "selector_or_context": "lines 692, 738, 853, 909, 940, 978, 1265, 1366, 2296, 2352, 2487, 2624, 2688, 2901, 3025, 3437: outline-offset: var(--corex-admin-focus-offset);",
       "property": "--corex-admin-focus-offset",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12563,7 +12623,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 691, 737, 852, 908, 937, 975, 1257, 1358, 2285, 2333, 2468, 2605, 2669, 2882, 3006: outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);",
+      "selector_or_context": "lines 691, 737, 852, 908, 939, 977, 1264, 1365, 2295, 2351, 2486, 2623, 2687, 2900, 3024, 3436: outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);",
       "property": "--corex-admin-focus-width",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12583,7 +12643,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 2327: font-size: var(--corex-admin-font-base);",
+      "selector_or_context": "lines 2345: font-size: var(--corex-admin-font-base);",
       "property": "--corex-admin-font-base",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12603,7 +12663,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 119, 281, 392, 819, 1843, 2104: font-family: var(--corex-admin-font-display);",
+      "selector_or_context": "lines 119, 281, 392, 819, 1851, 2112: font-family: var(--corex-admin-font-display);",
       "property": "--corex-admin-font-display",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12613,7 +12673,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 393, 411, 2105, 2279, 2444: font-size: var(--corex-admin-font-lg);",
+      "selector_or_context": "lines 393, 411, 2113, 2289, 2462: font-size: var(--corex-admin-font-lg);",
       "property": "--corex-admin-font-lg",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12623,7 +12683,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 291, 1757, 2534, 3102: font-size: var(--corex-admin-font-md);",
+      "selector_or_context": "lines 291, 1765, 2552, 3120: font-size: var(--corex-admin-font-md);",
       "property": "--corex-admin-font-md",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12633,7 +12693,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 132, 268, 1767, 1872, 2080, 2118, 2164, 3238, 3351, 3455: font-family: var(--corex-admin-font-mono);",
+      "selector_or_context": "lines 132, 268, 1775, 1880, 2088, 2126, 2172, 3256, 3369, 3478: font-family: var(--corex-admin-font-mono);",
       "property": "--corex-admin-font-mono",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12643,7 +12703,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 153, 423, 450, 458, 483, 505, 513, 612, 667, 699, 711, 730, 775, 1293, 1406, 1795, 1808, 2113, 2193, 2205, 2212, 2543, 2630, 2701, 2798, 2878, 2900, 2963, 3018, 3164, 3211, 3218, 3239, 3276, 3661, 3672: font-size: var(--corex-admin-font-sm); | inset-block-start: calc(var(--corex-admin-space-sm) + (var(--corex-admin-font-sm) * var(--corex-admin-line-normal) - var(--corex-admin-notice-dismiss-size)) / 2);",
+      "selector_or_context": "lines 153, 423, 450, 458, 483, 505, 513, 612, 667, 699, 711, 730, 775, 1300, 1413, 1803, 1816, 2121, 2201, 2213, 2220, 2561, 2648, 2719, 2816, 2896, 2918, 2981, 3036, 3182, 3229, 3236, 3257, 3294, 3684, 3695: font-size: var(--corex-admin-font-sm); | inset-block-start: calc(var(--corex-admin-space-sm) + (var(--corex-admin-font-sm) * var(--corex-admin-line-normal) - var(--corex-admin-notice-dismiss-size)) / 2);",
       "property": "--corex-admin-font-sm",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12663,7 +12723,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 1844: font-size: var(--corex-admin-font-xl);",
+      "selector_or_context": "lines 1852: font-size: var(--corex-admin-font-xl);",
       "property": "--corex-admin-font-xl",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12673,7 +12733,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 133, 269, 353, 622, 1768, 1873, 2081, 2119, 2160, 2353, 2727, 2775, 2844, 3352, 3456, 3504: font-size: var(--corex-admin-font-xs);",
+      "selector_or_context": "lines 133, 269, 353, 622, 1776, 1881, 2089, 2127, 2168, 2371, 2745, 2793, 2862, 3370, 3479, 3527: font-size: var(--corex-admin-font-xs);",
       "property": "--corex-admin-font-xs",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12683,7 +12743,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 1442, 1459, 2960, 3469, 3560, 3564: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-info); | color: var(--corex-admin-info); | border-inline-start: var(--corex-admin-space-2xs) solid var(--corex-admin-info);",
+      "selector_or_context": "lines 1449, 1466, 2978, 3492, 3583, 3587: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-info); | color: var(--corex-admin-info); | border-inline-start: var(--corex-admin-space-2xs) solid var(--corex-admin-info);",
       "property": "--corex-admin-info",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12693,7 +12753,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 134, 271, 2082, 2165, 2776, 3354, 3458: letter-spacing: var(--corex-admin-letter-wide);",
+      "selector_or_context": "lines 134, 271, 2090, 2173, 2794, 3372, 3481: letter-spacing: var(--corex-admin-letter-wide);",
       "property": "--corex-admin-letter-wide",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12713,7 +12773,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 34, 2114, 2964, 3018, 3103: line-height: var(--corex-admin-line-normal); | inset-block-start: calc(var(--corex-admin-space-sm) + (var(--corex-admin-font-sm) * var(--corex-admin-line-normal) - var(--corex-admin-notice-dismiss-size)) / 2);",
+      "selector_or_context": "lines 34, 2122, 2982, 3036, 3121: line-height: var(--corex-admin-line-normal); | inset-block-start: calc(var(--corex-admin-space-sm) + (var(--corex-admin-font-sm) * var(--corex-admin-line-normal) - var(--corex-admin-notice-dismiss-size)) / 2);",
       "property": "--corex-admin-line-normal",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12723,7 +12783,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 284, 412, 732, 825, 874, 2445: line-height: var(--corex-admin-line-tight);",
+      "selector_or_context": "lines 284, 412, 732, 825, 874, 2463: line-height: var(--corex-admin-line-tight);",
       "property": "--corex-admin-line-tight",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12733,7 +12793,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 833, 944, 1041, 3149, 3479: color: var(--corex-admin-link);",
+      "selector_or_context": "lines 833, 946, 1043, 3167, 3502: color: var(--corex-admin-link);",
       "property": "--corex-admin-link",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12743,7 +12803,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 605, 840, 1048: color: var(--corex-admin-link-hover);",
+      "selector_or_context": "lines 605, 840, 1050: color: var(--corex-admin-link-hover);",
       "property": "--corex-admin-link-hover",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12753,7 +12813,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 1517, 1586, 1593, 1609, 1730: animation: corex-loading-appear var(--corex-admin-motion-fast) var(--corex-admin-ease) var(--corex-admin-loading-delay) backwards; | transition: opacity var(--corex-admin-motion-fast) var(--corex-admin-ease) var(--corex-admin-loading-delay); | corex-loading-appear var(--corex-admin-motion-fast) var(--corex-admin-ease) var(--corex-admin-loading-delay) backwards,",
+      "selector_or_context": "lines 1524, 1593, 1600, 1616, 1738: animation: corex-loading-appear var(--corex-admin-motion-fast) var(--corex-admin-ease) var(--corex-admin-loading-delay) backwards; | transition: opacity var(--corex-admin-motion-fast) var(--corex-admin-ease) var(--corex-admin-loading-delay); | corex-loading-appear var(--corex-admin-motion-fast) var(--corex-admin-ease) var(--corex-admin-loading-delay) backwards,",
       "property": "--corex-admin-loading-delay",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12763,7 +12823,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 288, 1923: max-inline-size: var(--corex-admin-measure);",
+      "selector_or_context": "lines 288, 1931: max-inline-size: var(--corex-admin-measure);",
       "property": "--corex-admin-measure",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12773,7 +12833,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 835, 876, 876, 876, 1191, 1191, 1517, 1586, 1593, 1609, 2033, 2034, 2356, 3334, 3334, 3346, 3346, 3405, 3405: transition: color var(--corex-admin-motion-fast, 120ms) ease; | transition: background var(--corex-admin-motion-fast) ease, border-color var(--corex-admin-motion-fast) ease, color var(--corex-admin-motion-fast) ease; | transition: background-color var(--corex-admin-motion-fast) ease, border-color var(--corex-admin-motion-fast) ease;",
+      "selector_or_context": "lines 835, 876, 876, 876, 1198, 1198, 1524, 1593, 1600, 1616, 2041, 2042, 2374, 3352, 3352, 3364, 3364, 3423, 3423: transition: color var(--corex-admin-motion-fast, 120ms) ease; | transition: background var(--corex-admin-motion-fast) ease, border-color var(--corex-admin-motion-fast) ease, color var(--corex-admin-motion-fast) ease; | transition: background-color var(--corex-admin-motion-fast) ease, border-color var(--corex-admin-motion-fast) ease;",
       "property": "--corex-admin-motion-fast",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12783,7 +12843,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 1569, 1610: animation: corex-admin-skeleton-shimmer var(--corex-admin-motion-shimmer) var(--corex-admin-ease) infinite; | corex-waiting-bar var(--corex-admin-motion-shimmer) var(--corex-admin-ease) infinite;",
+      "selector_or_context": "lines 1576, 1617: animation: corex-admin-skeleton-shimmer var(--corex-admin-motion-shimmer) var(--corex-admin-ease) infinite; | corex-waiting-bar var(--corex-admin-motion-shimmer) var(--corex-admin-ease) infinite;",
       "property": "--corex-admin-motion-shimmer",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12793,7 +12853,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 2292: animation: corex-toast-in var(--corex-admin-motion-slow) ease;",
+      "selector_or_context": "lines 2310: animation: corex-toast-in var(--corex-admin-motion-slow) ease;",
       "property": "--corex-admin-motion-slow",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12803,7 +12863,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 1654, 1852: animation: corex-loader-turn var(--corex-admin-motion-spin) linear infinite; | animation: corex-admin-spin var(--corex-admin-motion-spin) linear infinite;",
+      "selector_or_context": "lines 1661, 1860: animation: corex-loader-turn var(--corex-admin-motion-spin) linear infinite; | animation: corex-admin-spin var(--corex-admin-motion-spin) linear infinite;",
       "property": "--corex-admin-motion-spin",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12813,7 +12873,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 3014, 3018, 3020, 3021: padding-inline-end: calc(var(--corex-admin-space-sm) * 2 + var(--corex-admin-notice-dismiss-size)); | inset-block-start: calc(var(--corex-admin-space-sm) + (var(--corex-admin-font-sm) * var(--corex-admin-line-normal) - var(--corex-admin-notice-dismiss-size)) / 2); | inline-size: var(--corex-admin-notice-dismiss-size);",
+      "selector_or_context": "lines 3032, 3036, 3038, 3039: padding-inline-end: calc(var(--corex-admin-space-sm) * 2 + var(--corex-admin-notice-dismiss-size)); | inset-block-start: calc(var(--corex-admin-space-sm) + (var(--corex-admin-font-sm) * var(--corex-admin-line-normal) - var(--corex-admin-notice-dismiss-size)) / 2); | inline-size: var(--corex-admin-notice-dismiss-size);",
       "property": "--corex-admin-notice-dismiss-size",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12823,7 +12883,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 2393: background: var(--corex-admin-overlay);",
+      "selector_or_context": "lines 2411: background: var(--corex-admin-overlay);",
       "property": "--corex-admin-overlay",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12843,7 +12903,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 89, 1833, 2073, 2092: border-radius: var(--corex-admin-radius-lg);",
+      "selector_or_context": "lines 89, 1841, 2081, 2100: border-radius: var(--corex-admin-radius-lg);",
       "property": "--corex-admin-radius-lg",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12853,7 +12913,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 314, 438, 535, 763, 1391, 1430, 1443, 1822, 2136, 2179, 2202, 2242, 2388, 2961: border-radius: var(--corex-admin-radius-md);",
+      "selector_or_context": "lines 314, 438, 535, 763, 1398, 1437, 1450, 1830, 2144, 2187, 2210, 2250, 2406, 2979: border-radius: var(--corex-admin-radius-md);",
       "property": "--corex-admin-radius-md",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12863,7 +12923,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 352, 628, 1234, 1607, 1651, 1883, 2726, 3333, 3344, 3402, 3453, 3503, 3687: border-radius: var(--corex-admin-radius-pill);",
+      "selector_or_context": "lines 352, 628, 1241, 1614, 1658, 1891, 2744, 3351, 3362, 3420, 3476, 3526, 3710: border-radius: var(--corex-admin-radius-pill);",
       "property": "--corex-admin-radius-pill",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12873,7 +12933,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 152, 410, 553, 554, 728, 871, 1087, 1133, 1340, 1405, 1539, 1559, 1871, 2335, 2351, 2458, 2590, 2660, 2743, 2752, 3024, 3054, 3080, 3237, 3275: border-radius: var(--corex-admin-radius-sm); | border-start-start-radius: var(--corex-admin-radius-sm); | border-end-start-radius: var(--corex-admin-radius-sm);",
+      "selector_or_context": "lines 152, 410, 553, 554, 728, 871, 1094, 1140, 1347, 1412, 1546, 1566, 1879, 2353, 2369, 2476, 2608, 2678, 2761, 2770, 3042, 3072, 3098, 3255, 3293: border-radius: var(--corex-admin-radius-sm); | border-start-start-radius: var(--corex-admin-radius-sm); | border-end-start-radius: var(--corex-admin-radius-sm);",
       "property": "--corex-admin-radius-sm",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12883,7 +12943,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 1196: border-radius: var(--corex-admin-radius-xs);",
+      "selector_or_context": "lines 1203: border-radius: var(--corex-admin-radius-xs);",
       "property": "--corex-admin-radius-xs",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12893,7 +12953,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 90, 378, 1392, 2243, 2389: box-shadow: var(--corex-admin-shadow-lg); | box-shadow: var(--corex-admin-shadow-lg, none); /* corex-token-allow: optional elevation */",
+      "selector_or_context": "lines 90, 378, 1399, 2251, 2407: box-shadow: var(--corex-admin-shadow-lg); | box-shadow: var(--corex-admin-shadow-lg, none); /* corex-token-allow: optional elevation */",
       "property": "--corex-admin-shadow-lg",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12903,7 +12963,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 2352: box-shadow: var(--corex-admin-shadow-md);",
+      "selector_or_context": "lines 2370: box-shadow: var(--corex-admin-shadow-md);",
       "property": "--corex-admin-shadow-md",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12913,7 +12973,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 1431, 1834: box-shadow: var(--corex-admin-shadow-sm);",
+      "selector_or_context": "lines 1438, 1842: box-shadow: var(--corex-admin-shadow-sm);",
       "property": "--corex-admin-shadow-sm",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12933,7 +12993,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 1525: background: var(--corex-admin-skeleton);",
+      "selector_or_context": "lines 1532: background: var(--corex-admin-skeleton);",
       "property": "--corex-admin-skeleton",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12943,7 +13003,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 1567: background: linear-gradient(90deg, transparent, var(--corex-admin-skeleton-shine), transparent);",
+      "selector_or_context": "lines 1574: background: linear-gradient(90deg, transparent, var(--corex-admin-skeleton-shine), transparent);",
       "property": "--corex-admin-skeleton-shine",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12953,7 +13013,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 1829, 2069: padding: var(--corex-admin-space-2xl) var(--corex-admin-space-xl); | padding-block: var(--corex-admin-space-2xl);",
+      "selector_or_context": "lines 1837, 2077: padding: var(--corex-admin-space-2xl) var(--corex-admin-space-xl); | padding-block: var(--corex-admin-space-2xl);",
       "property": "--corex-admin-space-2xl",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12963,7 +13023,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 130, 567, 582, 620, 1291, 1382, 1386, 1788, 1794, 2019, 2174, 2268, 2340, 2346, 2585, 2677, 2742, 2814, 3066, 3067, 3197, 3258, 3450, 3469, 3497, 3642: margin: var(--corex-admin-space-2xs) var(--corex-admin-space-sm) var(--corex-admin-space-xs); | margin-block-start: var(--corex-admin-space-2xs); | gap: var(--corex-admin-space-2xs);",
+      "selector_or_context": "lines 130, 567, 582, 620, 1298, 1389, 1393, 1796, 1802, 2027, 2182, 2276, 2358, 2364, 2603, 2695, 2760, 2832, 3084, 3085, 3215, 3276, 3473, 3492, 3520, 3665: margin: var(--corex-admin-space-2xs) var(--corex-admin-space-sm) var(--corex-admin-space-xs); | margin-block-start: var(--corex-admin-space-2xs); | gap: var(--corex-admin-space-2xs);",
       "property": "--corex-admin-space-2xs",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12973,7 +13033,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 12, 13, 69, 258, 373, 497, 709, 805, 1427, 1438, 1818, 1900, 1989, 2020, 2070, 2226, 2233, 2261, 2382, 2432, 2479, 2480, 2491, 2678, 2868, 2947, 3039, 3040, 3133: margin-block-start: var(--corex-admin-space-lg); | margin-inline: 0 var(--corex-admin-space-lg); | margin: var(--corex-admin-space-sm) var(--corex-admin-space-lg) 0;",
+      "selector_or_context": "lines 12, 13, 69, 258, 373, 497, 709, 805, 1434, 1445, 1826, 1908, 1997, 2028, 2078, 2234, 2241, 2269, 2400, 2450, 2497, 2498, 2509, 2696, 2886, 2965, 3057, 3058, 3151: margin-block-start: var(--corex-admin-space-lg); | margin-inline: 0 var(--corex-admin-space-lg); | margin: var(--corex-admin-space-sm) var(--corex-admin-space-lg) 0;",
       "property": "--corex-admin-space-lg",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12983,7 +13043,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 106, 116, 386, 464, 473, 479, 496, 544, 545, 708, 724, 759, 760, 867, 1083, 1437, 1451, 1828, 1939, 2026, 2068, 2134, 2176, 2199, 2236, 2381, 2431, 2432, 2491, 2587, 2664, 2693, 2693, 2740, 2750, 2794, 2854, 2894, 2956, 3100, 3259, 3468, 3670: padding-block: var(--corex-admin-space-md); | padding-block: var(--corex-admin-space-xs) var(--corex-admin-space-md); | margin-block-end: var(--corex-admin-space-md);",
+      "selector_or_context": "lines 106, 116, 386, 464, 473, 479, 496, 544, 545, 708, 724, 759, 760, 867, 1090, 1444, 1458, 1836, 1947, 2034, 2076, 2142, 2184, 2207, 2244, 2399, 2449, 2450, 2509, 2605, 2682, 2711, 2711, 2758, 2768, 2812, 2872, 2912, 2974, 3118, 3277, 3491, 3693: padding-block: var(--corex-admin-space-md); | padding-block: var(--corex-admin-space-xs) var(--corex-admin-space-md); | margin-block-end: var(--corex-admin-space-md);",
       "property": "--corex-admin-space-md",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -12993,7 +13053,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 69, 107, 117, 130, 147, 148, 149, 289, 299, 429, 448, 478, 525, 544, 749, 769, 801, 805, 809, 866, 1082, 1102, 1107, 1333, 1403, 1807, 1858, 1868, 1906, 1922, 1938, 2025, 2127, 2132, 2199, 2231, 2235, 2300, 2347, 2490, 2523, 2531, 2559, 2585, 2587, 2640, 2664, 2677, 2707, 2735, 2740, 2750, 2796, 2840, 2872, 2894, 2909, 2939, 2956, 3014, 3018, 3019, 3099, 3161, 3206, 3233, 3273, 3449, 3642, 3644, 3669, 3685: margin: var(--corex-admin-space-sm) var(--corex-admin-space-lg) 0; | padding-inline: var(--corex-admin-space-sm); | margin: var(--corex-admin-space-2xs) var(--corex-admin-space-sm) var(--corex-admin-space-xs);",
+      "selector_or_context": "lines 69, 107, 117, 130, 147, 148, 149, 289, 299, 429, 448, 478, 525, 544, 749, 769, 801, 805, 809, 866, 1089, 1109, 1114, 1340, 1410, 1815, 1866, 1876, 1914, 1930, 1946, 2033, 2135, 2140, 2207, 2239, 2243, 2318, 2365, 2508, 2541, 2549, 2577, 2603, 2605, 2658, 2682, 2695, 2725, 2753, 2758, 2768, 2814, 2858, 2890, 2912, 2927, 2957, 2974, 3032, 3036, 3037, 3117, 3179, 3224, 3251, 3291, 3472, 3665, 3667, 3692, 3708: margin: var(--corex-admin-space-sm) var(--corex-admin-space-lg) 0; | padding-inline: var(--corex-admin-space-sm); | margin: var(--corex-admin-space-2xs) var(--corex-admin-space-sm) var(--corex-admin-space-xs);",
       "property": "--corex-admin-space-sm",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -13003,7 +13063,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 259, 260, 786, 1099, 1829, 1859, 2623, 2940, 2941, 3074, 3075, 3466, 3467: padding-block: var(--corex-admin-space-xl); | padding-inline: var(--corex-admin-space-xl); | padding: var(--corex-admin-space-xl);",
+      "selector_or_context": "lines 259, 260, 786, 1106, 1837, 1867, 2641, 2958, 2959, 3092, 3093, 3489, 3490: padding-block: var(--corex-admin-space-xl); | padding-inline: var(--corex-admin-space-xl); | padding: var(--corex-admin-space-xl);",
       "property": "--corex-admin-space-xl",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -13013,7 +13073,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 115, 116, 130, 266, 442, 472, 503, 619, 626, 659, 723, 864, 1329, 1402, 1468, 1750, 1787, 1867, 2423, 2553, 2650, 2699, 2719, 2723, 2748, 2773, 2794, 2854, 2876, 2990, 3116, 3160, 3178, 3225, 3233, 3258, 3261, 3272, 3299, 3317, 3451, 3465, 3499: gap: var(--corex-admin-space-xs); | padding-block: var(--corex-admin-space-xs) var(--corex-admin-space-md); | margin: var(--corex-admin-space-2xs) var(--corex-admin-space-sm) var(--corex-admin-space-xs);",
+      "selector_or_context": "lines 115, 116, 130, 266, 442, 472, 503, 619, 626, 659, 723, 864, 1336, 1409, 1475, 1758, 1795, 1875, 2441, 2571, 2668, 2717, 2737, 2741, 2766, 2791, 2812, 2872, 2894, 3008, 3134, 3178, 3196, 3243, 3251, 3276, 3279, 3290, 3317, 3335, 3474, 3488, 3522: gap: var(--corex-admin-space-xs); | padding-block: var(--corex-admin-space-xs) var(--corex-admin-space-md); | margin: var(--corex-admin-space-2xs) var(--corex-admin-space-sm) var(--corex-admin-space-xs);",
       "property": "--corex-admin-space-xs",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -13023,7 +13083,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 552, 1442, 1821, 2178, 2201, 2960: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning); | border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-info); | border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-error);",
+      "selector_or_context": "lines 552, 1449, 1829, 2186, 2209, 2978: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning); | border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-info); | border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-error);",
       "property": "--corex-admin-state-border",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -13033,7 +13093,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 646, 647, 1473, 1477, 1952, 1953, 2178, 2186, 2247, 2968, 3526, 3532, 3693: color: var(--corex-admin-success); | border-color: var(--corex-admin-success); | border-inline-start-color: var(--corex-admin-success);",
+      "selector_or_context": "lines 646, 647, 1480, 1484, 1960, 1961, 2186, 2194, 2255, 2986, 3549, 3555, 3716: color: var(--corex-admin-success); | border-color: var(--corex-admin-success); | border-inline-start-color: var(--corex-admin-success);",
       "property": "--corex-admin-success",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -13043,7 +13103,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 2756: background: var(--corex-admin-success-soft);",
+      "selector_or_context": "lines 2774: background: var(--corex-admin-success-soft);",
       "property": "--corex-admin-success-soft",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -13053,7 +13113,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 436, 1085, 1120, 1131, 1187, 2137, 2180, 2203, 2492, 2588, 2595, 2658, 2751, 3052, 3235, 3331, 3400, 3501: background: var(--corex-admin-surface); | background-color: var(--corex-admin-surface); | background: color-mix(in srgb, var(--corex-admin-action) 8%, var(--corex-admin-surface));",
+      "selector_or_context": "lines 436, 1092, 1127, 1138, 1194, 2145, 2188, 2211, 2510, 2606, 2613, 2676, 2769, 3070, 3253, 3349, 3418, 3524: background: var(--corex-admin-surface); | background-color: var(--corex-admin-surface); | background: color-mix(in srgb, var(--corex-admin-action) 8%, var(--corex-admin-surface));",
       "property": "--corex-admin-surface",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -13063,7 +13123,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 321, 418, 742, 884, 987, 1016, 1412, 1870, 2464, 3086, 3162, 3686: background: var(--corex-admin-surface-alt);",
+      "selector_or_context": "lines 321, 418, 742, 884, 989, 1018, 1419, 1878, 2482, 3104, 3180, 3709: background: var(--corex-admin-surface-alt);",
       "property": "--corex-admin-surface-alt",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -13073,7 +13133,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 159, 261, 374, 533, 726, 761, 869, 1010, 1338, 1389, 1428, 1440, 1666, 1819, 1831, 2071, 2238, 2349, 2386, 2958, 3282: background: var(--corex-admin-surface-raised); | background: var(--corex-admin-surface-raised) !important;",
+      "selector_or_context": "lines 159, 261, 374, 533, 726, 761, 869, 1012, 1345, 1396, 1435, 1447, 1674, 1827, 1839, 2079, 2246, 2367, 2404, 2976, 3300: background: var(--corex-admin-surface-raised); | background: var(--corex-admin-surface-raised) !important;",
       "property": "--corex-admin-surface-raised",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -13083,7 +13143,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 14, 118, 158, 280, 320, 391, 407, 417, 443, 504, 588, 599, 725, 770, 818, 868, 883, 899, 964, 986, 1009, 1015, 1084, 1119, 1130, 1292, 1334, 1411, 1439, 1665, 1751, 1881, 1887, 1947, 2039, 2142, 2204, 2237, 2348, 2385, 2443, 2463, 2533, 2683, 2826, 2957, 3033, 3051, 3085, 3091, 3210, 3234, 3281, 3474, 3500, 3671: color: var(--corex-admin-text); | color: var(--corex-admin-text) !important;",
+      "selector_or_context": "lines 14, 118, 158, 280, 320, 391, 407, 417, 443, 504, 588, 599, 725, 770, 818, 868, 883, 899, 966, 988, 1011, 1017, 1091, 1126, 1137, 1299, 1341, 1418, 1446, 1673, 1759, 1889, 1895, 1955, 2047, 2150, 2212, 2245, 2366, 2403, 2461, 2481, 2551, 2701, 2844, 2975, 3051, 3069, 3103, 3109, 3228, 3252, 3299, 3497, 3523, 3694: color: var(--corex-admin-text); | color: var(--corex-admin-text) !important;",
       "property": "--corex-admin-text",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -13093,7 +13153,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 150, 290, 311, 422, 449, 480, 519, 568, 611, 621, 710, 774, 1188, 1239, 1404, 1469, 1763, 1869, 1932, 2027, 2112, 2455, 2600, 2615, 2629, 2700, 2774, 2797, 2832, 2899, 3023, 3077, 3217, 3274, 3322, 3343, 3454, 3502, 3514, 3660, 3677: color: var(--corex-admin-text-muted); | border: var(--corex-admin-border-width) solid var(--corex-admin-text-muted); | border-color: var(--corex-admin-text-muted);",
+      "selector_or_context": "lines 150, 290, 311, 422, 449, 480, 519, 568, 611, 621, 710, 774, 1195, 1246, 1411, 1476, 1771, 1877, 1940, 2035, 2120, 2288, 2473, 2618, 2633, 2647, 2718, 2792, 2815, 2850, 2917, 3041, 3095, 3235, 3292, 3340, 3361, 3477, 3525, 3537, 3683, 3700: color: var(--corex-admin-text-muted); | border: var(--corex-admin-border-width) solid var(--corex-admin-text-muted); | border-color: var(--corex-admin-text-muted);",
       "property": "--corex-admin-text-muted",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -13103,7 +13163,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 131, 275, 1148, 2079, 2159, 2192, 2278, 2326: color: var(--corex-admin-text-subtle);",
+      "selector_or_context": "lines 131, 275, 1155, 2087, 2167, 2200, 2344: color: var(--corex-admin-text-subtle);",
       "property": "--corex-admin-text-subtle",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -13113,7 +13173,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 405, 406: min-inline-size: var(--corex-admin-touch-target); | min-block-size: var(--corex-admin-touch-target);",
+      "selector_or_context": "lines 405, 406, 2302, 2303: min-inline-size: var(--corex-admin-touch-target); | min-block-size: var(--corex-admin-touch-target);",
       "property": "--corex-admin-touch-target",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -13123,7 +13183,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 552, 572, 641, 642, 1481, 1485, 2201, 2211, 2216, 2251, 2724, 2742, 2972, 3540, 3548: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning); | color: var(--corex-admin-warning); | border-color: var(--corex-admin-warning);",
+      "selector_or_context": "lines 552, 572, 641, 642, 1488, 1492, 2209, 2219, 2224, 2259, 2742, 2760, 2990, 3563, 3571: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning); | color: var(--corex-admin-warning); | border-color: var(--corex-admin-warning);",
       "property": "--corex-admin-warning",
       "owner": "core-plugin",
       "surface": "front-end",
@@ -13133,7 +13193,7 @@
     },
     {
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "selector_or_context": "lines 1888, 2725, 2741: background: var(--corex-admin-warning-soft);",
+      "selector_or_context": "lines 1896, 2743, 2759: background: var(--corex-admin-warning-soft);",
       "property": "--corex-admin-warning-soft",
       "owner": "core-plugin",
       "surface": "front-end",

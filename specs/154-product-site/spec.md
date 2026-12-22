@@ -4,7 +4,8 @@
 
 **Created**: 2026-12-22
 
-**Status**: Draft. The drawing and this spec wait for the owner. Nothing is built before he approves both
+**Status**: The drawing was approved by the owner on 2026-12-22, as drawn (DECISIONS #772). Built after spec 124's slices
+8 to 11, in its own repository, which waits for the owner's word on whether it is private or public
 
 **Input**: DECISIONS #620, step 3 of ROADMAP §13 "Public hosts": `corex.mustafashaaban.com` is CoreX's product site,
 built with CoreX. The planning workspace's story US-DOC-04 asked for a landing page inside the docs site; #620 gave it

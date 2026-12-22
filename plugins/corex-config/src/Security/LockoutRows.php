@@ -12,6 +12,7 @@ defined('ABSPATH') || exit;
 
 use Corex\Config\Security\LoginProtection\LoginAttemptRecord;
 use Corex\Config\Security\LoginProtection\LoginLockoutReader;
+use Corex\Config\Security\LoginProtection\LoginLockoutReleases;
 use Corex\Config\Security\LoginProtection\LoginProtectionPolicy;
 use DateTimeImmutable;
 
@@ -37,16 +38,46 @@ use DateTimeImmutable;
  */
 final class LockoutRows
 {
+    /** The most rows the panel draws. */
+    private const SHOWN = 20;
+
     public function __construct(
         private readonly LoginLockoutReader $lockouts,
+        private readonly LoginLockoutReleases $releases,
         private readonly LoginProtectionPolicy $policy,
     ) {
     }
 
     /**
+     * What the panel draws, on load and after a release: the newest rows, how many lockouts are active
+     * (also the ones past the last row, which "release all" ends too), and whether there are more.
+     *
+     * @return array{lockouts:list<array<string,mixed>>,lockouts_active:int,lockouts_more:bool}
+     */
+    public function payload(DateTimeImmutable $now): array
+    {
+        // One row more than the panel draws says whether there are more.
+        $records = $this->lockouts->recentLockouts($now, self::SHOWN + 1);
+
+        return [
+            'lockouts'        => $this->rows(array_slice($records, 0, self::SHOWN), $now),
+            'lockouts_active' => $this->activeCount($now),
+            'lockouts_more'   => count($records) > self::SHOWN,
+        ];
+    }
+
+    /** How many lockouts "release all" would end now: exact, however many there are. */
+    public function activeCount(DateTimeImmutable $now): int
+    {
+        return $this->releases->countActive($now);
+    }
+
+    /**
+     * @param list<LoginAttemptRecord> $records
+     *
      * @return list<array{id:string,identity:string,network:string,account:string,reason:string,released:bool,active:bool,locked_until:string}>
      */
-    public function rows(DateTimeImmutable $now): array
+    private function rows(array $records, DateTimeImmutable $now): array
     {
         return array_map(function (LoginAttemptRecord $record) use ($now): array {
             $lockedUntil = $record->lockedUntil;
@@ -58,10 +89,17 @@ final class LockoutRows
                 'account' => $this->accountName($record->userId),
                 'reason' => $record->reasonCode,
                 'released' => in_array($record->reasonCode, LoginAttemptRecord::RELEASED, true),
-                'active' => $lockedUntil !== null && $lockedUntil > $now,
+                'active' => $this->active($record, $now),
                 'locked_until' => $lockedUntil === null ? '' : gmdate(DATE_ATOM, $lockedUntil->getTimestamp()),
             ];
-        }, $this->lockouts->recentLockouts($now));
+        }, $records);
+    }
+
+    private function active(LoginAttemptRecord $record, DateTimeImmutable $now): bool
+    {
+        return $record->lockedUntil !== null
+            && $record->lockedUntil > $now
+            && ! in_array($record->reasonCode, LoginAttemptRecord::RELEASED, true);
     }
 
     /** The account a lockout hit, when the attempt matched a real user. */

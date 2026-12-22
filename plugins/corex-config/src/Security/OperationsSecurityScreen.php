@@ -24,12 +24,11 @@ use Corex\Config\Operations\ReadinessSnapshot;
 use Corex\Config\Readiness\ChecklistMarkup;
 use Corex\Config\Readiness\LaunchChecklist;
 use Corex\Config\Readiness\ReadinessWords;
-use Corex\Config\Security\LoginProtection\LoginLockoutReader;
 use Corex\Config\Security\LoginProtection\LoginAddressState;
 use Corex\Config\Security\LoginProtection\LoginProtectionSettings;
 use Corex\Config\Security\LoginProtection\LoginProtectionSettingsStore;
+use Corex\Config\Security\LoginProtection\LoginProtectionSummary;
 use Corex\Config\Security\LoginProtection\LoginRecovery;
-use Corex\Config\Security\LoginProtection\LoginUrl;
 use Corex\Security\Admin\AdminGuard;
 use Corex\Cache\Status\CacheStatusReport;
 use Corex\Support\DateTime\AdminDateTime;
@@ -55,7 +54,7 @@ final class OperationsSecurityScreen
         private readonly OperationsModeStore $store,
         private readonly ProductionReadinessSnapshotFactory $readiness,
         private readonly LoginProtectionSettingsStore $loginSettings,
-        private readonly LoginLockoutReader $lockouts,
+        private readonly LoginSettingsPayload $loginPayload,
         private readonly LockoutRows $lockoutRows,
         private readonly AdminDateTime $dateTime,
         private readonly ModeDisclosure $disclosure,
@@ -93,10 +92,17 @@ final class OperationsSecurityScreen
             return;
         }
 
+        // The lockouts are listed in the admin's data table.
+        wp_enqueue_style(
+            'corex-data',
+            plugins_url('assets/data.css', COREX_CONFIG_FILE),
+            ['corex-admin-shell'],
+            ScreenAsset::version(dirname(COREX_CONFIG_FILE) . '/assets/data.css'),
+        );
         wp_enqueue_style(
             'corex-operations-security',
             plugins_url('assets/operations-security.css', COREX_CONFIG_FILE),
-            ['corex-admin-shell'],
+            ['corex-data'],
             ScreenAsset::version(dirname(COREX_CONFIG_FILE) . '/assets/operations-security.css'),
         );
         $base = dirname(__DIR__, 2);
@@ -110,7 +116,7 @@ final class OperationsSecurityScreen
             $asset['version'],
             true,
         );
-        wp_localize_script('corex-operations-security', 'corexSecurity', $this->securityConfig());
+        wp_add_inline_script('corex-operations-security', $this->securityConfigScript(), 'before');
         wp_set_script_translations('corex-operations-security', 'corex');
 
         // The mode form's disclosure. Deliberately a separate, buildless file rather than part of
@@ -274,8 +280,14 @@ final class OperationsSecurityScreen
     /** The React mount, told which section it is standing in. */
     private function securityApp(string $section): string
     {
-        return '<div id="corex-security-app" aria-live="polite" data-section="'
-            . esc_attr($section) . '"></div>';
+        // The login tab says its own changes, in an alert or a toast; as a live region the whole tab
+        // would read every switch and number back as it is typed.
+        $live = $section === 'login' ? '' : ' aria-live="polite"';
+
+        return '<noscript><p>'
+            . esc_html__('This part of the page needs JavaScript. Turn it on in your browser, then reload.', 'corex')
+            . '</p></noscript>'
+            . '<div id="corex-security-app"' . $live . ' data-section="' . esc_attr($section) . '"></div>';
     }
 
     /**
@@ -294,14 +306,9 @@ final class OperationsSecurityScreen
         $launch   = $this->checklist->build($snapshot, ReadinessWords::GATE);
         $warnings = $this->hardeningOpen($launch);
         $policy   = $this->loginSettings->current();
-        $lockouts = $this->lockouts->recentLockouts(new DateTimeImmutable('now'));
-        $active   = 0;
-        $now      = new DateTimeImmutable('now');
-        foreach ($lockouts as $record) {
-            if ($record->lockedUntil !== null && $record->lockedUntil > $now) {
-                $active++;
-            }
-        }
+        $login    = LoginProtectionSummary::of($policy->switches(), $this->recovery->active());
+        // With no limit nobody is turned away, whatever the evidence table still holds.
+        $active   = $policy->limitAttempts ? $this->lockoutRows->activeCount(new DateTimeImmutable('now')) : 0;
 
         $rows = [
             [
@@ -327,8 +334,9 @@ final class OperationsSecurityScreen
             ],
             [
                 __('Login protection', 'corex'),
-                $policy->enabled ? __('On', 'corex') : __('Off', 'corex'),
+                $login->word,
                 'login',
+                $login->detail,
             ],
             [
                 __('Default login endpoints', 'corex'),
@@ -336,7 +344,7 @@ final class OperationsSecurityScreen
             ],
             [
                 __('Active lockouts', 'corex'),
-                (string) $active,
+                number_format_i18n($active),
                 'login',
             ],
             [
@@ -350,13 +358,15 @@ final class OperationsSecurityScreen
         foreach ($rows as $row) {
             [$label, $value, $section] = $row;
             $note   = (string) ($row[3] ?? '');
+            /* translators: %s: the name of the summary row whose section the link opens. */
+            $open   = sprintf(__('Open: %s', 'corex'), $label);
             $items .= '<li class="corex-opsec__summary-item">'
                 . '<span class="corex-opsec__summary-label">' . esc_html($label) . '</span>'
                 . '<span class="corex-opsec__summary-value">' . esc_html($value)
                 . ($note === '' ? '' : '<span class="corex-opsec__summary-note">' . esc_html($note) . '</span>')
                 . '</span>'
-                . '<a class="corex-opsec__summary-link" href="' . esc_url($this->sectionUrl($section)) . '">'
-                . esc_html__('Open', 'corex') . '</a></li>';
+                . '<a class="corex-opsec__summary-link" href="' . esc_url($this->sectionUrl($section))
+                . '" aria-label="' . esc_attr($open) . '">' . esc_html__('Open', 'corex') . '</a></li>';
         }
 
         return '<section class="corex-surface corex-opsec__summary">'
@@ -900,19 +910,31 @@ final class OperationsSecurityScreen
     }
 
     /**
+     * The config as the script reads it, types kept. `wp_localize_script()` prints every top-level
+     * `true` as "1" and every number as text, which a screen that compares `=== true` or counts reads
+     * wrongly. The hex flags keep a stored value from closing the script element.
+     */
+    private function securityConfigScript(): string
+    {
+        $flags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT;
+
+        return 'window.corexSecurity = ' . (string) wp_json_encode($this->securityConfig(), $flags) . ';';
+    }
+
+    /**
      * @return array<string,mixed>
      */
     private function securityConfig(): array
     {
-        $settings = $this->loginSettings->current();
-
         return [
             'restUrl' => esc_url_raw(rest_url('corex/v1/security')),
             'nonce' => wp_create_nonce('wp_rest'),
             'mode' => $this->store->current(),
             'readiness' => $this->readinessPayload(),
-            'loginPolicy' => $this->loginPolicyPayload($settings),
-            'lockouts' => $this->lockoutsPayload(),
+            'loginPolicy' => $this->loginPayload->of($this->loginSettings->current()),
+            // The rows and counts a release answers with (spec 124, FR-017), so the panel is drawn on
+            // load and redrawn after a release from one shape.
+            ...$this->lockoutRows->payload(new DateTimeImmutable('now')),
             'activity' => $this->activityPayload(),
             'recoveryCommand' => 'wp corex security reset-login',
             'recoveryActive' => $this->recovery->active(),
@@ -946,32 +968,15 @@ final class OperationsSecurityScreen
         $loginHidden = $state === LoginAddressState::HIDDEN;
 
         return match (true) {
-            $loginHidden && $policy->hideAdmin => [__('Hidden', 'corex'), 'login', ''],
+            $loginHidden && $policy->hideAdmin => [_x('Hidden', 'state of the default login addresses', 'corex'), 'login', ''],
             $loginHidden => [
                 __('wp-login.php hidden, wp-admin reachable', 'corex'),
                 'login',
                 __('A signed-out visit to wp-admin is sent to the login address, so the address is not private. Hide the admin as well to keep it private.', 'corex'),
             ],
             $policy->hideAdmin => [__('wp-login.php reachable, wp-admin hidden', 'corex'), 'login', ''],
-            default => [__('Reachable', 'corex'), 'login', ''],
+            default => [_x('Open', 'state of the default login addresses', 'corex'), 'login', ''],
         };
-    }
-
-    /**
-     * Real lockouts from the evidence table, in the rows a release answers with (spec 124, FR-017), so
-     * the panel is drawn on load and redrawn after a release from one shape. What each row holds,
-     * and why a fingerprint and not a name, is {@see LockoutRows}'.
-     *
-     * This was hardcoded to an empty array, so the panel reported "no lockouts" no matter what had
-     * actually been recorded: a control that always says the same thing tells the operator nothing.
-     * `locked_until` is the canonical machine value, which `CorexTime` presents, so one formatter
-     * decides how a date looks (FR-015).
-     *
-     * @return list<array<string,mixed>>
-     */
-    private function lockoutsPayload(): array
-    {
-        return $this->lockoutRows->rows(new DateTimeImmutable('now'));
     }
 
     /**
@@ -988,43 +993,6 @@ final class OperationsSecurityScreen
             'target_hash'   => $snapshot->targetHash(),
             'blocking_keys' => $snapshot->blockingKeys(),
         ] + $this->checklist->build($snapshot, ReadinessWords::GATE);
-    }
-
-    /**
-     * @return array<string,mixed>
-     */
-    private function loginPolicyPayload(LoginProtectionSettings $settings): array
-    {
-        $stored = get_option(LoginProtectionSettingsStore::OPTION, []);
-        $storedSlug = is_array($stored) ? (string) ($stored['custom_slug'] ?? '') : '';
-
-        return [
-            // The three switches as they are in force (spec 124, FR-013). The two keys after them
-            // are the previous release's, which this release's screen still reads until it is
-            // redrawn with the switches (spec 124, slice 10).
-            'hide_wp_login' => $settings->hideWpLogin,
-            'hide_admin' => $settings->hideAdmin,
-            'limit_attempts' => $settings->limitAttempts,
-            'enabled' => $settings->enabled,
-            'block_default_endpoints' => $settings->blockDefaultEndpoints,
-            'custom_slug' => $settings->customSlug,
-            // The address the owner must actually use. Showing it is the difference between a
-            // setting and a usable instruction — and it comes from the same resolver the guard
-            // serves, so the screen cannot describe an address the site does not answer.
-            'login_url' => esc_url_raw(LoginUrl::forSettings($settings)),
-            // Whether the slug in use is the one that was stored. It will not be if a hand-edited
-            // option, a migration, or an older CoreX left an unusable value: the store falls back
-            // to a working default rather than lock the owner out, but silently substituting an
-            // address and still reporting "protected" is exactly the discrepancy FR-011a forbids.
-            'slug_substituted' => $storedSlug !== '' && sanitize_title($storedSlug) !== $settings->customSlug,
-            'stored_slug' => $storedSlug,
-            'max_attempts' => $settings->threshold,
-            'window_seconds' => $settings->windowSeconds,
-            'lockout_seconds' => $settings->lockoutSeconds,
-            'trusted_proxies' => $settings->trustedProxyRanges,
-            'retention_days' => $settings->retainDays,
-            'successful_login_logging' => $settings->successfulLoginLogging,
-        ];
     }
 
     /**
