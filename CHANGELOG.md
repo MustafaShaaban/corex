@@ -190,8 +190,16 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   picture of the media library is printed from its attachment, with its width, height, `srcset` and `sizes`; the page's
   first hero picture has `fetchpriority="high"` and is not lazy, later ones are lazy. A slot holds the blocks a site
   names (`allowed_blocks`, through `register_block_type_args`) in place of the title and the text; none can go there by
-  default. A hero with none of these set prints the markup it did, but for its picture's attributes. The background
-  video and its Pause button are slice 9b.
+  default. A hero with none of these set prints the markup it did, but for its picture's attributes.
+- **The hero can have a background video, with a Pause button** (spec 136 slice 9b, which closes gap G-011; FR-055,
+  FR-056; US-BLK-14; design D-3; DECISIONS #677, #757). In the side panel, "Background video": a WebM file, an MP4 file
+  or both, over the hero's picture, behind the text or in Split's frame. The picture is the poster: it is printed as any
+  hero picture is, shows first, and is the page's largest paint; with no picture the page draws no video and the editor
+  says why. The video is silent and repeats. It is asked for once the page has loaded and the hero is in view, and never
+  under reduced motion, with data saving, on a slow connection or with scripts off: the poster then stays, with no
+  button, as it does when the file cannot play. Pause stops it and becomes Play; it waits, and plays on by itself, when
+  the hero is out of view, in a closed dialog, a hidden tab or a slide not shown, or the page is in the background. The
+  script loads only on a page with such a hero. The new words have a first Arabic draft, waiting for review.
 - **The editor shows a section band's colours on a page saved with one**: the band sheet was lost when the editor
   preloaded the page, so its canvas drew the band with no ground (spec 136 slice 9a; `BlockStyles`).
 - **Corex Media keeps an image a block printed from an attachment**: `corex_media_optimize_image` takes the attachment's
@@ -392,6 +400,10 @@ to the wave's own entry when it is tagged from `release/gap-line`.
     no new setting looks as it did; its picture now prints its width, height and sizes when it is of the media library,
     and the first of a page loads at once and not lazily. Code that matches the hero's `<img>` by exact strings must
     allow for that. Code that makes a `HeroRenderer` itself takes it from the container: it has a constructor now.
+  - **Spec 136 slice 9b, the hero's video (G-011).** Muva, Perego and Mizzey: no upgrade step, no saved content changes,
+    and a hero with no video prints what it did and loads no script. The hero's style sheet is a little larger, for
+    every page that shows one. Code that makes a `HeroRenderer` itself takes it from the container: its constructor has
+    one more argument.
   - **The header's files in parts (DECISIONS #792).** Muva and Perego (standalone themes) and Mizzey: nothing changes and
     there is no upgrade step. A child of the CoreX theme that ships its own `assets/css/corex-navigation.css` or
     `assets/js/corex-navigation.js` keeps exactly that file, and the parent's parts of that kind are not added to it. If

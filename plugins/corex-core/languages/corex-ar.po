@@ -9900,6 +9900,54 @@ msgstr "تحرير المعرض"
 msgid "Heading level"
 msgstr "مستوى العنوان"
 
+# Drafted 2026-12-22 (spec 136 slice 9b); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/hero/view.js
+msgid "Pause background video"
+msgstr "إيقاف فيديو الخلفية مؤقتًا"
+
+# Drafted 2026-12-22 (spec 136 slice 9b); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/hero/view.js
+msgid "Play background video"
+msgstr "تشغيل فيديو الخلفية"
+
+# Drafted 2026-12-22 (spec 136 slice 9b); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/hero/video-panel.js
+msgid "Background video"
+msgstr "فيديو الخلفية"
+
+# Drafted 2026-12-22 (spec 136 slice 9b); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/hero/video-panel.js
+msgid "It plays silently over the picture and repeats, with a Pause button. The picture shows first, and alone where the video does not play: with reduced motion, a slow connection or data saving. One format is enough; with both, WebM is tried first."
+msgstr "يعمل بلا صوت فوق الصورة ويتكرر، ومعه زر إيقاف مؤقت. تظهر الصورة أولًا، وتبقى وحدها حيث لا يعمل الفيديو: عند تقليل الحركة أو بطء الاتصال أو توفير البيانات. تكفي صيغة واحدة، ومع الصيغتين تُجرَّب WebM أولًا."
+
+# Drafted 2026-12-22 (spec 136 slice 9b); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/hero/video-panel.js
+msgid "The video is not shown yet: it needs a poster. Add a picture."
+msgstr "لا يظهر الفيديو بعد: يحتاج إلى صورة غلاف. أضف صورة."
+
+# Drafted 2026-12-22 (spec 136 slice 9b); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/hero/video-panel.js
+msgid "The video must be a WebM or an MP4 file."
+msgstr "يجب أن يكون الفيديو ملف WebM أو MP4."
+
+# Drafted 2026-12-22 (spec 136 slice 9b); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %s: a video format, WebM or MP4.
+#: addons/corex-ui/src/Blocks/hero/video-panel.js
+msgid "Replace %s video"
+msgstr "استبدال فيديو %s"
+
+# Drafted 2026-12-22 (spec 136 slice 9b); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %s: a video format, WebM or MP4.
+#: addons/corex-ui/src/Blocks/hero/video-panel.js
+msgid "Add %s video"
+msgstr "إضافة فيديو %s"
+
+# Drafted 2026-12-22 (spec 136 slice 9b); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %s: a video format, WebM or MP4.
+#: addons/corex-ui/src/Blocks/hero/video-panel.js
+msgid "Remove %s video"
+msgstr "إزالة فيديو %s"
+
 #: addons/corex-ui/src/Blocks/hero/index.js
 msgid "Replace picture"
 msgstr "استبدال الصورة"
@@ -15102,8 +15150,8 @@ msgstr "قسم الواجهة Corex"
 
 #: addons/corex-ui/src/Blocks/hero/block.json
 msgctxt "block description"
-msgid "A page hero: eyebrow, heading, subheadline, one or two actions, and an optional picture behind the text or beside it."
-msgstr "قسم واجهة للصفحة: عنوان تمهيدي وعنوان رئيسي وعنوان فرعي وإجراء أو إجراءان، وصورة اختيارية خلف النص أو بجانبه."
+msgid "A page hero: eyebrow, heading, subheadline, one or two actions, and an optional picture or silent video behind the text or beside it."
+msgstr "قسم واجهة للصفحة: عنوان تمهيدي وعنوان رئيسي وعنوان فرعي وإجراء أو إجراءان، وصورة أو فيديو صامت اختياريان خلف النص أو بجانبه."
 
 #: addons/corex-ui/src/Blocks/modal/block.json
 msgctxt "block title"

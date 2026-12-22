@@ -1,12 +1,17 @@
 /**
- * Spec 136, slice 9a (User Story 7; FR-050 to FR-054 and FR-057; designs D-3 and D-3a): the hero's layouts, its
- * second action, its scrim, its picture and its slot, as a browser draws them.
+ * Spec 136, slice 9 (User Story 7; FR-050 to FR-057; designs D-3 and D-3a): the hero's layouts, its second action,
+ * its scrim, its picture, its video and its slot, as a browser draws them.
  *
  * One published page holds a hero for each way to set it, over a picture that is all white, the hardest to read on;
  * another holds the same in Arabic; a third the hard cases, a group that chose colours and words that do not fit. A
- * draft holds an old hero and another new ones, for the editor. The spec makes them and removes them. That a hero
+ * draft holds an old hero and another new ones, for the editor. The video's pages hold it behind the text and beside
+ * it, in English and in Arabic, and in a dialog, a tab and a carousel; its file is two seconds of one colour, answered
+ * by the test at an address of no site. The spec makes the pages and removes them. That a hero
  * with no new setting is drawn as before is `HeroTest.php`'s. ENVIRONMENT-GATED: needs the site at COREX_BASE_URL.
  */
+const fs = require( 'node:fs' );
+const { join } = require( 'node:path' );
+
 const { test, expect } = require( '@playwright/test' );
 
 const { STORAGE_STATE } = require( './global-setup' );
@@ -158,6 +163,80 @@ function hardOf( image ) {
 	].join( '' );
 }
 
+const LOOP = fs.readFileSync( join( __dirname, 'fixtures', 'hero-loop.webm' ) );
+const FOOTAGE = 'https://video.example.test/loop.webm';
+
+/**
+ * A video behind the text under a scrim, one with no scrim, and one beside the text.
+ *
+ * @param {Object} words Their words.
+ * @param {Object} image Their poster.
+ * @return {string} The page's content.
+ */
+const videosOf = ( words, image ) =>
+	[
+		{ className: 'vx-scrim', scrim: 'light', textAlign: 'start' },
+		{ className: 'vx-bare' },
+		{ className: 'vx-split', layout: 'split' },
+	]
+		.map( ( set ) =>
+			hero( {
+				...words,
+				...LINKS,
+				align: 'full',
+				secondStyle: 'outline',
+				image,
+				videoWebm: FOOTAGE,
+				...set,
+			} )
+		)
+		.join( '' );
+
+/**
+ * A hero with a video in a dialog, in the second of two tabs, in each of two slides, and in a brass band.
+ *
+ * @param {Object} image Their poster.
+ * @return {string} The page's content.
+ */
+const heldOf = ( image ) => {
+	const set = ( className, more ) =>
+		hero( {
+			title: 'T',
+			className,
+			image,
+			videoWebm: FOOTAGE,
+			...more,
+		} );
+	const brass = 'is-style-corex-band-brass';
+
+	return [
+		block( 'corex/modal', { label: 'Open' }, set( 'vx-dialog' ) ),
+		block(
+			'corex/tabs',
+			null,
+			block( 'corex/tab', { label: 'One', fragment: 'one' }, SCENE ) +
+				block(
+					'corex/tab',
+					{ label: 'Two', fragment: 'two' },
+					set( 'vx-tab' )
+				)
+		),
+		block(
+			'corex/carousel',
+			{ perView: 1 },
+			block( 'corex/slide', null, set( 'vx-first' ) ) +
+				block( 'corex/slide', null, set( 'vx-second' ) )
+		),
+		block(
+			'group',
+			{ className: brass },
+			`<div class="wp-block-group ${ brass }">${ set(
+				'vx-brass'
+			) }</div>`
+		),
+	].join( '' );
+};
+
 async function adminSession( browser ) {
 	const context = await browser.newContext( { storageState: STORAGE_STATE } );
 	const page = await context.newPage();
@@ -180,9 +259,10 @@ async function adminSession( browser ) {
  * @param {string|false}                       [options.arabic] The site, when the request is in Arabic.
  * @param {boolean}                            [options.isDark] Whether the theme is in its dark style.
  * @param {Object}                             [options.more]   What else the browser is told.
+ * @param {(page: Object) => void}             [prepare]        Sets the page up before it is opened.
  * @return {Promise<{context: import('@playwright/test').BrowserContext, page: import('@playwright/test').Page}>} The page, loaded.
  */
-async function visit( browser, { url, arabic, isDark, more } ) {
+async function visit( browser, { url, arabic, isDark, more }, prepare ) {
 	const context = await browser.newContext( {
 		storageState: VISITOR,
 		viewport: DESKTOP,
@@ -195,6 +275,7 @@ async function visit( browser, { url, arabic, isDark, more } ) {
 		] );
 	}
 	const page = await context.newPage();
+	await prepare?.( page );
 	await page.goto( url );
 	if ( isDark ) {
 		await showDarkVariation( page );
@@ -203,6 +284,132 @@ async function visit( browser, { url, arabic, isDark, more } ) {
 
 	return { context, page };
 }
+
+// A fast connection, whatever the machine's is.
+const onFastConnection = ( page ) =>
+	page.addInitScript( () =>
+		Object.defineProperty( window.navigator, 'connection', {
+			value: { effectiveType: '4g', saveData: false },
+		} )
+	);
+
+/**
+ * Answers a request for the video, as a server that sends a part of a file.
+ *
+ * @param {import('@playwright/test').Route} route The request.
+ */
+const sendLoop = ( route ) => {
+	const [ , from = 0 ] =
+		/bytes=(\d+)-/.exec( route.request().headers().range ) ?? [];
+
+	return route.fulfill( {
+		status: 206,
+		headers: {
+			'content-type': 'video/webm',
+			'accept-ranges': 'bytes',
+			'content-range': `bytes ${ from }-${ LOOP.length - 1 }/${
+				LOOP.length
+			}`,
+		},
+		body: LOOP.subarray( Number( from ) ),
+	} );
+};
+
+/**
+ * A visitor's page that may move, and every request for the video.
+ *
+ * @param {import('@playwright/test').Browser} browser           The browser.
+ * @param {Object}                             options           Those of `visit()`, and:
+ * @param {Object}                             [options.more]    What else the browser is told.
+ * @param {(page: Object) => void}             [options.prepare] Sets the page up before it is opened.
+ * @param {(route: Object) => void}            [options.answer]  Answers a request for the video.
+ * @return {Promise<{context: import('@playwright/test').BrowserContext, page: import('@playwright/test').Page, asked: Array<string>}>} The page, loaded, and the requests.
+ */
+async function visitVideo(
+	browser,
+	{ prepare = onFastConnection, answer = sendLoop, more, ...options }
+) {
+	const asked = [];
+	const opened = await visit(
+		browser,
+		{ ...options, more: { reducedMotion: 'no-preference', ...more } },
+		async ( page ) => {
+			await page.route( FOOTAGE, ( route ) => {
+				asked.push( route.request().url() );
+
+				return answer( route );
+			} );
+			await prepare( page );
+		}
+	);
+
+	return { ...opened, asked };
+}
+
+/**
+ * A hero's video and its button.
+ *
+ * @param {import('@playwright/test').Page} page      The page.
+ * @param {string}                          className A class of the hero's.
+ */
+const videoOf = ( page, className ) => {
+	const { root } = partsOf( page, className );
+	const video = root.locator( 'video' );
+
+	return {
+		root,
+		video,
+		button: root.locator( '.corex-play-pause' ),
+		isPlaying: () => video.evaluate( ( { paused } ) => ! paused ),
+	};
+};
+
+/**
+ * Scrolls to a hero and waits until its video plays.
+ *
+ * @param {import('@playwright/test').Page} page      The page.
+ * @param {string}                          className A class of the hero's.
+ */
+async function playingIn( page, className ) {
+	const parts = videoOf( page, className );
+	await parts.root.evaluate( ( element ) =>
+		(
+			element.querySelector( '.corex-hero__media' ) ?? element
+		).scrollIntoView( {
+			block: 'center',
+		} )
+	);
+	await expect( parts.button ).toBeVisible();
+	await expect.poll( parts.isPlaying ).toBe( true );
+
+	return parts;
+}
+
+/**
+ * Takes CoreX's tokens and bands out of a page, as on a theme with none of them.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ */
+const withoutTokens = ( page ) =>
+	page.evaluate( () => {
+		const names = [ ...document.styleSheets ]
+			.flatMap( ( sheet ) => [ ...sheet.cssRules ] )
+			.flatMap( ( rule ) => [ ...( rule.style ?? [] ) ] )
+			.filter( ( name ) =>
+				/^--(wp--(preset|custom)|corex)-/.test( name )
+			);
+		const none = document.createElement( 'style' );
+		none.textContent = `* { ${ [ ...new Set( names ) ]
+			.map( ( name ) => `${ name }: initial !important;` )
+			.join( '' ) } }`;
+		document.head.append( none );
+		// Where the theme cannot draw the bands the renderer names none.
+		document
+			.querySelectorAll( '.corex-hero' )
+			.forEach( ( root ) =>
+				root.classList.remove( 'is-style-corex-band-dark' )
+			);
+	} );
 
 /**
  * A hero and its parts.
@@ -355,24 +562,36 @@ const attributeOf = ( page, index, name ) =>
 
 const made = {};
 let picture;
+let poster;
 
 test.beforeAll( async ( { browser } ) => {
-	// A picture and five pages, on a site that may answer slowly.
-	test.setTimeout( 180_000 );
+	// Two pictures and nine pages, on a site that may answer slowly.
+	test.setTimeout( 300_000 );
 	const { context, page, headers, route } = await adminSession( browser );
-	const white = await context.newPage();
-	await white.setViewportSize( { width: 1600, height: 900 } );
-	await white.setContent( '<body style="background: white"></body>' );
-	picture = await (
-		await page.request.post( route( 'wp/v2/media' ), {
-			headers: {
-				...headers,
-				'Content-Type': 'image/jpeg',
-				'Content-Disposition': 'attachment; filename="hx136-white.jpg"',
-			},
-			data: await white.screenshot( { type: 'jpeg' } ),
-		} )
-	).json();
+	const canvas = await context.newPage();
+	await canvas.setViewportSize( { width: 1600, height: 900 } );
+	const upload = async ( name, background ) => {
+		await canvas.setContent(
+			`<body style="background: ${ background }"></body>`
+		);
+
+		return (
+			await page.request.post( route( 'wp/v2/media' ), {
+				headers: {
+					...headers,
+					'Content-Type': 'image/jpeg',
+					'Content-Disposition': `attachment; filename="${ name }.jpg"`,
+				},
+				data: await canvas.screenshot( { type: 'jpeg' } ),
+			} )
+		).json();
+	};
+	picture = await upload( 'hx136-white', 'white' );
+	// Enough in it to be a picture to the browser, which does not count a flat colour as the largest paint.
+	poster = await upload(
+		'hx136-poster',
+		'repeating-conic-gradient(#e2c188 0 3deg, #5b616d 6deg 9deg)'
+	);
 	const image = { id: picture.id, url: picture.source_url, alt: 'A wall' };
 	const create = async ( title, status, content ) =>
 		(
@@ -388,6 +607,27 @@ test.beforeAll( async ( { browser } ) => {
 		layoutsOf( WORDS.ar, image )
 	);
 	made.hard = await create( 'hx136-hard', 'publish', hardOf( image ) );
+	const still = { id: poster.id, url: poster.source_url, alt: 'Rays' };
+	for ( const language of [ 'en', 'ar' ] ) {
+		made[ `${ language }Video` ] = await create(
+			`hx136-video-${ language }`,
+			'publish',
+			videosOf( WORDS[ language ], still )
+		);
+	}
+	made.held = await create( 'hx136-held', 'publish', heldOf( still ) );
+	made.video = await create(
+		'hx136 video',
+		'draft',
+		hero( {
+			title: 'T',
+			ctaText: 'Go',
+			ctaUrl: '/a/',
+			scrim: 'light',
+			image: still,
+			videoWebm: FOOTAGE,
+		} )
+	);
 	made.old = await create(
 		'hx136 old',
 		'draft',
@@ -428,8 +668,10 @@ test.afterAll( async ( { browser } ) => {
 			await remove( `wp/v2/pages/${ entry.id }` );
 		}
 	}
-	if ( picture?.id ) {
-		await remove( `wp/v2/media/${ picture.id }` );
+	for ( const media of [ picture, poster ] ) {
+		if ( media?.id ) {
+			await remove( `wp/v2/media/${ media.id }` );
+		}
 	}
 	await context.close();
 } );
@@ -911,25 +1153,7 @@ test( 'on a theme with none of CoreX’s tokens and bands the words are read und
 	browser,
 } ) => {
 	const { context, page } = await visit( browser, { url: made.en.link } );
-	await page.evaluate( () => {
-		const names = [ ...document.styleSheets ]
-			.flatMap( ( sheet ) => [ ...sheet.cssRules ] )
-			.flatMap( ( rule ) => [ ...( rule.style ?? [] ) ] )
-			.filter( ( name ) =>
-				/^--(wp--(preset|custom)|corex)-/.test( name )
-			);
-		const none = document.createElement( 'style' );
-		none.textContent = `* { ${ [ ...new Set( names ) ]
-			.map( ( name ) => `${ name }: initial !important;` )
-			.join( '' ) } }`;
-		document.head.append( none );
-		// Where the theme cannot draw the bands the renderer names none.
-		document
-			.querySelectorAll( '.corex-hero' )
-			.forEach( ( root ) =>
-				root.classList.remove( 'is-style-corex-band-dark' )
-			);
-	} );
+	await withoutTokens( page );
 
 	for ( const [ scrim, strength ] of Object.entries( SCRIMS ) ) {
 		const parts = partsOf( page, `hx-${ scrim }` );
@@ -986,6 +1210,469 @@ test( 'in forced colours the arrow, the edge of a button and the ring are drawn'
 		expect( contrast( colour, ground ), name ).toBeGreaterThanOrEqual( 3 );
 	}
 	await context.close();
+} );
+
+for ( const viewport of [ DESKTOP, PHONE ] ) {
+	for ( const language of [ 'en', 'ar' ] ) {
+		const isArabic = language === 'ar';
+
+		test( `FR-055, D-3: the Pause button stands in its corner, clear of the actions, at ${ viewport.width }px, ${ language }`, async ( {
+			browser,
+			baseURL,
+		} ) => {
+			const { context, page } = await visitVideo( browser, {
+				url: made[ `${ language }Video` ].link,
+				arabic: isArabic && baseURL,
+				more: { viewport },
+			} );
+
+			for ( const [ name, inset ] of [
+				[ 'vx-scrim', 24 ],
+				[ 'vx-bare', 24 ],
+				[ 'vx-split', 12 ],
+			] ) {
+				const { button, root } = await playingIn( page, name );
+				const { actions, media } = partsOf( page, name );
+				const place = await (
+					inset === 12 ? media : root
+				).boundingBox();
+				const box = await button.boundingBox();
+				const above = await actions.boundingBox();
+
+				expect( box.height ).toBe( 48 );
+				expect( box.width ).toBeGreaterThanOrEqual( 95 );
+				expect(
+					place.y + place.height - box.y - box.height
+				).toBeCloseTo( inset, 0 );
+				expect(
+					isArabic
+						? box.x - place.x
+						: place.x + place.width - box.x - box.width
+				).toBeCloseTo( inset, 0 );
+				if ( inset === 24 ) {
+					expect( box.y - above.y - above.height ).toBeCloseTo(
+						24,
+						0
+					);
+					expect(
+						place.y + place.height - above.y - above.height
+					).toBeCloseTo( 96, 0 );
+				}
+				await expect( button ).toHaveText(
+					isArabic ? 'إيقاف مؤقت' : 'Pause'
+				);
+				await expect( button ).toHaveAccessibleName(
+					isArabic
+						? 'إيقاف فيديو الخلفية مؤقتًا'
+						: 'Pause background video'
+				);
+
+				await button.click();
+				await expect( button ).toHaveAccessibleName(
+					isArabic ? 'تشغيل فيديو الخلفية' : 'Play background video'
+				);
+				// The play mark points the way the line runs.
+				expect(
+					await css( button.locator( 'svg' ), 'transform' )
+				).toBe( isArabic ? 'matrix(-1, 0, 0, 1, 0, 0)' : 'none' );
+			}
+			await context.close();
+		} );
+	}
+}
+
+for ( const isDark of [ false, true ] ) {
+	test( `D-3: the Pause button is read on a ground of its own, whatever the footage, and its ring is seen, ${
+		isDark ? 'dark' : 'light'
+	}`, async ( { browser } ) => {
+		const { context, page } = await visitVideo( browser, {
+			url: made.enVideo.link,
+			isDark,
+		} );
+
+		for ( const name of [ 'vx-scrim', 'vx-bare', 'vx-split' ] ) {
+			const { button } = await playingIn( page, name );
+			await page.mouse.move( 0, 0 );
+			await settle( page );
+			const own = channels( await css( button, 'background-color' ) );
+			const ring = await ringOf( page, button );
+
+			expect( await onItsGround( button ) ).toBeGreaterThanOrEqual( 4.5 );
+			expect(
+				contrast(
+					channels( await css( button, 'border-top-color' ) ),
+					own
+				)
+			).toBeGreaterThanOrEqual( 3 );
+			expect( contrast( ring, own ) ).toBeGreaterThanOrEqual( 3 );
+			if ( name === 'vx-scrim' ) {
+				// Over a white frame, the hardest.
+				expect(
+					contrast(
+						ring,
+						await groundUnder( partsOf( page, name ).scrim )
+					)
+				).toBeGreaterThanOrEqual( 3 );
+			}
+		}
+		await context.close();
+	} );
+}
+
+test( 'US7 criterion 13, SC-007: the poster is the largest paint, the video is asked for after the page has loaded, and nothing moves', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visitVideo( browser, {
+		url: made.enVideo.link,
+		prepare: async ( opened ) => {
+			await onFastConnection( opened );
+			await opened.addInitScript( () => {
+				window.largest = [];
+				window.moved = 0;
+				const watch = ( type, note ) =>
+					new window.PerformanceObserver( ( list ) =>
+						list.getEntries().forEach( note )
+					).observe( { type, buffered: true } );
+				watch( 'largest-contentful-paint', ( { element } ) =>
+					window.largest.push( element.className )
+				);
+				watch( 'layout-shift', ( { value } ) => {
+					window.moved += value;
+				} );
+			} );
+		},
+	} );
+	const { video, isPlaying } = videoOf( page, 'vx-scrim' );
+	await expect( video ).toHaveClass( /is-shown/ );
+	await expect.poll( isPlaying ).toBe( true );
+	// Long enough for a paint of the video to be reported.
+	await page.waitForTimeout( 500 );
+
+	const read = await page.evaluate(
+		( address ) => ( {
+			largest: window.largest.at( -1 ),
+			moved: window.moved,
+			wait:
+				performance.getEntriesByName( address )[ 0 ].startTime -
+				performance.getEntriesByType( 'navigation' )[ 0 ]
+					.loadEventStart,
+		} ),
+		FOOTAGE
+	);
+	expect( read.largest ).toContain( 'corex-hero__bg' );
+	expect( read.moved ).toBe( 0 );
+	expect( read.wait ).toBeGreaterThanOrEqual( 0 );
+	await context.close();
+} );
+
+const cdp = async ( page, method, params ) => {
+	const session = await page.context().newCDPSession( page );
+	await session.send( 'Network.enable' );
+	await session.send( method, params );
+};
+
+for ( const [ name, how ] of Object.entries( {
+	'reduced motion': { more: { reducedMotion: 'reduce' } },
+	'Save-Data': {
+		prepare: ( page ) =>
+			cdp( page, 'Emulation.setDataSaverOverride', {
+				dataSaverEnabled: true,
+			} ),
+	},
+	'a slow phone connection': {
+		more: { viewport: PHONE },
+		prepare: ( page ) =>
+			cdp( page, 'Network.emulateNetworkConditions', {
+				offline: false,
+				latency: 400,
+				downloadThroughput: 50_000,
+				uploadThroughput: 50_000,
+				connectionType: 'cellular3g',
+			} ),
+	},
+	'scripts off': { more: { javaScriptEnabled: false } },
+} ) ) {
+	test( `US7 criterion 13, FR-055: with ${ name } the video is never asked for; the poster stays, with no button`, async ( {
+		browser,
+	} ) => {
+		test.setTimeout( 120_000 );
+		const { context, page, asked } = await visitVideo( browser, {
+			url: made.enVideo.link,
+			...how,
+		} );
+		const { root } = videoOf( page, 'vx-split' );
+		await page.waitForTimeout( 500 );
+		await root.scrollIntoViewIfNeeded();
+		await page.waitForTimeout( 500 );
+
+		expect( asked ).toEqual( [] );
+		await expect(
+			page.locator( '.corex-hero :is(video, .corex-play-pause)' )
+		).toHaveCount( 0 );
+		await expect(
+			partsOf( page, 'vx-scrim' ).root.locator( 'img' )
+		).toBeVisible();
+		await context.close();
+	} );
+}
+
+test( 'US7 criterion 14: Pause and Play by the keyboard and by the pointer; the button is the last stop of the hero, and keeps the focus', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visitVideo( browser, {
+		url: made.enVideo.link,
+	} );
+	const { button, video, isPlaying } = await playingIn( page, 'vx-scrim' );
+	await partsOf( page, 'vx-scrim' ).second.focus();
+	await page.keyboard.press( 'Tab' );
+	await expect( button ).toBeFocused();
+
+	await page.keyboard.press( 'Space' );
+	await expect( button ).toHaveText( 'Play' );
+	expect( await isPlaying() ).toBe( false );
+	const stoppedAt = await video.evaluate(
+		( { currentTime } ) => currentTime
+	);
+
+	await page.keyboard.press( 'Enter' );
+	await expect( button ).toHaveText( 'Pause' );
+	await expect( button ).toBeFocused();
+	expect( await isPlaying() ).toBe( true );
+	// It goes on from where it stopped.
+	expect(
+		await video.evaluate( ( { currentTime } ) => currentTime )
+	).toBeGreaterThanOrEqual( stoppedAt );
+
+	await button.click();
+	expect( await isPlaying() ).toBe( false );
+	// Another hero's video is its own.
+	const other = await playingIn( page, 'vx-bare' );
+	await expect( other.button ).toHaveText( 'Pause' );
+	await context.close();
+} );
+
+test( 'FR-055: out of view the video is held, and plays on in view unless a person paused it', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visitVideo( browser, {
+		url: made.enVideo.link,
+	} );
+	const { button, isPlaying } = await playingIn( page, 'vx-scrim' );
+	const other = await playingIn( page, 'vx-split' );
+	await expect.poll( isPlaying ).toBe( false );
+	await expect( button ).toHaveText( 'Pause' );
+
+	await playingIn( page, 'vx-scrim' );
+	await button.click();
+	await playingIn( page, 'vx-split' );
+	await expect.poll( other.isPlaying ).toBe( true );
+	await button.scrollIntoViewIfNeeded();
+	await page.waitForTimeout( 300 );
+	expect( await isPlaying() ).toBe( false );
+	await context.close();
+} );
+
+test( 'FR-055, FR-038: in a dialog, a tab and a slide the video plays only while it is shown, and a person’s Pause stays', async ( {
+	browser,
+} ) => {
+	const { context, page, asked } = await visitVideo( browser, {
+		url: made.held.link,
+	} );
+	const dialog = videoOf( page, 'vx-dialog' );
+	const open = page.locator( '.corex-modal__trigger' );
+	await expect( dialog.video ).toHaveCount( 0 );
+
+	await open.click();
+	await expect( dialog.button ).toHaveText( 'Pause' );
+	await page.keyboard.press( 'Escape' );
+	await expect.poll( dialog.isPlaying ).toBe( false );
+	await open.click();
+	await expect.poll( dialog.isPlaying ).toBe( true );
+	await expect( dialog.button ).toHaveText( 'Pause' );
+
+	await dialog.button.click();
+	await page.keyboard.press( 'Escape' );
+	await open.click();
+	await expect( dialog.button ).toHaveText( 'Play' );
+	await page.waitForTimeout( 300 );
+	expect( await dialog.isPlaying() ).toBe( false );
+	await page.keyboard.press( 'Escape' );
+
+	const tab = videoOf( page, 'vx-tab' );
+	await expect( tab.video ).toHaveCount( 0 );
+	await page.getByRole( 'tab', { name: 'Two' } ).click();
+	await playingIn( page, 'vx-tab' );
+	await page.getByRole( 'tab', { name: 'One' } ).click();
+	await expect.poll( tab.isPlaying ).toBe( false );
+
+	const first = await playingIn( page, 'vx-first' );
+	await expect( videoOf( page, 'vx-second' ).video ).toHaveCount( 0 );
+	await page.locator( '.corex-carousel__arrow' ).last().click();
+	await expect
+		.poll( () => videoOf( page, 'vx-second' ).video.count() )
+		.toBe( 1 );
+	await expect.poll( first.isPlaying ).toBe( false );
+	expect( asked.length ).toBeGreaterThan( 0 );
+	await context.close();
+} );
+
+test( 'reduced motion switched on while it plays: the poster alone; switched off: it plays on', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visitVideo( browser, {
+		url: made.enVideo.link,
+	} );
+	const { button, video, isPlaying } = await playingIn( page, 'vx-scrim' );
+
+	await page.emulateMedia( { reducedMotion: 'reduce' } );
+	await expect( button ).toHaveCount( 0 );
+	await expect( video ).toHaveCSS( 'opacity', '0' );
+	expect( await isPlaying() ).toBe( false );
+
+	await page.emulateMedia( { reducedMotion: 'no-preference' } );
+	await expect( button ).toHaveText( 'Pause' );
+	await expect( video ).toHaveCSS( 'opacity', '1' );
+	await context.close();
+} );
+
+for ( const [ name, answer ] of Object.entries( {
+	'is not there': ( route ) => route.fulfill( { status: 404 } ),
+	'is no video': ( route ) =>
+		route.fulfill( { contentType: 'video/webm', body: 'words' } ),
+} ) ) {
+	test( `US7 edge case: a file that ${ name } leaves the poster, with no button`, async ( {
+		browser,
+	} ) => {
+		const { context, page, asked } = await visitVideo( browser, {
+			url: made.enVideo.link,
+			answer,
+		} );
+		await expect.poll( () => asked.length ).toBeGreaterThan( 0 );
+		await expect(
+			page.locator( '.vx-scrim :is(video, .corex-play-pause)' )
+		).toHaveCount( 0 );
+		await expect( page.locator( '.vx-scrim img' ) ).toBeVisible();
+		await context.close();
+	} );
+}
+
+test( 'the button has a ground of its own in a brass band, and on a theme with none of CoreX’s tokens', async ( {
+	browser,
+} ) => {
+	const brass = await visitVideo( browser, { url: made.held.link } );
+	const inBand = await playingIn( brass.page, 'vx-brass' );
+	expect( await css( inBand.button, 'background-color' ) ).toMatch(
+		/^rgb\(/
+	);
+	expect( await onItsGround( inBand.button ) ).toBeGreaterThanOrEqual( 4.5 );
+	await brass.context.close();
+
+	const { context, page } = await visitVideo( browser, {
+		url: made.enVideo.link,
+	} );
+	await withoutTokens( page );
+	for ( const name of [ 'vx-scrim', 'vx-bare', 'vx-split' ] ) {
+		const { button } = await playingIn( page, name );
+		expect( await css( button, 'background-color' ) ).toMatch( /^rgb\(/ );
+		expect( await onItsGround( button ) ).toBeGreaterThanOrEqual( 4.5 );
+		expect( ( await button.boundingBox() ).height ).toBe( 48 );
+		await ringOf( page, button );
+	}
+	await context.close();
+} );
+
+test( 'in forced colours the button’s edge, its mark and its ring are drawn', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visitVideo( browser, {
+		url: made.enVideo.link,
+		more: { forcedColors: 'active' },
+	} );
+	const { button } = await playingIn( page, 'vx-scrim' );
+	const own = channels( await css( button, 'background-color' ) );
+
+	for ( const [ name, colour ] of Object.entries( {
+		edge: channels( await css( button, 'border-top-color' ) ),
+		mark: channels( await css( button.locator( 'path' ), 'stroke' ) ),
+		ring: await ringOf( page, button ),
+	} ) ) {
+		expect( contrast( colour, own ), name ).toBeGreaterThanOrEqual( 3 );
+	}
+	await context.close();
+} );
+
+test( 'with text at 200% at 375px the button is inside its hero or its frame, and covers no action', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visitVideo( browser, {
+		url: made.enVideo.link,
+		more: { viewport: PHONE },
+	} );
+	await page.addStyleTag( { content: 'html { font-size: 200%; }' } );
+
+	for ( const name of [ 'vx-scrim', 'vx-bare', 'vx-split' ] ) {
+		const { button, root } = await playingIn( page, name );
+		const { actions, media } = partsOf( page, name );
+		const box = await button.boundingBox();
+		const place = await (
+			name === 'vx-split' ? media : root
+		).boundingBox();
+		const above = await actions.boundingBox();
+
+		expect( box.x ).toBeGreaterThanOrEqual( place.x );
+		expect( box.x + box.width ).toBeLessThanOrEqual(
+			place.x + place.width
+		);
+		expect( box.y ).toBeGreaterThanOrEqual( above.y + above.height );
+	}
+	await context.close();
+} );
+
+test( 'FR-056: a page whose heroes have no video loads no script for one', async ( {
+	browser,
+} ) => {
+	for ( const [ entry, count ] of [
+		[ made.en, 0 ],
+		[ made.enVideo, 1 ],
+	] ) {
+		const { context, page } = await visit( browser, { url: entry.link } );
+		await expect(
+			page.locator( 'script[src*="/hero/view.js"]' )
+		).toHaveCount( count );
+		await context.close();
+	}
+} );
+
+test( 'FR-055: the editor draws the poster and not the video, and says when a video has no poster', async ( {
+	page,
+} ) => {
+	const canvas = await openInEditor( page, made.video.id );
+	await canvas.locator( '.corex-hero__title' ).first().click();
+	expect( await isDirty( page ) ).toBe( false );
+	await expect( canvas.locator( '.corex-hero--video img' ) ).toBeVisible();
+	await expect( canvas.locator( 'video' ) ).toHaveCount( 0 );
+
+	await page.evaluate( () =>
+		window.wp.data
+			.dispatch( 'core/edit-post' )
+			.openGeneralSidebar( 'edit-post/block' )
+	);
+	const panel = page.getByRole( 'region', { name: 'Editor settings' } );
+	const warning = panel.locator( '.components-notice__content', {
+		hasText:
+			'The video is not shown yet: it needs a poster. Add a picture.',
+	} );
+	await expect( panel.getByText( 'loop.webm' ) ).toBeVisible();
+	await expect(
+		panel.getByRole( 'button', { name: 'Add MP4 video' } )
+	).toBeVisible();
+	await expect( warning ).toHaveCount( 0 );
+
+	await panel.getByRole( 'button', { name: 'Remove picture' } ).click();
+	await expect( warning ).toBeVisible();
+	await expect( canvas.locator( '.corex-hero--kit' ) ).toHaveCount( 0 );
+	await panel.getByRole( 'button', { name: 'Remove WebM video' } ).click();
+	await expect( warning ).toHaveCount( 0 );
 } );
 
 test( 'FR-057: an old hero opened in the editor is valid, is drawn as it was, and leaves the page as it was saved', async ( {

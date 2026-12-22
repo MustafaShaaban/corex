@@ -6,6 +6,7 @@
  * and D-3a), which a hero takes when it uses a setting of that slice.
  */
 @use "../shared/own-ground" as *;
+@use "../shared/play-pause";
 
 .corex-hero {
 	position: relative;
@@ -374,6 +375,72 @@ $link-ink: var(--wp--preset--color--accent-dark, linktext);
 	inline-size: 100%;
 	block-size: 100%;
 	object-fit: cover;
+}
+
+// The video, over its poster and under the scrim. It shows once it plays, so
+// nothing flashes between the two.
+.corex-hero__video {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	object-fit: cover;
+	opacity: 0;
+
+	&.is-shown {
+		opacity: 1;
+	}
+}
+
+// With a video behind the text the button has the corner under the content, at
+// every width.
+.corex-hero--video {
+	padding-block-end: $space-80;
+}
+
+.corex-hero__toggle {
+	position: absolute;
+	inset-block-end: $space-40;
+	inset-inline-end: $space-40;
+	z-index: 1;
+
+	.corex-hero__media > & {
+		inset-block-end: $space-25;
+		inset-inline-end: $space-25;
+	}
+}
+
+// It stands on footage, so it has a ground, an edge and a size of its own in
+// any theme, and in a brass band, where such a button elsewhere has no ground.
+// `button` outranks that rule, whichever block's sheet it comes in.
+.corex-hero.corex-hero--kit button.wp-element-button.corex-play-pause.corex-hero__toggle {
+	min-block-size: var(--wp--custom--control--height, 3rem); // corex-token-allow: fallback only
+	gap: $space-20;
+	padding-inline: $space-30;
+	border: $border-width solid var(--wp--preset--color--border, currentcolor);
+	background-color: var(--wp--preset--color--surface-raised, var(--wp--preset--color--surface, canvas));
+	color: $ink;
+
+	&:hover {
+		border-color: $ink;
+		background-color: var(--wp--preset--color--surface-alt, canvas);
+	}
+
+	&:focus-visible {
+		outline: $focus-ring;
+		outline-offset: var(--wp--custom--focus--offset, 2px); // corex-token-allow: fallback only
+	}
+}
+
+// Under a scrim in a theme that cannot draw the bands, as the second action.
+.corex-hero.corex-hero--scrim:not(.is-style-corex-band-dark) .wp-element-button.corex-play-pause.corex-hero__toggle {
+	border-color: canvastext;
+	background-color: canvas;
+	color: canvastext;
+
+	&:focus-visible {
+		outline-color: canvastext;
+	}
 }
 
 // The blocks that stand in place of the title and the text (design D-3a).

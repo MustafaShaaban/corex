@@ -89,5 +89,54 @@
 				] }
 			] }
 		]
+	},
+	{
+		"name": "A video over its poster, behind the text, under a scrim",
+		"attributes": {
+			"eyebrow": "Now open source",
+			"title": "Build sites that last",
+			"subtitle": "Edited where it stands.",
+			"ctaText": "Start a project",
+			"ctaUrl": "https://example.test/start",
+			"scrim": "light",
+			"image": { "url": "https://example.test/hero.jpg", "alt": "A team" },
+			"videoWebm": "https://example.test/hero.webm",
+			"videoMp4": "https://example.test/hero.mp4"
+		},
+		"tree": [
+			{ "tag": "section", "classes": [ "corex-hero", "corex-hero--kit", "corex-hero--scrim", "corex-hero--video" ], "children": [
+				{ "tag": "img", "classes": [ "corex-hero__bg" ] },
+				{ "tag": "div", "classes": [ "corex-hero__scrim", "corex-hero__scrim--light" ] },
+				{ "tag": "div", "classes": [ "corex-hero__inner" ], "children": [
+					{ "tag": "p", "classes": [ "corex-hero__eyebrow" ] },
+					{ "tag": "h2", "classes": [ "corex-hero__title" ] },
+					{ "tag": "p", "classes": [ "corex-hero__subtitle" ] },
+					{ "tag": "div", "classes": [ "corex-hero__actions" ], "children": [
+						{ "tag": "a", "classes": [ "corex-hero__cta" ] }
+					] }
+				] }
+			] }
+		]
+	},
+	{
+		"name": "A video with no poster, which is not drawn",
+		"attributes": {
+			"eyebrow": "Now open source",
+			"title": "Build sites that last",
+			"subtitle": "Edited where it stands.",
+			"ctaText": "Start a project",
+			"ctaUrl": "https://example.test/start",
+			"videoMp4": "https://example.test/hero.mp4"
+		},
+		"tree": [
+			{ "tag": "section", "classes": [ "corex-hero" ], "children": [
+				{ "tag": "div", "classes": [ "corex-hero__inner" ], "children": [
+					{ "tag": "p", "classes": [ "corex-hero__eyebrow" ] },
+					{ "tag": "h2", "classes": [ "corex-hero__title" ] },
+					{ "tag": "p", "classes": [ "corex-hero__subtitle" ] },
+					{ "tag": "a", "classes": [ "corex-hero__cta" ] }
+				] }
+			] }
+		]
 	}
 ]

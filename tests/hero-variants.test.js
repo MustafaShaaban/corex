@@ -1,5 +1,5 @@
 /**
- * The hero's editor draws the page in every way to set it (spec 136 slice 9a, FR-050 to FR-054; designs D-3).
+ * The hero's editor draws the page in every way to set it (spec 136 slice 9, FR-050 to FR-055; design D-3).
  *
  * `parity.json` holds one of them; the others are in `tests/Fixtures/Blocks/hero-variants.json`, which
  * `tests/Unit/Ui/HeroRendererTest.php` draws on the server.
@@ -19,7 +19,7 @@ const variants = require( './Fixtures/Blocks/hero-variants.json' );
 const HERO = path.resolve( __dirname, '../addons/corex-ui/src/Blocks/hero' );
 const metadata = require( path.join( HERO, 'block.json' ) );
 
-describe( 'FR-050 to FR-054: the hero in the editor', () => {
+describe( 'FR-050 to FR-055: the hero in the editor', () => {
 	require( path.join( HERO, 'index.js' ) );
 
 	test.each( variants.map( ( variant ) => [ variant.name, variant ] ) )(

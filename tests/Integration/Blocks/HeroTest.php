@@ -1,10 +1,10 @@
 <?php
 
 /**
- * The hero on real WordPress (spec 136 slice 9a, User Story 7; FR-050 to FR-054 and FR-057; US-BLK-14): a hero that
- * uses no new setting prints today's markup but for the attributes of its picture; a picture of the library is
- * printed from its attachment; one picture of a page has the priority; and the slot holds only the blocks a site
- * names.
+ * The hero on real WordPress (spec 136 slice 9, User Story 7; FR-050 to FR-057; US-BLK-14): a hero that uses no new
+ * setting prints today's markup but for the attributes of its picture; a picture of the library is printed from its
+ * attachment; one picture of a page has the priority; a video is data beside its poster, and only a hero that has one
+ * loads the view script; and the slot holds only the blocks a site names.
  *
  * Each entry of a REST answer is a page of its own too: that needs a real request, so `hero.spec.js` reads it.
  *
@@ -152,6 +152,42 @@ it('FR-054: under a scrim the page loads the sheet of the dark band it is drawn 
 
     expect($markup)->toContain('class="corex-hero corex-hero--kit corex-hero--scrim is-style-corex-band-dark ')
         ->and(wp_style_is(BlockStyles::BANDS_HANDLE, 'enqueued'))->toBeTrue();
+});
+
+it('FR-055: a video\'s poster is the page\'s first picture, printed from its attachment, and its addresses are data', function () {
+    $id = ($this->upload)();
+    $markup = heroMarkup([
+        'title' => 'T',
+        'image' => ['id' => $id, 'url' => wp_get_attachment_url($id), 'alt' => 'A view'],
+        'videoWebm' => 'https://example.test/a.webm?x=1&y="2"',
+        'videoMp4' => 'javascript:alert(1)',
+        'anchor' => 'top',
+    ]);
+    $tags = new WP_HTML_Tag_Processor($markup);
+    $tags->next_tag('section');
+
+    expect($tags->get_attribute('data-corex-hero-webm'))->toBe('https://example.test/a.webm?x=1&y=2')
+        ->and($tags->get_attribute('data-corex-hero-mp4'))->toBeNull()
+        ->and($tags->has_class('corex-hero--video'))->toBeTrue()
+        ->and($markup)->not->toContain('<video')
+        ->and(heroImageAttributes($markup))->toMatchArray(['fetchpriority' => 'high', 'width' => '1200', 'class' => 'corex-hero__bg']);
+});
+
+it('FR-056: only a hero with a video that will be drawn loads the view script, in the site\'s language', function () {
+    $handle = 'corex-hero-view-script';
+    $picture = ['image' => ['url' => 'https://example.test/a.jpg']];
+    $video = ['videoMp4' => 'https://example.test/a.mp4'];
+    $isLoaded = static function (array $attributes) use ($handle): bool {
+        wp_dequeue_script($handle);
+        heroMarkup(['title' => 'T'] + $attributes);
+
+        return wp_script_is($handle, 'enqueued');
+    };
+
+    expect(array_map($isLoaded, [[], $picture, $video, $picture + $video, ['layout' => 'split'] + $picture + $video]))
+        ->toBe([false, false, false, true, true])
+        ->and(wp_scripts()->registered[$handle]->src)->toEndWith('/build/blocks/hero/view.js')
+        ->and(wp_scripts()->registered[$handle]->textdomain)->toBe('corex');
 });
 
 it('FR-057: a hero saved with a block in its slot draws the block in place of the title, under the scrim', function () {

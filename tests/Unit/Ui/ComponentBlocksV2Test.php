@@ -15,6 +15,7 @@ use Corex\Ui\Blocks\GalleryRenderer;
 use Corex\Ui\Blocks\HeroImage;
 use Corex\Ui\Blocks\HeroPriority;
 use Corex\Ui\Blocks\HeroRenderer;
+use Corex\Ui\Blocks\HeroVideo;
 use Corex\Ui\Blocks\InnerContent;
 use Corex\Ui\Blocks\TabsRenderer;
 use Corex\Ui\Blocks\TeamRenderer;
@@ -28,7 +29,7 @@ beforeEach(function () {
     Functions\when('esc_url_raw')->returnArg();
     Functions\when('wp_high_priority_element_flag')->justReturn(false);
     Functions\when('wp_unique_id')->alias(fn (string $prefix = '') => $prefix . '1');
-    $this->hero = new HeroRenderer(new HeroImage(new HeroPriority()), new InnerContent(), new BlockStyles('', ''));
+    $this->hero = new HeroRenderer(new HeroImage(new HeroPriority()), new InnerContent(), new BlockStyles('', ''), new HeroVideo());
 });
 
 $block = (object) [];

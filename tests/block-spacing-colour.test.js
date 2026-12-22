@@ -80,6 +80,10 @@ const KEEPS = {
 			// The layer under the text, and the frame under a picture.
 			'.corex-hero__scrim',
 			'.corex-hero__media',
+			// The Pause button, on footage.
+			'.corex-hero.corex-hero--kit button.wp-element-button.corex-play-pause.corex-hero__toggle',
+			'.corex-hero.corex-hero--kit button.wp-element-button.corex-play-pause.corex-hero__toggle:hover',
+			'.corex-hero.corex-hero--scrim:not(.is-style-corex-band-dark) .wp-element-button.corex-play-pause.corex-hero__toggle',
 		],
 		links: [ '.corex-hero__cta' ],
 	},
