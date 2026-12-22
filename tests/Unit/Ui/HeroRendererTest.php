@@ -52,7 +52,12 @@ beforeEach(function () {
     }
     $video = new HeroVideo();
     // As WordPress hands the block's settings on when it registers it.
-    $this->type = $video->keepScript(['view_script_handles' => ['corex-hero-view-script'], 'title' => 'Hero'], 'corex/hero');
+    $this->type = $video->keepAssets([
+        'view_script_handles' => ['site-before', 'corex-hero-view-script', 'site-after'],
+        'view_style_handles' => ['corex-hero-view-style', 'site-style'],
+        'editor_style_handles' => ['site-editor'],
+        'title' => 'Hero',
+    ], 'corex/hero');
     $this->renderer = new HeroRenderer(new HeroImage(new HeroPriority()), new InnerContent(), new BlockStyles('', ''), $video);
     $this->draw = fn (array $attributes): string => $this->renderer->render($attributes, '', (object) []);
     $this->holding = fn (array $attributes, string $drawn): string => $this->renderer->render(
@@ -218,18 +223,25 @@ it('FR-055, D-3: a hero with its video behind the text keeps room for the button
         ->and(($this->rootClass)(($this->draw)(['layout' => 'split'] + HERO_FOOTAGE + HERO_WORDS + HERO_PICTURE)))->toBe('corex-hero corex-hero--kit corex-hero--split');
 });
 
-it('FR-056: WordPress is given no view script to load for every hero; the renderer loads it for one with a video', function () {
-    expect($this->type)->toBe(['view_script_handles' => [], 'title' => 'Hero']);
+it('FR-056: WordPress is given no view script or view style of CoreX\'s to load for every hero, and keeps a site\'s; the editor has the style', function () {
+    expect($this->type)->toBe([
+        'view_script_handles' => ['site-before', 'site-after'],
+        'view_style_handles' => ['site-style'],
+        'editor_style_handles' => ['site-editor', 'corex-hero-view-style'],
+        'title' => 'Hero',
+    ]);
+});
 
+it('FR-056: the renderer loads the script, and the style after the hero\'s own, for a hero with a video', function () {
     ($this->draw)(HERO_WORDS + HERO_PICTURE);
-    expect($this->scripts)->toBe([]);
+    expect([$this->scripts, $this->loaded])->toBe([[], []]);
 
     ($this->draw)(HERO_FOOTAGE + HERO_WORDS + HERO_PICTURE);
-    expect($this->scripts)->toBe(['corex-hero-view-script']);
+    expect([$this->scripts, $this->loaded])->toBe([['corex-hero-view-script'], ['corex-hero-style', 'corex-hero-view-style']]);
 });
 
 it('FR-056: another block keeps its view script', function () {
     $args = ['view_script_handles' => ['corex-tabs-view-script']];
 
-    expect((new HeroVideo())->keepScript($args, 'corex/tabs'))->toBe($args);
+    expect((new HeroVideo())->keepAssets($args, 'corex/tabs'))->toBe($args);
 });

@@ -31,6 +31,7 @@ let motionChanges;
 let hidden;
 let state;
 let observers;
+let observed;
 let paused;
 let refusal;
 
@@ -96,6 +97,7 @@ beforeEach( () => {
 	hidden = false;
 	state = 'interactive';
 	observers = [];
+	observed = [];
 	paused = new WeakMap();
 	refusal = null;
 	window.matchMedia = () => ( {
@@ -109,7 +111,7 @@ beforeEach( () => {
 			observers.push( callback );
 		}
 		observe( element ) {
-			this.element = element;
+			observed.push( element );
 		}
 	};
 	jest.spyOn( window.Element.prototype, 'getClientRects' ).mockImplementation(
@@ -230,6 +232,17 @@ describe( 'FR-055: when the video is asked for', () => {
 		expect( video() ).not.toBeNull();
 	} );
 
+	test( 'once, on a page that loads the script twice', () => {
+		run();
+		jest.isolateModules( () => {
+			require( './view.js' );
+		} );
+		pageLoaded();
+		observers.forEach( ( _callback, index ) => see( 1, index ) );
+
+		expect( document.querySelectorAll( 'video' ) ).toHaveLength( 1 );
+	} );
+
 	test( 'a hero with no video is left as it is', () => {
 		run( heroHtml( { data: '' } ) );
 		const before = document.body.innerHTML;
@@ -347,7 +360,7 @@ describe( 'it is held while nobody can see it', () => {
 		}
 	);
 
-	test( 'a dialog around it that closes pauses it: it is held, and plays on when the dialog opens', () => {
+	test( 'what holds it is hidden and pauses it: it is held, and plays on when it is shown again', () => {
 		playing();
 		root().hidden = true;
 		video().pause();
@@ -357,6 +370,60 @@ describe( 'it is held while nobody can see it', () => {
 		root().hidden = false;
 		see( 1 );
 		expect( video().paused ).toBe( false );
+	} );
+
+	// A site's style can fade a dialog out, so the hero is drawn and in view until the fade ends.
+	describe( 'in a dialog that closes while it is still drawn', () => {
+		const inDialogs = `<dialog open id="outer"><dialog open id="inner">${ heroHtml() }</dialog></dialog>`;
+		const setOpen = async ( id, isOpen ) => {
+			document.getElementById( id ).toggleAttribute( 'open', isOpen );
+			await settled();
+		};
+
+		test.each( [ 'inner', 'outer' ] )(
+			'%s: it is held, and plays on when the dialog opens, though it never left the view',
+			async ( id ) => {
+				playing( inDialogs );
+				await setOpen( id, false );
+				// As `players.js` does when the dialog says it has closed.
+				video().pause();
+				expect( video().paused ).toBe( true );
+				expect( button().textContent ).toBe( 'Pause' );
+
+				await setOpen( id, true );
+				expect( video().paused ).toBe( false );
+			}
+		);
+
+		test( 'after a person’s Pause it does not play on', async () => {
+			playing( inDialogs );
+			button().click();
+			await setOpen( 'inner', false );
+			await setOpen( 'inner', true );
+
+			expect( video().paused ).toBe( true );
+			expect( button().textContent ).toBe( 'Play' );
+		} );
+	} );
+
+	test( 'the last thing the browser says of the view is what counts', () => {
+		playing();
+		observers[ 0 ]( [
+			{ intersectionRatio: 1 },
+			{ intersectionRatio: 0 },
+		] );
+
+		expect( video().paused ).toBe( true );
+	} );
+
+	test( 'in Split the frame is what must be in view, and behind the text the hero', () => {
+		run( heroHtml() + heroHtml( { isSplit: true } ) );
+		pageLoaded();
+
+		expect( observed ).toEqual( [
+			root( 0 ),
+			root( 1 ).querySelector( '.corex-hero__media' ),
+		] );
 	} );
 } );
 
@@ -369,6 +436,14 @@ describe( 'what else can start or stop it', () => {
 		see( 0 );
 		see( 1 );
 		expect( video().paused ).toBe( true );
+	} );
+
+	test( 'a pause the browser reports after it plays again is an old one: it is not stopped', () => {
+		playing();
+		say( 'pause' );
+
+		expect( video().paused ).toBe( false );
+		expect( button().textContent ).toBe( 'Pause' );
 	} );
 
 	test( 'something else pauses it before its first frame: it is not stopped, and starts when next in view', () => {
@@ -405,6 +480,31 @@ describe( 'reduced motion while the page is open', () => {
 		expect( video().className ).toBe( 'corex-hero__video is-shown' );
 		expect( video().paused ).toBe( false );
 		expect( button().textContent ).toBe( 'Pause' );
+	} );
+
+	test.each( [
+		[ 'motion is switched off', () => setMotion( true ) ],
+		[ 'the video breaks', () => say( 'error' ) ],
+	] )(
+		'the button has the focus when %s: the hero takes it, for as long as it stays',
+		( _name, end ) => {
+			playing();
+			button().focus();
+			end();
+			expect( button() ).toBeNull();
+			expect( document.activeElement ).toBe( root() );
+
+			root().querySelector( 'a' ).focus();
+			expect( root().hasAttribute( 'tabindex' ) ).toBe( false );
+		}
+	);
+
+	test( 'the focus elsewhere is left there', () => {
+		playing();
+		root().querySelector( 'a' ).focus();
+		setMotion( true );
+
+		expect( document.activeElement ).toBe( root().querySelector( 'a' ) );
 	} );
 
 	test( 'what a person had paused stays paused', () => {

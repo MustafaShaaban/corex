@@ -88,7 +88,7 @@ final class HeroRenderer implements BlockRenderer
     }
 
     /**
-     * The video's addresses as attributes, its script loaded; '' for none, and with no picture to be its poster
+     * The video's addresses as attributes, its script and style loaded; '' for none, and with no picture to be its poster
      * (FR-055).
      *
      * @param array<string,mixed> $attributes
@@ -98,7 +98,7 @@ final class HeroRenderer implements BlockRenderer
         $data = $this->image->isChosen($image) ? $this->video->data($attributes) : '';
 
         if ($data !== '') {
-            $this->video->loadScript();
+            $this->video->load();
         }
 
         return $data;

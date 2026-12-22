@@ -16,41 +16,46 @@ defined('ABSPATH') || exit;
  * The page is printed with the poster, which is the hero's picture, and with the video's addresses as data. The view
  * script (`hero/view.js`) adds the video over the poster once the page has loaded, where it may play.
  *
- * WordPress loads a block's view script for every block of the type. A hero with no video needs none, so the script is
- * taken off the type when WordPress registers it, and loaded here for a hero that has one.
+ * WordPress loads a block's view script and view style for every block of the type. A hero with no video needs neither,
+ * so CoreX's own are taken off the type when WordPress registers it, and loaded here for a hero that has one. What a
+ * site adds to the hero stays. The editor draws a hero with a video too, so there the style is the type's.
  */
 final class HeroVideo
 {
     private const HERO = 'corex/hero';
 
+    private const SCRIPT = 'corex-hero-view-script';
+
+    private const STYLE = 'corex-hero-view-style';
+
+    /** The hero's own sheet, which `STYLE` adds to and must come after. */
+    private const HERO_STYLE = 'corex-hero-style';
+
     /** The data attribute of each format, by the setting that holds its address. */
     private const FORMATS = ['videoWebm' => 'data-corex-hero-webm', 'videoMp4' => 'data-corex-hero-mp4'];
 
-    /** @var list<string> the handles of the hero's view script */
-    private array $handles = [];
-
     public function register(): void
     {
-        add_filter('register_block_type_args', [$this, 'keepScript'], 10, 2);
+        add_filter('register_block_type_args', [$this, 'keepAssets'], 10, 2);
     }
 
     /**
-     * Keeps the hero's view script for the heroes that need it.
+     * Keeps CoreX's view script and view style for the heroes that need them.
      *
      * @param array<string,mixed> $args the settings of a block type about to be registered
      * @return array<string,mixed>
      */
-    public function keepScript(array $args, string $name): array
+    public function keepAssets(array $args, string $name): array
     {
-        $handles = $args['view_script_handles'] ?? [];
-
-        if ($name !== self::HERO || ! is_array($handles) || $handles === []) {
+        if ($name !== self::HERO) {
             return $args;
         }
 
-        $this->handles = array_values(array_filter($handles, 'is_string'));
+        $args['view_script_handles'] = $this->without(self::SCRIPT, $args['view_script_handles'] ?? []);
+        $args['view_style_handles'] = $this->without(self::STYLE, $args['view_style_handles'] ?? []);
+        $args['editor_style_handles'] = [...(array) ($args['editor_style_handles'] ?? []), self::STYLE];
 
-        return ['view_script_handles' => []] + $args;
+        return $args;
     }
 
     /**
@@ -72,12 +77,20 @@ final class HeroVideo
         return $data;
     }
 
-    /** Loads the view script: call it for a hero that prints a video's addresses. */
-    public function loadScript(): void
+    /** Loads the script and the style: call it for a hero that prints a video's addresses. */
+    public function load(): void
     {
-        foreach ($this->handles as $handle) {
-            wp_enqueue_script($handle);
-            wp_set_script_translations($handle, 'corex');
-        }
+        wp_enqueue_script(self::SCRIPT);
+        wp_set_script_translations(self::SCRIPT, 'corex');
+
+        // WordPress loads the hero's own sheet once the hero is drawn, which is after this.
+        wp_enqueue_style(self::HERO_STYLE);
+        wp_enqueue_style(self::STYLE);
+    }
+
+    /** @return list<mixed> the handles but this one */
+    private function without(string $handle, mixed $handles): array
+    {
+        return array_values(array_diff((array) $handles, [$handle]));
     }
 }

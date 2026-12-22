@@ -4,7 +4,7 @@
  */
 import { VideoPanel } from './video-panel';
 
-const mockState = { isRefused: false };
+const mockState = { values: [], at: 0 };
 
 jest.mock(
 	'@wordpress/block-editor',
@@ -28,12 +28,20 @@ jest.mock(
 jest.mock(
 	'@wordpress/element',
 	() => ( {
-		useState: () => [
-			mockState.isRefused,
-			( value ) => {
-				mockState.isRefused = value;
-			},
-		],
+		// Each call keeps its own value from one drawing to the next, as React does.
+		useState: ( initial ) => {
+			const at = mockState.at++;
+			if ( ! ( at in mockState.values ) ) {
+				mockState.values[ at ] = initial;
+			}
+			return [
+				mockState.values[ at ],
+				( value ) => {
+					mockState.values[ at ] = value;
+				},
+			];
+		},
+		useRef: ( current ) => ( { current } ),
 	} ),
 	{ virtual: true }
 );
@@ -72,20 +80,27 @@ function all( node, type ) {
 	];
 }
 
-const draw = ( attributes = {}, more = {} ) =>
-	VideoPanel( {
+const draw = ( attributes = {}, more = {} ) => {
+	mockState.at = 0;
+
+	return VideoPanel( {
 		attributes: { videoWebm: '', videoMp4: '', ...attributes },
 		setAttributes: jest.fn(),
 		hasPoster: true,
 		...more,
 	} );
+};
+const names = ( panel ) =>
+	all( panel, 'base-control' ).map(
+		( { props } ) => props.help?.props?.children
+	);
 const notices = ( panel ) =>
 	all( panel, 'the-notice' ).map( ( { props } ) => props.children );
 const buttons = ( panel ) =>
 	all( panel, 'the-button' ).map( ( { props } ) => props.children );
 
 beforeEach( () => {
-	mockState.isRefused = false;
+	mockState.values = [];
 } );
 
 test( 'FR-055: a file of each format can be added, and one that is set is named, replaced and removed', () => {
@@ -101,11 +116,14 @@ test( 'FR-055: a file of each format can be added, and one that is set is named,
 		'Remove WebM video',
 		'Add MP4 video',
 	] );
-	expect(
-		all( panel, 'base-control' ).map( ( { props } ) => props.help )
-	).toEqual( [ 'sea.webm', undefined ] );
+	expect( names( panel ) ).toEqual( [ 'sea.webm', undefined ] );
 
-	all( panel, 'the-button' )[ 1 ].props.onClick();
+	// The button that removes it goes with it, so the focus moves to the one that adds another.
+	const [ choose, remove ] = all( panel, 'the-button' );
+	const focus = jest.fn();
+	( choose.ref ?? choose.props.ref )( { focus } );
+	remove.props.onClick();
+	expect( focus ).toHaveBeenCalledTimes( 1 );
 	expect( setAttributes ).toHaveBeenCalledWith( { videoWebm: '' } );
 } );
 
@@ -149,3 +167,21 @@ test.each( [
 		expect( notices( draw( attributes, { hasPoster } ) ) ).toEqual( said );
 	}
 );
+
+test.each( [
+	[ 'https://a.test/%D8%A8%D8%AD%D8%B1%20one.webm', 'بحر one.webm' ],
+	[ 'https://a.test/50%25.webm?x=1', '50%.webm' ],
+	// Not an encoding: it is shown as it is.
+	[ 'https://a.test/100%.webm', '100%.webm' ],
+] )( 'the name of %s is shown as a person wrote it', ( url, name ) => {
+	expect( names( draw( { videoWebm: url } ) )[ 0 ] ).toBe( name );
+} );
+
+test( 'the panel opens for a hero that has a video, and does not close when its video is removed', () => {
+	const isOpen = ( attributes ) => draw( attributes ).props.initialOpen;
+	expect( isOpen( { videoWebm: WEBM } ) ).toBe( true );
+	expect( isOpen( {} ) ).toBe( true );
+
+	mockState.values = [];
+	expect( isOpen( {} ) ).toBe( false );
+} );

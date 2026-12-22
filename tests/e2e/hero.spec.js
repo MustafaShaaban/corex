@@ -5,8 +5,8 @@
  * One published page holds a hero for each way to set it, over a picture that is all white, the hardest to read on;
  * another holds the same in Arabic; a third the hard cases, a group that chose colours and words that do not fit. A
  * draft holds an old hero and another new ones, for the editor. The video's pages hold it behind the text and beside
- * it, in English and in Arabic, and in a dialog, a tab and a carousel; its file is two seconds of one colour, answered
- * by the test at an address of no site. The spec makes the pages and removes them. That a hero
+ * it, in English and in Arabic, at full width and at the content's, and in a dialog, a tab and a carousel; its file is
+ * two seconds of a test card (ffmpeg's `testsrc`), answered by the test at an address of no site. The spec makes the pages and removes them. That a hero
  * with no new setting is drawn as before is `HeroTest.php`'s. ENVIRONMENT-GATED: needs the site at COREX_BASE_URL.
  */
 const fs = require( 'node:fs' );
@@ -165,15 +165,18 @@ function hardOf( image ) {
 
 const LOOP = fs.readFileSync( join( __dirname, 'fixtures', 'hero-loop.webm' ) );
 const FOOTAGE = 'https://video.example.test/loop.webm';
+/** A poster with fewer pixels than the hero it covers, answered by the test. */
+const SMALL_POSTER = 'https://video.example.test/poster.jpg';
 
 /**
  * A video behind the text under a scrim, one with no scrim, and one beside the text.
  *
- * @param {Object} words Their words.
- * @param {Object} image Their poster.
+ * @param {Object} words   Their words.
+ * @param {Object} image   Their poster.
+ * @param {string} [align] Their width; the content's with none.
  * @return {string} The page's content.
  */
-const videosOf = ( words, image ) =>
+const videosOf = ( words, image, align ) =>
 	[
 		{ className: 'vx-scrim', scrim: 'light', textAlign: 'start' },
 		{ className: 'vx-bare' },
@@ -183,7 +186,7 @@ const videosOf = ( words, image ) =>
 			hero( {
 				...words,
 				...LINKS,
-				align: 'full',
+				align,
 				secondStyle: 'outline',
 				image,
 				videoWebm: FOOTAGE,
@@ -563,9 +566,10 @@ const attributeOf = ( page, index, name ) =>
 const made = {};
 let picture;
 let poster;
+let smallPoster;
 
 test.beforeAll( async ( { browser } ) => {
-	// Two pictures and nine pages, on a site that may answer slowly.
+	// Two pictures and twelve pages, on a site that may answer slowly.
 	test.setTimeout( 300_000 );
 	const { context, page, headers, route } = await adminSession( browser );
 	const canvas = await context.newPage();
@@ -592,6 +596,10 @@ test.beforeAll( async ( { browser } ) => {
 		'hx136-poster',
 		'repeating-conic-gradient(#e2c188 0 3deg, #5b616d 6deg 9deg)'
 	);
+	smallPoster = await canvas.screenshot( {
+		type: 'jpeg',
+		clip: { x: 400, y: 225, width: 640, height: 360 },
+	} );
 	const image = { id: picture.id, url: picture.source_url, alt: 'A wall' };
 	const create = async ( title, status, content ) =>
 		(
@@ -612,9 +620,19 @@ test.beforeAll( async ( { browser } ) => {
 		made[ `${ language }Video` ] = await create(
 			`hx136-video-${ language }`,
 			'publish',
+			videosOf( WORDS[ language ], still, 'full' )
+		);
+		made[ `${ language }Narrow` ] = await create(
+			`hx136-narrow-${ language }`,
+			'publish',
 			videosOf( WORDS[ language ], still )
 		);
 	}
+	made.small = await create(
+		'hx136-small',
+		'publish',
+		videosOf( WORDS.en, { url: SMALL_POSTER, alt: 'Rays' }, 'full' )
+	);
 	made.held = await create( 'hx136-held', 'publish', heldOf( still ) );
 	made.video = await create(
 		'hx136 video',
@@ -1319,51 +1337,70 @@ for ( const isDark of [ false, true ] ) {
 	} );
 }
 
-test( 'US7 criterion 13, SC-007: the poster is the largest paint, the video is asked for after the page has loaded, and nothing moves', async ( {
-	browser,
-} ) => {
-	const { context, page } = await visitVideo( browser, {
-		url: made.enVideo.link,
-		prepare: async ( opened ) => {
-			await onFastConnection( opened );
-			await opened.addInitScript( () => {
-				window.largest = [];
-				window.moved = 0;
-				const watch = ( type, note ) =>
-					new window.PerformanceObserver( ( list ) =>
-						list.getEntries().forEach( note )
-					).observe( { type, buffered: true } );
-				watch( 'largest-contentful-paint', ( { element } ) =>
-					window.largest.push( element.className )
-				);
-				watch( 'layout-shift', ( { value } ) => {
-					window.moved += value;
-				} );
-			} );
-		},
-	} );
-	const { video, isPlaying } = videoOf( page, 'vx-scrim' );
-	await expect( video ).toHaveClass( /is-shown/ );
-	await expect.poll( isPlaying ).toBe( true );
-	// Long enough for a paint of the video to be reported.
-	await page.waitForTimeout( 500 );
+for ( const [ name, { of, viewport } ] of Object.entries( {
+	'at 1280px': { of: 'enVideo', viewport: DESKTOP },
+	'at 375px': { of: 'enVideo', viewport: PHONE },
+	// The browser counts such a poster as less than its size, and the video, were it counted, as more.
+	'with a poster smaller than the hero': { of: 'small', viewport: DESKTOP },
+} ) ) {
+	test( `US7 criterion 13, SC-007: the poster is the largest paint, the video is asked for after the page has loaded, and nothing moves, ${ name }`, async ( {
+		browser,
+	} ) => {
+		test.setTimeout( 180_000 );
 
-	const read = await page.evaluate(
-		( address ) => ( {
-			largest: window.largest.at( -1 ),
-			moved: window.moved,
-			wait:
-				performance.getEntriesByName( address )[ 0 ].startTime -
-				performance.getEntriesByType( 'navigation' )[ 0 ]
-					.loadEventStart,
-		} ),
-		FOOTAGE
-	);
-	expect( read.largest ).toContain( 'corex-hero__bg' );
-	expect( read.moved ).toBe( 0 );
-	expect( read.wait ).toBeGreaterThanOrEqual( 0 );
-	await context.close();
-} );
+		// The browser did not name the video each time that it could.
+		for ( let load = 0; load < 4; load++ ) {
+			const { context, page } = await visitVideo( browser, {
+				url: made[ of ].link,
+				more: { viewport },
+				prepare: async ( opened ) => {
+					await onFastConnection( opened );
+					await opened.route( SMALL_POSTER, ( route ) =>
+						route.fulfill( {
+							contentType: 'image/jpeg',
+							body: smallPoster,
+						} )
+					);
+					await opened.addInitScript( () => {
+						window.largest = [];
+						window.moved = 0;
+						const watch = ( type, note ) =>
+							new window.PerformanceObserver( ( list ) =>
+								list.getEntries().forEach( note )
+							).observe( { type, buffered: true } );
+						watch( 'largest-contentful-paint', ( { element } ) =>
+							window.largest.push( element.className )
+						);
+						watch( 'layout-shift', ( { value } ) => {
+							window.moved += value;
+						} );
+					} );
+				},
+			} );
+			const { video, isPlaying } = videoOf( page, 'vx-scrim' );
+			await expect( video ).toHaveClass( /is-shown/ );
+			await expect.poll( isPlaying ).toBe( true );
+			// Long enough for a paint of the video to be reported.
+			await page.waitForTimeout( 500 );
+
+			const read = await page.evaluate(
+				( address ) => ( {
+					largest: window.largest.at( -1 ),
+					moved: window.moved,
+					wait:
+						performance.getEntriesByName( address )[ 0 ].startTime -
+						performance.getEntriesByType( 'navigation' )[ 0 ]
+							.loadEventStart,
+				} ),
+				FOOTAGE
+			);
+			expect( read.largest ).toContain( 'corex-hero__bg' );
+			expect( read.moved ).toBe( 0 );
+			expect( read.wait ).toBeGreaterThanOrEqual( 0 );
+			await context.close();
+		}
+	} );
+}
 
 const cdp = async ( page, method, params ) => {
 	const session = await page.context().newCDPSession( page );
@@ -1430,18 +1467,20 @@ test( 'US7 criterion 14: Pause and Play by the keyboard and by the pointer; the 
 	await page.keyboard.press( 'Space' );
 	await expect( button ).toHaveText( 'Play' );
 	expect( await isPlaying() ).toBe( false );
-	const stoppedAt = await video.evaluate(
-		( { currentTime } ) => currentTime
-	);
+	// Early in the loop, and slowly, so that its end does not come before it is read.
+	await video.evaluate( ( element ) => {
+		element.playbackRate = 0.1;
+		element.currentTime = 0.5;
+	} );
 
 	await page.keyboard.press( 'Enter' );
 	await expect( button ).toHaveText( 'Pause' );
 	await expect( button ).toBeFocused();
 	expect( await isPlaying() ).toBe( true );
-	// It goes on from where it stopped.
+	// It goes on from where it stood.
 	expect(
 		await video.evaluate( ( { currentTime } ) => currentTime )
-	).toBeGreaterThanOrEqual( stoppedAt );
+	).toBeGreaterThanOrEqual( 0.5 );
 
 	await button.click();
 	expect( await isPlaying() ).toBe( false );
@@ -1516,6 +1555,48 @@ test( 'FR-055, FR-038: in a dialog, a tab and a slide the video plays only while
 	await context.close();
 } );
 
+test( 'FR-055, FR-038: in a dialog that a site fades out the video is held, and plays on however soon the dialog opens again', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visitVideo( browser, {
+		url: made.held.link,
+	} );
+	await page.addStyleTag( {
+		content: `.corex-modal { animation: none !important; transition: opacity 1s, display 1s allow-discrete, overlay 1s allow-discrete !important; }
+			.corex-modal:not([open]) { opacity: 0; }`,
+	} );
+	const { root, button, isPlaying } = videoOf( page, 'vx-dialog' );
+	const dialog = page.locator( 'dialog.corex-modal' );
+	const open = () => dialog.evaluate( ( element ) => element.showModal() );
+	const close = () => dialog.evaluate( ( element ) => element.close() );
+	await open();
+	await expect.poll( () => button.count() ).toBe( 1 );
+	await expect.poll( isPlaying ).toBe( true );
+
+	// Opened again while it is still drawn, and once it has gone.
+	for ( const isGone of [ false, true ] ) {
+		await close();
+		await expect.poll( isPlaying ).toBe( false );
+		if ( isGone ) {
+			await expect( root ).toBeHidden();
+		} else {
+			await expect( root ).toBeVisible();
+		}
+		await expect( button ).toHaveText( 'Pause' );
+		await open();
+		await expect.poll( isPlaying ).toBe( true );
+		await expect( button ).toHaveText( 'Pause' );
+	}
+
+	await button.click();
+	await close();
+	await open();
+	await page.waitForTimeout( 300 );
+	expect( await isPlaying() ).toBe( false );
+	await expect( button ).toHaveText( 'Play' );
+	await context.close();
+} );
+
 test( 'reduced motion switched on while it plays: the poster alone; switched off: it plays on', async ( {
 	browser,
 } ) => {
@@ -1524,8 +1605,11 @@ test( 'reduced motion switched on while it plays: the poster alone; switched off
 	} );
 	const { button, video, isPlaying } = await playingIn( page, 'vx-scrim' );
 
+	await button.focus();
 	await page.emulateMedia( { reducedMotion: 'reduce' } );
 	await expect( button ).toHaveCount( 0 );
+	// The button had the focus: the hero has it now, and the next stop is after the hero.
+	await expect( partsOf( page, 'vx-scrim' ).root ).toBeFocused();
 	await expect( video ).toHaveCSS( 'opacity', '0' );
 	expect( await isPlaying() ).toBe( false );
 
@@ -1578,6 +1662,33 @@ test( 'the button has a ground of its own in a brass band, and on a theme with n
 		expect( ( await button.boundingBox() ).height ).toBe( 48 );
 		await ringOf( page, button );
 	}
+
+	// A theme with a light ground of that name and no bands.
+	await page.addStyleTag( {
+		content:
+			'* { --wp--preset--color--surface-alt: #f4f1ea !important; } .corex-play-pause { transition: none !important; }',
+	} );
+	const { button } = await playingIn( page, 'vx-scrim' );
+	const states = {
+		rest: () => page.mouse.move( 0, 0 ),
+		hover: () => button.hover(),
+		'hover and focus': () => ringOf( page, button ),
+		focus: () => page.mouse.move( 0, 0 ),
+	};
+	for ( const [ state, enter ] of Object.entries( states ) ) {
+		await enter();
+		const own = channels( await css( button, 'background-color' ) );
+		expect( await onItsGround( button ), state ).toBeGreaterThanOrEqual(
+			4.5
+		);
+		expect(
+			contrast(
+				channels( await css( button, 'border-top-color' ) ),
+				own
+			),
+			state
+		).toBeGreaterThanOrEqual( 3 );
+	}
 	await context.close();
 } );
 
@@ -1601,34 +1712,153 @@ test( 'in forced colours the button’s edge, its mark and its ring are drawn', 
 	await context.close();
 } );
 
-test( 'with text at 200% at 375px the button is inside its hero or its frame, and covers no action', async ( {
-	browser,
-} ) => {
-	const { context, page } = await visitVideo( browser, {
-		url: made.enVideo.link,
-		more: { viewport: PHONE },
-	} );
-	await page.addStyleTag( { content: 'html { font-size: 200%; }' } );
+/** The spacing steps of two themes: Twenty Twenty-Five, and one with less room still. */
+const SCALES = {
+	'Twenty Twenty-Five': {
+		20: '10px',
+		30: '20px',
+		40: '30px',
+		50: 'clamp(30px, 5vw, 50px)',
+		60: 'clamp(30px, 7vw, 70px)',
+		70: 'clamp(50px, 7vw, 90px)',
+		80: 'clamp(70px, 10vw, 140px)',
+	},
+	'a tight theme': {
+		20: '4px',
+		25: '6px',
+		30: '8px',
+		40: '12px',
+		50: '16px',
+		60: '20px',
+		70: '28px',
+		80: '36px',
+	},
+};
 
-	for ( const name of [ 'vx-scrim', 'vx-bare', 'vx-split' ] ) {
-		const { button, root } = await playingIn( page, name );
-		const { actions, media } = partsOf( page, name );
-		const box = await button.boundingBox();
-		const place = await (
-			name === 'vx-split' ? media : root
-		).boundingBox();
-		const above = await actions.boundingBox();
+for ( const [ theme, scale ] of Object.entries( SCALES ) ) {
+	for ( const viewport of [ PHONE, DESKTOP ] ) {
+		test( `on the spacing of ${ theme } the button is clear of the content, at ${ viewport.width }px`, async ( {
+			browser,
+		} ) => {
+			const { context, page } = await visitVideo( browser, {
+				url: made.enVideo.link,
+				more: { viewport },
+			} );
+			await page.addStyleTag( {
+				content: `* { ${ Object.entries( scale )
+					.map(
+						( [ step, length ] ) =>
+							`--wp--preset--spacing--${ step }: ${ length } !important;`
+					)
+					.join( '' ) } }`,
+			} );
+			const step = parseFloat( scale[ 40 ] );
 
-		expect( box.x ).toBeGreaterThanOrEqual( place.x );
-		expect( box.x + box.width ).toBeLessThanOrEqual(
-			place.x + place.width
-		);
-		expect( box.y ).toBeGreaterThanOrEqual( above.y + above.height );
+			for ( const text of [ '100%', '200%' ] ) {
+				await page.addStyleTag( {
+					content: `html { font-size: ${ text }; }`,
+				} );
+				for ( const name of [ 'vx-scrim', 'vx-bare' ] ) {
+					const { button, root } = await playingIn( page, name );
+					const { actions, subtitle } = partsOf( page, name );
+
+					for ( const last of [ actions, subtitle ] ) {
+						const box = await button.boundingBox();
+						const place = await root.boundingBox();
+						const above = await last.boundingBox();
+						expect(
+							place.y + place.height - box.y - box.height
+						).toBeCloseTo( step, 0 );
+						expect(
+							box.y - above.y - above.height
+						).toBeGreaterThanOrEqual( step - 0.5 );
+						// Then the same with no actions.
+						await actions.evaluate( ( element ) => {
+							element.style.display = 'none';
+						} );
+					}
+					await actions.evaluate( ( element ) => {
+						element.style.display = '';
+					} );
+				}
+			}
+			await context.close();
+		} );
 	}
-	await context.close();
-} );
+}
 
-test( 'FR-056: a page whose heroes have no video loads no script for one', async ( {
+for ( const language of [ 'en', 'ar' ] ) {
+	for ( const width of [ 375, 320 ] ) {
+		test( `with text at 200% at ${ width }px the button is whole, inside its hero or its frame, and covers no action, ${ language }`, async ( {
+			browser,
+			baseURL,
+		} ) => {
+			test.setTimeout( 120_000 );
+			for ( const entry of [ 'Video', 'Narrow' ] ) {
+				const { context, page } = await visitVideo( browser, {
+					url: made[ language + entry ].link,
+					arabic: language === 'ar' && baseURL,
+					more: { viewport: { ...PHONE, width } },
+				} );
+				await page.addStyleTag( {
+					content: 'html { font-size: 200%; }',
+				} );
+
+				for ( const name of [ 'vx-scrim', 'vx-bare', 'vx-split' ] ) {
+					const where = `${ entry } ${ name }`;
+					const { button, root } = await playingIn( page, name );
+					const { actions, media } = partsOf( page, name );
+					const box = await button.boundingBox();
+					const place = await (
+						name === 'vx-split' ? media : root
+					).boundingBox();
+					const mark = await button.locator( 'svg' ).boundingBox();
+					const words = await button.evaluate( ( element ) => {
+						const range = document.createRange();
+						range.selectNodeContents( element.lastChild );
+						const {
+							x,
+							y,
+							width: across,
+							height,
+						} = range.getBoundingClientRect();
+
+						return { x, y, width: across, height };
+					} );
+					const above = await actions.boundingBox();
+
+					for ( const [ inside, outside ] of [
+						[ box, place ],
+						[ mark, box ],
+						[ words, box ],
+					] ) {
+						expect( inside.x, where ).toBeGreaterThanOrEqual(
+							outside.x
+						);
+						expect( inside.y, where ).toBeGreaterThanOrEqual(
+							outside.y
+						);
+						expect(
+							inside.x + inside.width,
+							where
+						).toBeLessThanOrEqual( outside.x + outside.width );
+						expect(
+							inside.y + inside.height,
+							where
+						).toBeLessThanOrEqual( outside.y + outside.height );
+					}
+					expect( mark.width, where ).toBeCloseTo( 40, 0 );
+					expect( box.y, where ).toBeGreaterThanOrEqual(
+						above.y + above.height
+					);
+				}
+				await context.close();
+			}
+		} );
+	}
+}
+
+test( 'FR-056: a page whose heroes have no video loads no script and no style for one', async ( {
 	browser,
 } ) => {
 	for ( const [ entry, count ] of [
@@ -1638,6 +1868,12 @@ test( 'FR-056: a page whose heroes have no video loads no script for one', async
 		const { context, page } = await visit( browser, { url: entry.link } );
 		await expect(
 			page.locator( 'script[src*="/hero/view.js"]' )
+		).toHaveCount( count );
+		// In the head, so nothing is drawn before it. WordPress prints a small sheet in the page.
+		await expect(
+			page.locator(
+				'head :is(link[href*="/hero/view.css"], style[id^="corex-hero-view-style"])'
+			)
 		).toHaveCount( count );
 		await context.close();
 	}
@@ -1651,6 +1887,11 @@ test( 'FR-055: the editor draws the poster and not the video, and says when a vi
 	expect( await isDirty( page ) ).toBe( false );
 	await expect( canvas.locator( '.corex-hero--video img' ) ).toBeVisible();
 	await expect( canvas.locator( 'video' ) ).toHaveCount( 0 );
+	// The canvas has the video's style: the room for its button is the page's.
+	await expect( canvas.locator( '.corex-hero--video' ) ).toHaveCSS(
+		'padding-bottom',
+		'96px'
+	);
 
 	await page.evaluate( () =>
 		window.wp.data
@@ -1673,6 +1914,63 @@ test( 'FR-055: the editor draws the poster and not the video, and says when a vi
 	await expect( canvas.locator( '.corex-hero--kit' ) ).toHaveCount( 0 );
 	await panel.getByRole( 'button', { name: 'Remove WebM video' } ).click();
 	await expect( warning ).toHaveCount( 0 );
+	// The panel stays open, and the focus goes to the button that adds one.
+	await expect(
+		panel.getByRole( 'button', { name: 'Add WebM video' } )
+	).toBeFocused();
+} );
+
+test( 'FR-055: in the side panel nothing runs out of its button or the panel, and a video removed leaves the focus on its Add button', async ( {
+	page,
+} ) => {
+	const canvas = await openInEditor( page, made.video.id );
+	await canvas.locator( '.corex-hero__title' ).first().click();
+	await page.evaluate( () => {
+		const { dispatch, select } = window.wp.data;
+		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
+		const [ { clientId } ] = select( 'core/block-editor' ).getBlocks();
+		dispatch( 'core/block-editor' ).updateBlockAttributes( clientId, {
+			image: {},
+			videoMp4: `https://a.test/${ encodeURIComponent(
+				'بحر ' + 'a'.repeat( 80 )
+			) }.mp4`,
+		} );
+	} );
+	const panel = page.getByRole( 'region', { name: 'Editor settings' } );
+	const named = ( name ) => panel.getByRole( 'button', { name } );
+	const file = panel.getByText( `بحر ${ 'a'.repeat( 80 ) }.mp4` );
+	await expect( file ).toBeVisible();
+
+	for ( const name of [ 'WebM', 'MP4' ] ) {
+		const replace = named( `Replace ${ name } video` );
+		expect(
+			await replace.evaluate(
+				( { scrollWidth, clientWidth } ) => scrollWidth - clientWidth
+			)
+		).toBeLessThanOrEqual( 0 );
+	}
+	const body = panel.locator( '.components-panel__body', {
+		has: page.getByRole( 'button', { name: 'Background video' } ),
+	} );
+	expect(
+		await body.evaluate(
+			( { scrollWidth, clientWidth } ) => scrollWidth - clientWidth
+		)
+	).toBe( 0 );
+	const inner = await body.boundingBox();
+	const across = await file.boundingBox();
+	expect( across.x + across.width ).toBeLessThanOrEqual(
+		inner.x + inner.width - 16
+	);
+	const notice = await body.locator( '.components-notice' ).boundingBox();
+	const first = await named( 'Replace WebM video' ).boundingBox();
+	expect( first.y - notice.y - notice.height ).toBeGreaterThanOrEqual( 8 );
+
+	for ( const name of [ 'MP4', 'WebM' ] ) {
+		await named( `Remove ${ name } video` ).focus();
+		await page.keyboard.press( 'Enter' );
+		await expect( named( `Add ${ name } video` ) ).toBeFocused();
+	}
 } );
 
 test( 'FR-057: an old hero opened in the editor is valid, is drawn as it was, and leaves the page as it was saved', async ( {

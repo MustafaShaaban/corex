@@ -4,7 +4,7 @@
  * The hero on real WordPress (spec 136 slice 9, User Story 7; FR-050 to FR-057; US-BLK-14): a hero that uses no new
  * setting prints today's markup but for the attributes of its picture; a picture of the library is printed from its
  * attachment; one picture of a page has the priority; a video is data beside its poster, and only a hero that has one
- * loads the view script; and the slot holds only the blocks a site names.
+ * loads the view script and its style; and the slot holds only the blocks a site names.
  *
  * Each entry of a REST answer is a page of its own too: that needs a real request, so `hero.spec.js` reads it.
  *
@@ -189,6 +189,38 @@ it('FR-056: only a hero with a video that will be drawn loads the view script, i
         ->and(wp_scripts()->registered[$handle]->src)->toEndWith('/build/blocks/hero/view.js')
         ->and(wp_scripts()->registered[$handle]->textdomain)->toBe('corex');
 });
+
+it('FR-056: only a hero with a video loads the video\'s style, after the hero\'s own, and the editor always has it', function () {
+    $handle = 'corex-hero-view-style';
+    $hero = WP_Block_Type_Registry::get_instance()->get_registered('corex/hero');
+    $picture = ['title' => 'T', 'image' => ['url' => 'https://example.test/a.jpg']];
+    $styles = wp_styles();
+    $queue = $styles->queue;
+
+    $styles->queue = [];
+    heroMarkup($picture);
+    expect($styles->queue)->not->toContain($handle);
+
+    $styles->queue = [];
+    heroMarkup($picture + ['videoMp4' => 'https://example.test/a.mp4']);
+    expect(array_values(array_intersect($styles->queue, ['corex-hero-style', $handle])))->toBe(['corex-hero-style', $handle])
+        ->and($styles->registered[$handle]->src)->toEndWith('/build/blocks/hero/view.css')
+        ->and($hero->view_style_handles)->toBe([])
+        ->and($hero->editor_style_handles)->toContain($handle);
+    $styles->queue = $queue;
+});
+
+it('FR-056: a view script a site gives the hero loads for every hero, whether its filter runs before CoreX\'s or after', function (int $priority) {
+    $settings = ['view_script_handles' => ['corex-hero-view-script']];
+    $added = static fn (array $args, string $name): array => $name === 'corex/hero'
+        ? ['view_script_handles' => [...$args['view_script_handles'], 'site-hero']] + $args
+        : $args;
+    add_filter('register_block_type_args', $added, $priority, 2);
+    $hero = new WP_Block_Type('corex/hero', $settings);
+    remove_filter('register_block_type_args', $added, $priority);
+
+    expect($hero->view_script_handles)->toBe(['site-hero']);
+})->with(['before' => [5], 'after' => [20]]);
 
 it('FR-057: a hero saved with a block in its slot draws the block in place of the title, under the scrim', function () {
     $markup = heroMarkup(

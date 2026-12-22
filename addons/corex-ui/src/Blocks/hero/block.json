@@ -34,6 +34,7 @@
 	},
 	"editorScript": "file:./index.js",
 	"viewScript": "file:./view.js",
+	"viewStyle": "file:./view.css",
 	"style": "file:./style-index.css",
 	"corex": { "renderer": "Corex\\Ui\\Blocks\\HeroRenderer", "editor": "in-place" }
 }
