@@ -24200,6 +24200,25 @@ the wave 1 session on the builder's proposals. Built by a Claude agent; Codex is
 - **Corex Media keeps an `<img>` a block printed from an attachment**, with its sizes and its priority. Its WebP is still the
   full-size file: smaller WebP files are a slice of their own.
 
+## #757 -- Spec 136 slice 9b: the hero's background video and its Pause button
+
+**Date:** 2026-12-22. **Spec:** 136, slice 9b (FR-055, FR-056; design D-3, #677). **Decided:** under the owner's
+delegation of routine CoreX choices. Closes gap G-011.
+
+- **The poster is the hero's picture,** printed as #756 has it. Without one no video is drawn, the hero stays as it was,
+  and the editor says why.
+- **The script loads only for a hero with a video.** WordPress loads a view script for every block of a type, so
+  `HeroVideo` takes it off the type at registration and the renderer loads it.
+- **Asked for late, and not by everyone.** The video is added once the page has loaded and the hero is in view; never
+  under reduced motion, with data saving, or where the browser calls the connection `slow-2g`, `2g` or `3g`. A
+  browser that reports no connection (Safari, Firefox) gets the video.
+- **Held is not stopped.** Out of view, in a closed dialog, a hidden tab or slide, or a page in the background, the
+  video waits and the button still says Pause. A person's Pause always wins. What something else pauses in sight reads
+  as stopped, so the button says Play.
+- **No `autoplay` attribute,** so `shared/players.js` leaves the video to this script.
+- **The 96px under the content stays when only the poster shows,** so the page does not shift when the button comes.
+  D-3's board of the poster alone has 64px on a phone.
+
 ## #758 -- v0.49.0 waits, and Blackstone takes one fixed commit of `main`
 
 **Date:** 2026-12-22. **Decided:** the owner, "blackstone only", given to the Blackstone planning session and passed on
