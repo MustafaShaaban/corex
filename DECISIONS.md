@@ -23891,8 +23891,9 @@ front end", step 7: the design system is extended first, then the code. **Decide
   layer in the `band` colour, not colours of their own, which is how the drawing uses them: a client that changes its
   band changes its scrim with it, and the dark variation needs no second set.
 - **The approved contrast is held by a test**, over pure white, in both variations: text and links at 4.5:1, the brass
-  button's edge at 3:1. `light` over white is the tightest (7.44, 4.72, 3.40), so it is the floor. The test reads
-  CoreX's own values; a child theme that lowers one is on its own, and the docs page says so.
+  button's edge at 3:1. `light` over white with the default colours is the tightest (7.44, 4.72, 3.40), so it is the
+  floor. The test reads CoreX's own values. `make:site` hands a client both the scrims and the band's colours, so a
+  client that changes either checks the three pairs again; the docs page says so.
 - **Nothing on a page uses them yet.** Spec 136 slice 9 (the hero) does.
 - **In the design system artifact, not in this repository:** the three tokens, the pause and play icons, the `Drawer`
   component and the 44px text link beside buttons. The drawer takes tokens the theme already has.

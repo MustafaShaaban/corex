@@ -31,8 +31,10 @@ it('gives the three scrims the approved strengths', function () {
 });
 
 it('keeps the band\'s text, links and button edge readable over a white picture', function (string $file, string $strength) {
-    $opacity = (float) ThemeContract::json('theme/theme.json')['settings']['custom']['scrim'][$strength];
-    $colours = ThemeContract::colours(ThemeContract::json($file));
+    $variation = ThemeContract::json($file);
+    $scrims = $variation['settings']['custom']['scrim'] ?? ThemeContract::json('theme/theme.json')['settings']['custom']['scrim'];
+    $opacity = (float) $scrims[$strength];
+    $colours = ThemeContract::colours($variation);
     $ground = scrim_over_white($colours['custom.band'], $opacity);
 
     expect(ThemeContract::contrastRatio($colours['custom.bandInk'], $ground))->toBeGreaterThanOrEqual(4.5)

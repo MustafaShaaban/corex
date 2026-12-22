@@ -90,6 +90,8 @@ end", step 7):
 - The kit's title renders at line height 1.2 where its hero class states 1.05, because a broader heading rule
   wins; the drawing shows what renders.
 
+The last two are no token and no part of the kit: slice 9 writes them in the hero's own style sheet.
+
 ## Open questions
 
 None for slice 9. If the owner later wants the Split video's focus ring promised against any footage, the Pause

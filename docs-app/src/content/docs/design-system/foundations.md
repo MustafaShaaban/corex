@@ -157,8 +157,9 @@ with the tracking tokens.
 
 The three `scrim` tokens are opacities, not colours: a scrim is a layer in `--wp--custom--color--band` drawn at one of
 them between a picture and the text over it, and the text takes the band's own colours. Over a pure white picture
-`light` keeps text at 7.44:1, a link at 4.72:1 and a brass button's edge at 3.40:1. It is the floor: a theme that
-lowers it can no longer promise readable text over any picture.
+`light` keeps text at about 7.4:1, a link at 4.7:1 and a brass button's edge at 3.4:1 with the default colours, and
+more with the dark variation's. That is close to the floor: a theme that lowers a scrim, or gives the band lighter or
+the band's link and accent darker colours of its own, checks those three pairs again.
 
 ### Consuming a token
 
