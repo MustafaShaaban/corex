@@ -23,7 +23,9 @@ defined('ABSPATH') || exit;
  *   {@see wp_enqueue_block_style()} so it loads only where a navigation renders
  *   (constitution Principle VI) and never as a global library; and
  * - the theme's navigation collapse rules at the width of its navigation breakpoint
- *   token, through {@see NavigationCollapseStyle} (spec 137, slice 1; DECISIONS #692); and
+ *   token, through {@see NavigationCollapseStyle} (spec 137, slice 1; DECISIONS #692);
+ * - the parts of the stylesheet and the script that only some headers use, through
+ *   {@see NavigationParts} (spec 137, FR-039 and FR-044); and
  * - the header's menu lent to its phone menu while the header renders, through {@see PhoneMenuRef}
  *   (spec 137, slice 4, FR-024).
  *
@@ -31,7 +33,8 @@ defined('ABSPATH') || exit;
  * styles live in the theme (Principle I). It binds the collapse classes in the
  * container and hooks the rest from `boot()`, independent of any theme being active:
  * the pattern category, the stylesheet and the script on `init`, the script and the
- * collapse rules on `render_block`, and the collapse rules on `enqueue_block_assets`.
+ * collapse rules on `render_block`, and the collapse rules on `enqueue_block_assets`. The
+ * parts hook both after the main files, which they wait for.
  * The stylesheets and the script no-op cleanly when neither the active theme nor its
  * parent ships them.
  */
@@ -60,6 +63,11 @@ final class NavigationServiceProvider extends ServiceProvider
         );
 
         $this->container->singleton(
+            NavigationParts::class,
+            static fn (ContainerInterface $c): NavigationParts => new NavigationParts(),
+        );
+
+        $this->container->singleton(
             PhoneMenuRef::class,
             static fn (ContainerInterface $c): PhoneMenuRef => new PhoneMenuRef(),
         );
@@ -75,6 +83,10 @@ final class NavigationServiceProvider extends ServiceProvider
         $collapse = $this->container->make(NavigationCollapseStyle::class);
         add_filter('render_block', [$collapse, 'enqueueOnRender'], 10, 2);
         add_action('enqueue_block_assets', [$collapse, 'enqueueWhereEveryBlockLoads']);
+
+        $parts = $this->container->make(NavigationParts::class);
+        add_filter('render_block', [$parts, 'enqueueOnRender'], 20, 2);
+        add_action('enqueue_block_assets', [$parts, 'enqueueWhereEveryBlockLoads'], 20);
 
         $phoneMenu = $this->container->make(PhoneMenuRef::class);
         add_filter('render_block_data', [$phoneMenu, 'enter'], 10, 1);

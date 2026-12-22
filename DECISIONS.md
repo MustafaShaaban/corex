@@ -24164,3 +24164,26 @@ keeps `main` releasable, while clearing the Quality job.
 
 *Not chosen.* Entries in `known-failures.json`: each names the CoreX story that will fix it, and none will. A CoreX style that
 stops WordPress's transition: it would ship to every site to quiet a check, for a colour that changes in place.
+
+## #792 -- The header's stylesheet and script load in parts, by what the page's markup holds, and carry no comments
+
+**Date:** 2026-12-22. **Spec:** 137 (FR-039, FR-044), 116 (US-NFR-07). **Decided:** by the session that keeps `main`
+releasable, while bringing every page back under its byte budget. Follows #704, which cut before it raised a budget.
+
+- Every page with a CoreX header loaded 39,001 bytes for it, whatever the header was, and all 25 budgeted pages were over
+  by about 21,800. Each slice of spec 137 had added its rules to one stylesheet and one script.
+- **The main files keep what every header and footer needs.** Five parts sit beside them: `saved`, `sticky`, `search`,
+  `utility` and `phone-menu`. `Corex\Theme\NavigationParts` reads each rendered block and loads a part, after the main
+  file, when the markup holds a class it is for. The markup is asked and not the block's name, because one header gets its
+  classes from a pattern, another from the editor and another from an earlier version of CoreX. Where WordPress loads
+  every block's style (the editor's canvas), every part's stylesheet loads.
+- **A child theme's own main file is the whole of it**, as it was before there were parts, so the parent's parts of that
+  kind are left out. A part the child ships itself loads.
+- **The files hold no comments.** The theme has no build step, so a comment is downloaded by every visitor. The reasons are
+  in `specs/137-header-system/design/navigation-assets.md`, by selector, and change with the rule.
+- **Proof.** The 87 rules of the old stylesheet are the 87 rules of the new files, compared by a parser. A browser compared
+  computed styles over 132 cases (11 headers, three widths, right to left, dark, scripts blocked). The reading costs about
+  3 ms for each megabyte of rendered markup.
+
+*Not chosen.* Raising the budgets: the pages do not use the bytes. A minifier: a build step and a dependency for a theme
+that is read and copied as written; most of the weight was rules a page did not use.
