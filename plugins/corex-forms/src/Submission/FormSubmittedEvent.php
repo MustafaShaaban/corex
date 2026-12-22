@@ -28,6 +28,9 @@ final class FormSubmittedEvent implements Event
 
     private ?NotificationDelivery $delivery = null;
 
+    /** @var list<NotificationDelivery> */
+    private array $deliveries = [];
+
     /**
      * @param array<string,mixed> $values
      */
@@ -61,6 +64,7 @@ final class FormSubmittedEvent implements Event
      */
     public function notifiedAs(NotificationDelivery $delivery): void
     {
+        $this->deliveries[] = $delivery;
         if ($this->delivery === null || ! $this->delivery->failed()) {
             $this->delivery = $delivery;
         }
@@ -70,5 +74,16 @@ final class FormSubmittedEvent implements Event
     public function delivery(): ?NotificationDelivery
     {
         return $this->delivery;
+    }
+
+    /**
+     * Every delivery a listener told of, in the order told: each may have left a copy that is
+     * the submission's to remove.
+     *
+     * @return list<NotificationDelivery>
+     */
+    public function deliveries(): array
+    {
+        return $this->deliveries;
     }
 }

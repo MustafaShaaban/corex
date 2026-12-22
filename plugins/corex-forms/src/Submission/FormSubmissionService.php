@@ -17,6 +17,7 @@ use Corex\Forms\Schema\SchemaResolver;
 use Corex\Forms\Validation\AnswersRefused;
 use Corex\Forms\Validation\Validator;
 use Corex\Http\Middleware\Response;
+use Corex\Mail\MailResult;
 use Corex\Security\Upload\AttachmentStorage;
 use Corex\Security\Upload\FormUploads;
 
@@ -48,6 +49,8 @@ final class FormSubmissionService
         private readonly ?AttachmentStorage $attachments = null,
         /** Optional for the same reason. Without it no form is challenged. */
         private readonly ?SubmissionChallenge $challenge = null,
+        /** Optional for the same reason. Without it a submission's history does not name its emails. */
+        private readonly ?SubmissionRepository $submissions = null,
     ) {
     }
 
@@ -147,6 +150,7 @@ final class FormSubmissionService
         if ($submissionId === null) {
             return;
         }
+        $this->recordDeliveries($submissionId, $submitted->deliveries());
 
         $this->events->dispatch(new SubmissionProcessedEvent(
             submissionId: $submissionId,
@@ -158,6 +162,39 @@ final class FormSubmissionService
                 __('No listener of this form said how its notification email went.', 'corex'),
             ),
         ));
+    }
+
+    /**
+     * Write each email on the submission's history, as the pipeline does for a form built in
+     * Forms & Flows. The attempt's id is what lets deleting or anonymizing the submission find the
+     * email's record and its captured copy (spec 105, FR-011 and FR-024b): nothing else named it.
+     *
+     * @param list<NotificationDelivery> $deliveries
+     */
+    private function recordDeliveries(int $submissionId, array $deliveries): void
+    {
+        // A site may keep its submissions in a store of its own, and then there is no history here.
+        if ($deliveries === [] || $this->submissions?->find($submissionId) === null) {
+            return;
+        }
+        foreach ($deliveries as $delivery) {
+            $this->submissions->appendTimeline($submissionId, 'notification', self::outcomeOf($delivery), [
+                'delivery_status' => $delivery->status,
+                'provider' => $delivery->provider,
+                'attempt_id' => $delivery->attemptId,
+                'reason' => $delivery->safeReason,
+            ]);
+        }
+    }
+
+    private static function outcomeOf(NotificationDelivery $delivery): string
+    {
+        return match (true) {
+            in_array($delivery->status, [MailResult::STATE_QUEUED, MailResult::STATE_SENDING], true) => 'pending',
+            $delivery->successful() => 'success',
+            $delivery->failed() => 'failure',
+            default => 'info',
+        };
     }
 
     /**

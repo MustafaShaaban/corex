@@ -320,7 +320,7 @@ owed is not code: the next installation on a shared host, on v0.46.1, watched; t
 |---|---|---|---|
 | [103](specs/103-submissions-inbox-export/spec.md), the submissions inbox and its exports | every slice | three tasks: T045, T043b, and T074b (to whom a notification went, which the server does not record) | the tasks file |
 | [104](specs/104-form-contract-and-protection/spec.md), a code-defined form's wording, markup and protection | all four slices | complete | nothing |
-| [105](specs/105-submission-trash-restore-delete/spec.md), trash, restore and delete a submission | slices 1 to 4 of six | slices 5 and 6 have a heading in `tasks.md` and no tasks | `/speckit-tasks` for slice 5: anonymizing removes the files and the second copy of the answers |
+| [105](specs/105-submission-trash-restore-delete/spec.md), trash, restore and delete a submission | slices 1 to 5 of six (slice 5: anonymizing removes the files and every copy, DECISIONS #771) | slice 6 has a heading in `tasks.md` and no tasks | slice 6: WordPress's personal data export and erasure. The drawer's own Anonymize button waits for a drawing |
 | [106](specs/106-reply-email-experience/spec.md), replies sent as designed emails | slices 1 to 4 of seven. Slice 1: the reply box says when delivery is off and where to switch it on, the pane says what happened to a reply, and the reply is kept on the submission (DECISIONS #305). Slice 2: a reply leaves in the standard design with a plain-text version (#308). Slice 4, built before 3 because the client sites waited for it: a site gives its emails its own colours, logo and footer, or its own template (#311). Slice 3: the reply is written in an editor with bold, italic, lists and links, and Preview shows the email the server will send (#313); a reply that was begun is kept as that person's draft until it is sent or discarded (#320) | slice 11, the email saying what it is, which waits on the owner's answer; then 6. Slice 5 is built: a site names who its replies are from (#357), and its first half before it: a reply that did not go can be sent again (#328). Slice 10 is built: a reply is sent in the conversation the person already has, or as a new email (#325). Slice 8 is built: the header is a band of the card and a logo of any shape is held to 180 by 48 (#322). Slice 9 is built: a reply starts with "Re: " and the form's name (#323). Stories 8 to 11 came from the owner's reading of live replies on 2026-10-12 (#321) | story 11's answer |
 | [107](specs/107-release-from-admin/spec.md), a release installed from the admin | all six slices (DECISIONS #307, #310 for the last three) | built; the first installation on a shared host (Perego, 2026-10-18) stranded in maintenance, fixed on the branch above (#369) | an installation of that fix on a shared host, watched, and its record read |
 | [108](specs/108-loading-states/spec.md), the admin shows what is coming while it loads | all six slices | complete | nothing |
@@ -328,11 +328,10 @@ owed is not code: the next installation on a shared host, on v0.46.1, watched; t
 
 What to know before resuming each:
 
-- **Spec 105, slice 5.** `WpSubmissionsReader::anonymizeForRetention()` removes a submission's
-  answers and leaves its uploaded files on disk, where nothing can find them again. This is a
-  defect a site has today and is under "Open, and not hidden".
-  `SubmissionTrashService::forgetTiedData()` already removes a submission's files and its email
-  copies, and has to be called before the answers that name the files are removed.
+- **Spec 105, slice 6.** `SubmissionAnonymizer` takes the files, the emails' records and the stored
+  data of the submissions a person may see, the trash included. The eraser needs the same without a
+  person's view of the inbox. A row of the mail log is tied to no submission, so removing it by
+  address is this slice's.
 - **Spec 109.** From the owner's report of 2026-10-11 on the first client site: Import, Export
   and Migrations on CoreX → Data each take one model at a time. He answered its five questions
   "as recommended" (DECISIONS #306): "migrate" meant moving records between installs, so
@@ -1334,10 +1333,18 @@ Each is stated with the file that records it in [`PROJECT-STATUS.md`](PROJECT-ST
   `FieldResolver` picks `AcfFieldDriver` when ACF is there, for a submission's answers too.
   ACF is not in this repository, so whether it drops a backslash as WordPress's own meta
   write did was not run, and the driver is not changed.
-- **Anonymizing a submission leaves its uploaded files on disk.** The retention panel's
-  "Anonymize" removes the answers, which are what name the files, and not the files. Nothing can
-  find them afterwards. It is spec 105's fifth slice, not started; deleting a submission for good
-  from the trash does remove its files.
+- **Files left by an anonymizing run before spec 105 slice 5 are still on disk.** Those runs removed
+  the answers that named the files. Finding them and asking the owner is a screen of its own
+  (US-INB-04), which needs an approved drawing.
+- **A captured email that went through the mail queue is not found from its submission** (the queue's
+  attempt id is not the capture's). It goes with the 30-day limit on captured mail.
+- **The mail log keeps a line for each email a form defined in code sent**, with its address and
+  subject, after its submission is anonymized or deleted. Spec 105 slice 6 removes them by address.
+- **Forgetting a submission's emails slows as Email Studio's records grow**: about a second for each
+  email at 20,000 stored attempts, which nothing prunes. A run of 500 could outlast one request, and
+  the activity entry is written at its end. Look attempts up by an indexed key, and record in batches.
+- **The WebP copy the media add-on makes of an uploaded picture is not checked.** The add-on deletes
+  it with the picture; if the server refuses that one file, nothing says so.
 - **Installing a release from the admin has not been run on a shared host.** It is built and
   tested over real folders and on a WordPress of its own (spec 107). The first installation on
   the kind of host it is for has not been made, and a site reaches the release that carries it

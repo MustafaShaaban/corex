@@ -860,6 +860,7 @@ final class ConfigServiceProvider extends ServiceProvider
                     $c->make(\Corex\Config\Retention\RetentionSettings::class),
                     $c->make(SubmissionRetentionStore::class),
                     $c->make(\Corex\Config\Submissions\SubmissionTrashService::class),
+                    $c->make(\Corex\Config\Submissions\SubmissionAnonymizer::class),
                 ),
         );
         $this->container->singleton(\Corex\Config\Retention\RetentionController::class);
@@ -966,7 +967,9 @@ final class ConfigServiceProvider extends ServiceProvider
             \Corex\Mail\SubmissionEmailRecords::class,
             static fn (): \Corex\Mail\NoSubmissionEmailRecords => new \Corex\Mail\NoSubmissionEmailRecords(),
         );
+        $this->container->singleton(\Corex\Config\Submissions\SubmissionActivity::class);
         $this->container->singleton(\Corex\Config\Submissions\SubmissionTrashService::class);
+        $this->container->singleton(\Corex\Config\Submissions\SubmissionAnonymizer::class);
         $this->container->singleton(\Corex\Config\Submissions\SubmissionTrashRetention::class);
         $this->container->singleton(\Corex\Config\Submissions\SubmissionDeletionGuard::class);
         $this->container->singleton(SubmissionBulkService::class);

@@ -19,6 +19,7 @@ use Corex\Config\Retention\RetentionSweep;
 use Corex\Config\Submissions\SubmissionTrashRetention;
 use Corex\Config\Submissions\SubmissionTrashStore;
 use Corex\Config\Submissions\WpSubmissionTrashStore;
+use Corex\Email\Studio\WpEmailStudioStore;
 use Corex\Security\Upload\ProtectedUploads;
 
 beforeEach(function () {
@@ -163,4 +164,45 @@ it('removes the file uploaded with a submission when something else deletes the 
     expect(get_post($id))->toBeNull()
         ->and(get_post($file))->toBeNull()
         ->and(is_file($path))->toBeFalse();
+});
+
+/** With an outside deletion there is no later run: whatever can go has to go now. */
+it('FR-020: removes the other files and the emails of a submission something else deletes, when one file stays', function () {
+    $this->made[] = $stays = clockUpload();
+    $this->made[] = $goes = clockUpload();
+    update_post_meta($goes, '_corex_upload_context', 'form-letter');
+    [$staysAt, $goesAt] = [(string) get_attached_file($stays), (string) get_attached_file($goes)];
+    $emails = $this->container->make(WpEmailStudioStore::class);
+    $attempt = wp_generate_uuid4();
+    $this->made[] = $record = $emails->create('email_attempt', $attempt, 'New enquiry', 0, ['attempt_id' => $attempt, 'uuid' => $attempt]);
+    $this->made[] = $id = clockSubmission([
+        'corex_field_file' => (string) $stays,
+        'corex_field_letter' => (string) $goes,
+        'corex_notification_delivery' => ['status' => 'sent', 'attempt_id' => $attempt],
+    ]);
+    $keep = static fn (string $path): string => $path === $staysAt ? '' : $path;
+    add_filter('wp_delete_file', $keep);
+
+    try {
+        wp_delete_post($id, true);
+    } finally {
+        remove_filter('wp_delete_file', $keep);
+    }
+
+    expect(get_post($id))->toBeNull()
+        ->and($staysAt)->toBeFile()
+        ->and($goesAt)->not->toBeFile()
+        ->and(get_post($goes))->toBeNull()
+        ->and(get_post($record))->toBeNull();
+});
+
+it('FR-014, FR-016: finds the due submissions behind those it is told to pass over', function () {
+    $this->made[] = $refused = clockSubmission();
+    $this->made[] = $behind = clockSubmission();
+    trashedDaysAgo($this->trash, $refused, $this->administrator, 4000);
+    trashedDaysAgo($this->trash, $behind, $this->administrator, 4000);
+    $cutoff = new DateTimeImmutable('-3900 days');
+
+    expect($this->trash->trashedBefore($cutoff, 1))->toBe([$refused])
+        ->and($this->trash->trashedBefore($cutoff, 1, [$refused]))->toBe([$behind]);
 });

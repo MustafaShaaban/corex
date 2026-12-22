@@ -28,9 +28,13 @@ final class RetentionSettings
     /**
      * The retention states (`corex_retention_state`) that finish retention for a record: its personal
      * data is gone, so it is no longer due and no action selects it again. `archived` is not one of
-     * them — an archived record keeps its personal data and stays due (DECISIONS #232).
+     * them: an archived record keeps its personal data and stays due (DECISIONS #232). Nor is a
+     * record an earlier release anonymized and left data on: {@see SubmissionRetention} looks for it.
      */
     public const FINISHED_STATES = ['anonymized'];
+
+    /** Every state retention writes on a record. One with none has not been handled. */
+    public const STATES = ['archived', ...self::FINISHED_STATES];
 
     /**
      * Per retention action, the states it has nothing left to do for. Archiving an archived record

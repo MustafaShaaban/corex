@@ -25,8 +25,14 @@ final class InMemorySubmissionTrash implements SubmissionTrashStore
     /** @var array<int,list<int>> Each submission's uploaded files, as attachment ids. */
     public array $uploads = [];
 
-    /** @var list<int> Attachments that cannot be removed. */
+    /** @var list<int> Attachments that turn out not to be removable, when it is tried. */
     public array $unremovable = [];
+
+    /** @var list<int> Attachments whose files can be seen not to be removable, before it is tried. */
+    public array $locked = [];
+
+    /** @var list<int> Submissions WordPress will not delete, because another plugin says so. */
+    public array $refused = [];
 
     /** @var array<int,list<string>> Each submission's email attempt ids. */
     public array $attempts = [];
@@ -71,7 +77,7 @@ final class InMemorySubmissionTrash implements SubmissionTrashStore
 
     public function forgetUpload(int $attachmentId): bool
     {
-        if (in_array($attachmentId, $this->unremovable, true)) {
+        if (in_array($attachmentId, [...$this->unremovable, ...$this->locked], true)) {
             return false;
         }
         $this->forgotten[] = $attachmentId;
@@ -79,16 +85,26 @@ final class InMemorySubmissionTrash implements SubmissionTrashStore
         return true;
     }
 
+    public function canForgetUpload(int $attachmentId): bool
+    {
+        return ! in_array($attachmentId, $this->locked, true);
+    }
+
+    public function forgetWhatCanGoOf(int $attachmentId): bool
+    {
+        return $this->forgetUpload($attachmentId);
+    }
+
     public function emailAttemptsOf(int $id): array
     {
         return $this->attempts[$id] ?? [];
     }
 
-    public function trashedBefore(\DateTimeImmutable $cutoff, int $limit): array
+    public function trashedBefore(\DateTimeImmutable $cutoff, int $limit, array $except = []): array
     {
         $before = array_filter($this->trashedAt, static fn (string $at): bool => new \DateTimeImmutable($at) < $cutoff);
 
-        return array_slice(array_keys($before), 0, $limit);
+        return array_slice(array_values(array_diff(array_keys($before), $except)), 0, $limit);
     }
 
     public function adoptWordPressTrash(int $limit): int
@@ -103,7 +119,10 @@ final class InMemorySubmissionTrash implements SubmissionTrashStore
         if (! isset($this->records[$id])) {
             throw new DomainException('Submission was not found in the trash.');
         }
-        unset($this->records[$id]);
+        if (in_array($id, $this->refused, true)) {
+            throw new \RuntimeException('The submission could not be deleted.');
+        }
+        unset($this->records[$id], $this->trashedAt[$id]);
         $this->deleted[] = $id;
     }
 }

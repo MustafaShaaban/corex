@@ -24206,6 +24206,38 @@ the builder's proposals. Built and reviewed by Claude agents; Codex is paused.
 *Not chosen.* Waiting for the app to update: the work until then runs on 5.5 unnoticed. `ANTHROPIC_DEFAULT_OPUS_MODEL` in
 the project's settings: it would also hold every client site and every later release of the alias to 5.6, out of sight.
 
+## #771 -- Anonymizing a submission removes its files, and keeps a named list instead of removing one
+
+**Date:** 2026-12-22. **Spec:** 105, slice 5 (US5, FR-024 to FR-024d); the revamp's US-INB-04 without its screen.
+
+- **What stays is listed, not what goes.** The old code named the keys to delete. The pipeline's own record, a second
+  copy of the hidden fields, the campaign data and the consent, was written later and was not on that list. Now a key
+  nobody listed goes, so the next one added is removed until somebody decides it is safe to keep. Only keys that start
+  with `corex_` are touched: another plugin's data on the post is that plugin's.
+- **The history keeps its stages, dates, outcomes and actors, and loses free text**, because a failure's message can
+  quote an address or an answer.
+- **The file goes first.** `wp_delete_attachment()` answers yes when the file could not be deleted from the disk, and the
+  record that knew where it was is gone by then. The file is removed and looked for, and then its record is. This holds
+  for a permanent deletion too (FR-016).
+- **A refused file leaves that submission as it was**, still due, and the rest of the run goes on. If it had two files
+  and the first went, its answer reads as a missing file.
+- **Team notes and replies still go**, as they do today. US-INB-04 lists team notes among what is kept. A note can name
+  the person, so keeping them waits for the drawer's confirmation, which the owner approves as a drawing.
+- **An owner is kept only when it is a person, a team or a role.** An older submission's owner can be an answer or an
+  address; of those only the type stays. The attempts' ids go with their records, so the drawer offers no log to open
+  and no email to send again that is gone.
+- **A run that left a submission is recorded as a warning**, with how many. So is a sweep of the trash, which now
+  goes on to those behind the ones it cannot delete, for five batches at most.
+- **Due means still holding personal data, whatever the state says.** Submissions anonymized before this kept the
+  pipeline's copy, so they are due again and an ordinary run finishes them. No upgrade step deletes anything by itself.
+- **A form defined in code now writes its emails on the submission's history**, with the attempt's id, and a captured
+  email answers with the id it was kept under. Nothing named those copies before, so a permanent deletion missed them
+  too. Two are still not found: an email captured before this release, and one that went through the mail queue. Both
+  go with the 30-day limit on captured mail; a site that sends its mail captures only a flow's marked tests.
+- **No new permission.** A run needs "Run dangerous actions", as before, and now acts only on what the person may see.
+- **Not here:** the drawer's Anonymize button, "File removed" in the drawer, and the list of files left behind by
+  earlier runs. They have screens, which need an approved drawing.
+
 ## #790 -- The motion check leaves out the colour fade of WordPress 7.2's own toolbar icons
 
 **Date:** 2026-12-22. **Spec:** 116 (US-NFR-03, the Definition of Done's reduced motion). **Decided:** by the session that
