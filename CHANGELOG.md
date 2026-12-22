@@ -1661,6 +1661,22 @@ the shell's rule and needs a more specific selector to keep its own look.
   new or changed entries with it, or its own "Validate dependency advisories" run reports the same
   advisories.
 
+The docs site is built for the address GitHub Pages serves, and checked after every deploy (spec 130 slice 1,
+DECISIONS #622).
+
+### Changed
+
+- **The docs build follows the Pages address.** `.github/workflows/docs.yml` builds the site for the address
+  Pages reports, so the custom domain `corex-docs.mustafashaaban.com` takes effect at the next run once it is set
+  in the repository's settings. After every deploy, `scripts/check-docs-host.mjs` checks that the published
+  pages, styles and search load, that HTTP is sent to HTTPS and, after the move, that old `github.io/corex/`
+  addresses redirect to the same page.
+
+### Client impact
+
+- **Muva, Perego and Mizzey**: nothing changes. Nothing that ships in a release is touched; the admin's docs links still point at
+  `mustafashaaban.github.io/corex/` until spec 130's slice 2.
+
 ## [0.48.1] - 2026-10-25
 
 A release installed from your machine with one command, and CoreX's abilities visible to MCP agents (spec 123,

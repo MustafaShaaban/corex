@@ -353,6 +353,7 @@ export function FlowList( {
 	const [ lifecycle, setLifecycle ] = useState( '' );
 	const [ applied, setApplied ] = useState( { search: '', lifecycle: '' } );
 	const busy = status === 'loading' || status === 'mutating';
+	const catalogState = catalogStatus( { status, listed } );
 	const pending = useContext( PendingControl );
 
 	const rows = useMemo(
@@ -380,7 +381,13 @@ export function FlowList( {
 			/>
 			<section
 				className="corex-surface corex-flow-list__catalog"
-				data-status={ busy ? 'loading' : 'ready' }
+				// Before the first request leaves, the screen is `idle`, not busy, and the list is
+				// not here yet either.
+				data-status={
+					catalogState === 'loading' || catalogState === 'refreshing'
+						? 'loading'
+						: 'ready'
+				}
 			>
 				<header>
 					<div>
@@ -442,7 +449,7 @@ export function FlowList( {
 				     are known at once: a list that grew and changed its order when the flows
 				     arrived was two lists shown one after the other. */ }
 				<CorexLoadable
-					status={ catalogStatus( { status, listed } ) }
+					status={ catalogState }
 					skeleton={ <FlowRowsSkeleton /> }
 					loadingLabel={ __( 'Loading forms…', 'corex' ) }
 					errorMessage={ __(
