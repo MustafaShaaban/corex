@@ -7,6 +7,9 @@
  * element and what it animated. A motion of 10ms or less is a motion switched off, and is not
  * counted.
  *
+ * One thing is WordPress's and not ours to fix: from 7.2 its toolbar draws its icons in
+ * `.ab-icon.svg-icon`, and their colour fades for 0.1s with reduced motion too (DECISIONS #790).
+ *
  * The other half of the rule, nothing repeating at rest without reduced motion, is measured by
  * the screen matrix on its first cell.
  */
@@ -15,6 +18,8 @@ const { test, expect } = require( '@playwright/test' );
 const { installQualityHelpers } = require( './in-page' );
 const { assertNoNewFindings } = require( './findings' );
 const { site, DESKTOP } = require( './site' );
+
+const WORDPRESS_TOOLBAR_ICON = '#wpadminbar .ab-icon.svg-icon';
 
 /** Runs in the page before its scripts: records what starts moving, and what it moves. */
 function recordMotion() {
@@ -103,7 +108,7 @@ async function motionFindings( page, id, path ) {
 		.waitForLoadState( 'networkidle', { timeout: 10_000 } )
 		.catch( () => {} );
 
-	const moved = await page.evaluate( () => {
+	const moved = await page.evaluate( ( toolbarIcon ) => {
 		const scripted = document
 			.getAnimations()
 			.filter(
@@ -140,11 +145,18 @@ async function motionFindings( page, id, path ) {
 			.filter( ( item ) =>
 				item.properties.some( ( name ) => name !== 'opacity' )
 			)
+			.filter(
+				( item ) =>
+					! (
+						item.what === 'transition of color' &&
+						item.element.matches( toolbarIcon )
+					)
+			)
 			.map( ( item ) => ( {
 				signature: window.__corexQuality.signature( item.element ),
 				what: `${ item.what } (${ item.properties.join( ', ' ) })`,
 			} ) );
-	} );
+	}, WORDPRESS_TOOLBAR_ICON );
 
 	return moved.map( ( item ) => ( {
 		screen: id,

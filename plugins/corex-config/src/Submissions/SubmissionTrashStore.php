@@ -53,10 +53,22 @@ interface SubmissionTrashStore
     public function uploadsOf(int $id): array;
 
     /**
+     * Whether a file that was uploaded with a submission looks removable: asked before anything
+     * is, because a removal that stops half way cannot be taken back. A yes is not a promise.
+     */
+    public function canForgetUpload(int $attachmentId): bool;
+
+    /**
      * Remove a file that was uploaded with a submission, from disk and from the media records.
      * False when it could not be removed, or is not such a file.
      */
     public function forgetUpload(int $attachmentId): bool;
+
+    /**
+     * The same for a submission nobody can keep: every size and copy of the file is tried, also
+     * after one that stays. False when any of them did.
+     */
+    public function forgetWhatCanGoOf(int $attachmentId): bool;
 
     /**
      * The ids of the email attempts made for a submission: its notifications, and replies to it.
@@ -68,9 +80,11 @@ interface SubmissionTrashStore
     /**
      * The submissions that went into the trash before a moment, oldest first.
      *
+     * @param list<int> $except Submissions to pass over.
+     *
      * @return list<int>
      */
-    public function trashedBefore(\DateTimeImmutable $cutoff, int $limit): array;
+    public function trashedBefore(\DateTimeImmutable $cutoff, int $limit, array $except = []): array;
 
     /**
      * Take onto CoreX's clock the submissions WordPress's own trash holds: give each the date

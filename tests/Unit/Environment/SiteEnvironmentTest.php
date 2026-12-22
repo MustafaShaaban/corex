@@ -70,6 +70,7 @@ it('answers by the first setting that holds a value', function (array $locks, st
     'the mode, with no lock' => [[], 'staging', 'production', 'staging', 'mode'],
     'coming soon is production' => [[], 'coming-soon', 'local', 'production', 'mode'],
     'maintenance is production' => [[], 'maintenance', 'development', 'production', 'mode'],
+    'forms paused is production (spec 124, FR-003)' => [[], 'forms-paused', 'local', 'production', 'mode'],
     'WordPress local, no mode' => [[], '', 'local', 'development', 'wordpress'],
     'WordPress development, no mode' => [[], '', 'development', 'development', 'wordpress'],
     'WordPress staging, no mode' => [[], '', 'staging', 'staging', 'wordpress'],
@@ -92,6 +93,8 @@ it('allows only the modes of a locked environment', function () {
         ->and($development->allowsMode(OperationsMode::STAGING))->toBeFalse()
         ->and($development->allowsMode(OperationsMode::COMING_SOON))->toBeTrue()
         ->and($development->allowsMode(OperationsMode::MAINTENANCE))->toBeTrue()
+        ->and($development->allowsMode(OperationsMode::FORMS_PAUSED))->toBeTrue()
+        ->and($production->allowsMode(OperationsMode::FORMS_PAUSED))->toBeTrue()
         ->and(siteEnvironment()->allowsMode(OperationsMode::STAGING))->toBeTrue();
 });
 
@@ -104,7 +107,17 @@ it('keeps a declared Coming soon or Maintenance under any lock, closed to visito
     'development, maintenance' => ['development', OperationsMode::MAINTENANCE],
     'staging, coming soon' => ['staging', OperationsMode::COMING_SOON],
     'production, maintenance' => ['production', OperationsMode::MAINTENANCE],
+    'local, forms paused (spec 124, FR-003)' => ['local', OperationsMode::FORMS_PAUSED],
+    'staging, forms paused (spec 124, FR-003)' => ['staging', OperationsMode::FORMS_PAUSED],
 ]);
+
+it('answers production for forms paused, and lets a lock decide its mail (spec 124, FR-003)', function () {
+    $GLOBALS['corex_test_options'][SiteEnvironment::MODE_OPTION] = OperationsMode::FORMS_PAUSED;
+
+    expect(siteEnvironment()->fromMode(OperationsMode::FORMS_PAUSED))->toBe(SiteEnvironment::PRODUCTION)
+        ->and(siteEnvironment()->current()->environment)->toBe(SiteEnvironment::PRODUCTION)
+        ->and(siteEnvironment(['dotenv' => 'staging'])->current()->environment)->toBe(SiteEnvironment::STAGING);
+});
 
 it('gives the mode a lock fixes, and keeps Coming soon under a production lock', function () {
     $GLOBALS['corex_test_options'][OperationsModeStore::OPTION] = OperationsMode::COMING_SOON;
@@ -132,4 +145,25 @@ it('treats WordPress local as development when no mode is declared', function ()
 it('names a lock refusal as its own result', function () {
     expect(ModeChangeResult::locked(OperationsMode::STAGING)->status)->toBe(ModeChangeResult::LOCKED)
         ->and(ModeChangeResult::locked(OperationsMode::STAGING)->proposed)->toBe(OperationsMode::STAGING);
+});
+
+/* Spec 124, FR-001: the environment a mode would give the site, for the mode panel. */
+
+it('answers for a mode the site is not in, and a lock keeps deciding whatever the mode', function () {
+    $GLOBALS['corex_test_options'][SiteEnvironment::MODE_OPTION] = 'production';
+
+    $open   = siteEnvironment();
+    $locked = siteEnvironment(['dotenv' => 'staging']);
+
+    expect($open->answerForMode('staging')->environment)->toBe('staging')
+        ->and($open->answerForMode('maintenance')->environment)->toBe('production')
+        ->and($open->answerForMode('staging')->isLocked())->toBeFalse()
+        ->and($locked->answerForMode('development')->environment)->toBe('staging')
+        ->and($locked->answerForMode('development')->lockName())->toBe('APP_ENV');
+});
+
+it('names each lock in the words a person finds it under, and none when the mode decides', function () {
+    expect(siteEnvironment(['network' => 'staging'])->current()->lockName())->toBe('the network\'s settings')
+        ->and(siteEnvironment(['option' => 'staging'])->current()->lockName())->toBe('corex_app_env')
+        ->and(siteEnvironment()->current()->lockName())->toBe('');
 });

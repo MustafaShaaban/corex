@@ -11,6 +11,8 @@ declare(strict_types=1);
 
 use Corex\Config\Retention\RetentionSettings;
 use Corex\Config\Retention\SubmissionRetention;
+use Corex\Config\Retention\SubmissionRetentionAnonymizer;
+use Corex\Config\Retention\SubmissionRetentionRun;
 use Corex\Config\Retention\SubmissionRetentionStore;
 use Corex\Config\Retention\SubmissionRetentionTrash;
 use Corex\Config\Submissions\SubmissionAccessScope;
@@ -38,6 +40,26 @@ function retentionTrash(int ...$refused): SubmissionRetentionTrash
     };
 }
 
+/** An anonymizer that remembers what it was asked to do, and answers with the run it is given. */
+function retentionAnonymizer(SubmissionRetentionRun $answer = new SubmissionRetentionRun()): SubmissionRetentionAnonymizer
+{
+    return new class($answer) implements SubmissionRetentionAnonymizer {
+        /** @var list<array{actor:int,ids:list<int>}> */
+        public array $runs = [];
+
+        public function __construct(private readonly SubmissionRetentionRun $answer)
+        {
+        }
+
+        public function anonymizeForRetention(SubmissionAccessScope $scope, array $ids): SubmissionRetentionRun
+        {
+            $this->runs[] = ['actor' => $scope->actorId, 'ids' => $ids];
+
+            return $this->answer;
+        }
+    };
+}
+
 /**
  * The trash is the trash service's, and it is asked once for the whole run: one entry in the
  * activity stream is for a run, and a call for each submission would write one each.
@@ -45,38 +67,57 @@ function retentionTrash(int ...$refused): SubmissionRetentionTrash
 it('hands the whole run to the trash once, as the person running it, and reports what it took', function () {
     $trash = retentionTrash(2);
     $reader = Mockery::mock(SubmissionRetentionStore::class);
-    $retention = new SubmissionRetention(new RetentionSettings(), $reader, $trash);
+    $retention = new SubmissionRetention(new RetentionSettings(), $reader, $trash, retentionAnonymizer());
 
-    expect($retention->applyIds(new SubmissionAccessScope(7, true), 'trash', [1, 2, 3]))->toBe(2)
+    expect($retention->applyIds(new SubmissionAccessScope(7, true), 'trash', [1, 2, 3]))->toEqual(new SubmissionRetentionRun(2))
         ->and($trash->runs)->toBe([['actor' => 7, 'ids' => [1, 2, 3]]]);
 });
 
-it('asks the trash for nothing when nothing is due', function () {
-    $trash = retentionTrash();
-    $retention = new SubmissionRetention(new RetentionSettings(), Mockery::mock(SubmissionRetentionStore::class), $trash);
+/** FR-024c, FR-024d: a run of "Anonymize" is one run too, and says what it left. */
+it('hands the whole run to the anonymizer once, as the person running it, and reports what it did and left', function () {
+    $anonymizer = retentionAnonymizer(new SubmissionRetentionRun(2, 1));
+    $retention = new SubmissionRetention(
+        new RetentionSettings(),
+        Mockery::mock(SubmissionRetentionStore::class),
+        retentionTrash(),
+        $anonymizer,
+    );
 
-    expect($retention->applyIds(new SubmissionAccessScope(7, true), 'trash', []))->toBe(0)
-        ->and($trash->runs)->toBe([]);
+    expect($retention->applyIds(new SubmissionAccessScope(7, true), 'anonymize', [1, 2, 3]))
+        ->toEqual(new SubmissionRetentionRun(2, 1))
+        ->and($anonymizer->runs)->toBe([['actor' => 7, 'ids' => [1, 2, 3]]]);
 });
 
-it('applies archive and anonymize through the retention repository boundary', function () {
+it('asks for nothing when nothing is due', function (string $action) {
+    $trash = retentionTrash();
+    $anonymizer = retentionAnonymizer();
+    $retention = new SubmissionRetention(new RetentionSettings(), Mockery::mock(SubmissionRetentionStore::class), $trash, $anonymizer);
+
+    expect($retention->applyIds(new SubmissionAccessScope(7, true), $action, []))
+        ->toEqual(new SubmissionRetentionRun())
+        ->and($trash->runs)->toBe([])
+        ->and($anonymizer->runs)->toBe([]);
+})->with(['trash', 'anonymize', 'archive']);
+
+it('archives through the retention repository boundary', function () {
     $trash = retentionTrash();
     $reader = Mockery::mock(SubmissionRetentionStore::class);
     $reader->shouldReceive('archiveForRetention')->once()->with(4)->andReturnTrue();
-    $reader->shouldReceive('anonymizeForRetention')->once()->with(5)->andReturnTrue();
-    $retention = new SubmissionRetention(new RetentionSettings(), $reader, $trash);
+    $reader->shouldReceive('archiveForRetention')->once()->with(5)->andReturnFalse();
+    $retention = new SubmissionRetention(new RetentionSettings(), $reader, $trash, retentionAnonymizer());
     $scope = new SubmissionAccessScope(7, true);
 
-    expect($retention->applyIds($scope, 'archive', [4]))->toBe(1)
-        ->and($retention->applyIds($scope, 'anonymize', [5]))->toBe(1)
+    expect($retention->applyIds($scope, 'archive', [4, 5]))->toEqual(new SubmissionRetentionRun(1))
         ->and($trash->runs)->toBe([]);
 });
 
 it('rejects an unsupported retention action before touching records', function () {
     $trash = retentionTrash();
-    $retention = new SubmissionRetention(new RetentionSettings(), Mockery::mock(SubmissionRetentionStore::class), $trash);
+    $anonymizer = retentionAnonymizer();
+    $retention = new SubmissionRetention(new RetentionSettings(), Mockery::mock(SubmissionRetentionStore::class), $trash, $anonymizer);
 
     expect(fn () => $retention->applyIds(new SubmissionAccessScope(7, true), 'delete', [1]))
         ->toThrow(InvalidArgumentException::class, 'action')
-        ->and($trash->runs)->toBe([]);
+        ->and($trash->runs)->toBe([])
+        ->and($anonymizer->runs)->toBe([]);
 });

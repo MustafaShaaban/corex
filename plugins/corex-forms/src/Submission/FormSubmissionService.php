@@ -14,16 +14,20 @@ use Corex\Events\EventDispatcher;
 use Corex\Forms\Form;
 use Corex\Forms\FormRegistry;
 use Corex\Forms\Schema\SchemaResolver;
+use Corex\Forms\Validation\AnswersRefused;
 use Corex\Forms\Validation\Validator;
 use Corex\Http\Middleware\Response;
+use Corex\Mail\MailResult;
 use Corex\Security\Upload\AttachmentStorage;
 use Corex\Security\Upload\FormUploads;
 
 /**
  * Orchestrates a submission once the security middleware has run: honeypot check →
- * resolve the form's schema → validate → on success, dispatch the FormSubmittedEvent, and
+ * resolve the form's schema → validate → store uploads → the form's `prepare()`, which may
+ * still refuse (spec 129, FR-022) → on success, dispatch the FormSubmittedEvent, and
  * then announce the submission the listeners stored. Pure of WordPress; every rejection
- * short-circuits before any side effect (FR-008, FR-010, FR-011, SC-006). The side effects
+ * short-circuits before any side effect (FR-008, FR-010, FR-011, SC-006), and one from `prepare()`
+ * removes the uploads it was handed. The side effects
  * themselves live in the listeners.
  */
 final class FormSubmissionService
@@ -45,6 +49,8 @@ final class FormSubmissionService
         private readonly ?AttachmentStorage $attachments = null,
         /** Optional for the same reason. Without it no form is challenged. */
         private readonly ?SubmissionChallenge $challenge = null,
+        /** Optional for the same reason. Without it a submission's history does not name its emails. */
+        private readonly ?SubmissionRepository $submissions = null,
     ) {
     }
 
@@ -112,6 +118,16 @@ final class FormSubmissionService
             return Response::reject(__('The file could not be stored.', 'corex'), 422);
         }
 
+        // The form's last word on its answers; a field its schema does not declare is not let in.
+        try {
+            $values = array_intersect_key($form->prepare($values), $schema);
+        } catch (AnswersRefused $refused) {
+            // Refused as a rule refuses, and like a rule's refusal it leaves no file behind (spec 081, FR-005).
+            $this->forgetUploads($schema, $values);
+
+            return Response::reject(__('Validation failed.', 'corex'), 422, $refused->errors);
+        }
+
         $submitted = new FormSubmittedEvent($slug, $values);
         $this->events->dispatch($submitted);
         $this->announce($submitted);
@@ -134,6 +150,7 @@ final class FormSubmissionService
         if ($submissionId === null) {
             return;
         }
+        $this->recordDeliveries($submissionId, $submitted->deliveries());
 
         $this->events->dispatch(new SubmissionProcessedEvent(
             submissionId: $submissionId,
@@ -148,6 +165,39 @@ final class FormSubmissionService
     }
 
     /**
+     * Write each email on the submission's history, as the pipeline does for a form built in
+     * Forms & Flows. The attempt's id is what lets deleting or anonymizing the submission find the
+     * email's record and its captured copy (spec 105, FR-011 and FR-024b): nothing else named it.
+     *
+     * @param list<NotificationDelivery> $deliveries
+     */
+    private function recordDeliveries(int $submissionId, array $deliveries): void
+    {
+        // A site may keep its submissions in a store of its own, and then there is no history here.
+        if ($deliveries === [] || $this->submissions?->find($submissionId) === null) {
+            return;
+        }
+        foreach ($deliveries as $delivery) {
+            $this->submissions->appendTimeline($submissionId, 'notification', self::outcomeOf($delivery), [
+                'delivery_status' => $delivery->status,
+                'provider' => $delivery->provider,
+                'attempt_id' => $delivery->attemptId,
+                'reason' => $delivery->safeReason,
+            ]);
+        }
+    }
+
+    private static function outcomeOf(NotificationDelivery $delivery): string
+    {
+        return match (true) {
+            in_array($delivery->status, [MailResult::STATE_QUEUED, MailResult::STATE_SENDING], true) => 'pending',
+            $delivery->successful() => 'success',
+            $delivery->failed() => 'failure',
+            default => 'info',
+        };
+    }
+
+    /**
      * @param array<string,mixed> $input
      */
     private function failsChallenge(Form $form, array $input): bool
@@ -159,6 +209,21 @@ final class FormSubmissionService
         $token = trim((string) ($input[SubmissionChallenge::TOKEN_KEY] ?? ''));
 
         return ! $this->challenge->verify($token, $form->slug, CodeFormProtection::of($form))->passed;
+    }
+
+    /**
+     * Remove what {@see storeUploads()} stored for a submission that was refused after it.
+     *
+     * @param array<string,FieldSchema> $schema
+     * @param array<string,mixed>       $values the answers with each file exchanged for its attachment id
+     */
+    private function forgetUploads(array $schema, array $values): void
+    {
+        foreach ($schema as $name => $field) {
+            if ($field->type === 'file' && is_int($values[$name] ?? null)) {
+                $this->attachments?->forget($values[$name]);
+            }
+        }
     }
 
     /**
@@ -188,7 +253,7 @@ final class FormSubmissionService
             if (! $result->stored) {
                 // A form with two file fields whose second upload fails must not leave the first
                 // one on disk with nothing referring to it — that is personal data nobody can find
-                // to delete (FR-005).
+                // to delete (spec 081, FR-005).
                 foreach ($storedIds as $id) {
                     $this->attachments->forget($id);
                 }

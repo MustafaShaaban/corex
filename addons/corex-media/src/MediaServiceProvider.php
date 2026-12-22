@@ -67,6 +67,12 @@ final class MediaServiceProvider extends ServiceProvider
                 return $fallback;
             }
 
+            // Printed from an attachment: that <img> has its sizes and its priority already (spec 136, FR-052).
+            $attachment = (int) ($args['attachment'] ?? 0);
+            if ($attachment > 0) {
+                return $mediaImage->around((string) $fallback, $attachment, $url);
+            }
+
             $opts = ['class' => (string) ($args['class'] ?? ''), 'lcp' => ! empty($args['lcp'])];
             if (isset($args['loading'])) {
                 $opts['loading'] = (string) $args['loading'];

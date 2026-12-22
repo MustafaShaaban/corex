@@ -24,10 +24,12 @@ use Corex\Activity\ActivityService;
 use Corex\Config\Retention\RetentionController;
 use Corex\Config\Retention\RetentionSettings;
 use Corex\Config\Retention\SubmissionRetention;
+use Corex\Config\Retention\SubmissionRetentionAnonymizer;
 use Corex\Config\Retention\SubmissionRetentionStore;
 use Corex\Config\Retention\SubmissionRetentionTrash;
 use Corex\Config\Submissions\SubmissionAccessPolicy;
 use Corex\Config\Submissions\SubmissionAccessScope;
+use Corex\Config\Submissions\SubmissionActivity;
 use Corex\Config\Submissions\SubmissionTimelineStore;
 use Corex\Config\Submissions\SubmissionTrashRetention;
 use Corex\Config\Submissions\SubmissionTrashService;
@@ -73,6 +75,7 @@ function retentionController(): RetentionController
             $settings,
             Mockery::mock(SubmissionRetentionStore::class),
             Mockery::mock(SubmissionRetentionTrash::class),
+            Mockery::mock(SubmissionRetentionAnonymizer::class),
         ),
         $settings,
         // The trash's own window is saved by the same form. A prune does not touch it.
@@ -82,7 +85,7 @@ function retentionController(): RetentionController
                 Mockery::mock(SubmissionWorkflowStore::class),
                 $trash,
                 Mockery::mock(SubmissionTimelineStore::class),
-                new ActivityService(new RecordingActivityRepository()),
+                new SubmissionActivity(new ActivityService(new RecordingActivityRepository())),
                 new RecordingSubmissionEmailRecords(),
             ),
             $settings,

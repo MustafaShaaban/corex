@@ -52,6 +52,7 @@ final class DesignSystemCatalog
         'copyright'   => 'Copyright',
         'modal'       => 'Modal / dialog',
         'drawer'      => 'Drawer',
+        'mega-menu'   => 'Mega menu item',
     ];
 
     /** Component atoms delivered by a mechanism other than a Corex block (gap analysis, research D2). */
@@ -82,11 +83,14 @@ final class DesignSystemCatalog
         'stat'        => 'Stat',
         'testimonial' => 'Testimonial',
         'pricing'     => 'Pricing',
+        // Its child block, `corex/accordion-item`, is part of this entry (spec 136, FR-030).
         'accordion'   => 'Accordion',
+        // Its child block, `corex/tab`, is part of this entry (spec 136, FR-033).
         'tabs'        => 'Tabs',
         'team'        => 'Team',
         'gallery'     => 'Gallery',
         'posts'       => 'Posts',
+        // Its child block, `corex/slide`, is part of this entry (spec 136, FR-036).
         'carousel'    => 'Carousel / slider',
     ];
 

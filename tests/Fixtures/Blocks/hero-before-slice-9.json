@@ -1,0 +1,106 @@
+[
+    {
+        "name": "a title alone",
+        "attributes": {
+            "title": "Only a title"
+        },
+        "markup": "<section class=\"corex-hero wp-block-corex-hero\"><div class=\"corex-hero__inner\"><h2 class=\"corex-hero__title\">Only a title</h2></div></section>"
+    },
+    {
+        "name": "every text and the button, as heading 1",
+        "attributes": {
+            "eyebrow": "Now open source",
+            "title": "Build <em>sites</em> that last",
+            "subtitle": "A framework for WordPress, edited where it stands.",
+            "ctaText": "Start a project",
+            "ctaUrl": "https://example.test/start?a=1&b=2",
+            "level": 1
+        },
+        "markup": "<section class=\"corex-hero wp-block-corex-hero\"><div class=\"corex-hero__inner\"><p class=\"corex-hero__eyebrow\">Now open source</p><h1 class=\"corex-hero__title\">Build <em>sites</em> that last</h1><p class=\"corex-hero__subtitle\">A framework for WordPress, edited where it stands.</p><a class=\"corex-hero__cta\" href=\"https://example.test/start?a=1&#038;b=2\">Start a project</a></div></section>"
+    },
+    {
+        "name": "a button with no address",
+        "attributes": {
+            "title": "T",
+            "ctaText": "Never drawn"
+        },
+        "markup": "<section class=\"corex-hero wp-block-corex-hero\"><div class=\"corex-hero__inner\"><h2 class=\"corex-hero__title\">T</h2></div></section>"
+    },
+    {
+        "name": "a button with no label",
+        "attributes": {
+            "title": "T",
+            "ctaUrl": "https://example.test"
+        },
+        "markup": "<section class=\"corex-hero wp-block-corex-hero\"><div class=\"corex-hero__inner\"><h2 class=\"corex-hero__title\">T</h2></div></section>"
+    },
+    {
+        "name": "a picture behind the text",
+        "attributes": {
+            "eyebrow": "Now open source",
+            "title": "Build <em>sites</em> that last",
+            "subtitle": "A framework for WordPress, edited where it stands.",
+            "ctaText": "Start a project",
+            "ctaUrl": "https://example.test/start?a=1&b=2",
+            "image": {
+                "url": "https://example.test/hero.jpg",
+                "alt": "A \"view\""
+            }
+        },
+        "markup": "<section class=\"corex-hero wp-block-corex-hero\"><img class=\"corex-hero__bg\" src=\"https://example.test/hero.jpg\" alt=\"A &quot;view&quot;\" decoding=\"async\" loading=\"lazy\" /><div class=\"corex-hero__inner\"><p class=\"corex-hero__eyebrow\">Now open source</p><h2 class=\"corex-hero__title\">Build <em>sites</em> that last</h2><p class=\"corex-hero__subtitle\">A framework for WordPress, edited where it stands.</p><a class=\"corex-hero__cta\" href=\"https://example.test/start?a=1&#038;b=2\">Start a project</a></div></section>"
+    },
+    {
+        "name": "an anchor, a class, full width",
+        "attributes": {
+            "eyebrow": "Now open source",
+            "title": "Build <em>sites</em> that last",
+            "subtitle": "A framework for WordPress, edited where it stands.",
+            "anchor": "about",
+            "className": "home-hero",
+            "align": "full"
+        },
+        "markup": "<section id=\"about\" class=\"corex-hero alignfull home-hero wp-block-corex-hero\"><div class=\"corex-hero__inner\"><p class=\"corex-hero__eyebrow\">Now open source</p><h2 class=\"corex-hero__title\">Build <em>sites</em> that last</h2><p class=\"corex-hero__subtitle\">A framework for WordPress, edited where it stands.</p></div></section>"
+    },
+    {
+        "name": "chosen colours and padding",
+        "attributes": {
+            "eyebrow": "Now open source",
+            "title": "Build <em>sites</em> that last",
+            "subtitle": "A framework for WordPress, edited where it stands.",
+            "ctaText": "Start a project",
+            "ctaUrl": "https://example.test/start?a=1&b=2",
+            "backgroundColor": "ink",
+            "textColor": "surface",
+            "style": {
+                "spacing": {
+                    "padding": {
+                        "top": "var:preset|spacing|40",
+                        "bottom": "var:preset|spacing|40"
+                    }
+                }
+            }
+        },
+        "markup": "<section style=\"padding-top:var(--wp--preset--spacing--40);padding-bottom:var(--wp--preset--spacing--40)\" class=\"corex-hero wp-block-corex-hero has-text-color has-surface-color has-background has-ink-background-color\"><div class=\"corex-hero__inner\"><p class=\"corex-hero__eyebrow\">Now open source</p><h2 class=\"corex-hero__title\">Build <em>sites</em> that last</h2><p class=\"corex-hero__subtitle\">A framework for WordPress, edited where it stands.</p><a class=\"corex-hero__cta\" href=\"https://example.test/start?a=1&#038;b=2\">Start a project</a></div></section>"
+    },
+    {
+        "name": "a script in the title",
+        "attributes": {
+            "title": "T<script>alert(1)</script>"
+        },
+        "markup": "<section class=\"corex-hero wp-block-corex-hero\"><div class=\"corex-hero__inner\"><h2 class=\"corex-hero__title\">T</h2></div></section>"
+    },
+    {
+        "name": "no title",
+        "attributes": {
+            "eyebrow": "E",
+            "subtitle": "S",
+            "ctaText": "Start a project",
+            "ctaUrl": "https://example.test/start?a=1&b=2",
+            "image": {
+                "url": "https://example.test/hero.jpg",
+                "alt": "A \"view\""
+            }
+        },
+        "markup": ""
+    }
+]

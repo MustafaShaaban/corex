@@ -69,7 +69,7 @@ it('summarizes blocking readiness checks and creates a production override confi
 
     expect($preview->blocked())->toBeTrue()
         ->and($preview->blockingKeys())->toBe(['debug_display'])
-        ->and($preview->confirmation->requiredPhrase)->toBe('PRODUCTION')
+        ->and($preview->confirmation->requiredPhrase)->toBe('GO LIVE ANYWAY')
         ->and($preview->confirmation->operationKind)->toBe('operations.production.launch')
         ->and($preview->confirmation->actorId)->toBe(7);
 });
@@ -97,7 +97,7 @@ it('does not switch to production when the typed override phrase is wrong', func
         snapshot: productionSnapshot(),
         actorId: 7,
         now: $this->now,
-        override: new ProductionLaunchOverride($preview->confirmation, 'prod'),
+        override: new ProductionLaunchOverride($preview->confirmation, 'PRODUCTION'),
     );
 
     $result = $service->apply($request);
@@ -106,14 +106,14 @@ it('does not switch to production when the typed override phrase is wrong', func
         ->and($this->store->current())->toBe(OperationsMode::STAGING);
 });
 
-it('switches to production after a matching one-time typed PRODUCTION override', function () {
+it('switches to production after a matching one-time typed GO LIVE ANYWAY override', function () {
     $service = new ProductionLaunchService($this->store);
     $preview = $service->preview(productionSnapshot(), actorId: 7, now: $this->now);
     $request = new ProductionLaunchRequest(
         snapshot: productionSnapshot(),
         actorId: 7,
         now: $this->now,
-        override: new ProductionLaunchOverride($preview->confirmation, 'PRODUCTION'),
+        override: new ProductionLaunchOverride($preview->confirmation, 'GO LIVE ANYWAY'),
     );
 
     $result = $service->apply($request);

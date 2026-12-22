@@ -43,6 +43,24 @@ can be meant to show none. The editor is told instead: while the Title field is 
 says what a screen reader will announce in its place, and asks for a title when the trigger has no label
 either (`src/Blocks/shared/title-help.js`).
 
+**Amended by spec 136 slices 8a and 8b** (FR-037 to FR-039, design D-2, DECISIONS #754, #755), for `corex/modal`
+and `corex/drawer`. Where this file and spec 136 differ, spec 136 holds:
+
+- The body holds any inner blocks, printed as they are drawn; the text of a modal saved before (`content`) is
+  drawn until the block is opened in the editor, which migrates it. `save` returns the inner blocks.
+- The trigger and the dialog stand in one root, `<div class="corex-modal-wrap">`. The close button's mark is an
+  SVG (`corex-modal__cross`), and the button is 44px a side.
+- The modal's panel is 512px wide, or the window less 24px on each side, and no taller than the window less the
+  same. The drawer's is 384px wide, or the window less 48px, and as tall as the window; its edge and its round
+  corners are on its inner side, and its side is a class on the `<dialog>` (`corex-drawer--start`, `--end`).
+- Closing it pauses its media and resets its embedded players (`src/Blocks/shared/players.js`).
+- The behavior is `src/Blocks/shared/dialog.js`, the look `src/Blocks/shared/_dialog-panel.scss`, the markup
+  `DialogMarkup`, the editor `src/Blocks/shared/dialog-edit.js`, in place, with a `parity.json`.
+- The tests are `tests/e2e/dialogs.spec.js`, `tests/Integration/Blocks/DialogsTest.php`,
+  `tests/Unit/Ui/DialogRenderersTest.php` and `src/Blocks/shared/dialog-edit.test.js`, each run for both blocks;
+  the last two take the place of `ModalRendererTest` and `modal/index.test.js` below.
+- The rules of `_dialog-parts.scss`, named below, are in `_dialog-panel.scss`.
+
 ## Behavior (view.js — minimal, Interactivity API or vanilla)
 
 - trigger click → `dialog.showModal()`; close button / ESC / backdrop click → `dialog.close()`; focus returns to

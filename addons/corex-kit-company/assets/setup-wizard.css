@@ -136,10 +136,6 @@
 	gap: var(--corex-admin-space-sm);
 }
 
-.corex-admin .corex-setup__ok {
-	color: var(--corex-admin-success);
-}
-
 .corex-admin .corex-setup__nav {
 	display: flex;
 	justify-content: space-between;
@@ -152,20 +148,101 @@
 	margin: 0 0 var(--corex-admin-space-sm);
 }
 
-.corex-admin .corex-setup__warn {
+.corex-admin :is(.corex-setup__ok, .corex-setup__warn) {
 	color: var(--corex-admin-text);
 	font-weight: 600;
 }
 
 .corex-admin .corex-setup__golive {
 	display: grid;
-	gap: var(--corex-admin-space-xs);
-	max-inline-size: 28rem;
+	gap: var(--corex-admin-space-md);
 	margin-block-start: var(--corex-admin-space-lg);
 }
 
-.corex-admin .corex-setup__golive input[type="text"] {
-	min-block-size: var(--corex-admin-control-height);
+/* The same box as the Operations screen's mode panel, whose stylesheet is
+   not on this page. */
+.corex-admin .corex-setup__launch-box {
+	padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-warning);
+	border-radius: var(--corex-admin-radius-sm);
+	background: var(--corex-admin-warning-soft);
+	color: var(--corex-admin-text);
+	font-size: var(--corex-admin-font-sm);
+}
+
+.corex-admin .corex-setup__launch-box.is-error {
+	margin-block-end: var(--corex-admin-space-md);
+	border-color: var(--corex-admin-error);
+	background: var(--corex-admin-error-soft);
+}
+
+.corex-admin .corex-setup__launch-box p {
+	margin: 0;
+}
+
+.corex-admin .corex-setup__launch-box ul {
+	margin-block: var(--corex-admin-space-2xs) var(--corex-admin-space-xs);
+	padding-inline-start: var(--corex-admin-space-lg);
+	list-style: disc;
+}
+
+.corex-admin .corex-setup__launch-box li {
+	margin: 0;
+}
+
+.corex-admin .corex-setup__launch-box a:not([class*="button"]) {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: var(--corex-admin-space-lg);
+	color: var(--corex-admin-link);
+	text-decoration: underline;
+}
+
+.corex-admin .corex-setup__phrase {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--corex-admin-space-xs);
+	max-inline-size: 34rem; /* corex-token-allow: a phrase's width */
+}
+
+.corex-admin .corex-setup__phrase label {
+	font-weight: 600;
+}
+
+.corex-admin .corex-setup__phrase input[type="text"] {
+	inline-size: 100%;
+	margin: 0;
+}
+
+.corex-admin .corex-setup__apply {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--corex-admin-space-sm) var(--corex-admin-space-md);
+}
+
+.corex-admin .corex-setup__phrase code {
+	padding: 0;
+	background: none;
+	color: inherit;
+	font-family: var(--corex-admin-font-mono);
+	font-size: 0.95em; /* corex-token-allow: mono reads larger than the text around it */
+	white-space: nowrap;
+}
+
+.corex-admin .corex-setup__apply p {
+	margin: 0;
+}
+
+@media (max-width: 782px) { /* corex-token-allow: WordPress admin breakpoint */
+
+	.corex-admin .corex-setup__launch-box a:not([class*="button"]) {
+		min-block-size: var(--corex-admin-touch-target);
+	}
+
+	.corex-admin .corex-setup__apply .button {
+		inline-size: 100%;
+	}
 }
 
 /* The owner's pages a plan will record before applying (spec 115). */

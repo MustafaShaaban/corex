@@ -16,11 +16,14 @@ use Corex\Config\Operations\OperationsMode;
 
 beforeEach(function () {
     Functions\when('__')->returnArg();
+    Functions\when('_x')->returnArg();
     $this->modes = new OperationsMode();
 });
 
-it('lists the five real modes, coming soon after maintenance, and validates them', function () {
-    expect($this->modes->all())->toBe(['development', 'staging', 'production', 'maintenance', 'coming-soon'])
+it('lists the six real modes in the order spec 124 gives them, and validates them (FR-003)', function () {
+    expect($this->modes->all())->toBe(['development', 'staging', 'production', 'coming-soon', 'forms-paused', 'maintenance'])
+        ->and($this->modes->isValid('forms-paused'))->toBeTrue()
+        ->and(OperationsMode::FORMS_PAUSED)->toBe('forms-paused')
         ->and($this->modes->isValid('production'))->toBeTrue()
         // Until spec 101 this line asserted the opposite: spec 063 named coming soon as a mode and
         // spec 065 shipped without it. It is replaced rather than deleted (FR-022) so the history
@@ -40,12 +43,14 @@ it('requires confirmation for production and for the two modes that close the si
     expect($this->modes->requiresConfirmation('production'))->toBeTrue()
         ->and($this->modes->requiresConfirmation('maintenance'))->toBeTrue()
         ->and($this->modes->requiresConfirmation('coming-soon'))->toBeTrue()
+        ->and($this->modes->requiresConfirmation('forms-paused'))->toBeTrue()
         ->and($this->modes->requiresConfirmation('development'))->toBeFalse()
         ->and($this->modes->requiresConfirmation('staging'))->toBeFalse();
 });
 
-it('marks maintenance and coming soon, and nothing else, as changing public behaviour', function () {
+it('marks maintenance, coming soon and forms paused, and nothing else, as changing public behaviour', function () {
     expect($this->modes->affectsPublic('maintenance'))->toBeTrue()
+        ->and($this->modes->affectsPublic('forms-paused'))->toBeTrue()
         ->and($this->modes->affectsPublic('coming-soon'))->toBeTrue()
         ->and($this->modes->affectsPublic('staging'))->toBeFalse()
         ->and($this->modes->affectsPublic('production'))->toBeFalse()
@@ -102,7 +107,7 @@ it('keeps as cautions only what the description of the mode does not already say
     expect($this->modes->cautions('coming-soon'))->toHaveCount(1)
         ->and($this->modes->cautions('coming-soon')[0])->toContain('REST API')
         ->and($this->modes->cautions('staging'))->toHaveCount(1)
-        ->and($this->modes->cautions('staging')[0])->toContain('Search engines')
+        ->and($this->modes->cautions('staging')[0])->toContain('External services')
         ->and($this->modes->cautions('maintenance'))->toBe([])
         ->and($this->modes->cautions('development'))->toBe([])
         ->and($this->modes->cautions('production'))->toBe([]);
@@ -110,4 +115,38 @@ it('keeps as cautions only what the description of the mode does not already say
 
 it('counts every caution among the warnings of its mode, so the two lists cannot drift apart', function (string $mode) {
     expect(array_diff($this->modes->cautions($mode), $this->modes->warnings($mode)))->toBe([]);
-})->with(['development', 'staging', 'production', 'maintenance', 'coming-soon']);
+})->with(['development', 'staging', 'production', 'maintenance', 'coming-soon', 'forms-paused']);
+
+it('describes forms paused as itself, not as the production it would otherwise fall back to (FR-003)', function () {
+    $described = $this->modes->describe('forms-paused');
+
+    expect($described['mode'])->toBe('forms-paused')
+        ->and($described['label'])->toBe('Forms paused')
+        ->and($described['tone'])->toBe(OperationsMode::TONE_WARNING)
+        ->and($described['detail'])->toContain('stays open')
+        ->and($this->modes->warnings('forms-paused'))->not->toBe($this->modes->warnings('production'));
+});
+
+it('offers all six modes, in the order spec 124 gives them, whatever mode the site is in (FR-001)', function () {
+    expect($this->modes->offered())->toBe(['development', 'staging', 'production', 'coming-soon', 'forms-paused', 'maintenance'])
+        ->and($this->modes->offered('forms-paused'))->toBe($this->modes->offered());
+});
+
+it('says in a few words what each mode means for the public (US-OPS-01)', function (string $mode, string $standing) {
+    expect($this->modes->standing($mode))->toBe($standing);
+})->with([
+    ['development', 'Being built'],
+    ['staging', 'For review'],
+    ['production', 'Live'],
+    ['coming-soon', 'Not open yet'],
+    ['forms-paused', 'Open, forms closed'],
+    ['maintenance', 'Closed to visitors'],
+]);
+
+it('no longer says Staging leaves search engines or email to the operator (FR-002, FR-011)', function () {
+    $staging = $this->modes->describe('staging')['detail'] . ' ' . implode(' ', $this->modes->warnings('staging'));
+
+    expect($staging)->toContain('search engines are kept out')
+        ->and($staging)->not->toContain('should be discouraged')
+        ->and($staging)->not->toContain('Double-check email');
+});

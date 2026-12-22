@@ -40,6 +40,194 @@ additionally segfaults at shutdown on Windows/PHP 8.3 ZTS — it does so on an u
 
 ## In flight
 
+**Two lanes since 2026-12-22 (owner: Blackstone has priority, the revamp runs beside it, both kept in sync).** Every
+slice of both merges into `main` first, and each lane merges `origin/main` before it opens a pull request.
+
+| Lane | Works in | DECISIONS | Now |
+|---|---|---|---|
+| Blackstone gaps (first) | `addons/corex-ui/`, `theme/`, `plugins/corex-blocks/`, specs 136 and 149, the gap table below, `main` | #749 to #769 | spec 136 slice 9 (the hero), a fixed commit for Blackstone (#758), then spec 149 |
+| Revamp | `plugins/corex-config/`, the login and modes code of `plugins/corex-core/`, spec 124 | #771 to #789 | building spec 124 slice 10, which blocks a tag from `main` (#628) |
+| Public hosts | specs 130 to 132 (ROADMAP section 13) | numbers already in their pull requests | the docs host |
+
+The lanes meet at a `main` that can be tagged: then a wave ships from `main` and the line closes (#651, point 4). To
+settle before `v0.49.0`: spec 136's hero uses spec 134's band tokens, which `release/gap-line` does not carry. A lane
+that needs a file of another lane agrees it with that lane first; the front-end size budget is one such case.
+
+**The header's page weight, 2026-12-22 (#564, DECISIONS #792).** The header's stylesheet and script are a main file and
+five parts, loaded by what the page's markup holds, so a plain page went from 39,267 to 14,745 bytes of CoreX CSS and
+JavaScript. A slice that adds header rules puts them in the part they belong to, or a new one, never in the main file
+unless every header needs them. It changes spec 137's files, so `release/gap-line` takes it with spec 137.
+
+**The records of sent email, 2026-12-22 (DECISIONS #794).** Lines of the mail log and Email Studio's delivery records are
+deleted for good after 180 days, by the daily run that deletes captured email. The inbox says when there is no delivery
+record of an email, a reply still joins its conversation, and forgetting a submission still finds its retried emails.
+Branch `fix/email-log-retention`; the Arabic of its new strings awaits native review.
+
+**The admin redesign, 2026-12-22 (spec 133, DECISIONS #795).** The owner approved the drawings of all sixteen CoreX screens.
+Spec 133 has 15 slices: colours and parts, then the frame, then the screens. Next: slice 1. Its screens are the revamp
+lane's files too, so slice 12 (Security & mode) waits for spec 124 slices 8 to 11.
+
+**Dependency advisories, 2026-12-22 (DECISIONS #749).** Six more turned "Validate dependency advisories" red: `fpdi` and
+`phpdotenv` (two each, both ship to sites), `semver` and `parse5` (build and test tooling). All closed with patched
+releases; the policy file holds no exception. Branch `fix/dependency-advisories-2026-12-22`.
+
+**Dependency advisories, 2026-12-10 (DECISIONS #743).** Three moderate `css-what` advisories published that morning
+turned "Validate dependency advisories" red on `main` and every PR. Both npm trees take the patched 8.1.0 through an
+override; the gate passes again. Branch `fix/css-what-advisories`.
+
+**The Blackstone gap programme (DECISIONS #651 to #659, change request CR-049).** The Blackstone eIT site, a
+client site on v0.48.1, found 45 gaps in CoreX. The owner's rule: each is fixed here, released as a tag, then taken
+by the site. The gap rows, with paths and the effect on the site, are in that site's repository, which CoreX
+sessions only read: `C:\wamp64\www\blackstoneeit-official-website-v2\sites\blackstoneeit\docs\corex-gaps.md`
+(section ids refer to `docs\screen-map.md`; the owner's answers are decisions 1 to 24 of `DECISIONS.md` there; the
+brief is `docs\corex-session-brief.md`). The rules every session of the programme follows are in the shared notes
+file `corex-gap-programme-rules.md` (side-session notes of the Blackstone session) and repeat nothing that
+`AGENTS.md` says.
+
+- **Release route (#651).** Every slice merges into `main` first. A wave is then carried by cherry-pick to
+  `release/gap-line` (cut at `v0.48.1`, not yet created) through pull requests into that branch, and tagged from
+  it: wave 1 `v0.49.0`, wave 2 `v0.50.0`, wave 3 `v0.51.0`, the rest `v0.52.0`. The coordinating session carries
+  and tags; a wave session's work ends at `main`. `main`'s own gates (below, "Next") are untouched, and if `main`
+  can be tagged when a wave is ready, the wave ships from `main` and the line closes.
+- **Now (2026-11-22).** All 45 rows were re-read against `main` at `3a3caeb1` on 2026-11-21: 36 are true as
+  written, 8 are partly changed by work `main` gained after v0.48.1 (G-023, G-025, G-029, G-031, G-033, G-036,
+  G-039, G-041; what is left is in each row), and G-026 is already fixed on `main` (spec 122, DECISIONS #476) but
+  in no release. Wave 1 is in three sessions, each in its own worktree, with decision numbers #660 to #669,
+  #670 to #689 and #690 to #699. All three specs are on `main`: spec 136 (#491, `a5b91506`), spec 135 (#492,
+  `44356a77`) and spec 137 (#493, `4d0a2b8d`). Slices now merge one pull request at a time, and each carries its
+  own rows of the table below: the Slice, PR and State columns say what is on `main`, so this paragraph does not
+  repeat them. The first slice landed on 2026-11-22 (spec 135 slice 1, G-001, #495, `819f0be1`). Nothing is
+  tagged.
+- **Paused 2026-11-24, resumed 2026-12-06, on a daily budget.** The owner lifted the pause on 2026-12-06 ("start
+  working on Blackstone, see what we are missing, continue your process"). The account's weekly limit is now split:
+  Sunday to Thursday, 10% a day for Blackstone (this programme counts against it) and 10% for Mizzey. So the
+  programme runs one session and one builder at a time, no parallel sessions or agent batches; each session does
+  one part and hands the next part to a fresh session; the weekly meter is read before and after every slice, the
+  real cost goes in the report, and work stops for the day at about 10 points over the day's start. Routing is
+  unchanged (DECISIONS #700); Codex is shared with Mizzey, so when its limit is out a slice is reviewed by one
+  model and the report says so. The coordinating session's brief is `brief-gap-programme-resume-2026-12-06.md`
+  in the shared notes folder named under "Who coordinates". Order to `v0.49.0`, each part where it stopped:
+  - Done on 2026-12-06 (`chore/builder-run-caps`, DECISIONS #733): `.claude/agents/corex-builder.md` has
+    `maxTurns: 120` and `autoCompactWindow: 150000`, a builder never waits more than four minutes, and a partial
+    report is continued by a fresh builder, not a resumed one. A slice that will not fit one capped run is cut
+    first (likely spec 137 slice 4 and spec 136 slice 9).
+  - Spec 136 slice 5 (the accordion holds blocks, G-004, DECISIONS #683): merged by #534 after the
+    UI review of the chevron (Arabic heading line height fixed), the Codex round ("ship", one P2 fixed) and the
+    Guard Gate (two docs sentences fixed). Its non-blocking leftovers are listed in #534. Since then
+    slice 6a merged (#550) and slice 7 merged (#557); next: slices 6b, 8 and 9. Slices 6b and 8 are not
+    blocked: the owner approved D-1 and D-2 on 2026-12-07 (DECISIONS #737).
+  - Spec 137 (the header system, G-013 and G-054) is complete on `main`: slices 1 to 6, the last (4c, the phone
+    action bar) by #544 on 2026-12-13. #548 (5b) was closed as landed: #549 carried its commits. Each slice's
+    commit and decisions are in the G-013 row below.
+  - Then no release: the owner put `v0.49.0` on hold on 2026-12-22 (DECISIONS #758). Blackstone takes one fixed commit
+    of `main`, chosen after spec 136 slice 9b with every check green on it. The next release is cut from `main`, not
+    from `release/gap-line`, and needs his new go. Then spec 149 slices 1 to 6.
+  - Spec 135's G-055 slices 7 to 9 (#518) build only when the order above leaves a slot. The spec 149 design
+    session and the specs 150 and 153 session are briefed and not started.
+- **G-048 joins wave 1 (spec 135 slice 6, after slice 5).** A child of the CoreX theme sees all of the parent's
+  patterns and templates and cannot hide them. Correction to the gap as written: a child does not repeat the
+  parent's custom templates unless it declares its own `customTemplates` list. The slice adds an opt-in setting
+  in the child's `theme.json`, off by default, that hides the parent's patterns and templates from the editor's
+  lists (never from template resolution) and keeps the parent's custom templates when the child declares its
+  own (DECISIONS #664, FR-021 to FR-023, recorded by spec 135's own pull request). It rests on nothing `main`
+  gained after `v0.48.1`.
+- **What `v0.49.0` waited for before it was put on hold (DECISIONS #758).** The tag is cut when every wave 1 slice the line can
+  carry is on `main`, designed slices included (the owner, 2026-11-22: "No, full wave", when offered an earlier
+  tag without them). Its date follows his design approvals: spec 136 slices 6b, 8 and 9 waited for designs D-1 to
+  D-3, all approved now (D-3 on 2026-11-23, D-1 and D-2 on 2026-12-07, DECISIONS #737). Spec 137's session reports that he approved all three steps of the header
+  drawings on 2026-11-22 (the record is pull request #498, DECISIONS #696), so none of its slices waits for a
+  design. Two slices rest on spec 134,
+  which the line never carries, and ship with `main`'s own tag (#651 point 4): spec 136 slice 2b (the section
+  bands) and spec 135 slice 4 (the CoreX favicon kept off a child theme). Spec 135 slice 2 (G-002) rests on #458
+  (the CoreX loop, `fe8bcfad`), which is carried to the line before it: a trial cherry-pick onto `v0.48.1`
+  conflicted only in the record files.
+- **Pacing (asked for the owner, 2026-11-22).** Two building sessions at a time, one builder or reviewer agent
+  at a time inside each, finished work committed and pushed before the next step. Specs 135 and 136 build first;
+  spec 137 starts building when one of the two has finished or waits on the owner, on the coordinator's word.
+- **Who coordinates.** A coordinating session carries each finished wave to the line, cuts the tag and reports
+  to the Blackstone session after each round of merges and at each tag. Its hand-over note, with the session
+  ids, worktrees and the release steps, is `corex-coordinator-handover.md` in the shared notes folder named
+  above. What it has read about the line since (the version surfaces, the tag's own CI, a log of each round) is
+  `gap-coordinator-state.md`, in the side-session notes of the session that started the wave sessions.
+- **Next.** (1) Specs 135 and 136 build slice by slice into `main`; spec 137 follows with its slices 1 to 5
+  in order when a building slot frees. (2) When wave 1 is
+  on `main`: create `release/gap-line` from `v0.48.1`, cherry-pick the wave's squash commits in merge order, open
+  one pull request into the line per spec, run `scripts/client-merge-check.mjs`, bump the version surfaces to
+  0.49.0 on the line, move the wave's changelog lines into a `[0.49.0]` entry (on the line and on `main`), tag,
+  publish, and report the tag, the gaps and the client impact. (3) Spec 149 (G-008, G-010, G-012, then G-009) is
+  written (this pull request) and designs 149-D1 to D4 go to the owner; it is built next and ships as `v0.50.0`
+  (DECISIONS #701); spec 137 adds slice 6, the header's scroll
+  distance, to `v0.49.0`. (4) Then `v0.51.0` specs 150 and 153, `v0.52.0` specs 138 to 143, `v0.53.0` specs 144 to
+  148, `v0.54.0` specs 151 and 152 (DECISIONS #701).
+- **Waiting on the owner, none of it blocking the slices nobody sees.** Approval of each design for a visible
+  slice (the header system, the hero's media and second button, the pause controls, later the careers screens and
+  the consent banner). His word on the reversals listed in CR-049's intake (`06-change-control/intake-2026-11-21.md`
+  in the planning workspace): the child theme against BRD-D8, the SEO add-on against the market audit, analytics
+  and consent against OPS-D2. They are built as decided on 2026-11-21 unless he says otherwise. Whether the two
+  new add-ons are included or paid.
+
+| Gap | Effect | What | Wave | Spec | Slice | PR | Tag | State |
+|---|---|---|---|---|---|---|---|---|
+| G-001 | Low | A client fork with no `origin` is taken for the framework repository | 1 | 135 | 1 | #495 | | merged into `main` (`819f0be1`). Rests on nothing `main` gained after v0.48.1 (#661) |
+| G-002 | Low | `make:site` agent stubs still teach Spec Kit | 1 | 135 | 2 | #500 | | merged into `main` (`2e2a85ce`). Rests on #458 (the loop, constitution v2.0.0, `.claude/agents/`), which `main` gained after v0.48.1: carried to the line only with that commit, or it waits for `main` (#651 point 4) |
+| G-003 | High | Editor parity: 18 of 30 blocks preview by server render; the stub generates one | 1, rest after 3 | 136, 150 | 136: 3 (the standard, the stub, hero, cta, stat, team), 4 (copyright, newsletter, social share; posts, jobs, breadcrumbs and the form as records), and 5 to 9 for the five containers and the hero | #506 (slice 3), #523 (slice 4) | | slice 3 merged into `main` (`d4944df5`): block kinds, the parity tests and gate, `make:block` in place by default, hero, cta, stat and team edited like their page (DECISIONS #671, #678); slice 4 merged into `main` (#523, `2ded672a`: copyright, newsletter, social share in place; posts, jobs, breadcrumbs, the form as records; DECISIONS #682); the five containers are G-004's row; the hero, slice 9, is to come |
+| G-004 | High | Tabs, accordion, carousel, modal and drawer cannot hold blocks | 1 | 136 | 5 (accordion), 6a (tabs), 6b (tabs advance, design D-1 approved), 7 (carousel), 8a (modal), 8b (drawer), design D-2 approved | 5: #534; 6a: #550; 7: #557; 6b: #558; 8a: #566 | | slice 5 merged into `main` by #534: the accordion holds items that hold blocks (DECISIONS #683); 6a merged into `main` by #550: tabs hold tab blocks, a tab list with keys, fragments and a phone accordion from one view script, old tabs unchanged until Convert (DECISIONS #748; follow-ups in #551); 7 merged into `main` by #557: a carousel holds slides that hold any blocks, old carousels print as before and migrate when opened; 6b merged into `main` by #558: tabs advance by themselves with a Pause button, off by default, and tabs that hold blocks take the kit's look (FR-035, design D-1; DECISIONS #753); 8a merged into `main` by #566: a modal holds any blocks in the look of design D-2, stops what plays in it when it closes, and an old one migrates when opened (DECISIONS #754); 8b built, for its pull request: a drawer holds any blocks on the same shared parts, on the side chosen (DECISIONS #755), and closes this row with 8a (spec: DECISIONS #672, #675) |
+| G-005 | High | No renderer prints the block wrapper attributes (anchor, align, class) | 1 | 136 | 1 (anchor, alignment, class), 2a (margin, padding, colour), 2b (the bands on section blocks: rests on spec 134, which the line does not carry, so it lands on `main` and is not cherry-picked) | #496 (slice 1), #511 (slice 2a) | | slice 1 merged into `main` (`93bf6321`): anchor, alignment and class reach the page (DECISIONS #670, #676); 2a merged into `main` (#511, `be865838`: margin, padding, colour; DECISIONS #680); 2b to come |
+| G-006 | High | A generated client theme has no tokens, block styles or header system | 1 | 135 | 3, 4 | #504 (slice 3), #509 (slice 4) | | slice 3 merged into `main` (`1e6ca459`), rests on nothing the tag lacks; the child theme re-check passed (#660, #663). Slice 4 (the favicon under a child, FR-016) merged into `main` (#509, `9520ae1d`); rests on spec 134, on `main` only, not carried to the line |
+| G-007 | High | The generated site plugin boots nothing and cannot build a block | 1 | 135 | 5 | #512 | | slice 5 merged into `main` (#512, `c96f5ed8`; DECISIONS #662, #665, #666). Rests on nothing `main` gained after v0.48.1 that the tag lacks |
+| G-008 | High | List blocks read one post type, titles only, no picker | `v0.50.0` | 149 | 1 | | | specced: a record picker on core's Query Loop; `corex/posts` and `corex/projects` retire from the inserter, saved copies render (DECISIONS #722). Waits on spec 136 slice 4 (it rewrites `posts/index.js`); rests on spec 136 slices 1, 2a, 3 and 4. No drawing needed |
+| G-009 | High | No visitor-side filters for a list | `v0.50.0` if on `main` with slices 1 to 6, else the next tag | 149 | 7a, 7b, 8 | | | specced: a filter bar inside the Query Loop, a GET form first, term ids in the address, `noindex` (DECISIONS #728). Waits on drawing 149-D4. Slice 7 is split: 7a the bar and term filter, 7b year and status |
+| G-010 | High | Carousel: text slides, fixed timing, no ticker | `v0.50.0` | 149 | 2, 3, 4 | | | specced: items from slides, a Query Loop or a Gallery (#723); sizes, controls, loop, timing, edge fade (#724); a ticker mode with Pause always shown (#725). Slice 2 rests on spec 136 slice 7; drawings 149-D1 and 149-D2 approved by the owner 2026-12-22 (DECISIONS #752, `design/handoffs/spec-149-carousel.md`, `spec-149-ticker.md`), so 3 and 4 wait on no drawing; slice 3 also takes an opening slide, room beside a centred row's ends and arrows a theme may lay over the slides (#767); a saved carousel keeps its layout and gains only the Pause button and larger controls (#724) |
+| G-011 | Medium | Hero: one button, no media background, lazy image | 1 | 136 | 9 | | | spec written; the hero drawing (D-3) approved 2026-11-23 (DECISIONS #677, `design/handoffs/spec-136-hero.md`); the design system gained its scrim tokens, icons, 44px link and the drawer on 2026-12-22 (DECISIONS #751), so nothing blocks slice 9. 9a (layouts, second action, image delivery, scrim, slot) is built on `spec/136-slice-9a-hero`; 9b is the video and its Pause button |
+| G-012 | Medium | No reveal on scroll, no count-up | `v0.50.0` | 149 | 5, 6 | | | specced: count-up on `corex/stat` and the attribute `data-corex-count-up` (#727); reveal as a block setting that never hides content without the script (#726). Drawing 149-D3 approved by the owner 2026-12-22 (DECISIONS #752, `design/handoffs/spec-149-motion.md`), so neither waits on it. Slice 6 also lets a client theme start a reveal at 0 and a block reveal as the page opens, both off in CoreX (DECISIONS #768). Their motion tokens are new keys with literal defaults, not `main`'s spec 121 durations |
+| G-013 | High | Header system: panels beside the menu, three breakpoints, no utility menu or language slot | 1 | 137 | all six: 1 one width, 2 language switcher, 3 mega menu item, 4 phone menu (4a, 4b, 4c), 5 utility menu, search and patterns (5a, 5b, 5c), 6 the header scroll distance (DECISIONS #698, from #701) | spec: #493; 1: #520; 2: #522; 3: #535; 4a: #542; 4b: #543; 4c: #544; 5a: #547; 5b and 5c: #549 (#548 closed, its commits carried by #549); 6: #546 | | merged into `main`, complete with #544 (2026-12-13). Spec `4d0a2b8d`; every drawing approved by the owner on 2026-11-22 (`design/handoffs/header-system.md`, DECISIONS #696). Slice 1 `fbe03540` (DECISIONS #692, #699, #704); 2 `78b00c0e` (#703); 3 by #535 (#705, #706, #738; follow-ups #536, #537); 4a `40b4119d` (#739); 4b `d28dbf95` (#740, #741); 4c #544 (#742); 5a `9101efb3` (#745); 5b and 5c `bbf9e0c9` (#746, #747: the search button keeps WordPress's names, decided 2026-12-10 on the owner's delegation); 6 `f7d82393` (#744). Rests on spec 136's base (#496, #506, #511) and spec 121 (#470). Polish left for later: the switcher keeps the kit's `ink` on a header an owner gives light text (#746); no search without script (#747) |
+| G-014 | Medium | Breadcrumbs print Home and the title only | `v0.51.0` | 150 | | | | open: the visible trail moved from spec 144 to 150; the `BreadcrumbList` data stays with 144 (DECISIONS #701) |
+| G-015 | Medium | No in-page section navigation | `v0.51.0` | 150 | | | | open (DECISIONS #701) |
+| G-016 | Medium | Blocks print images with no `srcset` or size | `v0.51.0` | 150 | | | | open (DECISIONS #701) |
+| G-017 | Medium | Article parts missing (reading time, contents, author box, related) | `v0.51.0` | 150 | | | | open (DECISIONS #701) |
+| G-018 | Low | No pattern, template, post type or taxonomy generator | `v0.54.0` | 151 | | | | open (DECISIONS #701) |
+| G-019 | Low | Copyright sentence cannot be edited | `v0.51.0` | 150 | | | | open (DECISIONS #701) |
+| G-020 | Medium | No declarative post type, taxonomy and field registration | `v0.54.0` | 151 | | | | open (DECISIONS #701) |
+| G-021 | Medium | Portfolio kit cannot be relabelled or reshaped | `v0.54.0` | 151 | | | | open (DECISIONS #701) |
+| G-022 | Medium | No people record | 2 | 143 | | | | open |
+| G-023 | Medium | Settings: no list type, no live binding (the admin field control knows `textarea` and `json`; no setting declares them) | 2 | 143 | | | | open |
+| G-024 | Medium | An editor-built form cannot take a file | 2 | 138 | | | | open |
+| G-025 | Medium | Captcha: opt-in for code forms, script not deferred or tied to consent, no notice helper (the silent refusal on half-set keys is fixed on `main`) | 2, consent half in 3 | 138, 145 | | | | open |
+| G-026 | High | A stored submission answered 502 when its email failed | 2 | 122 (revamp R3.9), 138 for what is left | | #446 | | fixed on `main`, in no release: it is revamp work, so the line cannot carry it (#651) and it ships with `main`'s own tag. Left for 138: say at launch when production mail is still held |
+| G-027 | High | Forms fail on pages cached longer than the nonce lives | 2 | 138 | | | | open |
+| G-028 | Medium | Form runtime: steps, conditions, error summary, ids | 2 | 138 | | | | open |
+| G-029 | Medium | Forms hand-off: no webhook, no `dataLayer` push (campaign capture is on `main`, unreleased) | 2 | 138 | | | | open |
+| G-030 | Medium | Public write routes without a rate limit or nonce: newsletter subscribe, careers apply, bookings request, and the four account routes of `corex-profile` | 2 | 138 | | | | open |
+| G-031 | Medium | Privacy: no WordPress exporter or eraser, no blocked-attempts log, anonymising leaves files, no retention for subscribers or applications (submission retention is on `main`, unreleased) | 2 | 142 | | | | open |
+| G-032 | High | Mail: `wp_mail` is the only provider; no DNS check, no bounces | 2 | 139 | | | | open |
+| G-033 | High | The private upload folder is closed on Apache and IIS only; no nginx rule, no probe (files are now served through a viewer check) | 2 | 142 | | | | open |
+| G-034 | High | Newsletter block subscribes with no topic, so nothing is ever sent | 2 | 140 | | | | open |
+| G-035 | High | Newsletter journey and sending (pages, expiry, headers, batches) | 2 | 140 | | | | open |
+| G-036 | High | Careers has no visitor side: no job fields, templates, application block or `JobPosting` (three taxonomies exist) | 2 | 141 | | | | open |
+| G-037 | Low | Blog reading analytics receive no events | 3 | 145 | | | | open |
+| G-038 | High | No SEO output of any kind | 3 | 144 | | | | open |
+| G-039 | High | Agent readiness is scored but not written; two read-only abilities (spec 123 made them public to MCP) | 3 | 146 | | | | open |
+| G-040 | High | No analytics, consent banner or consent signal | 3 | 145 | | | | open |
+| G-041 | High | No security headers or enforced hardening (seven checks that only read) | 3 | 147 | | | | open |
+| G-042 | High | No Polylang or WPML support | 3, rules from 1 | 148 | | | | open |
+| G-043 | Medium | The client site workflow has no speed, accessibility or secret checks | then | 152 | | | | open |
+| G-044 | Low | No uninstall routine | then | 152 | | | | open |
+| G-045 | Low | Docs describe an `I18nHandler` and an Interactivity rule the code does not have | then | 152 | | | | open: the `I18nHandler` half is done by spec 137 slice 2 (`docs/internal/COREX-FRAMEWORK.md` and `COREX-EMAIL-ADDON.md` describe the `LanguageSource`, DECISIONS #9 marked, #703); the Interactivity rule stays with spec 152 |
+| G-046 | High | No role between Editor and Administrator for a marketing team (Site Editor for parts, menus and synced patterns only) | `v0.51.0` | 153 | | | | open (DECISIONS #701) |
+| G-047 | Medium | No editor profile per role and post type (core patterns, locking, code editor, allowed blocks) | `v0.51.0` | 153 | | | | open (DECISIONS #701) |
+| G-048 | High | A child of the CoreX theme cannot hide the parent's patterns and templates from the editor | 1 | 135 | 6 (after slice 5) | #515 | | slice 6 merged into `main` (#515, `22770c01`): the parent's patterns are hidden and custom templates are completed (DECISIONS #664, #667, #668); hiding the parent's templates is withdrawn and goes to spec 153, v0.51.0 (DECISIONS #701); rests on nothing the tag lacks |
+| G-049 | Medium | A theme cannot ship synced patterns, menus or starter pages (`wp corex seed`) | `v0.51.0` | 153 | | | | open (DECISIONS #701) |
+| G-050 | Medium | No pattern parity check in the client workflow stub | `v0.51.0` | 153 | | | | open (DECISIONS #701) |
+| G-051 | High | The hero takes no child block, so a site block cannot sit inside its media and scrim | 1 | 136 | 9 (with G-011) | | | spec written (DECISIONS #679); addendum board D-3a approved (DECISIONS #681); the slot is built in slice 9a, with G-011 |
+| G-052 | Medium | Repeatable items in a locked section, if content-only mode cannot add or reorder them (conditional) | `v0.51.0` | 153 | | | | open (DECISIONS #701) |
+| G-053 | Low | No pre-publish checks (alt text, sample text, empty required fields) | `v0.51.0` | 153 | | | | open (DECISIONS #701) |
+| G-054 | Medium | The language switcher cannot print only the other language's name (a toggle) | 1 | 137 | 2 | #522 | | merged into `main` with spec 137 slice 2 (`78b00c0e`): FR-032a (DECISIONS #697), drawing step 2a approved by the owner on 2026-11-23 (DECISIONS #702), built as the switcher's toggle form (#703) |
+| G-055 | High | A client site on Azure DevOps gets no CI from `make:site`, and a pipeline-built package ships a site plugin's blocks unbuilt | 1 or 2 | 135 | 7, 8, 9, 10 | | | specced (DECISIONS #669, #712, #713): v0.49.0 if a building slot frees before wave 1's last slice, else v0.50.0; slice 10 (Playwright) v0.50.0 at the earliest |
+| G-056 | Medium | An accordion item cannot have a picture in its header or start open, and an accordion cannot always keep one item open | `v0.50.0` | 136 | 10a (open at first, keep one open), 10b (the picture) | | | specced (DECISIONS #769): 10a waits on nothing and is built between spec 149's slices; 10b waits on drawing D-4, not drawn yet, which the owner approves |
+
+State is one of: open, specced (the spec is on `main`), built (every slice on `main`), released (in the tag
+named), not fixed (with the reason beside it). A row with two specs is released when both are.
+
 **The revamp, where it stands on 2026-11-11.** Released: stage 0 (R0.1 to R0.4) and R1.1 (v0.47.0,
 v0.48.0). Merged, not released: R3.2 (spec 118, #439), R3.4 (spec 119, #440), R3.1 (spec 117, #438), R3.9
 (spec 122, #446) and R3.11 (spec 120, #447). The last three were built on 2026-10-23 to 26 and sat unmerged (two of
@@ -49,18 +237,81 @@ Codex) until both agreed nothing was left, brought up to date with each other, a
 reviews changed is in each spec's DECISIONS entries, as dated "Amended 2026-11-11" paragraphs (#420, #422, #423,
 #450 to #457, #470 to #477). The release plan now follows the CoreX loop: a visible story is designed in Claude Design
 and approved first, a spec ends in slices, and nothing merges without the review steps.
-- **Spec 121, tokens and type (R2.1)**, branch `spec/121-tokens-and-type`: built 2026-10-23 to 26, never run on
-  CI, no pull request yet. Being finished: main merged in, the Arabic catalogue completed for the strings main
-  added since, the right-to-left line height that #454 introduced, and the review's test gaps. The native Arabic
+- **Spec 121, tokens and type (R2.1)**, branch `spec/121-tokens-and-type`: built 2026-10-23 to 26, finished to
+  2026-11-15, pull request #470. Main was merged in; the catalogue was drafted for the strings main added
+  (825 entries on 2026-11-11, 67 more on 2026-11-15, each marked `# Drafted`); the right-to-left line height that
+  #454 introduced and the review's test gaps are done. The native Arabic
   review of the catalogue (`specs/121-tokens-and-type/arabic-review.md`) is the owner's and gates the tag.
-- **Spec 124, modes and login protection (R3.8)**, branch `spec/124-modes-and-login`: spec, plan and tasks, plus
-  the code a session left uncommitted on 2026-10-26, pushed as found (commit 34294b63, "not reviewed, not tested").
-  Next: a review of it against its tasks and today's main, then its slices under the CoreX loop.
+- **Spec 134, the CoreX theme in CoreX colours (R2.2)**, branch `spec/134-theme-graphite-brass`, draft pull
+  request #471: rewritten 2026-11-15. The owner rejected a recolour of today's layout and approved a **visitor
+  kit** in the CoreX design system: foundations, 30 components, 28 blocks, 13 page templates, light and dark,
+  English and Arabic (DECISIONS #639; `design/handoffs/visitor-kit.md`). Spec 134 builds its first layer in five
+  slices: tokens; base elements and section styles (the brass button, the dark band and the brass band,
+  DECISIONS #640); the logo set; the theme preview; release notes. The spec merged as #471. **Slice 1** (the
+  palette, the kit's custom colours and shadows bound to the brand contract, no text on brass in white, DECISIONS
+  #641) is merged (#472, `e990d8da`). **Slice 2** (the brass button, links, focus and selection; the quiet, dark
+  and brass bands, registered by corex-ui only where the theme can draw them, DECISIONS #642; corex-ui's style sheet now loads
+  for visitors, #643; the 48px control height, #644; the band pages' byte budgets, #645) is merged (#473,
+  `5e74ec05`). **Slice 3** (the logo set the owner approved on 2026-11-16, `design/handoffs/spec-134-logo-set.md`:
+  light and dark lockups, stacked lockups, a knockout, the favicon set; the login's lockup follows its card; the
+  theme links the favicon when the site has no icon, DECISIONS #647) is merged (#475, `8b737a87`); the design
+  system's Logos group follows it (Version 12). **Slice 4** (the theme preview: `npm run theme:preview`, a palette
+  fingerprint and its test, a new `screenshot.png`; DECISIONS #638 amended) is merged (#479, `0b8b3296`). **Slice 5**
+  (the R2.2 changelog section, the branding guide, before and after captures in `specs/134-theme-graphite-brass/evidence/`)
+  is merged (#481, `6055afa6`): **R2.2 is complete on `main`**, unreleased, with three follow-ups merged since (#483,
+  #484, #485). The tag waits for R2.1's
+  native Arabic review and for the Muva and Perego sessions to read the client impact. The kit's components, blocks and templates need later
+  specs, and the release order in the planning workspace needs a change request (not written from here).
+- **Spec 124, modes and login protection (R3.8)**: re-planned for the CoreX loop in twelve slices, server first
+  (DECISIONS #520 to #526; the 2026-10-26 code on `spec/124-modes-and-login` is a source to port from, not a base).
+  Slice 1 (Forms paused as a mode, one gate for Maintenance and Forms paused, the Assistant's chat kept open and its
+  hand-off refused, the abilities) is merged (#463, `4c30bc19`); chosen from the command line until slice 8's
+  mode cards. Slice 2 (`noindex` on development and staging sites, following the environment
+  rather than the mode; a mode change asks page-cache plugins to clear their pages) is merged (#465, `f6b45eb0`,
+  DECISIONS #625). Slice 3 (sign-in privacy: values keyed with the site's secret, old ones counted until they age
+  out, the account or "unknown username", one fingerprint on the panel and the notice, old lockout notices rewritten
+  by the first schema data step; DECISIONS #626, #627) is merged (#466). Slice 4 (the three login switches, read
+  from and written to the previous release's two keys; recovery without a command line; DECISIONS #628) is merged
+  (#467, `c83fa394`). Slice 5 (the login settings route saves only what a request changes and refuses with the range;
+  one shared trusted-proxy rule with the command line, no `/0`, at most 100, one spelling; writes one at a time under
+  a named lock; a stored `/0` list reported by Hardening; DECISIONS #629 and its 2026-11-13 amendment) is on
+  `spec/124-slice-5-login-settings-route`, merged (#468), and is not to be released before slice 10 (DECISIONS #628).
+  Slice 6 (the lockout release routes, `POST corex/v1/security/lockouts/{id}/release` and `.../release-all`: a
+  lockout named by its stored row, every active row of its username and network ended, its failures no longer
+  counted, recorded in the activity log by account or fingerprint; 409 when nothing is left to end; the panel drawn
+  on load from the same rows; DECISIONS #630) is merged (#469). Slice 7 (the flow block notices: the test-site
+  notice from the mail gate, the paused panel with the owner's message and back-by line, drawn after load from the
+  503 too; DECISIONS #650; design approved 2026-11-15, `design/handoffs/spec-124-slice-7-flow-notices.md`) is
+  merged (#482, `6207ba64`). Slice 10 (the Login Protection tab, the Lockouts panel's Release buttons, one set of
+  words for the Overview and the Operations summary; `design/handoffs/spec-124-slice-10-login-protection.md`) is
+  merged (#569). Slice 8 (the mode cards, what a mode does before it is applied, the two launch phrases, a history
+  that names what was overridden, the Setup Wizard's launch step and the command line on the same rules;
+  `design/handoffs/spec-124-slice-8-modes.md`) is built on `spec/124-slice-8-modes`, reviewed twice with the findings fixed (DECISIONS #774); it
+  also rewrites the stale sentence that told a Staging owner search engines "should be discouraged". The owner's recorded rounds for slice 7 and for spec 134's
+  look and logo are in the review library (`.agent-review/`). The designs of slices 9 and 11 are approved; they
+  are next. A release cut before slice 8 merges would still ship that stale sentence.
 - **Spec 129 slice 3** (CoreX Assistant: a time asked for once, a line the server writes, `required_if`), PR
-  #456, DECISIONS #617 to #619: open, not reviewed in this pass.
-- **Spec 130, the docs on their own host**, draft (DECISIONS #620, ROADMAP §13 "Public hosts"). Waits on three
-  steps outside the repository: verify the domain on GitHub, point `corex-docs` at `mustafashaaban.github.io`
-  as DNS only, then set the custom domain.
+  #456, DECISIONS #617 to #619: merged into `main` 2026-12-22 (`be500a50`), unreleased. Reviewed again 2026-12-22 and its findings fixed (a listener that fails no
+  longer leaves the claim unsettled; older zone names; a `required_if` field written with a hyphen or a capital;
+  the order of the answers).
+- **Three drawings approved by the owner (2026-12-22, DECISIONS #772):** spec 124 slice 10 (login protection; it
+  blocks a tag from `main`, #628) is being built on `spec/124-slice-10-login-screens`; then spec 124 slices 8, 9 and
+  11 (modes, messages for visitors, hardening); then **spec 154**, the landing page of `corex.mustafashaaban.com`
+  (`specs/154-product-site/spec.md`). Measured for 154: the site cannot be committed here, because `sites/**` belongs to clients and no release
+  may carry a file there, so it gets its own repository.
+- **Spec 130, the docs on their own host** (DECISIONS #620, #622, ROADMAP §13 "Public hosts"). Slice 1 is
+  branch `spec/130-docs-own-host` (2026-11-12): the docs build reads its address from GitHub Pages and the
+  published site is checked after every deploy; merged 2026-12-22 (#464). The switch was made the same day, on the
+  owner's yes: the docs are at `https://corex-docs.mustafashaaban.com/` with HTTPS enforced, and an old
+  `github.io/corex/` address redirects to the same page (the docs workflow's own check passed). Slice 2, branch
+  `spec/130-slice-2`: the admin's links, the README and the docs build's defaults name the new address. One step is
+  left for the owner, `switch.sh`'s first stage: verify `mustafashaaban.com` on GitHub. The other four hosts still
+  reach the owner's server through Cloudflare's proxy.
+- **Specs 131 and 132, the staging host and the update channel**, drafts (DECISIONS #623, #624, #791, ROADMAP §13 "Public
+  hosts" steps 2 and 4). Spec 131 slice 1 is done (2026-12-22, the owner's yes): staging runs v0.48.1 behind Cloudflare
+  Access, and its checks are in the spec. Next is slice 2, his watched installation from CoreX → Releases; CI installs each
+  push to `main` after that. Spec 132 follows: a release tag's package reaches `corex-updates.mustafashaaban.com` by the
+  server's own fetch.
 - **Spec 110, deploy to production from the local admin**, draft PR #417: waits on the owner's three
   questions (how production is backed up, which reopens spec 107's decision 4; whether production needs a
   configuration line before it accepts a deploy; whether the sites' packaging scripts are retired). Nothing
@@ -87,7 +338,7 @@ owed is not code: an installation run by v0.46.1 on a shared host, watched; then
 |---|---|---|---|
 | [103](specs/103-submissions-inbox-export/spec.md), the submissions inbox and its exports | every slice | three tasks: T045, T043b, and T074b (to whom a notification went, which the server does not record) | the tasks file |
 | [104](specs/104-form-contract-and-protection/spec.md), a code-defined form's wording, markup and protection | all four slices | complete | nothing |
-| [105](specs/105-submission-trash-restore-delete/spec.md), trash, restore and delete a submission | slices 1 to 4 of six | slices 5 and 6 have a heading in `tasks.md` and no tasks | `/speckit-tasks` for slice 5: anonymizing removes the files and the second copy of the answers |
+| [105](specs/105-submission-trash-restore-delete/spec.md), trash, restore and delete a submission | slices 1 to 5 of six (slice 5: anonymizing removes the files and every copy, DECISIONS #771) | slice 6 has a heading in `tasks.md` and no tasks | slice 6: WordPress's personal data export and erasure. The drawer's own Anonymize button waits for a drawing |
 | [106](specs/106-reply-email-experience/spec.md), replies sent as designed emails | slices 1 to 4 of seven. Slice 1: the reply box says when delivery is off and where to switch it on, the pane says what happened to a reply, and the reply is kept on the submission (DECISIONS #305). Slice 2: a reply leaves in the standard design with a plain-text version (#308). Slice 4, built before 3 because the client sites waited for it: a site gives its emails its own colours, logo and footer, or its own template (#311). Slice 3: the reply is written in an editor with bold, italic, lists and links, and Preview shows the email the server will send (#313); a reply that was begun is kept as that person's draft until it is sent or discarded (#320) | slice 11, the email saying what it is, which waits on the owner's answer; then 6. Slice 5 is built: a site names who its replies are from (#357), and its first half before it: a reply that did not go can be sent again (#328). Slice 10 is built: a reply is sent in the conversation the person already has, or as a new email (#325). Slice 8 is built: the header is a band of the card and a logo of any shape is held to 180 by 48 (#322). Slice 9 is built: a reply starts with "Re: " and the form's name (#323). Stories 8 to 11 came from the owner's reading of live replies on 2026-10-12 (#321) | story 11's answer |
 | [107](specs/107-release-from-admin/spec.md), a release installed from the admin | all six slices (DECISIONS #307, #310 for the last three) | built; the first installation on a shared host (Perego, 2026-10-18) stranded in maintenance, fixed on the branch above (#369) | an installation of that fix on a shared host, watched, and its record read |
 | [108](specs/108-loading-states/spec.md), the admin shows what is coming while it loads | all six slices | complete | nothing |
@@ -95,11 +346,10 @@ owed is not code: an installation run by v0.46.1 on a shared host, watched; then
 
 What to know before resuming each:
 
-- **Spec 105, slice 5.** `WpSubmissionsReader::anonymizeForRetention()` removes a submission's
-  answers and leaves its uploaded files on disk, where nothing can find them again. This is a
-  defect a site has today and is under "Open, and not hidden".
-  `SubmissionTrashService::forgetTiedData()` already removes a submission's files and its email
-  copies, and has to be called before the answers that name the files are removed.
+- **Spec 105, slice 6.** `SubmissionAnonymizer` takes the files, the emails' records and the stored
+  data of the submissions a person may see, the trash included. The eraser needs the same without a
+  person's view of the inbox. A row of the mail log is tied to no submission, so removing it by
+  address is this slice's.
 - **Spec 109.** From the owner's report of 2026-10-11 on the first client site: Import, Export
   and Migrations on CoreX → Data each take one model at a time. He answered its five questions
   "as recommended" (DECISIONS #306): "migrate" meant moving records between installs, so
@@ -132,6 +382,12 @@ No dependency pull request is open. **Node 22.22 is the floor** for building (DE
 older Node 22 prints a warning and builds.
 
 ## Recently landed
+
+**The Settings save that said nothing** (2026-11-17, branch `fix/settings-secret-removal-flake`, DECISIONS #646):
+the flaky "a saved secret can be removed" browser test was a real defect. A Settings save kept its result in one
+place per person, so a second save (another tab, or the other browser-test worker signed in as the same
+administrator) overwrote it before its page was drawn. Each save now waits under its own id, carried by the form
+and its redirect.
 
 **Merged, not released, 2026-11-10 and 11.** #458 (the CoreX loop), #457 (public hosts), #452 to #455 (admin
 checkboxes, activity time contrast, the shell line height, the inbox dates), and the revamp releases above. Their
@@ -199,7 +455,20 @@ withdrawn (#602): the Config engine reads only loaded options, so a saved secret
 - Slice 2 (same branch, same PR) built Perego's revision 2 and the owner's additions: paid fallbacks, the
   time picker, channel-led fields, the CoreX → Assistant screen (T014 to T019). Perego can switch once a
   release carries it.
-- Next: the owner's word on merging this slice.
+- Slices 1 and 2 merged as PR #449 (`7ef4d31c`, 2026-11-10). **Slice 3** (branch `spec/129-assistant-slice-3`,
+  DECISIONS #617 to #619, T020 to T025): a time one visitor asked for is hidden from the next, claimed with
+  `INSERT IGNORE` in the callback's new `prepare()` step and freed when its request is binned or deleted; the
+  team's time line written by the site with `wp_date()`; `required_if` in the forms engine and its runtime,
+  replacing `required_for`. Verified 2026-11-10 on a scratch WordPress (port 8957, database `corex_wslots`):
+  Pest unit 3,705 green; integration 1,538 green, 1 skipped (including the claim race on the real options
+  table and trash, restore and delete through the inbox's own trash store); Jest 1,580 green; Playwright
+  `assistant.spec.js` 5 green (a time hidden from the next visitor, a stale list refused and refreshed); the
+  quality suite's checks on CoreX → Assistant. Not done: two truly simultaneous HTTP requests (`php -S` serves
+  one at a time; the race is proven by a claim written the moment `prepare()`'s own claim reaches the
+  database); a German site by hand (the line is drawn through `Corex\Mail\SiteLanguage` as CoreX emails are).
+  Guards: clean-code, wp, test and docs run on the diff; their should-fix items are fixed (a pending claim of a
+  request that died goes stale after 15 minutes, `TeamClock` and `StoredCallbackSlot` out of the provider).
+- Slice 3 merged into `main` 2026-12-22 (#456, `be500a50`), on the owner's word. Not built: calendar sync, reminders.
 
 **Spec 122, flows that stay live and route to people** (2026-10-26, branch `spec/122-live-flows`, DECISIONS #470
 to #479): revamp release R3.9, six stories (US-FLW-01, 03, 04, 07, US-VIS-01, 02), built under the owner's
@@ -249,6 +518,18 @@ active on a new site and drafts on an upgraded one; new flows are bound to two; 
 send theirs through `DesignedEmails` on the shared mailer. `MailRequest` takes an optional `plainText`. Left for
 R3.12: the rich editor, the five-section navigation, the log viewer, named-event routing. A newsletter preferences
 page does not exist, so the preferences link appears only where a site gives one.
+
+**Spec 121, tokens and type** (2026-10-23 to 2026-11-15, branch `spec/121-tokens-and-type`, DECISIONS #460 to
+#468): revamp release R2.1, seven stories (US-BRD-02, 03, 04, 08, 09, US-NFR-02, US-DOC-07), built under the
+owner's 2026-10-21 mandate. One brand contract with a test over the admin, email and theme copies; Light and
+System-light one admin; the theme draws its own spacing, type scale, radius and motion (every template moves,
+screenshots in `specs/121-tokens-and-type/evidence/`); Arabic pages in IBM Plex Sans Arabic; interface labels in
+Space Grotesk; the navy logo removed; an Arabic catalogue for every CoreX string, loaded even under the CoreX theme,
+and an Arabic proof in the quality job; the Foundations page written from the tokens. One pull request against
+`main`, not merged or tagged by this session. Owed: the native Arabic review of the catalogue before R2.1 ships
+(NFR-D3, `specs/121-tokens-and-type/arabic-review.md`); Perego's session checks its Arabic forms before taking the
+release (TC-NFR-02-06); the theme's colours, shadows and logo set, and the Foundations page's navy rows, change in
+R2.2.
 
 **Spec 123, an agent works on a CoreX site through MCP** (2026-10-25, branch `spec/123-agent-abilities`,
 DECISIONS #500 to #513): Claude, or any MCP agent, reads a CoreX site and installs a release, so the owner no
@@ -396,6 +677,8 @@ Owed: the owner sends the detection rule in
 `specs/111-generator-tag/contracts/detection-rule.md` to `enthec/webappanalyzer` (it asks for ten
 public CoreX sites) or to Wappalyzer's suggestion form.
 
+
+**Merged, not released.** The advisories of 2026-12-01 to 2026-12-04 (DECISIONS #732): thirteen closed with patched releases (`cross-spawn`, `minimatch`, `glob` 14, `terser`, `http-proxy-middleware`, `fast-xml-parser`, `ws`, the last with an override for the copy `@php-wasm/node` pins), a bounded exception for `glob` 7 (review by 2027-02-28), and the four `simple-git` exceptions renewed to 2027-01-15. **That debt is paid (DECISIONS #734, same day):** `@wordpress/env` 12.3.0 is installed, `simple-git` is 4.2.0, the four exceptions are deleted and the gate passes with one exception, `glob` 7. `wp-env start` was measured against Docker on 11.16.0 and on 12.3.0 with the same result (table in #734), the 183 built files are byte-identical, and Dependabot #422 and #450 are closed in its favour. The configuration file is renamed `.wp-env.json`, so `npm run env:start` reads it (DECISIONS #735), and it maps the root autoloader and what it names, so CoreX starts in the container (DECISIONS #736). `release/gap-line` will be cut from `v0.48.1`, whose lockfile is older than this pass, than #734 and than #514, so the line needs all three carried to it before its first pull request, or this check is red there. Of 183 built files, 181 are byte-identical and two change by a version string; the notes are under `[Unreleased]` → Security in `CHANGELOG.md`.
 
 **Merged, not released.** The advisories of 2026-11-09 (DECISIONS #514): overrides for `qs`, `glob` 14, `minimatch` 11 and `isomorphic-git`, and a bounded exception for `deepmerge`, which has no fixed release. The built files are byte-identical; the notes are under `[Unreleased]` → Security in `CHANGELOG.md`.
 
@@ -745,13 +1028,21 @@ Earlier releases are in [`CHANGELOG.md`](CHANGELOG.md), each with its decisions.
 
 ## Next
 
-The revamp comes first, in its release plan's order, under the CoreX loop (AGENTS.md):
-1. Spec 121 (R2.1) to a pull request, reviewed and green; the owner's native Arabic review before its tag.
-2. A release of what is merged (R3.1, R3.2, R3.4, R3.9, R3.11), once the owner accepts what is visible in it and
-   the Muva and Perego sessions have read its client impact.
-3. Spec 124 (R3.8): review the saved work, then its slices.
-4. The CoreX design system in Claude Design, made from `main`'s tokens once R2.1 lands: no later visible release
-   starts without its screens drawn there and approved.
+**The Blackstone gap programme runs beside the revamp** (owner, 2026-11-21): its own "Now" and "Next" are at the
+top of "In flight", with the table of every gap. It releases from `release/gap-line`, not from `main` (DECISIONS
+#651), so nothing below is loosened by it.
+
+The revamp comes first on `main`, in its release plan's order, under the CoreX loop (AGENTS.md). As of 2026-11-20 `main`
+holds R2.1, R2.2 (complete), R3.1, R3.2, R3.4, R3.9, R3.11 and spec 124 (R3.8) slices 1 to 7, all unreleased:
+1. Spec 124 slice 10 is merged (#569), so its hold on the tag is lifted (DECISIONS #628). Slices 8, 9 and 11 are next;
+   their drawings are approved (DECISIONS #772).
+2. Before the tag: the owner's native Arabic review (`specs/121-tokens-and-type/arabic-review.md`, now with the
+   drafts of 2026-11-16, 2026-11-20 and 2026-12-22); the owner's acceptance of what is visible (recorded review rounds are in
+   the local review library, `.agent-review/`); the Muva and Perego sessions told the client impact (the
+   changelog's Unreleased sections); the client merge check (`scripts/client-merge-check.mjs`, run on 2026-11-20:
+   `CODEOWNERS` for both, and five agent-instruction files Perego edited on purpose, no product code).
+3. Then the next stage 2 release (R2.3 onwards), each designed on the approved visitor kit
+   (`design/handoffs/visitor-kit.md`) before it is built.
 
 Outside the revamp, [`ROADMAP.md`](ROADMAP.md) §17 lists the candidates in order. **M3 (navigation and template
 parts) and M4 (the company-page contract)** are the substantive product direction; everything else on that list
@@ -1059,10 +1350,20 @@ Each is stated with the file that records it in [`PROJECT-STATUS.md`](PROJECT-ST
   `FieldResolver` picks `AcfFieldDriver` when ACF is there, for a submission's answers too.
   ACF is not in this repository, so whether it drops a backslash as WordPress's own meta
   write did was not run, and the driver is not changed.
-- **Anonymizing a submission leaves its uploaded files on disk.** The retention panel's
-  "Anonymize" removes the answers, which are what name the files, and not the files. Nothing can
-  find them afterwards. It is spec 105's fifth slice, not started; deleting a submission for good
-  from the trash does remove its files.
+- **Files left by an anonymizing run before spec 105 slice 5 are still on disk.** Those runs removed
+  the answers that named the files. Finding them and asking the owner is a screen of its own
+  (US-INB-04), which needs an approved drawing.
+- **A captured email that went through the mail queue is not found from its submission** (the queue's
+  attempt id is not the capture's). It goes with the 30-day limit on captured mail.
+- **The mail log keeps a line for each email a form defined in code sent**, with its address and
+  subject, after its submission is anonymized or deleted, until it is 180 days old (DECISIONS #794).
+  Spec 105 slice 6 removes them by address.
+- **Forgetting a submission's emails slows as Email Studio's records grow**: about a second for each
+  email at 20,000 stored attempts. They are deleted after 180 days (DECISIONS #794), so only a site
+  that sends that many in the time reaches it. A run of 500 could outlast one request, and
+  the activity entry is written at its end. Look attempts up by an indexed key, and record in batches.
+- **The WebP copy the media add-on makes of an uploaded picture is not checked.** The add-on deletes
+  it with the picture; if the server refuses that one file, nothing says so.
 - **Installing a release from the admin has not been run on a shared host.** It is built and
   tested over real folders and on a WordPress of its own (spec 107). The first installation on
   the kind of host it is for has not been made, and a site reaches the release that carries it
@@ -1107,22 +1408,19 @@ Each is stated with the file that records it in [`PROJECT-STATUS.md`](PROJECT-ST
   set it (DECISIONS #250).
 - Three browser specs are excluded from a fresh-install run — two block-editor specs and the flow
   builder. The list lives in `tests/e2e/playwright.config.js` with the evidence for each.
-- **`npm run env:start` appears not to read `wp-env.json`.** The script is `wp-env start` with no
-  `--config`, and `@wordpress/env` 11.16.0 looks for `.wp-env.json` (`lib/config/parse-config.js`).
-  Read from the source, not run: no Docker run was made. If it holds, the wp-env setup guide
-  starts a WordPress with none of CoreX mapped. `README.md` and
-  `docs/internal/COREX-FRAMEWORK.md` also still say wp-env matches CI, which uses none.
+- **wp-env is measured by hand only.** No workflow starts it. `tests/wp-env-config.test.js` holds
+  `.wp-env.json` to the root autoloader's paths, but that CoreX starts in the container was measured
+  against Docker on 2026-12-06 (DECISIONS #736) and is not repeated by CI. The add-ons are mapped for
+  their classes and not activated there; the theme is activated by hand, again after a `wp-env reset`.
 - **The hidden `/wp-admin/` 404 is distinguishable from a real one by its inline styles.** It carries
   block styles for CoreX blocks that are not on the page; a real 404 does not. Structurally
   unreachable from here — `wp_should_load_separate_core_block_assets()` returns false on `is_admin()`
   before its own filter runs. Measured in DECISIONS #222.
-- Five bounded dependency exceptions, each with a named upstream trigger (DECISIONS #227, #244, #514). Four are
-  on `simple-git` and its argument parser, two of them rated critical: it runs when a developer
-  starts wp-env, the fix is in a major `@wordpress/env` cannot use yet, and what it is given comes
-  from `wp-env.json` in this repository. They are reviewed on 2026-11-30. The `sprintf-js` and
-  `braces` exceptions were removed when GitHub withdrew their advisories (2026-10-22, 2026-10-23).
-  The fifth is `deepmerge` 4.3.1 (low, no fixed release; Jest merges its configuration with it), reviewed
-  on 2027-01-31.
+- No bounded dependency exception is left (2026-12-22, DECISIONS #749). The last, `glob` 7.2.3 (DECISIONS #732), was
+  deleted when its advisory was narrowed to `glob` 14.0.0 to 14.0.5. The four on
+  `simple-git` and its argument parser, two of them rated critical, were deleted on 2026-12-06 when
+  `@wordpress/env` 12 brought `simple-git` 4 (DECISIONS #734). The `sprintf-js`, `braces` and `deepmerge`
+  exceptions were removed when GitHub withdrew their advisories (2026-10-22, 2026-10-23, 2026-11-16).
 - **One override holds a package above what its parents ask for**: `postcss-selector-parser` at
   7.1.6, in the root and in `docs-app`. `@wordpress/scripts` 36 did not retire it as expected:
   `cssnano` 6 still asks for 6.x. Three more hold `js-yaml`, `smol-toml` and `katex` at patched

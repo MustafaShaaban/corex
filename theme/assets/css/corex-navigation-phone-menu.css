@@ -1,0 +1,137 @@
+.corex-mobile-menu {
+	padding-inline: var(--wp--preset--spacing--40);
+	color: var(--wp--preset--color--ink);
+}
+
+.corex-mobile-menu__head {
+	min-block-size: 3.5rem;
+	gap: var(--wp--preset--spacing--25);
+}
+
+.corex-mobile-menu__head > .wp-block-navigation-overlay-close {
+	margin-inline-start: auto;
+}
+
+.corex-header .wp-block-navigation__responsive-container.is-menu-open .corex-mobile-menu__head {
+	position: sticky;
+	z-index: var(--wp--custom--z--sticky);
+	inset-block-start: 0;
+}
+
+.corex-header .wp-block-navigation:not(.has-background) .corex-mobile-menu__head {
+	background-color: var(--wp--preset--color--surface);
+}
+
+.corex-mobile-menu .corex-mobile-menu__nav,
+.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation__container {
+	gap: 0;
+	align-items: stretch;
+	inline-size: 100%;
+}
+
+.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation-item,
+.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation-item__content {
+	inline-size: 100%;
+}
+
+.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation__container > .wp-block-navigation-item {
+	border-block-end:
+		var(--wp--custom--border--width--thin) solid
+		var(--wp--preset--color--surface-strong);
+}
+
+.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation-item__content {
+	display: flex;
+	align-items: center;
+	box-sizing: border-box;
+	min-block-size: 3rem;
+	padding-block: var(--wp--preset--spacing--20);
+	padding-inline: 0;
+	color: inherit;
+	font-family: var(--wp--preset--font-family--heading);
+	font-weight: 600;
+	line-height: 1.3;
+	text-align: start;
+	white-space: normal;
+}
+
+:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) .corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation-item__content {
+	font-family: var(--wp--preset--font-family--arabic);
+	letter-spacing: 0;
+}
+
+.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation-item__content:hover {
+	color: var(--wp--preset--color--accent-dark);
+}
+
+.corex-mobile-menu .corex-mobile-menu__nav .has-child {
+	position: relative;
+	flex-wrap: wrap;
+}
+
+.corex-mobile-menu .corex-mobile-menu__nav .has-child > .wp-block-navigation-submenu__toggle {
+	flex: 1 1 100%;
+	padding-inline-end: var(--wp--preset--spacing--40);
+}
+
+.corex-mobile-menu .corex-mobile-menu__nav .has-child > .wp-block-navigation-submenu__toggle[aria-expanded="true"] {
+	color: var(--wp--preset--color--accent-dark);
+}
+
+.corex-mobile-menu .corex-mobile-menu__nav .has-child > .wp-block-navigation__submenu-icon {
+	position: absolute;
+	inset-block-start: calc(3rem / 2);
+	inset-inline-end: 0;
+	inline-size: 1em;
+	block-size: 1em;
+	margin: 0;
+	transform: translateY(-50%);
+	pointer-events: none;
+}
+
+.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation__submenu-icon svg {
+	inline-size: 100%;
+	block-size: 100%;
+}
+
+.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation__submenu-icon svg,
+.corex-mobile-menu .corex-mega-menu__caret {
+	transform: rotate(-90deg);
+}
+
+[dir="rtl"] .corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation__submenu-icon svg,
+[dir="rtl"] .corex-mobile-menu .corex-mega-menu__caret {
+	transform: rotate(90deg);
+}
+
+.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation-submenu__toggle[aria-expanded="true"] ~ .wp-block-navigation__submenu-icon svg,
+.corex-mobile-menu .corex-mobile-menu__nav .corex-nav__trigger[aria-expanded="true"] > .corex-mega-menu__caret {
+	transform: none;
+}
+
+.corex-mobile-menu .corex-mobile-menu__nav .has-child > .wp-block-navigation-submenu__toggle[aria-expanded="false"] ~ .wp-block-navigation__submenu-container {
+	display: none;
+}
+
+.corex-mobile-menu .corex-mobile-menu__nav .has-child > .wp-block-navigation__submenu-container {
+	position: static;
+	flex-basis: 100%;
+	inline-size: 100%;
+	min-inline-size: 0;
+	margin: 0;
+	padding-block: 0 var(--wp--preset--spacing--30);
+	padding-inline: var(--wp--preset--spacing--30) 0;
+	border: 0;
+	background-color: transparent;
+	color: inherit;
+	box-shadow: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+	.corex-mobile-menu .corex-mobile-menu__nav .wp-block-navigation__submenu-icon svg {
+		transition:
+			transform var(--wp--custom--motion--duration--base)
+			var(--wp--custom--motion--easing--standard);
+	}
+}

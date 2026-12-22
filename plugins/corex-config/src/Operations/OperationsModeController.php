@@ -21,7 +21,7 @@ defined('ABSPATH') || exit;
  * {@see AdminGuard} (capability + nonce). It hands the request to {@see ModeChangeService}, which
  * holds the rules (spec 101), and redirects (POST-redirect-GET) back to Operations & Security with
  * what the service reported. It never fakes a change, never renames WordPress core, and cannot lock
- * the operator out (maintenance always lets signed-in admins through — see {@see MaintenanceGuard}).
+ * the operator out (maintenance always lets signed-in admins through: see {@see MaintenanceGuard}).
  */
 final class OperationsModeController
 {
@@ -30,8 +30,8 @@ final class OperationsModeController
 
     private const SCREEN = 'corex-operations-security';
 
-    /** The modes that also need "Run dangerous actions". */
-    private const DANGEROUS_MODES = [OperationsMode::PRODUCTION, OperationsMode::MAINTENANCE];
+    /** The modes that also need "Run dangerous actions" (spec 117; Forms paused: spec 124, DECISIONS #520). */
+    public const DANGEROUS_MODES = [OperationsMode::PRODUCTION, OperationsMode::MAINTENANCE, OperationsMode::FORMS_PAUSED];
 
     /** The `corex_return` value that sends the answer back to the Setup Wizard. */
     public const RETURN_SETUP = 'setup';
@@ -39,6 +39,7 @@ final class OperationsModeController
     public function __construct(
         private readonly AdminGuard $guard,
         private readonly ModeChangeService $changes,
+        private readonly ?PageCachePurge $pageCaches = null,
     ) {
     }
 
@@ -55,9 +56,12 @@ final class OperationsModeController
 
         $mode = isset($_POST['corex_mode']) ? sanitize_key(wp_unslash($_POST['corex_mode'])) : '';
 
-        // Production opens the site to everyone and Maintenance closes it: both also need "Run
-        // dangerous actions" (spec 117, FR-003). The command line has no person and keeps its rules.
+        // Production opens the site to everyone, Maintenance closes it and Forms paused closes every
+        // public form: each also needs "Run dangerous actions" (spec 117, FR-003; spec 124, FR-004c).
+        // The mode in force changes nothing, so it is answered rather than refused. The command line
+        // has no person and keeps its rules.
         if (in_array($mode, self::DANGEROUS_MODES, true)
+            && ! $this->changes->isInForce($mode)
             && ! $this->guard->verifiedPost(self::NONCE, self::ACTION, CorexAbility::RUN_DANGEROUS_ACTIONS, self::SCREEN)) {
             $this->refuse(sprintf(
                 /* translators: %s: the name of a CoreX ability, "Run dangerous actions". */
@@ -66,17 +70,18 @@ final class OperationsModeController
             ));
         }
 
-        // The controller reads the request and reports the outcome. What the outcome is — which
-        // confirmation a mode owes, whether anything changed, whether a launch is blocked — is
+        // The controller reads the request and reports the outcome. What the outcome is (which
+        // confirmation a mode owes, whether anything changed, whether a launch is blocked) is
         // decided by the service, so the command line is held to exactly the same rules.
         $result = $this->changes->apply(new ModeChangeRequest(
             mode: $mode,
             actorId: get_current_user_id(),
             now: new DateTimeImmutable('now'),
-            acknowledged: isset($_POST['corex_confirm']) && $_POST['corex_confirm'] === '1',
+            acknowledged: $this->ticked($mode),
             phrase: isset($_POST['corex_confirm_phrase'])
                 ? sanitize_text_field(wp_unslash($_POST['corex_confirm_phrase']))
                 : '',
+            seenBlockers: $this->seenBlockers(),
         ));
 
         // The result's status is the screen's own vocabulary. "Unchanged" stays distinct from
@@ -86,10 +91,39 @@ final class OperationsModeController
         // and the same history row, and the answer goes back to the wizard.
         $return = isset($_POST['corex_return']) ? sanitize_key(wp_unslash($_POST['corex_return'])) : '';
         if ($return === self::RETURN_SETUP) {
-            $this->redirectToSetup($result->status);
+            $this->redirectToSetup($result);
         }
 
-        $this->redirect($result->status, $result->applied, $result->proposed);
+        $this->redirect($result);
+    }
+
+    /**
+     * Whether the box of this very mode was ticked. Without scripts every mode's box is on the page,
+     * so a tick carries its mode and never confirms another. `1` is the value of the form before
+     * spec 124 drew the cards, which showed one box at a time.
+     */
+    private function ticked(string $mode): bool
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- handle() verified the nonce before anything is read.
+        $ticked = isset($_POST['corex_confirm']) ? (array) wp_unslash($_POST['corex_confirm']) : [];
+        $ticked = array_map(static fn (mixed $value): string => is_scalar($value) ? sanitize_key((string) $value) : '', $ticked);
+
+        return $mode !== '' && (in_array($mode, $ticked, true) || in_array('1', $ticked, true));
+    }
+
+    /**
+     * The blockers the person was shown, or null when the form did not say.
+     *
+     * @return list<string>|null
+     */
+    private function seenBlockers(): ?array
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- handle() verified the nonce before anything is read.
+        $seen = $_POST[ModePanel::SEEN_FIELD] ?? null;
+
+        return is_string($seen)
+            ? array_values(array_filter(array_map(sanitize_key(...), explode(',', (string) wp_unslash($seen)))))
+            : null;
     }
 
     /** The standard refusal, at HTTP 403, with a way back to the screen. */
@@ -111,44 +145,58 @@ final class OperationsModeController
      * Back to the wizard: its Done step after a change, its launch step when a confirmation is still
      * owed or the launch was refused, with the outcome to say.
      */
-    private function redirectToSetup(string $status): void
+    private function redirectToSetup(ModeChangeResult $result): void
     {
+        $isDone = in_array($result->status, [ModeChangeResult::SAVED, ModeChangeResult::UNCHANGED], true);
+
         wp_safe_redirect(add_query_arg([
             'page'         => 'corex-setup',
-            'corex_step'   => in_array($status, ['saved', 'unchanged'], true) ? 'done' : 'launch',
-            'corex_status' => $status,
-        ], admin_url('admin.php')));
+            'corex_step'   => $isDone ? 'done' : 'launch',
+            'corex_status' => $result->status,
+        ] + $this->startedBlocking($result), admin_url('admin.php')) . $this->fragment($result));
         exit;
     }
 
     /**
-     * Back to the screen, saying what happened — and, when a confirmation is still owed, proposing
-     * the mode that owes it.
+     * Back to the Environment tab, saying what happened and, when a confirmation is still owed,
+     * proposing the mode that owes it, so a person without scripts lands on its question.
      *
-     * `mode` is what makes the form usable without JavaScript. The operator picks Production,
-     * submits, and the confirmation they never saw is missing; rather than a dead end, they land
-     * back on the form with Production proposed and its confirmation on screen. Two steps, and the
-     * second one asks the right question. With JavaScript the swap happened inline and this path is
-     * never taken.
-     *
-     * `corex_mode` (the applied mode, for the notice) and `mode` (the proposed mode, for the form)
-     * are separate arguments on purpose: one describes what happened, the other what to offer next,
-     * and a redirect can legitimately need to say both.
+     * `corex_mode` (what was applied) and `mode` (what to offer next) are separate arguments: a
+     * redirect can need to say both.
      */
-    private function redirect(string $status, string $mode = '', string $propose = ''): void
+    private function redirect(ModeChangeResult $result): void
     {
-        $args = ['page' => 'corex-operations-security', 'corex_status' => $status];
-        if ($mode !== '') {
-            $args['corex_mode'] = $mode;
-        }
-        if ($propose !== '') {
-            $args['mode'] = $propose;
-            // The mode form lives in the Environment section; landing anywhere else would leave
-            // the operator to find it again (FR-002).
-            $args['tab'] = 'environment';
-        }
+        $clearing = $result->status === ModeChangeResult::SAVED ? $this->pageCaches?->lastClearing() : null;
 
-        wp_safe_redirect(add_query_arg($args, admin_url('admin.php')));
+        wp_safe_redirect(add_query_arg(array_filter([
+            'page'               => self::SCREEN,
+            'tab'                => 'environment',
+            'corex_status'       => $result->status,
+            'corex_mode'         => $result->applied,
+            'mode'               => $result->proposed,
+            'corex_inherited'    => $result->wasInherited ? '1' : '',
+            'corex_cache'        => implode(',', $clearing['asked'] ?? []),
+            'corex_cache_failed' => implode(',', $clearing['failed'] ?? []),
+        ]) + $this->startedBlocking($result), admin_url('admin.php')) . $this->fragment($result));
         exit;
+    }
+
+    /**
+     * A change that did not happen leads to the sentence that says so, wherever it is on the page
+     * and with scripts off too.
+     */
+    private function fragment(ModeChangeResult $result): string
+    {
+        return in_array($result->status, [ModeChangeResult::SAVED, ModeChangeResult::UNCHANGED], true)
+            ? ''
+            : '#' . ModePanel::REFUSAL_ID;
+    }
+
+    /** @return array<string,string> the checks that began to block since the page was opened */
+    private function startedBlocking(ModeChangeResult $result): array
+    {
+        $keys = array_column($result->startedBlocking, 'key');
+
+        return $keys === [] ? [] : ['corex_started' => implode(',', $keys)];
     }
 }

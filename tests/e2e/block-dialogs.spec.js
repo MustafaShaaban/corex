@@ -47,7 +47,7 @@ const BODY =
 const LAST_LINE = 'The last line';
 
 /**
- * More than a window fits, as the block's Content box takes it: text with no element around it,
+ * More than a window fits, as a block saved before it held blocks has it: text with no element around it,
  * so nothing but the dialog's own padding comes after the last line.
  */
 const LONG_BODY =
@@ -64,7 +64,7 @@ const LONG_BODY_LINK_FIRST = `<a href="#first-line">${ FIRST_LINE }</a> ${ LONG_
 /** The smallest side, in CSS pixels, of something meant to be pressed (WCAG 2.2, 2.5.8). */
 const SMALLEST_TARGET = 24;
 
-/** The share of the window's width a dialog may take: `92vw` in both stylesheets. */
+/** The share of the window's width a dialog may take. At both widths here D-2 gives each of them less. */
 const WIDEST = 0.92;
 
 const WINDOWS = [
@@ -577,7 +577,11 @@ for ( const block of BLOCKS ) {
 				await expect(
 					page.getByText( block.attributes.triggerLabel )
 				).toBeHidden();
-				await expect( dialog.getByText( '×' ) ).toBeHidden();
+				await expect(
+					dialog.locator(
+						'[data-corex-modal-close], [data-corex-drawer-close]'
+					)
+				).toBeHidden();
 			} );
 		} );
 

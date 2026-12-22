@@ -12,10 +12,12 @@ declare(strict_types=1);
 
 use Brain\Monkey\Functions;
 use Corex\Config\Overview\OverviewModel;
-use Corex\Config\Security\LoginProtection\LoginAddressState;
+use Corex\Config\Security\LoginProtection\LoginProtectionSummary;
+use Corex\Config\Security\LoginProtection\LoginSwitches;
 
 beforeEach(function () {
     Functions\when('__')->returnArg();
+    Functions\when('_x')->returnArg();
 });
 
 /** A site with every state fact set, overridden per test. */
@@ -25,7 +27,7 @@ function stateFacts(array $overrides = []): array
         'mailFrom' => true,
         'insights' => ['key' => true, 'latest' => ['status' => 'good', 'score' => 95, 'summary' => 'Fast.']],
         'captcha'  => ['active' => true, 'driver' => 'turnstile', 'keys' => true],
-        'login'    => LoginAddressState::HIDDEN,
+        'login'    => LoginProtectionSummary::of(new LoginSwitches(true, true, true), false),
     ], $overrides);
 }
 
@@ -63,17 +65,18 @@ it('says the captcha is configured only with its add-on on, a provider and both 
     'a provider with a key missing' => [['active' => true, 'driver' => 'recaptcha', 'keys' => false], 'Keys missing'],
 ]);
 
-it('reads the login protection row from the Security Center', function (string $state, string $note) {
-    expect(integrationRows(stateFacts(['login' => $state]))['Login protection']['note'])->toBe($note);
-})->with([
-    'protection off' => [LoginAddressState::OFF, 'Off'],
-    'on, hidden' => [LoginAddressState::HIDDEN, 'On, login address hidden'],
-    'on, not hidden' => [LoginAddressState::REACHABLE, 'On, login address reachable'],
-    'on, recovery' => [LoginAddressState::RECOVERY, 'On, recovery active: login address reachable'],
-]);
+it('spec 124 FR-013: says login protection as one sentence with its tone', function () {
+    $login = LoginProtectionSummary::of(new LoginSwitches(true, true, false), false);
+
+    expect(integrationRows(stateFacts(['login' => $login]))['Login protection'])->toBe([
+        'label' => 'Login protection',
+        'note'  => 'Partly on: failed sign-ins not limited, login address private',
+        'tone'  => OverviewModel::TONE_WARNING,
+    ]);
+});
 
 it('says "Could not check" for a fact that could not be read, never a success', function () {
-    $rows = integrationRows(stateFacts(['insights' => null, 'captcha' => null, 'login' => null]));
+    $rows = integrationRows(stateFacts(['insights' => null, 'captcha' => null, 'login' => LoginProtectionSummary::unreadable()]));
 
     foreach (['Insights / PageSpeed', 'Captcha', 'Login protection'] as $label) {
         expect($rows[$label]['note'])->toBe('Could not check')

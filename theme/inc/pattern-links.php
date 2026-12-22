@@ -160,6 +160,27 @@ if (! function_exists('corex_pattern_button')) {
     }
 }
 
+if (! function_exists('corex_pattern_header_action')) {
+    /**
+     * The header's call to action as a serialized `core/buttons` block, or '' when there is no address (spec 137,
+     * FR-023): the label given, or "Get started" when it is ''.
+     *
+     * @param string $url   Address the action links to (the Brand primary action link).
+     * @param string $label Visible text (the Brand primary action label), '' for the default.
+     */
+    function corex_pattern_header_action(string $url, string $label): string
+    {
+        $button = corex_pattern_button($url, $label !== '' ? $label : __('Get started', 'corex'));
+        if ($button === '') {
+            return '';
+        }
+
+        return '<!-- wp:buttons {"className":"corex-header__cta","layout":{"type":"flex","verticalAlignment":"center"}} -->'
+            . '<div class="wp-block-buttons corex-header__cta">' . $button . '</div>'
+            . '<!-- /wp:buttons -->';
+    }
+}
+
 if (! function_exists('corex_pattern_social_links')) {
     /**
      * Serialized `core/social-link` blocks for the brand's social profiles (`brand.social_links`, comma-separated), or
@@ -251,5 +272,43 @@ if (! function_exists('corex_pattern_contact')) {
             'phone' => corex_pattern_anchor(corex_pattern_tel_url($value), $value),
             default => esc_html($value),
         };
+    }
+}
+
+if (! function_exists('corex_pattern_utility_menu')) {
+    /**
+     * The utility menu as it ships (spec 137 FR-036): a Navigation block named "Utility" that never folds, whose
+     * links are the brand settings' phone and email, in that order. '' when neither makes a link.
+     *
+     * @param string $phone Phone number from the brand settings.
+     * @param string $email Email address from the brand settings.
+     */
+    function corex_pattern_utility_menu(string $phone, string $email): string
+    {
+        $links = '';
+
+        foreach ([[$phone, corex_pattern_tel_url($phone)], [$email, corex_pattern_mailto_url($email)]] as [$label, $url]) {
+            if ($url === '') {
+                continue;
+            }
+
+            $links .= get_comment_delimited_block_content('navigation-link', [
+                'label'     => esc_html($label),
+                'url'       => $url,
+                'kind'      => 'custom',
+                'className' => 'corex-header__utility-link',
+            ], '');
+        }
+
+        if ($links === '') {
+            return '';
+        }
+
+        return get_comment_delimited_block_content('navigation', [
+            'overlayMenu' => 'never',
+            'ariaLabel'   => _x('Utility', 'navigation landmark label', 'corex'),
+            'className'   => 'corex-header__utility-list',
+            'layout'      => ['type' => 'flex', 'flexWrap' => 'wrap'],
+        ], $links);
     }
 }

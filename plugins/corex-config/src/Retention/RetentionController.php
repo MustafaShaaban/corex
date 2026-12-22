@@ -21,8 +21,9 @@ defined('ABSPATH') || exit;
  * `admin_post` handlers gated by the shared {@see AdminGuard} (capability + nonce). Pruning additionally
  * requires the confirmation box — it never deletes without an explicit preview + confirm — and an
  * action the form offers; anything else is refused before the retention service is reached. PRG redirects
- * back to the Submissions Inbox with a status and, after a prune, the action that ran and how many
- * submissions it handled, which is all the screen has to report the result from.
+ * back to the Submissions Inbox with a status and, after a prune, the action that ran, how many
+ * submissions it handled and how many it left because a file could not be removed, which is all the
+ * screen has to report the result from.
  */
 final class RetentionController
 {
@@ -86,8 +87,12 @@ final class RetentionController
         }
 
         $includeTest = isset($_POST['corex_include_test']) && $_POST['corex_include_test'] === '1';
-        $removed = $this->retention->prune($scope, $action, $includeTest);
-        $this->redirect('retention-pruned', ['corex_count' => $removed, 'corex_action' => $action]);
+        $run = $this->retention->prune($scope, $action, $includeTest);
+        $this->redirect('retention-pruned', [
+            'corex_count' => $run->applied,
+            'corex_left' => $run->leftForAFile,
+            'corex_action' => $action,
+        ]);
     }
 
     /** Saving the policy needs "Manage settings"; applying it "Run dangerous actions" (spec 117, FR-004). */

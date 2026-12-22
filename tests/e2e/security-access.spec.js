@@ -59,7 +59,7 @@ test( 'renders launch checklist login policy lockouts recovery and activity with
 	await expect(
 		page.getByRole( 'combobox', { name: 'Target mode' } )
 	).toHaveCount( 0 );
-	await expect( page.locator( '.corex-opsec__mode-form' ) ).toBeVisible();
+	await expect( page.locator( '[data-corex-mode-form]' ) ).toBeVisible();
 	await expect(
 		page.getByRole( 'button', { name: 'Apply mode' } )
 	).toBeVisible();
@@ -69,8 +69,7 @@ test( 'renders launch checklist login policy lockouts recovery and activity with
 	// worked, which is how a control with no effect stayed shipped. Recovery runs from the CLI by
 	// necessity: it exists for when the admin is unreachable, so no button here could perform it.
 	// Since spec 112 the panel shows the command in a field it can be copied from, beside the
-	// wp-config.php line for a host with no command line; the field, not a text match, because the
-	// command also appears in the login-policy warning.
+	// wp-config.php line for a host with no command line.
 	await page.goto(
 		'/wp-admin/admin.php?page=corex-operations-security&tab=login'
 	);
@@ -82,36 +81,6 @@ test( 'renders launch checklist login policy lockouts recovery and activity with
 	).toHaveCount( 0 );
 
 	expect( errors, `console errors:\n${ errors.join( '\n' ) }` ).toEqual( [] );
-} );
-
-test( 'always says where the login is, and warns before hiding the default endpoints', async ( {
-	page,
-} ) => {
-	// The owner has to leave this screen knowing where to sign in — saving hides wp-login.php and
-	// wp-admin, and used to say nothing about what replaced them. The address reflects the SAVED
-	// settings, so it is shown whether protection is on or off: it is always true.
-	await page.goto(
-		'/wp-admin/admin.php?page=corex-operations-security&tab=login'
-	);
-
-	await expect( page.getByText( 'Sign in at:' ) ).toBeVisible();
-	await expect(
-		page.locator( '.corex-security__login-url a' )
-	).toHaveAttribute( 'href', /^https?:\/\/.+/ );
-
-	// The warning is about what saving WILL do, so it tracks the checkboxes, not the saved state.
-	const enable = page.getByLabel( 'Enable failed-login protection' );
-	const hide = page.getByLabel( 'Hide wp-login.php and wp-admin' );
-	if ( ! ( await enable.isChecked() ) ) {
-		await enable.check();
-	}
-	if ( ! ( await hide.isChecked() ) ) {
-		await hide.check();
-	}
-	await expect( page.locator( '.corex-security__warning' ) ).toBeVisible();
-
-	await enable.uncheck();
-	await expect( page.locator( '.corex-security__warning' ) ).toHaveCount( 0 );
 } );
 
 test.describe( 'the Access REST workflow', () => {
@@ -302,6 +271,35 @@ test.describe( 'a hidden endpoint is indistinguishable from a page that was neve
 
 	const CONTROL = '/corex-definitely-not-a-page/';
 
+	/**
+	 * The body of `path` and of the control, asked one after the other. Other browser tests
+	 * publish pages while this file runs, and the header's page list draws every published page,
+	 * so a page published between the two requests made them differ (main's CI on 2026-11-20, a
+	 * band test's page in one list and not the other). The pair is asked again, at most three
+	 * times: a difference that is still there on the third asking is a real one.
+	 *
+	 * @param {import('@playwright/test').APIRequestContext} request The visitor's requests.
+	 * @param {string}                                       path    The address under test.
+	 * @return {Promise<{body: string, control: string}>} The two bodies.
+	 */
+	async function besideControl( request, path ) {
+		let pair;
+		for ( let asking = 0; asking < 3; asking++ ) {
+			const body = await (
+				await request.get( path, { maxRedirects: 0 } )
+			).text();
+			const control = await (
+				await request.get( CONTROL, { maxRedirects: 0 } )
+			).text();
+			pair = { body, control };
+			if ( body === control ) {
+				break;
+			}
+		}
+
+		return pair;
+	}
+
 	test( 'the default login and admin endpoints 404 without leaking a diagnostic', async ( {
 		request,
 	} ) => {
@@ -333,14 +331,9 @@ test.describe( 'a hidden endpoint is indistinguishable from a page that was neve
 	} ) => {
 		// wp-login.php is the endpoint that actually identifies a hidden login, so this one has to
 		// be exact. /wp-admin cannot be (see below).
-		const control = await (
-			await request.get( CONTROL, { maxRedirects: 0 } )
-		).text();
-		const login = await (
-			await request.get( '/wp-login.php', { maxRedirects: 0 } )
-		).text();
+		const login = await besideControl( request, '/wp-login.php' );
 
-		expect( login ).toBe( control );
+		expect( login.body ).toBe( login.control );
 	} );
 
 	// Reported from a production site on 2026-10-08, and two more found by probing: signed out,
@@ -351,10 +344,6 @@ test.describe( 'a hidden endpoint is indistinguishable from a page that was neve
 	test( 'no well-known address forwards a signed-out visitor to the hidden login', async ( {
 		request,
 	} ) => {
-		const control = await (
-			await request.get( CONTROL, { maxRedirects: 0 } )
-		).text();
-
 		for ( const path of [
 			'/wp-signup.php',
 			'/wp-register.php',
@@ -368,11 +357,8 @@ test.describe( 'a hidden endpoint is indistinguishable from a page that was neve
 
 		// wp-signup.php is a file WordPress has, so the answer is CoreX's: the page that was
 		// never there, exactly.
-		expect(
-			await (
-				await request.get( '/wp-signup.php', { maxRedirects: 0 } )
-			).text()
-		).toBe( control );
+		const signup = await besideControl( request, '/wp-signup.php' );
+		expect( signup.body ).toBe( signup.control );
 
 		// wp-register.php is not a file. Apache hands it to WordPress, and nginx answers a missing
 		// `.php` itself without asking WordPress: CI's does, and this test compared it with a

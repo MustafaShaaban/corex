@@ -46,6 +46,7 @@ use Corex\Cli\Routes\RouteList;
 use Corex\Cli\Routes\RoutesReader;
 use Corex\Cli\Site\FrameworkBaselineSource;
 use Corex\Cli\Site\GitFrameworkBaselineSource;
+use Corex\Cli\Site\ParentThemeTokens;
 use Corex\Cli\Site\SiteRepositoryResolver;
 use Corex\Cli\Site\SiteScaffolder;
 use Corex\Cli\Site\SiteScaffoldValidator;
@@ -116,11 +117,22 @@ final class CliServiceProvider extends ServiceProvider
             ),
         );
 
+        // spec 135, FR-012: a client theme is a child of the CoreX theme, and make:site lists the
+        // CoreX theme's tokens in it. Its theme.json is looked for in the repository the CLI runs
+        // from, then in the installed theme `corex`; read only when a theme is generated.
+        $this->container->singleton(
+            ParentThemeTokens::class,
+            static fn (): ParentThemeTokens => new ParentThemeTokens([
+                dirname(__DIR__, 3) . '/theme/theme.json',
+                self::installedCorexThemeJson(),
+            ]),
+        );
         $this->container->singleton(
             SiteScaffolder::class,
             fn (ContainerInterface $c): SiteScaffolder => new SiteScaffolder(
                 $c->make(StubRenderer::class),
                 dirname(__DIR__) . '/stubs',
+                $c->make(ParentThemeTokens::class),
             ),
         );
         // spec 102: make:site records the framework release it generates against, and places the
@@ -190,7 +202,7 @@ final class CliServiceProvider extends ServiceProvider
                 'handler' => function (array $args, array $assoc) use ($type): void {
                     $this->makeCommand()->run($type, $args, $assoc);
                 },
-                'definition' => [],
+                'definition' => $type === 'block' ? $this->makeBlockDefinition() : [],
             ];
         }
 
@@ -426,13 +438,11 @@ final class CliServiceProvider extends ServiceProvider
 
         $registrations['corex security reset-login'] = [
             'handler' => function (): void {
-                $securityReset = new SecurityResetLoginCommand(
-                    $this->container->make(\Corex\Config\Security\LoginProtection\LoginLockoutStore::class),
-                );
-
-                $securityReset->run();
+                // Built by the container, with the login settings store the screen's route writes
+                // through, so both take the same lock (spec 124, FR-015).
+                $this->container->make(SecurityResetLoginCommand::class)->run();
             },
-            'definition' => [],
+            'definition' => $this->resetLoginCommandDefinition(),
         ];
 
         $registrations['corex security trusted-proxies'] = [
@@ -525,6 +535,19 @@ final class CliServiceProvider extends ServiceProvider
     }
 
     /**
+     * What `wp corex security reset-login --help` says (spec 124, User Story 6 scenario 7).
+     *
+     * @return array{shortdesc: string, longdesc: string}
+     */
+    private function resetLoginCommandDefinition(): array
+    {
+        return [
+            'shortdesc' => __('Turn every CoreX login switch off and release active lockouts.', 'corex'),
+            'longdesc'  => __('Turns off hiding wp-login.php, hiding the admin from visitors who are not signed in, and limiting failed sign-ins, and puts the login address back to corex-login. Releases every lockout still in force and prints the wp-login.php address that works now. Users, passwords, roles and other settings are not changed. Without a command line, add define( \'COREX_LOGIN_UNGUARD\', true ); to wp-config.php instead: wp-login.php and the admin open again while the line is there, and nothing is saved. The line does not end a lockout; this command does.', 'corex'),
+        ];
+    }
+
+    /**
      * @return array{shortdesc: string, synopsis: list<array{type: string, name: string, optional: bool, description: string}>}
      */
     private function resetCommandDefinition(): array
@@ -568,17 +591,17 @@ final class CliServiceProvider extends ServiceProvider
                     'type'        => 'positional',
                     'name'        => 'mode',
                     'optional'    => false,
-                    'description' => __('development, staging, production, maintenance or coming-soon.', 'corex'),
+                    'description' => __('development, staging, production, coming-soon, forms-paused or maintenance.', 'corex'),
                 ],
                 $this->resetFlag(
                     'acknowledge',
-                    __('Confirm a mode that changes what visitors get: maintenance or coming-soon.', 'corex'),
+                    __('Confirm a mode that changes what visitors get: coming-soon, forms-paused or maintenance.', 'corex'),
                 ),
                 [
                     'type'        => 'assoc',
                     'name'        => 'phrase',
                     'optional'    => true,
-                    'description' => __('The typed confirmation for going live: PRODUCTION.', 'corex'),
+                    'description' => __('The typed confirmation for going live: PRODUCTION, or "GO LIVE ANYWAY" while a check still blocks it.', 'corex'),
                 ],
             ],
         ];
@@ -618,6 +641,31 @@ final class CliServiceProvider extends ServiceProvider
     }
 
     /**
+     * What `wp corex make:block --help` says, so `--records` can be found (spec 136, FR-014).
+     *
+     * @return array{shortdesc: string, synopsis: list<array<string, mixed>>}
+     */
+    private function makeBlockDefinition(): array
+    {
+        return [
+            'shortdesc' => __('Generate a complete CoreX block: block.json, its editor, its style sheet and its PHP renderer.', 'corex'),
+            'synopsis'  => [
+                [
+                    'type'        => 'positional',
+                    'name'        => 'name',
+                    'optional'    => false,
+                    'description' => __('The block\'s name in PascalCase, for example TeamMember.', 'corex'),
+                ],
+                $this->resetFlag(
+                    'records',
+                    __('Generate a block that shows records, previewed in the editor by its server render. Without it the block is edited in place and comes with its parity.json.', 'corex'),
+                ),
+                $this->resetFlag('force', __('Overwrite the block when it exists.', 'corex')),
+            ],
+        ];
+    }
+
+    /**
      * The framework files that carry a version header, a `COREX_*_VERSION` constant, or the docs
      * site's exported `CURRENT_VERSION`, stamped together by `wp corex version` so none of them
      * drifts from the release tag (spec 036). Missing candidates are filtered out, so a checkout
@@ -650,6 +698,21 @@ final class CliServiceProvider extends ServiceProvider
         }
 
         return array_values(array_filter($candidates, 'is_file'));
+    }
+
+    /**
+     * Where the installed theme `corex` keeps its theme.json (spec 135, FR-012): the second place
+     * make:site looks, after the repository's own `theme/`. Asked of WordPress, which knows the
+     * theme roots; the path is named even when no such theme is installed, so a failure can say
+     * where it looked.
+     */
+    private static function installedCorexThemeJson(): string
+    {
+        if (function_exists('wp_get_theme')) {
+            return wp_get_theme('corex')->get_stylesheet_directory() . '/theme.json';
+        }
+
+        return (defined('WP_CONTENT_DIR') ? WP_CONTENT_DIR : 'wp-content') . '/themes/corex/theme.json';
     }
 
     private function context(ConfigInterface $config): GeneratorContext

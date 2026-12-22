@@ -43,7 +43,7 @@ beforeEach(function () {
     $container->make(WpFlowStore::class)->registerPostType();
     $this->emailStore = $container->make(WpEmailStudioStore::class);
     $this->emailStore->registerPostType();
-    $this->posts = CreatedPosts::watch(WpFlowStore::POST_TYPE, 'corex_submission', WpEmailStudioStore::POST_TYPE);
+    $this->posts = CreatedPosts::watch(WpFlowStore::POST_TYPE, 'corex_submission', WpEmailStudioStore::POST_TYPE, 'corex_email_log');
     $this->transients = WatchedTransients::watch('corex_throttle_');
     $this->mail = MailDelivery::answerAs(MailDelivery::CAPTURE);
     add_filter('pre_wp_mail', '__return_false');
@@ -78,7 +78,7 @@ beforeEach(function () {
             'placement_snapshot' => ['type' => 'block'],
         ],
     ]));
-    $flowId = $created->get_data()['data']['flow']['id'];
+    $this->flowId = $flowId = $created->get_data()['data']['flow']['id'];
     $flows->publish(resendFlowRequest('POST', "/corex/v1/flows/{$flowId}/publish", ['expected_version' => 1], ['id' => $flowId]));
 
     $submitted = $container->make(FlowSubmissionController::class)->submit(
@@ -153,6 +153,63 @@ it('does not resend, and says why, when an older email\'s recipients cannot be w
         ->and($detail['resendable'])->toBeFalse()
         ->and($detail['not_resendable_reason'])->toBe('recipients_unknown')
         ->and($detail['kind'])->toBe('team_notification');
+});
+
+it('says there is no delivery record, and sends nothing, once the record is deleted (DECISIONS #794)', function () {
+    $attemptId = ($this->binding)()['attempt_id'];
+    $before    = count((new CapturedEmailRepository($this->emailStore))->latest(100));
+    wp_delete_post($this->emailStore->findBySlug('email_attempt', $attemptId)['id'], true);
+    $route = "/corex/v1/submissions/{$this->submissionId}";
+
+    $detail = rest_do_request(resendFlowRequest('GET', $route))
+        ->get_data()['data']['submission']['related_emails']['bindings']['team_notification'];
+    $log = resendFlowRequest('GET', "{$route}/email-log");
+    $log->set_query_params(['attempt_id' => $attemptId]);
+    $opened = rest_do_request($log);
+    $resent = ($this->resend)();
+
+    expect($detail['resendable'])->toBeFalse()
+        ->and($detail['not_resendable_reason'])->toBe('no_record')
+        ->and($detail['recipients'])->toBe(['team@example.com'])
+        ->and($opened->get_status())->toBe(422)
+        ->and(wp_json_encode($opened->get_data()))->toContain('180')
+        ->and($resent->get_status())->toBe(422)
+        ->and(wp_json_encode($resent->get_data()))->toContain('180')
+        ->and(count((new CapturedEmailRepository($this->emailStore))->latest(100)))->toBe($before);
+});
+
+it('says the same of a team email that never had a delivery record, its template being inactive (DECISIONS #794)', function () {
+    $template = $this->emailStore->findBySlug('email_template', 'resend-recipients');
+    $this->emailStore->update($template['id'], $template['name'], ['active_version' => null] + $template['payload']);
+    $submitted = Boot::app()->container()->make(FlowSubmissionController::class)->submit(
+        resendFlowRequest('POST', "/corex/v1/flows/{$this->flowId}/submit", ['email' => 'visitor@example.com'], ['id' => $this->flowId]),
+    );
+    $id = (int) $submitted->get_data()['data']['submission_id'];
+
+    $detail = rest_do_request(resendFlowRequest('GET', "/corex/v1/submissions/{$id}"))
+        ->get_data()['data']['submission']['related_emails']['bindings']['team_notification'];
+    $resent = rest_do_request(resendFlowRequest('POST', "/corex/v1/submissions/{$id}/resend", ['attempt_id' => $detail['attempt_id']]));
+
+    expect($detail['attempt_id'])->not->toBe('')
+        ->and($this->emailStore->findBySlug('email_attempt', $detail['attempt_id']))->toBeNull()
+        ->and($detail['not_resendable_reason'])->toBe('no_record')
+        ->and($resent->get_status())->toBe(422)
+        ->and(wp_json_encode($resent->get_data()))->toContain('There is no delivery record of this email');
+});
+
+it('still reads the record of a resend whose first email\'s record is deleted', function () {
+    $first  = ($this->binding)()['attempt_id'];
+    $second = ($this->resend)()->get_data()['data']['result']['attempt_id'];
+    wp_delete_post($this->emailStore->findBySlug('email_attempt', $first)['id'], true);
+
+    $studio = rest_do_request(resendFlowRequest('GET', '/corex/v1/email-studio'));
+    $listed = array_column($studio->get_data()['data']['attempts'], null, 'attempt_id');
+
+    expect($listed)->toHaveKey($second)
+        ->and($listed)->not->toHaveKey($first)
+        ->and($listed[$second]['parent_attempt_id'])->toBe($first)
+        ->and($listed[$second]['state'])->toBe('captured')
+        ->and($listed[$second]['subject'])->toBe('New submission');
 });
 
 it('takes the recorded recipients out when the submission is anonymised', function () {

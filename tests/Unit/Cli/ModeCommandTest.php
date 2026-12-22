@@ -23,6 +23,8 @@ use Corex\Config\Operations\PreviewAccess;
 use Corex\Config\Operations\ProductionLaunchService;
 use Corex\Config\Operations\ProductionReadinessSnapshotFactory;
 use Corex\Config\Security\HardeningChecks;
+use Corex\Environment\SiteEnvironment;
+use Corex\Tests\Fixtures\Operations\FixedHardeningFacts;
 use Corex\Tests\Fixtures\Operations\InMemoryPreviewAccessStore;
 
 beforeEach(function () {
@@ -41,10 +43,9 @@ beforeEach(function () {
         return true;
     });
     Functions\when('wp_get_environment_type')->justReturn(OperationsMode::STAGING);
-    Functions\when('is_ssl')->justReturn(false);
-    Functions\when('force_ssl_admin')->justReturn(false);
-    Functions\when('home_url')->justReturn('http://corex.test');
-    Functions\when('username_exists')->justReturn(12);
+    Functions\when('_n')->alias(static fn (string $one, string $many, int $n): string => $n === 1 ? $one : $many);
+    Functions\when('_x')->returnArg();
+    Functions\when('number_format_i18n')->alias(static fn ($n): string => (string) $n);
 
     $modes         = new OperationsMode();
     $this->store   = new OperationsModeStore($modes);
@@ -52,7 +53,7 @@ beforeEach(function () {
     $this->service = new ModeChangeService(
         $modes,
         $this->store,
-        new ProductionReadinessSnapshotFactory(new HardeningChecks()),
+        new ProductionReadinessSnapshotFactory(new HardeningChecks(), hardeningFacts: new FixedHardeningFacts()),
         new ProductionLaunchService($this->store),
         $this->preview,
     );
@@ -90,6 +91,27 @@ it('reports a declared mode as declared', function () {
         ->and($result->message)->not->toContain('inherited');
 });
 
+it('names the lock, not an inheritance, when nothing is stored under one (US-OPS-01)', function () {
+    $locked = new class implements \Corex\Support\Config\Source {
+        public function has(string $key): bool
+        {
+            return $key === 'app.env';
+        }
+
+        public function get(string $key): mixed
+        {
+            return 'production';
+        }
+    };
+    $modes = new OperationsMode();
+    $store = new OperationsModeStore($modes, new SiteEnvironment([[SiteEnvironment::BY_DOTENV, $locked]]));
+
+    $result = (new ModeCommand($this->service, $store, $modes))->execute('get', [], [], 0, $this->now);
+
+    expect($result->mode)->toBe(OperationsMode::PRODUCTION)
+        ->and($result->message)->toBe('Operations mode: production (set by APP_ENV).');
+});
+
 it('changes nothing when it reads the mode', function () {
     $this->command->execute('get', [], [], 0, $this->now);
 
@@ -116,7 +138,7 @@ it('puts the site into Coming soon when the acknowledgement is given, with the s
     expect($result->ok)->toBeTrue()
         ->and($result->shouldExitNonZero())->toBeFalse()
         ->and($result->mode)->toBe(OperationsMode::COMING_SOON)
-        ->and($result->message)->toContain('coming-soon')
+        ->and($result->message)->toBe('The site is now in Coming soon.')
         ->and($fromTheCommand)->toHaveCount(1)
         ->and($withoutTime($fromTheCommand))->toBe($withoutTime($fromTheScreen));
 });
@@ -130,7 +152,31 @@ it('refuses a mode that changes what visitors get without --acknowledge, changes
         ->and($result->message)->toContain('--acknowledge')
         ->and($this->store->isDeclared())->toBeFalse()
         ->and(modeCommandLog())->toBe([]);
-})->with([OperationsMode::COMING_SOON, OperationsMode::MAINTENANCE]);
+})->with([OperationsMode::COMING_SOON, OperationsMode::MAINTENANCE, OperationsMode::FORMS_PAUSED]);
+
+it('pauses forms with --acknowledge and leaves the pause again, writing the rows the screen writes (spec 124, FR-012)', function () {
+    $paused = $this->command->execute('set', ['forms-paused'], ['acknowledge' => true], 7, $this->now);
+    $left   = $this->command->execute('set', ['staging'], [], 7, $this->now);
+    $fromTheCommand = modeCommandLog();
+
+    // The same two changes, made the way the screen makes them, on a clean slate.
+    $GLOBALS['corex_test_options'] = [];
+    $this->service->apply(new ModeChangeRequest('forms-paused', 7, $this->now, acknowledged: true));
+    $this->service->apply(new ModeChangeRequest('staging', 7, $this->now));
+    $fromTheScreen = modeCommandLog();
+
+    $withoutTime = static fn (array $rows): array => array_map(
+        static fn (array $row): array => array_diff_key($row, ['time' => 0]),
+        $rows,
+    );
+
+    expect($paused->ok)->toBeTrue()
+        ->and($paused->mode)->toBe(OperationsMode::FORMS_PAUSED)
+        ->and($left->ok)->toBeTrue()
+        ->and($left->mode)->toBe(OperationsMode::STAGING)
+        ->and($fromTheCommand)->toHaveCount(2)
+        ->and($withoutTime($fromTheCommand))->toBe($withoutTime($fromTheScreen));
+});
 
 it('sets a mode that needs no confirmation without asking for one', function () {
     $result = $this->command->execute('set', ['development'], [], 7, $this->now);
@@ -163,6 +209,47 @@ it('goes live with the typed phrase and a user to record it against', function (
         ->and(modeCommandLog()[0]['user'])->toBe(7);
 });
 
+/** The command on a site where the named hardening facts fail. */
+function blockedModeCommand(OperationsModeStore $store, PreviewAccess $preview, string ...$failing): ModeCommand
+{
+    $modes = new OperationsMode();
+
+    return new ModeCommand(new ModeChangeService(
+        $modes,
+        $store,
+        new ProductionReadinessSnapshotFactory(new HardeningChecks(), hardeningFacts: new FixedHardeningFacts(...$failing)),
+        new ProductionLaunchService($store),
+        $preview,
+    ), $store, $modes);
+}
+
+it('names what blocks a launch and the phrase that goes over it, and changes nothing (FR-005, FR-012)', function (array $flags) {
+    $result = blockedModeCommand($this->store, $this->preview, 'ssl', 'fileEditDisabled')
+        ->execute('set', ['production'], $flags, 7, $this->now);
+
+    expect($result->shouldExitNonZero())->toBeTrue()
+        ->and($result->message)->toStartWith('2 checks still block going live: HTTPS')
+        ->and($result->message)->toEndWith('Nothing was changed. Fix them, or run it again with --phrase="GO LIVE ANYWAY".')
+        ->and(modeCommandLog())->toBe([]);
+})->with(['no phrase' => [[]], 'the clean phrase' => [['phrase' => 'PRODUCTION']]]);
+
+it('goes live over one blocker on its own phrase, saying which (FR-006, FR-012)', function () {
+    $result = blockedModeCommand($this->store, $this->preview, 'ssl')
+        ->execute('set', ['production'], ['phrase' => 'GO LIVE ANYWAY'], 7, $this->now);
+
+    expect($result->ok)->toBeTrue()
+        ->and($result->message)->toStartWith('The site is live. 1 blocker was overridden: HTTPS')
+        ->and(array_column(modeCommandLog()[0]['overridden'], 'key'))->toBe(['ssl']);
+});
+
+it('says the site is live after a clean launch, and what Forms paused would do before it is acknowledged (FR-012)', function () {
+    $paused = $this->command->execute('set', ['forms-paused'], [], 7, $this->now);
+    $live   = $this->command->execute('set', ['production'], ['phrase' => 'PRODUCTION'], 7, $this->now);
+
+    expect($paused->message)->toBe('Forms paused makes every form refuse visitors. Nothing was changed. Run it again with --acknowledge if that is what you intend.')
+        ->and($live->message)->toBe('The site is live.');
+});
+
 it('will not go live as nobody, and says how to name somebody', function () {
     // WP-CLI runs as user 0 unless told otherwise, and a launch is recorded against a person.
     // Without this the launch service throws; the command says what to do instead.
@@ -181,7 +268,7 @@ it('fails on a mode that does not exist, and lists the ones that do', function (
     expect($result->ok)->toBeFalse()
         ->and($result->shouldExitNonZero())->toBeTrue()
         ->and($result->message)->toContain('holiday')
-        ->and($result->message)->toContain('development, staging, production, maintenance, coming-soon')
+        ->and($result->message)->toContain('development, staging, production, coming-soon, forms-paused, maintenance')
         ->and(modeCommandLog())->toBe([]);
 });
 
@@ -221,4 +308,23 @@ it('fails on an action that is neither get nor set', function () {
 
     expect($result->ok)->toBeFalse()
         ->and($result->shouldExitNonZero())->toBeTrue();
+});
+
+it('succeeds with no flag at all when the site is already in a mode that would ask for one (FR-012)', function (string $mode) {
+    $GLOBALS['corex_test_options'][OperationsModeStore::OPTION] = $mode;
+
+    // Nobody (actor 0) and nothing acknowledged: a deploy script that runs again.
+    $result = $this->command->execute('set', [$mode], [], 0, new DateTimeImmutable());
+
+    expect($result->shouldExitNonZero())->toBeFalse()
+        ->and($result->message)->toStartWith('No change: the site was already in ')
+        ->and(modeCommandLog())->toBe([]);
+})->with([OperationsMode::MAINTENANCE, OperationsMode::PRODUCTION]);
+
+it('says that a mode only inherited is now chosen here, not that the site changed (FR-012)', function () {
+    $result = $this->command->execute('set', [OperationsMode::STAGING], [], 0, new DateTimeImmutable());
+
+    expect($result->shouldExitNonZero())->toBeFalse()
+        ->and($result->message)->toContain('The site stays in')
+        ->and(modeCommandLog())->toHaveCount(1);
 });

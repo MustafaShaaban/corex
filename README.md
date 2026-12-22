@@ -113,11 +113,12 @@ Corex is a WordPress framework: it runs inside a WordPress install. The monorepo
 source of truth and core is never committed. Two supported setups:
 
 ```bash
-# 1. Docker (matches CI)
+# 1. Docker (optional; CI does not use it)
 composer install        # wires the root PSR-4 autoloader (Corex\)
 npm install             # links the npm workspaces
 npm run build           # compiles blocks + admin JS
-npx wp-env start        # Docker WordPress matching CI (see wp-env.json)
+npm run env:start       # WordPress trunk in Docker from .wp-env.json: the four framework plugins active
+npx wp-env run cli wp theme activate corex
 
 # 2. Local WAMP/XAMPP — map the repo into wp/wp-content via junctions/symlinks
 # (see docs/en/00-getting-started/ and DECISIONS.md for the exact mapping procedure)
@@ -129,7 +130,7 @@ Verify the environment before building: `wp theme list` shows `corex`; `wp plugi
 
 ## Documentation
 
-### 📖 **<https://mustafashaaban.github.io/corex/>**
+### 📖 **<https://corex-docs.mustafashaaban.com/>**
 
 Published from `main` on every change by `.github/workflows/docs.yml`, which regenerates the class
 reference from source first so it cannot drift from the code.

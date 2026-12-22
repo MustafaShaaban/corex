@@ -183,6 +183,14 @@ describe( 'the list', () => {
 		);
 	} );
 
+	it( 'marks the count as loading only while its placeholder is shown', async () => {
+		expect( count().getAttribute( 'aria-busy' ) ).toBe( 'true' );
+
+		await answer( theList, ok( page( row( 41, 'Salma' ) ) ) );
+
+		expect( count().hasAttribute( 'aria-busy' ) ).toBe( false );
+	} );
+
 	it( 'keeps its rows while the next page is on its way, and the count waits with them', async () => {
 		await answer( theList, ok( page( row( 41, 'Salma' ) ) ) );
 

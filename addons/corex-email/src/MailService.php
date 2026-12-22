@@ -127,17 +127,18 @@ final class MailService
         }
 
         // keep() records the refusal itself when the email cannot be kept after all.
-        if ($decision === MailDecision::Refuse || $this->gate?->keep($message, $decision) === null) {
+        $captureId = $decision === MailDecision::Refuse ? null : $this->gate?->keep($message, $decision);
+        if ($captureId === null) {
             return $this->result('rejected', 'Not sent: this site keeps its mail, and there is nowhere to keep it.', $email, $missingVariables);
         }
 
-        return $this->result(MailResult::STATE_CAPTURED, 'Captured: kept in Email Studio, not sent.', $email, $missingVariables);
+        return $this->result(MailResult::STATE_CAPTURED, 'Captured: kept in Email Studio, not sent.', $email, $missingVariables, $captureId);
     }
 
     /** @param list<string> $missingVariables */
-    private function result(string $status, string $message, EmailMessage $email, array $missingVariables = []): EmailResult
+    private function result(string $status, string $message, EmailMessage $email, array $missingVariables = [], ?string $captureId = null): EmailResult
     {
-        return new EmailResult($status, $message, $this->log->record($status, $email, $missingVariables));
+        return new EmailResult($status, $message, $this->log->record($status, $email, $missingVariables), $captureId);
     }
 
     /**

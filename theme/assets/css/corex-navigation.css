@@ -1,33 +1,6 @@
-/**
- * CoreX navigation & footer presentation (Spec 058 / M3).
- *
- * Consumes M2 (Spec 057) theme.json tokens only — no raw color/size/font
- * literals (constitution Principle V). RTL-first via logical properties
- * (Principle VIII). Loaded only where a CoreX header/footer renders
- * (Principle VI); the mobile overlay + submenu a11y come from core navigation,
- * and mega panels are native <details> (usable with no JS).
- */
-
-/* Header shell ------------------------------------------------------- */
-
 .corex-header {
 	background-color: var(--wp--preset--color--surface);
 	color: var(--wp--preset--color--ink);
-
-	/* Never let the header force horizontal page scroll.
-	 *
-	 * Deliberately not applied to .corex-header__inner. That element is the
-	 * constrained child of a layout container, and core sizes it with
-	 * `.is-layout-constrained > :where(…)`, which has exactly this selector's
-	 * specificity — so which of the two wins is decided by stylesheet order
-	 * alone. Inline block styles print after this file on a normal front-end
-	 * request, so core won and the rule was already inert; when this sheet
-	 * loads as a <link> instead (core turns off on-demand block assets
-	 * whenever is_admin() is true, which includes the hidden /wp-admin 404),
-	 * the order inverted and the header stretched edge to edge. The inner
-	 * element cannot overflow a parent that is already capped at 100%, so the
-	 * guard belongs here only.
-	 */
 	max-inline-size: 100%;
 }
 
@@ -42,17 +15,43 @@
 	row-gap: var(--wp--preset--spacing--30);
 }
 
-/* Keep the brand at its logo width; let navigation wrap instead. */
 .corex-header .wp-block-site-logo {
 	flex: 0 0 auto;
 }
 
-/* Navigation links use the body font role and inherit header ink. */
 .corex-header__nav {
 	font-family: var(--wp--preset--font-family--body);
 }
 
-/* Visible, non-color-only focus on header controls (WCAG 2.2 AA). */
+.corex-header .wp-block-navigation__container:not(.is-menu-open *) {
+	gap: var(--wp--preset--spacing--10);
+}
+
+.corex-header
+.wp-block-navigation__container:not(.is-menu-open *) > .wp-block-navigation-item:not(.corex-mega-menu) > .wp-block-navigation-item__content {
+	display: inline-flex;
+	align-items: center;
+	box-sizing: border-box;
+	min-block-size: 2.5rem;
+	padding-inline: var(--wp--preset--spacing--25, var(--wp--preset--spacing--20));
+	border-radius: var(--wp--custom--radius--sm);
+	font-weight: 500;
+	text-decoration: none;
+}
+
+.corex-header
+.wp-block-navigation:not(.has-text-color)
+.wp-block-navigation__container:not(.is-menu-open *) > .wp-block-navigation-item:not(.corex-mega-menu) > .wp-block-navigation-item__content {
+	color: var(--wp--preset--color--ink-soft);
+}
+
+.corex-header
+.wp-block-navigation:not(.has-text-color)
+.wp-block-navigation__container:not(.is-menu-open *) > .wp-block-navigation-item:not(.corex-mega-menu) > .wp-block-navigation-item__content:hover {
+	background-color: var(--wp--preset--color--surface-alt);
+	color: var(--wp--preset--color--ink);
+}
+
 .corex-header a:focus-visible,
 .corex-header button:focus-visible,
 .corex-header .wp-block-button__link:focus-visible {
@@ -62,66 +61,10 @@
 	outline-offset: var(--wp--custom--focus--offset);
 }
 
-/* A focused element must never hide behind a sticky header. */
 .corex-header :target {
 	scroll-margin-block-start: var(--wp--custom--header--height);
 }
 
-/* Header variants & states ------------------------------------------- */
-
-/* Corporate top utility bar: subtle surface, small type. */
-.corex-header__topbar {
-	background-color: var(--wp--preset--color--surface-strong);
-	color: var(--wp--preset--color--ink-soft);
-	padding-block: var(--wp--preset--spacing--20);
-}
-
-/* Transparent header overlays a hero and sticks; the script flips the state on
-   scroll so it resolves to a solid, readable background. */
-.corex-header--transparent {
-	position: sticky;
-	inset-block-start: 0;
-	z-index: var(--wp--custom--z--sticky);
-	background-color: transparent;
-}
-
-.corex-header--transparent[data-corex-header-state="scrolled"] {
-	background-color: var(--wp--preset--color--surface);
-	box-shadow: var(--wp--preset--shadow--sm);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-
-	.corex-header--transparent {
-		transition:
-			background-color var(--wp--custom--motion--duration--base)
-			var(--wp--custom--motion--easing--standard);
-	}
-}
-
-/* Solid sticky header: sticks to the top and gains elevation once scrolled. The
-   script flips data-corex-header-state; the elevation change lives here. */
-.corex-header--sticky {
-	position: sticky;
-	inset-block-start: 0;
-	z-index: var(--wp--custom--z--sticky);
-	background-color: var(--wp--preset--color--surface);
-}
-
-.corex-header--sticky[data-corex-header-state="scrolled"] {
-	box-shadow: var(--wp--preset--shadow--sm);
-}
-
-@media (prefers-reduced-motion: no-preference) {
-
-	.corex-header--sticky {
-		transition:
-			box-shadow var(--wp--custom--motion--duration--base)
-			var(--wp--custom--motion--easing--standard);
-	}
-}
-
-/* Action slots (search, language) align within the actions row. */
 .corex-header__search,
 .corex-header__lang {
 	display: flex;
@@ -129,163 +72,21 @@
 	position: relative;
 }
 
-/* A search field gives way before it leaves the header. Left to itself it is
-   as wide as its field asks to be, and so is the row that holds it, which on
-   the narrowest phone is wider than the header is inside its gutter. Both
-   are capped: with only one, the other still carries the field past it. */
 .corex-header__actions,
 .corex-header__search {
 	max-inline-size: 100%;
 }
-
-/* Search overlay ----------------------------------------------------- */
-
-/* The toggle is a token-only icon button; hidden in markup and revealed by the
-   script, so no-JS visitors get the inline form below, never a dead control. */
-.corex-header__search-toggle {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	inline-size: 2.75rem;
-	block-size: 2.75rem;
-	padding: 0;
-	border: var(--wp--custom--border--width--thin) solid transparent;
-	border-radius: var(--wp--custom--radius--sm);
-	background-color: transparent;
-	color: inherit;
-	cursor: pointer;
-}
-
-.corex-header__search-toggle[hidden] {
-	display: none;
-}
-
-.corex-header__search-toggle:hover {
-	background-color: var(--wp--preset--color--surface-alt);
-}
-
-.corex-header__search-toggle:focus-visible {
-	outline:
-		var(--wp--custom--focus--width) solid
-		var(--wp--custom--focus--color);
-	outline-offset: var(--wp--custom--focus--offset);
-}
-
-.corex-header__search-icon {
-	inline-size: 1.25rem;
-	block-size: 1.25rem;
-}
-
-/* No-JS: the panel is a plain inline search form. With the script it becomes
-   an overlay under the toggle (a dropdown on wider viewports). */
-.corex-header__search-form {
-	display: flex;
-	align-items: center;
-	column-gap: var(--wp--preset--spacing--20);
-}
-
-.corex-header__search-field {
-	min-inline-size: 0;
-	font-family: var(--wp--preset--font-family--body);
-}
-
-.corex-header__search-panel[hidden] {
-	display: none;
-}
-
-@media (min-width: 48em) { /* corex-token-allow: nav breakpoint */
-	.corex-header__search-panel:not([hidden]) {
-		position: absolute;
-		inset-block-start: calc(100% + var(--wp--preset--spacing--20));
-		inset-inline-end: 0;
-		z-index: var(--wp--custom--z--dropdown);
-		background-color: var(--wp--preset--color--surface-raised);
-		border:
-			var(--wp--custom--border--width--thin) solid
-			var(--wp--preset--color--border);
-		border-radius: var(--wp--custom--radius--md);
-		padding: var(--wp--preset--spacing--40);
-		box-shadow: var(--wp--preset--shadow--md);
-	}
-}
-
-/* Mega menu (native <details>) --------------------------------------- */
-
-/* The summary is the trigger: hide the marker, keep it focusable. */
-.corex-mega > summary {
-	cursor: pointer;
-	list-style: none;
-	font-family: var(--wp--preset--font-family--body);
-}
-
-.corex-mega > summary::-webkit-details-marker {
-	display: none;
-}
-
-.corex-mega > summary:focus-visible {
-	outline:
-		var(--wp--custom--focus--width) solid
-		var(--wp--custom--focus--color);
-	outline-offset: var(--wp--custom--focus--offset);
-}
-
-/* Mobile-first: the panel is an inline accordion (no hover, no positioning). */
-.corex-mega__panel {
-	padding-block: var(--wp--preset--spacing--30);
-}
-
-.corex-mega__badge {
-	display: inline-block;
-	margin-inline-start: var(--wp--preset--spacing--20);
-	padding-inline: var(--wp--preset--spacing--20);
-	border-radius: var(--wp--custom--radius--sm);
-	background-color: var(--wp--preset--color--accent);
-	color: var(--wp--preset--color--inverse);
-}
-
-.corex-mega__desc {
-	color: var(--wp--preset--color--ink-soft);
-}
-
-/* Desktop: the panel becomes a positioned dropdown above page content. The
-   breakpoint literal mirrors --wp--custom--nav--breakpoint because CSS @media
-   cannot read custom properties. */
-@media (min-width: 48em) { /* corex-token-allow: nav breakpoint */
-	.corex-mega {
-		position: relative;
-	}
-
-	.corex-mega[open] > .corex-mega__panel {
-		position: absolute;
-		inset-block-start: 100%;
-		inset-inline-start: 0;
-		z-index: var(--wp--custom--z--dropdown);
-		min-inline-size: var(--wp--custom--header--height);
-		background-color: var(--wp--preset--color--surface-raised);
-		border:
-			var(--wp--custom--border--width--thin) solid
-			var(--wp--preset--color--border);
-		border-radius: var(--wp--custom--radius--md);
-		padding: var(--wp--preset--spacing--40);
-		box-shadow: var(--wp--preset--shadow--md);
-	}
-}
-
-/* Footer ------------------------------------------------------------- */
 
 .corex-footer {
 	background-color: var(--wp--preset--color--surface-alt);
 	color: var(--wp--preset--color--ink);
 }
 
-/* Columns reflow from multi-column to stacked on small viewports; core columns
-   stack natively, so this only spaces them. */
 .corex-footer__columns {
 	column-gap: var(--wp--preset--spacing--50);
 	row-gap: var(--wp--preset--spacing--50);
 }
 
-/* Legal/utility row: copyright opposite legal links/social; wraps. */
 .corex-footer__legal {
 	column-gap: var(--wp--preset--spacing--40);
 	row-gap: var(--wp--preset--spacing--20);
@@ -296,7 +97,6 @@
 	font-family: var(--wp--preset--font-family--body);
 }
 
-/* Inline legal links list (no bullets, horizontal, logical spacing). */
 .corex-footer__legal-links {
 	display: flex;
 	flex-wrap: wrap;
@@ -317,4 +117,30 @@
 .corex-footer,
 .corex-footer__columns {
 	max-inline-size: 100%;
+}
+
+.corex-header__actions > .wp-block-template-part:not(:has(*)),
+.corex-mobile-menu > .wp-block-template-part:not(:has(*)) {
+	display: none;
+}
+
+.corex-header .wp-block-navigation:not(.has-background) .wp-block-navigation__responsive-container.is-menu-open {
+	background-color: var(--wp--preset--color--surface);
+	color: var(--wp--preset--color--ink);
+}
+
+.corex-header .wp-block-navigation__responsive-container-open,
+.corex-header .wp-block-navigation__responsive-container-close,
+.corex-mobile-menu .wp-block-navigation-overlay-close {
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-inline-size: 2.75rem;
+	min-block-size: 2.75rem;
+	color: inherit;
+}
+
+.corex-header .wp-block-navigation__responsive-container.is-menu-open {
+	overflow-y: auto;
+	overscroll-behavior: contain;
 }

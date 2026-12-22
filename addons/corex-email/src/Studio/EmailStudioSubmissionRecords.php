@@ -14,11 +14,11 @@ use Corex\Mail\SubmissionEmailRecords;
 
 /**
  * What Email Studio keeps of the emails sent for a submission, and lets go of when the
- * submission is deleted for good (spec 105, FR-011).
+ * submission is deleted for good (spec 105, FR-011) or anonymized (FR-024b).
  *
  * A captured copy holds the whole message: the address it went to and its text. It is kept 30
  * days by itself, which is 30 days too long for somebody who asked for their submission to be
- * removed.
+ * removed, or for one whose person must no longer be readable.
  */
 final readonly class EmailStudioSubmissionRecords implements SubmissionEmailRecords
 {

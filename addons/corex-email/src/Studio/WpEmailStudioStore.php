@@ -10,6 +10,9 @@ namespace Corex\Email\Studio;
 
 defined('ABSPATH') || exit;
 
+use Corex\Email\Capture\PrunedBatch;
+use Corex\Email\Delivery\FirstAttemptLookup;
+
 /**
  * Private WordPress persistence for Email Studio assets and immutable events.
  *
@@ -17,13 +20,18 @@ defined('ABSPATH') || exit;
  * so each is handed over with one put on: a record is read back as the text it was given, a
  * path or a CSS escape in it included.
  */
-final class WpEmailStudioStore implements EmailStudioStore, EmailAttemptRemoval, EmailRecordPruning
+final class WpEmailStudioStore implements EmailStudioStore, EmailAttemptRemoval, EmailRecordPruning, FirstAttemptLookup
 {
     /** The kinds of record that are about one attempt to send an email. */
     private const ATTEMPT_RECORDS = ['email_attempt', 'captured_email'];
 
-    /** Where a record names the attempt it is about, or the attempt it was made again from. */
-    private const ATTEMPT_KEYS = ['attempt_id', 'uuid', 'parent_attempt_id'];
+    /**
+     * Where a record names the attempt it is about, the request that attempt was part of, or the
+     * attempt it was made again from, or the first attempt of the email it began with, which still
+     * leads to it once the attempts between are deleted by age. A captured copy whose email had no
+     * attempt has only its own id.
+     */
+    private const ATTEMPT_KEYS = ['attempt_id', 'uuid', 'parent_attempt_id', 'origin_attempt_id', 'request_id', 'capture_id'];
 
     public const POST_TYPE = 'corex_email_asset';
 
@@ -111,8 +119,48 @@ final class WpEmailStudioStore implements EmailStudioStore, EmailAttemptRemoval,
             return 0;
         }
 
-        // A record's payload is one serialized value, so the id is looked for inside it and each
-        // match is then read: a record is removed only when it names this attempt itself.
+        // One email to several people is an attempt for each under one request, and only the first
+        // one's id is given out. So what is removed leads on to the rest: the others of its
+        // request, their captured copies, and whatever was sent again from them.
+        $removed = 0;
+        $next    = [$attemptId];
+        for ($at = 0; $at < count($next); $at++) {
+            foreach ($this->recordsNaming($next[$at]) as $recordId => $payload) {
+                if (! wp_delete_post($recordId, true) instanceof \WP_Post) {
+                    continue;
+                }
+                $removed++;
+                $next = [...$next, ...array_diff($this->idsOfAttempt($payload), $next)];
+            }
+        }
+
+        return $removed;
+    }
+
+    public function firstAttemptOf(string $requestId): ?string
+    {
+        if ($requestId === '') {
+            return null;
+        }
+        $ofRequest = array_filter(
+            $this->recordsNaming($requestId),
+            static fn (array $payload): bool => ($payload['request_id'] ?? null) === $requestId && is_string($payload['attempt_id'] ?? null),
+        );
+        ksort($ofRequest);
+
+        return array_values($ofRequest)[0]['attempt_id'] ?? null;
+    }
+
+    /**
+     * The attempts and captured copies that name this id themselves.
+     *
+     * A record's payload is one serialized value, so the id is looked for inside it and each match
+     * is then read: a record that only mentions the id, in its subject say, is not about it.
+     *
+     * @return array<int,array<string,mixed>> Each record's payload, by the record's post id.
+     */
+    private function recordsNaming(string $id): array
+    {
         $candidates = new \WP_Query([
             'post_type'              => self::POST_TYPE,
             'post_status'            => 'private',
@@ -121,23 +169,42 @@ final class WpEmailStudioStore implements EmailStudioStore, EmailAttemptRemoval,
             'update_post_term_cache' => false,
             'meta_query'             => [
                 ['key' => self::META_TYPE, 'value' => self::ATTEMPT_RECORDS, 'compare' => 'IN'],
-                ['key' => self::META_PAYLOAD, 'value' => $attemptId, 'compare' => 'LIKE'],
+                ['key' => self::META_PAYLOAD, 'value' => $id, 'compare' => 'LIKE'],
             ],
         ]);
 
-        $removed = 0;
+        $naming = [];
         foreach ($candidates->posts as $post) {
             $payload = (array) get_post_meta($post->ID, self::META_PAYLOAD, true);
-            $named = array_intersect_key($payload, array_flip(self::ATTEMPT_KEYS));
-            if (in_array($attemptId, $named, true) && wp_delete_post($post->ID, true) instanceof \WP_Post) {
-                $removed++;
+            if (in_array($id, array_intersect_key($payload, array_flip(self::ATTEMPT_KEYS)), true)) {
+                $naming[$post->ID] = $payload;
             }
         }
 
-        return $removed;
+        return $naming;
     }
 
-    public function pruneOlderThan(string $type, \DateTimeImmutable $cutoff, int $limit): int
+    /**
+     * The ids an attempt's other records are found by. A captured copy leads nowhere: it belongs to
+     * an attempt, and nothing belongs to it.
+     *
+     * @param array<string,mixed> $payload
+     *
+     * @return list<string>
+     */
+    private function idsOfAttempt(array $payload): array
+    {
+        if (isset($payload['capture_id'])) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            [$payload['attempt_id'] ?? '', $payload['request_id'] ?? ''],
+            static fn (mixed $id): bool => is_string($id) && $id !== '',
+        ));
+    }
+
+    public function pruneOlderThan(string $type, \DateTimeImmutable $cutoff, int $limit): PrunedBatch
     {
         $this->assertKey($type, 'type');
         $old = new \WP_Query([
@@ -155,6 +222,8 @@ final class WpEmailStudioStore implements EmailStudioStore, EmailAttemptRemoval,
             // payload is removed as surely as a readable one.
             'date_query'             => [[
                 'column'    => 'post_date_gmt',
+                // A post with no date (0000-00-00) is kept: nothing says how old it is.
+                'after'     => '1970-01-01 00:00:00',
                 'before'    => $cutoff->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s'),
                 'inclusive' => false,
             ]],
@@ -167,7 +236,7 @@ final class WpEmailStudioStore implements EmailStudioStore, EmailAttemptRemoval,
             }
         }
 
-        return $removed;
+        return new PrunedBatch(count($old->posts), $removed);
     }
 
     public function findBySlug(string $type, string $slug): ?array

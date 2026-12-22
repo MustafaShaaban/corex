@@ -63,7 +63,7 @@ it('falls back to the published docs site when no base is configured', function 
     // A page on the site, not a GitHub blob URL into the Markdown source, which is what an
     // operator following an admin "Documentation" link used to be handed. The `/corex` segment is
     // load-bearing: it is a GitHub *project* page, served from a repository subpath.
-    expect($url)->toBe('https://mustafashaaban.github.io/corex/guides/media/');
+    expect($url)->toBe('https://corex-docs.mustafashaaban.com/guides/media/');
 });
 
 it('never returns a path that resolves against the active site', function () {

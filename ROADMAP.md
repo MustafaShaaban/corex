@@ -140,6 +140,7 @@ navigation/footer deferred to M9.
 
 - Header variants: simple company, corporate with top bar, SaaS/product, docs, WooCommerce, transparent hero, minimal landing, and RTL examples.
 - Mobile navigation: drawer, full-screen menu, nested accordion, and mobile mega-menu accordion.
+  The full-screen menu and its accordion groups shipped with spec 137 slice 4; the slide-in drawer is later work (spec 137, FR-028).
 - Mega menus: simple dropdown, services, product/features, docs/resources, and WooCommerce categories.
 - Mega-menu item anatomy: optional icon, title, description, badge, link, featured card, and CTA.
 - Sticky and transparent-to-solid behavior.
@@ -336,12 +337,12 @@ its own spec, in this order, and none is authorized by appearing here (§16):
 
 | Order | Host | What it is | Spec |
 |---|---|---|---|
-| 1 | `corex-docs.mustafashaaban.com` | The docs site, moved from `mustafashaaban.github.io/corex/`, still on GitHub Pages | 130 (draft) |
-| 2 | `corex-staging.mustafashaaban.com` | Private install, password and `noindex`; the owed watched installation from CoreX → Releases (spec 107) runs here | Not written |
-| 3 | `corex.mustafashaaban.com` | Product site built with CoreX, `sites/corex-site/`, after the revamp's screens land | Not written |
-| 4 | `corex-updates.mustafashaaban.com` | Static manifest, packages and SHA-256 for the in-admin updater (`updates.endpoint`) | Not written |
+| 1 | `corex-docs.mustafashaaban.com` | The docs site, moved from `mustafashaaban.github.io/corex/` on 2026-12-22, still on GitHub Pages | 130 |
+| 2 | `corex-staging.mustafashaaban.com` | Private install behind Cloudflare Access, `noindex`, live since 2026-12-22; the owed watched installation from CoreX → Releases (spec 107) runs here next | 131 (slice 1 done) |
+| 3 | `corex.mustafashaaban.com` | Product site built with CoreX, `sites/corex-site/` in its own repository, after the revamp's screens land | 154 (draft) |
+| 4 | `corex-updates.mustafashaaban.com` | Static manifest, packages and SHA-256 for the in-admin updater (`updates.endpoint`) | 132 (draft) |
 | 5 | `corex-demo.mustafashaaban.com` | The kits with demo content, reset on a schedule | Not written |
-| 6 | (the updates host) | Spec 123's "a site downloads its release", with signed packages | Not written |
+| 6 | (the updates host) | Spec 123's "a site downloads its release", with signed packages | 155 (draft) |
 
 `mustafashaaban.com` itself is the owner's personal site, in its own repository, not part of this roadmap.
 

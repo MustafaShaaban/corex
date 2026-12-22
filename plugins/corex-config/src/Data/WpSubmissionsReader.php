@@ -14,7 +14,7 @@ use Corex\Config\Submissions\SubmissionAccessScope;
 use Corex\Config\Submissions\SubmissionExportSource;
 use Corex\Config\Submissions\SubmissionInboxQuery;
 use Corex\Config\Submissions\SubmissionWorkflowStore;
-use Corex\Config\Submissions\WpSubmissionReplyDraftStore;
+use Corex\Config\Retention\AnonymizedMeta;
 use Corex\Config\Retention\SubmissionRetentionStore;
 use DomainException;
 use WP_Query;
@@ -98,54 +98,18 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
     }
 
     /**
-     * Who the submission's emails went to, recorded with each email and each resend (spec 112,
-     * FR-032), taken out of the email record and the history: the rest of both stays.
+     * Removes everything CoreX stores on the submission but what {@see AnonymizedMeta} keeps: the
+     * answers and every copy of them, the hidden fields, campaign data and consent, the notes, the
+     * replies and the free text of the history (spec 105, FR-024 and FR-024a). What another plugin
+     * stored on it is left alone. Its files and the records of its emails are not here: they go
+     * first ({@see \Corex\Config\Submissions\SubmissionAnonymizer}).
      */
-    private function forgetRecipients(int $id): void
-    {
-        $emails = get_post_meta($id, 'corex_email_json', true);
-        if (is_array($emails) && is_array($emails['bindings'] ?? null)) {
-            foreach ($emails['bindings'] as $event => $binding) {
-                if (is_array($binding)) {
-                    unset($emails['bindings'][$event]['recipients']);
-                }
-            }
-            update_post_meta($id, 'corex_email_json', $emails);
-        }
-
-        $history = get_post_meta($id, 'corex_submission_timeline', true);
-        if (is_array($history)) {
-            foreach ($history as $at => $entry) {
-                if (is_array($entry) && is_array($entry['summary'] ?? null)) {
-                    unset($history[$at]['summary']['recipients']);
-                }
-            }
-            update_post_meta($id, 'corex_submission_timeline', $history);
-        }
-    }
-
     public function anonymizeForRetention(int $id): bool
     {
         if (get_post_type($id) !== 'corex_submission') {
             return false;
         }
-        foreach (array_keys(get_post_meta($id)) as $key) {
-            // A reply somebody began and did not send quotes the person as a sent one does.
-            $personal = str_starts_with((string) $key, 'corex_field_')
-                || str_starts_with((string) $key, WpSubmissionReplyDraftStore::META_PREFIX);
-            if ($personal || in_array($key, [
-                'corex_values_json', 'corex_submitter_name', 'corex_submitter_email',
-                'corex_hidden_metadata_json', 'corex_utm_json', 'corex_consent_snapshot_json',
-                'corex_submission_notes',
-                // What the team wrote back quotes the person it answers (spec 106, FR-023).
-                'corex_submission_replies',
-                // The subject of a confirmation the site sent them may name them.
-                'corex_submission_conversation',
-            ], true)) {
-                delete_post_meta($id, (string) $key);
-            }
-        }
-        $this->forgetRecipients($id);
+        $this->keepOnly($id, AnonymizedMeta::of($this->corexMeta($id)));
         update_post_meta($id, 'corex_values_json', ['anonymized' => true]);
         update_post_meta($id, 'corex_retention_state', 'anonymized');
         update_post_meta($id, 'corex_submission_updated_at', gmdate(DATE_ATOM));
@@ -153,6 +117,28 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
         $this->appendRetentionEvent($id, 'anonymized');
 
         return true;
+    }
+
+    /** @return array<string,mixed> what CoreX stores on the submission, each key's first value */
+    private function corexMeta(int $id): array
+    {
+        $stored = array_filter(get_post_meta($id), AnonymizedMeta::isCorex(...), ARRAY_FILTER_USE_KEY);
+
+        return array_map(static fn (array $values): mixed => maybe_unserialize($values[0] ?? ''), $stored);
+    }
+
+    /** @param array<string,mixed> $left what stays of CoreX's data on the submission, by key */
+    private function keepOnly(int $id, array $left): void
+    {
+        foreach (array_keys($this->corexMeta($id)) as $key) {
+            // WordPress takes a level of slashes off a key and a value on their way in. A key kept
+            // is written again even when it reads the same, so a second row of it says the same too.
+            if (! array_key_exists($key, $left)) {
+                delete_post_meta($id, wp_slash($key));
+            } else {
+                update_post_meta($id, $key, wp_slash($left[$key]));
+            }
+        }
     }
 
     /**

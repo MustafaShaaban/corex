@@ -1,0 +1,27 @@
+/* stylelint-disable @stylistic/max-line-length -- module documentation */
+
+/**
+ * What a block that draws a ground of its own needs (spec 136): the dialogs and the hero. The CoreX theme's lengths,
+ * which fall back in a theme that has none of them, and the names of what a surrounding group's chosen heading and link
+ * colours reach, so the block can keep those off its ground.
+ */
+/* stylelint-enable @stylistic/max-line-length */
+
+$space-20: var(--wp--preset--spacing--20, 0.5rem); // corex-token-allow: fallback only
+$space-25: var(--wp--preset--spacing--25, 0.75rem); // corex-token-allow: fallback only
+$space-30: var(--wp--preset--spacing--30, 1rem); // corex-token-allow: fallback only
+$space-40: var(--wp--preset--spacing--40, 1.5rem); // corex-token-allow: fallback only
+$space-50: var(--wp--preset--spacing--50, 2rem); // corex-token-allow: fallback only
+$space-60: var(--wp--preset--spacing--60, 3rem); // corex-token-allow: fallback only
+$space-70: var(--wp--preset--spacing--70, 4rem); // corex-token-allow: fallback only
+$space-80: var(--wp--preset--spacing--80, 6rem); // corex-token-allow: fallback only
+$focus-width: var(--wp--custom--focus--width, 2px); // corex-token-allow: fallback only
+$focus-color: var(--wp--custom--focus--color, currentcolor);
+$focus-ring: $focus-width solid $focus-color;
+
+// The class of a block an editor chose heading or link colours for.
+$elements: "[class*='wp-elements-']";
+
+// A link that is not a button. A button's text goes with its own ground.
+$button: ".wp-element-button, .wp-block-button__link, [class*='corex-']";
+$link: "a:where(:not(#{$button}))";

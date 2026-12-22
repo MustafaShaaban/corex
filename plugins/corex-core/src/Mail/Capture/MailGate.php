@@ -15,6 +15,7 @@ use Corex\Activity\ActivityRepository;
 use Corex\Activity\ActivityService;
 use Corex\Container\ContainerInterface;
 use Corex\Environment\SiteEnvironment;
+use Corex\Environment\SiteEnvironmentAnswer;
 use Corex\Support\Config\ConfigInterface;
 use DateTimeImmutable;
 use Throwable;
@@ -53,7 +54,15 @@ final class MailGate
             return $this->store() === null ? MailDecision::Refuse : MailDecision::Hold;
         }
 
-        $answer = $this->environment->current();
+        return $this->decisionFor($this->environment->current(), $corexMail);
+    }
+
+    /**
+     * The answer this gate would give in an environment, leaving out a test's passing hold: what the
+     * mode panel says a mode does with email before anybody applies it (spec 124, FR-001).
+     */
+    public function decisionFor(SiteEnvironmentAnswer $answer, bool $corexMail): MailDecision
+    {
         if ($answer->isProduction()) {
             return MailDecision::Deliver;
         }

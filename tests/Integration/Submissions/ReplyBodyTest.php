@@ -171,6 +171,22 @@ it('removes a comment with what is inside it, and does not let one hide the rest
         ->toBe('<p>Hello</p> <p>Bye</p>');
 });
 
+// Inside an element whose content the parser reads as raw text, newer WordPress (kses) drops the content
+// with the element, so the word may or may not survive; the link never does.
+it('leaves no link inside an element whose content is raw text', function (string $posted) {
+    $reduced = reducedReply($posted);
+
+    expect($reduced)->not->toContain('<a')
+        ->and($reduced)->not->toContain('href')
+        ->and($reduced)->not->toContain('javascript');
+})->with([
+    'inside xmp' => ['<xmp><a href="javascript:alert(1)">click</a></xmp>'],
+    'inside a textarea' => ['<textarea><a href="javascript:alert(1)">click</a></textarea>'],
+    'inside a title' => ['<title><a href="javascript:alert(1)">click</a></title>'],
+    'inside an iframe' => ['<iframe><a href="javascript:alert(1)">click</a></iframe>'],
+    'inside noembed' => ['<noembed><a href="javascript:alert(1)">click</a></noembed>'],
+]);
+
 it('leaves no link to anywhere but the web, a mailbox or a telephone, wherever the link was written', function (string $posted) {
     $reduced = reducedReply($posted);
 
@@ -178,11 +194,6 @@ it('leaves no link to anywhere but the web, a mailbox or a telephone, wherever t
         ->and($reduced)->not->toContain('href')
         ->and($reduced)->toContain('click');
 })->with([
-    'inside xmp' => ['<xmp><a href="javascript:alert(1)">click</a></xmp>'],
-    'inside a textarea' => ['<textarea><a href="javascript:alert(1)">click</a></textarea>'],
-    'inside a title' => ['<title><a href="javascript:alert(1)">click</a></title>'],
-    'inside an iframe' => ['<iframe><a href="javascript:alert(1)">click</a></iframe>'],
-    'inside noembed' => ['<noembed><a href="javascript:alert(1)">click</a></noembed>'],
     'inside a CDATA section' => ['<![CDATA[<a href="javascript:alert(1)">click</a>]]>'],
     'data' => ['<a href="data:text/html,x">click</a>'],
     'a host with a port and no scheme, which reads as a scheme' => ['<a href="example.com:8080/x">click</a>'],

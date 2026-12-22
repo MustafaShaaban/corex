@@ -25,6 +25,13 @@ final readonly class ModeChangeRequest
         public DateTimeImmutable $now,
         public bool $acknowledged = false,
         public string $phrase = '',
+        /**
+         * The blocking checks the person was shown before they asked, by key. Null when nobody was
+         * shown any, as on the command line.
+         *
+         * @var list<string>|null
+         */
+        public ?array $seenBlockers = null,
     ) {
     }
 }

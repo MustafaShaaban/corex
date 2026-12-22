@@ -207,7 +207,18 @@ const readiness = ( overrides = {} ) => ( {
 		nonceField: 'corex_ops_mode_nonce',
 		nonce: 'mode-nonce',
 		mode: 'production',
-		phrase: 'PRODUCTION',
+		phrase: 'GO LIVE ANYWAY',
+		blockers: [
+			{
+				key: 'ssl',
+				label: 'HTTPS',
+				url: '/wp-admin/options-general.php',
+			},
+			{ key: 'privacy', label: 'Privacy page', url: '' },
+		],
+		seenField: 'corex_seen_blockers',
+		overridden: 0,
+		unavailable: '',
 		return: 'setup',
 	},
 	...overrides,
@@ -267,6 +278,208 @@ it( 'offers no Go live once the site is in Production', async () => {
 
 	expect( document.querySelector( '.corex-setup__golive' ) ).toBeNull();
 	expect( document.body.textContent ).toContain( 'The site is live.' );
+} );
+
+/*
+ * Spec 124, slice 8: the phrase that applies is the one the mode service will accept (FR-005), and
+ * a launch that was refused says why.
+ */
+
+const nothingBlocks = () => {
+	const base = readiness();
+	return readiness( {
+		checklist: {
+			...base.checklist,
+			count: '6 of 6 ready',
+			blocking: 0,
+			blockingText: 'Nothing blocks going live',
+		},
+		goLive: { ...base.goLive, phrase: 'PRODUCTION', blockers: [] },
+	} );
+};
+
+const launchForm = () => document.querySelector( 'form.corex-setup__golive' );
+const goLiveButton = () => document.getElementById( 'corex-setup-golive' );
+const phraseField = () =>
+	document.getElementById( 'corex-setup-golive-phrase' );
+
+function typePhrase( value ) {
+	phraseField().value = value;
+	phraseField().dispatchEvent( new Event( 'input', { bubbles: true } ) );
+}
+
+/** Submits the launch form; true when the wizard let it leave the page. */
+function submitsTheLaunch() {
+	const event = new Event( 'submit', { bubbles: true, cancelable: true } );
+	launchForm().dispatchEvent( event );
+	return ! event.defaultPrevented;
+}
+
+async function comeBackFromTheModeForm( query ) {
+	window.history.replaceState( {}, '', `/?page=corex-setup&${ query }` );
+	await openTheWizard();
+	await settle();
+	window.history.replaceState( {}, '', '/' );
+}
+
+it( 'FR-005: names each blocker, links it, and asks for GO LIVE ANYWAY', async () => {
+	answers.readiness = ok( readiness() );
+
+	await goToTheLaunchStep();
+
+	const items = launchForm().querySelectorAll( 'li' );
+	expect( items ).toHaveLength( 2 );
+	expect( items[ 0 ].querySelector( 'a' ).getAttribute( 'href' ) ).toBe(
+		'/wp-admin/options-general.php'
+	);
+	expect( items[ 1 ].querySelector( 'a' ) ).toBeNull();
+	expect( launchForm().querySelector( 'label' ).textContent ).toBe(
+		'To go live anyway, type GO LIVE ANYWAY'
+	);
+	const box = launchForm().querySelector( '.corex-setup__launch-box' );
+	expect( box.textContent ).toContain( 'Fix them first' );
+	expect( box.contains( phraseField() ) ).toBe( false );
+	expect(
+		launchForm().querySelector( '[name="corex_seen_blockers"]' ).value
+	).toBe( 'ssl,privacy' );
+} );
+
+it( 'FR-005: asks for PRODUCTION when nothing blocks', async () => {
+	answers.readiness = ok( nothingBlocks() );
+
+	await goToTheLaunchStep();
+
+	expect(
+		launchForm().querySelector( '.corex-setup__launch-box' )
+	).toBeNull();
+	expect( launchForm().querySelector( 'label' ).textContent ).toBe(
+		'To go live, type PRODUCTION'
+	);
+	expect( document.body.textContent ).toContain(
+		'Nothing blocks going live'
+	);
+} );
+
+it( 'FR-005: Go live waits for the phrase, says so, and is sent once', async () => {
+	answers.readiness = ok( nothingBlocks() );
+	await goToTheLaunchStep();
+
+	expect( goLiveButton().getAttribute( 'aria-disabled' ) ).toBe( 'true' );
+	expect( launchForm().textContent ).toContain(
+		'Type PRODUCTION to continue.'
+	);
+	expect( submitsTheLaunch() ).toBe( false );
+
+	typePhrase( 'PRODUCTION' );
+	expect( goLiveButton().getAttribute( 'aria-disabled' ) ).toBe( 'false' );
+	expect( submitsTheLaunch() ).toBe( true );
+	expect( goLiveButton().getAttribute( 'aria-busy' ) ).toBe( 'true' );
+	expect( submitsTheLaunch() ).toBe( false );
+} );
+
+it( 'FR-005: keeps the phrase typed so far when the step is drawn again', async () => {
+	answers.readiness = ok( nothingBlocks() );
+	await goToTheLaunchStep();
+	typePhrase( 'PRODUC' );
+
+	await press( 'corex-setup-next' );
+	await press( 'corex-setup-back' );
+	await settle();
+
+	expect( phraseField().value ).toBe( 'PRODUC' );
+} );
+
+it.each( [
+	[
+		'corex_status=blocked',
+		'PRODUCTION is enough only when nothing blocks.',
+	],
+	[
+		'corex_status=blocked&corex_started=ssl',
+		'A check started to block it since you opened this page: HTTPS.',
+	],
+	[
+		'corex_status=failed',
+		'The mode was not changed: the site is still in Staging. Try again.',
+	],
+] )( 'FR-005: says why the launch was refused (%s)', async ( query, words ) => {
+	answers.readiness = ok( readiness() );
+
+	await comeBackFromTheModeForm( `corex_step=launch&${ query }` );
+
+	expect( alert().textContent ).toContain( words );
+	expect( alert().classList.contains( 'is-error' ) ).toBe( true );
+	expect( document.activeElement ).toBe( alert() );
+} );
+
+it( 'FR-005: names several checks that started to block, in the plural', async () => {
+	answers.readiness = ok( readiness() );
+
+	await comeBackFromTheModeForm(
+		'corex_step=launch&corex_status=blocked&corex_started=ssl,privacy'
+	);
+
+	expect( alert().textContent ).toContain(
+		'These checks started to block it since you opened this page: HTTPS, Privacy page.'
+	);
+} );
+
+it( 'takes the reader to the refusal once, not each time the step is drawn', async () => {
+	answers.readiness = ok( readiness() );
+	await comeBackFromTheModeForm( 'corex_step=launch&corex_status=blocked' );
+
+	phraseField().focus();
+	await press( 'corex-setup-next' );
+	await press( 'corex-setup-back' );
+	await settle();
+
+	expect( document.activeElement ).not.toBe( alert() );
+} );
+
+it( 'FR-005: after a launch says how many blockers were overridden, once', async () => {
+	const base = readiness();
+	answers.readiness = ok(
+		readiness( {
+			mode: { key: 'production', label: 'Production', production: true },
+			goLive: { ...base.goLive, overridden: 2 },
+		} )
+	);
+
+	await comeBackFromTheModeForm( 'corex_step=done&corex_status=saved' );
+
+	expect( document.querySelector( '.corex-setup__ok' ).textContent ).toBe(
+		'The site is live. 2 blockers were overridden.'
+	);
+	expect( document.body.textContent ).not.toContain( 'now in Production' );
+} );
+
+it( 'never says the site is live on the word of the address', async () => {
+	answers.readiness = ok( readiness() );
+
+	await comeBackFromTheModeForm( 'corex_step=done&corex_status=saved' );
+
+	expect( document.body.textContent ).not.toContain( 'live.' );
+} );
+
+it( 'FR-004c: says why this person cannot go live, with no form', async () => {
+	const base = readiness();
+	answers.readiness = ok(
+		readiness( {
+			goLive: {
+				...base.goLive,
+				unavailable: 'Needs the ability “Run dangerous actions”.',
+			},
+		} )
+	);
+
+	await goToTheLaunchStep();
+
+	expect( launchForm() ).toBeNull();
+	expect( document.body.textContent ).toContain( 'HTTPS' );
+	expect( document.body.textContent ).not.toContain( 'or go live anyway' );
+	expect( document.body.textContent ).toContain(
+		'Needs the ability “Run dangerous actions”.'
+	);
 } );
 
 it( 'says the checklist could not be read, offers Retry and no Go live', async () => {

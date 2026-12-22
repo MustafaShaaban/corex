@@ -27,9 +27,12 @@ use Corex\Config\Operations\ProductionLaunchService;
 use Corex\Config\Operations\ProductionReadinessSnapshotFactory;
 use Corex\Config\Operations\ReadinessEvaluatedEvent;
 use Corex\Config\Security\HardeningChecks;
+use Corex\Environment\SiteEnvironment;
+use Corex\Support\Config\Source;
 use Corex\Events\EventDispatcher;
 use Corex\Events\ListenerProvider;
 use Corex\Support\BootLogger;
+use Corex\Tests\Fixtures\Operations\FixedHardeningFacts;
 use Corex\Tests\Fixtures\Operations\InMemoryPreviewAccessStore;
 
 beforeEach(function () {
@@ -49,12 +52,6 @@ beforeEach(function () {
     });
     Functions\when('wp_get_environment_type')->justReturn(OperationsMode::DEVELOPMENT);
 
-    // What the readiness snapshot reads on the way to a production launch.
-    Functions\when('is_ssl')->justReturn(false);
-    Functions\when('force_ssl_admin')->justReturn(false);
-    Functions\when('home_url')->justReturn('http://corex.test');
-    Functions\when('username_exists')->justReturn(12);
-
     $modes       = new OperationsMode();
     $this->store = new OperationsModeStore($modes);
     $this->now   = new DateTimeImmutable('2026-10-04T12:00:00+00:00');
@@ -64,7 +61,7 @@ beforeEach(function () {
     $this->service = new ModeChangeService(
         $modes,
         $this->store,
-        new ProductionReadinessSnapshotFactory(new HardeningChecks()),
+        new ProductionReadinessSnapshotFactory(new HardeningChecks(), hardeningFacts: new FixedHardeningFacts()),
         new ProductionLaunchService($this->store),
         $this->preview,
     );
@@ -121,6 +118,25 @@ it('saves maintenance once it is acknowledged', function () {
         ->and($this->store->current())->toBe(OperationsMode::MAINTENANCE);
 });
 
+it('asks for the acknowledgement Forms paused needs, proposing the mode back, and writes nothing (spec 124, FR-003)', function () {
+    $result = $this->service->apply(modeChange(OperationsMode::FORMS_PAUSED));
+
+    expect($result->status)->toBe(ModeChangeResult::NEEDS_ACKNOWLEDGEMENT)
+        ->and($result->proposed)->toBe(OperationsMode::FORMS_PAUSED)
+        ->and($this->store->isDeclared())->toBeFalse()
+        ->and(modeChangeLog())->toBe([]);
+});
+
+it('pauses forms once acknowledged, and records who did it (spec 124, FR-003)', function () {
+    $result = $this->service->apply(modeChange(OperationsMode::FORMS_PAUSED, acknowledged: true));
+
+    expect($result->status)->toBe(ModeChangeResult::SAVED)
+        ->and($this->store->current())->toBe(OperationsMode::FORMS_PAUSED)
+        ->and(modeChangeLog())->toHaveCount(1)
+        ->and(modeChangeLog()[0]['to'])->toBe(OperationsMode::FORMS_PAUSED)
+        ->and(modeChangeLog()[0]['user'])->toBe(7);
+});
+
 it('says nothing changed when the declared mode is applied again, and logs nothing', function () {
     $this->service->apply(modeChange(OperationsMode::STAGING));
     $result = $this->service->apply(modeChange(OperationsMode::STAGING));
@@ -173,6 +189,7 @@ it('evaluates readiness, and announces it, even when the production phrase is st
         new ProductionReadinessSnapshotFactory(
             new HardeningChecks(),
             new EventDispatcher($listeners, new BootLogger(debug: false)),
+            new FixedHardeningFacts(),
         ),
         new ProductionLaunchService($this->store),
         $this->preview,
@@ -320,4 +337,190 @@ it('records leaving the mode as the mode change, with no separate row for the li
     $this->service->apply(modeChange(OperationsMode::STAGING));
 
     expect(array_column($this->store->timeline(), 'event'))->toBe(['', '']);
+});
+
+// Spec 124, FR-005 and FR-006: going live needs one phrase when nothing blocks and another when
+// something does, and says which checks were overridden.
+
+/** A service whose hardening checks pass, except the ones named. */
+function launchService(OperationsModeStore $store, PreviewAccess $preview, string ...$failing): ModeChangeService
+{
+    return new ModeChangeService(
+        new OperationsMode(),
+        $store,
+        new ProductionReadinessSnapshotFactory(
+            new HardeningChecks(),
+            hardeningFacts: new FixedHardeningFacts(...$failing),
+        ),
+        new ProductionLaunchService($store),
+        $preview,
+    );
+}
+
+it('goes live on PRODUCTION when nothing blocks, and records that nothing was overridden (FR-005, FR-006)', function () {
+    $result = launchService($this->store, $this->preview)
+        ->apply(modeChange(OperationsMode::PRODUCTION, phrase: 'PRODUCTION'));
+
+    expect($result->status)->toBe(ModeChangeResult::SAVED)
+        ->and($result->overridden)->toBe([])
+        ->and($this->store->timeline()[0]['to'])->toBe(OperationsMode::PRODUCTION)
+        ->and($this->store->timeline()[0]['overridden'])->toBe([]);
+});
+
+it('refuses PRODUCTION while something blocks, naming the blockers and the phrase that would do (FR-005)', function (string $phrase) {
+    $result = launchService($this->store, $this->preview, 'ssl', 'fileEditDisabled')
+        ->apply(modeChange(OperationsMode::PRODUCTION, phrase: $phrase));
+
+    expect($result->status)->toBe(ModeChangeResult::BLOCKED)
+        ->and($result->proposed)->toBe(OperationsMode::PRODUCTION)
+        ->and($result->applied)->toBe('')
+        ->and($result->phrase)->toBe('GO LIVE ANYWAY')
+        ->and(array_column($result->blockers, 'key'))->toBe(['ssl', 'file_edit'])
+        ->and($this->store->isDeclared())->toBeFalse()
+        ->and(modeChangeLog())->toBe([]);
+})->with(['', 'PRODUCTION', 'go live anyway']);
+
+it('goes live anyway on its own phrase, and the history names what was skipped (FR-005, FR-006)', function () {
+    $result = launchService($this->store, $this->preview, 'ssl', 'fileEditDisabled')
+        ->apply(modeChange(OperationsMode::PRODUCTION, phrase: 'GO LIVE ANYWAY'));
+
+    expect($result->status)->toBe(ModeChangeResult::SAVED)
+        ->and(array_column($result->overridden, 'key'))->toBe(['ssl', 'file_edit'])
+        ->and(array_column($this->store->timeline()[0]['overridden'], 'key'))->toBe(['ssl', 'file_edit'])
+        ->and($this->store->timeline()[0]['overridden'][0]['label'])->not->toBe('');
+});
+
+it('takes GO LIVE ANYWAY for nothing when nothing blocks, and asks for PRODUCTION (FR-005)', function () {
+    $result = launchService($this->store, $this->preview)
+        ->apply(modeChange(OperationsMode::PRODUCTION, phrase: 'GO LIVE ANYWAY'));
+
+    expect($result->status)->toBe(ModeChangeResult::NEEDS_PHRASE)
+        ->and($result->phrase)->toBe('PRODUCTION')
+        ->and($this->store->isDeclared())->toBeFalse();
+});
+
+it('refuses a launch when a check began to block after the page was opened, and names it (FR-005)', function (string $phrase, array $seen) {
+    $result = launchService($this->store, $this->preview, 'ssl', 'fileEditDisabled')->apply(new ModeChangeRequest(
+        mode: OperationsMode::PRODUCTION,
+        actorId: 7,
+        now: $this->now,
+        phrase: $phrase,
+        seenBlockers: $seen,
+    ));
+
+    expect($result->status)->toBe(ModeChangeResult::BLOCKED)
+        ->and(array_column($result->startedBlocking, 'key'))->toBe(array_values(array_diff(['ssl', 'file_edit'], $seen)))
+        ->and(modeChangeLog())->toBe([]);
+})->with([
+    'nothing blocked when it was opened' => ['PRODUCTION', []],
+    'one more than the person saw'       => ['GO LIVE ANYWAY', ['ssl']],
+]);
+
+it('says nothing changed when a live site is told to go live again, whatever blocks (FR-012)', function () {
+    $service = launchService($this->store, $this->preview, 'ssl');
+    $service->apply(modeChange(OperationsMode::PRODUCTION, phrase: 'GO LIVE ANYWAY'));
+
+    $again = $service->apply(modeChange(OperationsMode::PRODUCTION, phrase: 'PRODUCTION'));
+
+    expect($again->status)->toBe(ModeChangeResult::UNCHANGED)
+        ->and(modeChangeLog())->toHaveCount(1);
+});
+
+it('answers failed, records nothing and announces nothing when WordPress does not keep the mode (spec 124, US-OPS-04)', function () {
+    Functions\when('update_option')->justReturn(false);
+    Functions\when('wp_cache_delete')->justReturn(true);
+    Functions\expect('do_action')->never();
+
+    $result = $this->service->apply(new ModeChangeRequest('staging', 7, $this->now));
+
+    expect($result->status)->toBe(ModeChangeResult::FAILED)
+        ->and($result->proposed)->toBe('staging')
+        ->and($this->store->current())->toBe('development')
+        ->and(modeChangeLog())->toBe([]);
+});
+
+/** A service over a site whose environment a lock holds, with nothing stored. */
+function lockedModeStore(string $environment): OperationsModeStore
+{
+    return new OperationsModeStore(new OperationsMode(), new SiteEnvironment([
+        [SiteEnvironment::BY_DOTENV, new class ($environment) implements Source {
+            public function __construct(private readonly string $environment)
+            {
+            }
+
+            public function has(string $key): bool
+            {
+                return $key === 'app.env';
+            }
+
+            public function get(string $key): mixed
+            {
+                return $this->environment;
+            }
+        }],
+    ]));
+}
+
+it('answers unchanged for the mode in force, whatever that mode would otherwise ask (spec 124, FR-012)', function (string $mode) {
+    $GLOBALS['corex_test_options'][OperationsModeStore::OPTION] = $mode;
+
+    $result = $this->service->apply(modeChange($mode));
+
+    expect($result->status)->toBe(ModeChangeResult::UNCHANGED)
+        ->and($result->applied)->toBe($mode)
+        ->and(modeChangeLog())->toBe([]);
+})->with([OperationsMode::PRODUCTION, OperationsMode::COMING_SOON, OperationsMode::FORMS_PAUSED, OperationsMode::MAINTENANCE]);
+
+it('declares a Production the site only inherited with no phrase, as a choice and not a launch (spec 124, FR-005, FR-006)', function () {
+    Functions\when('wp_get_environment_type')->justReturn(OperationsMode::PRODUCTION);
+    $service = new ModeChangeService(
+        new OperationsMode(),
+        $this->store,
+        new ProductionReadinessSnapshotFactory(new HardeningChecks(), hardeningFacts: new FixedHardeningFacts('ssl')),
+        new ProductionLaunchService($this->store),
+        $this->preview,
+    );
+
+    $result = $service->apply(modeChange(OperationsMode::PRODUCTION));
+
+    expect($result->status)->toBe(ModeChangeResult::SAVED)
+        ->and($result->wasInherited)->toBeTrue()
+        ->and($result->overridden)->toBe([])
+        ->and($this->store->isDeclared())->toBeTrue()
+        ->and($this->store->timeline()[0]['from'])->toBe(OperationsMode::PRODUCTION)
+        ->and($this->store->timeline()[0]['overridden'])->toBe([]);
+});
+
+it('treats a mode a lock fixes as in force when nothing is stored, and stores nothing (spec 124, FR-012)', function () {
+    $store   = lockedModeStore('production');
+    $service = new ModeChangeService(
+        new OperationsMode(),
+        $store,
+        new ProductionReadinessSnapshotFactory(new HardeningChecks(), hardeningFacts: new FixedHardeningFacts('ssl')),
+        new ProductionLaunchService($store),
+        $this->preview,
+    );
+
+    expect($service->apply(modeChange(OperationsMode::PRODUCTION))->status)->toBe(ModeChangeResult::UNCHANGED)
+        ->and($store->isDeclared())->toBeFalse()
+        ->and(modeChangeLog())->toBe([]);
+});
+
+it('answers unchanged when somebody else applied the same mode a moment before (spec 124, US-OPS-04)', function () {
+    // WordPress refuses a write of the value already in the database; this request still holds the
+    // old one in its cache until the option is dropped from it.
+    $dropped = [];
+    Functions\when('update_option')->justReturn(false);
+    Functions\when('wp_cache_delete')->alias(static function (string $key) use (&$dropped): bool {
+        $dropped[] = $key;
+        $GLOBALS['corex_test_options'][OperationsModeStore::OPTION] = OperationsMode::STAGING;
+
+        return true;
+    });
+
+    $result = $this->service->apply(modeChange(OperationsMode::STAGING));
+
+    expect($result->status)->toBe(ModeChangeResult::UNCHANGED)
+        ->and($dropped)->toContain(OperationsModeStore::OPTION, 'alloptions', 'notoptions')
+        ->and(modeChangeLog())->toBe([]);
 });

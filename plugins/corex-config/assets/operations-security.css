@@ -18,10 +18,6 @@
 	align-content: start;
 }
 
-.corex-admin .corex-opsec__env {
-	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-border);
-}
-
 /* The at-a-glance summary: one row per fact, each linking to the section that
    owns it. Wraps to a stack at narrow widths rather than squeezing three
    columns into a phone. */
@@ -87,67 +83,10 @@
 
 .corex-admin .corex-opsec__mode-pill {
 	padding: var(--corex-admin-space-2xs) var(--corex-admin-space-sm);
-	color: var(--corex-admin-text-muted);
-	font-family: var(--corex-admin-font-mono);
+	color: var(--corex-admin-text);
 	font-size: var(--corex-admin-font-xs);
-	letter-spacing: var(--corex-admin-letter-wide);
-	text-transform: uppercase;
 	border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
 	border-radius: var(--corex-admin-radius-pill);
-}
-
-/* What the current mode leaves exposed. A notice and not a line of prose: an
-   icon, the warning tone and a box of its own, so it cannot be read as more
-   description. It used to share a list, and a weight, with sentences that
-   only restated the mode. */
-.corex-admin .corex-opsec__cautions {
-	display: grid;
-	gap: var(--corex-admin-space-xs);
-	max-inline-size: 72ch; /* corex-token-allow: reading measure */
-	margin: var(--corex-admin-space-md) 0 0;
-	padding: 0;
-	list-style: none;
-}
-
-.corex-admin .corex-opsec__cautions li {
-	display: flex;
-	align-items: flex-start;
-	gap: var(--corex-admin-space-sm);
-	margin: 0;
-	padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);
-	color: var(--corex-admin-text);
-	font-size: var(--corex-admin-font-sm);
-	background: var(--corex-admin-warning-soft);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
-	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning);
-	border-radius: var(--corex-admin-radius-md);
-}
-
-.corex-admin .corex-opsec__cautions .dashicons {
-	flex: none;
-	color: var(--corex-admin-warning);
-}
-
-/* A proposed mode. At most one block is visible; the rest are `hidden`. A
-   block is a grid, and `display` set by a class outranks the browser's own
-   rule for that attribute, so the attribute is restated. */
-.corex-admin .corex-opsec__mode-block {
-	display: grid;
-	gap: var(--corex-admin-space-sm);
-	justify-items: start;
-	max-inline-size: 72ch; /* corex-token-allow: reading measure */
-}
-
-.corex-admin .corex-opsec__mode-block[hidden] {
-	display: none;
-}
-
-.corex-admin .corex-opsec__mode-heading {
-	margin: 0;
-	color: var(--corex-admin-text);
-	font-family: var(--corex-admin-font-display);
-	font-size: var(--corex-admin-font-md);
-	font-weight: 600;
 }
 
 /* A real list: markers, and room between the items. Unmarked and unspaced,
@@ -167,47 +106,9 @@
 	margin: 0;
 }
 
-/* How the mode works and how to leave it. Closed until asked for. */
-.corex-admin .corex-opsec__mode-more summary {
-
-	/* Padding, so the toggle is at least the 24px a pointer target needs. */
-	padding-block: var(--corex-admin-space-2xs);
-	color: var(--corex-admin-action);
-	font-size: var(--corex-admin-font-sm);
-	cursor: pointer;
-}
-
-.corex-admin .corex-opsec__mode-more[open] summary {
-	margin-block-end: var(--corex-admin-space-xs);
-}
-
-.corex-admin .corex-opsec__mode-more .corex-opsec__mode-consequences {
-	color: var(--corex-admin-text-muted);
-}
-
-.corex-admin .corex-opsec__env.is-success {
-	border-inline-start-color: var(--corex-admin-success);
-}
-
-.corex-admin .corex-opsec__env.is-warning {
-	border-inline-start-color: var(--corex-admin-warning);
-}
-
-.corex-admin .corex-opsec__env.is-info {
-	border-inline-start-color: var(--corex-admin-info);
-}
-
-.corex-admin .corex-opsec__detail,
-.corex-admin .corex-opsec__note-text {
+.corex-admin .corex-opsec__detail {
 	color: var(--corex-admin-text-muted);
 	font-size: var(--corex-admin-font-sm);
-}
-
-/* Inside the change form the column's gap does the spacing. */
-.corex-admin .corex-opsec__mode-block .corex-opsec__detail,
-.corex-admin .corex-opsec__mode-same {
-	max-inline-size: 72ch; /* corex-token-allow: reading measure */
-	margin: 0;
 }
 
 .corex-admin .corex-opsec__checks-head {
@@ -252,58 +153,6 @@
 	font-size: var(--corex-admin-font-sm);
 }
 
-.corex-admin .corex-opsec__note-title {
-	margin: 0 0 var(--corex-admin-space-2xs);
-	color: var(--corex-admin-text);
-	font-family: var(--corex-admin-font-display);
-	font-weight: 600;
-}
-
-/* Operations Mode control (spec 065): capability + nonce-gated switch. */
-.corex-admin .corex-opsec__env.is-danger {
-	border-inline-start-color: var(--corex-admin-error);
-}
-
-/* The change form is one column, about a reading measure wide. The label sits
-   above the select, a proposed change reads top to bottom under it, and the
-   button is directly below the confirmation that enables it. As a wrapping
-   row, the block floated beside the select and the button came back to the
-   far side under the label. */
-.corex-admin .corex-opsec__mode-form {
-	display: grid;
-	gap: var(--corex-admin-space-md);
-	justify-items: start;
-	margin-block-start: var(--corex-admin-space-md);
-	padding-block-start: var(--corex-admin-space-md);
-	border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);
-}
-
-.corex-admin .corex-opsec__mode-field {
-	display: grid;
-	gap: var(--corex-admin-space-2xs);
-	justify-items: start;
-}
-
-.corex-admin .corex-opsec__mode-label {
-	font-weight: 600;
-}
-
-.corex-admin .corex-opsec__mode-confirm {
-	display: flex;
-	align-items: baseline;
-	gap: var(--corex-admin-space-xs);
-	margin-block-start: var(--corex-admin-space-xs);
-	color: var(--corex-admin-text);
-	font-size: var(--corex-admin-font-sm);
-}
-
-/* WordPress lifts an admin checkbox with a negative margin, which leaves it
-   above the first line of a label it is laid out beside. */
-.corex-admin .corex-opsec__mode-confirm input {
-	flex: none;
-	margin: 0;
-}
-
 /* The preview link's controls (spec 101): one form per action, side by side,
    wrapping on a narrow screen. */
 .corex-admin .corex-opsec__preview-actions {
@@ -311,39 +160,6 @@
 	flex-wrap: wrap;
 	gap: var(--corex-admin-space-sm);
 	margin-block-start: var(--corex-admin-space-md);
-}
-
-.corex-admin .corex-opsec__audit-list {
-	list-style: none;
-	margin: 0;
-	padding: 0;
-	display: flex;
-	flex-direction: column;
-	gap: var(--corex-admin-space-2xs);
-}
-
-.corex-admin .corex-opsec__audit-row {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: baseline;
-	justify-content: space-between;
-	gap: var(--corex-admin-space-sm);
-	padding-block: var(--corex-admin-space-xs);
-	border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);
-}
-
-.corex-admin .corex-opsec__audit-row:last-child {
-	border-block-end: 0;
-}
-
-.corex-admin .corex-opsec__audit-change code {
-	font-family: var(--corex-admin-font-mono);
-	font-size: var(--corex-admin-font-xs);
-}
-
-.corex-admin .corex-opsec__audit-meta {
-	color: var(--corex-admin-text-muted);
-	font-size: var(--corex-admin-font-sm);
 }
 
 /* Security Center client workspace (spec 068 T151/T152). */
@@ -377,8 +193,7 @@
 	margin: 0;
 }
 
-.corex-admin .corex-security__head > span,
-.corex-admin .corex-security__notice {
+.corex-admin .corex-security__head > span {
 	padding-block: var(--corex-admin-space-2xs);
 	padding-inline: var(--corex-admin-space-xs);
 	border-radius: var(--corex-admin-radius-pill);
@@ -386,16 +201,6 @@
 	color: var(--corex-admin-text-muted);
 	font-family: var(--corex-admin-font-mono);
 	font-size: var(--corex-admin-font-xs);
-}
-
-.corex-admin .corex-security__notice.is-success {
-	background: var(--corex-admin-success-soft);
-	color: var(--corex-admin-success);
-}
-
-.corex-admin .corex-security__notice.is-error {
-	background: var(--corex-admin-warning-soft);
-	color: var(--corex-admin-warning);
 }
 
 .corex-admin .corex-security__panel ul {
@@ -422,47 +227,6 @@
 	font-size: var(--corex-admin-font-sm);
 }
 
-.corex-admin .corex-security__mode-preview,
-.corex-admin .corex-security__policy {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
-	gap: var(--corex-admin-space-sm);
-}
-
-.corex-admin .corex-security__actions {
-	display: flex;
-	justify-content: flex-end;
-	margin-block-start: var(--corex-admin-space-md);
-}
-
-.corex-admin .corex-security__mode-preview label,
-.corex-admin .corex-security__policy label,
-.corex-admin .corex-security__confirm {
-	display: grid;
-	gap: var(--corex-admin-space-2xs);
-	color: var(--corex-admin-text);
-	font-weight: 600;
-}
-
-.corex-admin .corex-security__confirm,
-.corex-admin .corex-security__policy label:has(input[type="checkbox"]) {
-	display: flex;
-	align-items: center;
-	gap: var(--corex-admin-space-xs);
-	font-weight: 500;
-}
-
-.corex-admin .corex-security__modal {
-	grid-column: 1 / -1;
-	display: grid;
-	gap: var(--corex-admin-space-sm);
-	padding: var(--corex-admin-space-md);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-warning);
-	border-radius: var(--corex-admin-radius-md);
-	background: var(--corex-admin-warning-soft);
-}
-
-.corex-admin .corex-security__payload,
 .corex-admin .corex-security__panel code {
 	display: block;
 	padding: var(--corex-admin-space-sm);
@@ -500,14 +264,6 @@
 	background: var(--corex-admin-warning-soft);
 	color: var(--corex-admin-warning);
 	font-size: var(--corex-admin-font-sm);
-}
-
-.corex-admin .corex-security__lockouts li.is-active {
-	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning);
-}
-
-.corex-admin .corex-security__lockouts li.is-expired {
-	color: var(--corex-admin-text-muted);
 }
 
 /* Cache & Performance (spec 078). One row per layer: what it is, what it is
@@ -609,10 +365,867 @@
 
 .corex-admin .corex-security__recovery ol li {
 	display: list-item;
+	margin: 0;
 	padding: 0;
 	border: 0;
 }
 
 .corex-admin .corex-security__recovery ol .corex-copy-field {
 	margin-block-start: var(--corex-admin-space-xs);
+}
+
+/* The Login Protection tab (spec 124, slice 10). */
+.corex-admin .corex-login {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--corex-admin-space-lg);
+}
+
+.corex-admin .corex-login code {
+	display: inline;
+	padding: 0;
+	background: none;
+	color: inherit;
+	font-family: var(--corex-admin-font-mono);
+	font-size: 0.95em; /* corex-token-allow: evens the mono face with the text around it */
+	overflow-wrap: anywhere;
+	unicode-bidi: isolate;
+}
+
+.corex-admin .corex-login :is(p, h2, h3) {
+	margin: 0;
+}
+
+.corex-admin .corex-login .corex-security__panel {
+	gap: var(--corex-admin-space-lg);
+}
+
+.corex-admin .corex-login .corex-admin__eyebrow {
+	margin-block-end: var(--corex-admin-space-xs);
+	color: var(--corex-admin-text-muted);
+	font-size: var(--corex-admin-font-xs);
+}
+
+.corex-admin .corex-login__status {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: var(--corex-admin-space-md);
+	margin: 0;
+}
+
+.corex-admin .corex-login__status > div {
+	display: grid;
+	align-content: start;
+	justify-items: start;
+	gap: var(--corex-admin-space-xs);
+}
+
+.corex-admin .corex-login__status :is(dt, dd) {
+	margin: 0;
+}
+
+.corex-admin .corex-login__status dt {
+	color: var(--corex-admin-text);
+	font-size: var(--corex-admin-font-sm);
+	font-weight: 600;
+}
+
+.corex-admin .corex-login__status dd {
+	display: grid;
+	justify-items: start;
+	gap: var(--corex-admin-space-2xs);
+	color: var(--corex-admin-text-muted);
+	font-size: var(--corex-admin-font-sm);
+}
+
+.corex-admin .corex-login .corex-security__login-url {
+	margin: 0;
+	color: var(--corex-admin-text);
+}
+
+.corex-admin .corex-login .corex-security__warning {
+	margin: 0;
+	color: var(--corex-admin-text);
+}
+
+.corex-admin .corex-login :is(code, input, textarea, .corex-security__login-url a) {
+	font-variant-ligatures: none;
+}
+
+.corex-admin .corex-login__switches {
+	display: grid;
+}
+
+[dir="rtl"] .corex-admin .corex-login__slug {
+	justify-content: flex-end;
+}
+
+.corex-admin .corex-login .corex-data__table thead th {
+	color: var(--corex-admin-text-muted);
+}
+
+.corex-admin .corex-login .corex-data__table th:last-child:nth-child(5) {
+	text-align: end;
+}
+
+.corex-admin .corex-login__row {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: var(--corex-admin-space-sm) var(--corex-admin-space-lg);
+	align-items: start;
+	padding-block: var(--corex-admin-space-md);
+	border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);
+}
+
+.corex-admin .corex-login__row:last-child {
+	padding-block-end: 0;
+}
+
+.corex-admin .corex-login__row h3 {
+	color: var(--corex-admin-text);
+	font-family: var(--corex-admin-font-body);
+	font-size: var(--corex-admin-font-md);
+	font-weight: 600;
+}
+
+.corex-admin .corex-login__text {
+	display: grid;
+	gap: var(--corex-admin-space-2xs);
+	max-inline-size: var(--corex-admin-measure);
+}
+
+.corex-admin .corex-login__row .corex-switch {
+	min-block-size: var(--corex-admin-touch-target);
+	align-items: center;
+	margin-block-start: -0.6rem; /* corex-token-allow: lifts the 44px target onto the heading line */
+}
+
+.corex-admin .corex-login__under {
+	grid-column: 1 / -1;
+	display: grid;
+	gap: var(--corex-admin-space-sm);
+	min-inline-size: 0;
+}
+
+.corex-admin .corex-login__field {
+	display: grid;
+	align-content: start;
+	gap: var(--corex-admin-space-2xs);
+	min-inline-size: 0;
+	color: var(--corex-admin-text);
+	font-size: var(--corex-admin-font-sm);
+}
+
+.corex-admin .corex-login__field label {
+	font-weight: 600;
+}
+
+.corex-admin .corex-login__help {
+	color: var(--corex-admin-text-muted);
+	font-size: var(--corex-admin-font-sm);
+}
+
+.corex-admin .corex-login__field input:is([type="text"], [type="number"]),
+.corex-admin .corex-login__field textarea {
+	inline-size: 100%;
+	margin: 0;
+	border-color: var(--corex-admin-border-strong);
+}
+
+.corex-admin .corex-login__field textarea {
+	font-family: var(--corex-admin-font-mono);
+	font-size: var(--corex-admin-font-sm);
+	line-height: var(--corex-admin-line-normal);
+	resize: vertical;
+}
+
+.corex-admin .corex-login__field [aria-invalid="true"] {
+	border-color: var(--corex-admin-error);
+	box-shadow: 0 0 0 var(--corex-admin-border-width) var(--corex-admin-error);
+}
+
+.corex-admin .corex-login p.corex-login__error {
+	color: var(--corex-admin-error);
+	font-size: var(--corex-admin-font-sm);
+	font-weight: 600;
+}
+
+.corex-admin .corex-login .corex-login__alert p {
+	color: var(--corex-admin-text);
+}
+
+.corex-admin .corex-login__row .corex-switch__state {
+	min-inline-size: 2.25rem; /* corex-token-allow: the wider of On and Off, so the switch keeps still */
+}
+
+.corex-admin .corex-login__slug {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: var(--corex-admin-space-xs);
+}
+
+.corex-admin .corex-login__slug input[type="text"] {
+	flex: 1 1 12rem; /* corex-token-allow: wraps under a long site address */
+	inline-size: auto;
+	min-inline-size: 0;
+	max-inline-size: 22rem; /* corex-token-allow: a login address is one or two words */
+	font-family: var(--corex-admin-font-mono);
+}
+
+.corex-admin .corex-login p.corex-login__sentence {
+	padding: var(--corex-admin-space-md);
+	background: var(--corex-admin-surface);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
+	border-radius: var(--corex-admin-radius-sm);
+	color: var(--corex-admin-text);
+	font-size: var(--corex-admin-font-md);
+}
+
+.corex-admin .corex-login__limits {
+	display: grid;
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: var(--corex-admin-space-md);
+}
+
+.corex-admin .corex-login__check {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: var(--corex-admin-space-2xs) var(--corex-admin-space-xs);
+	color: var(--corex-admin-text);
+	font-size: var(--corex-admin-font-sm);
+	font-weight: 600;
+}
+
+.corex-admin .corex-login__check input {
+	margin: 0.1rem 0 0; /* corex-token-allow: centres the box on its first line */
+}
+
+.corex-admin .corex-login__check .corex-login__help {
+	grid-column: 2;
+	font-weight: 400;
+}
+
+.corex-admin .corex-login__save {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: var(--corex-admin-space-md);
+}
+
+.corex-admin .corex-login__save .corex-login__help {
+	margin-inline-end: auto;
+}
+
+.corex-admin .corex-login__alert {
+	padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-error);
+	border-radius: var(--corex-admin-radius-sm);
+	background: var(--corex-admin-error-soft);
+	color: var(--corex-admin-text);
+	font-size: var(--corex-admin-font-sm);
+}
+
+.corex-admin .corex-login__alert ul {
+	display: block;
+	margin: var(--corex-admin-space-2xs) 0 0;
+	padding: 0;
+	list-style: none;
+}
+
+.corex-admin .corex-login__alert li {
+	display: block;
+	margin: 0;
+	padding: 0;
+	border: 0;
+}
+
+.corex-admin .corex-login__alert a {
+	text-decoration: underline !important;
+}
+
+.corex-admin .corex-login__alert.is-warning {
+	border-color: var(--corex-admin-warning);
+	background: var(--corex-admin-warning-soft);
+}
+
+.corex-admin .corex-login .corex-security__head {
+	align-items: center;
+}
+
+.corex-admin .corex-login .corex-login__count {
+	color: var(--corex-admin-text-muted);
+	font-weight: 400;
+}
+
+.corex-admin .corex-login .corex-data__table td {
+	vertical-align: middle;
+	overflow-wrap: anywhere;
+}
+
+.corex-admin .corex-login .corex-data__table .button {
+	white-space: nowrap;
+}
+
+.corex-admin .corex-login .corex-data__table td:last-child:nth-child(5) {
+	text-align: end;
+}
+
+.corex-admin .corex-login .corex-data__table .is-ended {
+	color: var(--corex-admin-text-muted);
+}
+
+/* Letter spacing breaks the joins between Arabic letters, and the mono face
+   has none. */
+[dir="rtl"] .corex-admin .corex-login :is(
+	.corex-admin__eyebrow,
+	.corex-data__table thead th,
+	.corex-switch__state
+) {
+	font-family: var(--corex-admin-font-body);
+	letter-spacing: 0;
+}
+
+/* The dialog is inside a panel, whose paragraphs are small print. Its question
+   is what there is to read. */
+.corex-admin .corex-login__dialog .corex-dialog__body p {
+	color: var(--corex-admin-text);
+	font-size: inherit;
+}
+
+.corex-admin .corex-login__dialog .corex-dialog__footer {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+}
+
+/* The region a toast is said from: always there, so out of the panels'
+   rhythm. */
+.corex-admin .corex-login > [role="status"] {
+	position: absolute;
+}
+
+/* The lockouts' columns: five while a lockout can be released, four when none
+   can. */
+.corex-admin .corex-login__table {
+	table-layout: fixed;
+}
+
+.corex-admin .corex-login__table th:nth-child(1) {
+	inline-size: 30%; /* corex-token-allow: column share */
+}
+
+.corex-admin .corex-login__table th:nth-child(2) {
+	inline-size: 17%; /* corex-token-allow: column share */
+}
+
+.corex-admin .corex-login__table th:nth-child(3) {
+	inline-size: 24%; /* corex-token-allow: column share */
+}
+
+.corex-admin .corex-login__table th:nth-child(4) {
+	inline-size: 14%; /* corex-token-allow: column share */
+}
+
+.corex-admin .corex-login__table th:nth-child(5) {
+	inline-size: 15%; /* corex-token-allow: column share */
+}
+
+.corex-admin .corex-login__table.is-record th:nth-child(1) {
+	inline-size: 34%; /* corex-token-allow: column share */
+}
+
+.corex-admin .corex-login__table.is-record th:nth-child(2) {
+	inline-size: 20%; /* corex-token-allow: column share */
+}
+
+.corex-admin .corex-login__table.is-record th:nth-child(3) {
+	inline-size: 28%; /* corex-token-allow: column share */
+}
+
+.corex-admin .corex-login__table.is-record th:nth-child(4) {
+	inline-size: 18%; /* corex-token-allow: column share */
+}
+
+@media (max-width: 782px) { /* corex-token-allow: WordPress admin breakpoint */
+
+	.corex-admin .corex-login__status {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.corex-admin .corex-login__limits {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.corex-admin .corex-login__save .button {
+		inline-size: 100%;
+	}
+
+	.corex-admin .corex-login .button {
+		min-block-size: var(--corex-admin-touch-target);
+	}
+
+	.corex-admin .corex-login__switches input[type="text"] {
+		flex-basis: 100%;
+		max-inline-size: none;
+	}
+
+	.corex-admin .corex-login .corex-data__table thead {
+		position: absolute;
+		clip-path: inset(50%);
+		inline-size: 1px; /* corex-token-allow: out of sight, still read out */
+		block-size: 1px; /* corex-token-allow: out of sight, still read out */
+		overflow: hidden;
+	}
+
+	.corex-admin .corex-login .corex-data__table :is(tbody, tr, td),
+	.corex-admin .corex-login table.corex-data__table {
+		display: block;
+	}
+
+	.corex-admin .corex-login .corex-data__table tr {
+		padding-block: var(--corex-admin-space-sm);
+		border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);
+	}
+
+	.corex-admin .corex-login .corex-data__table td {
+		display: grid;
+		grid-template-columns: 7rem minmax(0, 1fr); /* corex-token-allow: the column of row labels */
+		justify-items: start;
+		gap: var(--corex-admin-space-sm);
+		padding: var(--corex-admin-space-2xs) var(--corex-admin-space-sm);
+		text-align: start;
+	}
+
+	.corex-admin .corex-login .corex-data__table td > * {
+		min-inline-size: 0;
+		max-inline-size: 100%;
+	}
+
+	/* Nothing is beside the cell for a ring to be drawn on. */
+	.corex-admin .corex-login .corex-data__table td:focus-visible {
+		outline-offset: calc(-1 * var(--corex-admin-focus-width));
+	}
+
+	.corex-admin .corex-login__dialog .corex-dialog__footer .button {
+		inline-size: 100%;
+	}
+
+	.corex-admin .corex-login .corex-data__table td::before {
+		content: attr(data-label);
+		color: var(--corex-admin-text-muted);
+		font-size: var(--corex-admin-font-sm);
+	}
+
+	.corex-admin .corex-login .corex-data__table td:last-child:nth-child(5) {
+		display: block;
+	}
+
+	.corex-admin .corex-login .corex-data__table td:last-child:nth-child(5)::before {
+		content: none;
+	}
+
+	.corex-admin .corex-login .corex-data__table td:last-child:nth-child(5):empty {
+		display: none;
+	}
+
+	.corex-admin .corex-login .corex-data__table .button {
+		inline-size: 100%;
+	}
+}
+
+/* The Environment tab's mode panel, launch confirmation and history (spec 124,
+   slice 8). */
+.corex-admin .corex-mode.corex-mode :is(h2, h3, header) {
+	margin-block: 0;
+}
+
+.corex-admin .corex-mode {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--corex-admin-space-lg);
+}
+
+.corex-admin .corex-mode :is(p, h2, h3) {
+	margin: 0;
+}
+
+.corex-admin .corex-mode .corex-admin__eyebrow {
+	margin-block-end: var(--corex-admin-space-xs);
+	color: var(--corex-admin-text-muted);
+	font-size: var(--corex-admin-font-xs);
+}
+
+[dir="rtl"] .corex-admin .corex-mode .corex-admin__eyebrow {
+	font-family: var(--corex-admin-font-body);
+	letter-spacing: 0;
+}
+
+.corex-admin .corex-mode code {
+	padding: 0;
+	background: none;
+	color: inherit;
+	font-family: var(--corex-admin-font-mono);
+	font-size: 0.95em; /* corex-token-allow: mono reads larger than the text around it */
+	font-variant-ligatures: none;
+	white-space: nowrap;
+	unicode-bidi: isolate;
+}
+
+.corex-admin .corex-mode__sub {
+	color: var(--corex-admin-text);
+	font-family: var(--corex-admin-font-body);
+	font-size: var(--corex-admin-font-md);
+	font-weight: 600;
+}
+
+.corex-admin .corex-mode__help {
+	color: var(--corex-admin-text-muted);
+	font-family: var(--corex-admin-font-body);
+	font-size: var(--corex-admin-font-sm);
+	font-weight: 400;
+}
+
+.corex-admin .corex-mode__why {
+	display: block;
+	margin-block-start: var(--corex-admin-space-2xs);
+}
+
+.corex-admin .corex-mode__set {
+	display: grid;
+	gap: var(--corex-admin-space-sm);
+	min-inline-size: 0;
+	margin: 0;
+	padding: var(--corex-admin-space-lg) 0 0;
+	border: 0;
+	border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);
+}
+
+.corex-admin .corex-mode__cards {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: var(--corex-admin-space-sm);
+}
+
+.corex-admin .corex-mode__card {
+	position: relative;
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	align-content: start;
+	gap: var(--corex-admin-space-2xs) var(--corex-admin-space-sm);
+	padding: var(--corex-admin-space-md);
+	background: var(--corex-admin-surface-raised);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
+	border-radius: var(--corex-admin-radius-md);
+	color: var(--corex-admin-text);
+	cursor: pointer;
+}
+
+.corex-admin .corex-mode__card input {
+	margin: 0.15rem 0 0; /* corex-token-allow: the radio on its label's line */
+	flex: none;
+}
+
+.corex-admin .corex-mode__card > :not(input) {
+	grid-column: 2;
+}
+
+.corex-admin .corex-mode__card > .corex-mode__name {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--corex-admin-space-2xs) var(--corex-admin-space-xs);
+	font-size: var(--corex-admin-font-md);
+	font-weight: 600;
+}
+
+.corex-admin .corex-mode__tone {
+	color: var(--corex-admin-text);
+	font-size: var(--corex-admin-font-sm);
+	font-weight: 600;
+}
+
+.corex-admin .corex-mode__card.is-selected {
+	border-color: var(--corex-admin-link);
+	box-shadow: 0 0 0 var(--corex-admin-border-width) var(--corex-admin-link);
+	background: var(--corex-admin-action-subtle);
+}
+
+.corex-admin .corex-mode__card:has(:focus-visible) {
+	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
+	outline-offset: var(--corex-admin-focus-offset);
+}
+
+.corex-admin .corex-mode__card.is-off {
+	opacity: 1;
+	color: var(--corex-admin-text-muted);
+	cursor: default;
+	background: var(--corex-admin-surface-alt);
+	border-style: dashed;
+}
+
+.corex-admin .corex-mode__card.is-off .corex-mode__tone {
+	color: inherit;
+}
+
+.corex-admin .corex-mode__now {
+	padding: 0 var(--corex-admin-space-xs);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
+	border-radius: var(--corex-admin-radius-pill);
+	color: var(--corex-admin-text);
+	font-size: var(--corex-admin-font-xs);
+	font-weight: 400;
+}
+
+.corex-admin table.corex-mode__rows {
+	inline-size: 100%;
+	table-layout: fixed;
+	border-collapse: collapse;
+	font-size: var(--corex-admin-font-sm);
+	color: var(--corex-admin-text);
+}
+
+.corex-admin .corex-mode__rows caption {
+	padding-block-end: var(--corex-admin-space-xs);
+	text-align: start;
+	font-size: var(--corex-admin-font-md);
+	font-weight: 600;
+}
+
+.corex-admin .corex-mode__rows :is(th, td) {
+	padding-block: var(--corex-admin-space-sm);
+	padding-inline: 0 var(--corex-admin-space-sm);
+	border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);
+	text-align: start;
+	vertical-align: top;
+	line-height: var(--corex-admin-line-normal);
+}
+
+.corex-admin .corex-mode__rows thead th {
+	color: var(--corex-admin-text-muted);
+	font-weight: 400;
+}
+
+.corex-admin .corex-mode__rows tbody th {
+	inline-size: 24%; /* corex-token-allow: column share */
+	font-weight: 600;
+}
+
+.corex-admin .corex-mode__rows td.is-change {
+	font-weight: 600;
+}
+
+.corex-admin .corex-mode__rows td small {
+	display: block;
+	color: var(--corex-admin-text-muted);
+	font-size: inherit;
+	font-weight: 400;
+}
+
+.corex-admin .corex-mode__plans {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--corex-admin-space-lg);
+}
+
+.corex-admin .corex-mode__plan {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--corex-admin-space-md);
+}
+
+.corex-admin .corex-mode__plan .corex-opsec__mode-consequences {
+	max-inline-size: var(--corex-admin-measure);
+}
+
+.corex-admin .corex-mode__confirm {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--corex-admin-space-xs);
+	max-inline-size: 34rem; /* corex-token-allow: a phrase's width */
+	color: var(--corex-admin-text);
+	font-size: var(--corex-admin-font-sm);
+}
+
+.corex-admin .corex-mode__confirm label {
+	font-weight: 600;
+}
+
+.corex-admin .corex-mode__confirm input[type="text"] {
+	inline-size: 100%;
+	margin: 0;
+}
+
+.corex-admin .corex-mode__tick {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr);
+	gap: var(--corex-admin-space-xs);
+	align-content: center;
+	align-items: start;
+	min-block-size: var(--corex-admin-touch-target);
+	color: var(--corex-admin-text);
+	font-size: var(--corex-admin-font-sm);
+	font-weight: 600;
+}
+
+.corex-admin .corex-mode__tick input {
+	margin: 0.1rem 0 0; /* corex-token-allow: the box on its label's line */
+}
+
+.corex-admin .corex-mode__apply {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--corex-admin-space-sm) var(--corex-admin-space-md);
+}
+
+.corex-admin .corex-mode__box {
+	padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-warning);
+	border-radius: var(--corex-admin-radius-sm);
+	background: var(--corex-admin-warning-soft);
+	color: var(--corex-admin-text);
+	font-size: var(--corex-admin-font-sm);
+}
+
+.corex-admin .corex-mode__box.is-error {
+	border-color: var(--corex-admin-error);
+	background: var(--corex-admin-error-soft);
+}
+
+.corex-admin .corex-mode__box p + p,
+.corex-admin .corex-mode__box ul + p {
+	margin-block-start: var(--corex-admin-space-xs);
+}
+
+.corex-admin .corex-mode__box ul {
+	margin: var(--corex-admin-space-2xs) 0 0;
+	padding-inline-start: var(--corex-admin-space-lg);
+	list-style: disc;
+}
+
+.corex-admin .corex-mode__box li {
+	margin: 0;
+}
+
+.corex-admin .corex-mode a:not(.button) {
+	text-decoration: underline;
+}
+
+.corex-admin .corex-mode__box li a {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: var(--corex-admin-space-lg);
+}
+
+.corex-admin .corex-mode__log {
+	display: grid;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.corex-admin .corex-mode__log li {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: var(--corex-admin-space-2xs) var(--corex-admin-space-md);
+	margin: 0;
+	padding-block: var(--corex-admin-space-sm);
+	border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);
+	color: var(--corex-admin-text);
+	font-size: var(--corex-admin-font-sm);
+}
+
+.corex-admin .corex-mode__log li:last-child {
+	border-block-end: 0;
+}
+
+.corex-admin .corex-mode__log strong {
+	font-weight: 600;
+}
+
+.corex-admin .corex-mode__log :is(.is-by, .is-what) {
+	color: var(--corex-admin-text-muted);
+}
+
+.corex-admin .corex-mode__log .is-what {
+	grid-column: 1/-1;
+}
+
+/* Only a form its script took over hides the modes not being considered: with
+   the script absent or broken every confirmation stays in view, and the server
+   refuses one missing. */
+.corex-admin .corex-mode.is-enhanced .corex-mode__plan:not(.is-active) {
+	display: none;
+}
+
+@media (max-width: 1100px) { /* corex-token-allow: three cards need this much beside the menu */
+
+	.corex-admin .corex-mode__cards {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+}
+
+@media (max-width: 782px) { /* corex-token-allow: WordPress admin breakpoint */
+
+	.corex-admin .corex-mode__cards {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.corex-admin .corex-mode__apply .button {
+		inline-size: 100%;
+	}
+
+	.corex-admin .corex-mode__box li a {
+		min-block-size: var(--corex-admin-touch-target);
+	}
+
+	.corex-admin .corex-mode__log li {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.corex-admin .corex-mode__rows thead {
+		position: absolute;
+		clip-path: inset(50%);
+		inline-size: 1px; /* corex-token-allow: out of sight, still read out */
+		block-size: 1px; /* corex-token-allow: out of sight, still read out */
+		overflow: hidden;
+	}
+
+	.corex-admin .corex-mode__rows :is(tbody, tr, th, td, caption) {
+		display: block;
+	}
+
+	.corex-admin table.corex-mode__rows {
+		display: block;
+	}
+
+	.corex-admin .corex-mode__rows tr {
+		padding-block: var(--corex-admin-space-sm);
+		border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);
+	}
+
+	.corex-admin .corex-mode__rows tbody :is(th, td) {
+		inline-size: auto;
+		padding: 0;
+		border: 0;
+	}
+
+	.corex-admin .corex-mode__rows td[data-label] {
+		display: grid !important;
+		grid-template-columns: 6.5rem minmax(0, 1fr); /* corex-token-allow: the column of row labels */
+		gap: var(--corex-admin-space-sm);
+	}
+
+	.corex-admin .corex-mode__rows td[data-label]::before {
+		content: attr(data-label);
+		color: var(--corex-admin-text-muted);
+		font-weight: 400;
+	}
+
+	.corex-admin .corex-mode__rows td small {
+		grid-column: 2;
+	}
 }

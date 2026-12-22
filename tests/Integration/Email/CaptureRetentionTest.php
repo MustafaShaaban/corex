@@ -3,6 +3,8 @@
 /**
  * Spec 113, US4 and US5 (FR-007, FR-020): captured and held emails are deleted after their 30
  * days, every one of them, and the "Capture only CoreX mail" switch is saved through its route.
+ * The same daily run deletes the mail log and Email Studio's delivery records after 180 days
+ * (DECISIONS #794).
  *
  * @package Corex\Tests\Integration\Email
  */
@@ -67,6 +69,79 @@ it('deletes every captured email past its 30 days and keeps the newer ones and t
         ->and(array_values(array_intersect($old, $left)))->toBe([])
         ->and(array_values(array_intersect($recent, $left)))->toBe($recent)
         ->and(get_post($template))->toBeInstanceOf(WP_Post::class);
+});
+
+/** A line of the mail log, written `$daysAgo` days before {@see RETENTION_TEST_NOW}. */
+function loggedDaysAgo(object $test, int $daysAgo): int
+{
+    $when = gmdate('Y-m-d H:i:s', strtotime(RETENTION_TEST_NOW . ' UTC') - $daysAgo * DAY_IN_SECONDS);
+    $id = wp_insert_post([
+        'post_type'     => 'corex_email_log',
+        'post_status'   => 'private',
+        'post_title'    => 'Logged ' . $daysAgo,
+        'post_date'     => get_date_from_gmt($when),
+        'post_date_gmt' => $when,
+    ]);
+    update_post_meta($id, 'corex_mail_to', 'visitor@example.com');
+    $test->made[] = $id;
+
+    return $id;
+}
+
+/** Runs the clean-up as WordPress's cron does, by its hook, on this file's day. */
+function runDailyEmailCleanUp(): void
+{
+    do_action(CaptureRetention::HOOK, new DateTimeImmutable(RETENTION_TEST_NOW, new DateTimeZone('UTC')));
+}
+
+it('deletes mail log lines and delivery records past their 180 days, and keeps the newer ones', function () {
+    $old    = [loggedDaysAgo($this, 181), loggedDaysAgo($this, 900), keptDaysAgo($this, 181, 'email_attempt'), keptDaysAgo($this, 900, 'email_attempt')];
+    $recent = [loggedDaysAgo($this, 0), loggedDaysAgo($this, 179), keptDaysAgo($this, 0, 'email_attempt'), keptDaysAgo($this, 179, 'email_attempt')];
+
+    runDailyEmailCleanUp();
+
+    expect(array_filter($old, static fn (int $id): bool => get_post($id) !== null))->toBe([])
+        ->and(get_post_meta($old[0], 'corex_mail_to', true))->toBe('')
+        ->and(array_filter($recent, static fn (int $id): bool => get_post($id) !== null))->toBe($recent);
+});
+
+it('deletes more than one batch of each kind in one run, captured mail included', function () {
+    $old = [];
+    for ($i = 0; $i < 210; $i++) {
+        $old[] = loggedDaysAgo($this, 181 + $i);
+        $old[] = keptDaysAgo($this, 181 + $i, 'email_attempt');
+        $old[] = keptDaysAgo($this, 31 + $i);
+    }
+
+    runDailyEmailCleanUp();
+
+    expect(array_filter($old, static fn (int $id): bool => get_post($id) !== null))->toBe([]);
+});
+
+it('keeps a record that has no date', function () {
+    global $wpdb;
+    $undated = [loggedDaysAgo($this, 900), keptDaysAgo($this, 900, 'email_attempt'), keptDaysAgo($this, 900)];
+    foreach ($undated as $id) {
+        // As a migration tool or a direct import leaves a post; WordPress itself always fills it.
+        $wpdb->update($wpdb->posts, ['post_date_gmt' => '0000-00-00 00:00:00'], ['ID' => $id]);
+        clean_post_cache($id);
+    }
+
+    runDailyEmailCleanUp();
+
+    expect(get_post($undated[0])->post_date_gmt)->toBe('0000-00-00 00:00:00')
+        ->and(array_filter($undated, static fn (int $id): bool => get_post($id) !== null))->toBe($undated);
+});
+
+it('never deletes the templates, layouts, partials and routes kept in the same store', function () {
+    $kept = array_map(
+        fn (string $kind): int => keptDaysAgo($this, 4000, $kind),
+        ['email_template', 'email_template_version', 'email_layout', 'email_partial', 'email_route'],
+    );
+
+    runDailyEmailCleanUp();
+
+    expect(array_filter($kept, static fn (int $id): bool => get_post($id) !== null))->toBe($kept);
 });
 
 it('schedules the clean-up once a day', function () {

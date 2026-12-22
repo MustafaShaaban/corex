@@ -12,6 +12,7 @@ const OVERFLOWS = { scrollHeight: 900, clientHeight: 200 };
 let dialog;
 let body;
 let boxChanged;
+let contentChanged;
 
 /**
  * Give the body the heights a browser would have measured.
@@ -41,6 +42,9 @@ function stop() {
 	};
 }
 
+/** Resolves once the browser has told of what changed in the page. */
+const observed = () => new Promise( ( told ) => setTimeout( told ) );
+
 const NOT_A_STOP = {
 	tabindex: null,
 	role: null,
@@ -57,6 +61,7 @@ beforeEach( () => {
 	dialog = document.querySelector( 'dialog' );
 	body = document.querySelector( '.body' );
 	boxChanged = undefined;
+	contentChanged = undefined;
 	window.ResizeObserver = class {
 		constructor( callback ) {
 			this.callback = callback;
@@ -64,6 +69,8 @@ beforeEach( () => {
 		observe( element ) {
 			if ( element === body ) {
 				boxChanged = this.callback;
+			} else if ( element === body.firstElementChild ) {
+				contentChanged = this.callback;
 			}
 		}
 	};
@@ -140,6 +147,43 @@ describe( 'the body of a dialog block', () => {
 		boxChanged();
 
 		expect( stop() ).toEqual( NOT_A_STOP );
+	} );
+
+	it( 'becomes a stop when what it holds grows and its own box does not (an answer opened in a drawer)', () => {
+		body.innerHTML = '<details><summary>Hours</summary></details>';
+		measureAs( FITS );
+		keepInReachOfTheKeyboard( dialog, body )();
+
+		measureAs( OVERFLOWS );
+		contentChanged();
+
+		expect( stop().tabindex ).toBe( '0' );
+	} );
+
+	it( 'becomes a stop when something is put in it after the page loaded, and when that grows (a drawer, whose box is the window’s)', async () => {
+		measureAs( FITS );
+		keepInReachOfTheKeyboard( dialog, body )();
+
+		measureAs( OVERFLOWS );
+		body.replaceChildren( document.createElement( 'details' ) );
+		await observed();
+		expect( stop().tabindex ).toBe( '0' );
+
+		measureAs( FITS );
+		contentChanged();
+		expect( stop() ).toEqual( NOT_A_STOP );
+	} );
+
+	it( 'becomes a stop when something is put in it, where the browser cannot watch a box', async () => {
+		delete window.ResizeObserver;
+		measureAs( FITS );
+		keepInReachOfTheKeyboard( dialog, body )();
+
+		measureAs( OVERFLOWS );
+		body.append( ' More of it.' );
+		await observed();
+
+		expect( stop().tabindex ).toBe( '0' );
 	} );
 
 	it( 'is read when asked, where the browser cannot watch its box', () => {
