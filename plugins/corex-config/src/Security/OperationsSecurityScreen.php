@@ -31,6 +31,8 @@ use Corex\Config\Security\LoginProtection\LoginProtectionSettings;
 use Corex\Config\Security\LoginProtection\LoginProtectionSettingsStore;
 use Corex\Config\Security\LoginProtection\LoginProtectionSummary;
 use Corex\Config\Security\LoginProtection\LoginRecovery;
+use Corex\Config\VisitorMessages\VisitorMessagesCard;
+use Corex\Config\VisitorMessages\VisitorMessagesController;
 use Corex\Security\Admin\AdminGuard;
 use Corex\Cache\Status\CacheStatusReport;
 use Corex\Support\DateTime\AdminDateTime;
@@ -66,6 +68,8 @@ final class OperationsSecurityScreen
         private readonly LoginRecovery $recovery,
         private readonly LaunchChecklist $checklist,
         private readonly ChecklistMarkup $markup,
+        private readonly VisitorMessagesCard $messagesCard,
+        private readonly VisitorMessagesController $messages,
         private readonly ScreenAccess $access = new ScreenAccess(),
     ) {
     }
@@ -87,6 +91,11 @@ final class OperationsSecurityScreen
             [$this, 'render'],
             30,
         );
+
+        // Before anything is drawn, so a save can redirect and a refusal is drawn by this request.
+        if ($this->hook !== '') {
+            add_action('load-' . $this->hook, [$this->messages, 'handle']);
+        }
     }
 
     public function maybeEnqueue(string $hook): void
@@ -133,6 +142,15 @@ final class OperationsSecurityScreen
             ScreenAsset::version(dirname(COREX_CONFIG_FILE) . '/assets/operations-mode.js'),
             true,
         );
+        if ($this->activeSection() === 'environment') {
+            wp_enqueue_script(
+                'corex-visitor-messages',
+                plugins_url('assets/visitor-messages.js', COREX_CONFIG_FILE),
+                [],
+                ScreenAsset::version(dirname(COREX_CONFIG_FILE) . '/assets/visitor-messages.js'),
+                true,
+            );
+        }
     }
 
     /**
@@ -215,7 +233,8 @@ final class OperationsSecurityScreen
     private function section(string $active, ReadinessSnapshot $snapshot): string
     {
         return match ($active) {
-            'environment' => $this->modePanelCard($snapshot) . $this->previewLinkCard()
+            'environment' => $this->modePanelCard($snapshot)
+                . $this->messagesCard->render($this->messages->refusal(), new DateTimeImmutable('now')) . $this->previewLinkCard()
                 . $this->securityApp('environment') . $this->modeHistory->render(),
             'login'       => $this->securityApp('login'),
             'hardening'   => $this->checksCard($snapshot),
@@ -474,7 +493,10 @@ final class OperationsSecurityScreen
         }
 
         if ($status === ModeChangeResult::SAVED) {
-            return $this->savedToast();
+            return $this->savedToast($this->modeSentence());
+        }
+        if ($status === VisitorMessagesController::SAVED) {
+            return $this->savedToast(__('Messages saved.', 'corex'));
         }
 
         // A confirmation still owed and a blocked launch are said inside the mode panel, beside
@@ -597,14 +619,10 @@ final class OperationsSecurityScreen
         );
     }
 
-    /**
-     * What a change of mode did: the mode the site is in now, read from the store and never from the
-     * address, and what became of its page cache (FR-004b). CoreX asks the cache plugin; it cannot
-     * see whether every page went. One that could not be asked stays on screen until dismissed.
-     */
-    private function savedToast(): string
+    /** What a change of mode did: the mode the site is in now, read from the store and never from the address. */
+    private function modeSentence(): string
     {
-        $sentence = sprintf(
+        return sprintf(
             $this->asked('corex_inherited') === '1'
                 /* translators: %s: operations mode. */
                 ? __('The site stays in %s. That is now chosen here, so it no longer follows WordPress\'s environment type.', 'corex')
@@ -612,6 +630,14 @@ final class OperationsSecurityScreen
                 : __('The site is now in %s.', 'corex'),
             $this->currentModeLabel(),
         );
+    }
+
+    /**
+     * What was saved, and what became of the page cache (FR-004b). CoreX asks the cache plugin; it
+     * cannot see whether every page went. One that could not be asked stays on screen until dismissed.
+     */
+    private function savedToast(string $sentence): string
+    {
         $asked    = $this->cacheNames('corex_cache');
         $failed   = $this->cacheNames('corex_cache_failed');
 

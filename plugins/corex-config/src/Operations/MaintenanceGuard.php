@@ -10,19 +10,36 @@ namespace Corex\Config\Operations;
 
 defined('ABSPATH') || exit;
 
+use Corex\Access\CorexAbility;
 use Corex\Admin\StandalonePage;
+use Corex\Config\VisitorMessages\MaintenancePage;
+use Corex\Config\VisitorMessages\OwnMaintenancePage;
+use Corex\Http\PublicSubmissionPause;
+use DateTimeImmutable;
 
 /**
  * The safe public behaviour of Maintenance mode (spec 065): when the operations mode is
- * `maintenance`, anonymous front-end visitors receive an accessible 503 maintenance notice — but any
+ * `maintenance`, anonymous front-end visitors receive an accessible 503 maintenance page, but any
  * signed-in administrator (or admin/login/cron/AJAX/REST context) passes straight through, so the
  * operator can never lock themselves out. It renames no WordPress core files. Public form
  * submissions, which arrive over REST, are closed by {@see PublicSubmissionGuard} (spec 112).
+ *
+ * What the page says is {@see MaintenancePage}'s, unless the site has a page of its own (spec 124,
+ * FR-009). A person who manages operations sees the same answer in any mode by asking for its
+ * preview (FR-010).
  */
 final class MaintenanceGuard
 {
-    public function __construct(private readonly MaintenanceDecision $decision)
-    {
+    /** The query argument that asks for the preview. It changes nothing, so it carries no nonce. */
+    public const PREVIEW = 'corex_maintenance_preview';
+
+    public function __construct(
+        private readonly MaintenanceDecision $decision,
+        private readonly PublicSubmissionPause $pause,
+        private readonly MaintenancePage $page,
+        private readonly OwnMaintenancePage $ownPage,
+        private readonly ModeRobots $robots,
+    ) {
     }
 
     public function register(): void
@@ -32,52 +49,46 @@ final class MaintenanceGuard
 
     public function maybeBlock(): void
     {
-        if (! $this->shouldBlock()) {
+        if (! $this->isPreview() && ! $this->shouldBlock()) {
             return;
         }
 
+        $now = new DateTimeImmutable('now');
         nocache_headers();
-        header('Retry-After: 3600');
+        header('Retry-After: ' . $this->pause->retryAfter(PublicSubmissionPause::MAINTENANCE, $now));
         status_header(503);
         header('Content-Type: text/html; charset=' . get_bloginfo('charset'));
 
-        // A complete, self-contained branded document — the anonymous 503 renders with no
-        // enqueued CoreX stylesheet, so StandalonePage inlines the tokens + standalone sheet.
-        echo $this->page(); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- StandalonePage returns a fully-escaped self-contained document.
+        if ($this->ownPage->exists()) {
+            $this->ownPage->show();
+            exit;
+        }
+
+        // A complete, self-contained document: the 503 renders with no theme and no enqueued CoreX
+        // stylesheet, so StandalonePage inlines the tokens and its own sheet.
+        echo $this->page($now); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- StandalonePage returns a fully-escaped self-contained document.
         exit;
     }
 
     /**
-     * The branded Maintenance-mode page as a full, self-contained HTML document.
-     * {@see maybeBlock()} owns the headers and terminates the request.
+     * The maintenance page as a full, self-contained HTML document, kept out of search results only
+     * where the environment keeps the whole site out (FR-002): a 503 is not indexed by itself.
      */
-    public function page(): string
+    public function page(DateTimeImmutable $now): string
     {
         return StandalonePage::fromCore()->document(
-            __('We’ll be back soon', 'corex'),
-            $this->bodyHtml(),
+            $this->page->title(),
+            $this->page->bodyHtml($now),
             'maintenance',
+            ! $this->robots->keepsOut(),
         );
     }
 
-    /**
-     * The Maintenance card body. Pure of side effects and of asset access so the markup is
-     * unit-testable; {@see StandalonePage} wraps it in the branded document. `get_bloginfo`
-     * is feature-detected so the builder is safe to exercise headlessly.
-     */
-    public function bodyHtml(): string
+    /** Whether a person who manages operations asked to see the page, in whatever mode the site is. */
+    public function isPreview(): bool
     {
-        $siteName = function_exists('get_bloginfo') ? (string) get_bloginfo('name') : '';
-        $eyebrow  = $siteName !== '' ? $siteName : 'Corex';
-
-        return '<main class="corex-standalone__card" role="main">'
-            . '<span class="corex-standalone__mark" aria-hidden="true">' . StandalonePage::brandMark() . '</span>'
-            . '<p class="corex-standalone__eyebrow">' . esc_html($eyebrow) . '</p>'
-            . '<h1 class="corex-standalone__title">' . esc_html__('We’ll be back soon', 'corex') . '</h1>'
-            . '<p class="corex-standalone__text">'
-            . esc_html__('The site is undergoing brief maintenance. Please check back shortly.', 'corex')
-            . '</p><p><span class="corex-standalone__status">'
-            . esc_html__('Scheduled maintenance', 'corex') . '</span></p></main>';
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- a read-only view for people with the ability; it changes nothing.
+        return isset($_GET[self::PREVIEW]) && current_user_can(CorexAbility::MANAGE_OPERATIONS);
     }
 
     /**

@@ -68,31 +68,35 @@ final class PublicSubmissionGuard
 
     /**
      * The refusal leaves the REST server as a response carrying `Retry-After`, as the maintenance
-     * page does; an error cannot carry a header.
+     * page does; an error cannot carry a header. How long is the mode's own answer (FR-008).
      */
     public function retryAfter(mixed $response): mixed
     {
-        if (! $response instanceof WP_Error || ! $this->isRefusal($response)) {
+        $mode = $response instanceof WP_Error ? $this->refusedBy($response) : null;
+        if ($mode === null) {
             return $response;
         }
 
         $answer = rest_convert_error_to_response($response);
-        $answer->header('Retry-After', (string) $this->pause->retryAfter());
+        $answer->header('Retry-After', (string) $this->pause->retryAfter($mode, new DateTimeImmutable('now')));
 
         return $answer;
     }
 
-    private function isRefusal(WP_Error $error): bool
+    /** The mode whose refusal this error is, or null for any other error. */
+    private function refusedBy(WP_Error $error): ?string
     {
-        $codes = [
-            $this->pause->code(PublicSubmissionPause::MAINTENANCE),
-            $this->pause->code(PublicSubmissionPause::FORMS_PAUSED),
-        ];
-
         $data = $error->get_error_data();
+        if (! is_array($data) || ($data['status'] ?? null) !== 503) {
+            return null;
+        }
 
-        return in_array($error->get_error_code(), $codes, true)
-            && is_array($data)
-            && ($data['status'] ?? null) === 503;
+        foreach ([PublicSubmissionPause::MAINTENANCE, PublicSubmissionPause::FORMS_PAUSED] as $mode) {
+            if ($error->get_error_code() === $this->pause->code($mode)) {
+                return $mode;
+            }
+        }
+
+        return null;
     }
 }

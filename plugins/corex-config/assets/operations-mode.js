@@ -167,6 +167,17 @@
 			sync();
 		} );
 
+		// The page asked before leaving something unsaved: if the person stays, nothing was sent.
+		// The timer runs once they have answered.
+		window.addEventListener( 'beforeunload', function ( event ) {
+			window.setTimeout( function () {
+				if ( event.defaultPrevented ) {
+					isSending = false;
+					sync();
+				}
+			} );
+		} );
+
 		show( form, chosen( form ) );
 		sync();
 		// Last, once everything above ran: the styles hide the other modes' parts by this class, so

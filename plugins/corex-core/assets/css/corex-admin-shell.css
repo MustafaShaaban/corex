@@ -1083,6 +1083,7 @@ body.corex-admin-screen .corex-admin__shell {
 .corex-admin input[type="number"],
 .corex-admin input[type="tel"],
 .corex-admin input[type="date"],
+.corex-admin input[type="time"],
 .corex-admin select,
 .corex-admin textarea {
 	min-block-size: var(--corex-admin-control-height);
@@ -1161,6 +1162,8 @@ body.corex-admin-screen .corex-admin__shell {
 .corex-admin input[type="url"]:focus,
 .corex-admin input[type="password"]:focus,
 .corex-admin input[type="number"]:focus,
+.corex-admin input[type="date"]:focus,
+.corex-admin input[type="time"]:focus,
 .corex-admin select:focus,
 .corex-admin textarea:focus {
 	border-color: var(--corex-admin-action);

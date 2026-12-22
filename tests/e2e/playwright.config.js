@@ -79,6 +79,9 @@ const COMING_SOON_SPEC = /coming-soon\.spec\.js$/;
 /** The flow notices of each mode (spec 124, FR-021), which switch the whole site's mode to measure them. */
 const FLOW_MODE_NOTICES_SPEC = /flow-mode-notices\.spec\.js$/;
 
+/** What visitors read while the site is closed or its forms are (spec 124, slice 9), which closes the site to read it. */
+const VISITOR_MESSAGES_SPEC = /visitor-messages\.spec\.js$/;
+
 /** The one spec that installs a release, which holds the whole site in maintenance while it does. */
 const RELEASE_INSTALL_SPEC = /releases-install\.spec\.js$/;
 
@@ -139,6 +142,7 @@ module.exports = defineConfig( {
 			testIgnore: [
 				COMING_SOON_SPEC,
 				FLOW_MODE_NOTICES_SPEC,
+				VISITOR_MESSAGES_SPEC,
 				RELEASE_INSTALL_SPEC,
 				QUALITY_CHECKS,
 			],
@@ -165,12 +169,20 @@ module.exports = defineConfig( {
 			testMatch: FLOW_MODE_NOTICES_SPEC,
 			dependencies: [ 'coming-soon' ],
 		},
+		// The messages for visitors (spec 124, slice 9), alone for the same reason: the spec puts the site in
+		// Maintenance and in Forms paused to read them, and puts back the mode it found.
+		{
+			name: 'visitor-messages',
+			use: { ...devices[ 'Desktop Chrome' ] },
+			testMatch: VISITOR_MESSAGES_SPEC,
+			dependencies: [ 'flow-mode-notices' ],
+		},
 		// A release installed from the admin (spec 107), last and alone.
 		//
 		// While a release's files are in place and its database step has not run, WordPress
 		// answers every request but the installation's own with "briefly unavailable". For
 		// those seconds any other spec would fail on a 503 it had nothing to do with. It
-		// follows coming-soon and flow-mode-notices, which restore the mode they found, so the site this meets is
+		// follows the projects above, which restore the mode they found, so the site this meets is
 		// serving visitors: the spec asks for the front page before and after.
 		//
 		// On a site whose server cannot write its own folders the spec skips itself: the
@@ -180,7 +192,7 @@ module.exports = defineConfig( {
 			name: 'release-install',
 			use: { ...devices[ 'Desktop Chrome' ] },
 			testMatch: RELEASE_INSTALL_SPEC,
-			dependencies: [ 'flow-mode-notices' ],
+			dependencies: [ 'visitor-messages' ],
 		},
 	],
 } );
