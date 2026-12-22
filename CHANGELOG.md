@@ -270,11 +270,22 @@ to the wave's own entry when it is tagged from `release/gap-line`.
 
 ### Fixed
 
+- **The Inbox's count is marked as loading while it loads,** as its list already was, so a screen reader is told the same of
+  both. It showed only on a slow server.
+
+- **The records of sent email are deleted after 180 days** (DECISIONS #794). The mail log keeps the full address and
+  the subject of each email it records, and Email Studio keeps a delivery record of each of its own, and nothing
+  removed either. The daily clean-up that deletes captured emails after their 30 days now deletes these after 180.
+  The inbox says when there is no delivery record of a submission's email, and no longer offers a resend that could not
+  work or a log that opened empty. A reply still continues the conversation after the records of its earlier emails are
+  deleted, and deleting or anonymizing a submission still removes an email of it that was sent again later.
+
 - **A WordPress installed under a path can hide its login** (spec 124). On a site such as `example.com/blog/`, and on
   every site of a subdirectory network, the login guard compared the whole path with the login address and never
   recognised its own: with `wp-login.php` hidden, both addresses answered "not found" and nobody could sign in without
   the recovery line or the command line. The guard now reads the path from the site's home. A site at the root of its
   domain behaves as before, and no setting changes.
+
 - **Activity entries and blog reading events are deleted when their time is up** (DECISIONS #793). CoreX says both are
   kept 180 days, and each is stored with the date it is kept until, but nothing removed either, so they stayed for
   good. The daily retention run now deletes the ones whose date has passed. An entry kept for another period goes on
@@ -363,6 +374,11 @@ to the wave's own entry when it is tagged from `release/gap-line`.
     the same. Most are kept 180 days. Two kinds of activity go sooner: an email held back on a development or staging
     site with CoreX Mail off (30 days), and an email sent without its template (90 days). Deleted entries cannot be
     brought back, so take a copy of the database before the update if you need them. There is no upgrade step.
+  - **Old email records are deleted (DECISIONS #794).** Every site with CoreX Mail: the first daily run after the
+    update permanently deletes the lines of the mail log and Email Studio's delivery records older than 180 days, and
+    each daily run after it does the same. A large backlog takes several days. An email of a submission older than that
+    can no longer be sent again from the inbox. Deleted records cannot be brought back, so take a copy of the database
+    before the update if you need them. The clean-up runs only while CoreX Mail is on. There is no upgrade step.
   - **Social share's hidden buttons.** Muva and Perego, where a page shows social share: a visitor without
     scripts, or on a browser that cannot share, no longer sees a button that does nothing. Nothing else changes
     and there is no upgrade step. Mizzey is not on this line.

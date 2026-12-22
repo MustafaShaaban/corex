@@ -21,6 +21,7 @@ use Corex\Config\Submissions\SubmissionReplyStore;
 use Corex\Config\Submissions\SubmissionTimelineStore;
 use Corex\Config\Submissions\SubmissionWorkflowStore;
 use Corex\Mail\MailResult;
+use Corex\Mail\RecordAwareSubmissionEmailGateway;
 use Corex\Mail\RecipientAwareSubmissionEmailGateway;
 use Corex\Mail\ReplyConversation;
 use Corex\Mail\ReplyReadiness;
@@ -29,7 +30,10 @@ use Corex\Mail\SubmissionEmailRecipients;
 
 const RESEND_ATTEMPT = '11111111-1111-4111-8111-111111111111';
 
-beforeEach(fn () => Functions\when('__')->returnArg());
+beforeEach(function () {
+    Functions\when('__')->returnArg();
+    Functions\when('_n')->alias(static fn (string $one, string $many, int $count): string => $count === 1 ? $one : $many);
+});
 
 /** @param array<string,mixed> $binding */
 function resendRecord(string $event, array $binding): SubmissionWorkflowStore
@@ -209,3 +213,29 @@ it('says of each email what it is and whether it can be resent, and why not', fu
     'a failure notice not retryable'  => ['admin_failure', ['recipients' => ['admin@example.com'], 'retryable' => false], 'failure_notice', false, 'not_retryable'],
     'an older email not confirmable'  => ['team_notification', [], 'team_notification', false, 'recipients_unknown'],
 ]);
+
+/** Email Studio's gateway where no email has a delivery record: deleted by age, or never made. */
+class ResendForgetfulGateway extends ResendAwareGateway implements RecordAwareSubmissionEmailGateway
+{
+    public function hasRecordOf(string $attemptId): bool { return false; }
+}
+
+it('offers no resend of an email that has no delivery record, whatever else is known of it (DECISIONS #794)', function (array $binding) {
+    $store  = resendRecord('team_notification', $binding);
+    $emails = resendService($store, new ResendForgetfulGateway())->describe($store->findWorkflow(31));
+
+    expect($emails['team_notification'])->toMatchArray(['resendable' => false, 'not_resendable_reason' => 'no_record']);
+})->with([
+    'recipients recorded'     => [['recipients' => ['team@example.com']]],
+    'recipients not recorded' => [[]],
+    'not retryable'           => [['recipients' => ['team@example.com'], 'retryable' => false]],
+]);
+
+it('refuses to resend or open an email that has no delivery record, naming the days records are kept', function () {
+    $gateway = new ResendForgetfulGateway();
+    $service = resendService(resendRecord('team_notification', ['recipients' => ['team@example.com']]), $gateway);
+
+    expect(fn () => $service->resend(resendScope(), 31, RESEND_ATTEMPT))->toThrow(DomainException::class, 'There is no delivery record of this email, so it cannot be sent again. Records are deleted after 180 days.')
+        ->and(fn () => $service->log(resendScope(), 31, RESEND_ATTEMPT))->toThrow(DomainException::class, 'There is no delivery record of this email, so it cannot be sent again. Records are deleted after 180 days.')
+        ->and($gateway->sentTogether)->toBe([]);
+});

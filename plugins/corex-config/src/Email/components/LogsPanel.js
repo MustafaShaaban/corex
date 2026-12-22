@@ -165,8 +165,14 @@ function AttemptsTable( { attempts, busy, onRetry } ) {
 	return (
 		<section className="corex-surface corex-email-app__table-card">
 			<h2>{ __( 'Delivery attempts', 'corex' ) }</h2>
+			<p className="corex-email-app__captures-note">
+				{ __(
+					'Each is removed 180 days after the email was sent.',
+					'corex'
+				) }
+			</p>
 			{ attempts.length === 0 ? (
-				<p>{ __( 'No attempts yet.', 'corex' ) }</p>
+				<p>{ __( 'No delivery attempts are kept.', 'corex' ) }</p>
 			) : (
 				<div className="corex-email-app__table-wrap">
 					<table>

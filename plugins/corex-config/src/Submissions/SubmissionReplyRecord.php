@@ -35,6 +35,11 @@ final readonly class SubmissionReplyRecord
         public array $attempts,
         /** Whether it was sent under the emails the person already had, or as a new one. */
         public bool $inConversation = false,
+        /**
+         * Whether CoreX chose the id its emails left under. It has since replies could join a
+         * conversation (v0.46.0): one kept before that has no `thread`, and its id is not known.
+         */
+        public bool $underOwnId = true,
     ) {
     }
 
@@ -76,6 +81,7 @@ final readonly class SubmissionReplyRecord
             ], $attempts),
             // A reply kept before there was a choice went as a new email.
             ($stored['thread'] ?? '') === 'conversation',
+            isset($stored['thread']),
         );
     }
 

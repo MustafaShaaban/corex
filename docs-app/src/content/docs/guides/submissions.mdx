@@ -88,7 +88,7 @@ Two things are not removed, and the confirmation says the first where it applies
 - **Export files made earlier.** A file you exported before may still hold the submission. Each is kept 30 days from
   the day it was made, and can be deleted sooner under **Export**, **Recent exports**.
 - **Rows of the mail log.** The log of mail sent outside Email Studio records a recipient and a subject and is not tied
-  to a submission, so a row that names the submitter is left to the log's own retention.
+  to a submission, so a row that names the submitter stays until the log deletes it, 180 days after the email.
 
 If a file uploaded with a submission cannot be removed from disk, that submission is not deleted: it stays in the trash,
 and the notice says how many were not deleted. The others in the same action are.
@@ -215,6 +215,12 @@ The replies are removed with the submission when it is deleted for good, and whe
 A related retryable template attempt can be resent from its immutable template version and current submission context.
 **Open log** returns the redacted delivery record only when that attempt belongs to the open submission.
 
+A delivery record is deleted 180 days after its email, and a submission can be kept longer. The email is then still
+listed, with who it went to where that was recorded, and says that there is no delivery record of it. It has no
+**Resend** or **Open log**, because both work from that record. The same is said of an email that never had one, such
+as a team notification sent without a template. A reply can still continue the conversation: only a confirmation sent
+before v0.47.0, or a reply sent before v0.46.0, can no longer be continued from once its record is deleted.
+
 ## Export personal data
 
 Choose **Export**. Under **What to export**, pick one, each shown with how many submissions it holds:
@@ -284,7 +290,8 @@ one run. After confirming, choose one operation:
   fields, campaign data, consent, notes and replies. The form, the dates, the status, the owner and a history without
   free text stay. It cannot be undone. Like the trash, it takes only the responses the person running it can see, and
   the activity stream has one entry for the run. An export made earlier keeps its copy of the answers until it expires,
-  and the mail log keeps a line for an email a form defined in code sent: its address, its subject and the time.
+  and the mail log keeps a line for an email a form defined in code sent: its address, its subject and the time. The
+  line is deleted 180 days after the email.
 
 If the server will not let a file be deleted, that response is left as it was and stays due, and the notice says how many
 were left. Check the permissions of the uploads folder, then apply retention again.
