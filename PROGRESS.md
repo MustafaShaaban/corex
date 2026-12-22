@@ -40,6 +40,19 @@ additionally segfaults at shutdown on Windows/PHP 8.3 ZTS — it does so on an u
 
 ## In flight
 
+**Two lanes since 2026-12-22 (owner: Blackstone has priority, the revamp runs beside it, both kept in sync).** Every
+slice of both merges into `main` first, and each lane merges `origin/main` before it opens a pull request.
+
+| Lane | Works in | DECISIONS | Now |
+|---|---|---|---|
+| Blackstone gaps (first) | `addons/corex-ui/`, `theme/`, `plugins/corex-blocks/`, specs 136 and 149, the gap table below, `release/gap-line` | #749 to #769 | spec 136 slices 8 and 9, then `v0.49.0` |
+| Revamp | `plugins/corex-config/`, the login and modes code of `plugins/corex-core/`, spec 124 | #771 to #789 | the design of spec 124 slice 10, which blocks a tag from `main` (#628) |
+| Public hosts | specs 130 to 132 (ROADMAP section 13) | numbers already in their pull requests | the docs host |
+
+The lanes meet at a `main` that can be tagged: then a wave ships from `main` and the line closes (#651, point 4). To
+settle before `v0.49.0`: spec 136's hero uses spec 134's band tokens, which `release/gap-line` does not carry. A lane
+that needs a file of another lane agrees it with that lane first; the front-end size budget is one such case.
+
 **Dependency advisories, 2026-12-22 (DECISIONS #749).** Six more turned "Validate dependency advisories" red: `fpdi` and
 `phpdotenv` (two each, both ship to sites), `semver` and `parse5` (build and test tooling). All closed with patched
 releases; the policy file holds no exception. Branch `fix/dependency-advisories-2026-12-22`.
