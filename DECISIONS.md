@@ -24220,6 +24220,74 @@ to the wave's session. It replaces the go he gave earlier that day for publishin
 **Why:** a release would make the whole revamp public as the latest version before those four are answered, and the
 Blackstone site does not need them answered: it starts in English and holds no records yet.
 
+## #760 -- The breadcrumb trail is WordPress's, corrected, and one service feeds the trail and its data
+
+**Date:** 2026-12-22. **Spec:** 150 (G-014, G-058), slices 1 and 2. **Decided:** by the waves 2 and 3 planning session.
+
+- **The steps come from `core/breadcrumbs`,** read through its filter `block_core_breadcrumbs_items`. Run on WordPress
+  7.1.3 for eight kinds of page, it already gives parents, the posts page, the category and its parents, plain archive
+  names, search, a missing page and page numbers, in words WordPress has translated.
+- **CoreX corrects three faults:** a draft parent is linked, an archive has no posts page step, and any step without an
+  address is marked as the current page. It then puts in the breadcrumb names (#763).
+- **The block stays `corex/breadcrumbs`,** which the visitor kit approved (2026-11-15). This narrows the planning
+  workspace's BLK-D1, "WordPress's own Breadcrumbs": its engine is used, not its block. Saved blocks improve with no edit.
+- **"Show the category" is a setting,** on by default. The story asks for the category on a post; a site whose articles have
+  one list page needs it off.
+- **A page can be a step without a link,** for a page that only groups others.
+- **`BreadcrumbList` is printed by spec 150 now,** from the same steps, and never beside an SEO plugin. This amends #701 and
+  #763, which left the data to spec 144 (`v0.53.0`): the trail and its data are one feature, and two waves of inner pages
+  without it would be a loss for nothing. Spec 144's add-on reads the same steps and turns this output off with
+  `corex_breadcrumb_data`, which a site can also use to turn it on beside an SEO plugin that prints no trail.
+- **The search step keeps WordPress's words,** `Search results for: "hello"`. The story writes it without the colon; the
+  words exist in every language and a string of our own would not.
+
+*Not chosen.* A trail worked out by CoreX: 400 lines of WordPress to keep equal by hand. Changing every
+`core/breadcrumbs` a site placed: it is the site's choice. The category's name guessed from an SEO plugin's "primary
+category": WordPress's own filter lets a site say it.
+
+## #761 -- Section navigation and the contents list are two blocks on one script
+
+**Date:** 2026-12-22. **Spec:** 150 (G-015, G-017), slices 3 and 4. **Decided:** by the waves 2 and 3 planning session; the
+look waits for the owner (150-D1, 150-D2).
+
+- **Two blocks.** The section navigation is picked and named by an editor and floats; the contents list is made from an
+  entry's headings and is never typed. One script says which part is being read, by one rule.
+- **The mark tells the truth.** Between two listed parts nothing is marked.
+- **"Does not fit" is measured, not a width.** Three short names fit on a tablet and eight long ones do not fit on a laptop,
+  so the bar changes form when its names do not fit. A site can choose no bar there instead of the button.
+- **The bar is opaque.** Contrast over a light and a dark part is then one number. A client theme may make it translucent, by
+  the rule in FR-030: its ground mixed over white and over black must both pass.
+- **The focus is kept clear of the bar by `scroll-padding`.** Measured in three browsers over 40 presses of Tab: 8, 6 and 28
+  hidden without it, none with it. The script only writes the bar's measured height, because names may take two lines.
+- **What the server cannot see it does not remove.** It checks a link against the entry's own blocks; a part from a template, or
+  an anchor a block prints itself, is left to the script. A bar whose script fails shows and stays.
+- **The contents list stands before the text** in the page's order and is placed beside it by the layout. That is the right
+  order for a screen reader and a phone, and it lets the ids be added to headings only on pages that have a list.
+
+*Not chosen.* One block with two modes: half its settings would not apply in each. WordPress's Table of Contents: it is not
+in WordPress 7.1.3, only in the Gutenberg plugin. Writing ids into the content: a view must not change an entry. A bar that
+scrolls sideways on a phone: the names off the screen are the ones a visitor needs.
+
+## #762 -- Article parts: what CoreX adds, and an author that a site can fill
+
+**Date:** 2026-12-22. **Spec:** 150 (G-016, G-017, G-019), slices 5 to 9. **Decided:** by the waves 2 and 3 planning session.
+
+- **Reading time is WordPress's** `core/post-time-to-read`, in WordPress since 6.9. CoreX adds none. The contents list's
+  "minutes left" counts the same way, so the two agree at the top of the text.
+- **The author is a value, not a user.** `corex/author-box` prints a name, a job title, a text, a picture and links. CoreX
+  fills them from the WordPress user; the filter `corex_article_author` lets a site give a person record today, and spec
+  143's people record fills the same value later. The box does not wait for it.
+- **Related by topic is a Query Loop variation,** beside spec 149's "Chosen records" (#722), completed with the newest
+  entries when a topic has few.
+- **CoreX's own `single.html` is not changed.** The theme's redesign decides what it shows; these are the parts.
+- **Order.** The trail first (slices 1 and 2: every inner page waits for them, and they need no drawing), then section
+  navigation, the contents list, the author box, related, pictures, copyright. The rest of G-003's editors is slice 9 and is
+  written as an amendment before it is built.
+- **#760 to #762 are the last free numbers of this lane's block but #759.** The next planning entries need a new range.
+
+*Not chosen.* An author box that waits for spec 143: a site with its own records would wait a wave for a filter. A reading
+progress bar here: no gap asks for it and it belongs to the theme's article page.
+
 ## #763 -- G-058 and G-060: a short breadcrumb name goes to spec 150, and the signup's heading and placeholder to spec 140
 
 **Date:** 2026-12-22. **Spec:** 150 (`v0.51.0`) and 140 (`v0.52.0`), neither written yet; this entry is what they take
@@ -24558,6 +24626,19 @@ owner's own computer: safer, and no release could be made without that computer.
   `maintenance.php` appears while the card is open, a changed Maintenance message is ignored without a refusal; and two
   saves within the same few milliseconds are not told apart, since the option is written with no lock.
 
+## #778 -- The owner approves the Updates screen with one button, and a site that cannot install has no button
+
+**Date:** 2026-12-23. **Spec:** 155 (FR-013). **Decided:** the drawing by the owner, "Approve it".
+
+- Approved as drawn: a release that is out, up to date, and fourteen other states, with where else a new release is seen:
+  `design/handoffs/spec-155-updates-screen.md`.
+- **A state that cannot install has no Update button,** and says who can or what stands in the way. A switched-off button
+  would not say why.
+- **Looking for releases has its own card, always there,** so what is asked, of whom and when is never hidden by a state.
+- **The menu tells two things apart:** "1 new" is a release that is out, "1 ready" is a package already on the site.
+
+*Not chosen.* The switch in Settings: the screen it concerns is where a person looks for it.
+
 ## #790 -- The motion check leaves out the colour fade of WordPress 7.2's own toolbar icons
 
 **Date:** 2026-12-22. **Spec:** 116 (US-NFR-03, the Definition of Done's reduced motion). **Decided:** by the session that
@@ -24693,3 +24774,31 @@ What follows from that rule is by the session that wrote the spec.
 *Not chosen.* A switch between the old and the new admin: every screen, guide and test would exist twice. One large pull
 request: nobody could review it, and the Blackstone work would wait behind it. New addresses to match the new names: links in
 emails already sent would break.
+
+## #796 -- What slice 1 of spec 133 settled that the drawings leave open
+
+**Date:** 2026-12-22. **Spec:** 133, slice 1 (FR-001 to FR-006). **Decided** by the session that built it.
+
+- **The two visitor pages have a sheet, not a copy of the page.** `corex-visitor-page.css` sets today's values over the
+  admin's set, and `StandalonePage` loads it last for the Maintenance and plain Coming soon variants only. Measured in the
+  browser: no computed property of any element on either page differs from before.
+- **The Coming soon bar over the site keeps today's look too.** A client with a preview link sees it, so it is on the
+  visitor's side of the line. `coming-soon-bar.css` names the brand's values itself, dark and light.
+- **Table rows are parted by a line, not a stripe.** The stripe is a fill, and in light it is too close to the card's ground
+  to tell rows apart (FR-006). The drawings part rows with a line.
+- **A pressed button has one rule in the shell:** the text colour, a subtle ground, a chart-coloured edge and bold, so
+  the state does not rest on a fill.
+- **A state's chip is an outline on whatever it stands on.** In light, the success text on its own tint over the page is
+  4.17:1. On the card or the page it passes. Its words are in the text colour and its icon carries the tone, as the kit
+  draws it. The shell gives the icon by the state's class, so no screen changes its markup for it.
+- **A notification's severity is that same chip.** Its board writes it as a quiet word, but a severity is a state, and a
+  state has one part.
+- **The current half of a two-way switch has a line inside its edge.** The drawn ground alone is 1.1:1 against the box in
+  light (FR-006).
+- **Closing a notice stays 44px at every width.** The kit's icon button is 44 by 44; only a button with words is 40px.
+- **The colour of a chosen item's line is the chart colour, the choice card's edge too.** Some boards draw it in brass, which is
+  2.07:1 on white; the hand-off's rule wins.
+- **`--corex-admin-space-card` is the only new measure.** The rail's and the bar's sizes come with the frame, in slice 2.
+
+*Not chosen.* New property names for the redesigned colours: a client's CSS that reads today's names would keep the old
+look. Styling the parts per screen: that is what FR-002 removes.

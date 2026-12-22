@@ -5,7 +5,8 @@
 **Created**: 2026-12-22
 
 **Status**: Approved by the owner on 2026-12-22 with the three recommended answers (DECISIONS #775). Not built. The
-screen waits for an approved drawing, and the channels for specs 131 and 132
+screen's drawing was approved on 2026-12-23 (DECISIONS #778, `design/handoffs/spec-155-updates-screen.md`). The channels
+wait for specs 131 and 132
 
 **Input**: the owner, 2026-12-22: when a new CoreX release exists there should be an update like any WordPress plugin's,
 a button he presses to update, now that there is a server. This is ROADMAP §13 "Public hosts", step 6.
@@ -124,7 +125,7 @@ An administrator sees that a release is out, reads what changed, presses "Update
 
 **The screen**
 
-- **FR-013**: The states below MUST be drawn on the approved admin look (spec 133) and approved before they are built: up
+- **FR-013**: The states below MUST be drawn on the approved admin look (spec 133) and approved before they are built (done, DECISIONS #778): up
   to date; a release is out; downloading; ready to confirm; refused; no answer from the channel; the host cannot take it;
   this site only tells. "Give the site a package" stays, as the second way.
 - **FR-014**: Every string MUST be translatable, with Arabic, and the screen MUST meet the admin's accessibility and
@@ -170,7 +171,7 @@ He approved each as recommended.
 | 1 | Sign a package's description, and check it: the command, the two public keys, the refusals | nothing | FR-005 to FR-009 |
 | 2 | The site reads its channel and tells; the old updater stops | 1, spec 132 | FR-001 to FR-004 |
 | 3 | The site fetches the package and hands it to Releases | 1 | FR-010, FR-011 |
-| 4 | The screen, as drawn | 2, 3, the drawing, spec 133's Updates screen | FR-013, FR-014 |
+| 4 | The screen, as drawn (`design/handoffs/spec-155-updates-screen.md`) | 2, 3, spec 133's Updates screen | FR-013, FR-014 |
 | 5 | A client's own channel, with its key and its workflow | 3, one client repository that agrees | FR-012 |
 | 6 | The run on staging that the owner watches, and the guides | 4 | SC-001 to SC-004 |
 

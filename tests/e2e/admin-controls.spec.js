@@ -440,18 +440,23 @@ test.describe( 'Admin controls are visible and behave when clicked', () => {
 			await page.locator( '.corex-inbox__row-button' ).first().click();
 
 			const pane = page.locator( '.corex-inbox__drawer' );
-			const button = pane.getByRole( 'button', {
-				name: 'Move to trash',
-			} );
-			// Disabled until something is written in the note.
-			const disabled = pane.getByRole( 'button', { name: 'Add note' } );
+			// Takes an answer once something is written in the note.
+			await pane.getByRole( 'textbox', { name: /note/i } ).fill( 'A' );
+			const button = pane.getByRole( 'button', { name: 'Add note' } );
+			// Disabled until something is written in the reply.
+			const disabled = pane.getByRole( 'button', { name: 'Preview' } );
 			await expect( button ).toBeEnabled();
 			await expect( disabled ).toBeDisabled();
 
-			const line = await tokenColour( button, '--corex-admin-border' );
-			const strong = await tokenColour(
+			// The outline button of the approved look (spec 133, FR-002): the strong line at rest, the
+			// muted text's colour under the pointer and held down.
+			const line = await tokenColour(
 				button,
 				'--corex-admin-border-strong'
+			);
+			const answering = await tokenColour(
+				button,
+				'--corex-admin-text-muted'
 			);
 			const drawnIn = ( colour ) => ( {
 				border: [ `1px solid ${ colour }` ],
@@ -460,6 +465,15 @@ test.describe( 'Admin controls are visible and behave when clicked', () => {
 			const pointerAway = () => page.mouse.move( 0, 0 );
 
 			await pointerAway();
+			// A removing button is the outline button with the error edge.
+			expect(
+				await edgeOf(
+					pane.getByRole( 'button', { name: 'Move to trash' } )
+				),
+				'a removing button at rest'
+			).toEqual(
+				drawnIn( await tokenColour( button, '--corex-admin-error' ) )
+			);
 			expect( await edgeOf( button ), 'at rest' ).toEqual(
 				drawnIn( line )
 			);
@@ -469,7 +483,7 @@ test.describe( 'Admin controls are visible and behave when clicked', () => {
 
 			await button.hover();
 			expect( await edgeOf( button ), 'under the pointer' ).toEqual(
-				drawnIn( strong )
+				drawnIn( answering )
 			);
 			await disabled.hover();
 			expect(
@@ -485,10 +499,9 @@ test.describe( 'Admin controls are visible and behave when clicked', () => {
 			);
 			await page.keyboard.down( 'Space' );
 			expect( await edgeOf( button ), 'held down' ).toEqual(
-				drawnIn( strong )
+				drawnIn( answering )
 			);
-			// Let go with the button no longer focused: let go on it, and the submission is moved to
-			// the trash.
+			// Let go with the button no longer focused: let go on it, and the note is saved.
 			await button.blur();
 			await page.keyboard.up( 'Space' );
 

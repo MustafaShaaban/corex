@@ -64,7 +64,8 @@ record of an email, a reply still joins its conversation, and forgetting a submi
 Branch `fix/email-log-retention`; the Arabic of its new strings awaits native review.
 
 **The admin redesign, 2026-12-22 (spec 133, DECISIONS #795).** The owner approved the drawings of all sixteen CoreX screens.
-Spec 133 has 15 slices: colours and parts, then the frame, then the screens. Next: slice 1. Its screens are the revamp
+Spec 133 has 15 slices: colours and parts, then the frame, then the screens. Slice 1 is done (branch
+`feat/133-1-colours-and-parts`, DECISIONS #796). Next: slice 2, the frame. Its screens are the revamp
 lane's files too, so slice 12 (Security & mode) waits for spec 124 slices 8 to 11.
 
 **Dependency advisories, 2026-12-22 (DECISIONS #749).** Six more turned "Validate dependency advisories" red: `fpdi` and
@@ -122,8 +123,8 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
   - Then no release: the owner put `v0.49.0` on hold on 2026-12-22 (DECISIONS #758). Blackstone takes one fixed commit
     of `main`, chosen after spec 136 slice 9b with every check green on it. The next release is cut from `main`, not
     from `release/gap-line`, and needs his new go. Then spec 149 slices 1 to 6.
-  - Spec 135's G-055 slices 7 to 9 (#518) build only when the order above leaves a slot. The spec 149 design
-    session and the specs 150 and 153 session are briefed and not started.
+  - Spec 135's G-055 slices 7 to 9 (#518) build only when the order above leaves a slot. Specs 149
+    and 150 are written; their last drawings (149-D4, 150-D1, 150-D2) wait for the owner. Spec 153 is not written.
 - **G-048 joins wave 1 (spec 135 slice 6, after slice 5).** A child of the CoreX theme sees all of the parent's
   patterns and templates and cannot hide them. Correction to the gap as written: a child does not repeat the
   parent's custom templates unless it declares its own `customTemplates` list. The slice adds an opt-in setting
@@ -181,12 +182,12 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
 | G-011 | Medium | Hero: one button, no media background, lazy image | 1 | 136 | 9 | | | spec written; the hero drawing (D-3) approved 2026-11-23 (DECISIONS #677, `design/handoffs/spec-136-hero.md`); the design system gained its scrim tokens, icons, 44px link and the drawer on 2026-12-22 (DECISIONS #751), so nothing blocks slice 9. 9a (layouts, second action, image delivery, scrim, slot) is built on `spec/136-slice-9a-hero`; 9b is the video and its Pause button |
 | G-012 | Medium | No reveal on scroll, no count-up | `v0.50.0` | 149 | 5, 6 | | | specced: count-up on `corex/stat` and the attribute `data-corex-count-up` (#727); reveal as a block setting that never hides content without the script (#726). Drawing 149-D3 approved by the owner 2026-12-22 (DECISIONS #752, `design/handoffs/spec-149-motion.md`), so neither waits on it. Slice 6 also lets a client theme start a reveal at 0 and a block reveal as the page opens, both off in CoreX (DECISIONS #768). Their motion tokens are new keys with literal defaults, not `main`'s spec 121 durations |
 | G-013 | High | Header system: panels beside the menu, three breakpoints, no utility menu or language slot | 1 | 137 | all six: 1 one width, 2 language switcher, 3 mega menu item, 4 phone menu (4a, 4b, 4c), 5 utility menu, search and patterns (5a, 5b, 5c), 6 the header scroll distance (DECISIONS #698, from #701) | spec: #493; 1: #520; 2: #522; 3: #535; 4a: #542; 4b: #543; 4c: #544; 5a: #547; 5b and 5c: #549 (#548 closed, its commits carried by #549); 6: #546 | | merged into `main`, complete with #544 (2026-12-13). Spec `4d0a2b8d`; every drawing approved by the owner on 2026-11-22 (`design/handoffs/header-system.md`, DECISIONS #696). Slice 1 `fbe03540` (DECISIONS #692, #699, #704); 2 `78b00c0e` (#703); 3 by #535 (#705, #706, #738; follow-ups #536, #537); 4a `40b4119d` (#739); 4b `d28dbf95` (#740, #741); 4c #544 (#742); 5a `9101efb3` (#745); 5b and 5c `bbf9e0c9` (#746, #747: the search button keeps WordPress's names, decided 2026-12-10 on the owner's delegation); 6 `f7d82393` (#744). Rests on spec 136's base (#496, #506, #511) and spec 121 (#470). Polish left for later: the switcher keeps the kit's `ink` on a header an owner gives light text (#746); no search without script (#747) |
-| G-014 | Medium | Breadcrumbs print Home and the title only | `v0.51.0` | 150 | | | | open: the visible trail moved from spec 144 to 150; the `BreadcrumbList` data stays with 144 (DECISIONS #701) |
-| G-015 | Medium | No in-page section navigation | `v0.51.0` | 150 | | | | open (DECISIONS #701) |
-| G-016 | Medium | Blocks print images with no `srcset` or size | `v0.51.0` | 150 | | | | open (DECISIONS #701) |
-| G-017 | Medium | Article parts missing (reading time, contents, author box, related) | `v0.51.0` | 150 | | | | open (DECISIONS #701) |
+| G-014 | Medium | Breadcrumbs print Home and the title only | `v0.51.0` | 150 | 1 | | | specced: WordPress's trail, corrected, and its `BreadcrumbList` data from the same steps (DECISIONS #760, which moves the data here from 144). Ready for the builder, waits on no drawing |
+| G-015 | Medium | No in-page section navigation | `v0.51.0` | 150 | 3 | | | specced (DECISIONS #761). Waits on drawing 150-D1, drawn 2026-12-22 (`design/handoffs/spec-150-section-navigation.md`) |
+| G-016 | Medium | Blocks print images with no `srcset` or size | `v0.51.0` | 150 | 7 | | | specced (DECISIONS #762): the gallery and the team. Waits on no drawing |
+| G-017 | Medium | Article parts missing (reading time, contents, author box, related) | `v0.51.0` | 150 | 4, 5, 6 | | | specced (DECISIONS #761, #762): reading time is WordPress's own block. Slices 4 and 5 wait on drawing 150-D2, drawn 2026-12-22 (`design/handoffs/spec-150-article-parts.md`); 6 waits on spec 149 slice 1 |
 | G-018 | Low | No pattern, template, post type or taxonomy generator | `v0.54.0` | 151 | | | | open (DECISIONS #701) |
-| G-019 | Low | Copyright sentence cannot be edited | `v0.51.0` | 150 | | | | open (DECISIONS #701) |
+| G-019 | Low | Copyright sentence cannot be edited | `v0.51.0` | 150 | 8 | | | specced (DECISIONS #762). Waits on no drawing |
 | G-020 | Medium | No declarative post type, taxonomy and field registration | `v0.54.0` | 151 | | | | open (DECISIONS #701) |
 | G-021 | Medium | Portfolio kit cannot be relabelled or reshaped | `v0.54.0` | 151 | | | | open (DECISIONS #701) |
 | G-022 | Medium | No people record | 2 | 143 | | | | open |
@@ -224,7 +225,7 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
 | G-054 | Medium | The language switcher cannot print only the other language's name (a toggle) | 1 | 137 | 2 | #522 | | merged into `main` with spec 137 slice 2 (`78b00c0e`): FR-032a (DECISIONS #697), drawing step 2a approved by the owner on 2026-11-23 (DECISIONS #702), built as the switcher's toggle form (#703) |
 | G-055 | High | A client site on Azure DevOps gets no CI from `make:site`, and a pipeline-built package ships a site plugin's blocks unbuilt | 1 or 2 | 135 | 7, 8, 9, 10 | | | specced (DECISIONS #669, #712, #713): v0.49.0 if a building slot frees before wave 1's last slice, else v0.50.0; slice 10 (Playwright) v0.50.0 at the earliest |
 | G-056 | Medium | An accordion item cannot have a picture in its header or start open, and an accordion cannot always keep one item open | `v0.50.0` | 136 | 10a (open at first, keep one open), 10b (the picture) | | | specced (DECISIONS #769): 10a waits on nothing and is built between spec 149's slices; 10b waits on 10a only: the owner approved its drawing D-4 on 2026-12-22 (DECISIONS #766, `design/handoffs/spec-136-accordion.md`) |
-| G-058 | Low | A page cannot have a shorter name in the breadcrumbs than its title | `v0.51.0` | 150 | with G-014 | | | open, decided (DECISIONS #763): an optional "Breadcrumb name", used by the visible trail and by spec 144's `BreadcrumbList`; the title when empty |
+| G-058 | Low | A page cannot have a shorter name in the breadcrumbs than its title | `v0.51.0` | 150 | 2 | | | specced (DECISIONS #760, #763): an optional "Breadcrumb name" and a step without a link, used by the trail and its data. Ready after slice 1, waits on no drawing |
 | G-059 | Medium | Tabs always open on the first tab, and always become an accordion on a phone | `v0.50.0` | 136 | 11a (open when the page loads), 11b (stay tabs on a phone) | | | specced (DECISIONS #764), both ready to build, 11b first: the owner approved its drawing D-5 on 2026-12-22 (`design/handoffs/spec-136-tabs-phone.md`) |
 | G-060 | Medium | The newsletter signup always prints a heading, and its placeholder is fixed | `v0.52.0` | 140 | with G-034 | | | open, decided (DECISIONS #763): "Show the heading", on by default, and a placeholder text; each printed form also gets its own field id |
 

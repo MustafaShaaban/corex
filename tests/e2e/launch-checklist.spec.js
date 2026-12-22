@@ -276,22 +276,25 @@ for ( const colorScheme of [ 'light', 'dark' ] ) {
 					);
 					return ( hi + 0.05 ) / ( lo + 0.05 );
 				};
+				// A chip is an outline, so what its word is read on is the card behind it.
+				const groundOf = ( element ) => {
+					const { backgroundColor } =
+						window.getComputedStyle( element );
+					return /^rgba\(.*, 0\)$/.test( backgroundColor )
+						? groundOf( element.parentElement )
+						: rgb( backgroundColor );
+				};
 				return elements.map( ( chip ) => {
 					const style = window.getComputedStyle( chip );
+					const ground = groundOf( chip );
 					const icon = window.getComputedStyle(
 						chip.querySelector( '.corex-state-chip__icon' )
 					);
 					return {
 						word: chip.textContent.trim(),
 						icon: icon.maskImage || icon.webkitMaskImage,
-						text: contrast(
-							rgb( style.color ),
-							rgb( style.backgroundColor )
-						),
-						edge: contrast(
-							rgb( style.borderTopColor ),
-							rgb( style.backgroundColor )
-						),
+						text: contrast( rgb( style.color ), ground ),
+						edge: contrast( rgb( style.borderTopColor ), ground ),
 					};
 				} );
 			} );

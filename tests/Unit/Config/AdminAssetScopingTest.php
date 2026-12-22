@@ -36,15 +36,16 @@ it('ships the add-ons stylesheet consuming only the scoped admin adapter', funct
         ->and($css)->not->toMatch('/(?:^|,)\s*(?::root\b|html\b|body\b(?!\.corex-admin-screen))/m');
 });
 
-it('styles the truthful state badge tones from admin success/warning/error roles', function () {
-    $css = addonsCss();
+it('styles the truthful state badge tones from admin success/warning/error roles, in the one chip part (spec 133, FR-002)', function () {
+    $shell = (string) file_get_contents(ThemeContract::root() . '/plugins/corex-core/assets/css/corex-admin-shell.css');
 
-    expect($css)->toContain('.corex-badge--success')
-        ->and($css)->toContain('.corex-badge--warning')
-        ->and($css)->toContain('.corex-badge--danger')
-        ->and($css)->toContain('.corex-badge--neutral')
-        ->and($css)->toContain('var(--corex-admin-success)')
-        ->and($css)->toContain('var(--corex-admin-error)');
+    foreach (['success' => 'success', 'warning' => 'warning', 'danger' => 'error'] as $tone => $role) {
+        expect($shell)->toMatch(
+            '/\.corex-badge--' . $tone . '\b[^{}]*\{\s*border-color: var\(--corex-admin-' . $role . '\);/',
+        );
+        // The Add-ons sheet draws no second badge of its own.
+        expect(addonsCss())->not->toContain('.corex-badge--' . $tone);
+    }
 });
 
 it('enqueues the add-ons style only on its screen, depending on the scoped adapter', function () {

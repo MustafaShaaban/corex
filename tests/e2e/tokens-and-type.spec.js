@@ -28,6 +28,7 @@ const VISITOR = { cookies: [], origins: [] };
 const SYSTEM_FONT = /^system-ui/;
 const SPACE_GROTESK = /^"?Space Grotesk"?/;
 const CORE_X_SCREEN = '/wp-admin/admin.php?page=corex-settings';
+const SUBMISSIONS_SCREEN = '/wp-admin/admin.php?page=corex-submissions';
 const ARABIC = [
 	'<!-- wp:heading --><h2 class="wp-block-heading">مرحبًا بكم في الموقع</h2><!-- /wp:heading -->',
 	'<!-- wp:paragraph --><p class="cx-mixed">يعمل هذا الموقع على CoreX 0.46.1 ويمكنك مراسلتنا على user@example.test في أي وقت.</p><!-- /wp:paragraph -->',
@@ -74,6 +75,31 @@ function computed( page, selector ) {
 				lineHeight: parseFloat( style.lineHeight ),
 				radius: style.borderRadius,
 				transition: style.transitionDuration,
+			};
+		} );
+}
+
+/**
+ * What the browser drew for the first element a selector finds.
+ *
+ * @param {import('@playwright/test').Page} page     The page.
+ * @param {string}                          selector A CSS selector.
+ * @return {Promise<Object>} Its height, inline padding, corner, edge, text size and shadow.
+ */
+function box( page, selector ) {
+	return page
+		.locator( selector )
+		.first()
+		.evaluate( ( element ) => {
+			const style = window.getComputedStyle( element );
+
+			return {
+				height: Math.round( element.getBoundingClientRect().height ),
+				side: style.paddingInlineStart,
+				corner: style.borderStartStartRadius,
+				edge: style.borderTopWidth,
+				size: style.fontSize,
+				shadow: style.boxShadow,
 			};
 		} );
 }
@@ -393,6 +419,75 @@ test.describe( 'the CoreX admin', () => {
 		expect( paragraph.family ).toMatch( /CoreX Arabic/ );
 		expect( paragraph.lineHeight / paragraph.size ).toBeCloseTo( 1.8, 1 );
 		expect( shell.lineHeight / shell.size ).toBeCloseTo( 1.8, 1 );
+		// A heading's own height (spec 133, FR-001).
+		const heading = await computed( page, '.corex-admin h1' );
+		expect( heading.lineHeight / heading.size ).toBeCloseTo( 1.4, 1 );
+	} );
+
+	for ( const { name, viewport, control, card } of [
+		{ name: 'desktop', viewport: DESKTOP, control: 40, card: '20px' },
+		{
+			name: 'phone',
+			viewport: { width: 375, height: 812 },
+			control: 44,
+			card: '16px',
+		},
+	] ) {
+		test( `draws a button, a field, a card and a chip at the approved measures on a ${ name } (spec 133, FR-002)`, async ( {
+			page,
+		} ) => {
+			await page.setViewportSize( viewport );
+			await page.goto( SUBMISSIONS_SCREEN );
+
+			expect(
+				await box( page, '.corex-admin .button-primary' )
+			).toMatchObject( {
+				height: control,
+				side: '16px',
+				corner: '6px',
+				size: '14px',
+			} );
+			expect(
+				await box(
+					page,
+					'.corex-inbox__filters input:not([type="checkbox"])'
+				)
+			).toMatchObject( {
+				height: control,
+				side: '12px',
+				corner: '6px',
+				edge: '1px',
+			} );
+
+			await page.goto( CORE_X_SCREEN );
+			expect(
+				await box( page, '.corex-overview__readiness' )
+			).toMatchObject( {
+				side: card,
+				corner: '10px',
+				edge: '1px',
+				shadow: 'none',
+			} );
+			expect(
+				( await box( page, '.corex-admin .corex-state-chip' ) ).height
+			).toBe( 24 );
+		} );
+	}
+
+	test( 'draws the focus ring 3px wide and 2px away from a field (spec 133, FR-004)', async ( {
+		page,
+	} ) => {
+		await page.goto( SUBMISSIONS_SCREEN );
+		const field = page
+			.locator( '.corex-inbox__filters input:not([type="checkbox"])' )
+			.first();
+		await field.focus();
+
+		const ring = await field.evaluate( ( element ) => {
+			const style = window.getComputedStyle( element );
+			return `${ style.outlineStyle } ${ style.outlineWidth } ${ style.outlineOffset }`;
+		} );
+		expect( ring ).toBe( 'solid 3px 2px' );
 	} );
 
 	test( 'keeps an email body in the system font stack (TC-BRD-09-02)', async ( {
