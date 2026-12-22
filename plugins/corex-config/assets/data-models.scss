@@ -60,7 +60,7 @@
 /* Focus lands on <summary>; without this the ring is the
    browser's default, not ours. */
 .corex-admin .corex-data-models__card-head:focus-visible {
-	outline: var(--corex-admin-focus-width) solid var(--corex-admin-action);
+	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
 	outline-offset: var(--corex-admin-focus-offset);
 	border-radius: var(--corex-admin-radius-sm);
 }
@@ -245,19 +245,21 @@
 	color: var(--corex-admin-text-muted);
 	background: transparent;
 	border: 0;
-	border-block-end: var(--corex-admin-state-border) solid transparent;
+	border-block-end: calc(var(--corex-admin-border-width) * 2) solid transparent;
 	font: inherit;
 	cursor: pointer;
+	min-block-size: var(--corex-admin-touch-target);
 }
 
 .corex-admin .corex-data-models__tabs button.is-active {
-	color: var(--corex-admin-action);
-	border-block-end-color: var(--corex-admin-action);
+	color: var(--corex-admin-text);
+	border-block-end-color: var(--corex-admin-chart);
+	font-weight: 600;
 }
 
 .corex-admin .corex-data-models__card,
 .corex-admin .corex-data-models__workspace {
-	padding: var(--corex-admin-space-lg);
+	padding: var(--corex-admin-space-card);
 }
 
 .corex-admin .corex-data-models__workspace {
@@ -326,7 +328,7 @@
 	display: grid;
 	gap: var(--corex-admin-space-lg);
 	margin-block-start: var(--corex-admin-space-lg);
-	padding: var(--corex-admin-space-lg);
+	padding: var(--corex-admin-space-card);
 }
 
 /* stylelint-disable-next-line no-descending-specificity */
@@ -401,6 +403,15 @@
 	color: var(--corex-admin-text);
 }
 
+.corex-admin .corex-data-models__access {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 1.5rem;
+	padding-block: 0;
+	background: transparent;
+	border-color: currentcolor;
+}
+
 .corex-admin .corex-data-models__access.is-allowed {
 	color: var(--corex-admin-success);
 }
@@ -472,7 +483,7 @@
 }
 
 .corex-admin .corex-data-models__empty {
-	padding: var(--corex-admin-space-lg);
+	padding: var(--corex-admin-space-card);
 	color: var(--corex-admin-text-muted);
 	background: var(--corex-admin-surface-raised);
 	border: var(--corex-admin-border-width) solid var(--corex-admin-border);

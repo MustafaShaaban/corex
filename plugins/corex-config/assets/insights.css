@@ -27,13 +27,12 @@
 	display: flex;
 	flex-direction: column;
 	gap: var(--corex-admin-space-md);
-	padding: var(--corex-admin-space-lg);
+	padding: var(--corex-admin-space-card);
 	color: var(--corex-admin-text);
 	background: var(--corex-admin-surface-raised);
 	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
 	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-info);
 	border-radius: var(--corex-admin-radius-md);
-	box-shadow: var(--corex-admin-shadow-sm);
 }
 
 .corex-admin .corex-insight-card.is-good {
@@ -139,9 +138,10 @@
 	margin: 0;
 	padding: var(--corex-admin-space-sm);
 	color: var(--corex-admin-error);
-	background: var(--corex-admin-error-soft);
+	background: var(--corex-admin-surface-raised);
 	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-error);
 	border-radius: var(--corex-admin-radius-sm);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
 }
 
 .corex-admin .corex-insight-card__foot {
@@ -156,11 +156,10 @@
 	display: flex;
 	flex-direction: column;
 	gap: var(--corex-admin-space-sm);
-	padding: var(--corex-admin-space-lg);
+	padding: var(--corex-admin-space-card);
 	background: var(--corex-admin-surface-raised);
 	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
 	border-radius: var(--corex-admin-radius-md);
-	box-shadow: var(--corex-admin-shadow-sm);
 }
 
 .corex-admin .corex-insight-widget__head {

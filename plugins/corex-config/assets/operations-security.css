@@ -68,7 +68,7 @@
 
 .corex-admin .corex-opsec__summary-link {
 	margin-inline-start: auto;
-	color: var(--corex-admin-action);
+	color: var(--corex-admin-link);
 	font-size: var(--corex-admin-font-sm);
 }
 
@@ -117,7 +117,7 @@
 	padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);
 	color: var(--corex-admin-text);
 	font-size: var(--corex-admin-font-sm);
-	background: var(--corex-admin-warning-soft);
+	background: var(--corex-admin-surface-raised);
 	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
 	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning);
 	border-radius: var(--corex-admin-radius-md);
@@ -172,7 +172,7 @@
 
 	/* Padding, so the toggle is at least the 24px a pointer target needs. */
 	padding-block: var(--corex-admin-space-2xs);
-	color: var(--corex-admin-action);
+	color: var(--corex-admin-link);
 	font-size: var(--corex-admin-font-sm);
 	cursor: pointer;
 }
@@ -389,12 +389,12 @@
 }
 
 .corex-admin .corex-security__notice.is-success {
-	background: var(--corex-admin-success-soft);
+	background: var(--corex-admin-surface-raised);
 	color: var(--corex-admin-success);
 }
 
 .corex-admin .corex-security__notice.is-error {
-	background: var(--corex-admin-warning-soft);
+	background: var(--corex-admin-surface-raised);
 	color: var(--corex-admin-warning);
 }
 
@@ -459,7 +459,7 @@
 	padding: var(--corex-admin-space-md);
 	border: var(--corex-admin-border-width) solid var(--corex-admin-warning);
 	border-radius: var(--corex-admin-radius-md);
-	background: var(--corex-admin-warning-soft);
+	background: var(--corex-admin-surface-raised);
 }
 
 .corex-admin .corex-security__payload,
@@ -478,7 +478,7 @@
 .corex-admin .corex-security__login-url {
 	margin-block: var(--corex-admin-space-md) 0;
 	padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);
-	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-action);
+	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-info);
 	border-radius: var(--corex-admin-radius-md);
 	background: var(--corex-admin-surface-alt);
 	color: var(--corex-admin-text);
@@ -487,7 +487,7 @@
 }
 
 .corex-admin .corex-security__login-url a {
-	color: var(--corex-admin-action);
+	color: var(--corex-admin-link);
 	font-family: var(--corex-admin-font-mono);
 }
 
@@ -497,8 +497,8 @@
 	padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);
 	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning);
 	border-radius: var(--corex-admin-radius-md);
-	background: var(--corex-admin-warning-soft);
-	color: var(--corex-admin-warning);
+	background: var(--corex-admin-surface-raised);
+	color: var(--corex-admin-text);
 	font-size: var(--corex-admin-font-sm);
 }
 

@@ -48,7 +48,7 @@
 }
 
 .corex-admin .corex-access__role {
-	padding: var(--corex-admin-space-lg);
+	padding: var(--corex-admin-space-card);
 }
 
 .corex-admin .corex-access__role-head {
@@ -75,8 +75,8 @@
 }
 
 .corex-admin .corex-access__origin.is-custom {
-	border-color: var(--corex-admin-action);
-	color: var(--corex-admin-action);
+	border-color: var(--corex-admin-link);
+	color: var(--corex-admin-link);
 }
 
 .corex-admin .corex-access__role-users {
@@ -158,29 +158,33 @@
 
 /* Chips (shared: groups, matrix, audit) */
 .corex-admin .corex-access__chip {
-	padding-block: var(--corex-admin-space-2xs);
+	padding-block: 0;
 	padding-inline: var(--corex-admin-space-xs);
 	border-radius: var(--corex-admin-radius-pill);
-	background: var(--corex-admin-surface-alt);
+	background: transparent;
 	color: var(--corex-admin-text-muted);
 	font-family: var(--corex-admin-font-mono);
 	font-size: var(--corex-admin-font-xs);
 	white-space: nowrap;
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 1.5rem;
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
 }
 
 .corex-admin .corex-access__chip.is-danger {
-	background: var(--corex-admin-error-soft);
 	color: var(--corex-admin-error);
+	border-color: var(--corex-admin-error);
 }
 
 .corex-admin .corex-access__chip.is-warning {
-	background: var(--corex-admin-warning-soft);
 	color: var(--corex-admin-warning);
+	border-color: var(--corex-admin-warning);
 }
 
 .corex-admin .corex-access__chip.is-locked {
-	background: var(--corex-admin-warning-soft);
 	color: var(--corex-admin-warning);
+	border-color: var(--corex-admin-warning);
 }
 
 /* Legend + matrix marks */
@@ -208,11 +212,12 @@
 	border-radius: var(--corex-admin-radius-sm);
 	font-size: var(--corex-admin-font-xs);
 	font-weight: 700;
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);
 }
 
 .corex-admin .corex-access__mark.is-yes {
-	background: var(--corex-admin-success-soft);
 	color: var(--corex-admin-success);
+	border-color: var(--corex-admin-success);
 }
 
 .corex-admin .corex-access__mark.is-no {
@@ -221,8 +226,8 @@
 }
 
 .corex-admin .corex-access__mark.is-locked {
-	background: var(--corex-admin-warning-soft);
 	color: var(--corex-admin-warning);
+	border-color: var(--corex-admin-warning);
 }
 
 /* Conflict + preview notices */
@@ -465,7 +470,7 @@
 }
 
 .corex-admin .corex-access__panels section {
-	padding: var(--corex-admin-space-md);
+	padding: var(--corex-admin-space-card);
 	border: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);
 	border-radius: var(--corex-admin-radius-md);
 	background: var(--corex-admin-surface);

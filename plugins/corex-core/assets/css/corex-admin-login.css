@@ -116,7 +116,7 @@ body.login.corex-login input[type="email"] {
 	margin-block-end: 0;
 	color: var(--corex-admin-text);
 	background: var(--corex-admin-login-field);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-field-edge);
 	border-radius: var(--corex-admin-radius-sm);
 	transition: border-color var(--corex-admin-motion-fast) ease, box-shadow var(--corex-admin-motion-fast) ease;
 }
@@ -124,8 +124,10 @@ body.login.corex-login input[type="email"] {
 body.login.corex-login input[type="text"]:focus,
 body.login.corex-login input[type="password"]:focus,
 body.login.corex-login input[type="email"]:focus {
-	border-color: var(--corex-admin-action);
-	box-shadow: 0 0 0 3px var(--corex-admin-action-subtle);
+	border-color: var(--corex-admin-field-edge);
+	box-shadow: none;
+	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
+	outline-offset: var(--corex-admin-focus-offset);
 }
 
 /* Icon wrapper = input height, so the icon centres on the input. */
@@ -218,8 +220,8 @@ body.login.corex-login #login form .forgetmenot label {
 }
 
 body.login.corex-login input[type="checkbox"] {
-	inline-size: 1.1rem;
-	block-size: 1.1rem;
+	inline-size: 1.125rem;
+	block-size: 1.125rem;
 
 	/* WordPress's login stylesheet puts its own margins on this; they fight
 	   the flex gap. */
@@ -227,7 +229,7 @@ body.login.corex-login input[type="checkbox"] {
 
 	/* Never let a long translated label squeeze the box out of square. */
 	flex-shrink: 0;
-	border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-field-edge);
 	border-radius: var(--corex-admin-radius-sm);
 	background: var(--corex-admin-surface);
 	accent-color: var(--corex-admin-action);
@@ -300,7 +302,9 @@ body.login.corex-login #language-switcher-locales {
 	appearance: none;
 
 	/* Same reset the shell applies: WordPress core sets
-	   `select { line-height: 2.71 }`, which inflates the control well past
+	   `select { line-height: 2.71
+	border: var(--corex-admin-border-width) solid var(--corex-admin-field-edge);
+}`, which inflates the control well past
 	   the sibling inputs' height. */
 	line-height: normal;
 	min-block-size: var(--corex-admin-control-height);
@@ -331,9 +335,10 @@ body.login.corex-login #language-switcher-locales {
 }
 
 body.login.corex-login #language-switcher-locales:focus {
-	border-color: var(--corex-admin-action);
-	box-shadow: 0 0 0 3px var(--corex-admin-action-subtle);
-	outline: none;
+	border-color: var(--corex-admin-field-edge);
+	box-shadow: none;
+	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
+	outline-offset: var(--corex-admin-focus-offset);
 }
 
 /* The "Change" submit beside it reads as a secondary control, not a second
@@ -348,8 +353,8 @@ body.login.corex-login #language-switcher .button {
 
 body.login.corex-login #language-switcher .button:hover,
 body.login.corex-login #language-switcher .button:focus {
-	color: var(--corex-admin-action);
-	border-color: var(--corex-admin-action);
+	color: var(--corex-admin-link);
+	border-color: var(--corex-admin-text-muted);
 }
 
 body.login.corex-login :where(a, button, input):focus-visible {

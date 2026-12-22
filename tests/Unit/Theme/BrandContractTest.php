@@ -19,6 +19,7 @@ use Corex\Email\Design\EmailPalette;
 use Corex\Tests\Support\ThemeContract;
 
 const BRAND_CONTRACT_ADMIN_CSS = 'plugins/corex-core/assets/css/corex-admin-tokens.css';
+const BRAND_CONTRACT_VISITOR_CSS = 'plugins/corex-core/assets/css/corex-visitor-page.css';
 
 /** @return array<string,mixed> */
 function brand_contract(): array
@@ -47,26 +48,42 @@ function brand_contract_declarations(string $block): array
 }
 
 /**
- * The admin's dark set, its System-light block and its explicit Light block.
+ * What three rules of a stylesheet declare: its dark set, its System-light and its explicit Light.
  *
+ * @param array{dark: string, system: string, light: string} $openings
  * @return array{dark: array<string,string>, system: array<string,string>, light: array<string,string>}
  */
-function brand_contract_admin(): array
+function brand_contract_sets(string $path, array $openings): array
 {
-    $css = (string) preg_replace('#/\*.*?\*/#s', '', (string) file_get_contents(ThemeContract::root() . '/' . BRAND_CONTRACT_ADMIN_CSS));
-    $rule = static function (string $opening) use ($css): string {
+    $css = (string) preg_replace('#/\*.*?\*/#s', '', (string) file_get_contents(ThemeContract::root() . '/' . $path));
+
+    return array_map(static function (string $opening) use ($css, $path): array {
         $start = strpos($css, $opening);
-        expect($start)->not->toBeFalse("The admin token stylesheet has no rule starting {$opening}");
+        expect($start)->not->toBeFalse("{$path} has no rule starting {$opening}");
         $body = substr($css, (int) $start + strlen($opening));
 
-        return substr($body, 0, (int) strpos($body, '}'));
-    };
+        return brand_contract_declarations(substr($body, 0, (int) strpos($body, '}')));
+    }, $openings);
+}
 
-    return [
-        'dark' => brand_contract_declarations($rule(".corex-admin,\nbody.login.corex-login,\nbody.corex-admin-screen {")),
-        'system' => brand_contract_declarations($rule("body.corex-admin-screen:not(.corex-appearance-light):not(.corex-appearance-dark) {")),
-        'light' => brand_contract_declarations($rule("body.corex-admin-screen.corex-appearance-light {")),
-    ];
+/** @return array{dark: array<string,string>, system: array<string,string>, light: array<string,string>} */
+function brand_contract_admin(): array
+{
+    return brand_contract_sets(BRAND_CONTRACT_ADMIN_CSS, [
+        'dark' => ".corex-admin,\nbody.login.corex-login,\nbody.corex-admin-screen {",
+        'system' => 'body.corex-admin-screen:not(.corex-appearance-light):not(.corex-appearance-dark) {',
+        'light' => 'body.corex-admin-screen.corex-appearance-light {',
+    ]);
+}
+
+/** @return array{dark: array<string,string>, system: array<string,string>, light: array<string,string>} */
+function brand_contract_visitor(): array
+{
+    return brand_contract_sets(BRAND_CONTRACT_VISITOR_CSS, [
+        'dark' => "\nbody.corex-standalone.corex-admin-screen {",
+        'system' => 'body.corex-standalone.corex-admin-screen:not(.corex-appearance-light):not(.corex-appearance-dark) {',
+        'light' => 'body.corex-standalone.corex-admin-screen.corex-appearance-light {',
+    ]);
 }
 
 /**
@@ -97,8 +114,12 @@ it('holds every admin colour and shadow at the contract value, in dark and in li
     $modes = ['dark' => $admin['dark'], 'light' => array_merge($admin['dark'], $admin['light'])];
     $differences = [];
 
-    foreach (['colors', 'shadows'] as $group) {
+    foreach (['admin', 'colors', 'shadows'] as $group) {
         foreach ($contract[$group] as $token => $entry) {
+            // The brand's colours are the emails' and the theme's: the admin has its own (spec 133, FR-003).
+            if (! isset($entry['admin'])) {
+                continue;
+            }
             foreach ($modes as $mode => $tokens) {
                 $actual = brand_contract_resolve($tokens, $entry['admin']);
                 if ($actual !== brand_contract_normal($entry[$mode])) {
@@ -109,6 +130,61 @@ it('holds every admin colour and shadow at the contract value, in dark and in li
     }
 
     expect($differences)->toBe([]);
+});
+
+// Spec 133, FR-001: a colour the token sheet gains is in the contract, or the two drift from the day it is added.
+it('lists every colour the admin token stylesheet declares', function () {
+    $contract = brand_contract();
+    $listed = [];
+    foreach (['admin', 'colors', 'shadows'] as $group) {
+        $listed = [...$listed, ...array_filter(array_column($contract[$group], 'admin'))];
+    }
+    $coloured = array_filter(
+        brand_contract_admin()['dark'],
+        static fn (string $value): bool => preg_match('/#[0-9a-f]{3,6}\b|rgb/i', $value) === 1,
+    );
+
+    expect(array_values(array_diff(array_keys($coloured), $listed)))->toBe([])
+        ->and(array_values(array_diff(array_keys(brand_contract_admin()['light']), $listed)))->toBe([]);
+});
+
+// Spec 133, FR-005: Maintenance and the plain Coming soon page are a visitor's, and stay as they were.
+it('holds the visitor pages at the brand\'s values, dark, light and by the system', function () {
+    $sets = brand_contract_visitor();
+    $modes = ['dark' => $sets['dark'], 'light' => array_merge($sets['dark'], $sets['light'])];
+    $differences = [];
+    $listed = 0;
+
+    foreach (brand_contract()['colors'] as $token => $entry) {
+        if (! isset($entry['visitor'])) {
+            continue;
+        }
+        $listed++;
+        foreach ($modes as $mode => $tokens) {
+            $actual = brand_contract_resolve($tokens, $entry['visitor']);
+            if ($actual !== brand_contract_normal($entry[$mode])) {
+                $differences[] = sprintf('colors.%s (%s): the visitor pages\' %s is %s, the contract %s', $token, $mode, $entry['visitor'], $actual ?? 'missing', $entry[$mode]);
+            }
+        }
+    }
+
+    // What the two pages were drawn with before the admin had colours of its own.
+    expect($differences)->toBe([])
+        ->and($listed)->toBe(count($sets['light']))
+        ->and($sets['system'])->toBe($sets['light'])
+        ->and($sets['dark']['--corex-admin-shell'])->toBe('#0d0e11')
+        ->and($sets['dark']['--corex-admin-action'])->toBe('#c9a25e')
+        ->and($sets['light']['--corex-admin-action'])->toBe('#ad8643')
+        ->and($sets['dark']['--corex-admin-letter-wide'])->toBe('0.12em');
+});
+
+it('gives the visitor pages every admin colour the standalone sheet draws with (FR-005)', function () {
+    $css = (string) file_get_contents(ThemeContract::root() . '/plugins/corex-core/assets/css/corex-admin-standalone.css');
+    preg_match_all('/var\((--corex-admin-[a-z0-9-]+)\)/', $css, $used);
+    $admin = array_column(brand_contract()['admin'], 'admin');
+    $held = array_keys(brand_contract_visitor()['dark']);
+
+    expect(array_values(array_diff(array_intersect(array_unique($used[1]), $admin), $held)))->toBe([]);
 });
 
 it('gives Light and System on a light computer the same admin', function () {

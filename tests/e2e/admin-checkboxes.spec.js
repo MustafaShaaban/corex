@@ -98,7 +98,7 @@ const drawn = ( input ) =>
 			width: parseFloat( box.width ),
 			action: token( '--corex-admin-action' ),
 			ink: token( '--corex-admin-action-ink' ),
-			edge: token( '--corex-admin-text-muted' ),
+			edge: token( '--corex-admin-field-edge' ),
 			surface: token( '--corex-admin-surface' ),
 			focus: token( '--corex-admin-focus' ),
 		};
@@ -163,6 +163,7 @@ for ( const theme of [ 'dark', 'light' ] ) {
 		const look = await drawn( box );
 		expect( look.background ).toBe( look.surface );
 		expect( look.border ).toBe( look.edge );
+		expect( look.width ).toBe( 18 );
 		// WCAG 1.4.11: the edge is all that says a box is there.
 		expect(
 			contrast( look.border, look.background )

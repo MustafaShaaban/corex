@@ -83,6 +83,8 @@ it('rejects unrecorded raw design values outside approved allowances', function 
                 // The scoped admin token adapter centralizes these literals (spec 057 US4);
                 // the consuming screens below read them through --corex-admin-* tokens.
                 'plugins/corex-core/assets/css/corex-admin-tokens.css',
+                // The visitor pages' own values, held to the contract's `visitor` group (spec 133, FR-005).
+                'plugins/corex-core/assets/css/corex-visitor-page.css',
                 'plugins/corex-core/assets/css/corex-admin-shell.css',
                 'plugins/corex-core/assets/css/corex-admin-login.css',
                 'plugins/corex-core/assets/css/corex-admin-standalone.css',

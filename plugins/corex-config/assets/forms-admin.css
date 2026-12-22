@@ -26,7 +26,7 @@
 .corex-admin .corex-flow-list__create,
 .corex-admin .corex-flow-list__catalog,
 .corex-admin .corex-flow-editor__workspace {
-	padding: var(--corex-admin-space-lg);
+	padding: var(--corex-admin-space-card);
 }
 
 .corex-admin .corex-flow-list h2,
@@ -52,16 +52,11 @@
 	font-weight: 600;
 }
 
-.corex-admin .corex-flow-list input,
+.corex-admin .corex-flow-list input:not([type="checkbox"], [type="radio"]),
 .corex-admin .corex-flow-list textarea,
-.corex-admin .corex-flow-editor input,
+.corex-admin .corex-flow-editor input:not([type="checkbox"], [type="radio"]),
 .corex-admin .corex-flow-editor textarea {
 	inline-size: 100%;
-	min-block-size: var(--corex-admin-control-height);
-	color: var(--corex-admin-text);
-	background: var(--corex-admin-surface);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
-	border-radius: var(--corex-admin-radius-sm);
 }
 
 .corex-admin .corex-flow-list__catalog > header,
@@ -155,7 +150,7 @@
 .corex-admin .corex-flow-editor__stages button:focus-visible,
 .corex-admin .corex-flow-editor__stages button.is-active {
 	background: var(--corex-admin-surface-alt);
-	border-color: var(--corex-admin-action);
+	border-color: var(--corex-admin-chart);
 }
 
 .corex-admin .corex-flow-list__identity {
@@ -180,6 +175,13 @@
 	text-transform: uppercase;
 }
 
+/* The stage being edited: a line under it, so hover and here differ. */
+/* stylelint-disable-next-line no-descending-specificity */
+.corex-admin .corex-flow-editor__stages button.is-active {
+	font-weight: 600;
+	box-shadow: inset 0 calc(-2 * var(--corex-admin-border-width)) 0 var(--corex-admin-chart);
+}
+
 /* Where a form came from, said in words. A form that cannot be edited here
    has to explain itself, and a colour alone would not survive a screen reader
    or a monochrome display. */
@@ -194,8 +196,8 @@
 }
 
 .corex-admin .corex-flow-list__source.is-visual_flow {
-	color: var(--corex-admin-action);
-	border-color: var(--corex-admin-action);
+	color: var(--corex-admin-text);
+	border-color: var(--corex-admin-chart);
 }
 
 /* stylelint-disable-next-line no-descending-specificity */
@@ -205,7 +207,7 @@
 
 .corex-admin .corex-flow-list__disclose {
 	justify-self: end;
-	color: var(--corex-admin-action);
+	color: var(--corex-admin-link);
 	font-size: var(--corex-admin-font-xs);
 	font-weight: 700;
 }
@@ -256,8 +258,7 @@
 }
 
 .corex-admin .corex-flow-editor__toolbar {
-	padding: var(--corex-admin-space-lg);
-	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-action);
+	padding: var(--corex-admin-space-card);
 }
 
 .corex-admin .corex-flow-editor__stages {
@@ -326,7 +327,7 @@
 }
 
 .corex-admin .corex-flow-editor__field-list li.is-active {
-	border-color: var(--corex-admin-action);
+	border-color: var(--corex-admin-chart);
 }
 
 /* stylelint-disable-next-line no-descending-specificity */
@@ -359,10 +360,6 @@
 	align-items: center;
 }
 
-.corex-admin .corex-flow-editor__check input {
-	inline-size: auto;
-}
-
 .corex-admin .corex-flow-editor__rules {
 	display: grid;
 	gap: var(--corex-admin-space-sm);
@@ -392,11 +389,6 @@
 	padding: var(--corex-admin-space-md);
 	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
 	border-radius: var(--corex-admin-radius-sm);
-}
-
-.corex-admin .corex-flow-editor :where(button, input, textarea):focus-visible {
-	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
-	outline-offset: var(--corex-admin-focus-offset);
 }
 
 @media (max-width: 960px) { /* corex-token-allow: responsive breakpoint */
@@ -488,9 +480,11 @@
 	display: grid;
 	gap: var(--corex-admin-space-xs);
 	padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);
-	background: var(--corex-admin-warning-soft);
-	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning);
+	background: var(--corex-admin-surface-raised);
 	border-radius: var(--corex-admin-radius-sm);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
+	border-inline-start-width: var(--corex-admin-state-border);
+	border-inline-start-color: var(--corex-admin-warning);
 }
 
 .corex-admin .corex-flow-editor__warning p {
@@ -574,15 +568,10 @@
 	gap: var(--corex-admin-space-xs);
 }
 
-.corex-admin .corex-flows-app__views .button.is-active {
-	border-color: var(--corex-admin-action);
-	box-shadow: inset 0 calc(-1 * var(--corex-admin-state-border)) 0 var(--corex-admin-action);
-}
-
 .corex-admin .corex-flow-teams {
 	display: grid;
 	gap: var(--corex-admin-space-md);
-	padding: var(--corex-admin-space-lg);
+	padding: var(--corex-admin-space-card);
 }
 
 .corex-admin .corex-flow-teams > header {
@@ -646,7 +635,6 @@
 
 .corex-admin .corex-flow-teams__form input:not([type="checkbox"]) {
 	inline-size: 100%;
-	min-block-size: var(--corex-admin-control-height);
 }
 
 .corex-admin .corex-flow-versions__summary {
@@ -705,17 +693,10 @@
 	gap: var(--corex-admin-space-xs);
 }
 
-/* A checkbox keeps its own size beside its words: the editor's input rule
-   above gives every input the full width and a control's height. */
+/* A checkbox sits beside its words. */
 .corex-admin .corex-flow-editor label.corex-flow-editor__check,
 .corex-admin .corex-flow-teams label.corex-flow-editor__check {
 	display: flex;
 	align-items: center;
 	gap: var(--corex-admin-space-xs);
-}
-
-.corex-admin .corex-flow-editor input[type="checkbox"],
-.corex-admin .corex-flow-teams input[type="checkbox"] {
-	inline-size: auto;
-	min-block-size: 0;
 }

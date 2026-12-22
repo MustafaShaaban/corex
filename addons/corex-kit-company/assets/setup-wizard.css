@@ -40,14 +40,15 @@
 }
 
 .corex-admin .corex-setup__step.is-current {
-	color: var(--corex-admin-action);
-	border-color: var(--corex-admin-action-subtle);
+	color: var(--corex-admin-text);
+	border-color: var(--corex-admin-chart);
 	background: var(--corex-admin-action-subtle);
+	font-weight: 600;
 }
 
 .corex-admin .corex-setup__step.is-done {
 	color: var(--corex-admin-success);
-	border-color: var(--corex-admin-border-strong);
+	border-color: var(--corex-admin-success);
 }
 
 .corex-admin .corex-setup__progress {
@@ -60,7 +61,7 @@
 .corex-admin .corex-setup__progress span {
 	display: block;
 	block-size: 100%;
-	background: var(--corex-admin-action);
+	background: var(--corex-admin-chart);
 }
 
 .corex-admin .corex-setup__panel {
@@ -162,10 +163,6 @@
 	gap: var(--corex-admin-space-xs);
 	max-inline-size: 28rem;
 	margin-block-start: var(--corex-admin-space-lg);
-}
-
-.corex-admin .corex-setup__golive input[type="text"] {
-	min-block-size: var(--corex-admin-control-height);
 }
 
 /* The owner's pages a plan will record before applying (spec 115). */

@@ -1,0 +1,98 @@
+/**
+ * The colours of the two pages a visitor sees: Maintenance, and the plain
+ * Coming soon page.
+ *
+ * They share the standalone sheet with the access-denied page, but they are
+ * the site's face and not the admin's, so the admin's redesign leaves them as
+ * they were (spec 133, FR-005). StandalonePage puts this sheet after the token
+ * sheet for those two pages alone. The values are the brand's, held to
+ * design/tokens/brand-contract.json (`visitor`) by BrandContractTest.
+ */
+
+body.corex-standalone.corex-admin-screen {
+	--corex-admin-shell: #0d0e11;
+	--corex-admin-canvas: #16181d;
+	--corex-admin-surface: #16181d;
+	--corex-admin-surface-alt: #1a1d23;
+	--corex-admin-surface-raised: #1c1f26;
+	--corex-admin-text: #f4f5f7;
+	--corex-admin-text-muted: #9aa0ab;
+	--corex-admin-text-subtle: #646b78;
+	--corex-admin-border: #262a32;
+	--corex-admin-border-soft: #20242b;
+	--corex-admin-border-strong: #343b47;
+	--corex-admin-action: #c9a25e;
+	--corex-admin-action-hover: #e6cf9f;
+	--corex-admin-action-ink: #14151a;
+	--corex-admin-action-subtle: rgb(201 162 94 / 14%);
+	--corex-admin-link: #e2c188;
+	--corex-admin-link-hover: #f0d4a4;
+	--corex-admin-focus: #f0c97d;
+	--corex-admin-success: #5fb787;
+	--corex-admin-warning: #e0a33a;
+	--corex-admin-error: #e0645c;
+	--corex-admin-info: #6e9be6;
+
+	/* The shared sheet draws a field's edge and a mark in these two. */
+	--corex-admin-field-edge: var(--corex-admin-border-strong);
+	--corex-admin-chart: var(--corex-admin-action);
+	--corex-admin-letter-wide: 0.12em;
+}
+
+[dir="rtl"] body.corex-standalone.corex-admin-screen {
+	--corex-admin-letter-wide: 0.12em;
+	--corex-admin-line-tight: 1.3;
+}
+
+@media (prefers-color-scheme: light) {
+
+	body.corex-standalone.corex-admin-screen:not(.corex-appearance-light):not(.corex-appearance-dark) {
+		--corex-admin-shell: #eceef1;
+		--corex-admin-canvas: #f6f7f9;
+		--corex-admin-surface: #f6f7f9;
+		--corex-admin-surface-alt: #f3f4f6;
+		--corex-admin-surface-raised: #fff;
+		--corex-admin-text: #14151a;
+		--corex-admin-text-muted: #5b616d;
+		--corex-admin-text-subtle: #8b9099;
+		--corex-admin-border: #e2e5ea;
+		--corex-admin-border-soft: #eef0f3;
+		--corex-admin-border-strong: #c2c8d1;
+		--corex-admin-action: #ad8643;
+		--corex-admin-action-hover: #8b6427;
+		--corex-admin-action-ink: #fff;
+		--corex-admin-action-subtle: rgb(173 134 67 / 12%);
+		--corex-admin-link: #76521d;
+		--corex-admin-link-hover: #573a10;
+		--corex-admin-focus: #8b6427;
+		--corex-admin-success: #2f8f5b;
+		--corex-admin-warning: #8a5b13;
+		--corex-admin-error: #b23530;
+		--corex-admin-info: #176b96;
+	}
+}
+
+body.corex-standalone.corex-admin-screen.corex-appearance-light {
+	--corex-admin-shell: #eceef1;
+	--corex-admin-canvas: #f6f7f9;
+	--corex-admin-surface: #f6f7f9;
+	--corex-admin-surface-alt: #f3f4f6;
+	--corex-admin-surface-raised: #fff;
+	--corex-admin-text: #14151a;
+	--corex-admin-text-muted: #5b616d;
+	--corex-admin-text-subtle: #8b9099;
+	--corex-admin-border: #e2e5ea;
+	--corex-admin-border-soft: #eef0f3;
+	--corex-admin-border-strong: #c2c8d1;
+	--corex-admin-action: #ad8643;
+	--corex-admin-action-hover: #8b6427;
+	--corex-admin-action-ink: #fff;
+	--corex-admin-action-subtle: rgb(173 134 67 / 12%);
+	--corex-admin-link: #76521d;
+	--corex-admin-link-hover: #573a10;
+	--corex-admin-focus: #8b6427;
+	--corex-admin-success: #2f8f5b;
+	--corex-admin-warning: #8a5b13;
+	--corex-admin-error: #b23530;
+	--corex-admin-info: #176b96;
+}

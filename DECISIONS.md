@@ -24322,3 +24322,23 @@ What follows from that rule is by the session that wrote the spec.
 *Not chosen.* A switch between the old and the new admin: every screen, guide and test would exist twice. One large pull
 request: nobody could review it, and the Blackstone work would wait behind it. New addresses to match the new names: links in
 emails already sent would break.
+
+## #796 -- What slice 1 of spec 133 settled that the drawings leave open
+
+**Date:** 2026-12-22. **Spec:** 133, slice 1 (FR-001 to FR-006). **Decided** by the session that built it.
+
+- **The two visitor pages have a sheet, not a copy of the page.** `corex-visitor-page.css` sets today's values over the
+  admin's set, and `StandalonePage` loads it last for the Maintenance and plain Coming soon variants only. Measured in the
+  browser: no computed property of any element on either page differs from before.
+- **Table rows are parted by a line, not a stripe.** The stripe is a fill, and in light it is too close to the card's ground
+  to tell rows apart (FR-006). The drawings part rows with a line.
+- **A pressed button has one rule in the shell:** the text colour, a subtle ground, a chart-coloured edge and bold, so
+  the state does not rest on a fill.
+- **A state's chip is an outline on whatever it stands on.** In light, the success text on its own tint over the page is
+  4.17:1. On the card or the page it passes.
+- **The colour of a chosen item's line is the chart colour, the choice card's edge too.** Some boards draw it in brass, which is
+  2.07:1 on white; the hand-off's rule wins.
+- **`--corex-admin-space-card` is the only new measure.** The rail's and the bar's sizes come with the frame, in slice 2.
+
+*Not chosen.* New property names for the redesigned colours: a client's CSS that reads today's names would keep the old
+look. Styling the parts per screen: that is what FR-002 removes.

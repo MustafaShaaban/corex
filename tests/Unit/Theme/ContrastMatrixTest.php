@@ -155,9 +155,64 @@ it('meets every admin token contrast and focus pairing, dark and light', functio
         ->and($stale)->toBe([]);
 });
 
+// Spec 133, FR-004: the pairs the admin is drawn in, so none can leave the matrix unseen.
+it('holds the field edge, the chart line, the link and the rail\'s own pairs, in both modes', function () {
+    $held = array_map(
+        static fn (array $pair): string => sprintf('%s %s on %s', $pair['mode'], $pair['foreground'], $pair['background']),
+        ThemeContract::json('tests/Fixtures/Theme/admin-contrast-matrix.json')['pairs'],
+    );
+    $required = [
+        'action-ink on action',         // a primary button's label, at rest and on hover
+        'action-ink on action-hover',
+        'link on canvas',               // what a brass word became, on the page and on a card
+        'link on surface-raised',
+        'link-hover on surface-raised',
+        'field-edge on canvas',         // a field on the page and in a card
+        'field-edge on surface-raised',
+        'field-edge on surface-alt',    // a locked field's own ground
+        'chart on canvas',              // the line under a current tab
+        'chart on surface-raised',
+        'chart on track',               // a bar on its track
+        'focus on canvas',
+        'focus on surface-raised',
+        'rail-text on rail',            // the rail is dark in both modes: it has a focus of its own
+        'rail-label on rail',
+        'rail-strong on rail-on',
+        'rail-focus on rail',
+        'rail-focus on rail-on',
+    ];
+    $missing = [];
+
+    foreach (['dark', 'light'] as $mode) {
+        foreach ($required as $pair) {
+            if (! in_array($mode . ' ' . $pair, $held, true)) {
+                $missing[] = $mode . ' ' . $pair;
+            }
+        }
+    }
+
+    expect($missing)->toBe([]);
+});
+
+it('knows why brass is no ink and the page\'s focus is no focus for the rail (FR-004)', function () {
+    $light = ThemeContract::adminPalettes()['light'];
+    $under = static fn (string $foreground, string $background): bool
+        => ThemeContract::contrastRatio($light[$foreground], $light[$background]) < 3.0;
+
+    // Each is what a screen did before: a brass word on the light page, a brass bar on the light
+    // track, the light page's focus ring on the dark rail, and a plain line as a field's edge.
+    expect($under('action', 'canvas'))->toBeTrue()
+        ->and($under('action', 'surface-raised'))->toBeTrue()
+        ->and($under('action', 'track'))->toBeTrue()
+        ->and($under('focus', 'rail'))->toBeTrue()
+        ->and($under('border-strong', 'canvas'))->toBeTrue();
+});
+
 it('lists each known admin contrast failure with its date and story', function () {
     $matrix = ThemeContract::json('tests/Fixtures/Theme/admin-contrast-matrix.json');
     $ids = array_column($matrix['pairs'], 'id');
+
+    expect($matrix['knownFailures'])->toBeArray();
 
     foreach ($matrix['knownFailures'] as $entry) {
         expect($entry)->toHaveKeys(['id', 'since', 'story', 'note'])

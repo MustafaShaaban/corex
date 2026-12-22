@@ -55,6 +55,23 @@ it('asks crawlers to stay away unless the page is one meant to be found', functi
         ->and($launchPage)->not->toContain('noindex');
 });
 
+// Spec 133, FR-005: the admin's colours changed; the two pages a visitor sees did not.
+it('gives the Maintenance and the plain Coming soon page the visitor\'s colours, after the admin\'s', function (string $variant) {
+    $html = standalonePage()->document('Away', '<main></main>', $variant);
+
+    expect(strpos($html, 'body.corex-standalone.corex-admin-screen {'))->toBeGreaterThan((int) strpos($html, '.corex-standalone__card {'))
+        ->and($html)->toContain('--corex-admin-shell: #0d0e11;')
+        ->and($html)->toContain('--corex-admin-action: #ad8643;');
+})->with(['maintenance', 'coming-soon']);
+
+it('gives the access-denied page and every other notice the admin\'s own colours (FR-005)', function (string $variant) {
+    $html = standalonePage()->document('No access', '<main></main>', $variant);
+
+    expect($html)->toContain('--corex-admin-shell: #14161a;')
+        ->and($html)->not->toContain('body.corex-standalone.corex-admin-screen {')
+        ->and($html)->not->toContain('#0d0e11');
+})->with(['', 'denied', 'notice']);
+
 it('inlines the token adapter and the standalone stylesheet', function () {
     $html = standalonePage()->document('Away', '<main></main>');
 

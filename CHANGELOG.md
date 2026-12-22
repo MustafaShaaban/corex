@@ -268,6 +268,15 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   the band colour between a picture and the text over it. A test holds the band's text and links at 4.5:1 and its
   brass edge at 3:1 over a white picture. No block uses them yet, so no page changes and there is no upgrade step.
 
+### Changed
+
+- **The CoreX admin has its new colours, type and parts** (spec 133 slice 1, FR-001 to FR-006; DECISIONS #795, #796).
+  Every CoreX screen, the sign-in page and the access-denied page take the approved values, dark and light. A main button
+  is brass with a dark word in both themes, and brass is never a text colour: links, current lines and field edges have
+  colours of their own that meet contrast. Buttons and fields are 40px tall (44px on a phone), a checkbox is 18px, cards
+  have one line and no shadow, a state is an outlined chip, and the focus ring is 3px wide and 2px away everywhere.
+  Layouts and names are as they were. Emails, the theme, the Maintenance page and the plain Coming soon page do not change.
+
 ### Fixed
 
 - **Activity entries and blog reading events are deleted when their time is up** (DECISIONS #793). CoreX says both are
@@ -347,6 +356,9 @@ to the wave's own entry when it is tagged from `release/gap-line`.
 
 ### Client impact
 
+- **New colours on every CoreX admin screen** (spec 133). Property names are the same and their values change. Client CSS
+  that uses `--corex-admin-action` or `--corex-admin-action-hover` as a text colour should use `--corex-admin-link`: the
+  action colour is a ground for buttons now, and is about 2:1 as text on a light card.
 - **Gap programme, wave 1.**
   - **The header's files in parts (DECISIONS #792).** Muva and Perego (standalone themes) and Mizzey: nothing changes and
     there is no upgrade step. A child of the CoreX theme that ships its own `assets/css/corex-navigation.css` or

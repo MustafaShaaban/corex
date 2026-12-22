@@ -72,12 +72,6 @@
 	color: var(--corex-admin-text-muted);
 }
 
-/* wp-admin rings a focused field with a box shadow too faint on these
-   surfaces; the shell's outline answers. */
-.corex-assistant-screen :is(input, select, textarea):focus {
-	box-shadow: none;
-}
-
 .corex-assistant-services input[type="text"],
 .corex-assistant-services input[type="password"] {
 	inline-size: 100%;
@@ -90,8 +84,8 @@
 .corex-assistant-services__move .button-link {
 	display: inline-grid;
 	place-items: center;
-	min-inline-size: 1.75rem;
-	min-block-size: 1.75rem;
+	min-inline-size: var(--corex-admin-touch-target);
+	min-block-size: var(--corex-admin-touch-target);
 	text-decoration: none;
 }
 
@@ -105,8 +99,6 @@
 }
 
 .corex-assistant-day input[type="checkbox"] {
-	inline-size: 1.5rem;
-	block-size: 1.5rem;
 	margin: 0;
 }
 
@@ -143,11 +135,5 @@
 		padding-block: var(--corex-admin-space-xs);
 		padding-inline: 0;
 		border: 0;
-	}
-
-	/* A finger's target on a phone (spec 116, 44px). */
-	.corex-assistant-services__move .button-link {
-		min-inline-size: 2.75rem;
-		min-block-size: 2.75rem;
 	}
 }

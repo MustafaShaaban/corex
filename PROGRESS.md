@@ -59,7 +59,8 @@ JavaScript. A slice that adds header rules puts them in the part they belong to,
 unless every header needs them. It changes spec 137's files, so `release/gap-line` takes it with spec 137.
 
 **The admin redesign, 2026-12-22 (spec 133, DECISIONS #795).** The owner approved the drawings of all sixteen CoreX screens.
-Spec 133 has 15 slices: colours and parts, then the frame, then the screens. Next: slice 1. Its screens are the revamp
+Spec 133 has 15 slices: colours and parts, then the frame, then the screens. Slice 1 is done (branch
+`feat/133-1-colours-and-parts`, DECISIONS #796). Next: slice 2, the frame. Its screens are the revamp
 lane's files too, so slice 12 (Security & mode) waits for spec 124 slices 8 to 11.
 
 **Dependency advisories, 2026-12-22 (DECISIONS #749).** Six more turned "Validate dependency advisories" red: `fpdi` and
