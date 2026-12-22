@@ -22,6 +22,7 @@ use Corex\Security\Upload\ProtectedUploads;
 use Corex\Security\Upload\StoredUpload;
 use Corex\Security\Upload\UploadValidator;
 use Corex\Tests\Support\CreatedPosts;
+use Corex\Tests\Support\LockedUpload;
 
 beforeEach(function () {
     $this->attachments = CreatedPosts::watch('attachment');
@@ -101,8 +102,10 @@ it('FR-024c: does not report an image as removed while a generated size of it is
     $this->files = $upload['files'];
     $this->keptNames = [basename($upload['files'][1])];
 
+    // The size is asked first: while anything stays, what the person sent does too.
     expect($forget($upload['id']))->toBeFalse()
         ->and($upload['files'][1])->toBeFile()
+        ->and($upload['files'][0])->toBeFile()
         ->and(get_post($upload['id']))->toBeInstanceOf(WP_Post::class);
 
     $this->keptNames = [];
@@ -129,4 +132,52 @@ it('leaves an attachment the store did not make, with its file', function () {
     expect(StoredUpload::remove($upload['id']))->toBeFalse()
         ->and($upload['files'][0])->toBeFile()
         ->and(get_post($upload['id']))->toBeInstanceOf(WP_Post::class);
+});
+
+it('FR-024c: says beforehand whether an upload can be removed, as far as PHP can tell', function () {
+    $free = storedUploadOnDisk(withASize: true);
+    $gone = storedUploadOnDisk();
+    $held = storedUploadOnDisk();
+    $this->files = $free['files'];
+    wp_delete_file($gone['files'][0]);
+    $locked = LockedUpload::of($held['id']);
+    if ($locked === null) {
+        $this->markTestSkipped('This user may remove any file, so none can be locked.');
+    }
+
+    try {
+        $whileLocked = StoredUpload::isRemovable($held['id']);
+        $locked->unlock();
+        $unlocked = StoredUpload::isRemovable($held['id']);
+    } finally {
+        $locked->remove();
+    }
+
+    expect($whileLocked)->toBeFalse()
+        ->and($unlocked)->toBeTrue()
+        ->and(StoredUpload::isRemovable($free['id']))->toBeTrue()
+        ->and(StoredUpload::isRemovable($gone['id']))->toBeTrue()
+        // Asking removes nothing.
+        ->and($free['files'][0])->toBeFile()
+        ->and($free['files'][1])->toBeFile();
+});
+
+it('FR-024c: keeps the record while a video WordPress made of an animated image is on disk', function () {
+    $upload = storedUploadOnDisk();
+    $base = substr($upload['files'][0], 0, -4);
+    $this->files = [...$upload['files'], $video = $base . '.mp4', $poster = $base . '-poster.jpg'];
+    file_put_contents($video, 'the animation as a video');
+    file_put_contents($poster, 'its first frame');
+    wp_update_attachment_metadata($upload['id'], ['animated_video' => basename($video), 'animated_video_poster' => basename($poster)]);
+    $this->keptNames = [basename($poster)];
+
+    expect(StoredUpload::remove($upload['id']))->toBeFalse()
+        ->and(get_post($upload['id']))->toBeInstanceOf(WP_Post::class);
+
+    $this->keptNames = [];
+
+    expect(StoredUpload::remove($upload['id']))->toBeTrue()
+        ->and($video)->not->toBeFile()
+        ->and($poster)->not->toBeFile()
+        ->and($upload['files'][0])->not->toBeFile();
 });

@@ -31,6 +31,9 @@ use DateTimeImmutable;
  */
 final class RequestMailer implements AttemptingMailer
 {
+    /** The only ids a {@see MailResult} takes. */
+    private const UUID_V4 = '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i';
+
     public function __construct(
         private readonly TemplateRegistry $templates,
         private readonly TemplateRenderer $renderer,
@@ -85,7 +88,7 @@ final class RequestMailer implements AttemptingMailer
             : $this->paths->during(MailPathNames::forTemplate($request->templateName), $builder->send(...));
 
         return new MailResult(
-            attemptId: Uuid::v4(),
+            attemptId: $this->attemptIdFor($result),
             requestId: $request->requestId,
             state: $result->status,
             provider: 'corex-mail',
@@ -95,5 +98,17 @@ final class RequestMailer implements AttemptingMailer
             logId: $result->logId,
             parentAttemptId: $request->parentAttemptId,
         );
+    }
+
+    /**
+     * A captured email is named by the id it was kept under, so that whoever writes the attempt
+     * down can find the copy again, and remove it with what it was about (spec 105, FR-011). A
+     * capture store may name its copies its own way; one that is no attempt id is not passed on.
+     */
+    private function attemptIdFor(EmailResult $result): string
+    {
+        $captureId = (string) $result->captureId;
+
+        return preg_match(self::UUID_V4, $captureId) === 1 ? $captureId : Uuid::v4();
     }
 }

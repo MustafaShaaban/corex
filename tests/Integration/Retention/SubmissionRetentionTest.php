@@ -16,14 +16,20 @@ declare(strict_types=1);
 use Corex\Activity\ActivityService;
 use Corex\Boot;
 use Corex\Config\Data\WpSubmissionsReader;
+use Corex\Config\Retention\RetentionController;
 use Corex\Config\Retention\RetentionSettings;
 use Corex\Config\Retention\SubmissionRetention;
+use Corex\Config\Submissions\SubmissionAccessPolicy;
 use Corex\Config\Submissions\SubmissionAccessScope;
 use Corex\Config\Submissions\SubmissionActivity;
 use Corex\Config\Submissions\SubmissionAnonymizer;
 use Corex\Config\Submissions\SubmissionTimelineStore;
+use Corex\Config\Submissions\SubmissionTrashRetention;
 use Corex\Config\Submissions\SubmissionTrashService;
 use Corex\Config\Submissions\WpSubmissionTrashStore;
+use Corex\Security\Admin\AdminGuard;
+use Corex\Security\Upload\ProtectedUploads;
+use Corex\Security\Upload\StoredUpload;
 use Corex\Tests\Support\RecordingActivityRepository;
 use Corex\Tests\Support\RecordingSubmissionEmailRecords;
 
@@ -229,6 +235,48 @@ it('neither archives nor trashes a submission that is already anonymized', funct
         ->and(get_post_status($submissionId))->toBe('private');
 });
 
+/**
+ * Releases before spec 105's anonymized a submission's answers and left the pipeline's own copies.
+ * It says `anonymized` and still holds what the person sent, so a run has to come back for it.
+ */
+it('FR-024: finishes a submission an earlier release anonymized and left a copy of the answers on', function (string $leftBehind, string $action) {
+    $submissionId = ($this->aged)(120);
+    ($this->aged)(5); // Not old enough.
+    update_post_meta($submissionId, 'corex_retention_state', 'anonymized');
+    update_post_meta($submissionId, $leftBehind, ['hidden' => ['landing' => 'dana.retention@example.com']]);
+
+    expect($this->retention->preview()['count'])->toBe(1)
+        ->and($this->retention->prune($this->everyone, $action)->applied)->toBe(1)
+        ->and($this->retention->preview()['count'])->toBe(0)
+        ->and($this->retention->prune($this->everyone, $action)->applied)->toBe(0);
+    if ($action === 'anonymize') {
+        expect(metadata_exists('post', $submissionId, $leftBehind))->toBeFalse()
+            ->and($this->activity->events[0]->context['submission_ids'])->toBe([$submissionId]);
+    }
+})->with(['corex_pipeline_metadata', 'corex_routing_json', 'corex_spam_json'])->with(['anonymize', 'trash']);
+
+it('FR-024: is never due again once this release anonymized it, whatever it held', function () {
+    $submissionId = ($this->aged)(120);
+    foreach (['corex_pipeline_metadata', 'corex_routing_json', 'corex_spam_json'] as $key) {
+        update_post_meta($submissionId, $key, ['email' => 'dana.retention@example.com']);
+    }
+    $this->retention->prune($this->everyone, 'anonymize');
+
+    expect($this->retention->preview()['count'])->toBe(0)
+        ->and($this->retention->prune($this->everyone, 'anonymize')->applied)->toBe(0)
+        ->and(retentionTimeline($submissionId))->toBe(['anonymized']);
+});
+
+it('FR-024: does not archive a submission that only has to be finished', function () {
+    // It would put "archived" where "anonymized" stands, and finish nothing.
+    $submissionId = ($this->aged)(120);
+    update_post_meta($submissionId, 'corex_retention_state', 'anonymized');
+    update_post_meta($submissionId, 'corex_routing_json', ['recipients' => ['dana.retention@example.com']]);
+
+    expect($this->retention->prune($this->everyone, 'archive')->applied)->toBe(0)
+        ->and(get_post_meta($submissionId, 'corex_retention_state', true))->toBe('anonymized');
+});
+
 it('handles the oldest submissions first', function () {
     $middle = ($this->aged)(90);
     $oldest = ($this->aged)(120);
@@ -253,4 +301,50 @@ it('handles the oldest submissions first', function () {
     }
 
     expect($handled)->toBe([$oldest, $middle, $newest]);
+});
+
+/** The screen can only say what the redirect carries, and the two counts must not trade places. */
+it('FR-024c: tells the screen how many submissions were handled and how many were left', function () {
+    $file = ProtectedUploads::ensure() . '/corex-retention-' . strtolower(wp_generate_password(8, false)) . '.txt';
+    file_put_contents($file, 'A curriculum vitae.');
+    $upload = (int) wp_insert_attachment(['post_title' => 'CV', 'post_status' => 'private', 'post_mime_type' => 'text/plain'], $file);
+    update_post_meta($upload, StoredUpload::MARKER, '1');
+    update_post_meta($upload, StoredUpload::CONTEXT, 'form-cv');
+    ($this->aged)(120);
+    ($this->aged)(121);
+    update_post_meta(($this->aged)(122), 'corex_field_cv', (string) $upload);
+    expect($this->retention->preview()['count'])->toBe(3);
+
+    $container = Boot::app()->container();
+    $controller = new RetentionController(
+        $container->make(AdminGuard::class),
+        $this->retention,
+        new RetentionSettings(),
+        $container->make(SubmissionTrashRetention::class),
+        $container->make(SubmissionAccessPolicy::class),
+    );
+    // The handler ends in `exit`: it is stopped at the redirect, which is what this reads.
+    $stop = static fn (string $location) => throw new RuntimeException($location);
+    $keep = static fn (string $path): string => $path === $file ? '' : $path;
+    $before = get_current_user_id();
+    wp_set_current_user($this->administrator);
+    $_POST = ['corex_retention_action' => 'anonymize', 'corex_confirm' => '1', RetentionController::NONCE => wp_create_nonce(RetentionController::PRUNE_ACTION)];
+    add_filter('wp_redirect', $stop);
+    add_filter('wp_delete_file', $keep);
+    $query = [];
+
+    try {
+        $controller->prune();
+    } catch (RuntimeException $redirect) {
+        parse_str((string) wp_parse_url($redirect->getMessage(), PHP_URL_QUERY), $query);
+    } finally {
+        remove_filter('wp_redirect', $stop);
+        remove_filter('wp_delete_file', $keep);
+        wp_set_current_user($before);
+        $_POST = [];
+        wp_delete_attachment($upload, true);
+    }
+
+    expect($query['corex_count'] ?? null)->toBe('2')
+        ->and($query['corex_left'] ?? null)->toBe('1');
 });

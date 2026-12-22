@@ -31,7 +31,9 @@ defined('ABSPATH') || exit;
  * A submission is due while it is older than the window and still holds its personal data. Trashing
  * takes it out of the stored set and anonymizing finishes it, unless a file of it could not be
  * removed, which leaves it due; archiving does neither, so an archived
- * record stays due and can still be anonymized or trashed (DECISIONS #232).
+ * record stays due and can still be anonymized or trashed (DECISIONS #232). So does one an earlier
+ * release anonymized while leaving a copy of the answers on it: what it holds makes it due, not
+ * what its state says (spec 105, FR-024).
  */
 final class SubmissionRetention
 {
@@ -85,8 +87,10 @@ final class SubmissionRetention
     public function prune(SubmissionAccessScope $scope, string $action = 'trash', bool $includeTest = false): SubmissionRetentionRun
     {
         $skip = $this->settings->statesToSkip($action);
+        // Archiving one an earlier release left data on would call it archived and finish nothing.
+        $finishEarlier = $action !== 'archive';
 
-        return $this->applyIds($scope, $action, $this->oldIds($this->days(), $includeTest, $skip));
+        return $this->applyIds($scope, $action, $this->oldIds($this->days(), $includeTest, $skip, $finishEarlier));
     }
 
     /**
@@ -124,9 +128,10 @@ final class SubmissionRetention
      * first (bounded). Empty when retention is disabled.
      *
      * @param list<string> $skipStates
+     * @param bool         $finishEarlier Also those an earlier release anonymized and left data on.
      * @return list<int>
      */
-    private function oldIds(int $days, bool $includeTest, array $skipStates): array
+    private function oldIds(int $days, bool $includeTest, array $skipStates, bool $finishEarlier = true): array
     {
         if (! $this->settings->isEnabled($days)) {
             return [];
@@ -145,7 +150,7 @@ final class SubmissionRetention
                 'before'    => $days . ' days ago',
                 'inclusive' => true,
             ]],
-            'meta_query'     => $this->metaClauses($includeTest, $skipStates),
+            'meta_query'     => $this->metaClauses($includeTest, $skipStates, $finishEarlier),
         ]);
 
         return array_map('intval', (array) $query->posts);
@@ -155,12 +160,9 @@ final class SubmissionRetention
      * @param list<string> $skipStates
      * @return list<array<int|string,mixed>>
      */
-    private function metaClauses(bool $includeTest, array $skipStates): array
+    private function metaClauses(bool $includeTest, array $skipStates, bool $finishEarlier): array
     {
-        $clauses = [['relation' => 'OR',
-            ['key' => self::STATE_META, 'compare' => 'NOT EXISTS'],
-            ['key' => self::STATE_META, 'value' => $skipStates, 'compare' => 'NOT IN'],
-        ]];
+        $clauses = [$this->stillHoldsPersonalData($skipStates, $finishEarlier)];
         if (! $includeTest) {
             $clauses[] = ['relation' => 'OR',
                 ['key' => 'corex_is_test', 'compare' => 'NOT EXISTS'],
@@ -169,5 +171,29 @@ final class SubmissionRetention
         }
 
         return $clauses;
+    }
+
+    /**
+     * Asked in the one query, not in a second one for what earlier releases left: a run is bounded
+     * and takes the oldest first, and two lists would each have a bound and an order of their own.
+     * The states are named by what is selected, not by what is skipped, so that WordPress reads
+     * them and the leftover keys through one join of the meta table; "not in" would add another,
+     * and multiply the rows read for each submission by all the meta it has.
+     *
+     * @param list<string> $skipStates
+     * @return array<int|string,mixed>
+     */
+    private function stillHoldsPersonalData(array $skipStates, bool $finishEarlier): array
+    {
+        $clause = ['relation' => 'OR', ['key' => self::STATE_META, 'compare' => 'NOT EXISTS']];
+        $states = array_values(array_diff(RetentionSettings::STATES, $skipStates));
+        if ($states !== []) {
+            $clause[] = ['key' => self::STATE_META, 'value' => $states, 'compare' => 'IN'];
+        }
+        if ($finishEarlier) {
+            $clause[] = ['key' => AnonymizedMeta::LEFT_BY_EARLIER_RELEASES, 'compare_key' => 'IN'];
+        }
+
+        return $clause;
     }
 }

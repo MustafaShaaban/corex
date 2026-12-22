@@ -304,9 +304,12 @@ both are deleted as in User Story 2, and the tool's report says two items were r
   does for a deletion.
 - **FR-024c**: If a file cannot be removed, that submission MUST be left with all its data, MUST still
   count as due, and the run MUST go on and say how many were left and why. A file counts as removed
-  when it is gone from the disk, not when its record is.
+  when it is gone from the disk, not when its record is. Every file is asked about before any is
+  removed; one that looks removable and still is not can leave a submission without its other files.
 - **FR-024d**: An anonymizing run MUST act only on submissions the person running it may see, and MUST
   record one entry in the activity stream, as moving to the trash does (FR-021).
+- **FR-024e**: A submission an earlier release anonymized that still holds a copy of its hidden
+  fields, campaign data, consent or recipients MUST count as due, and a run MUST finish it.
 - **FR-025**: CoreX MUST take part in WordPress's personal-data erasure and export by email
   address: erasure deletes that address's submissions as FR-011 does, and export includes them.
 

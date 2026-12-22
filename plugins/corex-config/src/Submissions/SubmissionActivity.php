@@ -49,9 +49,13 @@ final readonly class SubmissionActivity
      * @param list<int>           $ids
      * @param array<string,mixed> $context
      */
-    public function bySchedule(string $kind, array $ids, array $context = []): void
-    {
-        $this->record(ActivityEvent::ACTOR_CRON, 0, 'CoreX retention', $kind, $ids, $context, ActivityEvent::OUTCOME_SUCCESS);
+    public function bySchedule(
+        string $kind,
+        array $ids,
+        array $context = [],
+        string $outcome = ActivityEvent::OUTCOME_SUCCESS,
+    ): void {
+        $this->record(ActivityEvent::ACTOR_CRON, 0, 'CoreX retention', $kind, $ids, $context, $outcome);
     }
 
     /**

@@ -29,11 +29,19 @@ use Corex\Config\Submissions\SubmissionTimelineStore;
 use Corex\Config\Submissions\SubmissionTrashService;
 use Corex\Config\Submissions\WpSubmissionReplyDraftStore;
 use Corex\Config\Submissions\WpSubmissionTrashStore;
+use Corex\Email\Message\EmailMessage;
+use Corex\Email\Studio\EmailDeliveryContextFactory;
+use Corex\Email\Studio\EmailStudioService;
 use Corex\Forms\Submission\FlowSubmissionRecord;
+use Corex\Forms\Submission\FormSubmissionService;
 use Corex\Forms\Submission\SubmissionRepository;
+use Corex\Mail\MailResult;
 use Corex\Security\Upload\ProtectedUploads;
 use Corex\Security\Upload\StoredUpload;
 use Corex\Tests\Support\CreatedPosts;
+use Corex\Tests\Support\LockedUpload;
+use Corex\Tests\Support\MailDelivery;
+use Corex\Tests\Support\NotificationRows;
 use Corex\Tests\Support\RecordingActivityRepository;
 use Corex\Tests\Support\RecordingSubmissionEmailRecords;
 
@@ -51,8 +59,10 @@ beforeEach(function () {
     if (! post_type_exists('corex_submission')) {
         register_post_type('corex_submission', ['public' => false]);
     }
-    $this->posts = CreatedPosts::watch('corex_submission', 'attachment');
+    $this->posts = CreatedPosts::watch('corex_submission', 'attachment', 'corex_email_asset', 'corex_email_log');
     $this->files = [];
+    $this->mail = [];
+    $this->notices = NotificationRows::snapshotPrefixed('submission.new:contact');
     $this->keptNames = [];
     $this->keep = fn (string $path): string => in_array(basename($path), $this->keptNames, true) ? '' : $path;
     add_filter('wp_delete_file', $this->keep);
@@ -81,6 +91,8 @@ beforeEach(function () {
 
 afterEach(function () {
     remove_filter('wp_delete_file', $this->keep);
+    MailDelivery::stop($this->mail);
+    NotificationRows::restorePrefixed('submission.new:contact', $this->notices);
     $this->posts->delete();
     foreach ($this->files as $file) {
         if (is_file($file)) {
@@ -273,4 +285,102 @@ it('FR-024c: leaves a submission exactly as it is while its file is on disk, and
     expect($this->anonymizer->anonymizeForRetention($this->everyone, [$id]))->toEqual(new SubmissionRetentionRun(1))
         ->and($file)->not->toBeFile()
         ->and(get_post_meta($id, 'corex_retention_state', true))->toBe('anonymized');
+});
+
+/** The Email Studio records that name an address, whichever row names it. @return list<int> */
+function anonymizeEmailRecordsNaming(string $address): array
+{
+    global $wpdb;
+
+    return array_map('intval', $wpdb->get_col($wpdb->prepare(
+        "SELECT DISTINCT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id = p.ID
+         WHERE p.post_type = 'corex_email_asset' AND (m.meta_value LIKE %s OR p.post_content LIKE %s)",
+        '%' . $wpdb->esc_like($address) . '%',
+        '%' . $wpdb->esc_like($address) . '%',
+    )));
+}
+
+it('FR-024b: removes the real Email Studio records of a flow email that went to two people', function () {
+    $container = Boot::app()->container();
+    $anonymizer = $container->make(SubmissionAnonymizer::class);
+    $this->mail = MailDelivery::answerAs(MailDelivery::CAPTURE);
+    $people = ['first.quillfeather@example.com', 'second.quillfeather@example.com'];
+    $sent = $container->make(EmailStudioService::class)->send(
+        new EmailMessage($people, [], [], null, 'A new answer', '<p>From Zubaida Quillfeather</p>'),
+        $container->make(EmailDeliveryContextFactory::class)->make(),
+    );
+    $id = $container->make(SubmissionRepository::class)->storeFlow(new FlowSubmissionRecord(
+        flowSlug: 'careers',
+        flowId: 91,
+        flowVersionId: 17,
+        flowLabel: 'Careers',
+        isTest: false,
+        values: ['name' => 'Zubaida Quillfeather'],
+        metadata: ['email' => ['bindings' => ['team_notification' => ['attempt_id' => $sent->attemptId]]]],
+    ));
+    expect($sent->state)->toBe(MailResult::STATE_CAPTURED)
+        ->and(anonymizeEmailRecordsNaming($people[0]))->not->toBe([])
+        ->and(anonymizeEmailRecordsNaming($people[1]))->not->toBe([]);
+
+    expect($anonymizer->anonymizeForRetention($this->everyone, [$id]))->toEqual(new SubmissionRetentionRun(1))
+        ->and(anonymizeEmailRecordsNaming($people[0]))->toBe([])
+        ->and(anonymizeEmailRecordsNaming($people[1]))->toBe([]);
+});
+
+it('FR-011, FR-024b: removes the captured email of a form defined in code', function (string $action) {
+    $container = Boot::app()->container();
+    $anonymizer = $container->make(SubmissionAnonymizer::class);
+    $this->mail = MailDelivery::answerAs(MailDelivery::CAPTURE);
+    $address = 'zubaida.' . strtolower(wp_generate_password(8, false)) . '@example.com';
+
+    $response = $container->make(FormSubmissionService::class)->handle('contact', [
+        'name' => 'Zubaida Quillfeather',
+        'email' => $address,
+        'message' => 'An answer only she wrote',
+    ]);
+    $made = array_filter($this->posts->ids(), static fn (int $post): bool => get_post_type($post) === 'corex_submission');
+    $id = (int) end($made);
+    expect($response->isOk())->toBeTrue()
+        ->and(anonymizeEmailRecordsNaming($address))->not->toBe([])
+        ->and($this->trash->emailAttemptsOf($id))->not->toBe([]);
+
+    if ($action === 'anonymize') {
+        expect($anonymizer->anonymizeForRetention($this->everyone, [$id]))->toEqual(new SubmissionRetentionRun(1))
+            ->and(anonymizeStoredRows($id))->not->toContain($address);
+    } else {
+        wp_delete_post($id, true);
+    }
+
+    expect(anonymizeEmailRecordsNaming($address))->toBe([]);
+})->with(['anonymize', 'delete']);
+
+it('FR-024c: removes no file when it can see that a later one would stay', function () {
+    $first = anonymizeUpload();
+    $second = anonymizeUpload();
+    $this->files[] = $firstFile = (string) get_attached_file($first);
+    $locked = LockedUpload::of($second);
+    if ($locked === null) {
+        $this->markTestSkipped('This user may remove any file, so none can be locked.');
+    }
+    $id = anonymizeFlowSubmission($first);
+    update_post_meta($id, 'corex_field_letter', $second);
+    $values = (array) get_post_meta($id, 'corex_values_json', true);
+    update_post_meta($id, 'corex_values_json', [...$values, 'letter' => $second]);
+    update_post_meta($second, StoredUpload::CONTEXT, 'form-letter');
+
+    try {
+        $run = $this->anonymizer->anonymizeForRetention($this->everyone, [$id]);
+        $firstIsThere = is_file($firstFile);
+        $lockedIsThere = is_file($locked->path());
+        $locked->unlock();
+        $rerun = $this->anonymizer->anonymizeForRetention($this->everyone, [$id]);
+    } finally {
+        $locked->remove();
+    }
+
+    expect($run)->toEqual(new SubmissionRetentionRun(0, 1))
+        ->and($firstIsThere)->toBeTrue()
+        ->and($lockedIsThere)->toBeTrue()
+        ->and($rerun)->toEqual(new SubmissionRetentionRun(1))
+        ->and($firstFile)->not->toBeFile();
 });

@@ -370,6 +370,7 @@ final class FormsServiceProvider extends ServiceProvider
                 $c->make(\Corex\Events\EventDispatcher::class),
                 $c->make(AttachmentStorage::class),
                 $c->make(SubmissionChallenge::class),
+                $c->make(SubmissionRepository::class),
             ),
         );
         $this->container->singleton(SubmitController::class);

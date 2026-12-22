@@ -10,8 +10,10 @@ namespace Corex\Config\Submissions;
 
 defined('ABSPATH') || exit;
 
+use Corex\Activity\ActivityEvent;
 use Corex\Config\Retention\SubmissionRetentionTrash;
 use Corex\Mail\SubmissionEmailRecords;
+use DateTimeImmutable;
 use DomainException;
 
 /**
@@ -29,6 +31,12 @@ final readonly class SubmissionTrashService implements SubmissionRetentionTrash
 
     /** Why a submission was not deleted: a file uploaded with it could not be removed. */
     public const FILE_REMAINS = 'file_remains';
+
+    /**
+     * How many times one sweep of the trash looks for more, past those it could not delete. A sweep
+     * runs inside somebody's request, so it is bounded whatever is in the trash.
+     */
+    private const BATCHES_IN_ONE_SWEEP = 5;
 
     public function __construct(
         private SubmissionWorkflowStore $submissions,
@@ -151,30 +159,45 @@ final readonly class SubmissionTrashService implements SubmissionRetentionTrash
     }
 
     /**
-     * Delete trashed submissions because the trash kept them as long as it keeps anything
-     * (FR-017). The same removal as a person's, recorded as the trash's own.
+     * Delete the submissions the trash has kept since before a moment, oldest first, because it
+     * keeps nothing longer (FR-017). The same removal as a person's, recorded as the trash's own.
      *
-     * @param list<int> $ids
+     * One whose file cannot be removed stays, and is passed over to those behind it: it is older
+     * than they are, so a sweep that began with it each time would never reach them. The whole
+     * sweep is one entry, a warning when it left any, because nobody was there to be told.
+     *
+     * @param int $most How many to delete at most.
      *
      * @return int How many were deleted.
      */
-    public function expire(array $ids): int
+    public function expire(DateTimeImmutable $cutoff, int $most): int
     {
         $deleted = [];
         $forms = [];
-        foreach ($ids as $id) {
-            $record = $this->trash->findTrashed($id);
-            if ($record !== null && $this->erase($id) === '') {
+        $left = [];
+        for ($batch = 0; $batch < self::BATCHES_IN_ONE_SWEEP && count($deleted) < $most; $batch++) {
+            $due = $this->trash->trashedBefore($cutoff, $most - count($deleted), $left);
+            if ($due === []) {
+                break;
+            }
+            foreach ($due as $id) {
+                $record = $this->trash->findTrashed($id);
+                if ($record === null || $this->erase($id) !== '') {
+                    $left[] = $id;
+
+                    continue;
+                }
                 $deleted[] = $id;
                 $forms[] = (string) ($record['form'] ?? '');
             }
         }
-        if ($deleted !== []) {
+        if ($deleted !== [] || $left !== []) {
             $this->activity->bySchedule('submission.deleted', $deleted, [
                 'forms' => array_values(array_unique(array_filter($forms))),
                 'by' => 'expiry',
-                'not_deleted' => count($ids) - count($deleted),
-            ]);
+                'not_deleted' => count($left),
+                'not_deleted_ids' => $left,
+            ], $left === [] ? ActivityEvent::OUTCOME_SUCCESS : ActivityEvent::OUTCOME_WARNING);
         }
 
         return count($deleted);
@@ -182,14 +205,24 @@ final readonly class SubmissionTrashService implements SubmissionRetentionTrash
 
     /**
      * Remove what is tied to a submission and stored apart from it: its uploaded files, and the
-     * copies of its emails. For a submission that something else is deleting (FR-020), or that is
-     * being anonymized (FR-024). A file that stays leaves the emails' copies too.
+     * copies of its emails. For a submission that is being deleted from the trash (FR-011), or
+     * anonymized (FR-024).
+     *
+     * A submission that has to stay should stay whole, so every file is asked about before any is
+     * removed. One that gives no sign and still cannot be removed stops the rest. Either way the
+     * emails' copies stay too, and a later run finishes.
      *
      * @return bool False when a file could not be removed.
      */
     public function forgetTiedData(int $id): bool
     {
-        foreach ($this->trash->uploadsOf($id) as $attachmentId) {
+        $uploads = $this->trash->uploadsOf($id);
+        foreach ($uploads as $attachmentId) {
+            if (! $this->trash->canForgetUpload($attachmentId)) {
+                return false;
+            }
+        }
+        foreach ($uploads as $attachmentId) {
             if (! $this->trash->forgetUpload($attachmentId)) {
                 return false;
             }
@@ -197,6 +230,19 @@ final readonly class SubmissionTrashService implements SubmissionRetentionTrash
         $this->emails->forget($this->trash->emailAttemptsOf($id));
 
         return true;
+    }
+
+    /**
+     * Remove what is tied to a submission that something else is deleting, and that this cannot
+     * stop (FR-020). Nothing will name its files or its emails afterwards, so each file is tried
+     * whatever became of the one before, and the emails always go.
+     */
+    public function forgetWhatCanGo(int $id): void
+    {
+        foreach ($this->trash->uploadsOf($id) as $attachmentId) {
+            $this->trash->forgetWhatCanGoOf($attachmentId);
+        }
+        $this->emails->forget($this->trash->emailAttemptsOf($id));
     }
 
     /**

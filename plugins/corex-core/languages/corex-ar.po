@@ -7920,8 +7920,8 @@ msgid "Include marked-test submissions"
 msgstr "تضمين الإرسالات المعلَّمة كاختبار"
 
 #: plugins/corex-config/src/Submissions/SubmissionsInboxScreen.php
-msgid "Confirm applying the selected action to the due submissions. Anonymizing also deletes the files people uploaded and cannot be undone."
-msgstr "أكّد تطبيق الإجراء المحدد على الإرسالات المستحقة. إخفاء الهوية يحذف أيضًا الملفات التي رفعها أصحابها، ولا يمكن التراجع عنه."
+msgid "Confirm applying the selected action to the due submissions. Anonymizing also deletes the files people uploaded and cannot be undone. An export made earlier keeps its copy until it expires."
+msgstr "أكّد تطبيق الإجراء المحدد على الإرسالات المستحقة. إخفاء الهوية يحذف أيضًا الملفات التي رفعها أصحابها، ولا يمكن التراجع عنه. ويحتفظ أي ملف تصدير سابق بنسخته حتى تنتهي مدته."
 
 #: plugins/corex-config/src/Submissions/SubmissionsInboxScreen.php
 msgid "Apply retention"
@@ -22021,3 +22021,27 @@ msgstr[2] "أخفى %1$s هوية إرسالين"
 msgstr[3] "أخفى %1$s هوية %2$s إرسالات"
 msgstr[4] "أخفى %1$s هوية %2$s إرسالًا"
 msgstr[5] "أخفى %1$s هوية %2$s إرسال"
+
+# Drafted 2026-12-22 (spec 105 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: 1: who, 2: how many submissions were anonymized, 3: how many were not, as a number on its own.
+#: plugins/corex-config/src/Activity/ActivitySentences.php
+msgid "%1$s anonymized %2$s submission. Left because a file could not be removed: %3$s"
+msgid_plural "%1$s anonymized %2$s submissions. Left because a file could not be removed: %3$s"
+msgstr[0] "أخفى %1$s هوية %2$s إرسال. بقي بسبب ملف تعذّر حذفه: %3$s"
+msgstr[1] "أخفى %1$s هوية إرسال واحد. بقي بسبب ملف تعذّر حذفه: %3$s"
+msgstr[2] "أخفى %1$s هوية إرسالين. بقي بسبب ملف تعذّر حذفه: %3$s"
+msgstr[3] "أخفى %1$s هوية %2$s إرسالات. بقي بسبب ملف تعذّر حذفه: %3$s"
+msgstr[4] "أخفى %1$s هوية %2$s إرسالًا. بقي بسبب ملف تعذّر حذفه: %3$s"
+msgstr[5] "أخفى %1$s هوية %2$s إرسال. بقي بسبب ملف تعذّر حذفه: %3$s"
+
+# Drafted 2026-12-22 (spec 105 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: 1: who, 2: how many submissions were deleted, 3: how many were not, as a number on its own.
+#: plugins/corex-config/src/Activity/ActivitySentences.php
+msgid "%1$s deleted %2$s submission for good. Left because a file could not be removed: %3$s"
+msgid_plural "%1$s deleted %2$s submissions for good. Left because a file could not be removed: %3$s"
+msgstr[0] "حذف %1$s %2$s إرسال نهائيًا. بقي بسبب ملف تعذّر حذفه: %3$s"
+msgstr[1] "حذف %1$s إرسالًا واحدًا نهائيًا. بقي بسبب ملف تعذّر حذفه: %3$s"
+msgstr[2] "حذف %1$s إرسالين نهائيًا. بقي بسبب ملف تعذّر حذفه: %3$s"
+msgstr[3] "حذف %1$s %2$s إرسالات نهائيًا. بقي بسبب ملف تعذّر حذفه: %3$s"
+msgstr[4] "حذف %1$s %2$s إرسالًا نهائيًا. بقي بسبب ملف تعذّر حذفه: %3$s"
+msgstr[5] "حذف %1$s %2$s إرسال نهائيًا. بقي بسبب ملف تعذّر حذفه: %3$s"

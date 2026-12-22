@@ -64,7 +64,7 @@ final readonly class SubmissionDeletionGuard
     public function forgetTiedData(int $postId, mixed $post): void
     {
         if ($this->isSubmission($post)) {
-            $this->trash->forgetTiedData($postId);
+            $this->trash->forgetWhatCanGo($postId);
         }
     }
 

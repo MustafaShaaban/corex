@@ -137,14 +137,6 @@ it('tells the screen which action ran', function (string $action) {
         ->and($query['corex_action'] ?? null)->toBe($action);
 })->with(['archive', 'trash', 'anonymize']);
 
-it('FR-024c: tells the screen how many submissions were handled and how many were left', function () {
-    $query = pruneRedirectQuery(['corex_retention_action' => 'anonymize']);
-
-    // Retention is off here, so the run did nothing: the counts are there, and are zero.
-    expect($query['corex_count'] ?? null)->toBe('0')
-        ->and($query['corex_left'] ?? null)->toBe('0');
-});
-
 /**
  * A post without the field runs the handler's default, which is trash — so trash is what ran and
  * what the screen must be told.

@@ -506,15 +506,23 @@ Submissions: anonymizing takes the whole person out (spec 105 slice 5; DECISIONS
   is a named list: the form, dates, status, owner and a history without free text. Any other data CoreX stores on the
   submission goes. A run now acts only on the responses the person running it may see, as "Move to trash" does, and
   the activity log has one entry for it.
+- **Submissions anonymized by an earlier release are finished.** They kept a second copy of hidden fields, campaign
+  data, consent and recipients. They count as due again, and the next "Anonymize personal data" run removes it.
+- **An email sent about a submission is forgotten whole** when the submission is anonymized or deleted for good: the
+  record of every recipient, not only the first, and the captured copy of an email from a form defined in code. That
+  form's submissions now show in their history how each email went.
 - **A file counts as removed when it is gone from the disk.** If the server refuses, the submission is left as it was
   and stays due, and the panel says how many were left. Deleting a submission for good from the trash checks the
-  same way; before, it could report a file as removed that was still on the server.
+  same way; before, it could report a file as removed that was still on the server. The trash's own clock no longer
+  stops at such submissions, and the activity log says how many it left.
 
 ### Client impact
 
 - **Muva and Perego**: nothing happens on update. From this release, applying retention with "Anonymize personal data"
   deletes the uploaded files of those submissions, and that cannot be undone. Muva's brief form takes files; keep any
-  you still need before a run. Files left on the server by earlier runs are not found by this release.
+  you still need before a run. The number of due submissions can rise after the update: those are the ones an earlier
+  run left data on. Files left on the server by earlier runs are not found by this release. An export made earlier
+  keeps its copy of the answers until it expires.
 - **Mizzey** is not on this release.
 
 The CoreX theme in CoreX colours (spec 134, revamp release R2.2; DECISIONS #633 to #647, #649). Built on the visitor kit

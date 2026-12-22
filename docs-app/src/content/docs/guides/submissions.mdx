@@ -283,14 +283,15 @@ one run. After confirming, choose one operation:
   emails sent about it, and everything the person sent or your team wrote on it: answers, name and address, hidden
   fields, campaign data, consent, notes and replies. The form, the dates, the status, the owner and a history without
   free text stay. It cannot be undone. Like the trash, it takes only the responses the person running it can see, and
-  the activity stream has one entry for the run.
+  the activity stream has one entry for the run. An export made earlier keeps its copy of the answers until it expires.
 
 If the server will not let a file be deleted, that response is left as it was and stays due, and the notice says how many
 were left. Check the permissions of the uploads folder, then apply retention again.
 
 A run handles at most 500 responses, oldest first, and skips the ones its operation has nothing left to do for:
 
-- An anonymized response is finished. It is no longer counted as due, and no operation selects it again.
+- An anonymized response is finished. It is no longer counted as due, and no operation selects it again. The one
+  exception is a response anonymized by a release that left some of its data behind: it is due until a run finishes it.
 - An archived response still holds its personal data, so it stays in the count and can still be anonymized or moved to
   trash. Archive does not select it a second time.
 

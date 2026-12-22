@@ -119,6 +119,10 @@ Tests are written first and seen to fail. One slice per pull request.
       entry a run; only what the person may see; a refused file leaves that submission whole
 - [x] T054 The reader keeps a named list of meta, and a history of named summary keys
 - [x] T055 The panel: the confirmation says files go too; the notice says how many were left and why
+- [x] T055a From the independent review: what earlier releases left is due again; a form defined in code
+      records its emails on its history; an email to several people is forgotten whole; every file is
+      asked about before one goes; a deletion from outside CoreX forgets the emails whatever a file
+      does; the trash's sweep passes over what it cannot delete and says so
 - [x] T056 Guards; the guide; CHANGELOG with Client impact; PROGRESS; DECISIONS
 
 ## Slice 6: WordPress's erasure and export (US6; FR-025)

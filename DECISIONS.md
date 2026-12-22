@@ -24139,7 +24139,14 @@ the project's settings: it would also hold every client site and every later rel
 - **An owner is kept only when it is a person, a team or a role.** An older submission's owner can be an answer or an
   address; of those only the type stays. The attempts' ids go with their records, so the drawer offers no log to open
   and no email to send again that is gone.
-- **A run that left a submission is recorded as a warning**, with how many.
+- **A run that left a submission is recorded as a warning**, with how many. So is a sweep of the trash, which now
+  goes on to those behind the ones it cannot delete, for five batches at most.
+- **Due means still holding personal data, whatever the state says.** Submissions anonymized before this kept the
+  pipeline's copy, so they are due again and an ordinary run finishes them. No upgrade step deletes anything by itself.
+- **A form defined in code now writes its emails on the submission's history**, with the attempt's id, and a captured
+  email answers with the id it was kept under. Nothing named those copies before, so a permanent deletion missed them
+  too. Two are still not found: an email captured before this release, and one that went through the mail queue. Both
+  go with the 30-day limit on captured mail, and mail is captured only on a site that does not send.
 - **No new permission.** A run needs "Run dangerous actions", as before, and now acts only on what the person may see.
 - **Not here:** the drawer's Anonymize button, "File removed" in the drawer, and the list of files left behind by
   earlier runs. They have screens, which need an approved drawing.

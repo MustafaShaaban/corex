@@ -47,11 +47,35 @@ final class StoredUpload
     }
 
     /**
-     * Remove an upload the store keeps: its file and every size generated from it, then its record.
+     * Whether an upload the store keeps looks removable: each of its files that is there sits in a
+     * folder PHP may write to, which is what removing one takes.
+     *
+     * Asked before anything is removed. What PHP cannot see from outside, a file another program
+     * holds open say, shows only when {@see remove()} tries.
+     */
+    public static function isRemovable(int $attachmentId): bool
+    {
+        if (self::contextOf($attachmentId) === null) {
+            return false;
+        }
+        foreach (self::filesOf($attachmentId) as $path) {
+            if (file_exists($path) && ! self::looksRemovable($path)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Remove an upload the store keeps: every size and copy of its file, the file, then its record.
      *
      * `wp_delete_attachment()` removes the record and answers yes whether or not the files went.
      * The record is what says where they are, so it is kept until each of them is off the disk,
      * and a later call can finish. A file that is already missing is one that is gone.
+     *
+     * It stops at the first file that stays. What was sent goes last, so while anything is left
+     * the file itself is.
      *
      * @return bool False when a file is still there, or the attachment is not one the store keeps.
      */
@@ -60,17 +84,34 @@ final class StoredUpload
         if (self::contextOf($attachmentId) === null) {
             return false;
         }
-
-        $removed = true;
         foreach (self::filesOf($attachmentId) as $path) {
-            $removed = self::removeFile($path) && $removed;
+            if (! self::removeFile($path)) {
+                return false;
+            }
         }
 
-        return $removed && wp_delete_attachment($attachmentId, true) instanceof \WP_Post;
+        return wp_delete_attachment($attachmentId, true) instanceof \WP_Post;
     }
 
     /**
-     * Every file WordPress records for an attachment. They all sit beside the attached one.
+     * Remove as much of an upload as can go, for when what it belongs to is going whatever happens
+     * here. A file that stays does not keep the others, and leaves the record that says where it is.
+     *
+     * @return bool As {@see remove()}.
+     */
+    public static function removeWhatCanGo(int $attachmentId): bool
+    {
+        if (self::contextOf($attachmentId) === null) {
+            return false;
+        }
+        array_map(self::removeFile(...), self::filesOf($attachmentId));
+
+        return self::remove($attachmentId);
+    }
+
+    /**
+     * The files WordPress records for an attachment and removes with it: its sizes, the copies an
+     * edit or a conversion left, and the attached file itself, last. They all sit beside that one.
      *
      * @return list<string>
      */
@@ -88,16 +129,24 @@ final class StoredUpload
             $meta['thumb'] ?? '',
             $meta['original_image'] ?? '',
             $meta['source_image'] ?? '',
+            $meta['animated_video'] ?? '',
+            $meta['animated_video_poster'] ?? '',
         ];
 
-        $paths = [$attached];
+        $paths = [];
         foreach ($names as $name) {
             if (is_string($name) && $name !== '') {
                 $paths[] = path_join(dirname($attached), wp_basename($name));
             }
         }
 
-        return array_values(array_unique($paths));
+        return [...array_values(array_unique(array_diff($paths, [$attached]))), $attached];
+    }
+
+    /** Windows also refuses to remove a file marked read-only, whatever its folder allows. */
+    private static function looksRemovable(string $path): bool
+    {
+        return wp_is_writable(dirname($path)) && (PHP_OS_FAMILY !== 'Windows' || is_writable($path));
     }
 
     /** What the disk says afterwards is the answer, not what the deletion reported. */

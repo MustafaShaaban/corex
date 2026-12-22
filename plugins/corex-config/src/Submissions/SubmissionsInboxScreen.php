@@ -225,7 +225,7 @@ final class SubmissionsInboxScreen
             . esc_html__('Include marked-test submissions', 'corex') . '</label>'
             . '<label><input type="checkbox" name="corex_confirm" value="1" /> '
             . esc_html__(
-                'Confirm applying the selected action to the due submissions. Anonymizing also deletes the files people uploaded and cannot be undone.',
+                'Confirm applying the selected action to the due submissions. Anonymizing also deletes the files people uploaded and cannot be undone. An export made earlier keeps its copy until it expires.',
                 'corex',
             ) . '</label>'
             . '<button type="submit" class="button">' . esc_html__('Apply retention', 'corex') . '</button></form>';

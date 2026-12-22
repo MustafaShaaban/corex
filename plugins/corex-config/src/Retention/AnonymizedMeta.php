@@ -22,6 +22,14 @@ final class AnonymizedMeta
     /** Every meta key CoreX stores on a submission starts with it. Any other key is not CoreX's to remove. */
     private const PREFIX = 'corex_';
 
+    /**
+     * What anonymizing left before it kept only the lists below (DECISIONS #771): the pipeline's own
+     * copies of the hidden fields, the campaign, the consent and the recipients. A submission that
+     * says it is anonymized and holds one of these was anonymized then, and is not finished. None
+     * of them may ever be kept: the submission would be due again for good.
+     */
+    public const LEFT_BY_EARLIER_RELEASES = ['corex_pipeline_metadata', 'corex_routing_json', 'corex_spam_json'];
+
     /** Kept as they are. */
     private const KEPT = [
         // The form it came through.
