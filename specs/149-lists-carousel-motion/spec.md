@@ -63,6 +63,8 @@ These are not Blackstone's alone: any product CoreX builds lists records, shows 
   the change keeps.
 - **#725 The ticker is a mode of the carousel**, with a Pause button that is always shown.
 - **#726 Reveal is a CoreX block setting** that never hides content from a reader without the script.
+- **#768 A client theme may start a reveal from nothing, and a block may reveal as the page opens.** Both are off
+  until a site asks for them; it amends #726.
 - **#727 Count-up is an option of `corex/stat`** and a documented attribute that any block may use.
 - **#728 Filters live inside the Query Loop they filter**, as a form that works without the script; the address
   carries term ids.
@@ -214,11 +216,16 @@ in the editor's canvas, when printed, and its layout shift and largest paint.
 1. **Given** reveal on a block below the fold, **When** it comes into view, **Then** it moves from the design's
    start state to its end state once.
 2. **Given** a block already in view when the page loads, **When** the script starts, **Then** it is shown as it
-   is, not animated.
+   is, not animated, unless "Also when the page opens" is on (criterion 6).
 3. **Given** scripts off, reduced motion, the editor's canvas, or print, **When** the page or canvas renders,
    **Then** every block is shown in its end state.
 4. **Given** "Inner blocks one after another", **When** the block reveals, **Then** its direct inner blocks
    reveal in order, a short step apart.
+5. **Given** a client theme that sets `reveal.opacityStart` to 0, **When** a visitor scrolls to the end of the page,
+   **Then** every block has been shown, and criterion 3 holds as with CoreX's default.
+6. **Given** "Also when the page opens" on a block of the first screen, **When** the page opens, **Then** the block
+   moves to its place once, from the first frame a person sees, and the page's largest paint is the same element
+   as without it and does not wait for the movement.
 
 ---
 
@@ -274,6 +281,8 @@ left, keyboard only, with a screen reader.
 - A count-up value with text around it ("Over 120 projects"): only a value that is a number with an optional
   prefix and suffix counts; anything else is shown as written.
 - Reveal on a block inside a carousel, a ticker, a modal or a drawer: not offered there; a saved one is ignored.
+- "Also when the page opens" on a block that is below the first screen (on a phone, say): it reveals on scroll, as any
+  other block does.
 - Two Query Loops with filters on one page: each reads only its own part of the address (the Query Loop's id).
   Two filtered loops with the same id: the editor warns and gives the second a new id (FR-060).
 - A term filter whose taxonomy has no terms with items: it is not printed.
@@ -420,24 +429,49 @@ left, keyboard only, with a screen reader.
 - **FR-050**: CoreX MUST add a "Reveal" block setting to core's Group, Cover, Columns, Media and Text, Image,
   Gallery and Query Loop and to every CoreX block, with a filter `corex_reveal_blocks` to change the list. Its
   values: none (the default), "Fade", "Fade and rise". With either, "Inner blocks one after another" MAY be turned
-  on.
+  on, and so MAY "Also when the page opens" (FR-052a). Both are off by default.
 - **FR-051**: Reveal MUST be a registered attribute (`register_block_type_args` and `blocks.registerBlockType`),
   never written into the saved HTML, and printed by `render_block` as a data attribute on the block's first tag;
   nothing else in the markup changes, and the stylesheet and script load only on pages that use it. A test MUST
   show that with corex-ui off no block turns invalid.
 - **FR-052**: A block MUST be hidden or moved only by the script, and only when it is out of view when the script
   starts. A block in view at that moment MUST be shown as it is. With scripts off, under reduced motion, in print
-  and in the editor's canvas, every block MUST be shown in its end state.
+  and in the editor's canvas, every block MUST be shown in its end state. FR-052a is the one exception to the
+  first two sentences, and never to the third.
+- **FR-052a**: "Also when the page opens" MUST be off by default, and with it off nothing about a page changes. With it
+  on, a block in the first screen moves from its start state to its end state once, as the page opens (#768):
+  - The style sheet does it, with an animation that ends by itself, not the script, so the block is never shown, hidden
+    and shown again, and a late or failed script cannot leave it hidden. The rule MUST sit inside
+    `prefers-reduced-motion: no-preference`, `scripting: enabled` and `screen`, so FR-052's third sentence holds. The
+    animation is printed only when its style sheet is in the page's head; otherwise the block is shown as it is.
+  - Its start strength MUST NOT go under 0.3, whatever `reveal.opacityStart` is, because a headline that starts at 0
+    delays the largest paint until the fade ends (measured in #768). The other values are reveal's own tokens. The wait
+    of the last inner block is `reveal.staggerMax` at most.
+  - It MUST move words, not pictures: on Cover, Media and Text and `corex/hero` it applies to the content and not to the
+    picture, the video or the background; it is not offered on Image and Gallery.
+  - A block that is out of view when the script starts MUST reveal on scroll, as FR-053 says.
 - **FR-053**: A block MUST reveal once, when its top has come into view by the threshold share of the viewport
   height, or the threshold share of the block is in view, whichever comes first, so a block taller than the
   viewport still reveals; the threshold, the duration, the distance and the easing are the approved design's, from
-  tokens. A test MUST use a block three viewports tall at 375px. The start state MUST never be fully transparent:
-  `reveal.opacityStart` has a minimum of 0.3; the script clamps a lower value to it and falls back to the default
-  for one it cannot read, and a unit test sets it to 0.
+  tokens. A test MUST use a block three viewports tall at 375px.
+- **FR-053a**: `reveal.opacityStart` MUST accept any value from 0 to 1. CoreX's default stays the approved 0.9
+  (149-D3), so nothing changes for a site that does not set it; a client theme sets it as FR-081 says, for the whole
+  site or for one block style. The script clamps a value outside 0 to 1 and falls back to the default for one it cannot
+  read; a unit test sets 0, 1, -1, 2 and a word. Because a start of 0 hides the words until they reveal:
+  - The script MUST hide a block only in the step that begins to watch it. In a browser without
+    `IntersectionObserver`, or when that step fails, every block is shown.
+  - A block MUST be shown at once when it, or something in it, takes the focus or is the target of the address's
+    fragment, when the page is printed, and when reduced motion is turned on while the page is open.
+  - A browser test MUST set the start to 0 and scroll to the end of a page whose last block is short, at 375 and 1280px
+    and in a 320 by 256 window (1280px at 400% zoom), and find every block at full strength. It MUST repeat scripts off,
+    reduced motion and print.
+  - The documentation MUST say that a start above 0 and below what holds 4.5:1 leaves weak text a reader can rest on,
+    at the foot of the screen. A site picks 0, or a value whose contrast it has checked.
 - **FR-054**: Reveal MUST NOT be offered on a block inside a carousel, a ticker, a modal or a drawer, and a saved
   one there MUST be ignored.
 - **FR-055**: A page with reveal on its sections MUST have a layout shift of 0 and the same largest paint element
-  as without it, measured by the quality suite.
+  as without it, measured by the quality suite. The suite's page MUST also hold a first screen with "Also when the page
+  opens" on and `reveal.opacityStart` at 0, and its largest paint MUST NOT wait for the animation.
 
 ### Filters (G-009, US-BLK-07, #728)
 
@@ -663,7 +697,7 @@ One pull request each, test first, merged into `main` on green. "Rests on" names
 | 3 | Carousel sizes, controls, loop, timing, edge fade, scripts off, touch, right to left, saved carousels | FR-020 to FR-029a (with FR-021a), FR-080 to FR-085 and FR-087 for the carousel | 2, 149-D1 approved | V, VI, VIII | slice 2; the new tokens are new keys placed by hand in `theme/theme.json` on the line beside the tag's tokens (#701), with literal defaults or presets the tag has, ending in a literal, never references to `main`-only tokens (FR-087) |
 | 4 | The ticker | FR-030 to FR-034, FR-080 to FR-085 and FR-087 for the ticker | 3, 149-D2 approved | V, VI, VIII | slice 3; tokens as slice 3 (FR-087) |
 | 5 | Count-up on `corex/stat` and its documented attribute | FR-040 to FR-046, FR-080 to FR-085 and FR-087 for count-up | 149-D3 approved | V, VI | spec 136 slice 3 (stat's parity fixture); the motion tokens are new keys with literal defaults, not `main`'s spec 121 durations (FR-087) |
-| 6 | Reveal as a block setting | FR-050 to FR-055, FR-080 to FR-085 and FR-087 for reveal | 149-D3 approved | V, VI | nothing past wave 1; the motion tokens are new keys with literal defaults, not `main`'s spec 121 durations (FR-087) |
+| 6 | Reveal as a block setting | FR-050 to FR-055 (with FR-052a and FR-053a), FR-080 to FR-085 and FR-087 for reveal | 149-D3 approved | V, VI | nothing past wave 1; the motion tokens are new keys with literal defaults, not `main`'s spec 121 durations (FR-087) |
 | 7a | Filters that work as a form: the bar, the term filter, chips, Clear all, no results, the address and hidden fields, the server query (own and main), `noindex` | FR-060 to FR-063, FR-064 (the "N selected" sentence), FR-065, FR-068, FR-080 to FR-085 and FR-087 for the filters | 1, 149-D4 approved | III, VI, VII, VIII | slice 1 |
 | 7b | The year and status filters and counts per option | FR-061 (year and status), FR-064 (counts per option), FR-080 to FR-085 and FR-087 for the filters | 7a | III, VI, VII, VIII | slice 7a |
 | 8 | Filters in the browser: no reload, the count announced, Load more, the phone sheet, core's page links, the failure state | FR-066, FR-067, FR-069, FR-080 to FR-085 and FR-087 for the sheet and Load more | 7a | VI, VIII | slice 7a |
