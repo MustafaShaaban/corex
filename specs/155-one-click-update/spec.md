@@ -4,8 +4,8 @@
 
 **Created**: 2026-12-22
 
-**Status**: Draft, documents only. Waits for the owner's answers below, an approved drawing, and specs 131 and 132.
-On approval it takes a DECISIONS entry, because it amends spec 107 (FR-060) and spec 132 (FR-005)
+**Status**: Approved by the owner on 2026-12-22 with the three recommended answers (DECISIONS #775). Not built. The
+screen waits for an approved drawing, and the channels for specs 131 and 132
 
 **Input**: the owner, 2026-12-22: when a new CoreX release exists there should be an update like any WordPress plugin's,
 a button he presses to update, now that there is a server. This is ROADMAP §13 "Public hosts", step 6.
@@ -136,6 +136,8 @@ An administrator sees that a release is out, reads what changed, presses "Update
 - Spec 132, FR-005 becomes: a client's package MUST NOT be public. Its FR-007 and question 1 are answered here: the
   channel tells first, and installs once this spec is built.
 
+Both stand as written until this spec is built.
+
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: On staging, from a published release to "Running now", one screen and no file handled by a person.
@@ -144,16 +146,16 @@ An administrator sees that a release is out, reads what changed, presses "Update
 - **SC-003**: With the channel unreachable, no admin page's time changes.
 - **SC-004**: A recorded request to the channel holds nothing that names the site.
 
-## Questions for the owner
+## Answered by the owner, 2026-12-22
 
-Each is taken as recommended unless he says otherwise.
+He approved each as recommended.
 
-1. **Does a site ever update with nobody pressing?** Recommended: no. He asked for a button, and a client's site should
+1. **Does a site ever update with nobody pressing?** No. He asked for a button, and a client's site should
    not change with no one watching.
-2. **Who signs a release?** Recommended: the release workflow, with a key that is released to it only after the owner
+2. **Who signs a release?** The release workflow, with a key that is released to it only after the owner
    approves that release. It costs him one approval for each release. A key on his own computer is safer still and means
    no release without that computer.
-3. **Who sees the button on a client's site?** Recommended: whoever may install releases today, administrators at first.
+3. **Who sees the button on a client's site?** Whoever may install releases today, administrators at first.
 
 ## Not in this spec
 
@@ -165,7 +167,7 @@ Each is taken as recommended unless he says otherwise.
 
 | # | Slice | Waits for | Requirements |
 |---|---|---|---|
-| 1 | Sign a package's description, and check it: the command, the two public keys, the refusals | nothing but approval | FR-005 to FR-009 |
+| 1 | Sign a package's description, and check it: the command, the two public keys, the refusals | nothing | FR-005 to FR-009 |
 | 2 | The site reads its channel and tells; the old updater stops | 1, spec 132 | FR-001 to FR-004 |
 | 3 | The site fetches the package and hands it to Releases | 1 | FR-010, FR-011 |
 | 4 | The screen, as drawn | 2, 3, the drawing, spec 133's Updates screen | FR-013, FR-014 |

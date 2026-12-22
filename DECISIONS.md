@@ -24166,6 +24166,21 @@ the builder's proposals. Built and reviewed by Claude agents; Codex is paused.
 - **In a parity fixture any root may carry the block's class**, not only the first: a dialog's button comes before it.
 - **Left as it was, with no design:** the look of the button that opens the dialog, and of a form's fields in it.
 
+## #755 -- Spec 136 slice 8b: the drawer holds blocks, and gap G-004 closes
+
+**Date:** 2026-12-22. **Spec:** 136 slice 8b (FR-037 to FR-039), design D-2 (#737). **Decided:** by the wave 1 session on
+the builder's proposals. Built and reviewed by Claude agents; Codex is paused.
+
+- **The drawer is the modal's parts in another place** (#754). Its side is a class on the panel; a side it does not know is
+  the end.
+- **Its edge and its round corners are on the inner side only**, as the board draws them.
+- **A panel watches what is put in it after the page loads.** A drawer is as tall as the window, so its own box never
+  changes, and the keyboard could not reach what a script added.
+- **A form in a panel is one column at every width**, as the form itself is on a phone, in the modal too. The gaps of its
+  twelve-column grid alone are wider than a drawer, so the form ran 28px past it, and its button stood in the first
+  column, its label broken over three lines.
+- **The two blocks share one set of tests**, run for each, so neither can drift from the other.
+
 ## #770 -- CoreX's agents run on Opus 5.6 and Sonnet 5.6, pinned by full id
 
 **Date:** 2026-12-22. **Decided:** by the owner, in session, that CoreX takes the two models Anthropic released on
@@ -24250,6 +24265,25 @@ the project's settings: it would also hold every client site and every later rel
   have not ended read "Not applied".
 - A saved login address the site cannot use is replaced by the address in force on the next save that writes. It is the one
   value a save rewrites without being sent (FR-015, amended); the screen never sends an address nobody typed.
+
+## #775 -- A site updates with one button, from a signed channel of its own
+
+**Date:** 2026-12-22. **Spec:** 155. **Decided:** the owner asked for an update button like any WordPress plugin's, and
+approved the plan with its three recommended answers: "yes i approve".
+
+- **A site is told of a release, and installs it when a person presses.** Nothing updates by itself.
+- **The owner approves each release before it is signed.** The release workflow signs it with a key it is given only then.
+- **Whoever may install a release today sees the button**, administrators at first.
+- **Each site has one channel.** A site with no client code reads CoreX's. A client's site reads its own, filled by its own
+  repository once it has taken the CoreX release and passed its tests. A framework-only package is refused on a client's
+  site, and stays refused: its shared autoloader does not know that client's code.
+- **The Releases screen's installer does the installing**, with its checks, confirmation, record and way back.
+- **Amended when it is built:** spec 107's FR-060 (a site may fetch from its own signed channel, and from nowhere else) and
+  spec 132's FR-005 and FR-007 (a client's package may be on the updates host, never public; packages are signed).
+
+*Not chosen.* WordPress's own updater for `corex-core`, as spec 034 built it: it replaces one plugin of a release whose
+parts move together. Updates with nobody watching: a client's site would change while no one could go back. A key on the
+owner's own computer: safer, and no release could be made without that computer.
 
 ## #790 -- The motion check leaves out the colour fade of WordPress 7.2's own toolbar icons
 
