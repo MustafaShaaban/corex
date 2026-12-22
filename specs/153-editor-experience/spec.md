@@ -228,6 +228,7 @@ allows it by then, the blocks are not built and the docs say how.
 ### Checks before publishing (G-053, #811)
 
 - **FR-050**: With `checks` in the profile, the publish panel MUST list what it found, and the same list MUST stand in the page's settings while there is something to list, since a published page has no publish panel.
+  More than three show as three and a button for the rest. With nothing found, the publish panel says "Nothing to check." and the page's settings say nothing.
 - **FR-051**: Three checks: a picture without a description (Image, Cover, Media & Text, Gallery, and an attribute that a CoreX block declares), which may be right for decoration, and the line says so; a heading, a paragraph or a button whose words are still those of the pattern it came from, or
   hold "Lorem ipsum"; and a field of `required`, such as the excerpt, the featured image or a meta key, that is empty.
 - **FR-052**: Each line MUST say what is wrong in plain words and lead to the block or the field. Nothing is ever blocked. Sample words that are meant to stay are marked in the pattern with `metadata.corexKeepWords`.
@@ -268,7 +269,8 @@ allows it by then, the blocks are not built and the docs say how.
 |---|---|---|
 | 153-D1 | "Add item" after a row, a grid and a stack of cards, at rest and in focus; the checks in the publish panel and in the page's settings, with one, several and no findings; Arabic; the choices | 5, 9 |
 
-The rest is WordPress's own screens, one row more in the Access matrix (spec 133) and one menu entry in words, so nothing else is drawn. Nothing is approved until the owner says so.
+The rest is WordPress's own screens, one row more in the Access matrix (spec 133) and one menu entry in words, so nothing else is drawn. Drawn 2026-12-23 and
+recorded in `design/handoffs/spec-153-editor.md`; it waits for the owner's approval. Nothing is approved until the owner says so.
 
 ## Client impact
 
