@@ -47,7 +47,7 @@ const BODY =
 const LAST_LINE = 'The last line';
 
 /**
- * More than a window fits, as the block's Content box takes it: text with no element around it,
+ * More than a window fits, as a block saved before it held blocks has it: text with no element around it,
  * so nothing but the dialog's own padding comes after the last line.
  */
 const LONG_BODY =

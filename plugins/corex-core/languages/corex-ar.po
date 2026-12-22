@@ -9847,7 +9847,7 @@ msgstr "نص الزر"
 
 #: addons/corex-ui/src/Blocks/drawer/index.js
 msgid "Drawer"
-msgstr "الدرج الجانبي"
+msgstr "لوحة جانبية"
 
 #: addons/corex-ui/src/Blocks/shared/dialog-edit.js
 msgid "Title"
@@ -9857,13 +9857,20 @@ msgstr "العنوان"
 msgid "Slide from"
 msgstr "الانزلاق من"
 
+# Drafted 2026-12-22 (spec 136 slice 8b); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/drawer/index.js
-msgid "End (right in LTR)"
-msgstr "النهاية (اليمين في الاتجاه من اليسار إلى اليمين)"
+msgid "The end is the right of a page read left to right, and the left of one read right to left. The start is the other side."
+msgstr "النهاية هي يمين الصفحة التي تُقرأ من اليسار إلى اليمين، ويسار الصفحة التي تُقرأ من اليمين إلى اليسار. والبداية هي الجانب الآخر."
 
+# Drafted 2026-12-22 (spec 136 slice 8b); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/drawer/index.js
-msgid "Start (left in LTR)"
-msgstr "البداية (اليسار في الاتجاه من اليسار إلى اليمين)"
+msgid "End"
+msgstr "النهاية"
+
+# Drafted 2026-12-22 (spec 136 slice 8b); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/drawer/index.js
+msgid "Start"
+msgstr "البداية"
 
 #: addons/corex-ui/src/Blocks/gallery/index.js
 msgid "Gallery"

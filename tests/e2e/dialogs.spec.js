@@ -45,7 +45,7 @@ const KINDS = {
 		width: 512,
 		clear: 48,
 		above: 24,
-		corners: '16px',
+		corners: { ltr: '16px', rtl: '16px' },
 		from: { transform: 'matrix(1, 0, 0, 1, 0, 8)' },
 		old: {},
 		oldPanel: 'corex-modal',
@@ -55,7 +55,7 @@ const KINDS = {
 		width: 384,
 		clear: 48,
 		above: 0,
-		corners: '16px 0px 0px 16px',
+		corners: { ltr: '16px 0px 0px 16px', rtl: '0px 16px 16px 0px' },
 		from: { marginInlineEnd: '-24px' },
 		old: { side: 'start' },
 		oldPanel: 'corex-drawer corex-drawer--start',
@@ -409,6 +409,50 @@ function partsOf( page, className ) {
 	};
 }
 
+/**
+ * The first frame of a dialog's entrance.
+ *
+ * @param {import('@playwright/test').Browser} browser               The browser.
+ * @param {Object}                             options
+ * @param {string}                             options.url           The page.
+ * @param {string}                             options.className     The class the block was given.
+ * @param {string}                             options.reducedMotion What the visitor asked for.
+ * @param {Array<string>}                      options.properties    What to read beside its time and its opacity.
+ * @return {Promise<?Object>} Each property and its value; `null` when it does not move or fade.
+ */
+async function entrance(
+	browser,
+	{ url, className, reducedMotion, properties }
+) {
+	const { context, page } = await visit( browser, {
+		url,
+		context: { reducedMotion },
+	} );
+	const { trigger, dialog } = partsOf( page, className );
+	await expect( trigger ).toBeVisible();
+	// Pressed and read in one go: on a slow machine the entrance is over before a second call.
+	const read = await dialog.evaluate(
+		( element, names ) => {
+			element.previousElementSibling.click();
+			const [ animation ] = element.getAnimations();
+			if ( ! animation ) {
+				return null;
+			}
+			animation.pause();
+			animation.currentTime = 0;
+			const drawn = window.getComputedStyle( element );
+
+			return Object.fromEntries(
+				names.map( ( name ) => [ name, drawn[ name ] ] )
+			);
+		},
+		[ 'animationDuration', 'opacity', ...properties ]
+	);
+	await context.close();
+
+	return read;
+}
+
 const isPlaying = ( page, selector ) =>
 	page.locator( selector ).evaluate( ( media ) => ! media.paused );
 
@@ -546,7 +590,7 @@ for ( const [ kind, own ] of Object.entries( KINDS ) ) {
 					? 'in Arabic, right to left'
 					: 'in English';
 
-				test( `US6 Independent Test, FR-037: a modal with an image, a list and a button opens and closes by the keyboard, as D-2 draws it, at ${ size } ${ language }`, async ( {
+				test( `US6 Independent Test, FR-037: a ${ kind } with an image, a list and a button opens and closes by the keyboard, as D-2 draws it, at ${ size } ${ language }`, async ( {
 					browser,
 					baseURL,
 				} ) => {
@@ -634,12 +678,10 @@ for ( const [ kind, own ] of Object.entries( KINDS ) ) {
 					);
 					expect( text[ 1 ] ).toBe( 600 );
 					expect( text[ 2 ] / text[ 0 ] ).toBeCloseTo( 1.3, 2 );
-					if ( ! arabic ) {
-						await expect( dialog ).toHaveCSS(
-							'border-radius',
-							own.corners
-						);
-					}
+					await expect( dialog ).toHaveCSS(
+						'border-radius',
+						own.corners[ arabic ? 'rtl' : 'ltr' ]
+					);
 
 					await page.keyboard.press( 'Escape' );
 					await expect( dialog ).toBeHidden();
@@ -853,48 +895,76 @@ for ( const [ kind, own ] of Object.entries( KINDS ) ) {
 			await context.close();
 		} );
 
+		for ( const width of [ DESKTOP.width, 320 ] ) {
+			test( `D-2: a form in it, or one of a flow, is one column, its button on one line and no wider, at ${ width }px`, async ( {
+				browser,
+			} ) => {
+				const { context, page } = await visit( browser, {
+					url: made.page.link,
+					context: { viewport: { width, height: 800 } },
+				} );
+				const { trigger, body } = partsOf( page, 'dx136-holds' );
+				await trigger.click();
+				const form = body.locator( 'form' );
+				const submit = form.locator( '[type="submit"]' );
+				await submit.evaluate( ( button ) => {
+					button.textContent = 'Send us your message';
+				} );
+
+				for ( const isOfAFlow of [ false, true ] ) {
+					if ( isOfAFlow ) {
+						// As `FlowBlockRenderer` prints one.
+						await form.evaluate( ( element ) => {
+							const flow = document.createElement( 'section' );
+							flow.className = 'corex-flow';
+							element.replaceWith( flow );
+							flow.append( element );
+						} );
+					}
+					expect(
+						await form.evaluate(
+							( element ) =>
+								window
+									.getComputedStyle( element )
+									.gridTemplateColumns.split( ' ' ).length
+						)
+					).toBe( 1 );
+					expect(
+						await submit.evaluate( ( button ) => {
+							const words = document.createRange();
+							words.selectNodeContents( button );
+
+							return words.getClientRects().length;
+						} )
+					).toBe( 1 );
+					// As wide as its label, not as the panel.
+					expect( ( await submit.boundingBox() ).width ).toBeLessThan(
+						( await form.boundingBox() ).width
+					);
+					expect(
+						await body.evaluate(
+							( element ) =>
+								element.scrollWidth - element.clientWidth
+						)
+					).toBe( 0 );
+				}
+				await context.close();
+			} );
+		}
+
 		test( 'D-2: it comes in over 320ms, from its place in the design and from clear, and does neither under reduced motion', async ( {
 			browser,
 		} ) => {
-			const entrance = async ( reducedMotion ) => {
-				const { context, page } = await visit( browser, {
+			const enter = ( reducedMotion ) =>
+				entrance( browser, {
 					url: made.page.link,
-					context: { reducedMotion },
+					className: 'dx136-studio',
+					reducedMotion,
+					properties: Object.keys( own.from ),
 				} );
-				const { trigger, dialog } = partsOf( page, 'dx136-studio' );
-				await expect( trigger ).toBeVisible();
-				// Pressed and read in one go: on a slow machine the entrance is over before a second call.
-				const read = await dialog.evaluate(
-					( element, properties ) => {
-						element.previousElementSibling.click();
-						const [ animation ] = element.getAnimations();
-						if ( ! animation ) {
-							return null;
-						}
-						animation.pause();
-						animation.currentTime = 0;
-						const drawn = window.getComputedStyle( element );
 
-						return Object.fromEntries(
-							properties.map( ( property ) => [
-								property,
-								drawn[ property ],
-							] )
-						);
-					},
-					[
-						'animationDuration',
-						'opacity',
-						...Object.keys( own.from ),
-					]
-				);
-				await context.close();
-
-				return read;
-			};
-
-			expect( await entrance( 'reduce' ) ).toBeNull();
-			expect( await entrance( 'no-preference' ) ).toEqual( {
+			expect( await enter( 'reduce' ) ).toBeNull();
+			expect( await enter( 'no-preference' ) ).toEqual( {
 				animationDuration: D2.motion,
 				opacity: '0',
 				...own.from,
@@ -1520,6 +1590,28 @@ test.describe( 'the drawer’s sides', () => {
 				await context.close();
 			} );
 		}
+	}
+
+	for ( const [ side, margin ] of [
+		[ 'start', 'marginInlineStart' ],
+		[ 'end', 'marginInlineEnd' ],
+	] ) {
+		test( `D-2: at the ${ side } it comes in over 320ms from 24px beyond its edge`, async ( {
+			browser,
+		} ) => {
+			expect(
+				await entrance( browser, {
+					url: made.link,
+					className: `dx136-${ side }`,
+					reducedMotion: 'no-preference',
+					properties: [ margin ],
+				} )
+			).toEqual( {
+				animationDuration: D2.motion,
+				opacity: '0',
+				[ margin ]: '-24px',
+			} );
+		} );
 	}
 
 	test( 'US6 criterion 5: the side is chosen in the block’s settings, and the panel in the canvas takes it', async ( {

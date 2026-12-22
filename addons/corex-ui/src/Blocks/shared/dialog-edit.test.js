@@ -393,10 +393,14 @@ describe( 'FR-037: the drawer’s side', () => {
 		);
 
 		expect( setting.props.value ).toBe( 'end' );
-		expect( setting.props.options.map( ( { value } ) => value ) ).toEqual( [
-			'end',
-			'start',
+		expect( setting.props.options ).toEqual( [
+			{ label: 'End', value: 'end' },
+			{ label: 'Start', value: 'start' },
 		] );
+		// Which side that is, in either direction of writing.
+		expect( setting.props.help ).toMatch(
+			/right of a page read left to right/
+		);
 		setting.props.onChange( 'start' );
 		expect( setAttributes ).toHaveBeenCalledWith( { side: 'start' } );
 	} );

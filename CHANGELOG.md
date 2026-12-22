@@ -489,8 +489,9 @@ to the wave's own entry when it is tagged from `release/gap-line`.
     - **Muva** runs no corex-ui block: nothing changes.
     - **Perego** has corex-ui active, and a drawer saved on its pages keeps its title, its button's label, its side and its
       text, and looks different. In the CoreX theme's sizes: the title goes from 48 to 28px, and from 34 to 22px on a
-      phone; the panel stays 384px wide, and is 327px at 375 where it was 345; it gains a 1px edge on its inner side; the
-      close button is 44px with a drawn cross; the entrance takes 320ms. Perego's theme is its own and has none of CoreX's
+      phone; the panel stays 384px wide, and is 327px at 375 where it was 337; it gains a 1px edge on its inner side; the
+      close button is 44px with a drawn cross; the text starts 24px under the header where it was 8px; the line under the
+      header is paler; in dark the panel's ground is lighter; the entrance takes 320ms. Perego's theme is its own and has none of CoreX's
       tokens, so there the panel takes the browser's own ground and text colours (it had no ground at all), a 24px title
       and square corners, with no edge, no shadow and no scrim, until the theme or a site style gives it the look. The ×
       is now an SVG with the class `corex-drawer__cross`; a site style on `.corex-drawer` needs a look. When an editor

@@ -28,16 +28,14 @@ function Edit( props ) {
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
 						label={ __( 'Slide from', 'corex' ) }
+						help={ __(
+							'The end is the right of a page read left to right, and the left of one read right to left. The start is the other side.',
+							'corex'
+						) }
 						value={ side }
 						options={ [
-							{
-								label: __( 'End (right in LTR)', 'corex' ),
-								value: 'end',
-							},
-							{
-								label: __( 'Start (left in LTR)', 'corex' ),
-								value: 'start',
-							},
+							{ label: __( 'End', 'corex' ), value: 'end' },
+							{ label: __( 'Start', 'corex' ), value: 'start' },
 						] }
 						onChange={ ( value ) =>
 							props.setAttributes( { side: value } )

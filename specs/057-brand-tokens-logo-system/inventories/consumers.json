@@ -3903,7 +3903,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/shared/_dialog-panel.scss",
-      "selector_or_context": "lines 242: outline-offset: var(--wp--custom--focus--offset);",
+      "selector_or_context": "lines 248: outline-offset: var(--wp--custom--focus--offset);",
       "property": "--wp--custom--focus--offset",
       "owner": "ui-addon",
       "surface": "front-end",

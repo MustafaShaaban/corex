@@ -22,7 +22,7 @@ const ROOT = path.resolve( __dirname, '..' );
 
 /**
  * The blocks whose turn has not come, and who takes each off the list. When spec 136 is done
- * the list holds the 13 of spec 150 (SC-003).
+ * the list holds 13: the 12 of spec 150 and `corex/projects`, which spec 149 retires (SC-003).
  */
 const WAITING = {
 	// Spec 150: the other blocks' editors.
@@ -33,7 +33,7 @@ const WAITING = {
 	'corex/testimonial': 'spec 150',
 	'corex/entity-field': 'spec 150',
 	'corex/project-meta': 'spec 150',
-	'corex/projects': 'spec 150',
+	'corex/projects': 'spec 149',
 	'corex/flow': 'spec 150',
 	'corex/cta-flow': 'spec 150',
 	'corex/subscribe': 'spec 150',

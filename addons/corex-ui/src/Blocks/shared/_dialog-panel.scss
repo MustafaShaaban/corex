@@ -226,14 +226,20 @@ $link: "a:where(:not(#{$button}))";
 		}
 	}
 
-	// A form in a panel is one column, its fields 24px apart. Its grid has
-	// twelve columns, whose gaps alone can be wider than a panel.
+	// A form in a panel is one column, its fields 24px apart, as the form
+	// itself is on a phone. The gaps of its twelve columns alone can be wider
+	// than a panel, and its button would stand in the first of them.
 	.#{$block}__body .corex-form {
-		gap: $space-40 0;
+		grid-template-columns: minmax(0, 1fr);
+		gap: $space-40;
 	}
 
 	.#{$block}__body .corex-form__field {
 		grid-column: 1 / -1;
+	}
+
+	.#{$block}__body .corex-form__submit {
+		justify-self: start;
 	}
 
 	.#{$block}__trigger:focus-visible,

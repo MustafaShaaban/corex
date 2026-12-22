@@ -24176,8 +24176,9 @@ the builder's proposals. Built and reviewed by Claude agents; Codex is paused.
 - **Its edge and its round corners are on the inner side only**, as the board draws them.
 - **A panel watches what is put in it after the page loads.** A drawer is as tall as the window, so its own box never
   changes, and the keyboard could not reach what a script added.
-- **A form in a panel has no gap between its columns.** It is one column there, and the gaps of its twelve-column grid
-  alone are wider than a drawer: the form ran 28px past it.
+- **A form in a panel is one column at every width**, as the form itself is on a phone, in the modal too. The gaps of its
+  twelve-column grid alone are wider than a drawer, so the form ran 28px past it, and its button stood in the first
+  column, its label broken over three lines.
 - **The two blocks share one set of tests**, run for each, so neither can drift from the other.
 
 ## #770 -- CoreX's agents run on Opus 5.6 and Sonnet 5.6, pinned by full id
