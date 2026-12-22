@@ -117,7 +117,7 @@ final class HardeningChecks
             ),
             $this->check(
                 'default_admin',
-                __('No default "admin" account', 'corex'),
+                __('No default “admin” account', 'corex'),
                 $facts['defaultAdminAbsent'],
                 __('There is no user named “admin”.', 'corex'),
                 __('There is a user named “admin”, the first name attackers try. Use another name.', 'corex'),

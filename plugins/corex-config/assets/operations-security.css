@@ -108,7 +108,7 @@
 	flex-wrap: wrap;
 	align-items: baseline;
 	gap: var(--corex-admin-space-sm);
-	margin-block-end: var(--corex-admin-space-md);
+	margin-block-end: var(--corex-admin-space-lg);
 }
 
 .corex-admin .corex-opsec__checks-head h2 {
@@ -117,6 +117,10 @@
 
 .corex-admin .corex-opsec__checks > .corex-opsec__detail {
 	margin-block: var(--corex-admin-space-lg);
+}
+
+.corex-admin .corex-opsec__checks > .corex-checklist__progress + .corex-checklist {
+	margin-block-start: var(--corex-admin-space-lg);
 }
 
 /* The launch checklist on Operations (spec 118): the shared rows, as on

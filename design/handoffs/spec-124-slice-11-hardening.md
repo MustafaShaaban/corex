@@ -16,7 +16,7 @@ the notices the readiness checks raise. Not here: what the launch gate evaluates
 ## 1. In Development and Staging: two groups
 
 **Hardening checks**, with "{3} of {4} ready" and the progress bar. "These matter in every mode, {Staging} included."
-File editing disabled, No default "admin" account, Authentication salts configured, Trusted proxies name only your proxies.
+File editing disabled, No default “admin” account, Authentication salts configured, Trusted proxies name only your proxies.
 
 **Before going live**, with no count. "These matter only on a live site, so they are not counted as warnings while the site is
 in {Staging}. Going live checks them again."

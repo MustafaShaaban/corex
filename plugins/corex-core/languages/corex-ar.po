@@ -6915,7 +6915,7 @@ msgid "Set WP_DEBUG_DISPLAY to false so errors are logged, not shown to visitors
 msgstr "اضبط WP_DEBUG_DISPLAY على false لتُسجَّل الأخطاء بدلًا من عرضها للزوار."
 
 #: plugins/corex-config/src/Security/HardeningChecks.php
-msgid "No default \"admin\" account"
+msgid "No default “admin” account"
 msgstr "لا يوجد حساب افتراضي باسم «admin»"
 
 #: plugins/corex-config/src/Security/HardeningChecks.php

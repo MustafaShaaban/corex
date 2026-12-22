@@ -160,6 +160,20 @@ test( 'FR-018: the live-only checks are a list of their own, in no count, only b
 	}
 } );
 
+test( 'the hardening checks start clear of their progress bar', async ( {
+	page,
+} ) => {
+	await page.goto( HARDENING );
+	const gap = await page
+		.getByRole( 'progressbar' )
+		.evaluate(
+			( bar ) =>
+				bar.nextElementSibling.getBoundingClientRect().top -
+				bar.getBoundingClientRect().bottom
+		);
+	expect( gap ).toBeGreaterThanOrEqual( 20 );
+} );
+
 test( 'the readiness card ends at its last row', async ( { page } ) => {
 	await page.setViewportSize( { width: 1280, height: 900 } );
 	await page.goto( OVERVIEW );
