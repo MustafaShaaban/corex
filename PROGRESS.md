@@ -45,7 +45,7 @@ slice of both merges into `main` first, and each lane merges `origin/main` befor
 
 | Lane | Works in | DECISIONS | Now |
 |---|---|---|---|
-| Blackstone gaps (first) | `addons/corex-ui/`, `theme/`, `plugins/corex-blocks/`, specs 136 and 149, the gap table below, `release/gap-line` | #749 to #769 | spec 136 slice 9 (the hero), then `v0.49.0` |
+| Blackstone gaps (first) | `addons/corex-ui/`, `theme/`, `plugins/corex-blocks/`, specs 136 and 149, the gap table below, `main` | #749 to #769 | spec 136 slice 9 (the hero), a fixed commit for Blackstone (#758), then spec 149 |
 | Revamp | `plugins/corex-config/`, the login and modes code of `plugins/corex-core/`, spec 124 | #771 to #789 | building spec 124 slice 10, which blocks a tag from `main` (#628) |
 | Public hosts | specs 130 to 132 (ROADMAP section 13) | numbers already in their pull requests | the docs host |
 
@@ -119,8 +119,9 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
   - Spec 137 (the header system, G-013 and G-054) is complete on `main`: slices 1 to 6, the last (4c, the phone
     action bar) by #544 on 2026-12-13. #548 (5b) was closed as landed: #549 carried its commits. Each slice's
     commit and decisions are in the G-013 row below.
-  - Then the release: `release/gap-line` from `v0.48.1`, the wave carried slice by slice, `0.49.0`, the changelog,
-    `scripts/client-merge-check.mjs`, `build:dist` and `verify:dist`, the tag.
+  - Then no release: the owner put `v0.49.0` on hold on 2026-12-22 (DECISIONS #758). Blackstone takes one fixed commit
+    of `main`, chosen after spec 136 slice 9b with every check green on it. The next release is cut from `main`, not
+    from `release/gap-line`, and needs his new go. Then spec 149 slices 1 to 6.
   - Spec 135's G-055 slices 7 to 9 (#518) build only when the order above leaves a slot. The spec 149 design
     session and the specs 150 and 153 session are briefed and not started.
 - **G-048 joins wave 1 (spec 135 slice 6, after slice 5).** A child of the CoreX theme sees all of the parent's
@@ -130,7 +131,7 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
   lists (never from template resolution) and keeps the parent's custom templates when the child declares its
   own (DECISIONS #664, FR-021 to FR-023, recorded by spec 135's own pull request). It rests on nothing `main`
   gained after `v0.48.1`.
-- **What `v0.49.0` waits for, and what it will not hold.** The tag is cut when every wave 1 slice the line can
+- **What `v0.49.0` waited for before it was put on hold (DECISIONS #758).** The tag is cut when every wave 1 slice the line can
   carry is on `main`, designed slices included (the owner, 2026-11-22: "No, full wave", when offered an earlier
   tag without them). Its date follows his design approvals: spec 136 slices 6b, 8 and 9 waited for designs D-1 to
   D-3, all approved now (D-3 on 2026-11-23, D-1 and D-2 on 2026-12-07, DECISIONS #737). Spec 137's session reports that he approved all three steps of the header
@@ -306,9 +307,10 @@ and approved first, a spec ends in slices, and nothing merges without the review
   left for the owner, `switch.sh`'s first stage: verify `mustafashaaban.com` on GitHub. The other four hosts still
   reach the owner's server through Cloudflare's proxy.
 - **Specs 131 and 132, the staging host and the update channel**, drafts (DECISIONS #623, #624, #791, ROADMAP §13 "Public
-  hosts" steps 2 and 4). The owner's server was read on 2026-12-22 and fits both. Slice 1 of each waits for his go-ahead to
-  change the server and to put Cloudflare Access in front of staging. CI then installs each push to `main` on staging after
-  his watched installation, and a release tag's package reaches `corex-updates.mustafashaaban.com` by the server's own fetch.
+  hosts" steps 2 and 4). Spec 131 slice 1 is done (2026-12-22, the owner's yes): staging runs v0.48.1 behind Cloudflare
+  Access, and its checks are in the spec. Next is slice 2, his watched installation from CoreX → Releases; CI installs each
+  push to `main` after that. Spec 132 follows: a release tag's package reaches `corex-updates.mustafashaaban.com` by the
+  server's own fetch.
 - **Spec 110, deploy to production from the local admin**, draft PR #417: waits on the owner's three questions.
 - **Lead left by this pass, not built:** the Settings guide still asks for "Manage settings", so a holder of the
   view ability does not see it (a guide takes one capability).
