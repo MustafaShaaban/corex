@@ -3,7 +3,7 @@
  *
  * This used to also drive a client-side mode-change preview — a target-mode selector, a typed
  * PRODUCTION phrase and a maintenance confirmation. That preview applied nothing: the real mode
- * change is a nonce- and capability-gated server form (OperationsSecurityScreen::modeCard()) on the
+ * change is a nonce- and capability-gated server form (ModePanel) on the
  * same page, so the page carried the same three controls twice, one of them inert. The preview and
  * every piece of state that existed only to serve it are gone.
  */

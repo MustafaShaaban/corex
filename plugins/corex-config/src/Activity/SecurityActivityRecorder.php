@@ -39,6 +39,8 @@ use DateTimeImmutable;
  * - `security.login.released` (security), when someone releases one lockout from the screen
  *   (spec 124, FR-017). It keeps who released it, how many rows ended, the account's id (0 for an
  *   unknown username) and the identity and network fingerprints, never a stored value;
+ * - `security.launch.overridden` (security), beside the mode change, when someone goes live over
+ *   checks that block it, with each check's key and name (spec 124, FR-006);
  * - `security.login.released_all` (security), once when someone releases every active lockout, with
  *   how many rows ended.
  *
@@ -50,6 +52,7 @@ use DateTimeImmutable;
 final class SecurityActivityRecorder
 {
     public const MODE_CHANGED  = 'operations.mode.changed';
+    public const LAUNCH_OVERRIDDEN = 'security.launch.overridden';
     public const ACCESS_DENIED = 'access.denied';
     public const LOGIN_LOCKED  = 'security.login.locked';
     public const LOGIN_RELEASED = 'security.login.released';
@@ -58,6 +61,7 @@ final class SecurityActivityRecorder
     /** Each kind's area and outcome. */
     private const KINDS = [
         self::MODE_CHANGED  => [ActivityEvent::AREA_OPERATIONS, ActivityEvent::OUTCOME_SUCCESS],
+        self::LAUNCH_OVERRIDDEN => [ActivityEvent::AREA_SECURITY, ActivityEvent::OUTCOME_SUCCESS],
         self::ACCESS_DENIED => [ActivityEvent::AREA_ACCESS, ActivityEvent::OUTCOME_DENIED],
         self::LOGIN_LOCKED  => [ActivityEvent::AREA_SECURITY, ActivityEvent::OUTCOME_DENIED],
         self::LOGIN_RELEASED => [ActivityEvent::AREA_SECURITY, ActivityEvent::OUTCOME_SUCCESS],
@@ -78,7 +82,7 @@ final class SecurityActivityRecorder
 
     public function register(): void
     {
-        add_action('corex_operations_mode_changed', [$this, 'modeChanged'], 10, 3);
+        add_action('corex_operations_mode_changed', [$this, 'modeChanged'], 10, 4);
         add_action('corex_access_refusal_counted', [$this, 'refused'], 10, 3);
         add_action(LockoutReleaser::RELEASED, [$this, 'lockoutReleased'], 10, 5);
         add_action(LockoutReleaser::RELEASED_ALL, [$this, 'lockoutsReleased'], 10, 2);
@@ -89,7 +93,8 @@ final class SecurityActivityRecorder
         });
     }
 
-    public function modeChanged(string $from, string $to, int $userId): void
+    /** @param list<array{key:string,label:string}> $overridden the checks a launch went ahead over */
+    public function modeChanged(string $from, string $to, int $userId, array $overridden = []): void
     {
         $context  = ['from' => $from, 'to' => $to];
         $clearing = $this->pageCaches->lastClearing();
@@ -98,6 +103,10 @@ final class SecurityActivityRecorder
         }
 
         $this->write($userId, self::MODE_CHANGED, ['mode', $to, $this->modeLabel($to)], $context);
+
+        if ($overridden !== []) {
+            $this->write($userId, self::LAUNCH_OVERRIDDEN, ['mode', $to, $this->modeLabel($to)], ['overridden' => $overridden]);
+        }
     }
 
     /** The access log's new entry: recorded as it is opened, in the request that was refused. */

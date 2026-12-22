@@ -57,8 +57,8 @@ Open **CoreX → Operations & Security → Environment & Maintenance**, choose *
 the acknowledgement that visitors will see the coming-soon page, and apply. The change is recorded
 in the history with your name.
 
-To launch, choose **Production**. That is the existing launch switch: it shows the readiness result
-and asks you to type `PRODUCTION`.
+To launch, choose **Production** and type `PRODUCTION`. If a launch check still blocks going live, the
+form lists it and asks for `GO LIVE ANYWAY` instead, which is recorded with the checks you skipped.
 
 From the command line:
 
@@ -201,8 +201,9 @@ anything that must not be seen before launch in draft.
 that depends on who is asking — the real site served to an editor or a preview holder, and every
 redirect — as non-cacheable, so a cache will not hand the real site to a visitor. What headers
 cannot do is evict what a cache already holds: a page cached while the site was open can still be
-served after the mode is switched on. Purge the cache when you turn the mode on, and again when
-you turn it off.
+served after the mode is switched on. On every mode change CoreX asks the page-cache plugins it knows
+to clear their pages. Purge any other cache yourself, such as a CDN or your host's own, when you turn
+the mode on and again when you turn it off.
 
 ## Related
 

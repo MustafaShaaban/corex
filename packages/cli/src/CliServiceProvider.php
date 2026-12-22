@@ -601,7 +601,7 @@ final class CliServiceProvider extends ServiceProvider
                     'type'        => 'assoc',
                     'name'        => 'phrase',
                     'optional'    => true,
-                    'description' => __('The typed confirmation for going live: PRODUCTION.', 'corex'),
+                    'description' => __('The typed confirmation for going live: PRODUCTION, or "GO LIVE ANYWAY" while a check still blocks it.', 'corex'),
                 ],
             ],
         ];

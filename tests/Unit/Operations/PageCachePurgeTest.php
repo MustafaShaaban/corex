@@ -137,7 +137,7 @@ it('FR-004b: clears on a change of mode and keeps what it asked for the record o
 
 it('FR-004b: listens to the mode store\'s change, before the activity record of it is written', function () {
     $purge = new PageCachePurge([]);
-    Functions\expect('add_action')->once()->with('corex_operations_mode_changed', [$purge, 'onModeChanged'], PageCachePurge::PRIORITY, 0);
+    Functions\expect('add_action')->once()->with('corex_operations_mode_changed', [$purge, 'onModeChanged'], PageCachePurge::PRIORITY, 2);
 
     $purge->register();
 

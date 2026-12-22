@@ -99,6 +99,16 @@ final class SiteEnvironment
         return $this->fromMode($mode) === $answer->environment;
     }
 
+    /** What {@see current()} would answer in an operations mode: a lock keeps deciding, whatever the mode. */
+    public function answerForMode(string $mode): SiteEnvironmentAnswer
+    {
+        $answer = $this->current();
+
+        return $answer->isLocked()
+            ? $answer
+            : new SiteEnvironmentAnswer($this->fromMode($mode) ?? $answer->environment, self::BY_MODE);
+    }
+
     /** What a value of `APP_ENV` or of WordPress's environment type means here. */
     public function fromValue(string $value): string
     {

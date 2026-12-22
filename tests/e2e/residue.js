@@ -95,7 +95,7 @@ async function operationsMode( page ) {
 				.catch( () => null ) ) || 'unknown',
 		declared:
 			( await form
-				.getAttribute( 'data-mode-declared', { timeout: 1_000 } )
+				.getAttribute( 'data-mode-settled', { timeout: 1_000 } )
 				.catch( () => null ) ) === '1',
 	};
 }

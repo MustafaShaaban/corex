@@ -264,8 +264,8 @@ and approved first, a spec ends in slices, and nothing merges without the review
 - **Spec 124, modes and login protection (R3.8)**: re-planned for the CoreX loop in twelve slices, server first
   (DECISIONS #520 to #526; the 2026-10-26 code on `spec/124-modes-and-login` is a source to port from, not a base).
   Slice 1 (Forms paused as a mode, one gate for Maintenance and Forms paused, the Assistant's chat kept open and its
-  hand-off refused, the abilities) is merged (#463, `4c30bc19`); the mode is chosen from the command line until
-  slice 8 draws the mode cards. Slice 2 (`noindex` on development and staging sites, following the environment
+  hand-off refused, the abilities) is merged (#463, `4c30bc19`); chosen from the command line until slice 8's
+  mode cards. Slice 2 (`noindex` on development and staging sites, following the environment
   rather than the mode; a mode change asks page-cache plugins to clear their pages) is merged (#465, `f6b45eb0`,
   DECISIONS #625). Slice 3 (sign-in privacy: values keyed with the site's secret, old ones counted until they age
   out, the account or "unknown username", one fingerprint on the panel and the notice, old lockout notices rewritten
@@ -283,11 +283,12 @@ and approved first, a spec ends in slices, and nothing merges without the review
   503 too; DECISIONS #650; design approved 2026-11-15, `design/handoffs/spec-124-slice-7-flow-notices.md`) is
   merged (#482, `6207ba64`). Slice 10 (the Login Protection tab, the Lockouts panel's Release buttons, one set of
   words for the Overview and the Operations summary; `design/handoffs/spec-124-slice-10-login-protection.md`) is
-  merged (#569). The owner's recorded rounds for slice 7 and for spec 134's
-  look and logo are in the review library (`.agent-review/`). The designs of slices 8, 9 and 11 are approved. Held: `OperationsMode.php:189`
-  and `ModeDisclosure.php:157` still tell a Staging owner that search engines "should be discouraged", which is no
-  longer true once slice 2 ships; the wording is held for slice 8's screen copy, but a release cut before slice 8
-  would ship it.
+  merged (#569). Slice 8 (the mode cards, what a mode does before it is applied, the two launch phrases, a history
+  that names what was overridden, the Setup Wizard's launch step and the command line on the same rules;
+  `design/handoffs/spec-124-slice-8-modes.md`) is built on `spec/124-slice-8-modes`, reviewed twice with the findings fixed (DECISIONS #774); it
+  also rewrites the stale sentence that told a Staging owner search engines "should be discouraged". The owner's recorded rounds for slice 7 and for spec 134's
+  look and logo are in the review library (`.agent-review/`). The designs of slices 9 and 11 are approved; they
+  are next. A release cut before slice 8 merges would still ship that stale sentence.
 - **Spec 129 slice 3** (CoreX Assistant: a time asked for once, a line the server writes, `required_if`), PR
   #456, DECISIONS #617 to #619: merged into `main` 2026-12-22 (`be500a50`), unreleased. Reviewed again 2026-12-22 and its findings fixed (a listener that fails no
   longer leaves the claim unsettled; older zone names; a `required_if` field written with a hyphen or a capital;

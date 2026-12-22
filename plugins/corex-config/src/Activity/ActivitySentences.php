@@ -14,6 +14,7 @@ use Corex\Activity\ActivityEvent;
 use Corex\Config\Access\ScreenNames;
 use Corex\Config\Operations\OperationsMode;
 use Corex\Config\Operations\PageCachePurge;
+use Corex\Config\Security\HardeningChecks;
 use Corex\Config\Security\LoginProtection\LoginAccounts;
 
 /**
@@ -31,6 +32,7 @@ final class ActivitySentences
     public function __construct(
         private readonly OperationsMode $modes,
         private readonly LoginAccounts $accounts,
+        private readonly HardeningChecks $checks,
     ) {
     }
 
@@ -79,6 +81,10 @@ final class ActivitySentences
             )),
             SecurityActivityRecorder::MODE_CHANGED => $this->said(
                 $this->modeChanged($event, $who),
+                'admin.php?page=corex-operations-security&tab=environment',
+            ),
+            SecurityActivityRecorder::LAUNCH_OVERRIDDEN => $this->said(
+                $this->launchOverridden($event, $who),
                 'admin.php?page=corex-operations-security&tab=environment',
             ),
             SecurityActivityRecorder::ACCESS_DENIED => $this->said(
@@ -267,6 +273,11 @@ final class ActivitySentences
         $mode   = $this->modes->describe((string) ($event->context['to'] ?? $event->targetId))['label'];
         $caches = $event->context['page_caches'] ?? null;
 
+        if (($event->context['from'] ?? null) === ($event->context['to'] ?? '')) {
+            /* translators: 1: who, 2: operations mode. The site was already in it, following WordPress's environment type. */
+            return sprintf(__('%1$s chose %2$s as the mode, which the site had only inherited', 'corex'), $who, $mode);
+        }
+
         if (! is_array($caches)) {
             /* translators: 1: who changed the mode. 2: the mode the site moved to, e.g. Production. */
             return sprintf(__('%1$s changed the mode to %2$s', 'corex'), $who, $mode);
@@ -316,6 +327,26 @@ final class ActivitySentences
                 $mode,
             ),
         };
+    }
+
+    /** A launch over checks that block it, naming them (spec 124, FR-006). */
+    private function launchOverridden(ActivityEvent $event, string $who): string
+    {
+        $checks = is_array($event->context['overridden'] ?? null) ? $event->context['overridden'] : [];
+        $names  = $this->checks->names(array_values(array_filter($checks, is_array(...))));
+
+        return sprintf(
+            /* translators: 1: who, 2: how many checks, 3: their names. */
+            _n(
+                '%1$s went live with %2$s blocker overridden: %3$s',
+                '%1$s went live with %2$s blockers overridden: %3$s',
+                count($names),
+                'corex',
+            ),
+            $who,
+            number_format_i18n(count($names)),
+            wp_sprintf_l('%l', $names),
+        );
     }
 
     /** Cache plugins by their product names, as a list in the reader's language; empty for none. */

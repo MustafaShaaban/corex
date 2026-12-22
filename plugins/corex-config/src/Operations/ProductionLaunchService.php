@@ -22,13 +22,22 @@ use DomainException;
 final class ProductionLaunchService
 {
     public const OPERATION_KIND = 'operations.production.launch';
+    /** Typed when nothing blocks the launch. Never translated. */
     public const REQUIRED_PHRASE = 'PRODUCTION';
+    /** Typed to launch over checks that block it. Never translated. */
+    public const OVERRIDE_PHRASE = 'GO LIVE ANYWAY';
 
     /** @var array<string,bool> */
     private array $usedConfirmations = [];
 
     public function __construct(private readonly OperationsModeStore $store)
     {
+    }
+
+    /** The phrase a launch needs, given what the checks say now (spec 124, FR-005). */
+    public static function phraseFor(ReadinessSnapshot $snapshot): string
+    {
+        return $snapshot->hasBlockingChecks() ? self::OVERRIDE_PHRASE : self::REQUIRED_PHRASE;
     }
 
     public function preview(
@@ -43,7 +52,7 @@ final class ProductionLaunchService
                 targetHash: $snapshot->targetHash(),
                 actorId: $actorId,
                 expiresAt: $now->modify('+5 minutes'),
-                requiredPhrase: self::REQUIRED_PHRASE,
+                requiredPhrase: self::phraseFor($snapshot),
             ),
         );
     }
@@ -55,7 +64,7 @@ final class ProductionLaunchService
         }
 
         $this->consumeOverride($request);
-        $this->store->set(OperationsMode::PRODUCTION, $request->actorId);
+        $this->store->set(OperationsMode::PRODUCTION, $request->actorId, $request->snapshot->blockers());
 
         return new OperationResult(
             operationId: Uuid::v4(),
@@ -112,7 +121,7 @@ final class ProductionLaunchService
             errors: [
                 [
                     'code'    => 'readiness_blocking',
-                    'message' => __('Resolve blocking readiness checks or type PRODUCTION to override.', 'corex'),
+                    'message' => __('Fix the checks that block going live, or type GO LIVE ANYWAY.', 'corex'),
                 ],
             ],
             affectedIds: [],
