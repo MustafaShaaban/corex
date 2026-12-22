@@ -63,6 +63,10 @@ deleted for good after 180 days, by the daily run that deletes captured email. T
 record of an email, a reply still joins its conversation, and forgetting a submission still finds its retried emails.
 Branch `fix/email-log-retention`; the Arabic of its new strings awaits native review.
 
+**The admin redesign, 2026-12-22 (spec 133, DECISIONS #795).** The owner approved the drawings of all sixteen CoreX screens.
+Spec 133 has 15 slices: colours and parts, then the frame, then the screens. Next: slice 1. Its screens are the revamp
+lane's files too, so slice 12 (Security & mode) waits for spec 124 slices 8 to 11.
+
 **Dependency advisories, 2026-12-22 (DECISIONS #749).** Six more turned "Validate dependency advisories" red: `fpdi` and
 `phpdotenv` (two each, both ship to sites), `semver` and `parse5` (build and test tooling). All closed with patched
 releases; the policy file holds no exception. Branch `fix/dependency-advisories-2026-12-22`.
