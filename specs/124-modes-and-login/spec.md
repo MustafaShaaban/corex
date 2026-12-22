@@ -7,7 +7,8 @@ left on 2026-10-26, is on `spec/124-modes-and-login`, commit 34294b63)
 since: specs 117 (abilities), 122 (live flows) and 129 (the Assistant). This file is the whole spec: it ends in
 slices, and there is no separate plan or task file.
 
-**Status**: Ready for slice 1. Slices 7 to 11 each wait for an approved design.
+**Status**: Slices 1 to 6 merged (#463, #465 to #469). Slice 7 (flow block notices, design approved 2026-11-15) in
+review on `spec/124-slice-7-flow-notices`. Slices 8 to 11 each wait for an approved design.
 
 **Input**: Release R3.8 of the CoreX revamp, eleven stories approved under the owner's 2026-10-21 mandate:
 US-OPS-01, US-OPS-02, US-OPS-05, US-OPS-06, US-OPS-07, US-SEC-01, US-SEC-02, US-SEC-03, US-SEC-07, US-SEC-10 and
@@ -263,8 +264,9 @@ Production: gone, and Settings > Reading unchanged.
 
 **Acceptance Scenarios**:
 
-1. **Given** Staging and a flow on a page, **Then** a visitor sees above the form: "Test site: what you send here is kept
-   for testing and no email is delivered."
+1. **Given** Staging and a flow on a page, **Then** a visitor sees above the form the test-site notice, saying what
+   the mail gate does with this site's mail (#523; the words are in `design/handoffs/spec-124-slice-7-flow-notices.md`
+   and DECISIONS #650).
 2. **Given** Production, Coming soon or Maintenance (as an administrator), **Then** no notice.
 3. **Given** Forms paused with a back-by time, **Then** the flow block shows the paused message with the time instead of
    the form; a crafted request gets 503, the paused message and no `errors`; nothing is stored or mailed.
@@ -308,6 +310,14 @@ Production: gone, and Settings > Reading unchanged.
   APP_ENV" (or the lock's name) when a lock decides; a row whose answer cannot be read MUST say "Could not check".
 - **FR-002**: In Development and Staging every front-end response MUST carry `noindex` in the page (`wp_robots`) and an
   `X-Robots-Tag: noindex` header; no other mode adds either, and the Reading setting MUST NOT be changed.
+  *Amended 2026-11-12 (DECISIONS #625):* `noindex` follows the site's environment, not its mode, the same answer the
+  mail gate gives. A site locked to development or staging (`APP_ENV`, the network's lock, the `corex_app_env`
+  option) carries both in every mode, Coming soon, Forms paused and Maintenance included, and the Coming soon page
+  drawn without `wp_head` says it too. Without a lock the stored mode decides: Development and Staging carry both, a
+  visitor mode is production and carries neither, and an environment inherited from WordPress's environment type
+  carries both only while no mode is stored. A production site carries neither. "Front-end response" means what WordPress answers through its front-end pipeline (pages,
+  feeds, sitemaps, 404s, attachment pages); files the web server serves straight from `wp-content/uploads` get
+  neither. FR-003's "allowing indexing like Production" holds on a production site.
 - **FR-003**: "Forms paused" (`forms-paused`) MUST be a mode, ordered after Coming soon, needing an acknowledgement,
   delivering mail and allowing indexing like Production, and surviving a lock like Coming soon and Maintenance.
 - **FR-004**: One gate MUST refuse every REST route that declares a public submission while the mode is Maintenance or
@@ -349,11 +359,27 @@ Production: gone, and Settings > Reading unchanged.
   proxies (one per line, each a valid IPv4/IPv6 address or range), retention (days) and recording of successful
   sign-ins; a save MUST change only the fields that were changed, MUST refuse an out-of-range value with the range and
   MUST never rewrite a value it was not given.
+  *Amended 2026-11-13 (DECISIONS #629):* the ranges are maximum attempts 1 to 50, counting window 1 to 1,440 minutes,
+  lockout 1 to 10,080 minutes and retention 1 to 365 days; at most 100 trusted proxy lines, and a `/0` range (one that
+  trusts every address) is refused, by the route and by `wp corex security trusted-proxies` alike. A field sent with
+  the value in force is no change: it is neither checked nor written, so a value stored before a rule existed is kept
+  until it is changed. A stored list with a `/0` range is still used, and Hardening reports it. The route's own answer
+  can be posted back: the switches beside old keys that agree with them, and minutes beside seconds that agree (or
+  `null` minutes beside the seconds of a length that is not a whole minute), are taken, and a pair that disagrees is
+  refused. The previous screen's two old keys sent as they are in force change no switch. Saves of the login
+  settings, from the route and from the command line, are written one at a time; one that cannot wait its turn writes
+  nothing and says to try again.
 - **FR-016**: A lockout of a username that belongs to an account MUST record and show that account; others MUST show
   "unknown username" and a short fingerprint.
 - **FR-017**: A lockout, or every active lockout, MUST be releasable from the screen, at once, recorded in the
   activity log, for people who may manage Operations & Security only; a lockout that has already ended MUST be
   reported as such and change nothing.
+  *Amended 2026-11-15 (DECISIONS #630):* a lockout is named by its stored row, and its release ends every active
+  lockout of the same username and network, leaving the same username from another network locked. The failed
+  attempts before a release stay recorded and stop counting toward the next lockout, for a release from the screen
+  and for `wp corex security reset-login` alike, so one mistyped password afterwards does not lock the person out
+  again; as many failures as the limit after it do. A release that has nothing to end (the lockout had ended, or
+  release all finds none active) answers 409 and changes nothing; an id that names no lockout answers 404.
 - **FR-018**: In Development and Staging, HTTPS, debug output and search engines MUST be shown under "Before going
   live" with their state and left out of the counts on the Overview, the Operations Overview tab and Insights; the
   launch gate MUST still evaluate every check; no check text may call the site "production" outside Production.
@@ -424,6 +450,11 @@ a server change would show itself (a new mode in the chooser), it is held back u
 | 10 | The login protection tab, the Lockouts panel, the Overview rows | FR-013, FR-015 to FR-017 (screens) | 4, 5, 6 | Design first |
 | 11 | Hardening by mode | FR-018 | 8 | Design first |
 | 12 | Docs, the client impact for Muva and Perego, PROGRESS | all | 1 to 11 | no |
+
+**Found while building slice 7, for slice 9.** The submission guard is made at boot (`ConfigServiceProvider`), so the
+owner's message and back-by time must reach `VisitorMessages` before then, or through a lazy read, or the page's panel
+and the 503's panel disagree. FR-007 asks for a message per site language, which `VisitorMessages` (one message per
+mode today, DECISIONS #650) does not yet hold: slice 9 reshapes it.
 
 **What each slice proves.** Slice 1: every route that declares a public submission refused in both modes and
 open in every other, the Assistant's chat answering and its hand-off refused, an administrator passing, no flow's

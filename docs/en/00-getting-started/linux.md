@@ -72,10 +72,11 @@ Composer version 2.7.0 ...
 
 ### Node.js + npm
 
-**Node.js** runs the JS build; **npm** installs JS packages. Install the LTS (≥ 20).
+**Node.js** runs the JS build; **npm** installs JS packages. Install Node.js 22.22.2 or later, which is what the
+repository's `package.json` asks for.
 
 ```bash
-curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash -
+curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
 sudo apt install -y nodejs
 ```
 
@@ -84,8 +85,8 @@ node --version && npm --version
 ```
 
 ```text
-v20.11.0
-10.2.4
+v22.22.2
+10.9.7
 ```
 
 ### WP-CLI

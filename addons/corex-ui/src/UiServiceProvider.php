@@ -15,8 +15,14 @@ use Corex\Blocks\DynamicBlockRegistrar;
 use Corex\Container\ContainerInterface;
 use Corex\Foundation\ServiceProvider;
 use Corex\Support\Config\ConfigInterface;
+use Corex\Ui\Blocks\AccordionGroups;
 use Corex\Ui\Blocks\BlockStyles;
+use Corex\Ui\Blocks\MegaMenuArea;
+use Corex\Ui\Blocks\MegaMenuPanels;
 use Corex\Ui\Blocks\PostsProvider;
+use Corex\Ui\Blocks\TabFragments;
+use Corex\Ui\Blocks\TabsViewScript;
+use Corex\Ui\Blocks\TemplatePartMegaMenuPanels;
 use Corex\Ui\Blocks\WpPostsProvider;
 use Corex\Ui\Patterns\ActionLinks;
 use Corex\Ui\Patterns\PatternLibrary;
@@ -32,6 +38,14 @@ final class UiServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->container->singleton(PostsProvider::class, WpPostsProvider::class);
+        $this->container->singleton(MegaMenuPanels::class, TemplatePartMegaMenuPanels::class);
+
+        // One name per accordion drawn, shared by its items (spec 136, FR-031).
+        $this->container->singleton(AccordionGroups::class);
+
+        // One record per request of the tab fragments printed, so each panel's id is unique (spec 136, FR-033).
+        $this->container->singleton(TabFragments::class);
+        $this->container->singleton(TabsViewScript::class);
 
         $this->container->singleton(
             UiManifest::class,
@@ -53,6 +67,7 @@ final class UiServiceProvider extends ServiceProvider
             BlockStyles::class,
             static fn (): BlockStyles => new BlockStyles(
                 plugins_url('assets/block-styles.css', dirname(__DIR__) . '/corex-ui.php'),
+                plugins_url('assets/section-bands.css', dirname(__DIR__) . '/corex-ui.php'),
             ),
         );
     }
@@ -65,10 +80,20 @@ final class UiServiceProvider extends ServiceProvider
 
         // The hero and call-to-action buttons get a real address when drawn, or are not drawn (spec 115).
         $this->container->make(ActionLinks::class)->register();
+
+        // Mega menu panels are template parts of their own area (spec 137, FR-010).
+        $this->container->make(MegaMenuArea::class)->register();
+
+        // "Open one at a time": an accordion's items learn its name as block context (spec 136, FR-031).
+        $this->container->make(AccordionGroups::class)->register();
+
+        // Tabs saved in the old shape load no script, as before (spec 136, FR-039).
+        $this->container->make(TabsViewScript::class)->register();
     }
 
     /**
-     * Register the DLS block styles (card/section/empty/striped/secondary/ghost) — spec 054 US3.
+     * Register the DLS block styles (card/section/empty/striped/secondary/ghost; spec 054 US3) and, under a
+     * theme with the CoreX palette roles, the quiet, dark and brass bands (spec 134, DECISIONS #642).
      */
     public function registerBlockStyles(): void
     {
