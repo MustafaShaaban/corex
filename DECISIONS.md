@@ -20682,7 +20682,8 @@ browser after they leave, which the owner has not asked for.
   other one later does not give the time back to the restored request.
 - Booking hours accept a site zone written as an offset (`+02:00`), which is what `wp_timezone_string()` gives
   a site set to "UTC+2"; slice 2 read such a site's hours in UTC. A place's older name (`Asia/Calcutta`) is
-  accepted too, for the site and the visitor.
+  accepted too, for the site and the visitor, and counts as the same zone as its current name (the two have the
+  same clock changes throughout); `Etc/GMT+2` is not, since its sign is the reverse of how it reads.
 
 **Not chosen.** *Perego's one option holding the list of booked times*: read, changed and written back, so two
 visitors sending at once can both be given a time, and a binned request keeps it. *A table of the add-on's

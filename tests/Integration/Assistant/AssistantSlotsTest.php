@@ -31,6 +31,7 @@ use Corex\Forms\Submission\FormSubmittedEvent;
 use Corex\Forms\Submission\SubmitController;
 use Corex\Tests\Support\CreatedPosts;
 use Corex\Tests\Support\NotificationRows;
+use Corex\Tests\Support\OwnBootLog;
 use Corex\Tests\Support\WatchedTransients;
 
 /** @return list<string> the claim rows, by name */
@@ -131,6 +132,7 @@ beforeEach(function () {
     $this->transients = WatchedTransients::watch('corex_throttle_');
     $this->submissionNotifications = NotificationRows::snapshotPrefixed('submission.');
     $this->siteClaims = assistantSlotTakeRows();
+    $this->log = OwnBootLog::start();
 
     // Every day, round the clock, hourly, in Cairo, for two days: the next time is inside the coming hour.
     $this->booking = static fn (): array => ['enabled' => true, 'timezone' => 'Africa/Cairo', 'days' => [0, 1, 2, 3, 4, 5, 6], 'start' => '00:00', 'end' => '00:00', 'slot' => 60, 'notice' => 0, 'horizon' => 2];
@@ -150,6 +152,7 @@ afterEach(function () {
     assistantSlotPutBack($this->siteClaims);
     NotificationRows::restorePrefixed('submission.', $this->submissionNotifications);
     $this->transients->restore();
+    $this->log->stop();
 });
 
 it('gives each time to one claim in the real options table, and frees it by its submission', function () {

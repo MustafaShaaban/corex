@@ -354,6 +354,9 @@ form never fires for another form's submission.
 Listeners are resolved when a submission arrives, not at boot, and each is a singleton: one shared
 by several forms is constructed once.
 
+A listener that throws is logged, and the form's next listener still runs. To refuse a submission, throw
+`Corex\Forms\Validation\AnswersRefused` from the form's `prepare()`, which runs before any listener.
+
 A submission whose slug matches no registered `Form` — a flow defined in the database rather than in
 code — runs no listeners at all.
 

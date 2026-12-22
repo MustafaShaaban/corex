@@ -97,11 +97,32 @@ final class BookingHours
 
     /**
      * A zone name PHP knows (`Africa/Cairo`, `UTC`), or an offset (`+02:00`). A place's older name counts
-     * (`Asia/Calcutta`, `Europe/Kiev`): browsers and sites set up years ago still give it.
+     * (`Asia/Calcutta`, `Europe/Kiev`): browsers and sites set up years ago still give it. `Etc/GMT+2` does not:
+     * it means two hours behind UTC, and would be read as two ahead.
      */
     public static function knownZone(string $zone): bool
     {
-        return $zone !== '' && (in_array($zone, \DateTimeZone::listIdentifiers(\DateTimeZone::ALL_WITH_BC), true) || self::isOffset($zone));
+        return self::isListed($zone) || self::isOlderName($zone) || self::isOffset($zone);
+    }
+
+    private static function isListed(string $zone): bool
+    {
+        return in_array($zone, \DateTimeZone::listIdentifiers(), true);
+    }
+
+    /** A region and a place PHP still reads but no longer lists. */
+    private static function isOlderName(string $zone): bool
+    {
+        return str_contains($zone, '/') && ! str_starts_with($zone, 'Etc/') && ! self::isListed($zone)
+            && in_array($zone, \DateTimeZone::listIdentifiers(\DateTimeZone::ALL_WITH_BC), true);
+    }
+
+    /** The same zone, or one place under its older and its current name, which keep one clock through their whole history. */
+    private static function isSamePlace(string $one, string $other): bool
+    {
+        return $one === $other
+            || ((self::isOlderName($one) || self::isOlderName($other))
+                && (new \DateTimeZone($one))->getTransitions() === (new \DateTimeZone($other))->getTransitions());
     }
 
     /**
@@ -114,7 +135,7 @@ final class BookingHours
     {
         $listed = \DateTimeZone::listIdentifiers();
 
-        return in_array($this->timezone, $listed, true) ? $listed : [$this->timezone, ...$listed];
+        return self::isListed($this->timezone) ? $listed : [$this->timezone, ...$listed];
     }
 
     /** A zone written as an offset: `+02:00`, as WordPress gives a site set to "UTC+2". */
@@ -143,14 +164,15 @@ final class BookingHours
     /**
      * A requested time as the team reads it (spec 129, FR-022): in the visitor's zone, then the booking
      * hours' zone, each with its city ("Thu 12 Nov, 7:00 pm Riyadh = Thu 12 Nov, 6:00 pm Cairo"). Only the
-     * booking hours' time when the visitor is in the same zone, or in one this site does not know.
+     * booking hours' time when the visitor is in the same zone, by either of its names, or in one this site does
+     * not know.
      *
      * @param \Closure(int, string): string $format a moment written on a zone's clock, in the site's language
      */
     public function describe(int $at, string $visitorZone, \Closure $format): string
     {
         $ours = $format($at, $this->timezone) . ' ' . self::city($this->timezone);
-        if ($visitorZone === $this->timezone || ! self::knownZone($visitorZone)) {
+        if (! self::knownZone($visitorZone) || self::isSamePlace($visitorZone, $this->timezone)) {
             return $ours;
         }
 

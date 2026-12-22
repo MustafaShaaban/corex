@@ -113,6 +113,10 @@ it('writes a requested time for the team in the visitor’s zone, then the busin
     'a business set by offset' => ['+02:00', 'UTC', 'Mon 4:00 am UTC = Mon 6:00 am UTC+02:00'],
     'the same zone' => ['Africa/Cairo', 'Africa/Cairo', 'Mon 6:00 am Cairo'],
     'a zone nobody knows' => ['Africa/Cairo', 'Mars/Olympus', 'Mon 6:00 am Cairo'],
+    'the visitor in the business’s zone, by its older name' => ['Asia/Kolkata', 'Asia/Calcutta', 'Mon 9:30 am Kolkata'],
+    'the business’s zone saved by its older name' => ['Asia/Calcutta', 'Asia/Kolkata', 'Mon 9:30 am Calcutta'],
+    'two places on one clock' => ['Asia/Riyadh', 'Asia/Kuwait', 'Mon 7:00 am Kuwait = Mon 7:00 am Riyadh'],
+    'a name that is an offset, its sign reversed' => ['Africa/Cairo', 'Etc/GMT+2', 'Mon 6:00 am Cairo'],
 ]);
 
 it('reads a zone with no offset from UTC as UTC, as a new WordPress site gives it', function (string $siteZone) {

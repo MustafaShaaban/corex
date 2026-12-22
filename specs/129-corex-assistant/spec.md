@@ -341,8 +341,9 @@ the field only while `channel` is one of those answers.
   database, by a write only one request can win (a row with a unique name, `INSERT IGNORE`), during the forms
   engine's prepare step (FR-022), after every other answer has passed. A claim is pending until the submission
   is stored, then names the submission; a request nothing stored releases its claim. Both MUST happen straight
-  after storage, before any email is sent, and whether or not another listener fails: the forms engine runs a
-  form's next listener after one that throws, and logs the failure. Claims of past times are
+  after CoreX's storage listener, before any email is sent, and whether or not another listener fails (a site
+  whose own listener stores the request has it settled after its last one): the forms engine runs a form's next
+  listener after one that throws, and logs the failure. Claims of past times are
   removed when a new claim is made. `GET corex/v1/assistant/slots` and the `assistant_slot` rule MUST leave out
   claimed times. Moving a submission to the trash or deleting it MUST release its claim; restoring it MUST claim
   its time again when the time is still free and in the future.
@@ -358,7 +359,7 @@ the field only while `channel` is one of those answers.
   it under its canonical name. The add-on's `required_for` is removed.
 - **FR-024** The booking hours MUST accept the site's time zone written as an offset (`+02:00`), which is what
   WordPress gives a site set to "UTC+2", and a place's older name (`Asia/Calcutta`, `Europe/Kiev`), which some
-  browsers and older sites still give. The screen MUST list the saved zone, so saving the hours keeps it.
+  browsers and older sites still give. A place's older and current names are one zone in the team's line. The screen MUST list the saved zone, so saving the hours keeps it.
 
 ## Out of scope
 

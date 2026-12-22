@@ -24,6 +24,7 @@ use Corex\Events\EventDispatcher;
 use Corex\Forms\Form;
 use Corex\Forms\FormRegistry;
 use Corex\Forms\Submission\FormSubmittedEvent;
+use Corex\Tests\Support\OwnBootLog;
 
 /** Records that it ran, and for which form. */
 abstract class RecordingListener
@@ -100,6 +101,7 @@ final class SilentForm extends Form
 
 beforeEach(function () {
     RecordingListener::$calls = [];
+    $this->log = OwnBootLog::start();
 
     $this->container = Boot::app()->container();
     $this->registry  = $this->container->make(FormRegistry::class);
@@ -111,6 +113,10 @@ beforeEach(function () {
     $this->submit = fn (string $slug) => $this->container
         ->make(EventDispatcher::class)
         ->dispatch(new FormSubmittedEvent($slug, ['name' => 'Ada']));
+});
+
+afterEach(function () {
+    $this->log->stop();
 });
 
 it('runs only the submitted form\'s listeners', function () {
@@ -144,8 +150,11 @@ it('ignores a slug no registered form answers to', function () {
     expect(RecordingListener::$calls)->toBe([]);
 });
 
-it('runs the listeners after one that fails (PR #456)', function () {
+it('logs each listener that fails and runs the ones after it (PR #456)', function () {
     ($this->submit)('corex-test-failing');
 
-    expect(RecordingListener::$calls)->toBe([LoudListener::class . '@corex-test-failing']);
+    expect(RecordingListener::$calls)->toBe([LoudListener::class . '@corex-test-failing'])
+        ->and($this->log->messages())->toHaveCount(2)
+        ->and($this->log->messages()[0])->toContain('ThrowingListener', 'corex-test-failing', 'The mail server hung up.')
+        ->and($this->log->messages()[1])->toContain('Acme\\NoSuchListener');
 });
