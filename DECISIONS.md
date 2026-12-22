@@ -24626,6 +24626,31 @@ owner's own computer: safer, and no release could be made without that computer.
   `maintenance.php` appears while the card is open, a changed Maintenance message is ignored without a refusal; and two
   saves within the same few milliseconds are not told apart, since the option is written with no lock.
 
+## #777 -- In Development and Staging, what matters only on a live site is listed and not counted
+
+**Date:** 2026-12-23. **Spec:** 124 (slice 11, FR-018, amended). **Decided:** the drawing by the owner (#772); what follows
+from it by the session that built it.
+
+- **Three checks matter only on a live site:** HTTPS, debug output hidden, search indexing allowed. The other four matter
+  in every mode. Coming soon, Forms paused and Maintenance count as a live site.
+- **The launch gate does not know the mode.** Its checks, blocking keys and evidence hash are the same in every mode; the
+  mode is applied where the checklist is drawn (`LaunchChecklist::forMode()`). A check left out of the gate in Staging would
+  let a site go live without it.
+- **The word is the gate's, "Blocks going live".** The boards draw "Pending" for shown debug output and for file editing, and
+  the gate refuses to go live on both.
+- **Two counts differ on purpose** in Development and Staging, which narrows the rule of spec 118 that every screen shows
+  one count. "Hardening warnings", the Hardening tab and the Overview say how the site stands today. "Production
+  readiness", the Environment tab, the Dashboard widget and the wizard say what going live asks.
+- **The Overview and Insights follow the same rule** though no board shows them: a "Before going live" group with no count;
+  search visibility is no warning; a missing HTTPS is said, and is not scored or advised.
+- **No notice for the three.** One raised earlier is resolved, and raised again after the site leaves these modes. This
+  happens at the next screen that reads the checklist, so a mode changed with WP-CLI waits for one.
+- **Known limits.** Files served straight from uploads never carry `noindex`, so "keeps search engines out" is about
+  pages. With the environment locked to Development or Staging and the mode on Coming soon, Forms paused or Maintenance, the
+  screen counts all seven while CoreX still sends `noindex`. A stored Insights result keeps its old score until it is run.
+
+*Not chosen.* Hiding the three checks: the owner would meet them only on the day of going live.
+
 ## #778 -- The owner approves the Updates screen with one button, and a site that cannot install has no button
 
 **Date:** 2026-12-23. **Spec:** 155 (FR-013). **Decided:** the drawing by the owner, "Approve it".

@@ -366,7 +366,8 @@ them again.
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: On any site, the Overview's "N of M", the Operations count and the wizard's count are the same numbers
+- **SC-001** (narrowed by spec 124 slice 11, DECISIONS #777: in Development and Staging the Overview leaves out the
+  checks that matter only on a live site): On any site, the Overview's "N of M", the Operations count and the wizard's count are the same numbers
   (0 disagreements across the five places of story 1).
 - **SC-002**: Opening Operations & Security ten times with a failing check leaves exactly one notification with an
   unchanged repeat count.
