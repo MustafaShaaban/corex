@@ -225,7 +225,7 @@ final class SubmissionsInboxScreen
             . esc_html__('Include marked-test submissions', 'corex') . '</label>'
             . '<label><input type="checkbox" name="corex_confirm" value="1" /> '
             . esc_html__(
-                'Confirm applying the selected action to the due submissions. Anonymizing cannot be undone.',
+                'Confirm applying the selected action to the due submissions. Anonymizing also deletes the files people uploaded and cannot be undone. An export made earlier keeps its copy until it expires.',
                 'corex',
             ) . '</label>'
             . '<button type="submit" class="button">' . esc_html__('Apply retention', 'corex') . '</button></form>';
@@ -246,11 +246,37 @@ final class SubmissionsInboxScreen
                 'error',
                 __('That is not a valid retention action. Nothing was changed.', 'corex'),
             ],
-            'retention-pruned' => ['success', $this->prunedMessage()],
+            'retention-pruned' => $this->prunedNotice(),
             default => ['', ''],
         };
 
         return $message === '' ? '' : $this->page->state($tone, __('Retention', 'corex'), $message);
+    }
+
+    /**
+     * A run that left submissions because a file could not be removed is a warning that says so
+     * after what it did (spec 105, FR-024c).
+     *
+     * @return array{0:string,1:string} the notice's tone and its message
+     */
+    private function prunedNotice(): array
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only PRG result.
+        $left = isset($_GET['corex_left']) ? absint(wp_unslash($_GET['corex_left'])) : 0;
+        if ($left === 0) {
+            return ['success', $this->prunedMessage()];
+        }
+
+        return ['warning', $this->prunedMessage() . ' ' . sprintf(
+            /* translators: %d: number of submissions left unchanged because a file uploaded with them could not be removed */
+            _n(
+                '%d submission was left as it was: a file could not be removed.',
+                '%d submissions were left as they were: a file could not be removed.',
+                $left,
+                'corex',
+            ),
+            $left,
+        )];
     }
 
     /**

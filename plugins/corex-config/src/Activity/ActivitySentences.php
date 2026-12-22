@@ -61,12 +61,8 @@ final class ActivitySentences
                 ),
                 'admin.php?page=corex-submissions',
             ),
-            'submission.deleted' => $this->said(sprintf(
-                /* translators: 1: who, 2: how many submissions. */
-                _n('%1$s deleted %2$s submission for good', '%1$s deleted %2$s submissions for good', $count, 'corex'),
-                $who,
-                number_format_i18n($count),
-            )),
+            'submission.deleted' => $this->said($this->deleted($event, $who)),
+            'submission.anonymized' => $this->said($this->anonymized($event, $who)),
             'submission.export.queued' => $this->said(
                 sprintf(
                     /* translators: 1: who, 2: how many submissions. */
@@ -128,6 +124,63 @@ final class ActivitySentences
                 $this->area($event->area),
             )),
         };
+    }
+
+    /** Submissions anonymized: how many really were, and how many a file that stayed kept back (spec 105, FR-024d). */
+    private function anonymized(ActivityEvent $event, string $who): string
+    {
+        $count = $this->counted($event);
+        $left  = (int) ($event->context['not_anonymized'] ?? 0);
+
+        if ($left > 0) {
+            return sprintf(
+                /* translators: 1: who, 2: how many submissions were anonymized, 3: how many were not, as a number on its own. */
+                _n('%1$s anonymized %2$s submission. Left because a file could not be removed: %3$s', '%1$s anonymized %2$s submissions. Left because a file could not be removed: %3$s', $count, 'corex'),
+                $who,
+                number_format_i18n($count),
+                number_format_i18n($left),
+            );
+        }
+
+        return sprintf(
+            /* translators: 1: who, 2: how many submissions. */
+            _n('%1$s anonymized %2$s submission', '%1$s anonymized %2$s submissions', $count, 'corex'),
+            $who,
+            number_format_i18n($count),
+        );
+    }
+
+    /**
+     * Submissions deleted for good. Only the trash's own clock says what it left: nobody was looking.
+     * A person was told about each one when they deleted.
+     */
+    private function deleted(ActivityEvent $event, string $who): string
+    {
+        $count = $this->counted($event);
+        $left  = ($event->context['by'] ?? '') === 'expiry' ? (int) ($event->context['not_deleted'] ?? 0) : 0;
+
+        if ($left > 0) {
+            return sprintf(
+                /* translators: 1: who, 2: how many submissions were deleted, 3: how many were not, as a number on its own. */
+                _n('%1$s deleted %2$s submission for good. Left because they could not be removed: %3$s', '%1$s deleted %2$s submissions for good. Left because they could not be removed: %3$s', $count, 'corex'),
+                $who,
+                number_format_i18n($count),
+                number_format_i18n($left),
+            );
+        }
+
+        return sprintf(
+            /* translators: 1: who, 2: how many submissions. */
+            _n('%1$s deleted %2$s submission for good', '%1$s deleted %2$s submissions for good', $count, 'corex'),
+            $who,
+            number_format_i18n($count),
+        );
+    }
+
+    /** How many the event counted. A run can end with none, so only a missing count reads as one. */
+    private function counted(ActivityEvent $event): int
+    {
+        return max(0, (int) ($event->context['count'] ?? 1));
     }
 
     /** A refusal of a CoreX screen, as the Access audit log and the activity log both say it. */

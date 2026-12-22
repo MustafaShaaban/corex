@@ -11,12 +11,11 @@ namespace Corex\Config\Submissions;
 defined('ABSPATH') || exit;
 
 use Corex\Activity\ActivityEvent;
-use Corex\Activity\ActivityService;
 use Corex\Config\Retention\SubmissionRetentionTrash;
 use Corex\Mail\SubmissionEmailRecords;
-use DateInterval;
 use DateTimeImmutable;
 use DomainException;
+use RuntimeException;
 
 /**
  * Moves submissions to the trash and back, and deletes them for good from it (spec 105, US1 and
@@ -34,11 +33,17 @@ final readonly class SubmissionTrashService implements SubmissionRetentionTrash
     /** Why a submission was not deleted: a file uploaded with it could not be removed. */
     public const FILE_REMAINS = 'file_remains';
 
+    /**
+     * How many times one sweep of the trash looks for more, past those it could not delete. A sweep
+     * runs inside somebody's request, so it is bounded whatever is in the trash.
+     */
+    private const BATCHES_IN_ONE_SWEEP = 5;
+
     public function __construct(
         private SubmissionWorkflowStore $submissions,
         private SubmissionTrashStore $trash,
         private SubmissionTimelineStore $timeline,
-        private ActivityService $activity,
+        private SubmissionActivity $activity,
         private SubmissionEmailRecords $emails,
     ) {
     }
@@ -58,7 +63,7 @@ final readonly class SubmissionTrashService implements SubmissionRetentionTrash
             $this->moveToTrash($scope, $id, $via);
         }
 
-        $this->record($scope, 'submission.trashed', array_keys($versions), ['via' => $via]);
+        $this->activity->byPerson($scope, 'submission.trashed', array_keys($versions), ['via' => $via]);
     }
 
     /**
@@ -81,7 +86,7 @@ final readonly class SubmissionTrashService implements SubmissionRetentionTrash
         }
 
         if ($moved !== []) {
-            $this->record($scope, 'submission.trashed', $moved, ['via' => SubmissionTrashStore::VIA_RETENTION]);
+            $this->activity->byPerson($scope, 'submission.trashed', $moved, ['via' => SubmissionTrashStore::VIA_RETENTION]);
         }
 
         return count($moved);
@@ -105,7 +110,7 @@ final readonly class SubmissionTrashService implements SubmissionRetentionTrash
             $this->timeline->append($id, 'restore', 'success', ['actor_id' => $scope->actorId]);
         }
 
-        $this->record($scope, 'submission.restored', $ids, []);
+        $this->activity->byPerson($scope, 'submission.restored', $ids);
     }
 
     /**
@@ -144,7 +149,7 @@ final readonly class SubmissionTrashService implements SubmissionRetentionTrash
         }
 
         if ($deleted !== []) {
-            $this->record($scope, 'submission.deleted', $deleted, [
+            $this->activity->byPerson($scope, 'submission.deleted', $deleted, [
                 'forms' => array_values(array_unique(array_filter($forms))),
                 'by' => 'person',
                 'not_deleted' => count($failed),
@@ -155,30 +160,45 @@ final readonly class SubmissionTrashService implements SubmissionRetentionTrash
     }
 
     /**
-     * Delete trashed submissions because the trash kept them as long as it keeps anything
-     * (FR-017). The same removal as a person's, recorded as the trash's own.
+     * Delete the submissions the trash has kept since before a moment, oldest first, because it
+     * keeps nothing longer (FR-017). The same removal as a person's, recorded as the trash's own.
      *
-     * @param list<int> $ids
+     * One that cannot be deleted stays, and is passed over to those behind it: it is older
+     * than they are, so a sweep that began with it each time would never reach them. The whole
+     * sweep is one entry, a warning when it left any, because nobody was there to be told.
+     *
+     * @param int $most How many to delete at most.
      *
      * @return int How many were deleted.
      */
-    public function expire(array $ids): int
+    public function expire(DateTimeImmutable $cutoff, int $most): int
     {
         $deleted = [];
         $forms = [];
-        foreach ($ids as $id) {
-            $record = $this->trash->findTrashed($id);
-            if ($record !== null && $this->erase($id) === '') {
+        $left = [];
+        for ($batch = 0; $batch < self::BATCHES_IN_ONE_SWEEP && count($deleted) < $most; $batch++) {
+            $due = $this->trash->trashedBefore($cutoff, $most - count($deleted), $left);
+            if ($due === []) {
+                break;
+            }
+            foreach ($due as $id) {
+                $record = $this->trash->findTrashed($id);
+                if ($record === null || ! $this->eraseUnattended($id)) {
+                    $left[] = $id;
+
+                    continue;
+                }
                 $deleted[] = $id;
                 $forms[] = (string) ($record['form'] ?? '');
             }
         }
-        if ($deleted !== []) {
-            $this->recordAs(ActivityEvent::ACTOR_CRON, 0, 'CoreX retention', 'submission.deleted', $deleted, [
+        if ($deleted !== [] || $left !== []) {
+            $this->activity->bySchedule('submission.deleted', $deleted, [
                 'forms' => array_values(array_unique(array_filter($forms))),
                 'by' => 'expiry',
-                'not_deleted' => count($ids) - count($deleted),
-            ]);
+                'not_deleted' => count($left),
+                'not_deleted_ids' => $left,
+            ], $left === [] ? ActivityEvent::OUTCOME_SUCCESS : ActivityEvent::OUTCOME_WARNING);
         }
 
         return count($deleted);
@@ -186,13 +206,24 @@ final readonly class SubmissionTrashService implements SubmissionRetentionTrash
 
     /**
      * Remove what is tied to a submission and stored apart from it: its uploaded files, and the
-     * copies of its emails. For a submission that something else is deleting (FR-020).
+     * copies of its emails. For a submission that is being deleted from the trash (FR-011), or
+     * anonymized (FR-024).
+     *
+     * A submission that has to stay should stay whole, so every file is asked about before any is
+     * removed. One that gives no sign and still cannot be removed stops the rest. Either way the
+     * emails' copies stay too, and a later run finishes.
      *
      * @return bool False when a file could not be removed.
      */
     public function forgetTiedData(int $id): bool
     {
-        foreach ($this->trash->uploadsOf($id) as $attachmentId) {
+        $uploads = $this->trash->uploadsOf($id);
+        foreach ($uploads as $attachmentId) {
+            if (! $this->trash->canForgetUpload($attachmentId)) {
+                return false;
+            }
+        }
+        foreach ($uploads as $attachmentId) {
             if (! $this->trash->forgetUpload($attachmentId)) {
                 return false;
             }
@@ -200,6 +231,19 @@ final readonly class SubmissionTrashService implements SubmissionRetentionTrash
         $this->emails->forget($this->trash->emailAttemptsOf($id));
 
         return true;
+    }
+
+    /**
+     * Remove what is tied to a submission that something else is deleting, and that this cannot
+     * stop (FR-020). Nothing will name its files or its emails afterwards, so each file is tried
+     * whatever became of the one before, and the emails always go.
+     */
+    public function forgetWhatCanGo(int $id): void
+    {
+        foreach ($this->trash->uploadsOf($id) as $attachmentId) {
+            $this->trash->forgetWhatCanGoOf($attachmentId);
+        }
+        $this->emails->forget($this->trash->emailAttemptsOf($id));
     }
 
     /**
@@ -213,6 +257,19 @@ final readonly class SubmissionTrashService implements SubmissionRetentionTrash
         $this->trash->delete($id);
 
         return '';
+    }
+
+    /**
+     * The same for the trash's own clock. WordPress refuses a deletion when another plugin says so,
+     * and one such submission must not stop the sweep, nor the entry about those already gone.
+     */
+    private function eraseUnattended(int $id): bool
+    {
+        try {
+            return $this->erase($id) === '';
+        } catch (RuntimeException) {
+            return false;
+        }
     }
 
     /**
@@ -242,41 +299,5 @@ final readonly class SubmissionTrashService implements SubmissionRetentionTrash
     {
         $this->trash->trash($id, $scope->actorId, $via);
         $this->timeline->append($id, 'trash', 'success', ['actor_id' => $scope->actorId, 'via' => $via]);
-    }
-
-    /**
-     * @param list<int>           $ids
-     * @param array<string,mixed> $context
-     */
-    private function record(SubmissionAccessScope $scope, string $kind, array $ids, array $context): void
-    {
-        $this->recordAs(ActivityEvent::ACTOR_USER, $scope->actorId, 'User #' . $scope->actorId, $kind, $ids, $context);
-    }
-
-    /**
-     * @param list<int>           $ids
-     * @param array<string,mixed> $context
-     */
-    private function recordAs(string $actorKind, int $actorId, string $actorLabel, string $kind, array $ids, array $context): void
-    {
-        $one = count($ids) === 1;
-        $now = new DateTimeImmutable('now');
-
-        $this->activity->record(
-            actorId: $actorId,
-            actorKind: $actorKind,
-            actorLabel: $actorLabel,
-            area: ActivityEvent::AREA_SUBMISSIONS,
-            kind: $kind,
-            targetType: 'submission',
-            targetId: $one ? (string) $ids[0] : '',
-            targetLabel: $one ? 'Submission #' . $ids[0] : count($ids) . ' submissions',
-            outcome: ActivityEvent::OUTCOME_SUCCESS,
-            summary: ['key' => $kind, 'args' => ['count' => count($ids)]],
-            context: ['count' => count($ids), 'submission_ids' => $ids] + $context,
-            sensitivity: ActivityEvent::SENSITIVITY_RESTRICTED,
-            retentionUntil: $now->add(new DateInterval('P1Y')),
-            occurredAt: $now,
-        );
     }
 }

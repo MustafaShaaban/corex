@@ -133,17 +133,16 @@ final class AttachmentStore implements AttachmentStorage
     }
 
     /**
-     * Remove a stored file and its attachment.
+     * Remove a stored file and its attachment: the file first, and the attachment only once it is
+     * off the disk ({@see StoredUpload::remove()}).
      *
      * Only touches attachments this store created: without the check a caller could hand this an
      * arbitrary id and delete a site's logo.
+     *
+     * @return bool False when the file is still there. Its attachment is kept then.
      */
     public function forget(int $attachmentId): bool
     {
-        if (StoredUpload::contextOf($attachmentId) === null) {
-            return false;
-        }
-
-        return wp_delete_attachment($attachmentId, true) !== false;
+        return StoredUpload::remove($attachmentId);
     }
 }

@@ -177,6 +177,10 @@ consent record remains on the submission.
    removed.
 2. **Given** an anonymized submission, **When** its stored data is read, **Then** no answer,
    hidden field, campaign value or consent record is in it, in any copy.
+3. **Given** a submission whose file the server refuses to remove, **When** a run anonymizes it,
+   **Then** it keeps its answers, the others are anonymized, and the panel says one was left and why.
+4. **Given** a submission whose emails were captured, **When** it is anonymized, **Then** the captured
+   copies and the records of those emails are gone.
 
 ---
 
@@ -292,7 +296,20 @@ both are deleted as in User Story 2, and the tool's report says two items were r
 **Neighbouring gaps**
 
 - **FR-024**: Anonymizing a submission MUST remove every file uploaded with it and every stored
-  copy of its hidden fields, campaign data and consent record.
+  copy of its answers, hidden fields, campaign data and consent record.
+- **FR-024a** (added 2026-12-22, DECISIONS #771): What stays on an anonymized submission is a named list:
+  the form, the date, the status, the owner, who read it and when, and a history without free text or
+  addresses. Anything else CoreX stores on it goes, a kind of data added later included.
+- **FR-024b**: The record and every captured copy of each email sent about it MUST be removed, as FR-011
+  does for a deletion. (A row of the mail log is tied to no submission; FR-025 removes those by address.)
+- **FR-024c**: If a file cannot be removed, that submission MUST be left with all its data, MUST still
+  count as due, and the run MUST go on and say how many were left and why. A file counts as removed
+  when it is gone from the disk, not when its record is. Every file is asked about before any is
+  removed; one that looks removable and still is not can leave a submission without its other files.
+- **FR-024d**: An anonymizing run MUST act only on submissions the person running it may see, and MUST
+  record one entry in the activity stream, as moving to the trash does (FR-021).
+- **FR-024e**: A submission an earlier release anonymized that still holds a copy of its hidden
+  fields, campaign data, consent or recipients MUST count as due, and a run MUST finish it.
 - **FR-025**: CoreX MUST take part in WordPress's personal-data erasure and export by email
   address: erasure deletes that address's submissions as FR-011 does, and export includes them.
 

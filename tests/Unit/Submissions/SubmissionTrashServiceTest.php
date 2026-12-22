@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 use Corex\Activity\ActivityService;
 use Corex\Config\Submissions\SubmissionAccessScope;
+use Corex\Config\Submissions\SubmissionActivity;
 use Corex\Config\Submissions\SubmissionTimelineStore;
 use Corex\Config\Submissions\SubmissionTrashService;
 use Corex\Config\Submissions\SubmissionWorkflowStore;
@@ -74,7 +75,7 @@ function trashBench(): object
         'timeline' => $timeline,
         'activity' => $activity,
         'emails' => $emails,
-        'service' => new SubmissionTrashService($inbox, $trash, $timeline, new ActivityService($activity), $emails),
+        'service' => new SubmissionTrashService($inbox, $trash, $timeline, new SubmissionActivity(new ActivityService($activity)), $emails),
     ];
 }
 
@@ -192,6 +193,29 @@ it('leaves a submission in the trash when one of its files cannot be removed, an
         ->and($bench->activity->events)->toHaveCount(1); // the trashing, and nothing for a delete that did not happen
 });
 
+it('FR-016, FR-024c: removes no file of a submission when one of them can be seen to stay', function () {
+    $bench = trashBench();
+    $bench->service->trash(trashAdministrator(), [10 => 'v1']);
+    $bench->trash->uploads = [10 => [501, 502]];
+    $bench->trash->locked = [502];
+
+    $result = $bench->service->delete(trashAdministrator(), [10]);
+
+    expect($result['failed'])->toBe([['id' => 10, 'reason' => 'file_remains']])
+        ->and($bench->trash->forgotten)->toBe([])
+        ->and($bench->emails->forgotten)->toBe([]);
+});
+
+it('FR-016, FR-024c: goes no further when a file turns out not to be removable', function () {
+    $bench = trashBench();
+    $bench->trash->uploads = [10 => [501, 502, 503]];
+    $bench->trash->unremovable = [502];
+
+    expect($bench->service->forgetTiedData(10))->toBeFalse()
+        ->and($bench->trash->forgotten)->toBe([501])
+        ->and($bench->emails->forgotten)->toBe([]);
+});
+
 it('goes on past one it cannot delete, and reports each', function () {
     $bench = trashBench();
     $bench->service->trash(trashAdministrator(), [10 => 'v1', 11 => 'v2']);
@@ -255,8 +279,9 @@ it('deletes what the trash has kept long enough, and records it as the trash’s
     $bench->service->trash(trashAdministrator(), [10 => 'v1', 11 => 'v2']);
     $bench->trash->uploads = [10 => [501]];
     $bench->trash->attempts = [10 => ['aaaa-1']];
+    $bench->trash->trashedAt = [10 => '2026-08-01', 11 => '2026-08-02'];
 
-    $deleted = $bench->service->expire([10, 11, 99]);
+    $deleted = $bench->service->expire(new DateTimeImmutable('2026-09-01'), 100);
 
     $entry = $bench->activity->events[1];
 
@@ -267,13 +292,75 @@ it('deletes what the trash has kept long enough, and records it as the trash’s
         ->and($entry->kind)->toBe('submission.deleted')
         ->and($entry->actorKind)->toBe('cron')
         ->and($entry->actorId)->toBe(0)
-        ->and($entry->context)->toMatchArray(['count' => 2, 'by' => 'expiry', 'not_deleted' => 1]);
+        ->and($entry->outcome)->toBe('success')
+        ->and($entry->context)->toMatchArray(['count' => 2, 'by' => 'expiry', 'not_deleted' => 0]);
+});
+
+it('FR-016, FR-017: records a sweep that had to leave submissions as a warning, also when it deleted none', function (array $locked, int $deleted, array $left) {
+    $bench = trashBench();
+    $bench->service->trash(trashAdministrator(), [10 => 'v1', 11 => 'v2']);
+    $bench->trash->uploads = [10 => [501], 11 => [502]];
+    $bench->trash->locked = $locked;
+    $bench->trash->trashedAt = [10 => '2026-08-01', 11 => '2026-08-02'];
+
+    expect($bench->service->expire(new DateTimeImmutable('2026-09-01'), 100))->toBe($deleted)
+        ->and($bench->activity->events)->toHaveCount(2)
+        ->and($bench->activity->events[1]->kind)->toBe('submission.deleted')
+        ->and($bench->activity->events[1]->outcome)->toBe('warning')
+        ->and($bench->activity->events[1]->context)->toMatchArray([
+            'count' => $deleted, 'by' => 'expiry', 'not_deleted' => count($left), 'not_deleted_ids' => $left,
+        ]);
+})->with([
+    'one of them' => [[501], 1, [10]],
+    'every one' => [[501, 502], 0, [10, 11]],
+]);
+
+it('FR-017: passes over the ones it cannot delete to those behind them, in one sweep with one entry', function () {
+    $bench = trashBench();
+    $bench->service->trash(trashAdministrator(), [10 => 'v1', 11 => 'v2']);
+    $bench->trash->uploads = [10 => [501]];
+    $bench->trash->locked = [501];
+    $bench->trash->trashedAt = [10 => '2026-08-01', 11 => '2026-08-02'];
+
+    // A sweep of one at a time: the first one found is refused, and it must not stop there.
+    expect($bench->service->expire(new DateTimeImmutable('2026-09-01'), 1))->toBe(1)
+        ->and($bench->trash->deleted)->toBe([11])
+        ->and($bench->activity->events)->toHaveCount(2);
+});
+
+it('FR-017: goes on past a submission WordPress refuses to delete, and records the ones that went', function () {
+    $bench = trashBench();
+    $bench->service->trash(trashAdministrator(), [10 => 'v1', 11 => 'v2']);
+    $bench->trash->refused = [10];
+    $bench->trash->trashedAt = [10 => '2026-08-01', 11 => '2026-08-02'];
+
+    expect($bench->service->expire(new DateTimeImmutable('2026-09-01'), 100))->toBe(1)
+        ->and($bench->trash->deleted)->toBe([11])
+        ->and($bench->activity->events[1]->outcome)->toBe('warning')
+        ->and($bench->activity->events[1]->context)->toMatchArray(['count' => 1, 'not_deleted_ids' => [10]]);
+});
+
+it('FR-017: looks at a bounded number of submissions in one sweep, and deletes no more than it was told to', function () {
+    $bench = trashBench();
+    foreach (range(1, 60) as $id) {
+        $bench->trash->records[$id] = ['id' => $id, 'form' => 'contact'];
+        $bench->trash->trashedAt[$id] = '2026-08-01';
+        $bench->trash->uploads[$id] = [$id];
+    }
+    $bench->trash->locked = range(1, 60);
+
+    expect($bench->service->expire(new DateTimeImmutable('2026-09-01'), 2))->toBe(0)
+        ->and(count($bench->activity->events[0]->context['not_deleted_ids']))->toBeLessThan(60);
+
+    $bench->trash->locked = [];
+
+    expect($bench->service->expire(new DateTimeImmutable('2026-09-01'), 2))->toBe(2);
 });
 
 it('records nothing when the trash had nothing old enough', function () {
     $bench = trashBench();
 
-    expect($bench->service->expire([]))->toBe(0)
+    expect($bench->service->expire(new DateTimeImmutable('2026-09-01'), 100))->toBe(0)
         ->and($bench->activity->events)->toBe([]);
 });
 
@@ -287,6 +374,20 @@ it('removes what is tied to a submission that something else is deleting', funct
         ->and($bench->emails->forgotten)->toBe([['aaaa-1']])
         // The submission is whoever is deleting it's to delete.
         ->and($bench->inbox->findWorkflow(10))->not->toBeNull();
+});
+
+it('FR-020: tries every file of a submission something else is deleting, and always forgets its emails', function () {
+    // Nothing will name either once the submission is gone, and its deletion cannot be refused.
+    $bench = trashBench();
+    $bench->trash->uploads = [10 => [501, 502, 503]];
+    $bench->trash->locked = [501];
+    $bench->trash->unremovable = [502];
+    $bench->trash->attempts = [10 => ['aaaa-1']];
+
+    $bench->service->forgetWhatCanGo(10);
+
+    expect($bench->trash->forgotten)->toBe([503])
+        ->and($bench->emails->forgotten)->toBe([['aaaa-1']]);
 });
 
 /**

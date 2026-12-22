@@ -176,8 +176,10 @@ in private WordPress data, marks exported submissions, and records scope, actor,
 history and the shared activity stream. Marked-test submissions are excluded unless explicitly included.
 
 Retention defaults to the same marked-test exclusion and offers dry-run counts plus confirmed Archive, recoverable
-Trash, or Anonymize operations. Anonymization removes submitted values, submitter projections, hidden/UTM/consent data,
-and notes while retaining non-personal workflow evidence and a retention timeline event. A submission is due while it
+Trash, or Anonymize operations. Anonymization removes the uploaded files, the records and captured copies of the
+submission's emails, and all CoreX data on the submission except the keys `Corex\Config\Retention\AnonymizedMeta` lists:
+the form, dates, status, owner and a history without free text. A submission whose file cannot be removed keeps its data
+and stays due. A submission is due while it
 is older than the window and has not been anonymized; a run takes at most 500 due submissions, oldest first, and skips
 those its operation has nothing left to do for — an anonymized one for every operation, an archived one for Archive.
 

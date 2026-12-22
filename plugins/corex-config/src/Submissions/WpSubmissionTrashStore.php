@@ -11,6 +11,7 @@ namespace Corex\Config\Submissions;
 defined('ABSPATH') || exit;
 
 use Corex\Security\Upload\FormUploads;
+use Corex\Security\Upload\StoredUpload;
 use DomainException;
 use RuntimeException;
 
@@ -132,11 +133,21 @@ final readonly class WpSubmissionTrashStore implements SubmissionTrashStore
         return array_diff(array_map('intval', $naming->posts), [$id]) === [];
     }
 
+    public function canForgetUpload(int $attachmentId): bool
+    {
+        return FormUploads::holds($attachmentId) && StoredUpload::isRemovable($attachmentId);
+    }
+
     public function forgetUpload(int $attachmentId): bool
     {
         // Only what a visitor uploaded through a form: never an attachment an answer merely
         // happens to share a number with.
-        return FormUploads::holds($attachmentId) && wp_delete_attachment($attachmentId, true) instanceof \WP_Post;
+        return FormUploads::holds($attachmentId) && StoredUpload::remove($attachmentId);
+    }
+
+    public function forgetWhatCanGoOf(int $attachmentId): bool
+    {
+        return FormUploads::holds($attachmentId) && StoredUpload::removeWhatCanGo($attachmentId);
     }
 
     public function emailAttemptsOf(int $id): array
@@ -159,10 +170,10 @@ final readonly class WpSubmissionTrashStore implements SubmissionTrashStore
         )));
     }
 
-    public function trashedBefore(\DateTimeImmutable $cutoff, int $limit): array
+    public function trashedBefore(\DateTimeImmutable $cutoff, int $limit, array $except = []): array
     {
         // The date is written by trash() in one form and one time zone, so it sorts as text.
-        return $this->trashedIds($limit, [
+        return $this->trashedIds($limit, $except, [
             'key' => 'corex_trashed_at',
             'value' => $cutoff->setTimezone(new \DateTimeZone('UTC'))->format(DATE_ATOM),
             'compare' => '<',
@@ -171,7 +182,7 @@ final readonly class WpSubmissionTrashStore implements SubmissionTrashStore
 
     public function adoptWordPressTrash(int $limit): int
     {
-        $ids = $this->trashedIds($limit, ['key' => '_wp_trash_meta_time', 'compare' => 'EXISTS'], [
+        $ids = $this->trashedIds($limit, [], ['key' => '_wp_trash_meta_time', 'compare' => 'EXISTS'], [
             'key' => 'corex_trashed_at',
             'compare' => 'NOT EXISTS',
         ]);
@@ -187,15 +198,17 @@ final readonly class WpSubmissionTrashStore implements SubmissionTrashStore
     }
 
     /**
+     * @param list<int>           $except
      * @param array<string,mixed> ...$clauses
      *
      * @return list<int>
      */
-    private function trashedIds(int $limit, array ...$clauses): array
+    private function trashedIds(int $limit, array $except, array ...$clauses): array
     {
         $found = new \WP_Query([
             'post_type' => self::POST_TYPE,
             'post_status' => 'trash',
+            'post__not_in' => $except,
             'posts_per_page' => max(1, $limit),
             'orderby' => 'ID',
             'order' => 'ASC',

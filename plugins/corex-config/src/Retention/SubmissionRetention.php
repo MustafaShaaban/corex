@@ -24,9 +24,16 @@ defined('ABSPATH') || exit;
  * access rules, the same history on each submission and one entry in the activity stream for the
  * run (spec 105, US4). Nothing here trashes a submission itself.
  *
+ * "Anonymize" is asked for the same way, through {@see SubmissionRetentionAnonymizer}: files, the
+ * records of emails, then the submission (spec 105, US5). It can leave a submission as it was, so a
+ * run answers with both counts.
+ *
  * A submission is due while it is older than the window and still holds its personal data. Trashing
- * takes it out of the stored set and anonymizing finishes it; archiving does neither, so an archived
- * record stays due and can still be anonymized or trashed (DECISIONS #232).
+ * takes it out of the stored set and anonymizing finishes it, unless a file of it could not be
+ * removed, which leaves it due; archiving does neither, so an archived
+ * record stays due and can still be anonymized or trashed (DECISIONS #232). So does one an earlier
+ * release anonymized while leaving a copy of the answers on it: what it holds makes it due, not
+ * what its state says (spec 105, FR-024).
  */
 final class SubmissionRetention
 {
@@ -38,6 +45,7 @@ final class SubmissionRetention
         private readonly RetentionSettings $settings,
         private readonly SubmissionRetentionStore $reader,
         private readonly SubmissionRetentionTrash $trash,
+        private readonly SubmissionRetentionAnonymizer $anonymizer,
     ) {
     }
 
@@ -73,43 +81,46 @@ final class SubmissionRetention
 
     /**
      * Apply the action to the due submissions it still has something to do for, oldest first.
-     * Returns the number handled. The caller MUST have verified capability + nonce + confirmation
-     * before calling this.
+     * Returns how many were handled and how many were left. The caller MUST have verified
+     * capability + nonce + confirmation before calling this.
      */
-    public function prune(SubmissionAccessScope $scope, string $action = 'trash', bool $includeTest = false): int
+    public function prune(SubmissionAccessScope $scope, string $action = 'trash', bool $includeTest = false): SubmissionRetentionRun
     {
         $skip = $this->settings->statesToSkip($action);
+        // Archiving one an earlier release left data on would call it archived and finish nothing.
+        $finishEarlier = $action !== 'archive';
 
-        return $this->applyIds($scope, $action, $this->oldIds($this->days(), $includeTest, $skip));
+        return $this->applyIds($scope, $action, $this->oldIds($this->days(), $includeTest, $skip, $finishEarlier));
     }
 
     /**
-     * Apply the action to the given submission ids; returns how many it was applied to. Separated
-     * from the query so the loop is unit-testable with a stub reader.
+     * Apply the action to the given submission ids; returns how many it was applied to and how
+     * many were left. Separated from the query so it is unit-testable with a stub reader.
      *
-     * The trash is asked once for the whole run, as the person running it: it records a run, and
-     * a call for each submission would record one each.
+     * The trash and the anonymizer are asked once for the whole run, as the person running it: each
+     * records a run, and a call for each submission would record one each.
      *
      * @param list<int> $ids
      */
-    public function applyIds(SubmissionAccessScope $scope, string $action, array $ids): int
+    public function applyIds(SubmissionAccessScope $scope, string $action, array $ids): SubmissionRetentionRun
     {
         $this->settings->assertAction($action);
-        if ($action === 'trash') {
-            return $ids === [] ? 0 : $this->trash->trashForRetention($scope, array_map('intval', $ids));
+        $ids = array_map('intval', $ids);
+        if ($ids === []) {
+            return new SubmissionRetentionRun();
         }
 
-        $applied = 0;
-        foreach ($ids as $id) {
-            $done = $action === 'archive'
-                ? $this->reader->archiveForRetention((int) $id)
-                : $this->reader->anonymizeForRetention((int) $id);
-            if ($done) {
-                $applied++;
-            }
-        }
+        return match ($action) {
+            'trash'     => new SubmissionRetentionRun($this->trash->trashForRetention($scope, $ids)),
+            'anonymize' => $this->anonymizer->anonymizeForRetention($scope, $ids),
+            'archive'   => new SubmissionRetentionRun($this->archive($ids)),
+        };
+    }
 
-        return $applied;
+    /** @param list<int> $ids */
+    private function archive(array $ids): int
+    {
+        return count(array_filter($ids, $this->reader->archiveForRetention(...)));
     }
 
     /**
@@ -117,9 +128,10 @@ final class SubmissionRetention
      * first (bounded). Empty when retention is disabled.
      *
      * @param list<string> $skipStates
+     * @param bool         $finishEarlier Also those an earlier release anonymized and left data on.
      * @return list<int>
      */
-    private function oldIds(int $days, bool $includeTest, array $skipStates): array
+    private function oldIds(int $days, bool $includeTest, array $skipStates, bool $finishEarlier = true): array
     {
         if (! $this->settings->isEnabled($days)) {
             return [];
@@ -138,7 +150,7 @@ final class SubmissionRetention
                 'before'    => $days . ' days ago',
                 'inclusive' => true,
             ]],
-            'meta_query'     => $this->metaClauses($includeTest, $skipStates),
+            'meta_query'     => $this->metaClauses($includeTest, $skipStates, $finishEarlier),
         ]);
 
         return array_map('intval', (array) $query->posts);
@@ -148,12 +160,9 @@ final class SubmissionRetention
      * @param list<string> $skipStates
      * @return list<array<int|string,mixed>>
      */
-    private function metaClauses(bool $includeTest, array $skipStates): array
+    private function metaClauses(bool $includeTest, array $skipStates, bool $finishEarlier): array
     {
-        $clauses = [['relation' => 'OR',
-            ['key' => self::STATE_META, 'compare' => 'NOT EXISTS'],
-            ['key' => self::STATE_META, 'value' => $skipStates, 'compare' => 'NOT IN'],
-        ]];
+        $clauses = [$this->stillHoldsPersonalData($skipStates, $finishEarlier)];
         if (! $includeTest) {
             $clauses[] = ['relation' => 'OR',
                 ['key' => 'corex_is_test', 'compare' => 'NOT EXISTS'],
@@ -162,5 +171,29 @@ final class SubmissionRetention
         }
 
         return $clauses;
+    }
+
+    /**
+     * Asked in the one query, not in a second one for what earlier releases left: a run is bounded
+     * and takes the oldest first, and two lists would each have a bound and an order of their own.
+     * The states are named by what is selected, not by what is skipped, so that WordPress reads
+     * them and the leftover keys through one join of the meta table; "not in" would add another,
+     * and multiply the rows read for each submission by all the meta it has.
+     *
+     * @param list<string> $skipStates
+     * @return array<int|string,mixed>
+     */
+    private function stillHoldsPersonalData(array $skipStates, bool $finishEarlier): array
+    {
+        $clause = ['relation' => 'OR', ['key' => self::STATE_META, 'compare' => 'NOT EXISTS']];
+        $states = array_values(array_diff(RetentionSettings::STATES, $skipStates));
+        if ($states !== []) {
+            $clause[] = ['key' => self::STATE_META, 'value' => $states, 'compare' => 'IN'];
+        }
+        if ($finishEarlier) {
+            $clause[] = ['key' => AnonymizedMeta::LEFT_BY_EARLIER_RELEASES, 'compare_key' => 'IN'];
+        }
+
+        return $clause;
     }
 }
