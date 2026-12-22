@@ -166,16 +166,16 @@
 	min-inline-size: 0;
 	min-block-size: var(--corex-admin-control-height);
 	margin: 0;
-	padding: var(--corex-admin-space-xs) var(--corex-admin-space-sm);
+
+	/* The browser centres the line in the height above. With padding, an Arabic
+	   line made the field taller than the button beside it. */
+	padding: 0 var(--corex-admin-space-sm);
 	color: var(--corex-admin-text);
 	background: var(--corex-admin-surface);
 	border: var(--corex-admin-border-width) solid var(--corex-admin-field-edge);
 	border-radius: var(--corex-admin-radius-sm);
 	font-family: var(--corex-admin-font-mono);
 	font-size: var(--corex-admin-font-sm);
-
-	/* The button's line: one height stacked, as the two are in a row. */
-	line-height: calc(var(--corex-admin-font-md) * var(--corex-admin-line-normal));
 }
 
 /* Named as a button too: the button rule below sets a gap, and comes later. */
