@@ -23870,6 +23870,7 @@ and one Opus review (Codex is paused until about 2026-12-16); the owner can over
 - **The agent files name versions, the tables name families.** `corex-builder`, `corex-reviewer` and
   `corex-ui-reviewer` say `claude-opus-5-6`, `corex-tester` says `claude-sonnet-5-6`, `corex-scout` keeps the `haiku`
   alias (Haiku has no newer model). `CLAUDE.md` and `make:site`'s stub keep "Opus" and "Sonnet".
+  `SiteScaffolderTest` reads the family out of a pinned id, so it still fails when an agent moves to another family.
 - **Why pinned:** Claude Code maps `opus` and `sonnet` to 5.6 only from 2.1.354. The desktop app here runs 2.1.353, where
   an agent asked for `opus` ran on 5.5 and a `corex-tester` ran on Sonnet 5.5 (read from their transcripts, 2026-12-22).
 - **A call's `model` wins over the agent file**, and it takes an alias only, so a `corex-*` agent is spawned without one.

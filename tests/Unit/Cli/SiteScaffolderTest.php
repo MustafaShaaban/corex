@@ -379,8 +379,11 @@ it('FR-005: names every agent in `.claude/agents/` with the model and effort its
         preg_match('/^model:\s*(\S+)/m', $contents, $model);
         preg_match('/^effort:\s*(\S+)/m', $contents, $effort);
 
+        // The table names the family; a definition may pin a version of it (`claude-opus-5-6` is Opus, #770).
+        $family = preg_replace('/^claude-([a-z]+)-\d+(?:-\d+)*$/', '$1', $model[1]);
+
         // One table row: | work | `name` | Model | effort ... |
-        $row = sprintf('/\| `%s` \| %s \| %s[ |]/i', preg_quote($name[1], '/'), preg_quote($model[1], '/'), preg_quote($effort[1], '/'));
+        $row = sprintf('/\| `%s` \| %s \| %s[ |]/i', preg_quote($name[1], '/'), preg_quote((string) $family, '/'), preg_quote($effort[1], '/'));
 
         if (preg_match($row, $agents) !== 1) {
             $missing[] = basename($definition);
