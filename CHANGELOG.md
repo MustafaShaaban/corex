@@ -1661,8 +1661,8 @@ the shell's rule and needs a more specific selector to keep its own look.
   new or changed entries with it, or its own "Validate dependency advisories" run reports the same
   advisories.
 
-The docs site is built for the address GitHub Pages serves, and checked after every deploy (spec 130 slice 1,
-DECISIONS #622).
+The docs site is built for the address GitHub Pages serves, and checked after every deploy, and it moved to
+`https://corex-docs.mustafashaaban.com/` on 2026-12-22 (spec 130, DECISIONS #622).
 
 ### Changed
 
@@ -1671,11 +1671,16 @@ DECISIONS #622).
   in the repository's settings. After every deploy, `scripts/check-docs-host.mjs` checks that the published
   pages, styles and search load, that HTTP is sent to HTTPS and, after the move, that old `github.io/corex/`
   addresses redirect to the same page.
+- **The admin's docs links go to the new address** (slice 2): `Corex\Config\Docs\DocsUrl` falls back to
+  `https://corex-docs.mustafashaaban.com` when a site sets no `docs.base_url`. A docs build with neither
+  `COREX_DOCS_SITE` nor `COREX_DOCS_BASE` set is made for that address too, served from the domain's root.
 
 ### Client impact
 
-- **Muva, Perego and Mizzey**: nothing changes. Nothing that ships in a release is touched; the admin's docs links still point at
-  `mustafashaaban.github.io/corex/` until spec 130's slice 2.
+- **Muva, Perego and Mizzey**: nothing to do. The admin's docs links open the new address; a site on an older
+  release keeps its `github.io/corex/` links, which redirect to the same page. A site that sets `docs.base_url`
+  sees no change. A repository that builds its own copy of the docs for a `/corex` subpath without setting
+  `COREX_DOCS_BASE` now sets it to `/corex`.
 
 ## [0.48.1] - 2026-10-25
 
