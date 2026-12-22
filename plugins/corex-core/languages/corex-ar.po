@@ -6916,7 +6916,7 @@ msgstr "اضبط WP_DEBUG_DISPLAY على false لتُسجَّل الأخطاء �
 
 #: plugins/corex-config/src/Security/HardeningChecks.php
 msgid "No default \"admin\" account"
-msgstr "لا يوجد حساب \"admin\" افتراضي"
+msgstr "لا يوجد حساب افتراضي باسم «admin»"
 
 #: plugins/corex-config/src/Security/HardeningChecks.php
 msgid "There is no user literally named \"admin\"."
@@ -21402,7 +21402,7 @@ msgstr "محاولات تسجيل الدخول الفاشلة محدودة"
 # Drafted 2026-11-15 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Security/HardeningChecks.php:104
 msgid "Trusted proxies name only your proxies"
-msgstr "الوكلاء الموثوقون هم وكلاؤك أنت فقط"
+msgstr "الخوادم الوسيطة الموثوقة هي خوادمك فقط"
 
 # Drafted 2026-11-15 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Security/HardeningChecks.php:106
@@ -23468,3 +23468,134 @@ msgstr "أُزيل هذا الوقت بينما كانت الصفحة مفتوح
 #: plugins/corex-config/src/VisitorMessages/VisitorMessagesService.php
 msgid "This time was changed while you had the page open. It is now %s. Save again to replace it."
 msgstr "تغيّر هذا الوقت بينما كانت الصفحة مفتوحة لديك. هو الآن %s. احفظ من جديد لاستبداله."
+
+# Drafted 2026-12-23 (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Insights/InsightWidgets.php
+msgid "Discouraged (Settings › Reading)"
+msgstr "غير مرغوب فيها (الإعدادات › القراءة)"
+
+# Drafted 2026-12-23 (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Insights/InsightWidgets.php
+#, php-format
+msgid "Kept out by %s for now"
+msgstr "يُبعدها وضع %s في الوقت الحالي"
+
+# Drafted 2026-12-23 (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Insights/ReadinessScorer.php
+msgid "Not yet, needed before going live"
+msgstr "ليس بعد، وهو مطلوب قبل الإطلاق"
+
+# Drafted 2026-12-23 (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Notifications/Producers/ReadinessNotificationProducer.php
+msgid "This matters only once the site is live."
+msgstr "هذا لا يهم إلا بعد إطلاق الموقع."
+
+# On the approved board (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Readiness/ReadinessWords.php
+msgid "Before going live"
+msgstr "قبل الإطلاق"
+
+# On the approved board (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "This site is not served over HTTPS yet. The live site needs a certificate."
+msgstr "لا يُقدَّم هذا الموقع عبر HTTPS بعد. ويحتاج الموقع عند إطلاقه إلى شهادة."
+
+# On the approved board (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "Errors are shown on the page. Set WP_DEBUG_DISPLAY to false before going live."
+msgstr "تظهر الأخطاء في الصفحة. اضبط WP_DEBUG_DISPLAY على false قبل الإطلاق."
+
+# On the approved board (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+#, php-format
+msgid "%s keeps search engines out for now. Settings › Reading will allow them once the site is live."
+msgstr "وضع %s يُبعد محركات البحث في الوقت الحالي. وستسمح لها الإعدادات › القراءة بعد إطلاق الموقع."
+
+# Drafted 2026-12-23 (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "This site is not served over HTTPS. Install a certificate, then use https in the site address."
+msgstr "لا يُقدَّم هذا الموقع عبر HTTPS. ثبّت شهادة، ثم استخدم https في عنوان الموقع."
+
+# On the approved board (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "The theme and plugin file editor is off."
+msgstr "محرر ملفات القوالب والإضافات متوقف."
+
+# On the approved board (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "Set DISALLOW_FILE_EDIT to true in wp-config.php."
+msgstr "اضبط DISALLOW_FILE_EDIT على true في wp-config.php."
+
+# Drafted 2026-12-23 (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "Errors are shown on the page. Set WP_DEBUG_DISPLAY to false."
+msgstr "تظهر الأخطاء في الصفحة. اضبط WP_DEBUG_DISPLAY على false."
+
+# On the approved board (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "There is no user named “admin”."
+msgstr "لا يوجد مستخدم باسم «admin»."
+
+# Drafted 2026-12-23 (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "There is a user named “admin”, the first name attackers try. Use another name."
+msgstr "يوجد مستخدم باسم «admin»، وهو أول اسم يجربه المهاجمون. استخدم اسمًا آخر."
+
+# On the approved board (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "Search engines are not discouraged from indexing this site."
+msgstr "لا تُطالَب محركات البحث بعدم فهرسة هذا الموقع."
+
+# Drafted 2026-12-23 (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "Settings › Reading asks search engines not to index this site."
+msgstr "تطلب الإعدادات › القراءة من محركات البحث عدم فهرسة هذا الموقع."
+
+# On the approved board (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "The site’s own keys are set."
+msgstr "المفاتيح الخاصة بالموقع مضبوطة."
+
+# Drafted 2026-12-23 (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "Set the site’s own keys and salts in wp-config.php."
+msgstr "اضبط المفاتيح وقيم التمليح الخاصة بالموقع في wp-config.php."
+
+# On the approved board (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "No range covers every address."
+msgstr "لا يوجد نطاق يشمل كل العناوين."
+
+# Drafted 2026-12-23 (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "A range covers every address, so anyone can get around the sign-in limit. List only your own proxies with wp corex security trusted-proxies."
+msgstr "يشمل أحد النطاقات كل العناوين، فيستطيع أي شخص أن يتحايل على حد تسجيل الدخول. اذكر خوادمك الوسيطة فقط بالأمر wp corex security trusted-proxies."
+
+# Drafted 2026-12-23 (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "A line is not an address or a range, so CoreX ignores it and does not trust that proxy. List your proxies again with wp corex security trusted-proxies."
+msgstr "أحد الأسطر ليس عنوانًا ولا نطاقًا، لذا يتجاهله CoreX ولا يثق بذلك الخادم الوسيط. اذكر خوادمك الوسيطة من جديد بالأمر wp corex security trusted-proxies."
+
+# On the approved board (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/OperationsSecurityScreen.php
+#, php-format
+msgid "These matter in every mode, %s included."
+msgstr "هذه الفحوص مهمة في كل وضع، ومنها وضع %s."
+
+# On the approved board (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/OperationsSecurityScreen.php
+#, php-format
+msgid "These matter only on a live site, so they are not counted as warnings while the site is in %s. Going live checks them again."
+msgstr "هذه الفحوص لا تهم إلا موقعًا منشورًا، لذلك لا تُحسب ضمن التحذيرات ما دام الموقع في وضع %s. ويُعاد فحصها عند الإطلاق."
+
+# On the approved board (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/OperationsSecurityScreen.php
+#, php-format
+msgid "%s more to settle before going live, not counted now"
+msgid_plural "%s more to settle before going live, not counted now"
+msgstr[0] "لا يبقى أي فحص قبل الإطلاق"
+msgstr[1] "يبقى فحص واحد قبل الإطلاق، ولا يُحسب الآن"
+msgstr[2] "يبقى فحصان قبل الإطلاق، ولا يُحسبان الآن"
+msgstr[3] "تبقى %s فحوص قبل الإطلاق، ولا تُحسب الآن"
+msgstr[4] "يبقى %s فحصًا قبل الإطلاق، ولا تُحسب الآن"
+msgstr[5] "يبقى %s فحص قبل الإطلاق، ولا تُحسب الآن"

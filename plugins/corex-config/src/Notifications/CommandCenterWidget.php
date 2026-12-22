@@ -56,11 +56,13 @@ final class CommandCenterWidget
 
     public function render(): void
     {
-        $state    = $this->mode->describe($this->modeStore->current());
+        $mode     = $this->modeStore->current();
+        $state    = $this->mode->describe($mode);
         $unread   = $this->notifications->unreadCountForCurrentActor();
         $launch   = $this->checklist->build(
             $this->readiness->fromCurrentSite(new DateTimeImmutable('now')),
             ReadinessWords::GATE,
+            $mode,
         );
 
         echo '<div class="corex-command-center">' // phpcs:ignore WordPress.Security.EscapeOutput -- each field is escaped below.

@@ -90,6 +90,15 @@ final class OperationsMode
         return in_array($mode, [self::MAINTENANCE, self::COMING_SOON, self::FORMS_PAUSED], true);
     }
 
+    /**
+     * Development and Staging come before the site goes live, so what matters only on a live site is
+     * not a warning in them yet (spec 124, FR-018). Every other mode is a live site's.
+     */
+    public function comesBeforeLive(string $mode): bool
+    {
+        return in_array($mode, [self::DEVELOPMENT, self::STAGING], true);
+    }
+
     /** What a mode means for the public in two or three words, for its card. */
     public function standing(string $mode): string
     {

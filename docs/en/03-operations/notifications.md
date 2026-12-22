@@ -104,6 +104,11 @@ A readiness blocker is raised once, when the check starts to fail, and resolved 
 that show the launch checklist does not raise it again or add to its count; it is raised again only if the check
 fails again later.
 
+In Development and Staging the checks that matter only on a live site (HTTPS, debug output hidden, search indexing
+allowed) raise no notification, and one raised earlier is resolved with "This matters only once the site is live."
+Leaving these modes raises it again if the check is still not met. The change is made the next time a screen that
+shows the checklist is opened, such as Operations & Security, which a mode change returns to.
+
 Unread **Export finished** and **Background job failed** notifications of the same kind of job are shown as one item,
 "3 exports finished", with the time of the latest and each member listed with its own link. The bell and the
 Overview count the group once, and marking it read, dismissing it or resolving it applies to every member. Grouping

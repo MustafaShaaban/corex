@@ -3,7 +3,8 @@
  *
  * The unit and integration suites hold each rule. This holds what a person reads: the Overview,
  * Operations & Security and the Setup Wizard draw the same checks in the same states, with the
- * counts agreeing; each state is a word beside an icon, readable in both themes and either
+ * counts agreeing on a live site; in Development and Staging the checks that matter only on a live
+ * site are a group of their own in no count (spec 124, FR-018). Each state is a word beside an icon, readable in both themes and either
  * direction; the readiness card ends at its last row; nothing is wider than a phone; and the
  * Insights chips tell their states apart by more than colour.
  *
@@ -21,7 +22,7 @@ const HARDENING =
 /**
  * Every check on the page, by key, with the chip it is drawn with.
  *
- * @param {import('@playwright/test').Page} page The page.
+ * @param {import('@playwright/test').Page|import('@playwright/test').Locator} page The page, or a part of it.
  * @return {Promise<Object<string,string>>} key => chip.
  */
 function checkStates( page ) {
@@ -39,10 +40,29 @@ function checkStates( page ) {
 		);
 }
 
-test( 'the Overview and Operations show the same checks in the same states, and the same count', async ( {
+/** The checks that matter only on a live site (spec 124, FR-018). */
+const LIVE_ONLY = [ 'ssl', 'debug_display', 'search_indexing' ];
+
+/**
+ * Whether the site is in a mode that comes before going live. The specs run on whatever mode the
+ * site is in and never change it.
+ *
+ * @param {import('@playwright/test').Page} page The page, left on the Environment tab.
+ * @return {Promise<boolean>} True in Development and Staging.
+ */
+async function comesBeforeLive( page ) {
+	await page.goto( ENVIRONMENT );
+	const mode = await page
+		.locator( '[data-corex-mode-form]' )
+		.getAttribute( 'data-current-mode' );
+	return [ 'development', 'staging' ].includes( mode );
+}
+
+test( 'the Overview and Operations show the same checks in the same states, and the count of the mode', async ( {
 	page,
 } ) => {
 	const errors = collectConsoleErrors( page );
+	const beforeLive = await comesBeforeLive( page );
 
 	await page.goto( OVERVIEW );
 	const overview = await checkStates( page );
@@ -63,13 +83,23 @@ test( 'the Overview and Operations show the same checks in the same states, and 
 
 	expect( Object.keys( overview ).length ).toBeGreaterThan( 6 );
 	expect( operations ).toEqual( overview );
-	expect( ready ).toBe( `${ count } ready` );
+	// Operations counts what the launch gate asks; the Overview leaves the live-only checks out while
+	// the site is not live.
+	const counted = Object.entries( overview ).filter(
+		( [ key ] ) => ! ( beforeLive && LIVE_ONLY.includes( key ) )
+	);
+	const done = ( entries ) =>
+		entries.filter( ( [ , state ] ) => state === 'done' ).length;
+	const all = Object.entries( operations );
+	expect( count ).toBe( `${ done( counted ) } of ${ counted.length }` );
+	expect( ready ).toBe( `${ done( all ) } of ${ all.length } ready` );
 	expect( errors, `console errors:\n${ errors.join( '\n' ) }` ).toEqual( [] );
 } );
 
 test( 'each check says its state in words, and an open one links to its fix', async ( {
 	page,
 } ) => {
+	const beforeLive = await comesBeforeLive( page );
 	await page.goto( HARDENING );
 
 	const rows = page.locator( '.corex-checklist__row' );
@@ -87,13 +117,47 @@ test( 'each check says its state in words, and an open one links to its fix', as
 			chip === 'Ready' ? 0 : 1
 		);
 	}
+	const counted = beforeLive ? 4 : 7;
 	await expect( page.locator( '.corex-opsec__count' ) ).toHaveText(
-		/^\d+ of 7 ready$/
+		new RegExp( `^\\d+ of ${ counted } ready$` )
 	);
 	await expect( page.getByRole( 'progressbar' ) ).toHaveAttribute(
 		'aria-valuemax',
-		'7'
+		String( counted )
 	);
+} );
+
+test( 'FR-018: the live-only checks are a list of their own, in no count, only before going live', async ( {
+	page,
+} ) => {
+	const beforeLive = await comesBeforeLive( page );
+
+	await page.goto( HARDENING );
+	const later = page.locator( '.corex-opsec__checks' ).filter( {
+		has: page.getByRole( 'heading', { name: 'Before going live' } ),
+	} );
+	await expect( later ).toHaveCount( beforeLive ? 1 : 0 );
+
+	await page.goto( OVERVIEW );
+	const heading = page
+		.locator( '.corex-overview__readiness' )
+		.getByRole( 'heading', { name: 'Before going live' } );
+	await expect( heading ).toHaveCount( beforeLive ? 1 : 0 );
+	if ( ! beforeLive ) {
+		return;
+	}
+
+	await expect( heading ).toHaveText( 'Before going live' );
+	await page.goto( HARDENING );
+	expect( Object.keys( await checkStates( later ) ) ).toEqual( LIVE_ONLY );
+	await expect( later ).not.toContainText( / of \d+ ready/ );
+	await expect( later.getByRole( 'progressbar' ) ).toHaveCount( 0 );
+	// Each constant a note names is code, left to right in either direction.
+	for ( const code of await page
+		.locator( '.corex-checklist__note code' )
+		.all() ) {
+		await expect( code ).toHaveAttribute( 'dir', 'ltr' );
+	}
 } );
 
 test( 'the readiness card ends at its last row', async ( { page } ) => {

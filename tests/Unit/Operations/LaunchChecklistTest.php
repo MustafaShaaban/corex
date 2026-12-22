@@ -14,7 +14,9 @@
 declare(strict_types=1);
 
 use Brain\Monkey\Functions;
+use Corex\Config\Operations\OperationsMode;
 use Corex\Config\Operations\ReadinessSnapshot;
+use Corex\Config\Readiness\ChecklistMarkup;
 use Corex\Config\Readiness\LaunchChecklist;
 use Corex\Config\Readiness\ReadinessWords;
 use Corex\Config\Readiness\SiteChecks;
@@ -183,4 +185,74 @@ it('spec 124: says the login check passes because failed sign-ins are limited', 
 
     expect($check['state'])->toBe(ReadinessSnapshot::PASS)
         ->and($check['summary'])->toBe('Failed sign-ins are limited');
+});
+
+/** The seven hardening checks and one site check: HTTPS, debug output and file editing are unmet. */
+function hardeningSnapshot(array $overrides = []): ReadinessSnapshot
+{
+    return checklistSnapshot(array_merge([
+        'ssl'             => ['security', ReadinessSnapshot::BLOCKING],
+        'file_edit'       => ['security', ReadinessSnapshot::BLOCKING],
+        'debug_display'   => ['security', ReadinessSnapshot::BLOCKING],
+        'default_admin'   => ['security', ReadinessSnapshot::PASS],
+        'search_indexing' => ['security', ReadinessSnapshot::PASS],
+        'auth_salts'      => ['security', ReadinessSnapshot::PASS],
+        'trusted_proxies' => ['security', ReadinessSnapshot::PASS],
+        'brand'           => ['site', ReadinessSnapshot::PASS],
+    ], $overrides));
+}
+
+it('spec 124 FR-018: moves the live-only checks to "Before going live", in no count, before a site is live', function (string $mode) {
+    $launch = (new LaunchChecklist())->forMode(hardeningSnapshot(), ReadinessWords::GATE, $mode);
+    [$security, $before, $site] = $launch['groups'];
+
+    expect(array_column($launch['groups'], 'key'))->toBe(['security', LaunchChecklist::GROUP_BEFORE_LIVE, 'site'])
+        ->and(array_column($security['rows'], 'key'))->toBe(['file_edit', 'default_admin', 'auth_salts', 'trusted_proxies'])
+        ->and($security['count'])->toBe('3 of 4 ready')
+        ->and($before['title'])->toBe('Before going live')
+        ->and(array_column($before['rows'], 'key'))->toBe(['ssl', 'debug_display', 'search_indexing'])
+        ->and(array_column($before['rows'], 'word'))->toBe(['Blocks going live', 'Blocks going live', 'Ready'])
+        ->and($before['count'])->toBe('')
+        ->and($site['count'])->toBe('1 of 1 ready')
+        ->and($launch['count'])->toBe('4 of 5 ready');
+})->with([OperationsMode::DEVELOPMENT, OperationsMode::STAGING]);
+
+it('spec 124 FR-018: keeps one group of seven in every other mode', function (string $mode) {
+    $checklist = new LaunchChecklist();
+
+    expect($checklist->forMode(hardeningSnapshot(), ReadinessWords::GATE, $mode))
+        ->toBe($checklist->build(hardeningSnapshot(), ReadinessWords::GATE))
+        ->and($checklist->forMode(hardeningSnapshot(), ReadinessWords::GATE, $mode)['groups'][0]['count'])->toBe('4 of 7 ready');
+})->with([OperationsMode::PRODUCTION, OperationsMode::COMING_SOON, OperationsMode::FORMS_PAUSED, OperationsMode::MAINTENANCE]);
+
+it('spec 124 FR-018: counts everything in the full form and words the live-only notes for the mode', function () {
+    $launch = (new LaunchChecklist())->build(hardeningSnapshot(), ReadinessWords::GATE, OperationsMode::STAGING);
+    $notes  = array_column($launch['groups'][0]['rows'], 'note', 'key');
+
+    expect($launch['count'])->toBe('5 of 8 ready')
+        ->and($launch['blocking'])->toBe(3)
+        ->and($notes['ssl'])->toContain('The live site needs a certificate.')
+        ->and($notes['search_indexing'])->toStartWith('Staging keeps search engines out for now.')
+        ->and($notes['file_edit'])->toBe('What file_edit needs');
+});
+
+it('spec 124 FR-018: keeps the note of a live-only check that could not be read', function () {
+    $launch = (new LaunchChecklist())->forMode(
+        hardeningSnapshot(['search_indexing' => ['security', ReadinessSnapshot::UNAVAILABLE]]),
+        ReadinessWords::GATE,
+        OperationsMode::STAGING,
+    );
+    $row = array_column($launch['groups'][1]['rows'], null, 'key')['search_indexing'];
+
+    expect($row['note'])->toBe('What search_indexing needs')->and($row['word'])->toBe('Could not check');
+});
+
+it('spec 124 FR-018: draws a constant and a file name in a note as code, left to right, after escaping it', function () {
+    Functions\when('esc_html')->alias(static fn (string $text): string => htmlspecialchars($text, ENT_QUOTES));
+    Functions\when('esc_attr')->alias(static fn (string $text): string => htmlspecialchars($text, ENT_QUOTES));
+
+    $row  = ['key' => 'file_edit', 'label' => 'File editing', 'chip' => 'blocked', 'word' => 'Blocked', 'href' => ''];
+    $html = (new ChecklistMarkup())->rows([$row + ['note' => 'Set DISALLOW_FILE_EDIT in wp-config.php. <b>HTTPS</b>']]);
+
+    expect($html)->toContain('Set <code dir="ltr">DISALLOW_FILE_EDIT</code> in <code dir="ltr">wp-config.php</code>. &lt;b&gt;HTTPS&lt;/b&gt;');
 });

@@ -844,6 +844,7 @@ final class ConfigServiceProvider extends ServiceProvider
                 new CloudflareNormalizer(),
                 (string) $config->get('insights.cloudflare.token', ''),
                 (string) $config->get('insights.cloudflare.account_id', ''),
+                $c->make(OperationsModeStore::class),
             ));
 
             return $registry;

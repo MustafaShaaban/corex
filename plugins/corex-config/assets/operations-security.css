@@ -123,6 +123,10 @@
 	margin: 0;
 }
 
+.corex-admin .corex-opsec__checks > .corex-opsec__detail {
+	margin-block: var(--corex-admin-space-lg);
+}
+
 /* The launch checklist on Operations (spec 118): the shared rows, as on
    the Overview, and not the panel's own bordered list items. */
 .corex-admin .corex-opsec__count {

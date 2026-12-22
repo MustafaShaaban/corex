@@ -68,8 +68,9 @@ it('floats a widget wanting attention above everything else', function () {
     // A hidden site is the reason someone opens this screen; it must not sit below three
     // healthy widgets. searchVisible false gives SEO a warning chip.
     $widgets = (new InsightWidgets())->widgets(insightFacts([
-        'searchVisible' => false,
-        'cronOverdue'   => 4,
+        'searchVisible'  => false,
+        'operationsMode' => 'production',
+        'cronOverdue'    => 4,
     ]));
     $keys = array_column($widgets, 'key');
 
@@ -109,3 +110,22 @@ it('clamps negative forms counts and marks zero published flows as a subtle, not
     expect($forms['rows'][0]['value'])->toBe('0')
         ->and($forms['rows'][1])->toMatchArray(['value' => '0', 'tone' => 'subtle']);
 });
+
+it('spec 124 FR-018: warns about search visibility only once the site is live', function (string $mode, bool $visible, string $value, bool $warns) {
+    $widgets = array_column((new InsightWidgets())->widgets(insightFacts([
+        'searchVisible'  => $visible,
+        'operationsMode' => $mode,
+    ])), null, 'key');
+    $row = $widgets['seo']['rows'][0];
+
+    expect($row['value'])->toBe($value)
+        ->and($row['tone'] === 'warning')->toBe($warns)
+        ->and($widgets['seo']['chipTone'] === 'warning')->toBe($warns);
+})->with([
+    'Development, allowed'    => ['development', true, 'Kept out by Development for now', false],
+    'Staging, allowed'        => ['staging', true, 'Kept out by Staging for now', false],
+    'Staging, discouraged'    => ['staging', false, 'Discouraged (Settings › Reading)', false],
+    'Production, allowed'     => ['production', true, 'Visible to search engines', false],
+    'Production, discouraged' => ['production', false, 'Discouraged (Settings › Reading)', true],
+    'Maintenance, discouraged' => ['maintenance', false, 'Discouraged (Settings › Reading)', true],
+]);

@@ -82,8 +82,10 @@ final class ReadinessWords
 
     public static function group(string $group): string
     {
-        return $group === ReadinessSnapshot::GROUP_SITE
-            ? __('Site and content', 'corex')
-            : __('Security and hosting', 'corex');
+        return match ($group) {
+            ReadinessSnapshot::GROUP_SITE      => __('Site and content', 'corex'),
+            LaunchChecklist::GROUP_BEFORE_LIVE => __('Before going live', 'corex'),
+            default                            => __('Security and hosting', 'corex'),
+        };
     }
 }

@@ -3688,6 +3688,17 @@ body.corex-admin-screen .corex-admin__shell {
 	overflow-wrap: anywhere;
 }
 
+/* A name to type, not a chip: WordPress paints a ground behind every code
+   element. It is kept whole, or a hyphenated file name breaks in two. */
+.corex-admin .corex-checklist__note code {
+	padding: 0;
+	background: none;
+	color: inherit;
+	font-family: var(--corex-admin-font-mono);
+	font-size: inherit;
+	white-space: nowrap;
+}
+
 .corex-admin .corex-checklist__group-head {
 	display: flex;
 	align-items: baseline;

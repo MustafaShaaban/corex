@@ -18,6 +18,9 @@ defined('ABSPATH') || exit;
  */
 final class ChecklistMarkup
 {
+    /** A constant (WP_DEBUG_DISPLAY) or a PHP file (wp-config.php) named in a note. */
+    private const CODE = '/\b(?:[A-Z][A-Z0-9]*(?:_[A-Z0-9]+)+|[a-z][a-z0-9-]*\.php)\b/';
+
     /**
      * @param list<array{key:string,label:string,chip:string,word:string,note:string,href:string}> $rows
      */
@@ -32,10 +35,21 @@ final class ChecklistMarkup
             $items .= '<li class="corex-checklist__row is-' . esc_attr($row['chip']) . '" data-check="' . esc_attr($row['key']) . '">'
                 . '<span class="corex-checklist__label">' . $label . '</span>'
                 . self::chip($row['chip'], $row['word'])
-                . '<span class="corex-checklist__note">' . esc_html($row['note']) . '</span></li>';
+                . '<span class="corex-checklist__note">' . self::note($row['note']) . '</span></li>';
         }
 
         return '<ul class="corex-checklist">' . $items . '</ul>';
+    }
+
+    /**
+     * A note with the code it names marked as code, left to right in both directions (spec 124,
+     * FR-018). Escaped first: what the pattern can match holds nothing that needs escaping.
+     */
+    private static function note(string $note): string
+    {
+        $escaped = esc_html($note);
+
+        return preg_replace(self::CODE, '<code dir="ltr">$0</code>', $escaped) ?? $escaped;
     }
 
     /**
