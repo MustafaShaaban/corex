@@ -7,8 +7,8 @@ Coming soon is one of the CoreX operations modes. While it is on, visitors get o
 coming-soon page, at the home URL — and the people building the site get the site. Examples use
 the neutral **Acme** placeholder.
 
-It is not Maintenance mode. Maintenance answers every visitor with a **503** and a fixed CoreX
-notice, which suits an outage measured in minutes. Coming soon answers **200** with a page the
+It is not Maintenance mode. Maintenance answers every visitor with a **503** and one
+short message, which suits an outage measured in minutes. Coming soon answers **200** with a page the
 theme owns, which suits the weeks before a launch.
 
 ## What each request gets

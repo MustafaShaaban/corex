@@ -87,6 +87,7 @@ function flowBlockRenderer(
     Functions\when('_x')->returnArg();
     Functions\when('current_user_can')->justReturn($administrator);
     Functions\when('__')->returnArg();
+    Functions\when('determine_locale')->justReturn('en_US');
     Functions\when('esc_html__')->returnArg();
     Functions\when('esc_attr__')->returnArg();
     Functions\when('esc_html')->returnArg();
@@ -410,7 +411,7 @@ it('FR-021 (#650): still leaves the success message block empty for a closed flo
 
 it('FR-021: says the owner\'s message whole, however long, and when forms are back while that time is ahead', function () {
     $long = substr(str_repeat('Back after the yearly stocktake. ', 10), 0, 299) . '.';
-    $html = flowBlockRenderer(mode: 'forms-paused', paused: new VisitorMessage($long, new DateTimeImmutable('+2 days 14:30')))
+    $html = flowBlockRenderer(mode: 'forms-paused', paused: new VisitorMessage(['en-US' => $long], new DateTimeImmutable('+2 days 14:30')))
         ->render(['flowSlug' => 'newsletter'], '', (object) []);
     $backBy = new DateTimeImmutable('+2 days 14:30');
 
@@ -420,7 +421,7 @@ it('FR-021: says the owner\'s message whole, however long, and when forms are ba
 });
 
 it('FR-021: never shows a back-by time that has passed, and says it is taking longer instead', function () {
-    $html = flowBlockRenderer(mode: 'forms-paused', paused: new VisitorMessage('', new DateTimeImmutable('-1 hour')))
+    $html = flowBlockRenderer(mode: 'forms-paused', paused: new VisitorMessage([], new DateTimeImmutable('-1 hour')))
         ->render(['flowSlug' => 'newsletter'], '', (object) []);
 
     expect($html)

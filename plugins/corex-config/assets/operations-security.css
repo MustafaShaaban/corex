@@ -1154,6 +1154,142 @@
 	grid-column: 1/-1;
 }
 
+/* The messages for visitors (spec 124, slice 9). */
+.corex-admin .corex-mode [data-corex-messages] {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--corex-admin-space-lg);
+}
+
+.corex-admin .corex-mode__part {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--corex-admin-space-md);
+	padding-block-start: var(--corex-admin-space-lg);
+	border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);
+}
+
+.corex-admin .corex-mode__parthead,
+.corex-admin .corex-mode__parthead > div {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--corex-admin-space-sm);
+}
+
+.corex-admin .corex-mode__parthead {
+	justify-content: space-between;
+}
+
+.corex-admin .corex-mode__msgs {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+	gap: var(--corex-admin-space-md);
+}
+
+.corex-admin .corex-mode__field {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-content: start;
+	gap: var(--corex-admin-space-2xs);
+	font-size: var(--corex-admin-font-sm);
+}
+
+.corex-admin .corex-mode__field label {
+	font-weight: 600;
+}
+
+.corex-admin .corex-mode__field textarea {
+	inline-size: 100%;
+	resize: vertical;
+}
+
+.corex-admin .corex-mode__field textarea:lang(ar) {
+	font-family: var(--corex-admin-font-arabic);
+}
+
+.corex-admin .corex-mode__when {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: var(--corex-admin-space-sm);
+}
+
+.corex-admin .corex-mode__when input {
+	block-size: var(--corex-admin-touch-target);
+	margin: 0;
+}
+
+/* WordPress gives a button a margin under it at phone width. */
+.corex-admin [data-corex-messages] .button {
+	margin: 0;
+}
+
+.corex-admin .corex-mode__when .button {
+	min-block-size: var(--corex-admin-touch-target);
+}
+
+.corex-admin .corex-mode__when .button[hidden] {
+	display: none;
+}
+
+.corex-admin .corex-mode__field [aria-invalid="true"] {
+	border-color: var(--corex-admin-error);
+}
+
+/* Its edge keeps the error's colour, so focus is a ring outside it. */
+.corex-admin .corex-mode__field [aria-invalid="true"]:focus {
+	border-color: var(--corex-admin-error);
+	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
+	outline-offset: var(--corex-admin-focus-offset);
+	box-shadow: none;
+}
+
+/* What an address or a link lands on, clear of the line above it or its
+   ring. */
+.corex-admin #corex-messages-title,
+.corex-admin .corex-mode__field :is(textarea, input) {
+	scroll-margin-block-start: var(--corex-admin-space-xl);
+}
+
+.corex-admin #corex-messages-refusal {
+	scroll-margin-block-start: var(--corex-admin-space-md);
+}
+
+.corex-admin .corex-mode__error {
+	color: var(--corex-admin-error);
+	font-size: var(--corex-admin-font-sm);
+	font-weight: 600;
+}
+
+.corex-admin .corex-mode__save {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: var(--corex-admin-space-md);
+}
+
+.corex-admin .corex-mode__save .corex-mode__help {
+	margin-inline-end: auto;
+}
+
+/* Out of the row while it says nothing, so it leaves no gap, and still in the
+   page, so it is read out when it speaks. */
+.corex-admin .corex-mode__save .corex-mode__help:empty {
+	position: absolute;
+}
+
+.corex-admin .corex-mode__box.is-neutral {
+	border-color: var(--corex-admin-border-strong);
+	background: var(--corex-admin-surface-alt);
+}
+
+.corex-admin .corex-mode__copy {
+	white-space: pre-line;
+	overflow-wrap: anywhere;
+}
+
 /* Only a form its script took over hides the modes not being considered: with
    the script absent or broken every confirmation stays in view, and the server
    refuses one missing. */
@@ -1174,8 +1310,17 @@
 		grid-template-columns: minmax(0, 1fr);
 	}
 
-	.corex-admin .corex-mode__apply .button {
+	.corex-admin .corex-mode__parthead .button {
+		min-block-size: var(--corex-admin-touch-target);
+	}
+
+	.corex-admin .corex-mode__apply .button,
+	.corex-admin .corex-mode__save .button {
 		inline-size: 100%;
+	}
+
+	.corex-admin .corex-mode__save .button {
+		min-block-size: var(--corex-admin-touch-target);
 	}
 
 	.corex-admin .corex-mode__box li a {
