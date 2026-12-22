@@ -442,7 +442,94 @@
 	border-color: var(--corex-admin-warning);
 }
 
+/* The maintenance page (spec 124, FR-007): the site speaking, not CoreX, so no
+   card, mark or backdrop. Its line heights are its own: the tokens follow the
+   page's direction, and here one page holds languages of both. */
+.corex-standalone--maintenance {
+	box-sizing: border-box;
+	padding: var(--corex-admin-space-xl) var(--corex-admin-space-lg);
+	background: var(--corex-admin-surface);
+}
+
+.corex-maintenance {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--corex-admin-space-lg);
+	inline-size: min(100%, 36rem);
+	text-align: center;
+	overflow-wrap: anywhere;
+}
+
+.corex-maintenance :is(h1, h2, p) {
+	margin: 0;
+}
+
+.corex-maintenance__site {
+	font-family: var(--corex-admin-font-display);
+	font-size: var(--corex-admin-font-lg);
+	font-weight: 700;
+}
+
+.corex-maintenance__language {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--corex-admin-space-xs);
+}
+
+.corex-maintenance__language ~ .corex-maintenance__language {
+	padding-block-start: var(--corex-admin-space-lg);
+	border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-text-subtle);
+}
+
+.corex-maintenance__language:lang(ar) {
+	font-family: var(--corex-admin-font-arabic);
+	line-height: 1.8;
+}
+
+.corex-maintenance__title {
+	font-family: var(--corex-admin-font-display);
+	font-size: calc(var(--corex-admin-font-xl) * 1.5);
+	font-weight: 700;
+	line-height: 1.2;
+	text-wrap: balance;
+}
+
+h2.corex-maintenance__title {
+	font-size: calc(var(--corex-admin-font-md) * 1.75);
+	line-height: 1.4;
+}
+
+.corex-maintenance__title:lang(ar) {
+	font-family: var(--corex-admin-font-arabic);
+	line-height: 1.4;
+}
+
+.corex-maintenance__text {
+	color: var(--corex-admin-text-muted);
+	font-size: calc(var(--corex-admin-font-md) * 1.125);
+	white-space: pre-line;
+}
+
+.corex-maintenance__when {
+	font-weight: 600;
+}
+
+.corex-maintenance__contact a {
+	color: var(--corex-admin-link);
+	text-underline-offset: 0.2em;
+}
+
 @media (max-width: 30rem) {
+
+	h1.corex-maintenance__title {
+		font-size: calc(var(--corex-admin-font-md) * 1.75);
+	}
+
+	.corex-maintenance__contact a {
+		display: inline-flex;
+		align-items: center;
+		min-block-size: var(--corex-admin-touch-target);
+	}
 
 	.corex-standalone__card {
 		padding: var(--corex-admin-space-xl) var(--corex-admin-space-md);

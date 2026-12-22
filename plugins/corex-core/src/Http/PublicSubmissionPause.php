@@ -26,9 +26,10 @@ use DateTimeImmutable;
  * The mode is read from its option, as {@see SiteEnvironment} reads it: both closing modes are
  * visitor modes, which no lock takes away, so the stored value is the mode in force.
  *
- * What a visitor is told is the owner's message for the mode when one is set ({@see VisitorMessages},
- * filled by spec 124's slice 9), else CoreX's own, so the refusal and the paused panel of a flow
- * block (FR-021) say the same words.
+ * What a visitor is told is the owner's message for the mode in the language of the request when one
+ * is set ({@see VisitorMessages}, FR-007), else CoreX's own. The paused panel of a flow block (FR-021)
+ * is drawn with its page and speaks the page's language; a refusal answers a request of its own, which
+ * on a site of several languages may be in another one.
  */
 final class PublicSubmissionPause
 {
@@ -36,8 +37,14 @@ final class PublicSubmissionPause
 
     public const FORMS_PAUSED = 'forms-paused';
 
-    /** What a client is told to wait, in seconds, until the back-by time of spec 124's slice 9. */
-    private const RETRY_AFTER_SECONDS = 3600;
+    /** What a client is told to wait, in seconds, when no back-by time is set (FR-008). */
+    private const WAIT_WITH_NO_TIME = 3600;
+
+    /** The wait once the back-by time has passed: the work is late, so ask again soon. */
+    private const WAIT_WHEN_LATE = 600;
+
+    /** The shortest wait a client is given. */
+    private const SHORTEST_WAIT = 60;
 
     public function __construct(private readonly VisitorMessages $messages = new VisitorMessages())
     {
@@ -70,7 +77,7 @@ final class PublicSubmissionPause
     /** What a visitor is told when a submission is refused in this mode. */
     public function message(string $mode): string
     {
-        $owner = trim($this->messages->for($mode)->message);
+        $owner = $this->messages->for($mode)->in(str_replace('_', '-', determine_locale()));
         if ($owner !== '') {
             return $owner;
         }
@@ -96,10 +103,17 @@ final class PublicSubmissionPause
         ];
     }
 
-    /** The seconds a refused client is told to wait. */
-    public function retryAfter(): int
+    /** The seconds a client is told to wait in this mode, until its back-by time (FR-008). */
+    public function retryAfter(string $mode, DateTimeImmutable $now): int
     {
-        return self::RETRY_AFTER_SECONDS;
+        $backBy = $this->messages->for($mode)->backBy;
+        if ($backBy === null) {
+            return self::WAIT_WITH_NO_TIME;
+        }
+
+        $ahead = $backBy->getTimestamp() - $now->getTimestamp();
+
+        return $ahead > 0 ? max(self::SHORTEST_WAIT, $ahead) : self::WAIT_WHEN_LATE;
     }
 
     /** When forms are back, in the site's own date and time formats and time zone; '' for no time. */

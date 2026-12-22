@@ -46,7 +46,7 @@ slice of both merges into `main` first, and each lane merges `origin/main` befor
 | Lane | Works in | DECISIONS | Now |
 |---|---|---|---|
 | Blackstone gaps (first) | `addons/corex-ui/`, `theme/`, `plugins/corex-blocks/`, specs 136 and 149, the gap table below, `main` | #749 to #769 | spec 136 slice 9 (the hero), a fixed commit for Blackstone (#758), then spec 149 |
-| Revamp | `plugins/corex-config/`, the login and modes code of `plugins/corex-core/`, spec 124 | #771 to #789 | building spec 124 slice 10, which blocks a tag from `main` (#628) |
+| Revamp | `plugins/corex-config/`, the login and modes code of `plugins/corex-core/`, spec 124 | #771 to #789 | spec 124: slice 10 merged (#569), slices 8 (#575) and 9 in review, 11 next |
 | Public hosts | specs 130 to 132 (ROADMAP section 13) | numbers already in their pull requests | the docs host |
 
 The lanes meet at a `main` that can be tagged: then a wave ships from `main` and the line closes (#651, point 4). To
@@ -292,17 +292,18 @@ and approved first, a spec ends in slices, and nothing merges without the review
   words for the Overview and the Operations summary; `design/handoffs/spec-124-slice-10-login-protection.md`) is
   merged (#569). Slice 8 (the mode cards, what a mode does before it is applied, the two launch phrases, a history
   that names what was overridden, the Setup Wizard's launch step and the command line on the same rules;
-  `design/handoffs/spec-124-slice-8-modes.md`) is built on `spec/124-slice-8-modes`, reviewed twice with the findings fixed (DECISIONS #774); it
-  also rewrites the stale sentence that told a Staging owner search engines "should be discouraged". The owner's recorded rounds for slice 7 and for spec 134's
-  look and logo are in the review library (`.agent-review/`). The designs of slices 9 and 11 are approved; they
-  are next. A release cut before slice 8 merges would still ship that stale sentence.
+  `design/handoffs/spec-124-slice-8-modes.md`) is built on `spec/124-slice-8-modes`, reviewed twice with the findings fixed (DECISIONS #774;
+  PR #575); it also rewrites the stale sentence that told a Staging owner search engines "should be discouraged". The owner's recorded rounds for slice 7 and for spec 134's
+  look and logo are in the review library (`.agent-review/`). Slice 9 (messages for visitors, the
+  maintenance page and its preview, a site's own page; `design/handoffs/spec-124-slice-9-messages.md`; DECISIONS #776)
+  is built on `spec/124-slice-9-messages`. Slice 11's design is approved; it is next. A release cut before slice 8 merges would still ship that stale sentence.
 - **Spec 129 slice 3** (CoreX Assistant: a time asked for once, a line the server writes, `required_if`), PR
   #456, DECISIONS #617 to #619: merged into `main` 2026-12-22 (`be500a50`), unreleased. Reviewed again 2026-12-22 and its findings fixed (a listener that fails no
   longer leaves the claim unsettled; older zone names; a `required_if` field written with a hyphen or a capital;
   the order of the answers).
 - **Three drawings approved by the owner (2026-12-22, DECISIONS #772):** spec 124 slice 10 (login protection; it
-  blocks a tag from `main`, #628) is being built on `spec/124-slice-10-login-screens`; then spec 124 slices 8, 9 and
-  11 (modes, messages for visitors, hardening); then **spec 154**, the landing page of `corex.mustafashaaban.com`
+  blocked a tag from `main`, #628) is merged (#569); then spec 124 slices 8, 9 and 11 (modes, messages for visitors,
+  hardening); then **spec 154**, the landing page of `corex.mustafashaaban.com`
   (`specs/154-product-site/spec.md`). Measured for 154: the site cannot be committed here, because `sites/**` belongs to clients and no release
   may carry a file there, so it gets its own repository.
 - **Spec 130, the docs on their own host** (DECISIONS #620, #622, ROADMAP §13 "Public hosts"). Slice 1 is

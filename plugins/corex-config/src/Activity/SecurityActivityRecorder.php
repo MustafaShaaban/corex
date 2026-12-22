@@ -17,6 +17,7 @@ use Corex\Config\Access\ScreenNames;
 use Corex\Config\Operations\OperationsMode;
 use Corex\Config\Operations\PageCachePurge;
 use Corex\Config\Security\LoginProtection\LockoutReleaser;
+use Corex\Config\VisitorMessages\VisitorMessagesService;
 use Corex\Events\ListenerProvider;
 use Corex\Security\LoginLockoutEvent;
 use DateTimeImmutable;
@@ -32,6 +33,9 @@ use DateTimeImmutable;
  *   route: the screen, the command line, a production launch. Since spec 124 (FR-004b) it also
  *   keeps, as `page_caches`, which page-cache plugins the change asked to clear and which failed: the
  *   purge listens to the same change just before this does ({@see PageCachePurge::PRIORITY});
+ * - `operations.messages.changed` (operations), when the messages for visitors change (spec 124,
+ *   FR-007): which part of which mode, never the text. Turning a mode on writes it too, when that
+ *   cleared a back-by time that had passed;
  * - `access.denied` (access), when the access log opens a new counted entry: a page reloaded a
  *   thousand times in an hour is one entry there (spec 112) and one event here;
  * - `security.login.locked` (security), when login protection locks a sign-in out. It keeps when
@@ -52,6 +56,7 @@ use DateTimeImmutable;
 final class SecurityActivityRecorder
 {
     public const MODE_CHANGED  = 'operations.mode.changed';
+    public const MESSAGES_CHANGED = 'operations.messages.changed';
     public const LAUNCH_OVERRIDDEN = 'security.launch.overridden';
     public const ACCESS_DENIED = 'access.denied';
     public const LOGIN_LOCKED  = 'security.login.locked';
@@ -61,6 +66,7 @@ final class SecurityActivityRecorder
     /** Each kind's area and outcome. */
     private const KINDS = [
         self::MODE_CHANGED  => [ActivityEvent::AREA_OPERATIONS, ActivityEvent::OUTCOME_SUCCESS],
+        self::MESSAGES_CHANGED => [ActivityEvent::AREA_OPERATIONS, ActivityEvent::OUTCOME_SUCCESS],
         self::LAUNCH_OVERRIDDEN => [ActivityEvent::AREA_SECURITY, ActivityEvent::OUTCOME_SUCCESS],
         self::ACCESS_DENIED => [ActivityEvent::AREA_ACCESS, ActivityEvent::OUTCOME_DENIED],
         self::LOGIN_LOCKED  => [ActivityEvent::AREA_SECURITY, ActivityEvent::OUTCOME_DENIED],
@@ -83,6 +89,7 @@ final class SecurityActivityRecorder
     public function register(): void
     {
         add_action('corex_operations_mode_changed', [$this, 'modeChanged'], 10, 4);
+        add_action(VisitorMessagesService::CHANGED, [$this, 'messagesChanged'], 10, 2);
         add_action('corex_access_refusal_counted', [$this, 'refused'], 10, 3);
         add_action(LockoutReleaser::RELEASED, [$this, 'lockoutReleased'], 10, 5);
         add_action(LockoutReleaser::RELEASED_ALL, [$this, 'lockoutsReleased'], 10, 2);
@@ -107,6 +114,16 @@ final class SecurityActivityRecorder
         if ($overridden !== []) {
             $this->write($userId, self::LAUNCH_OVERRIDDEN, ['mode', $to, $this->modeLabel($to)], ['overridden' => $overridden]);
         }
+    }
+
+    /**
+     * The messages for visitors changed (spec 124, FR-007): which parts, never what they say.
+     *
+     * @param array<string,list<string>> $changes mode => the parts that changed
+     */
+    public function messagesChanged(int $userId, array $changes): void
+    {
+        $this->write($userId, self::MESSAGES_CHANGED, ['messages', 'visitors', __('Messages for visitors', 'corex')], ['changed' => $changes]);
     }
 
     /** The access log's new entry: recorded as it is opened, in the request that was refused. */

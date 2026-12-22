@@ -593,10 +593,14 @@ left, keyboard only, with a screen reader.
     the sum. On page 2 opened by its address it is a range, "Showing 7 to 12 of 14 articles", with `{from}` and `{to}`;
   - `{left}`: `{total}` less the last item shown.
   A list that shows sticky posts first (WordPress's default for posts) adds them to page 1 without counting them, so a loop with
-  "Load more", a number of results or "Group by year" leaves them in their own place (`ignore_sticky_posts`), and its
-  editor says so.
+  "Load more", a number of results or "Group by year" leaves them in their own place, and its editor says so. A loop with its
+  own query gets `ignore_sticky_posts`. For one that inherits, on the first posts page and only while a post is sticky,
+  CoreX runs the loop's query of its own by the path of FR-063, filter bar or not.
   The default words are CoreX's, with `_n()` ("7 items"; "7 articles" for posts). An editor MAY type other words with
-  the placeholders `{shown}`, `{from}`, `{to}`, `{total}` and `{left}`, and a second text for exactly one. The filter
+  the placeholders `{shown}`, `{from}`, `{to}`, `{total}` and `{left}`. Each place has its own fields: the words, and the words
+  for exactly one; the line under a list also has the words for a range; the sheet's button also has the words while the
+  number is not known. An empty field for one takes the first text, and the editor shows how it reads with 1. An empty
+  field for a range or for an unknown number takes CoreX's default. The filter
   `corex_list_count_text` receives the words, the numbers and the post type, so a site can use `_n()` with its own noun:
   Arabic has six forms, and one typed text cannot hold them.
 - **FR-071**: The "Load more" block MUST work in any Query Loop, with or without a filter bar. FR-069 holds for a loop with either
@@ -608,20 +612,20 @@ left, keyboard only, with a screen reader.
   choices, and closing the sheet without it keeps the list and the address as they were. When 149-D4 approves the number on
   that button, "Show 7 articles", the script asks for the filtered page 300ms after the last change, cancels an earlier
   request, reads the number from the answer, and uses the same answer when the button is pressed. So a number costs one page
-  view per pause and no new route. Until the number is known, or when the request fails, the button reads "Show results". It
+  view per pause and no new route; when the button's words hold no number, the page is asked for only when it is pressed. Until the number is known, or when the request fails, the button reads "Show results". It
   is never disabled: with no match it reads "Show 0 articles" and leads to the message of FR-065. On a wide screen a choice
   still changes the list at once (FR-066).
 - **FR-072a**: Closing the sheet without its button (the cross, "Cancel", Escape, a press outside) MUST also put every option
   back as it was when the sheet opened. The focus returns to the "Filters" button either way.
 - **FR-072b**: The sheet MUST have these settings, because a style alone cannot move a control without the reading and focus
   order going wrong:
-  1. where its actions stand: at the foot (the default) or in a row at its top. At the top the way out comes first and the
-     button that applies comes last, in the page's order as on the screen, and "Clear all" comes after them;
+  1. where its actions stand: at the foot (the default) or in a row at its top. At the top the row holds the way out, the
+     title and the button that applies, in this order on the page and on the screen, and "Clear all" starts the line after the row;
   2. the way out: a cross (the default) or a word, "Cancel";
   3. "Show the choices in the sheet", off by default: the ticked options as chips after "Clear all", in one line that scrolls and
      that the keyboard can reach. Its cross unticks the option in the sheet only, and the focus goes on as in FR-066.
   The words of the title, the way out, "Clear all" and the button that applies are typed by an editor, the last with the
-  placeholders of FR-070, such as "Show ({total})", and a second text for when the number is not known.
+  placeholders of FR-070, such as "Show ({total})".
 - **FR-072c**: The distance of the sheet from the screen's sides and foot and its corners are tokens (`sheetInset`, 0 by default;
   `sheetRadius` for the upper corners, `sheetRadiusEnd` for the lower ones, 0 by default), so a theme can let it float.
 - **FR-073**: Counts per option (FR-064) are a setting, off until 149-D4 says otherwise. They MUST cost one grouped query per
@@ -629,8 +633,10 @@ left, keyboard only, with a screen reader.
   one name: "Design, 4 articles". They count each option alone, so they do not follow the other filters (#728).
 - **FR-074**: "Load more" MUST have a setting, "Items at first on a small screen", empty by default: the same as elsewhere. With
   a number, the server still prints the whole page of items and marks the ones after that number. One rule, under
-  the width of FR-067, hides them while the list has the class `is-short`. A line of script printed before the list sets that
-  class, so nothing moves after the first paint, and no visitor is guessed from the browser's name, which a page cache could
+  the width of FR-067, hides them while the Query Loop's wrapper has the class `is-short`. A line of script printed as the wrapper's first child sets
+  that class on it, before the list is read, so nothing moves after the first paint. The line does nothing once the page has
+  loaded: an optimiser that delays scripts then leaves the whole page of items, never a list that jumps. It carries the attributes by which
+  the plugins of spec 156 leave a script alone, and no visitor is guessed from the browser's name, which a page cache could
   not keep apart. The same line takes the class away when CoreX's script has not started by the time the page has loaded, so a
   script that failed never leaves items that nobody can reach. "Load more" then shows the marked items first,
   the same number each time, with no request, and asks for the next page after them. The line and the button of FR-071 are
@@ -654,11 +660,12 @@ left, keyboard only, with a screen reader.
 - **FR-101**: Each year MUST be a section with a heading, the number of items, and its own list with the Post Template's own
   classes and layout, so columns and gaps stay as the editor set them. It is made on the server: while the Post Template
   renders, CoreX marks each item with its year through `post_class`, then divides the finished list at each new year. It works
-  with scripts off. In the canvas the Post Template is WordPress's own and cannot be divided: there CoreX shows each year's
-  heading above the first item of that year, in the same look, and a line in the settings says that the page groups them.
+  with scripts off. In the canvas the Post Template is WordPress's own and cannot be divided, and a heading put
+  into an item would stand in one column of a grid. So the canvas shows the items in the order of the years without headings,
+  and a line in the settings says that the page shows them, with the preview one press away.
 - **FR-102**: The heading MUST be level 2 by default, with a setting for 2, 3 or 4. The editor warns when the titles of the
   items are not at a lower level. The number stands after the heading and is not part of its text, so a list of headings
-  reads "2026", "2025".
+  reads "2026", "2025". Each heading has an id made from the list's anchor and the year, such as `news-2026`, so a link can lead to it.
 - **FR-103**: The number MUST be the whole year's items in the list with the present filters, on every page, not the items on
   this page. Its words follow FR-070, and a setting hides it.
 - **FR-104**: A year that runs over two pages MUST have its heading again on the second page, with the same number. "Load more"
@@ -704,7 +711,7 @@ CoreX's. So every visible value of every block this spec adds or changes is a to
 | `ticker` | `speedSlow`, `speedMedium`, `speedFast` (pixels per second), `gap`, `fadeSize`, `pauseSize`, `pauseColor`, `pauseBackground`, `pauseRadius`, `pauseInsetBlock`, `pauseInsetInline` |
 | `reveal` | `distance`, `opacityStart`, `duration`, `easing`, `stagger`, `staggerMax`, `threshold` |
 | `countUp` | `duration`, `easing`, `threshold` |
-| `filters` | `gap`; `controlHeight`, `controlPadding`, `controlRadius`, `controlBorder`, `controlBackground`, `controlColor`; `panelBackground`, `panelRadius`, `panelShadow`, `panelMaxHeight`; `chipBackground`, `chipBorder`, `chipColor`, `chipRadius`, `chipPadding`, `chipGap`, `chipRemoveSize`; `countColor`, `countSize`; `clearColor`; `moreGap`, `moreColor`; `optionHeight`; `barBackground`, `barBorder`, `barPadding`, `barRadius`; `sheetBackground`, `sheetRadius`, `sheetRadiusEnd`, `sheetInset`, `sheetPadding`, `sheetBackdrop`, `sheetMaxHeight`; `sheetWidth` (theme.json only) |
+| `filters` | `gap`; `controlHeight`, `controlPadding`, `controlRadius`, `controlBorder`, `controlBackground`, `controlColor`; `panelBackground`, `panelRadius`, `panelShadow`, `panelMaxHeight`; `chipBackground`, `chipBorder`, `chipColor`, `chipRadius`, `chipPaddingStart`, `chipPaddingEnd`, `chipGap`, `chipRemoveSize`; `countColor`, `countSize`; `clearColor`; `moreGap`, `moreColor`; `optionHeight`; `barBackground`, `barBorder`, `barPadding`, `barPaddingSmall`, `barRadius`; `sheetBackground`, `sheetRadius`, `sheetRadiusEnd`, `sheetInset`, `sheetPadding`, `sheetBackdrop`, `sheetMaxHeight`; `sheetWidth` (theme.json only) |
 | `yearGroup` | `gap`, `countColor`, `countSize`, `lineColor`, `lineWidth` |
 
 - **FR-085**: A fixture client theme in the test suite MUST override every token of FR-084 with a value unlike its
@@ -752,7 +759,7 @@ CoreX's. So every visible value of every block this spec adds or changes is a to
 The Figma frames of the Blackstone site set what the blocks must be able to show; the CoreX look of each visible
 part is drawn on the CoreX design system in Claude Design and approved by the owner before its slice is built
 (`AGENTS.md`, "UI, UX and front end"). Each approval is recorded in `design/handoffs/spec-149-<name>.md`. Every
-board is drawn at 375, 782 and 1280px, light and dark, left to right and right to left (Arabic), and names each
+board is drawn at 375, 782 and 1280px (the handoff says why when a width is only described), light and dark, left to right and right to left (Arabic), and names each
 value as its FR-084 token with the default (FR-086): the board sets defaults, a client theme may change any of them.
 
 | Design | What is drawn | Slice that waits |
