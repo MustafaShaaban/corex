@@ -24143,3 +24143,17 @@ the project's settings: it would also hold every client site and every later rel
 - **No new permission.** A run needs "Run dangerous actions", as before, and now acts only on what the person may see.
 - **Not here:** the drawer's Anonymize button, "File removed" in the drawer, and the list of files left behind by
   earlier runs. They have screens, which need an approved drawing.
+
+## #790 -- The motion check leaves out the colour fade of WordPress 7.2's own toolbar icons
+
+**Date:** 2026-12-22. **Spec:** 116 (US-NFR-03, the Definition of Done's reduced motion). **Decided:** by the session that
+keeps `main` releasable, while clearing the Quality job.
+
+- WordPress 7.2 draws its toolbar's icons in `.ab-icon.svg-icon` (`wp-includes/admin-bar.php`) and gives them
+  `transition: color 0.1s` with no reduced-motion answer; 7.1.3 has no such element. CI takes the latest WordPress,
+  so all 33 admin screens failed `motion.spec.js` with that one finding, and nothing in CoreX had changed.
+- `motion.spec.js` skips exactly that: a colour transition on `#wpadminbar .ab-icon.svg-icon`. Anything else that moves
+  on those icons, and any other toolbar item, still fails. CoreX's own toolbar item is a dashicon and is still checked.
+
+*Not chosen.* Entries in `known-failures.json`: each names the CoreX story that will fix it, and none will. A CoreX style that
+stops WordPress's transition: it would ship to every site to quiet a check, for a colour that changes in place.

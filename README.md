@@ -130,7 +130,7 @@ Verify the environment before building: `wp theme list` shows `corex`; `wp plugi
 
 ## Documentation
 
-### 📖 **<https://mustafashaaban.github.io/corex/>**
+### 📖 **<https://corex-docs.mustafashaaban.com/>**
 
 Published from `main` on every change by `.github/workflows/docs.yml`, which regenerates the class
 reference from source first so it cannot drift from the code.

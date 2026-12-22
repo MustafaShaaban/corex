@@ -100,7 +100,7 @@ it('falls back to the published docs site when no docs base is configured', func
     // still holds: the raw relative path must never reach the href, because in wp-admin it would
     // resolve against the client's domain.
     expect($markup)
-        ->toContain('href="https://mustafashaaban.github.io/corex/guides/media/"')
+        ->toContain('href="https://corex-docs.mustafashaaban.com/guides/media/"')
         ->not->toContain('href="/guides/media/"');
 });
 
