@@ -24626,6 +24626,19 @@ owner's own computer: safer, and no release could be made without that computer.
   `maintenance.php` appears while the card is open, a changed Maintenance message is ignored without a refusal; and two
   saves within the same few milliseconds are not told apart, since the option is written with no lock.
 
+## #778 -- The owner approves the Updates screen with one button, and a site that cannot install has no button
+
+**Date:** 2026-12-23. **Spec:** 155 (FR-013). **Decided:** the drawing by the owner, "Approve it".
+
+- Approved as drawn: a release that is out, up to date, and fourteen other states, with where else a new release is seen:
+  `design/handoffs/spec-155-updates-screen.md`.
+- **A state that cannot install has no Update button,** and says who can or what stands in the way. A switched-off button
+  would not say why.
+- **Looking for releases has its own card, always there,** so what is asked, of whom and when is never hidden by a state.
+- **The menu tells two things apart:** "1 new" is a release that is out, "1 ready" is a package already on the site.
+
+*Not chosen.* The switch in Settings: the screen it concerns is where a person looks for it.
+
 ## #790 -- The motion check leaves out the colour fade of WordPress 7.2's own toolbar icons
 
 **Date:** 2026-12-22. **Spec:** 116 (US-NFR-03, the Definition of Done's reduced motion). **Decided:** by the session that
@@ -24789,3 +24802,58 @@ emails already sent would break.
 
 *Not chosen.* New property names for the redesigned colours: a client's CSS that reads today's names would keep the old
 look. Styling the parts per screen: that is what FR-002 removes.
+
+## #797 -- The numbers around a list: which are built in, which are settings, and what each costs
+
+**Date:** 2026-12-23. **Spec:** 149 (G-062), slices 7a, 7b and 8. **Decided:** by the waves 2 and 3 planning session; the
+defaults a visitor sees wait for the owner (149-D4).
+
+| Number | Answer | Cost |
+|---|---|---|
+| The number of results | built in | none: the list's own query gives it |
+| "Showing 6 of 14" under the list | setting of "Load more" | none |
+| "8 remaining" on the button | setting of "Load more" | none |
+| "Show 7 articles" in the phone's sheet | built in if the owner approves it | one page view after each pause; the answer is then used |
+| A number beside each option | setting | one grouped query per filter, cached |
+| Fewer items at first on a small screen | setting | none: the items are in the page and hidden by a media rule |
+| Chips on small screens only | setting; shown everywhere by default (US-BLK-07) | none |
+
+- **In the sheet nothing changes until the button is pressed.** A number that says what a press will do only makes sense
+  then, and a list that changes behind a sheet cannot be seen.
+- **One live region, one sentence per change.** Six numbers that each speak would drown the list.
+- **Words with a number are never one typed sentence only.** The default words have plural forms in every language; a site
+  gives its own noun through a filter with `_n()`.
+
+*Not chosen.* Counts that follow the other filters: #728 still holds. A route that only counts: it would repeat the query the
+page runs a moment later. Choosing the first amount on the server from the browser's name: a page cache would serve one
+visitor's answer to another. Fetching a smaller first page on phones: a second request before the first paint.
+
+## #798 -- A list grouped by year is a setting of the Query Loop, and its number is the year's
+
+**Date:** 2026-12-23. **Spec:** 149 (G-061), slice 9, after the year filter and "Load more". **Decided:** by the waves 2 and 3
+planning session; the heading's look waits for the owner (149-D4).
+
+- **Its home is spec 149.** It shares the year, the count, the cache and "Load more" with slices 7b and 8.
+- **The number is the whole year in the filtered list,** on every page. The number of items on this page would be wrong as soon
+  as "Load more" is pressed, and would tell a visitor less than they ask.
+- **A year that runs over a page has its heading again,** because the second page is a page of its own; "Load more" adds to the
+  year that is already there.
+- **Level 2 by default, 2 to 4 by setting,** and the number is outside the heading.
+- **The finished list is divided on the server.** No second query draws the items and no script moves them.
+
+*Not chosen.* A year block inside each item: it would stand in a column of the grid and repeat in the list's semantics. One
+Query Loop per year: a new year would need an editor, and paging would break.
+
+## #805 -- The filters, the section navigation and the article parts are approved as drawn
+
+**Date:** 2026-12-23. **Specs:** 149 (G-009, G-061, G-062) and 150 (G-015, G-017). **Decided:** by the owner, in the session that coordinates the
+gap programme: shown the three tables of choices and the boards, and asked "Do you approve the three CoreX drawings as drawn (filters, floating
+bar, contents list and author), or which numbers should change?", the owner answered "Yes, all as drawn". **Records:**
+`design/handoffs/spec-149-filters.md`, `spec-150-section-navigation.md`, `spec-150-article-parts.md`.
+
+All eleven choices of designs 149-D4, 150-D1 and 150-D2 are the left column of each handoff's table. For spec 149 this settles what a visitor sees
+by default: the sheet rises from the foot and its button says how many items wait; counts beside the options are off; the line under a list is on and the number
+on "Load more" is off; the year's number stands beside it. Each stays a setting where the spec says so.
+
+The filters, the year groups, the section navigation, the contents list and the author box wait on no drawing. A client theme can move the actions of the
+phone's sheet to its top, use a word for the way out, show the choices inside it and let it float (spec 149 FR-072a to FR-072c, slice 8).
