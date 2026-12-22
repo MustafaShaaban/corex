@@ -24220,6 +24220,111 @@ to the wave's session. It replaces the go he gave earlier that day for publishin
 **Why:** a release would make the whole revamp public as the latest version before those four are answered, and the
 Blackstone site does not need them answered: it starts in English and holds no records yet.
 
+## #765 -- The second set of 2026-12-22 dependency advisories: `domutils` and `postcss-selector-parser`, closed by overrides
+
+**Date:** 2026-12-22. **Policy:** `SECURITY.md`, "Dependency advisories"; spec 056's order (fix what is compatible,
+bound the rest). **Decided:** by the waves 2 and 3 planning session, after the check went red on #579 and #580.
+
+- **What failed.** Six advisories published that evening. Five on `domutils`, fixed in 4.1.0: GHSA-42h4-gpjh-8xhf (high),
+  GHSA-qx47-vpjg-465w, GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj and GHSA-pvqx-4ghw-x6gp. One on
+  `postcss-selector-parser`, fixed in 7.1.8: GHSA-67xj-gfww-g738. All are slow or deep recursion on crafted input. Both
+  npm trees held both packages, which only the builds and the linter use.
+- **Fixed, not bounded.** `"domutils": "^4.1.0"` is a new override in both `package.json` files, beside #743's `css-what`.
+  The override that was there for `postcss-selector-parser` moves from `^7.1.6` to `^7.1.8`. The locks take 4.1.2 and 7.2.1,
+  with the newer `dom-serializer`, `domhandler`, `domelementtype` and `entities` that `domutils` 4 asks for.
+- **`domutils` 4 is an ES module** that `css-select` 5 loads with `require()`, which Node 22 (CI, and the root's `engines`)
+  allows, as #743 found for `css-what`. No `css-select` that `svgo` accepts asks for it yet.
+- **Measured** (Node 24) with the old and the new versions side by side, on this repository's 71 SVG and 42 CSS files: `svgo` 3.3.5
+  and 4.1.0, the CSS modules plugins of `css-loader`, `postcss-nested` and `stylelint` gave identical results. `cssnano` 6.1.2
+  differed in three rules of one file, `theme/assets/css/corex-navigation.css`: a line break between two parts of a
+  selector is now printed as a space, which means the same and is the same size.
+- **Not run locally: the full builds.** The disk had under 4 GB free; CI installs from the locks and builds.
+- **When to remove the `domutils` override:** once `svgo` takes a `css-select` that asks for `domutils` 4.1.0 or later.
+
+## #767 -- A carousel may open on a chosen slide, and a client theme may lay its arrows over the slides
+
+**Date:** 2026-12-22. **Spec:** 149, slice 3 (G-010; FR-022a, FR-022b, FR-023a). **Decided:** by the waves 2 and 3
+planning session, on three points a client design raised. Adds to #724. The owner's approval of 149-D1 (#752) did not
+cover them. **CoreX's defaults do not change.**
+
+1. **"Opening slide" is a number, and the default is the first slide.** The style sheet opens the row on it with
+   `scroll-initial-target`, and a script does the same where the browser lacks that property.
+2. **A centred row leaves empty space beside its first and last slide,** so that each of them can be the current one in the
+   middle. Loop still wraps the movement only. A filled row (copies at both ends) can be added later as a setting of its
+   own without changing a saved carousel, because a slide's number is already its place among the items, not among the
+   elements of the row.
+3. **A client theme may lay the side arrows over the outer slides** by setting `arrowInset` to a negative length. No new
+   setting or token.
+
+Measured on 2026-12-22 on a bare page, five slides, three in view, centred, opening on the third, left to right and right to
+left. The page itself never scrolled:
+
+| Engine | Scripts off | With the script |
+|---|---|---|
+| Chromium 153 | slide 3 | slide 3 |
+| Firefox 155 | slide 1 | slide 3 |
+| WebKit 26.6 | slide 1 | slide 3 |
+
+In the same three engines an inset of minus the arrow's size and 16px more put the arrows at 0 and 16px from their edges
+when the first arrow was left at the start of its column, and at 16px both once it was aligned to the column's end. The
+default 16px inset drew the same either way. So the spec asks for equal distances and slice 3 tests them.
+
+*Not chosen.* Putting the opening slide first in the markup: screen readers and the keyboard would meet the slides in
+another order. A link to the slide in the address: it scrolls the page too. Letting the row end at its first and last slide
+when centred: with three in view, the first and the last could never be in the middle. An editor's setting for arrows over
+the slides: it is a look, and looks belong to the theme (#731).
+
+## #768 -- A client theme may start a reveal from nothing, and a block may reveal as the page opens
+
+**Date:** 2026-12-22. **Spec:** 149, slice 6 (G-012; FR-052a, FR-053a). **Decided:** by the waves 2 and 3 planning
+session, on two points a client design raised. Amends #726. The owner's approval of 149-D3 (#752) did not cover either.
+**CoreX's defaults do not change.**
+
+1. **`reveal.opacityStart` takes 0 to 1; the floor of 0.3 goes.** The default stays the approved 0.9. The floor was there
+   so a fault could not hide text for good. Other rules now do that at any start: the script hides a block only in the step
+   that begins to watch it, focus, a fragment, print and reduced motion show it at once, and a test scrolls a page at
+   start 0 to its end and finds every block shown, at 400% zoom too.
+2. **"Also when the page opens" is an opt-in on the block, off by default.** The style sheet does it, not the script, so
+   nothing is shown, hidden and shown again, and a late script leaves nothing hidden. Scripts off, reduced motion and
+   print show the block at once.
+3. **On opening, the start is never under 0.3, even when the theme sets 0.** Measured on 2026-12-22 in Chromium 153, five
+   loads each, on a bare page whose largest element is a headline, with a 500ms fade in CSS:
+
+   | Start strength | Largest paint |
+   |---|---|
+   | no reveal | 24 to 32ms (one cold first load at 236ms) |
+   | 0.9, 0.3 or 0.01 | 20 to 36ms, the first paint |
+   | 0 | 520 to 540ms |
+   | 0, after a wait of 400ms | 916 to 944ms |
+
+   A detailed picture in place of the headline did the same: 916 to 944ms from 0 with the wait, 44 to 52ms from 0.3. A
+   start of 0.01 would pass the measure while the reader still sees an empty screen, so the floor is a strength a person
+   can see. Layout shift was 0 in every headline case.
+
+*Not chosen.* Lowering CoreX's own default: the approved 0.9 is what holds 4.5:1 for text a reader stops on. Letting the
+script start the reveal on opening: the block is painted, hidden and painted again. Starting at 0 on opening for some
+texts only: nobody can tell from the settings which element will be the largest on every screen.
+
+## #769 -- G-056: an accordion item with a picture, open at first, and one item always open, as spec 136 slice 10
+
+**Date:** 2026-12-22. **Spec:** 136, slices 10a and 10b (FR-041 to FR-044). **Decided:** by the waves 2 and 3 planning
+session, on a gap a client design showed that day.
+
+- **Spec 136, wave `v0.50.0`.** The accordion's requirements and tests are there (slice 5, #683). It is three settings on
+  two blocks, so it needs neither a spec of its own nor the wait for spec 150 in `v0.51.0`.
+- **Two slices.** 10a (open when the page loads, always keep one open) shows nothing that is not drawn and can be built now.
+  10b (the picture) is a new look, so it waits for drawing D-4, which is not made yet and which the owner approves.
+- **The build order of #701 stands.** 10a goes in between spec 149's slices when the builder has a gap, and 10b after D-4.
+- **"Always keep one open" needs a script,** and only it does: `<details>` with a shared `name` keeps at most one open,
+  never at least one. In Chromium 153, refusing the click of the open question also refuses Enter and Space, and leaves another
+  question free to open. With scripts off, one item starts open and a visitor can close it.
+- **The picture is decoration unless an editor describes it,** because words in a `<summary>` join the question's name.
+- Every setting is off by default, and an accordion without them prints the same bytes.
+
+*Not chosen.* `core/accordion`: #672 stands. A slot for any block in the question: a link or a button inside a
+`<summary>` is a control inside a control. Panels side by side, or a title turned on its side: a client's own style over
+the same markup.
+
 ## #770 -- CoreX's agents run on Opus 5.6 and Sonnet 5.6, pinned by full id
 
 **Date:** 2026-12-22. **Decided:** by the owner, in session, that CoreX takes the two models Anthropic released on
