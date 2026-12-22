@@ -22198,7 +22198,7 @@ msgstr "مفعّلة جزئيًا"
 #: plugins/corex-config/src/Security/LoginProtection/LoginProtectionSummary.php
 msgctxt "login protection"
 msgid "Off"
-msgstr "متوقفة"
+msgstr "معطّلة"
 
 # Drafted 2026-12-22 (spec 124 slice 10); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Security/LoginProtection/LoginProtectionSummary.php
@@ -22208,7 +22208,7 @@ msgstr "المحاولات الفاشلة بلا حد، وعنوان الدخو�
 # Drafted 2026-12-22 (spec 124 slice 10); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Security/LoginProtection/LoginProtectionSummary.php
 msgid "Off: failed sign-ins not limited, login address not hidden"
-msgstr "متوقفة: المحاولات الفاشلة بلا حد، وعنوان الدخول غير مخفي"
+msgstr "معطّلة: المحاولات الفاشلة بلا حد، وعنوان الدخول غير مخفي"
 
 # Drafted 2026-12-22 (spec 124 slice 10); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Security/LoginSettingsMessages.php
@@ -22333,7 +22333,7 @@ msgstr "مفعّل"
 #: plugins/corex-config/src/Security/LoginSwitches.js
 msgctxt "a login protection switch"
 msgid "Off"
-msgstr "متوقف"
+msgstr "معطّل"
 
 # Drafted 2026-12-22 (spec 124 slice 10); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Security/LoginProtection/LoginProtectionSummary.php

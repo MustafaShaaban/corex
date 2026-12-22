@@ -1029,8 +1029,7 @@ The revamp comes first on `main`, in its release plan's order, under the CoreX l
 holds R2.1, R2.2 (complete), R3.1, R3.2, R3.4, R3.9, R3.11 and spec 124 (R3.8) slices 1 to 7, all unreleased:
 1. Spec 124 slice 10 is merged (#569), so its hold on the tag is lifted (DECISIONS #628). Slices 8, 9 and 11 are next;
    their drawings are approved (DECISIONS #772).
-2. Before the tag: **the login guard on a WordPress installed in a subdirectory**, which does not recognise its own login
-   address, so hiding `wp-login.php` there locks everyone out until recovery (older than slice 10, its own pull request); the owner's native Arabic review (`specs/121-tokens-and-type/arabic-review.md`, now with the
+2. Before the tag: the owner's native Arabic review (`specs/121-tokens-and-type/arabic-review.md`, now with the
    drafts of 2026-11-16, 2026-11-20 and 2026-12-22); the owner's acceptance of what is visible (recorded review rounds are in
    the local review library, `.agent-review/`); the Muva and Perego sessions told the client impact (the
    changelog's Unreleased sections); the client merge check (`scripts/client-merge-check.mjs`, run on 2026-11-20:
