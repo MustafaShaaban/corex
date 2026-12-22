@@ -12,6 +12,10 @@ import {
 	healthStatusLabel,
 } from '../components/OverviewPanel.js';
 import { LogsPanel, attemptStateLabel } from '../components/LogsPanel.js';
+import {
+	TemplatePanel,
+	templateStatusLabel,
+} from '../components/TemplatePanel.js';
 
 beforeAll( () => {
 	global.IS_REACT_ACT_ENVIRONMENT = true;
@@ -37,6 +41,30 @@ function mount( element ) {
 test( 'a state no label is written for is not printed as its key', () => {
 	expect( attemptStateLabel( 'something_new' ) ).toBe( 'Unknown' );
 	expect( healthStatusLabel( 'something_new' ) ).toBe( 'Unknown' );
+	expect( templateStatusLabel( 'something_new' ) ).toBe( 'Unknown' );
+} );
+
+test.each( [
+	[ 'draft', 'Draft' ],
+	[ 'active', 'Active' ],
+	[ 'inactive', 'Inactive' ],
+] )( 'a template that is %s says so in words', ( status, label ) => {
+	expect( templateStatusLabel( status ) ).toBe( label );
+} );
+
+test( 'the list of templates shows each status in words', () => {
+	const { container, cleanup } = mount(
+		<TemplatePanel
+			templates={ [
+				{ id: 1, name: 'Welcome', slug: 'welcome', status: 'inactive' },
+			] }
+			layouts={ [] }
+		/>
+	);
+	const row = container.querySelector( '.corex-email-app__list button' );
+	expect( row.textContent ).toContain( 'Inactive' );
+	expect( row.textContent ).not.toContain( 'inactive' );
+	cleanup();
 } );
 
 test( 'the overview shows each health check in words', () => {

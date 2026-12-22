@@ -344,8 +344,8 @@ test.describe( 'with a core update pending', () => {
 						`nag link contrast: ${ where }`
 					).toBeGreaterThanOrEqual( 4.5 );
 
-					// The dismiss button WordPress adds: the smallest allowed target, 12px inside
-					// the far edge, level with the first line of text, and visible on the surface.
+					// The dismiss button WordPress adds: the kit's icon button (spec 133, FR-002),
+					// 12px inside the far edge, level with the first line of text, and visible on the surface.
 					const dismiss = await page
 						.locator( DISMISSIBLE )
 						.evaluate( ( notice ) => {
@@ -389,7 +389,7 @@ test.describe( 'with a core update pending', () => {
 					expect(
 						[ dismiss.width, dismiss.height ],
 						`dismiss button size: ${ where }`
-					).toEqual( [ 24, 24 ] );
+					).toEqual( [ 44, 44 ] );
 					expect(
 						dismiss.insideEnd,
 						`dismiss button from the far edge: ${ where }`

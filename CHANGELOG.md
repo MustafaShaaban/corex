@@ -291,7 +291,24 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   the band colour between a picture and the text over it. A test holds the band's text and links at 4.5:1 and its
   brass edge at 3:1 over a white picture. No block uses them yet, so no page changes and there is no upgrade step.
 
+### Changed
+
+- **The CoreX admin has its new colours, type and parts** (spec 133 slice 1, FR-001 to FR-006; DECISIONS #795, #796).
+  Every CoreX screen, the sign-in page and the access-denied page take the approved values, dark and light. A main button
+  is brass with a dark word in both themes, and brass is never a text colour: links, current lines and field edges have
+  colours of their own that meet contrast. Buttons and fields are 40px tall (44px on a phone), a checkbox is 18px, cards
+  have one line and no shadow, a state is an outlined chip, and the focus ring is 3px wide and 2px away everywhere.
+  Layouts and names are as they were. Emails, the theme, the Maintenance page, the plain Coming soon page and the bar over
+  a site in preview do not change.
+
 ### Fixed
+
+- **Old faults in the admin's parts, fixed with the new look** (spec 133 slice 1, FR-002, FR-004, FR-006). In the dark, the links
+  under the sign-in form and the help text of a form flow had too little contrast. The focus ring was cut off on the
+  Email Studio tabs, the access matrix and the Assistant's services on a phone. On a phone, "Mark all as read" was off
+  the screen, and an iPhone zoomed into every field. The buttons that move or remove a flow's fields, and Blog Pro's
+  Refresh, looked like the browser's own. An email template's status was the server's English key on every site, and is a
+  word in the site's language now.
 
 - **`build:dist` builds the same package wherever the checkout is.** In a checkout under a folder the package may never hold,
   such as a worktree under `.claude`, it copied no plugin and no theme, and its own check then refused the package. It also
@@ -402,6 +419,9 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
 
 ### Client impact
 
+- **New colours on every CoreX admin screen** (spec 133). Property names are the same and their values change. Client CSS
+  that uses `--corex-admin-action` or `--corex-admin-action-hover` as a text colour should use `--corex-admin-link`: the
+  action colour is a ground for buttons now, and is about 2:1 as text on a light card.
 **Copy the database before you update.** From the first daily run after the update, CoreX deletes old records for
 good, on every site that has them, by itself and with no setting to turn it off. Activity entries and blog reading
 events go when the date each was given has passed: most are kept 180 days, an email refused or held back with CoreX

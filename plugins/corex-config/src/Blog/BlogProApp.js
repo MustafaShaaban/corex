@@ -196,7 +196,7 @@ export default function BlogProApp( { config = {} } ) {
 				</p>
 				<button
 					type="button"
-					className="corex-blog-pro__refresh"
+					className="button corex-blog-pro__refresh"
 					data-corex-blog-refresh
 					onClick={ () => during( 'refresh', refresh ) }
 					disabled={ busy }

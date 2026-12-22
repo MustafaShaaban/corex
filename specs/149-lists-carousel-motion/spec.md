@@ -563,7 +563,7 @@ left, keyboard only, with a screen reader.
 - **FR-067**: Below the tablet width the filters MUST fold into one "Filters" button that names how many are active
   and opens them in a sheet, as the approved design draws it; the chips stay outside it. The filters fold only once the script runs: without it they show as the form at every
   width, with its Apply button, and a no-script phone test MUST show that (149-D4 draws it). The tablet width is the
-  token `settings.custom.filters.sheetWidth`, default 782px (the tag's `custom.nav.breakpoint`; 149-D4 may change
+  token `settings.custom.filters.sheetWidth`, default 782px (the tag's `custom.nav.breakpoint`; a theme may change
   it), which PHP resolves from the merged theme JSON into the rule it prints (as FR-020, px only, with the same
   fallback).
 - **FR-068**: A page whose address carries a filter MUST print `noindex, follow` through `wp_robots` and MUST also
@@ -606,11 +606,10 @@ left, keyboard only, with a screen reader.
 - **FR-071**: The "Load more" block MUST work in any Query Loop, with or without a filter bar. FR-069 holds for a loop with either
   of the two: CoreX's script moves it, and core's router does not. While more items exist it shows
   a line, "Showing 6 of 14 articles", over the button. Two settings: "Show the line" and "Say how many are left on the
-  button" ("Load more (8 remaining)"). Each is on its own, so a site can have both or neither. 149-D4 sets which is on by default. When every item is on the page, the line and the
+  button" ("Load more (8 remaining)"). Each is on its own, so a site can have both or neither. The line is on by default and the number on the button is off (149-D4). When every item is on the page, the line and the
   button do not show.
 - **FR-072**: In the phone's sheet a choice MUST NOT change the list behind it. The button at the foot of the sheet applies the
-  choices, and closing the sheet without it keeps the list and the address as they were. When 149-D4 approves the number on
-  that button, "Show 7 articles", the script asks for the filtered page 300ms after the last change, cancels an earlier
+  choices, and closing the sheet without it keeps the list and the address as they were. That button says "Show 7 articles" (149-D4): the script asks for the filtered page 300ms after the last change, cancels an earlier
   request, reads the number from the answer, and uses the same answer when the button is pressed. So a number costs one page
   view per pause and no new route; when the button's words hold no number, the page is asked for only when it is pressed. Until the number is known, or when the request fails, the button reads "Show results". It
   is never disabled: with no match it reads "Show 0 articles" and leads to the message of FR-065. On a wide screen a choice
@@ -628,7 +627,7 @@ left, keyboard only, with a screen reader.
   placeholders of FR-070, such as "Show ({total})".
 - **FR-072c**: The distance of the sheet from the screen's sides and foot and its corners are tokens (`sheetInset`, 0 by default;
   `sheetRadius` for the upper corners, `sheetRadiusEnd` for the lower ones, 0 by default), so a theme can let it float.
-- **FR-073**: Counts per option (FR-064) are a setting, off until 149-D4 says otherwise. They MUST cost one grouped query per
+- **FR-073**: Counts per option (FR-064) are a setting, off by default (149-D4). They MUST cost one grouped query per
   filter, never one per option, and be read from the cache on later views. A screen reader hears the option and the number as
   one name: "Design, 4 articles". They count each option alone, so they do not follow the other filters (#728).
 - **FR-074**: "Load more" MUST have a setting, "Items at first on a small screen", empty by default: the same as elsewhere. With
@@ -769,6 +768,8 @@ value as its FR-084 token with the default (FR-086): the board sets defaults, a 
 | 149-D3 | Motion: reveal's start and end states (opacity, distance), duration, easing and the step between inner blocks, the share in view that starts it; count-up's duration and easing; both written as tokens | 5, 6 |
 | 149-D4 | Filters: the bar with a dropdown of checkboxes ("2 selected", Clear inside), the chips and tabs forms, the year dropdown, active chips with Remove and Clear all, the results count, the no-results state, Load more and its loading state, the phone's Filters button and sheet, keyboard focus; the Apply button shown without the script, the no-script phone state, the status and year forms, counts per option, the failure state of FR-066; the numbers of FR-070 to FR-074; the heading of a year | 7a, 7b, 8, 9 |
 
+149-D4 was approved by the owner as drawn on 2026-12-23 (DECISIONS #805).
+
 The record picker (slice 1) and the carousel's item sources (slice 2) draw nothing new: the picker is built from
 WordPress's own components, and the sources keep the approved kit's carousel. The kit's rule stands: nothing moves
 by itself unless a site turns it on, never under reduced motion, always with a control a person can see (#652).
@@ -840,10 +841,10 @@ One pull request each, test first, merged into `main` on green. "Rests on" names
 | 4 | The ticker | FR-030 to FR-034, FR-080 to FR-085 and FR-087 for the ticker | 3, 149-D2 approved | V, VI, VIII | slice 3; tokens as slice 3 (FR-087) |
 | 5 | Count-up on `corex/stat` and its documented attribute | FR-040 to FR-046, FR-080 to FR-085 and FR-087 for count-up | 149-D3 approved | V, VI | spec 136 slice 3 (stat's parity fixture); the motion tokens are new keys with literal defaults, not `main`'s spec 121 durations (FR-087) |
 | 6 | Reveal as a block setting | FR-050 to FR-055 (with FR-052a and FR-053a), FR-080 to FR-085 and FR-087 for reveal | 149-D3 approved | V, VI | nothing past wave 1; the motion tokens are new keys with literal defaults, not `main`'s spec 121 durations (FR-087) |
-| 7a | Filters that work as a form: the bar, the term filter, chips, Clear all, no results, the address and hidden fields, the server query (own and main), `noindex` | FR-060 to FR-063, FR-064 (the "N selected" sentence), FR-065, FR-068, FR-070, FR-075, FR-077, FR-080 to FR-085 and FR-087 for the filters | 1, 149-D4 approved | III, VI, VII, VIII | slice 1 |
+| 7a | Filters that work as a form: the bar, the term filter, chips, Clear all, no results, the address and hidden fields, the server query (own and main), `noindex` | FR-060 to FR-063, FR-064 (the "N selected" sentence), FR-065, FR-068, FR-070, FR-075, FR-077, FR-080 to FR-085 and FR-087 for the filters | 1 | III, VI, VII, VIII | slice 1 |
 | 7b | The year and status filters and counts per option | FR-061 (year and status), FR-062a, FR-064 (counts per option), FR-073, FR-080 to FR-085 and FR-087 for the filters | 7a | III, VI, VII, VIII | slice 7a |
 | 8 | Filters in the browser: no reload, the count announced, Load more, the phone sheet, core's page links, the failure state | FR-066, FR-067, FR-069, FR-071, FR-072 to FR-072c, FR-074, FR-076, FR-080 to FR-085 and FR-087 for the sheet and Load more | 7a | VI, VIII | slice 7a |
-| 9 | Lists grouped by year | FR-100 to FR-108, FR-080 to FR-085 and FR-087 for the heading | 7b, 8, 149-D4 approved | III, VI, VII, VIII | slices 7b and 8 |
+| 9 | Lists grouped by year | FR-100 to FR-108, FR-080 to FR-085 and FR-087 for the heading | 7b, 8 | III, VI, VII, VIII | slices 7b and 8 |
 
 Slices 1 and 2 draw nothing new and are built while the drawings wait for the owner; 5 and 6 may be built in either
 order after 149-D3. Slices 1 to 9 (7a and 7b included) change what a visitor may see and run the UI steps of

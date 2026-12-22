@@ -51,7 +51,7 @@
 }
 
 .corex-admin .corex-inbox__eyebrow {
-	color: var(--corex-admin-action);
+	color: var(--corex-admin-text-subtle);
 	font-size: var(--corex-admin-font-xs);
 	font-weight: 700;
 	letter-spacing: var(--corex-admin-letter-wide);
@@ -121,7 +121,9 @@
 }
 
 .corex-admin .corex-inbox__dates > label {
-	flex: 1 1 0;
+	flex: 1 1 auto;
+	grid-template-columns: minmax(0, 1fr);
+	max-inline-size: 100%; /* A date is wider than the panel on a phone at 200% text. */
 }
 
 @container (max-width: 44rem) { /* corex-token-allow: the filter panel's own width */
@@ -170,23 +172,6 @@
 .corex-admin .corex-inbox textarea,
 .corex-admin .corex-inbox-retention input[type="number"] {
 	inline-size: 100%;
-	min-block-size: var(--corex-admin-control-height);
-	color: var(--corex-admin-text);
-	background: var(--corex-admin-surface);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
-	border-radius: var(--corex-admin-radius-sm);
-}
-
-/*
- * One height and one inner padding for every text control here. They came out
- * at 50, 47 and 54 pixels beside selects of 40, with 16, 2 and 16 pixels of
- * padding, because each input type brought its own from WordPress.
- */
-.corex-admin .corex-inbox input:not([type="checkbox"], [type="radio"]) {
-	box-sizing: border-box;
-	block-size: var(--corex-admin-control-height);
-	padding-block: 0;
-	padding-inline: var(--corex-admin-space-sm);
 }
 
 .corex-admin .corex-inbox textarea {
@@ -222,8 +207,7 @@
 	overflow-x: auto;
 	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
 	border-radius: var(--corex-admin-radius-md);
-	background: var(--corex-admin-surface);
-	box-shadow: var(--corex-admin-shadow-sm);
+	background: var(--corex-admin-surface-raised);
 }
 
 .corex-admin .corex-inbox__table {
@@ -242,9 +226,10 @@
 }
 
 .corex-admin .corex-inbox__table th {
-	color: var(--corex-admin-text-muted);
-	background: var(--corex-admin-surface-alt);
+	color: var(--corex-admin-text-subtle);
+	font-family: var(--corex-admin-font-mono);
 	font-size: var(--corex-admin-font-xs);
+	letter-spacing: var(--corex-admin-letter-wide);
 	text-transform: uppercase;
 }
 
@@ -266,7 +251,7 @@
 }
 
 .corex-admin .corex-inbox__table tr.is-unread td {
-	background: color-mix(in srgb, var(--corex-admin-info) 6%, var(--corex-admin-surface));
+	background: color-mix(in srgb, var(--corex-admin-info) 6%, var(--corex-admin-surface-raised));
 }
 
 .corex-admin .corex-inbox__table tbody tr:hover td,
@@ -276,11 +261,11 @@
 
 /* The open row: a tint, and a leading-edge bar, so not colour alone. */
 .corex-admin .corex-inbox__table tbody tr.is-open td {
-	background: color-mix(in srgb, var(--corex-admin-action) 8%, var(--corex-admin-surface));
+	background: var(--corex-admin-action-subtle);
 }
 
 .corex-admin .corex-inbox__table tbody tr.is-open td:first-child {
-	border-inline-start-color: var(--corex-admin-action);
+	border-inline-start-color: var(--corex-admin-chart);
 }
 
 .corex-admin .corex-inbox__select-cell {
@@ -335,12 +320,6 @@
 
 .corex-admin .corex-inbox__row-button em {
 	inline-size: fit-content;
-	padding-inline: var(--corex-admin-space-xs);
-	color: var(--corex-admin-warning);
-	background: var(--corex-admin-warning-soft);
-	border-radius: var(--corex-admin-radius-pill);
-	font-size: var(--corex-admin-font-xs);
-	font-style: normal;
 }
 
 .corex-admin .corex-inbox__row-button > .corex-inbox__unread {
@@ -355,33 +334,6 @@
 
 .corex-admin tr:not(.is-unread) .corex-inbox__unread {
 	display: none;
-}
-
-.corex-admin .corex-inbox__status {
-	display: inline-flex;
-	padding: var(--corex-admin-space-2xs) var(--corex-admin-space-xs);
-	color: var(--corex-admin-text);
-	background: var(--corex-admin-surface-raised);
-	border-radius: var(--corex-admin-radius-pill);
-	font-size: var(--corex-admin-font-xs);
-	font-weight: 700;
-}
-
-.corex-admin .corex-inbox__status.is-new,
-.corex-admin .corex-inbox__status.is-in_progress {
-	color: var(--corex-admin-info);
-	background: var(--corex-admin-info-soft);
-}
-
-.corex-admin .corex-inbox__status.is-replied,
-.corex-admin .corex-inbox__status.is-closed {
-	color: var(--corex-admin-success);
-	background: var(--corex-admin-success-soft);
-}
-
-.corex-admin .corex-inbox__status.is-spam {
-	color: var(--corex-admin-error);
-	background: var(--corex-admin-error-soft);
 }
 
 /* Notification-delivery badge: icon + text so the state never relies on
@@ -632,7 +584,7 @@
 	display: grid;
 	gap: var(--corex-admin-space-md);
 	margin-block-start: var(--corex-admin-space-xl);
-	padding: var(--corex-admin-space-lg);
+	padding: var(--corex-admin-space-card);
 }
 
 .corex-admin .corex-inbox-retention form {
@@ -646,7 +598,6 @@
 	padding-block-start: var(--corex-admin-space-md);
 	border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border);
 }
-
 
 @media (max-width: 480px) { /* corex-token-allow: compact mobile breakpoint */
 	.corex-admin .corex-inbox__header,
@@ -663,37 +614,7 @@
  * filters and the same table.
  */
 .corex-admin .corex-inbox__views {
-	display: inline-flex;
 	justify-self: start;
-	gap: var(--corex-admin-space-2xs);
-	padding: var(--corex-admin-space-2xs);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
-	border-radius: var(--corex-admin-radius-md);
-	background: var(--corex-admin-surface);
-}
-
-.corex-admin .corex-inbox__view {
-	min-block-size: var(--corex-admin-control-height);
-	padding-block: 0;
-	padding-inline: var(--corex-admin-space-md);
-	border: 0;
-	border-radius: var(--corex-admin-radius-sm);
-	color: var(--corex-admin-text-muted);
-	background: transparent;
-	font: inherit;
-	font-size: var(--corex-admin-font-sm);
-	cursor: pointer;
-}
-
-.corex-admin .corex-inbox__view[aria-pressed="true"] {
-	color: var(--corex-admin-text);
-	background: var(--corex-admin-surface-raised);
-	font-weight: 600;
-}
-
-.corex-admin .corex-inbox__view:focus-visible {
-	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
-	outline-offset: var(--corex-admin-focus-offset);
 }
 
 /* A notice with something to do beside what it says: "Undo". */

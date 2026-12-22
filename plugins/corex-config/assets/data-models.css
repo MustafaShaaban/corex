@@ -60,7 +60,7 @@
 /* Focus lands on <summary>; without this the ring is the
    browser's default, not ours. */
 .corex-admin .corex-data-models__card-head:focus-visible {
-	outline: var(--corex-admin-focus-width) solid var(--corex-admin-action);
+	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
 	outline-offset: var(--corex-admin-focus-offset);
 	border-radius: var(--corex-admin-radius-sm);
 }
@@ -233,31 +233,9 @@
 	gap: var(--corex-admin-space-lg);
 }
 
-.corex-admin .corex-data-models__tabs {
-	display: flex;
-	gap: var(--corex-admin-space-xs);
-	overflow-x: auto;
-	border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border);
-}
-
-.corex-admin .corex-data-models__tabs button {
-	padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);
-	color: var(--corex-admin-text-muted);
-	background: transparent;
-	border: 0;
-	border-block-end: var(--corex-admin-state-border) solid transparent;
-	font: inherit;
-	cursor: pointer;
-}
-
-.corex-admin .corex-data-models__tabs button.is-active {
-	color: var(--corex-admin-action);
-	border-block-end-color: var(--corex-admin-action);
-}
-
 .corex-admin .corex-data-models__card,
 .corex-admin .corex-data-models__workspace {
-	padding: var(--corex-admin-space-lg);
+	padding: var(--corex-admin-space-card);
 }
 
 .corex-admin .corex-data-models__workspace {
@@ -269,18 +247,6 @@
 .corex-admin .corex-data-models__workspace > header p,
 .corex-admin .corex-data-models__migration-list h3 {
 	margin-block-start: 0;
-}
-
-.corex-admin .corex-data-models__access,
-/* stylelint-disable-next-line no-descending-specificity */
-.corex-admin .corex-data-models__capabilities span {
-	padding: var(--corex-admin-space-2xs) var(--corex-admin-space-sm);
-	font-family: var(--corex-admin-font-mono);
-	font-size: var(--corex-admin-font-xs);
-	text-transform: capitalize;
-	background: var(--corex-admin-surface-alt);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
-	border-radius: var(--corex-admin-radius-pill);
 }
 
 /* What a model can be used for, in plain language. The state is carried by
@@ -326,7 +292,7 @@
 	display: grid;
 	gap: var(--corex-admin-space-lg);
 	margin-block-start: var(--corex-admin-space-lg);
-	padding: var(--corex-admin-space-lg);
+	padding: var(--corex-admin-space-card);
 }
 
 /* stylelint-disable-next-line no-descending-specificity */
@@ -401,14 +367,6 @@
 	color: var(--corex-admin-text);
 }
 
-.corex-admin .corex-data-models__access.is-allowed {
-	color: var(--corex-admin-success);
-}
-
-.corex-admin .corex-data-models__access.is-denied {
-	color: var(--corex-admin-error);
-}
-
 .corex-admin .corex-data-models__capabilities,
 .corex-admin .corex-data-models__history-head,
 .corex-admin .corex-data-models__history li {
@@ -472,7 +430,7 @@
 }
 
 .corex-admin .corex-data-models__empty {
-	padding: var(--corex-admin-space-lg);
+	padding: var(--corex-admin-space-card);
 	color: var(--corex-admin-text-muted);
 	background: var(--corex-admin-surface-raised);
 	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
@@ -596,4 +554,3 @@
 	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
 	outline-offset: var(--corex-admin-focus-offset);
 }
-

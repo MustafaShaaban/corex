@@ -13,18 +13,6 @@
 
 .corex-admin .corex-guides__search-input {
 	inline-size: min(100%, 24rem);
-	min-block-size: var(--corex-admin-control-height);
-	padding: var(--corex-admin-space-xs) var(--corex-admin-space-sm);
-	color: var(--corex-admin-text);
-	background: var(--corex-admin-surface);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
-	border-radius: var(--corex-admin-radius-sm);
-	font: inherit;
-}
-
-.corex-admin .corex-guides__search-input:focus-visible {
-	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
-	outline-offset: var(--corex-admin-focus-offset);
 }
 
 .corex-admin .corex-guides__no-results {
@@ -51,7 +39,7 @@
 }
 
 .corex-admin .corex-guides__guide {
-	padding: var(--corex-admin-space-lg);
+	padding: var(--corex-admin-space-card);
 	background: var(--corex-admin-surface-raised);
 	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
 	border-radius: var(--corex-admin-radius-md);
@@ -186,17 +174,6 @@
 .corex-admin .corex-guides__support-field textarea,
 .corex-admin .corex-guides__support-field input[type="email"] {
 	inline-size: 100%;
-	padding: var(--corex-admin-space-xs) var(--corex-admin-space-sm);
-	color: var(--corex-admin-text);
-	background: var(--corex-admin-surface);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
-	border-radius: var(--corex-admin-radius-sm);
-	font: inherit;
-	font-weight: 400;
-}
-
-.corex-admin .corex-guides__support-field input[type="email"] {
-	min-block-size: var(--corex-admin-control-height);
 }
 
 .corex-admin .corex-guides__support-field textarea {
