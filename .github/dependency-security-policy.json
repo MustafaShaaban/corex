@@ -1,22 +1,4 @@
 {
   "version": 1,
-  "exceptions": [
-    {
-      "ecosystem": "npm-root",
-      "advisoryId": "GHSA-c6wh-w8c3-cv3g",
-      "package": "glob",
-      "paths": [
-        "node_modules/glob"
-      ],
-      "severityCeiling": "moderate",
-      "exposure": "unreachable",
-      "reason": "Published 2026-12-04: glob drops an absolute `ignore` pattern when the `root` or `cwd` path contains braces, so a file the caller excluded is returned. The advisory covers every release up to 14.0.5 and names one patched release, 14.0.6. The copies Jest, test-exclude and rimraf use were moved to 14.0.7 on 2026-12-06. What is left is glob 7.2.3, the last 7.x release; npm marks the old lines as unsupported, so no 7.x fix is expected. One package asks for it: npm-packlist 3.0.0 (`glob ^7.1.6`), which @wordpress/scripts 36.1.0, installed, requires as `^3.0.0`, as does its latest release, 37.3.0. glob 14 cannot stand in for it: npm-packlist 3 calls `glob( pattern, options, callback )`, and glob has returned a promise and taken no callback since 9.0.0.",
-      "control": "npm-packlist calls glob in one place, `globFiles()`, with `{ dot: true, cwd: this.path, nocase: true }`. It never passes `ignore` or `root`, and the defect is in how an `ignore` pattern is applied, so the flawed code is not reached. npm-packlist is loaded by one file, `scripts/plugin-zip.js` in @wordpress/scripts, and no script in package.json, no workflow under .github/ and no file under scripts/ runs `wp-scripts plugin-zip`: CoreX packages a release with scripts/build-shared-host-dist.mjs, which imports neither package. Nothing under node_modules ships.",
-      "owner": "Corex maintainers",
-      "reviewAfter": "2027-02-28",
-      "upstreamTrigger": "Remove when @wordpress/scripts stops depending on a release of npm-packlist that asks for glob 7, so that a lockfile update drops node_modules/glob 7.2.3. Re-argue instead of renewing if CoreX starts running `wp-scripts plugin-zip`, or if another package in the tree asks for glob 7 and passes it an `ignore` option.",
-      "range": "<=14.0.5",
-      "url": "https://github.com/advisories/GHSA-c6wh-w8c3-cv3g"
-    }
-  ]
+  "exceptions": []
 }

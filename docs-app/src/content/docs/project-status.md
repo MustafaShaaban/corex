@@ -116,11 +116,10 @@ Two entries stood under *Known open items* in v0.39.0 and no longer do. They are
 because "was this ever a problem, and how was it dealt with" is a fair question to ask of a project
 you are evaluating.
 
-### Dependency advisories: one bounded exception
+### Dependency advisories: none open, no exception
 
 `npm run verify:dependencies` reports **PASS** across Composer, the root npm workspace and the
-docs-site npm workspace as of 2026-12-10: zero findings in Composer and the docs site, and in the
-root, **one finding covered by one exception**. Three more left the list when GitHub withdrew their
+docs-site npm workspace as of 2026-12-22: **zero findings and no exception**. Three left the list when GitHub withdrew their
 advisories: `sprintf-js` (GHSA-hp3w-g68c-fv3c) on 2026-10-22, `braces` (GHSA-vfj7-8cjw-p6xm) on
 2026-10-23 and `deepmerge` (GHSA-gcqx-w48m-w2h4) on 2026-11-16. Ten advisories published since 2026-10-23 (twelve findings) were closed on 2026-10-25 with patched releases
 inside the ranges their parents already accept (`body-parser`, `fast-uri`, `serialize-javascript` and `zod`
@@ -133,17 +132,14 @@ findings were closed with patched releases (`cross-spawn`, `minimatch`, `glob` 1
 `http-proxy-middleware`, `fast-xml-parser` and `ws`, the last with an override for the copy `@php-wasm/node`
 pins), `glob` 7 became an exception, and the `simple-git` four were renewed (DECISIONS #732). Later the same
 day the four were removed for good: `@wordpress/env` moved from 11.16.0 to 12.3.0, which depends on
-`simple-git` 4, and the tree no longer holds `simple-git` 3 (DECISIONS #734). Three moderate advisories against `css-what` published on 2026-12-10 (GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4 and GHSA-9j36-46c5-8qff, in both npm trees) were closed on 2026-12-10 with an override to the patched 8.1.0 (DECISIONS #743).
+`simple-git` 4, and the tree no longer holds `simple-git` 3 (DECISIONS #734). Three moderate advisories against `css-what` published on 2026-12-10 (GHSA-2xp8-p559-r942, GHSA-4x64-245j-54h4 and GHSA-9j36-46c5-8qff, in both npm trees) were closed on 2026-12-10 with an override to the patched 8.1.0 (DECISIONS #743). Six more, published from 2026-11-19 to 2026-12-15 (`fpdi` and `phpdotenv`, two each, which ship to sites; `semver` and
+`parse5` in both npm trees, which do not), were closed on 2026-12-22 with patched releases, `parse5` in the root by an
+override, and the `glob` 7 exception was deleted, because its advisory now covers `glob` 14.0.0 to 14.0.5 only
+(DECISIONS #749).
 That date matters. An advisory is
 published by somebody else against a tree that did not move, so this is a measurement, not a
 property — on 2026-10-06, with nothing changed here, the gate failed on thirteen advisories, eleven of them
 published on 2026-10-05 or 2026-10-06.
-
-The one that is left has no release this tree can take:
-
-| Package | Advisory | Why it cannot be closed |
-|---|---|---|
-| `glob` 7.2.3 | GHSA-c6wh-w8c3-cv3g (moderate) | The only patched release is 14.0.6 and the 7.x line is unsupported. `npm-packlist` 3, which `@wordpress/scripts` requires, calls glob 7's callback form. It never passes the `ignore` option the defect is in, and only `wp-scripts plugin-zip` loads it, which CoreX does not run. Review by 2027-02-28. |
 
 **The four `simple-git` exceptions are gone, with the release they were for.** Two were rated critical
 (GHSA-x6jw-m9v5-85vh, GHSA-v5rq-49vh-5v5c) and two high (GHSA-g4wm-2vf7-vfgr, GHSA-858h-whjf-mvg5), and

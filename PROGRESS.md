@@ -40,6 +40,10 @@ additionally segfaults at shutdown on Windows/PHP 8.3 ZTS — it does so on an u
 
 ## In flight
 
+**Dependency advisories, 2026-12-22 (DECISIONS #749).** Six more turned "Validate dependency advisories" red: `fpdi` and
+`phpdotenv` (two each, both ship to sites), `semver` and `parse5` (build and test tooling). All closed with patched
+releases; the policy file holds no exception. Branch `fix/dependency-advisories-2026-12-22`.
+
 **Dependency advisories, 2026-12-10 (DECISIONS #743).** Three moderate `css-what` advisories published that morning
 turned "Validate dependency advisories" red on `main` and every PR. Both npm trees take the patched 8.1.0 through an
 override; the gate passes again. Branch `fix/css-what-advisories`.
@@ -1338,8 +1342,8 @@ Each is stated with the file that records it in [`PROJECT-STATUS.md`](PROJECT-ST
   block styles for CoreX blocks that are not on the page; a real 404 does not. Structurally
   unreachable from here — `wp_should_load_separate_core_block_assets()` returns false on `is_admin()`
   before its own filter runs. Measured in DECISIONS #222.
-- One bounded dependency exception, with a named upstream trigger: `glob` 7.2.3 under `npm-packlist` 3
-  (GHSA-c6wh-w8c3-cv3g, moderate, not reached; DECISIONS #732), reviewed by 2027-02-28. The four on
+- No bounded dependency exception is left (2026-12-22, DECISIONS #749). The last, `glob` 7.2.3 (DECISIONS #732), was
+  deleted when its advisory was narrowed to `glob` 14.0.0 to 14.0.5. The four on
   `simple-git` and its argument parser, two of them rated critical, were deleted on 2026-12-06 when
   `@wordpress/env` 12 brought `simple-git` 4 (DECISIONS #734). The `sprintf-js`, `braces` and `deepmerge`
   exceptions were removed when GitHub withdrew their advisories (2026-10-22, 2026-10-23, 2026-11-16).
