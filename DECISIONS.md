@@ -24058,6 +24058,27 @@ builder's proposals. Built and reviewed by Claude agents; Codex is paused.
   ("إيقاف التبويبات مؤقتًا") does not hold the visible words ("إيقاف مؤقت") as one phrase, for the native reviewer to judge
   against WCAG 2.5.3.
 
+## #754 -- Spec 136 slice 8a: the modal holds blocks, on parts the drawer shares
+
+**Date:** 2026-12-22. **Spec:** 136 slice 8a (FR-037 to FR-039), design D-2 (#737). **Decided:** by the wave 1 session on
+the builder's proposals. Built and reviewed by Claude agents; Codex is paused.
+
+- **Two pull requests, the modal and then the drawer** (8a, 8b). `DialogMarkup`, `shared/dialog.js`, `players.js`,
+  `dialog-edit.js`, `dialog-content.js` and the `dialog-panel` mixin are built once for both.
+- **Closing stops what plays, and only a player is reset.** Resetting a captcha, a payment, a booking or a call loses what
+  a person did in it. A frame is a player when WordPress embedded it as a video, when it asks for protected media or
+  picture in picture, or when its host is on a short list; one that asks for the camera or the microphone is a call and
+  is not. Asking for `autoplay` alone proves nothing: Turnstile does. A player nothing is known of plays on; the guide
+  says how to make it known.
+- **A reset takes the frame out of the page and puts it back on opening.** Giving it its address again adds a step to the
+  browser's history and can start it behind the closed dialog.
+- **Silent videos that play by themselves play again on opening**, not under reduced motion.
+- **Closing an outer dialog closes the ones inside it**: one left open is not drawn and keeps the page from answering.
+- **An old text becomes one paragraph**, or the blocks WordPress makes of it when it holds lists or paragraphs.
+- **The editor puts no starter paragraph in a dialog**, so opening an old one with a title alone leaves nothing to save.
+- **In a parity fixture any root may carry the block's class**, not only the first: a dialog's button comes before it.
+- **Left as it was, with no design:** the look of the button that opens the dialog, and of a form's fields in it.
+
 ## #770 -- CoreX's agents run on Opus 5.6 and Sonnet 5.6, pinned by full id
 
 **Date:** 2026-12-22. **Decided:** by the owner, in session, that CoreX takes the two models Anthropic released on
