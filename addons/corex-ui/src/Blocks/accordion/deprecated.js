@@ -12,6 +12,7 @@
  */
 import { createBlock } from '@wordpress/blocks';
 import metadata from './block.json';
+import { oldTextToBlocks } from '../shared/old-text';
 
 /**
  * @param {Array<Object>|string|undefined} raw The old `items`: a list, or one `Question | Answer` per line.
@@ -38,21 +39,17 @@ function itemsOf( raw ) {
 
 /**
  * @param {Array<{title?: string, content?: string}>|string} items The old items.
- * @return {Array<Object>} One accordion item per old item, none left out; its answer as a
- *                         paragraph, or nothing when it had none.
+ * @return {Array<Object>} One accordion item per old item, none left out; its answer as
+ *                         blocks (`shared/old-text.js`), or nothing when it had none.
  */
 export function itemsToBlocks( items ) {
-	return itemsOf( items ).map( ( item ) => {
-		const answer = String( item?.content ?? '' );
-
-		return createBlock(
+	return itemsOf( items ).map( ( item ) =>
+		createBlock(
 			'corex/accordion-item',
 			{ question: String( item?.title ?? '' ) },
-			answer.trim() === ''
-				? []
-				: [ createBlock( 'core/paragraph', { content: answer } ) ]
-		);
-	} );
+			oldTextToBlocks( String( item?.content ?? '' ) )
+		)
+	);
 }
 
 export const savedAsItems = {

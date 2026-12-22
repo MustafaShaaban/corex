@@ -9952,11 +9952,11 @@ msgid "CTA label"
 msgstr "نص زر الإجراء"
 
 #: addons/corex-ui/src/Blocks/shared/title-help.js
-msgid "Without a title, a screen reader names this dialog by its trigger label."
+msgid "Without a title, a screen reader names this dialog by its button label."
 msgstr "دون عنوان، يسمّي قارئ الشاشة هذه النافذة بنص زر فتحها."
 
 #: addons/corex-ui/src/Blocks/shared/title-help.js
-msgid "Without a title or a trigger label, a screen reader names this dialog “Open”, which says nothing of what it holds. Give it a title."
+msgid "Without a title or a button label, a screen reader names this dialog “Open”, which says nothing of what it holds. Give it a title."
 msgstr "دون عنوان أو نص لزر الفتح، يسمّي قارئ الشاشة هذه النافذة «فتح»، وهذا لا يقول شيئًا عمّا تحتويه. أعطها عنوانًا."
 
 #: addons/corex-ui/src/Blocks/stat/index.js
@@ -15003,10 +15003,11 @@ msgctxt "block title"
 msgid "Corex Modal"
 msgstr "نافذة منبثقة Corex"
 
+# Drafted 2026-12-22 (spec 136 slice 8a); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/modal/block.json
 msgctxt "block description"
-msgid "An accessible dialog opened by a trigger button — native <dialog>, focus-trapped, ESC and backdrop to close, degrades without JS (dynamic)."
-msgstr "نافذة حوار سهلة الوصول يفتحها زر: عنصر <dialog> أصلي، مع حصر التركيز داخلها، والإغلاق بمفتاح ESC أو بالنقر على الخلفية، وتبقى قابلة للاستخدام دون JS (ديناميكي)."
+msgid "A button that opens a dialog holding any blocks: text, an image, a form, a video."
+msgstr "زر يفتح نافذة حوار تحتوي على أي مكوّنات: نص أو صورة أو نموذج أو فيديو."
 
 #: addons/corex-ui/src/Blocks/posts/block.json
 msgctxt "block title"

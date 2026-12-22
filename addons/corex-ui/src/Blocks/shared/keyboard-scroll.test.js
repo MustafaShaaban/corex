@@ -12,6 +12,7 @@ const OVERFLOWS = { scrollHeight: 900, clientHeight: 200 };
 let dialog;
 let body;
 let boxChanged;
+let contentChanged;
 
 /**
  * Give the body the heights a browser would have measured.
@@ -57,6 +58,7 @@ beforeEach( () => {
 	dialog = document.querySelector( 'dialog' );
 	body = document.querySelector( '.body' );
 	boxChanged = undefined;
+	contentChanged = undefined;
 	window.ResizeObserver = class {
 		constructor( callback ) {
 			this.callback = callback;
@@ -64,6 +66,8 @@ beforeEach( () => {
 		observe( element ) {
 			if ( element === body ) {
 				boxChanged = this.callback;
+			} else if ( element === body.firstElementChild ) {
+				contentChanged = this.callback;
 			}
 		}
 	};
@@ -140,6 +144,17 @@ describe( 'the body of a dialog block', () => {
 		boxChanged();
 
 		expect( stop() ).toEqual( NOT_A_STOP );
+	} );
+
+	it( 'becomes a stop when what it holds grows and its own box does not (an answer opened in a drawer)', () => {
+		body.innerHTML = '<details><summary>Hours</summary></details>';
+		measureAs( FITS );
+		keepInReachOfTheKeyboard( dialog, body )();
+
+		measureAs( OVERFLOWS );
+		contentChanged();
+
+		expect( stop().tabindex ).toBe( '0' );
 	} );
 
 	it( 'is read when asked, where the browser cannot watch its box', () => {

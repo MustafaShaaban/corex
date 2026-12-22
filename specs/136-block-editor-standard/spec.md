@@ -572,7 +572,8 @@ One pull request each, test first, merged into `main` on green. "Rests on" names
 | 6a | Tabs hold blocks and behave as tabs | FR-033, FR-034, FR-039 | 3 | VI, VIII | nothing |
 | 6b | Tabs advance by themselves, with Pause | FR-035 | 6a, D-1 approved | VI | nothing |
 | 7 | Carousel slides hold blocks | FR-036, FR-039 | 3 | VI, VIII | nothing |
-| 8 | Modal and drawer hold blocks | FR-037 to FR-039 | 3, D-2 approved | VI, VIII | nothing |
+| 8a | The modal holds blocks, on parts the drawer shares (DECISIONS #754) | FR-037 to FR-039 | 3, D-2 approved | VI, VIII | nothing |
+| 8b | The drawer holds blocks, on the same parts | FR-037 to FR-039 | 8a, D-2 approved | VI, VIII | nothing |
 | 9 | The hero | FR-050 to FR-057 | 3, D-3 approved (approved 2026-11-23), D-3a approved for FR-057 (approved 2026-11-23, DECISIONS #681) | V, VI, VIII | nothing |
 
 Slices 1, 3, 4, 5, 6a and 7 show nothing that is not already approved or WordPress's own, and are built while

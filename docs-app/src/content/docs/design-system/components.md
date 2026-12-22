@@ -23,8 +23,8 @@ async feedback after a form submit or AJAX action.
 
 ### Modal / dialog — `corex/modal`
 A trigger button + a native `<dialog>` (focus-trap, ESC, and `::backdrop` for free), labelled by its heading,
-with a close button. **Attributes:** `title`, `triggerLabel`, `content`. Degrades without JS (the content stays
-in the DOM). **Use** for a focused, interruptive task or confirmation. **Don't use** for content that should be
+with a close button. It holds any blocks; its header stays while they scroll. **Attributes:** `title`,
+`triggerLabel`. Without JS the panel is in the page. **Use** for a focused, interruptive task or confirmation. **Don't use** for content that should be
 on the page, or for non-essential interruptions.
 
 ## Navigation

@@ -15,13 +15,13 @@ describe( 'the help under a dialog block’s Title field', () => {
 		).toBeUndefined();
 	} );
 
-	it( 'says the trigger label stands in, when there is one and no title', () => {
+	it( 'says the button label stands in, when there is one and no title', () => {
 		expect(
 			titleHelp( { title: '', triggerLabel: 'Read the terms' } )
-		).toMatch( /trigger label/ );
+		).toMatch( /button label/ );
 	} );
 
-	it( 'asks for a title when there is no trigger label either', () => {
+	it( 'asks for a title when there is no button label either', () => {
 		expect( titleHelp( { title: '', triggerLabel: '' } ) ).toMatch(
 			/Give it a title/
 		);
