@@ -207,12 +207,14 @@ a bar at the foot of the screen, with the part being read marked.
 - **FR-023**: It MUST be a `nav` with a name an editor can change ("On this page" by default) and plain links. The part
   being read has `aria-current="location"` and nothing else has it.
 - **FR-024**: A part is being read while the reading line is inside it. The line stands at a share (`readingLine`) of the free height
-  between what is fixed at the top of the window and the bar. What is fixed at the top is one property, the token `pageTop`,
-  0 by default: a theme with a sticky header sets it to the header's height, and CoreX's own theme does. Between two listed
+  between what is fixed at the top of the window and the bar. What is fixed at the top is one page-level token,
+  `settings.custom.page.top`, so that every block and every listed part can read it. It is 0 by default: a theme with a sticky
+  header sets it to the header's height, and CoreX's own theme does. Between two listed
   parts nothing is marked.
 - **FR-025**: With "While its parts are read", the bar MUST show from the moment the first listed part reaches the reading line until
-  the last listed part has passed it. While it is away its links stay in the page for the keyboard and a screen reader, and it
-  shows as soon as the focus enters it, so nobody loses what a page without scripts gives them.
+  the last listed part has passed it. While it is away it is clear (`opacity: 0`) and takes no press (`pointer-events: none`), its
+  links stay in the page for the keyboard and a screen reader, and it shows as soon as the focus enters it, so nobody loses
+  what a page without scripts gives them. "Do not show" on small screens is different: there it is not displayed at all.
 - **FR-026**: When the names do not fit on one line in the space there is, whatever the screen, the bar MUST become one
   button with the current part's name (its own name when none is current), or not show, by the setting. The button has
   `aria-expanded`. Its list opens above it (below it under the header), closes on a choice, on Escape and on a press
@@ -220,52 +222,55 @@ a bar at the foot of the screen, with the part being read marked.
 - **FR-027**: "Under the header" MUST be a row where the editor put the block, which then stays below a sticky header or at
   the top of the window.
 - **FR-028**: Choosing a link MUST use the browser's own move to the anchor, so the address changes and Back works. The part lands below
-  `pageTop` and below a row under the header (`scroll-margin-block-start` on the listed parts). The next press of Tab MUST go
+  `page.top` and below a row under the header (`scroll-margin-block-start` on the listed parts). The next press of Tab MUST go
   on from that part in the three browsers; where a browser does not do so, the script moves the focus. CoreX adds no gliding
   of its own under reduced motion.
 - **FR-029**: While the bar floats, the page MUST have `scroll-padding-block-end` of the bar's height, its offset and a gap, so no
   focused control is hidden by it (WCAG 2.4.11). The height changes when a name takes two lines and when the bar turns into a
-  button, so the script writes the measured height to a property; the tokens' sum stands until then. A test MUST cover a name
-  on two lines.
+  button, so the script writes the measured height to a property; the tokens' sum stands until then. A test MUST cover a name on two lines.
 - **FR-030**: Text in the bar MUST be at least 4.5 to 1 and the current part's ground at least 3 to 1 against the bar. The
   default bar is opaque, so what is under it does not matter. The docs MUST give the rule for a client theme that makes the
   bar translucent: mix its ground over white and over black, and both results must pass. A blur does not count.
 - **FR-031**: A link whose anchor is not on the page MUST NOT show. The server looks in the parsed blocks of the entry, with synced
   patterns resolved: the anchor setting and the id in a block's saved markup. It cannot see a part that comes from a template,
-  a template part or a block that prints its own anchors (a list grouped by year, spec 149). So when the section navigation
-  stands outside the entry, or the entry holds a block that declares anchors of its own, every link is printed, and the script
-  takes away the ones that lead nowhere. Fewer than two links left means no `nav` at all.
+  a template part or the headings of a list grouped by year (spec 149 slice 9). So when the section navigation
+  stands outside the entry, or the entry holds a Query Loop grouped by year, every link is printed, and the script takes away
+  the ones that lead nowhere. Fewer than two links left means no `nav` at all.
 - **FR-032**: With scripts off the block MUST be a plain wrapping row of links in the flow of the page. Where the browser says scripts
   are on (`@media (scripting: enabled)`), CSS alone floats the bar from the first paint, so nothing jumps, and keeps it clear
-  until the script has said whether it shows. When the script has not said so within two seconds, the bar shows and stays: a
-  script that failed never takes the links away.
+  until the script has said whether it shows. When the script has not said so within two seconds, the bar shows: a script
+  that failed never takes the links away, and one that comes late takes over from there. The wait is a delay and not a
+  movement, so it is the same under reduced motion.
 - **FR-033**: It is not printed. It stands below dialogs and the phone menu.
 - **FR-034**: In the editor's canvas the floating bar is drawn in the flow, with a line that says where it will stand.
 - **FR-035**: The names in the button and in the list MUST go on to a second line rather than be cut.
 - **FR-036**: Moving in and out is a fade, with no movement, and none under reduced motion.
 - **FR-037**: At 320, 375 and 1280px the bar MUST NOT overlap the Assistant's button when both are on the page. The bar yields: it reads
-  one property, the room kept free at the end of the screen's foot (0 by default), stays centred while it fits beside that
-  room, and otherwise moves towards the start and turns into its button. The Assistant only sets the property. The rule
+  one property on the page's root, `--corex-foot-end-room` (0 by default), the room kept free at the end of the screen's foot; it stays centred while it fits beside that
+  room, and otherwise moves towards the start and turns into its button. The Assistant's stylesheet only sets that property on `:root`. The rule
   belongs to corex-ui, and another fixed button can set the same property.
 
 ### The contents list (G-017, #761)
 
 - **FR-040**: A block `corex/contents-list` MUST list the second-level headings of the entry it stands in, in order, each a link to its
   heading. They are the `core/heading` blocks of level 2 in the entry's parsed blocks, at any depth, with synced patterns
-  resolved; the entry is never rendered a second time to find them. A heading that a block prints itself, or that is typed in a
+  resolved, but not inside something that can be closed (tabs, an accordion, a modal, a drawer, WordPress's Details) or a block
+  that WordPress hides; the entry is never rendered a second time to find them. The script takes away a link whose heading is
+  not displayed. A heading that a block prints itself, or that is typed in a
   Classic or Custom HTML block, is not listed, and the block's help says so. The list's title is typed in place ("On this
   page" by default).
 - **FR-041**: It MUST print nothing with fewer than three headings. The number is a setting ("At least").
 - **FR-042**: A heading keeps the anchor an editor gave it. One without gets an id when the heading block is drawn, made from its
   words with the prefix `section-`, so it cannot meet an id of the template, unique on the page and the same on every view. It
-  is never written to the content. Ids are added only on a page that has a contents list.
+  is never written to the content. Each listed heading lands below `page.top`, as FR-028. Ids are added only on a page that has a contents list.
 - **FR-043**: The block MUST stand before the text in the page's order, which is also the order a screen reader and a phone
   need. A layout places it beside the text with a grid. In a template where it comes after the text, it lists only the
   headings that already have an anchor, and the editor says why.
 - **FR-044**: From `wideWidth` up it MUST show open and stay in view beside the text, scrolling inside itself when it is taller than the
   window. Below, it MUST be one closed line that opens in place, with and without scripts. It is one `details` element. On a
-  wide screen CSS shows its content from the first paint, and the script sets it open and takes its title out of the keyboard's
-  path, so a screen reader does not hear "collapsed" over a list that shows. With scripts off on a wide screen that word is
+  wide screen CSS shows its content from the first paint, and the script sets it open, takes its title out of the keyboard's
+  path and stops a press on the title from closing it, so a screen reader does not hear "collapsed" over a list that shows.
+  When the window becomes narrower than `wideWidth`, it closes the line and gives the title back. With scripts off on a wide screen that word is
   heard and the title stays a stop that does nothing visible: accepted, because the list is there.
 - **FR-045**: The heading being read MUST be marked by the same script and rule as FR-023 and FR-024.
 - **FR-046**: "Show the minutes left", off by default, MUST show the minutes left under the title: the words of the entry still below
@@ -300,7 +305,8 @@ a bar at the foot of the screen, with the part being read marked.
 ### Pictures and copyright (G-016, G-019)
 
 - **FR-070**: `corex/gallery` and `corex/team` MUST save a library picture's id with its address and print it with
-  `wp_get_attachment_image()`, with `sizes` worked out from the block's columns, keeping today's classes, alternative text and
+  `wp_get_attachment_image()`, with `sizes` worked out from the least column width of the block's grid (both
+  grids fill the row by themselves and have no number of columns), keeping today's classes, alternative text and
   lazy loading, and still passing through the filter `corex_media_optimize_image`. As the hero does (`HeroImage.php`), it MUST
   first check with `wp_image_file_matches_image_meta()` that the id is that picture: an imported id may be another one. A
   picture saved without an id, or with one that does not match, prints as today, until it is picked again. The gallery's editor
@@ -318,8 +324,9 @@ a bar at the foot of the screen, with the part being read marked.
 
 | Block | Tokens (`settings.custom.<block>.*`) and defaults |
 |---|---|
-| `sectionNav` | `background` primary, `color` surface, `backgroundCurrent` surface, `colorCurrent` primary, `border` 1px at 28% of the text colour, `radius` 999px, `listRadius` 1rem, `gap` 0.25rem, `padding` 0.5rem, `offset` 1.5rem, `itemHeight` 2.75rem, `shadow` the large preset, `fade` 150ms, `readingLine` 0.33, `pageTop` 0px; `rowHeight` 3.25rem, `rowBackground` surface, `rowLine` border, `rowLineCurrent` accent, `rowMark` 3px |
+| `sectionNav` | `background` primary, `color` surface, `backgroundCurrent` surface, `colorCurrent` primary, `border` 1px at 28% of the text colour, `radius` 999px, `listRadius` 1rem, `gap` 0.25rem, `padding` 0.5rem, `offset` 1.5rem, `itemHeight` 2.75rem, `shadow` the large preset, `fade` 150ms, `readingLine` 0.33; `rowHeight` 3.25rem, `rowBackground` surface, `rowLine` border, `rowLineCurrent` accent, `rowMark` 3px |
 | `contentsList` | `color` ink-soft, `colorCurrent` ink, `lineColor` border, `lineColorCurrent` accent, `lineMark` 3px, `foldedHeight` 3rem, `background` none, `padding` 0, `radius` 0, `offset` 1.5rem, `readingLine` 0.33; `wideWidth` 1024px (`theme.json` only) |
+| `page` | `top` 0px: read by both blocks and by every part they link to |
 | `authorBox` | `background` surface-alt, `padding` 1.5rem, `radius` 1rem, `pictureSize` 4rem, `gap` 1.25rem |
 
 - **FR-082**: A fixture theme MUST override each token and a browser test MUST prove each one changes what renders (spec 149
@@ -368,7 +375,7 @@ line under an article's title and the related cards are in the approved visitor 
   progress bar, Previous and Next, the featured post and the category links of US-BLG-01. They belong to the theme's
   redesign.
 - A byline under the title: WordPress has the date, author and reading time blocks.
-- The SEO add-on (spec 144), the people record (spec 143), a list grouped by year (gap G-061, not planned yet).
+- The SEO add-on (spec 144), the people record (spec 143), a list grouped by year (gap G-061, spec 149 slice 9).
 - The eleven other blocks of G-003 whose editors are still pending, and the account block's editor. They are this spec's last
   slice by #701 and are written as an amendment before they are built (slice 9).
 
