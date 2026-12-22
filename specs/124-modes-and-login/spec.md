@@ -399,8 +399,9 @@ Production: gone, and Settings > Reading unchanged.
   *Amended 2026-12-22 (DECISIONS #773):* while failed sign-ins are not limited, a lockout that has not ended blocks
   nobody and MUST read as not applied. It keeps its release, and is not counted as active.
 - **FR-018**: In Development and Staging, HTTPS, debug output and search engines MUST be shown under "Before going
-  live" with their state and left out of the counts on the Overview, the Operations Overview tab and Insights; the
-  launch gate MUST still evaluate every check; no check text may call the site "production" outside Production.
+  live" with their state and left out of the counts on the Overview, the Operations Overview tab and Insights, and they
+  MUST raise no notice; the launch gate MUST still evaluate every check, and a check it blocks on MUST say so; no check
+  text may call the site "production" outside Production. (Amended in slice 11, DECISIONS #777.)
 - **FR-019**: The values stored for a sign-in attempt MUST be keyed with a key specific to the site; attempts stored
   before the update MUST keep counting until they age out.
 - **FR-020**: Nothing CoreX shows, sends or stores about a sign-in attempt (notifications, attempt records, activity log,
