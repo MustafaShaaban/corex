@@ -432,7 +432,7 @@ its scrolled look, so that the header matches my design without copying the head
 
 - **FR-046**: The theme MUST define the token `settings.custom.header.scrollDistance`, `8px` by default, which
   WordPress prints as `--wp--custom--header--scroll-distance`. A child theme sets it in its own `theme.json`.
-- **FR-047**: `theme/assets/js/corex-navigation.js` MUST read the distance from that property on the page's
+- **FR-047**: `theme/assets/js/corex-navigation-sticky.js` (`corex-navigation.js` until DECISIONS #792) MUST read the distance from that property on the page's
   root element when it starts, and swap a transparent or sticky header to its scrolled state once the page has
   scrolled past it, where it uses the fixed `SCROLL_THRESHOLD` of 8 today. Pixels only: a missing value (a theme
   at `v0.48.1`, which has no such token), another unit, a negative number or anything that is not a number is

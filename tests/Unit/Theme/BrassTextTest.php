@@ -159,7 +159,7 @@ it('draws the newsletter button\'s label and the mega menu badge in the on-accen
     $onAccent = 'color: var(--wp--custom--color--on-accent, var(--wp--preset--color--inverse));';
 
     expect((string) file_get_contents(ThemeContract::root() . '/plugins/corex-blocks/src/blocks/newsletter-signup/style.scss'))->toContain($onAccent)
-        ->and((string) file_get_contents(ThemeContract::root() . '/theme/assets/css/corex-navigation.css'))->toContain($onAccent);
+        ->and((string) file_get_contents(ThemeContract::root() . '/theme/assets/css/corex-navigation-saved.css'))->toContain($onAccent);
 });
 
 // FR-007: block markup gives text the darker brass at every size. The type scale is fluid, so a size
@@ -195,7 +195,7 @@ it('finds a brass label in a rendered button whose colours are placeholders in i
 // The corporate header's top bar is `surface-strong`, where brass is 2.65:1 in light: its links ring in
 // `primary` (tests/Fixtures/Theme/contrast-focus-matrix.json, `light-focus-topbar`).
 it('rings the links of the corporate header\'s top bar in primary', function () {
-    $rules = brass_text_rules((string) file_get_contents(ThemeContract::root() . '/theme/assets/css/corex-navigation.css'));
+    $rules = brass_text_rules((string) file_get_contents(ThemeContract::root() . '/theme/assets/css/corex-navigation-saved.css'));
     $ring = array_values(array_filter(
         $rules,
         static fn (array $rule): bool => str_contains($rule['selector'], '.corex-header__topbar a:focus-visible'),

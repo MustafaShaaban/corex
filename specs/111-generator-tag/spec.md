@@ -216,7 +216,7 @@ home page, and matches a plain WordPress site's home page not at all.
   because every scanner already reads it. A site may carry several; scanners match each by its
   content.
 - **Scanners accept a technology with a public website and real use.** CoreX has a public repository
-  and documentation site (`https://mustafashaaban.github.io/corex/`). Whether the number of public
+  and documentation site (`https://corex-docs.mustafashaaban.com/`). Whether the number of public
   CoreX sites meets a maintainer's threshold is theirs to decide; the open list asks for ten or more
   (`contracts/detection-rule.md`).
 - **Wappalyzer's own list is no longer public.** Its repository was made private in 2023 and new

@@ -40,6 +40,24 @@ additionally segfaults at shutdown on Windows/PHP 8.3 ZTS — it does so on an u
 
 ## In flight
 
+**Two lanes since 2026-12-22 (owner: Blackstone has priority, the revamp runs beside it, both kept in sync).** Every
+slice of both merges into `main` first, and each lane merges `origin/main` before it opens a pull request.
+
+| Lane | Works in | DECISIONS | Now |
+|---|---|---|---|
+| Blackstone gaps (first) | `addons/corex-ui/`, `theme/`, `plugins/corex-blocks/`, specs 136 and 149, the gap table below, `release/gap-line` | #749 to #769 | spec 136 slices 8 and 9, then `v0.49.0` |
+| Revamp | `plugins/corex-config/`, the login and modes code of `plugins/corex-core/`, spec 124 | #771 to #789 | the design of spec 124 slice 10, which blocks a tag from `main` (#628) |
+| Public hosts | specs 130 to 132 (ROADMAP section 13) | numbers already in their pull requests | the docs host |
+
+The lanes meet at a `main` that can be tagged: then a wave ships from `main` and the line closes (#651, point 4). To
+settle before `v0.49.0`: spec 136's hero uses spec 134's band tokens, which `release/gap-line` does not carry. A lane
+that needs a file of another lane agrees it with that lane first; the front-end size budget is one such case.
+
+**The header's page weight, 2026-12-22 (#564, DECISIONS #792).** The header's stylesheet and script are a main file and
+five parts, loaded by what the page's markup holds, so a plain page went from 39,267 to 14,745 bytes of CoreX CSS and
+JavaScript. A slice that adds header rules puts them in the part they belong to, or a new one, never in the main file
+unless every header needs them. It changes spec 137's files, so `release/gap-line` takes it with spec 137.
+
 **Dependency advisories, 2026-12-22 (DECISIONS #749).** Six more turned "Validate dependency advisories" red: `fpdi` and
 `phpdotenv` (two each, both ship to sites), `semver` and `parse5` (build and test tooling). All closed with patched
 releases; the policy file holds no exception. Branch `fix/dependency-advisories-2026-12-22`.
@@ -262,9 +280,23 @@ and approved first, a spec ends in slices, and nothing merges without the review
   #456, DECISIONS #617 to #619: merged into `main` 2026-12-22 (`be500a50`), unreleased. Reviewed again 2026-12-22 and its findings fixed (a listener that fails no
   longer leaves the claim unsettled; older zone names; a `required_if` field written with a hyphen or a capital;
   the order of the answers).
-- **Spec 130, the docs on their own host**, draft (DECISIONS #620, ROADMAP §13 "Public hosts"). Waits on three
-  steps outside the repository: verify the domain on GitHub, point `corex-docs` at `mustafashaaban.github.io`
-  as DNS only, then set the custom domain.
+- **Three drawings wait for the owner (2026-12-22), and nothing of them is built:** spec 124 slice 10 (login
+  protection; it blocks a tag from `main`, #628), spec 124 slices 8, 9 and 11 (modes, messages for visitors,
+  hardening), and **spec 154**, the landing page of `corex.mustafashaaban.com` (`specs/154-product-site/spec.md`,
+  draft). Measured for 154: the site cannot be committed here, because `sites/**` belongs to clients and no release
+  may carry a file there, so it gets its own repository.
+- **Spec 130, the docs on their own host** (DECISIONS #620, #622, ROADMAP §13 "Public hosts"). Slice 1 is
+  branch `spec/130-docs-own-host` (2026-11-12): the docs build reads its address from GitHub Pages and the
+  published site is checked after every deploy; merged 2026-12-22 (#464). The switch was made the same day, on the
+  owner's yes: the docs are at `https://corex-docs.mustafashaaban.com/` with HTTPS enforced, and an old
+  `github.io/corex/` address redirects to the same page (the docs workflow's own check passed). Slice 2, branch
+  `spec/130-slice-2`: the admin's links, the README and the docs build's defaults name the new address. One step is
+  left for the owner, `switch.sh`'s first stage: verify `mustafashaaban.com` on GitHub. The other four hosts still
+  reach the owner's server through Cloudflare's proxy.
+- **Specs 131 and 132, the staging host and the update channel**, drafts (DECISIONS #623, #624, #791, ROADMAP §13 "Public
+  hosts" steps 2 and 4). The owner's server was read on 2026-12-22 and fits both. Slice 1 of each waits for his go-ahead to
+  change the server and to put Cloudflare Access in front of staging. CI then installs each push to `main` on staging after
+  his watched installation, and a release tag's package reaches `corex-updates.mustafashaaban.com` by the server's own fetch.
 - **Spec 110, deploy to production from the local admin**, draft PR #417: waits on the owner's three questions.
 - **Lead left by this pass, not built:** the Settings guide still asks for "Manage settings", so a holder of the
   view ability does not see it (a guide takes one capability).

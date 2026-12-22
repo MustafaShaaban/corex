@@ -20841,6 +20841,88 @@ would cut the line from a requirement ID to its tests and decisions. *A Claude d
 in-app agents already carry a model and effort each, and their results come back to the session that checks
 them.
 
+## #622 -- The docs build reads its address from GitHub Pages, so the custom domain can be set in any order
+
+**Date:** 2026-11-12. **Branch:** `spec/130-docs-own-host`. **Mode:** Deployment. **Asked by:** the owner ("start
+using the new domains and deploy to it, auto deploy and handle these things").
+
+**Why.** Spec 130's switch had an order: the docs build is made for one address (`mustafashaaban.github.io` under
+`/corex`), and a site built for a subpath breaks when served from a domain's root. The build address lived in two
+environment defaults, so the build had to change in the same minutes as the owner's click in the repository's
+Pages settings, and a build or a click out of step would publish a site with no styles and broken links. The
+link test also read an empty base as "unset", so a build for a root could not even be checked.
+
+**Decided.**
+- `.github/workflows/docs.yml` asks Pages for the address it serves (`actions/configure-pages`'s `origin` and
+  `base_path`) and builds for that. Setting the custom domain then needs only the workflow to run again, which
+  the switch steps do straight away.
+- One rule, `docs-app/docs-address.mjs`, turns the two values into the build's site and base, read by the Astro
+  config and by `tests/docs-links.test.js`. An empty base path is the domain's root.
+- After every deploy, `scripts/check-docs-host.mjs` checks the published site as a reader reaches it: pages
+  linked from the home page and one step further, their stylesheets, the search index, HTTP sent to HTTPS, and,
+  once the site is off the project page, that each page is reached from its old `github.io/corex/` address. A
+  failure fails the run, so a broken publish is seen the minute it happens.
+- Spec 130 is two slices: slice 1 (the above) changes nothing a reader sees and merges before the switch; slice
+  2 (`DocsUrl`'s fallback and the records) waits for the switch to pass (FR-009). The owner's steps are a
+  checked script, `specs/130-docs-own-host/switch.sh`.
+- **What the two-model review found, fixed before the PR**: the home page's "Get started" button was the one
+  link written with `/corex` in it (hero actions are frontmatter, which neither the rehype rewrite nor
+  Starlight prefixes), so the first root build would have published it as a 404. It is relative now, and the
+  link test checks that every root-absolute link names a file the build made, which catches a stale base at
+  the root, where "starts with the base" is true of every path. The switch rebuilds once more after HTTPS is
+  enforced, and the deploy check fails on an address that is not `https://`.
+
+**Not chosen.** *Changing the defaults to the new host now*: the published build would move before the domain
+does. *A `CNAME` file in the build*: Pages built by a workflow ignores it; the domain is a repository setting.
+*Checking only the build*: the build cannot know which address it is served from, which is the whole hazard.
+
+## #623 -- Staging is installed on every push to main through the Releases routes, and kept private in front of the server
+
+**Date:** 2026-11-12. **Branch:** `spec/131-staging-host`. **Mode:** Deployment. **Asked by:** the owner ("start
+using the new domains and deploy to it, auto deploy and handle these things").
+
+**Why.** `corex-staging.mustafashaaban.com` is step 2 of the public hosts (#620): a private install where spec
+107's owed watched installation from CoreX → Releases runs, and where every package is installed on a real host
+before a client's site gets it.
+
+**Decided** (spec 131, a draft until the owner answers its two questions).
+- **CI installs each push with `release:push`** (spec 123), which drives spec 107's routes with the screen's own
+  client, rather than copying files over SSH. The deploy is then the same path a client's administrator uses,
+  checked on every push, and a failed installation leaves the previous release running by spec 107's journaled
+  swap. SSH is used once, to set the host up.
+- **Staging tracks `main`, not tags**: a tag is a `main` commit staging has already run.
+- **The workflow is off until the watched installation has passed** (a repository variable turns it on), since
+  `release:push` needs a release on the site that the screen installed first.
+- **Privacy in front of the server, recommended as Cloudflare Access** (people by a one-time code to the owner's
+  email, CI by a service token). An Application Password travels in HTTP Basic `Authorization`, so a server
+  password (`.htpasswd`) would refuse CI's push; WordPress's own sign-in alone leaves the sign-in page public.
+  Plus `X-Robots-Tag: noindex, nofollow`, `blog_public` 0, and mail captured, not delivered.
+
+**Not chosen.** *rsync of the `dist/` tree over SSH on each push*: it skips the Releases code that staging
+exists to check, and a half-copied tree has no journal to return from. *Deploying tags only*: a release would
+meet a real host for the first time when it is already published.
+
+## #624 -- The update channel is static files published by a release tag; what the updater offers is the owner's call
+
+**Date:** 2026-11-12. **Branch:** `spec/132-updates-host`. **Mode:** Deployment. **Asked by:** the owner (deploy
+CoreX's hosts automatically), step 4 of the public hosts (#620).
+
+**Why.** `updates.endpoint` ships empty and no workflow publishes release packages, so a CoreX site has no way to
+learn of a newer framework. The in-admin updater (spec 034) hands WordPress a one-plugin package, while a CoreX
+release is several plugins, a theme and a CLI package that move together.
+
+**Decided** (spec 132, a draft).
+- `corex-updates.mustafashaaban.com` serves static files only: each framework release package, its SHA-256, and
+  the manifest in the updater's format. A release tag publishes them, package and hash first and the manifest
+  last, over SSH with a key that writes only there. Client packages are never published.
+- Built after staging (spec 131), so every published package has been installed on a real host first.
+- **The owner chooses what the updater offers.** Recommended: it tells the administrator a release exists and
+  links to its notes, and the release is installed from CoreX → Releases; nothing installs from a URL on its own
+  until packages are signed (#620's step 6).
+
+**Not chosen.** *GitHub release assets as the channel*: possible, but #620 puts machine-read files on the owner's
+host, and GitHub's asset addresses redirect to short-lived storage URLs that are harder to cache and to pin.
+
 ## #625 -- How Development and Staging say noindex, and which page caches a mode change clears
 
 **Date:** 2026-11-12. **Spec:** 124, slice 2 (FR-002, FR-004b). **Branch:** `spec/124-slice-2-noindex-and-caches`.
@@ -24109,3 +24191,59 @@ the builder's proposals. Built and reviewed by Claude agents; Codex is paused.
 
 *Not chosen.* Waiting for the app to update: the work until then runs on 5.5 unnoticed. `ANTHROPIC_DEFAULT_OPUS_MODEL` in
 the project's settings: it would also hold every client site and every later release of the alias to 5.6, out of sight.
+
+## #790 -- The motion check leaves out the colour fade of WordPress 7.2's own toolbar icons
+
+**Date:** 2026-12-22. **Spec:** 116 (US-NFR-03, the Definition of Done's reduced motion). **Decided:** by the session that
+keeps `main` releasable, while clearing the Quality job.
+
+- WordPress 7.2 draws its toolbar's icons in `.ab-icon.svg-icon` (`wp-includes/admin-bar.php`) and gives them
+  `transition: color 0.1s` with no reduced-motion answer; 7.1.3 has no such element. CI takes the latest WordPress,
+  so all 33 admin screens failed `motion.spec.js` with that one finding, and nothing in CoreX had changed.
+- `motion.spec.js` skips exactly that: a colour transition on `#wpadminbar .ab-icon.svg-icon`. Anything else that moves
+  on those icons, and any other toolbar item, still fails. CoreX's own toolbar item is a dashicon and is still checked.
+
+*Not chosen.* Entries in `known-failures.json`: each names the CoreX story that will fix it, and none will. A CoreX style that
+stops WordPress's transition: it would ship to every site to quiet a check, for a colour that changes in place.
+
+## #791 -- The update channel is fetched by the owner's server, not uploaded to it; staging needs no certificate or SSH from CI
+
+**Date:** 2026-12-22. **Specs:** 131, 132 (both drafts). **Decided:** by the session that moved the docs site, from a
+read-only look at the server (the owner's direction of 2026-11-12: SSH may be used for staging, updates and demo). Changes
+#623 and #624 where they assumed the server.
+
+- **The update channel is fetched.** A release tag attaches the package, its SHA-256 and the manifest to the GitHub
+  release; the server copies them, checks the hash and puts the manifest live last, as it already does for the owner's own
+  site. #624's SSH upload key and its secrets are not needed. The address a site reads stays
+  `corex-updates.mustafashaaban.com`, for #624's reasons.
+- **Staging lets CoreX's Releases screen install**, which is what it exists to run, kept apart from every other site and
+  behind Cloudflare Access (spec 131, FR-012).
+- **What the updater offers is #624's recommendation**: it tells and links, and installs nothing, until packages are signed.
+  The owner may still choose the other.
+- **How the server is set up is not written in this public repository.** It is in the owner's private hosting repository.
+
+*Not chosen.* Opening the server to GitHub, or a runner on it, so that CI can push: both widen what can reach it, for a file
+it can fetch by itself.
+
+## #792 -- The header's stylesheet and script load in parts, by what the page's markup holds, and carry no comments
+
+**Date:** 2026-12-22. **Spec:** 137 (FR-039, FR-044), 116 (US-NFR-07). **Decided:** by the session that keeps `main`
+releasable, while bringing every page back under its byte budget. Follows #704, which cut before it raised a budget.
+
+- Every page with a CoreX header loaded 39,001 bytes for it, whatever the header was, and all 25 budgeted pages were over
+  by about 21,800. Each slice of spec 137 had added its rules to one stylesheet and one script.
+- **The main files keep what every header and footer needs.** Five parts sit beside them: `saved`, `sticky`, `search`,
+  `utility` and `phone-menu`. `Corex\Theme\NavigationParts` reads each rendered block and loads a part, after the main
+  file, when the markup holds a class it is for. The markup is asked and not the block's name, because one header gets its
+  classes from a pattern, another from the editor and another from an earlier version of CoreX. Where WordPress loads
+  every block's style (the editor's canvas), every part's stylesheet loads.
+- **A child theme's own main file is the whole of it**, as it was before there were parts, so the parent's parts of that
+  kind are left out. A part the child ships itself loads.
+- **The files hold no comments.** The theme has no build step, so a comment is downloaded by every visitor. The reasons are
+  in `specs/137-header-system/design/navigation-assets.md`, by selector, and change with the rule.
+- **Proof.** The 87 rules of the old stylesheet are the 87 rules of the new files, compared by a parser. A browser compared
+  computed styles over 132 cases (11 headers, three widths, right to left, dark, scripts blocked). The reading costs about
+  3 ms for each megabyte of rendered markup.
+
+*Not chosen.* Raising the budgets: the pages do not use the bytes. A minifier: a build step and a dependency for a theme
+that is read and copied as written; most of the weight was rules a page did not use.

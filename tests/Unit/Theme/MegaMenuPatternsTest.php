@@ -104,8 +104,8 @@ it('FR-019: writes no em dash in a title or a description', function (string $va
 it('FR-020: keeps the script and the styles that serve headers saved with details panels', function () {
     $root = ThemeContract::root() . '/theme/assets';
 
-    expect((string) file_get_contents($root . '/js/corex-navigation.js'))->toContain("'details.corex-mega'")
-        ->and((string) file_get_contents($root . '/css/corex-navigation.css'))->toContain('.corex-mega > summary')
+    expect((string) file_get_contents($root . '/js/corex-navigation-saved.js'))->toContain("'details.corex-mega'")
+        ->and((string) file_get_contents($root . '/css/corex-navigation-saved.css'))->toContain('.corex-mega > summary')
         ->and((string) file_get_contents($root . '/css/corex-navigation-collapse.css'))->toContain('.corex-mega[open] > .corex-mega__panel');
 });
 
