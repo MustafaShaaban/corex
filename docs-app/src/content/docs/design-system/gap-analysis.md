@@ -36,7 +36,8 @@ and **z-index** — were added in 054. All groups are documented under [Foundati
 | Form controls, Upload | exists-good | corex-forms `FieldRenderer` (documented, referenced) |
 | Toast / notification | runtime | `window.Corex.notices` (spec 043) |
 | **Modal / dialog** | **new-block** | **`corex/modal`** — native `<dialog>`, focus-trap + ESC, degrades without JS |
-| Drawer, Popover, Tooltip (JS), Stepper, Validation summary | deferred | named follow-ups (see below) |
+| Drawer | new-block | `corex/drawer`: the modal's parts on one side of the window (added after spec 054, by spec 068) |
+| Popover, Tooltip (JS), Stepper, Validation summary | deferred | named follow-ups (see below) |
 
 **Net new build:** one block (`corex/modal`) + a handful of block styles + a skeleton utility. The rest is
 documentation of what WordPress already gives you — by design.
@@ -50,7 +51,6 @@ documentation of what WordPress already gives you — by design.
 
 ## Deferred (with reasons)
 
-- **Drawer** — builds on the modal pattern; lower priority.
 - **Popover** — core's Interactivity popover is complex and not agency-critical yet.
 - **Custom dropdown/select** — the native `<select>` (forms) covers it; a styled custom control is a forms concern.
 - **Stepper** — niche; revisit with a multi-step form/checkout need.

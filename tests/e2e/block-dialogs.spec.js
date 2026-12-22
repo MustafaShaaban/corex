@@ -64,10 +64,7 @@ const LONG_BODY_LINK_FIRST = `<a href="#first-line">${ FIRST_LINE }</a> ${ LONG_
 /** The smallest side, in CSS pixels, of something meant to be pressed (WCAG 2.2, 2.5.8). */
 const SMALLEST_TARGET = 24;
 
-/**
- * The share of the window's width a dialog may take: `92vw` in the drawer's sheet; the modal keeps 24px clear
- * on each side, which is less at both widths here.
- */
+/** The share of the window's width a dialog may take. At both widths here D-2 gives each of them less. */
 const WIDEST = 0.92;
 
 const WINDOWS = [

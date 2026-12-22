@@ -50,14 +50,23 @@ export function keepInReachOfTheKeyboard( dialog, body ) {
 	}
 
 	// The body's box changes when the dialog opens and closes and when the window does. What it holds
-	// can grow and shrink inside a box that stays as it is: an answer that opens, a tab, a picture that
-	// loads. Those are when the answer can change.
-	if ( typeof window.ResizeObserver === 'function' ) {
-		const watch = new window.ResizeObserver( read );
+	// can grow and shrink inside a box that stays as it is, a drawer's being the window's height: an
+	// answer that opens, a tab, a picture that loads, or something put in it after the page loaded.
+	// Those are when the answer can change.
+	const boxes =
+		typeof window.ResizeObserver === 'function'
+			? new window.ResizeObserver( read )
+			: null;
+	const watch = () =>
 		[ body, ...body.children ].forEach( ( element ) =>
-			watch.observe( element )
+			boxes?.observe( element )
 		);
-	}
+
+	watch();
+	new window.MutationObserver( () => {
+		watch();
+		read();
+	} ).observe( body, { childList: true } );
 
 	return read;
 }

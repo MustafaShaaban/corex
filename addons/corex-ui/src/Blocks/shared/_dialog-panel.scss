@@ -3,6 +3,7 @@ $space-20: var(--wp--preset--spacing--20, 0.5rem); // corex-token-allow: fallbac
 $space-25: var(--wp--preset--spacing--25, 0.75rem); // corex-token-allow: fallback only
 $space-30: var(--wp--preset--spacing--30, 1rem); // corex-token-allow: fallback only
 $space-40: var(--wp--preset--spacing--40, 1.5rem); // corex-token-allow: fallback only
+$space-60: var(--wp--preset--spacing--60, 3rem); // corex-token-allow: fallback only
 $focus-width: var(--wp--custom--focus--width, 2px); // corex-token-allow: fallback only
 $focus-color: var(--wp--custom--focus--color, currentcolor);
 $focus-ring: $focus-width solid $focus-color;
@@ -42,10 +43,10 @@ $link: "a:where(:not(#{$button}))";
 /* stylelint-disable @stylistic/max-line-length -- module documentation */
 
 /**
- * The panel of a dialog block that holds blocks (spec 136, FR-037; design D-2): `corex/modal`, and the drawer in slice
- * 8b. A header that stays, holding the title and the close button over a hairline, and under it a body that scrolls,
- * its blocks 16px apart and 24px from the panel's edges. Token-only, logical properties. Raw lengths are the kit's
- * own: 2.75rem a target, 1.25rem an icon.
+ * The panel of a dialog block that holds blocks (spec 136, FR-037; design D-2): `corex/modal` and `corex/drawer`. A
+ * header that stays, holding the title and the close button over a hairline, and under it a body that scrolls, its
+ * blocks 16px apart and 24px from the panel's edges. Token-only, logical properties. Raw lengths are the kit's own:
+ * 2.75rem a target, 1.25rem an icon.
  *
  * The header is outside what scrolls, so a link never hides under it (DECISIONS #315). The padding is the header's and
  * the body's, not the dialog's, so the body's scrollbar is at the panel's edge.
@@ -225,9 +226,10 @@ $link: "a:where(:not(#{$button}))";
 		}
 	}
 
-	// A form in a panel is one column, its fields 24px apart.
+	// A form in a panel is one column, its fields 24px apart. Its grid has
+	// twelve columns, whose gaps alone can be wider than a panel.
 	.#{$block}__body .corex-form {
-		gap: $space-40;
+		gap: $space-40 0;
 	}
 
 	.#{$block}__body .corex-form__field {

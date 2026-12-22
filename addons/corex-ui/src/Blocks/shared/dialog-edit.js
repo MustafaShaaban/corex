@@ -41,11 +41,18 @@ function typeLabel( { target, currentTarget } ) {
 /**
  * @param {Object}   props
  * @param {string}   props.name          The class every class of the block starts with (`corex-modal`).
+ * @param {string}   [props.variant]     A class the panel carries beside it (`corex-drawer--start`).
  * @param {Object}   props.attributes    The block's attributes.
  * @param {Function} props.setAttributes Sets them.
  * @param {string}   props.clientId      The block.
  */
-export function DialogEdit( { name, attributes, setAttributes, clientId } ) {
+export function DialogEdit( {
+	name,
+	variant = '',
+	attributes,
+	setAttributes,
+	clientId,
+} ) {
 	const { title, triggerLabel } = attributes;
 	const isEmpty = useSelect(
 		( select ) => ! select( blockEditorStore ).getBlockCount( clientId ),
@@ -93,7 +100,9 @@ export function DialogEdit( { name, attributes, setAttributes, clientId } ) {
 				</button>
 				<dialog
 					open
-					className={ `${ name } is-editing` }
+					className={ [ name, variant, 'is-editing' ]
+						.filter( Boolean )
+						.join( ' ' ) }
 					aria-label={
 						title || triggerLabel || __( 'Open', 'corex' )
 					}

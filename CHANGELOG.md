@@ -170,9 +170,17 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   label and its text on the page, and opening it in the editor turns the text into blocks, less what the page always left out, such as a script (the
   accordion's and the carousel's old texts take the same care). The block is `in-place` with
   a `parity.json`, whose rule now lets any root carry the block's class, since a dialog's button comes before the
-  dialog. The markup, the view script, the styles and the editor are shared parts, which the drawer takes in slice 8b;
-  until then it is as it was, except that its body also becomes a stop for the keyboard when an answer opened in it
-  makes it taller than the window. The new words have a first Arabic draft, waiting for review.
+  dialog. The markup, the view script, the styles and the editor are shared parts, which the drawer takes too. The new words
+  have a first Arabic draft, waiting for review.
+- **A drawer holds any blocks** (spec 136 slice 8b, gap G-004; FR-037 to FR-039; design D-2; DECISIONS #675, #755).
+  `corex/drawer` is the modal's parts on one side of the window: it holds whatever an editor puts in it, everything in
+  it is typed where it stands, closing it stops what plays in it, and one saved before keeps its title, its label, its
+  side and its text and becomes blocks when it is opened in the editor. The side stays a setting, "Slide from". The panel
+  takes the approved design: up to 384px wide and 48px short of the window, as tall as the window, its edge and its
+  round corners on its inner side, and an entrance of 320ms from its own edge. A modal in a drawer and a drawer in a modal
+  each open over the other in their own place. In both blocks, what a script puts in the panel after the page loaded is
+  in reach of the keyboard when it is more than fits. The block is `in-place` with a `parity.json`, so no block that
+  holds blocks is left on the gate's waiting list. The new words have a first Arabic draft, waiting for review.
 - **`npm run verify:client-theme`** checks every client theme that is a child: a preset list it declares names
   every entry of the CoreX theme's (WordPress replaces the parent's whole list with a child's), in its
   `theme.json` and its style variations, and every font file it lists exists. The generated site workflow, the
@@ -474,7 +482,19 @@ to the wave's own entry when it is tagged from `release/gap-line`.
       CoreX's tokens, so there the panel takes the browser's own ground and text colours (it had no ground at all),
       a 24px title and square corners, with no border, no shadow and no scrim, until the theme or a site style gives
       it the look. The × is now an SVG with the class `corex-modal__cross`; a site style on `.corex-modal` needs a look.
-      When an editor opens such a page the text becomes a paragraph, saved with the page. The drawer looks as before.
+      When an editor opens such a page the text becomes a paragraph, saved with the page.
+    - **Mizzey** is not on this line.
+  - **Spec 136 slice 8b (G-004).** No upgrade step, and no stored data changes until an editor opens a page. Clear the
+    page cache on a site that has drawers: a cached page holds the old close button.
+    - **Muva** runs no corex-ui block: nothing changes.
+    - **Perego** has corex-ui active, and a drawer saved on its pages keeps its title, its button's label, its side and its
+      text, and looks different. In the CoreX theme's sizes: the title goes from 48 to 28px, and from 34 to 22px on a
+      phone; the panel stays 384px wide, and is 327px at 375 where it was 345; it gains a 1px edge on its inner side; the
+      close button is 44px with a drawn cross; the entrance takes 320ms. Perego's theme is its own and has none of CoreX's
+      tokens, so there the panel takes the browser's own ground and text colours (it had no ground at all), a 24px title
+      and square corners, with no edge, no shadow and no scrim, until the theme or a site style gives it the look. The ×
+      is now an SVG with the class `corex-drawer__cross`; a site style on `.corex-drawer` needs a look. When an editor
+      opens such a page the text becomes a paragraph, saved with the page.
     - **Mizzey** is not on this line.
   - **Spec 137 slice 1 (G-013).** No upgrade step, no stored data changed.
     - **Muva** runs its own theme, which ships no `corex-navigation-collapse.css`, so the breakpoint writer does

@@ -1,17 +1,17 @@
 /**
- * Jest: what a dialog block's view script answers (spec 136 slice 8a; FR-037, FR-038): each block its own
- * trigger and close button, one inside another too; closing, whichever way, stops what plays and gives the
+ * Jest: what a dialog block's view script answers (spec 136 slices 8a and 8b; FR-037, FR-038), for the modal,
+ * the drawer and one inside the other: each block its own trigger and close button; closing, whichever way, stops what plays and gives the
  * focus back. jsdom has no `showModal`, so the two calls are stand-ins that do what a browser's do here;
  * `tests/e2e/dialogs.spec.js` and `block-dialogs.spec.js` press the rendered blocks.
  */
 import { wireDialogs } from './dialog';
 
-const modal = ( id, body ) =>
-	`<div class="corex-modal-wrap">
-		<button class="corex-modal__trigger" id="${ id }-trigger">Open</button>
-		<dialog class="corex-modal" id="${ id }">
-			<div class="corex-modal__header"><button class="corex-modal__close" id="${ id }-close" data-corex-modal-close></button></div>
-			<div class="corex-modal__body">${ body }</div>
+const block = ( name, id, body ) =>
+	`<div class="${ name }-wrap">
+		<button class="${ name }__trigger" id="${ id }-trigger">Open</button>
+		<dialog class="${ name }" id="${ id }">
+			<div class="${ name }__header"><button class="${ name }__close" id="${ id }-close" data-${ name }-close></button></div>
+			<div class="${ name }__body">${ body }</div>
 		</dialog>
 	</div>`;
 
@@ -37,20 +37,32 @@ beforeEach( () => {
 			);
 		}
 	};
-	document.body.innerHTML = modal(
-		'outer',
-		`<video></video>${ modal( 'inner', '<audio></audio>' ) }`
-	);
-	wireDialogs( 'corex-modal' );
 } );
 
-afterEach( () => {
+afterEach( async () => {
+	// A closing the test did not wait for is told here, not in the next test.
+	await closed();
 	delete window.HTMLDialogElement.prototype.showModal;
 	delete window.HTMLDialogElement.prototype.close;
 	jest.restoreAllMocks();
 } );
 
-describe( 'a dialog block on the page', () => {
+describe.each( [
+	[ 'corex-modal', 'corex-modal' ],
+	[ 'corex-drawer', 'corex-drawer' ],
+	[ 'corex-drawer', 'corex-modal' ],
+	[ 'corex-modal', 'corex-drawer' ],
+] )( 'a %s that holds a %s, on the page', ( outerName, innerName ) => {
+	beforeEach( () => {
+		document.body.innerHTML = block(
+			outerName,
+			'outer',
+			`<video></video>${ block( innerName, 'inner', '<audio></audio>' ) }`
+		);
+		// Each block's own view script.
+		new Set( [ outerName, innerName ] ).forEach( wireDialogs );
+	} );
+
 	it( 'opens and closes its own dialog, not the one inside it', async () => {
 		at( 'outer-trigger' ).click();
 		expect( at( 'outer' ).open ).toBe( true );
@@ -88,7 +100,7 @@ describe( 'a dialog block on the page', () => {
 
 	it( 'FR-038: opened by something else than its trigger, it has its players back and its body in reach', async () => {
 		const outer = at( 'outer' );
-		const body = outer.querySelector( '.corex-modal__body' );
+		const body = outer.querySelector( `.${ outerName }__body` );
 		body.insertAdjacentHTML(
 			'beforeend',
 			'<iframe src="https://www.youtube.com/embed/x"></iframe>'

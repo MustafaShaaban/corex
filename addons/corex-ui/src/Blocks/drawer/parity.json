@@ -1,0 +1,33 @@
+{
+	"prefix": "corex-drawer",
+	"attributes": { "title": "Visit our studio", "triggerLabel": "See where we are", "side": "start" },
+	"innerBlocks": [
+		{
+			"name": "core/paragraph",
+			"attributes": {},
+			"innerHTML": "<p>Sunday to Thursday, ten to five.</p>"
+		}
+	],
+	"tree": [
+		{ "tag": "button", "classes": [ "corex-drawer__trigger" ] },
+		{
+			"tag": "dialog",
+			"classes": [ "corex-drawer", "corex-drawer--start" ],
+			"children": [
+				{
+					"tag": "div",
+					"classes": [ "corex-drawer__header" ],
+					"children": [
+						{ "tag": "h2", "classes": [ "corex-drawer__title" ] },
+						{
+							"tag": "button",
+							"classes": [ "corex-drawer__close" ],
+							"children": [ { "tag": "svg", "classes": [ "corex-drawer__cross" ] } ]
+						}
+					]
+				},
+				{ "tag": "div", "classes": [ "corex-drawer__body" ] }
+			]
+		}
+	]
+}
