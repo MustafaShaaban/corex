@@ -243,7 +243,9 @@ I do not build on a scope or a palette that no longer exists.
 
 - **FR-001**: The repository MUST hold one token contract listing every brand colour (light and dark value), shadow
   (light and dark), radius and motion value, taken from the shipped admin set, with the copy (admin custom property,
-  email palette member, theme key) that holds each.
+  email palette member, theme key) that holds each. *Amended 2026-12-22 (spec 133, FR-003): the contract is no longer
+  the admin's set. The admin's new values are entries of their own, in the contract's `admin` group; the email, the
+  theme and the visitor pages keep the values above.*
 - **FR-002**: A unit test MUST fail, naming the token and the copy, when the admin tokens, the email palette or a
   bound theme value differs from the contract.
 - **FR-003**: Admin appearance Light and System on a light computer MUST resolve to the same values for every token,

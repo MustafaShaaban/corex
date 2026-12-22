@@ -40,14 +40,15 @@
 }
 
 .corex-admin .corex-setup__step.is-current {
-	color: var(--corex-admin-action);
-	border-color: var(--corex-admin-action-subtle);
+	color: var(--corex-admin-text);
+	border-color: var(--corex-admin-chart);
 	background: var(--corex-admin-action-subtle);
+	font-weight: 600;
 }
 
 .corex-admin .corex-setup__step.is-done {
 	color: var(--corex-admin-success);
-	border-color: var(--corex-admin-border-strong);
+	border-color: var(--corex-admin-success);
 }
 
 .corex-admin .corex-setup__progress {
@@ -60,7 +61,7 @@
 .corex-admin .corex-setup__progress span {
 	display: block;
 	block-size: 100%;
-	background: var(--corex-admin-action);
+	background: var(--corex-admin-chart);
 }
 
 .corex-admin .corex-setup__panel {
@@ -163,17 +164,17 @@
    not on this page. */
 .corex-admin .corex-setup__launch-box {
 	padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-warning);
-	border-radius: var(--corex-admin-radius-sm);
-	background: var(--corex-admin-warning-soft);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
+	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning);
+	border-radius: var(--corex-admin-radius-md);
+	background: var(--corex-admin-surface-raised);
 	color: var(--corex-admin-text);
 	font-size: var(--corex-admin-font-sm);
 }
 
 .corex-admin .corex-setup__launch-box.is-error {
 	margin-block-end: var(--corex-admin-space-md);
-	border-color: var(--corex-admin-error);
-	background: var(--corex-admin-error-soft);
+	border-inline-start-color: var(--corex-admin-error);
 }
 
 .corex-admin .corex-setup__launch-box p {

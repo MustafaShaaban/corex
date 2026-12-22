@@ -346,7 +346,8 @@ a bar at the foot of the screen, with the part being read marked.
 | 150-D1 | Section navigation: the bar over a light and a dark part, the row under the header, dark theme with the focus, the phone's button closed and open, Arabic, a long name, the choices | 3 |
 | 150-D2 | The contents list beside the text and on a phone, the author box, dark theme, Arabic, long headings, an author with a name only, the choices | 4, 5 |
 
-Both wait for the owner (`design/handoffs/spec-150-section-navigation.md`, `spec-150-article-parts.md`). The trail, the
+Both approved by the owner as drawn on 2026-12-23 (DECISIONS #805; `design/handoffs/spec-150-section-navigation.md`,
+`spec-150-article-parts.md`). The trail, the
 line under an article's title and the related cards are in the approved visitor kit and are not drawn again.
 
 ## Success Criteria *(mandatory)*
@@ -389,9 +390,9 @@ One pull request each, test first, merged into `main` on green.
 | 0 | This spec, DECISIONS #760 to #762, the gap rows, the two drawings | | | X | nothing |
 | 1 | The trail and its data | FR-001 to FR-009, without FR-003 point 3 | 0 | III, IV, VII, IX | spec 136 slice 4 (on `main`) |
 | 2 | The breadcrumb name and the unlinked page | FR-010 to FR-012, FR-003 point 3 | 1 | III, VII, IX | slice 1 |
-| 3 | Section navigation | FR-020 to FR-037, FR-080 to FR-082 | 0, 150-D1 approved | V, VI, VIII, IX | spec 137's sticky header (on `main`) |
-| 4 | The contents list | FR-040 to FR-047, FR-080 to FR-082 | 3, 150-D2 approved | V, VI, VIII | slice 3's script |
-| 5 | The author box | FR-050 to FR-053, FR-080 to FR-082 | 0, 150-D2 approved | III, V, VII, VIII | nothing |
+| 3 | Section navigation | FR-020 to FR-037, FR-080 to FR-082 | 0 | V, VI, VIII, IX | spec 137's sticky header (on `main`) |
+| 4 | The contents list | FR-040 to FR-047, FR-080 to FR-082 | 3 | V, VI, VIII | slice 3's script |
+| 5 | The author box | FR-050 to FR-053, FR-080 to FR-082 | 0 | III, V, VII, VIII | nothing |
 | 6 | Related by topic | FR-060 to FR-063 | spec 149 slice 1 | III, VI | spec 149 slice 1's Query Loop filter |
 | 7 | Pictures of the gallery and the team, and the gallery's editor | FR-070 | 0 | VI, VII, IX | spec 136 slice 1 |
 | 8 | The copyright sentence | FR-071 | 0 | VII, VIII | nothing |

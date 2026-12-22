@@ -40,6 +40,7 @@
 	align-items: center;
 	gap: var(--corex-admin-space-sm);
 	inline-size: 100%;
+	min-block-size: var(--corex-admin-control-height);
 	padding-block: var(--corex-admin-space-sm);
 	padding-inline: var(--corex-admin-space-sm);
 	color: var(--corex-admin-text-muted);
@@ -57,7 +58,7 @@
 }
 
 .corex-admin .corex-data__source-row.is-active {
-	color: var(--corex-admin-action);
+	color: var(--corex-admin-text);
 	background: var(--corex-admin-action-subtle);
 	font-weight: 600;
 }
@@ -67,7 +68,7 @@
 	inline-size: 0.5rem;
 	block-size: 0.5rem;
 	border-radius: var(--corex-admin-radius-sm);
-	background: var(--corex-admin-action);
+	background: var(--corex-admin-chart);
 }
 
 .corex-admin .corex-data__source-dot.is-c1 {
@@ -127,7 +128,7 @@
 
 .corex-admin .corex-data__schema-type {
 	flex: none;
-	color: var(--corex-admin-action);
+	color: var(--corex-admin-text-muted);
 	font-family: var(--corex-admin-font-mono);
 	font-size: var(--corex-admin-font-xs);
 }
@@ -140,7 +141,7 @@
 }
 
 .corex-admin .corex-data__metric {
-	padding: var(--corex-admin-space-lg);
+	padding: var(--corex-admin-space-card);
 	background: var(--corex-admin-surface-raised);
 	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
 	border-radius: var(--corex-admin-radius-md);
@@ -205,7 +206,7 @@
 .corex-admin .corex-data__chart-bar {
 	flex: 1;
 	min-block-size: 2px;
-	background: var(--corex-admin-action);
+	background: var(--corex-admin-chart);
 	border-radius: var(--corex-admin-radius-sm) var(--corex-admin-radius-sm) 0 0;
 	opacity: 0.85;
 }
@@ -227,7 +228,7 @@
 	align-items: center;
 	justify-content: space-between;
 	gap: var(--corex-admin-space-md);
-	padding: var(--corex-admin-space-md) var(--corex-admin-space-lg);
+	padding: var(--corex-admin-space-md) var(--corex-admin-space-card);
 	border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border);
 }
 
@@ -242,19 +243,8 @@
 	font-size: var(--corex-admin-font-md);
 }
 
-.corex-admin .corex-data__qb {
-	color: var(--corex-admin-text-subtle);
-	background: var(--corex-admin-surface);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
-	border-radius: var(--corex-admin-radius-pill);
-	padding-block: var(--corex-admin-space-2xs);
-	padding-inline: var(--corex-admin-space-sm);
-	font-family: var(--corex-admin-font-mono);
-	font-size: var(--corex-admin-font-xs);
-}
-
 .corex-admin .corex-data__panel-body {
-	padding: var(--corex-admin-space-md) var(--corex-admin-space-lg);
+	padding: var(--corex-admin-space-md) var(--corex-admin-space-card);
 }
 
 .corex-admin .corex-data__toolbar {
@@ -272,19 +262,6 @@
 	min-inline-size: min(11rem, 100%);
 	max-inline-size: 26rem;
 }
-
-/* Every toolbar control shares one height so search, the source filter, Reset,
-   Export, and New record read as one consistent control row. */
-.corex-admin .corex-data__toolbar .corex-data__search,
-.corex-admin .corex-data__toolbar .corex-select__button,
-.corex-admin .corex-data__toolbar .button {
-	block-size: var(--corex-admin-control-height);
-	min-block-size: var(--corex-admin-control-height);
-	padding-block: 0;
-	line-height: normal;
-	border-radius: var(--corex-admin-radius-sm);
-}
-
 
 .corex-admin .corex-data__export-note {
 	flex-basis: 100%;
@@ -315,9 +292,15 @@
 
 /* A row is as tall as the button in its last cell, which is taller than a
    line of text: the bar standing in for it is that tall, so eight
-   placeholder rows are not thirty-six pixels short of eight real ones. */
+   placeholder rows are not 128 pixels short of eight real ones. */
 .corex-admin .corex-admin-skeleton .corex-data__row-actions .corex-admin-skeleton__bar {
-	block-size: 1.5rem; /* corex-token-allow: the height of WordPress's small button, which has no token */
+	block-size: var(--corex-admin-control-height);
+}
+
+/* The heading row is as tall as its checkbox, which is taller than an icon. */
+.corex-admin .corex-admin-skeleton .corex-data__check .corex-admin-skeleton__box {
+	inline-size: 1.125rem;
+	block-size: 1.125rem;
 }
 
 /* A record's fields: each a label beside its value, a rule between them. */
@@ -375,15 +358,15 @@
 .corex-admin .corex-data__table thead,
 .corex-admin .corex-data__table tfoot {
 	color: var(--corex-admin-text);
-	background: var(--corex-admin-surface-alt);
+	background: transparent;
 }
 
 .corex-admin .corex-data__table th,
 .corex-admin .corex-data__table td {
 	padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);
 	color: inherit;
-	border-color: var(--corex-admin-border);
 	text-align: start;
+	border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);
 }
 
 .corex-admin .corex-data__table thead th {
@@ -396,8 +379,10 @@
 	border-block-start: 0;
 }
 
+/* A stripe is only a fill, and in light it is too close to the card to
+   tell rows apart: each row has a line under it instead (spec 133, FR-006). */
 .corex-admin .corex-data__table.striped > tbody > :nth-child(odd) {
-	background: var(--corex-admin-surface);
+	background: transparent;
 }
 
 .corex-admin .corex-data__sort {
@@ -413,7 +398,6 @@
 	cursor: pointer;
 }
 
-.corex-admin .corex-data__row-actions,
 .corex-admin .corex-data__pagination {
 	display: flex;
 	align-items: center;
@@ -422,8 +406,18 @@
 
 .corex-admin .corex-data__pagination {
 	justify-content: flex-end;
-	padding: var(--corex-admin-space-md) var(--corex-admin-space-lg);
+	padding: var(--corex-admin-space-md) var(--corex-admin-space-card);
 	border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border);
+}
+
+/* The cell stays a cell: as a flex box it left the row, and the row's line
+   stopped where it began. */
+.corex-admin .corex-data__row-actions {
+	white-space: nowrap;
+}
+
+.corex-admin .corex-data__row-actions > * + * {
+	margin-inline-start: var(--corex-admin-space-sm);
 }
 
 .corex-admin .corex-data__page-of {
@@ -436,7 +430,7 @@
 .corex-admin .corex-data__empty,
 .corex-admin .corex-data__error {
 	margin: 0;
-	padding: var(--corex-admin-space-lg);
+	padding: var(--corex-admin-space-card);
 	color: var(--corex-admin-text-muted);
 	background: var(--corex-admin-surface-raised);
 	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
@@ -524,7 +518,7 @@
 	margin: var(--corex-admin-space-md) var(--corex-admin-space-lg) 0;
 	padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);
 	background: var(--corex-admin-action-subtle);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-action-subtle);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
 	border-radius: var(--corex-admin-radius-md);
 }
 
@@ -543,7 +537,7 @@
 }
 
 .corex-admin .corex-data__table tbody tr:focus-within {
-	outline: var(--corex-admin-border-width) solid var(--corex-admin-action-subtle);
+	outline: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
 	outline-offset: -1px; /* corex-token-allow: inset focus ring */
 }
 

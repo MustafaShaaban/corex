@@ -251,9 +251,6 @@ test.describe( 'the owner’s screen', () => {
 
 		const { violations } = await new AxeBuilder( { page } )
 			.include( '.corex-assistant-screen' )
-			// The shell's primary button is a known contrast failure on every CoreX screen
-			// (tests/e2e/quality/known-failures.json, US-BRD-02), not this screen's.
-			.exclude( '.corex-assistant-screen__save' )
 			.withTags( WCAG_TAGS )
 			.analyze();
 		expect(

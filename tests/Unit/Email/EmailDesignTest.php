@@ -70,25 +70,31 @@ it('keeps a contrast of 4.5 to 1 for every text on every ground', function (Emai
     'dark' => [fn () => EmailPalette::dark()],
 ]);
 
-// An email cannot read the admin's custom properties, so their values are written again in
-// EmailPalette. This is what notices when the two stop agreeing.
-it('holds the colours the CoreX admin is drawn in, light and dark', function (EmailPalette $palette) {
-    $tokens = strtolower((string) file_get_contents(dirname(__DIR__, 3) . '/plugins/corex-core/assets/css/corex-admin-tokens.css'));
-    $short = static fn (string $colour): string => preg_match('/^#(.)\1(.)\2(.)\3$/', $colour, $pair) === 1
-        ? '#' . $pair[1] . $pair[2] . $pair[3]
-        : $colour;
-    $token = [
-        'canvas' => 'canvas', 'surface' => 'surface-raised', 'border' => 'border', 'text' => 'text',
-        'muted' => 'text-muted', 'accent' => 'action', 'link' => 'link',
-    ];
-
-    foreach ($token as $colour => $name) {
-        $written = preg_quote($palette->{$colour}, '/') . '|' . preg_quote($short($palette->{$colour}), '/');
-        expect($tokens)->toMatch(sprintf('/--corex-admin-%s:\s*(%s);/', $name, $written));
+// The admin has colours of its own since spec 133, and an email keeps the brand's. They are written out
+// here so that a change to the admin, or to the contract, cannot move one of them unseen.
+it('keeps the brand colours it has always had, whatever the CoreX admin is drawn in (spec 133, FR-003)', function (EmailPalette $palette, array $colours) {
+    foreach ($colours as $name => $colour) {
+        expect($palette->{$name})->toBe($colour, $name);
     }
 })->with([
-    'light' => [fn () => EmailPalette::light()],
-    'dark' => [fn () => EmailPalette::dark()],
+    'light' => [fn () => EmailPalette::light(), [
+        'canvas' => '#f6f7f9',
+        'surface' => '#ffffff',
+        'border' => '#e2e5ea',
+        'text' => '#14151a',
+        'muted' => '#5b616d',
+        'accent' => '#ad8643',
+        'link' => '#76521d',
+    ]],
+    'dark' => [fn () => EmailPalette::dark(), [
+        'canvas' => '#16181d',
+        'surface' => '#1c1f26',
+        'border' => '#262a32',
+        'text' => '#f4f5f7',
+        'muted' => '#9aa0ab',
+        'accent' => '#c9a25e',
+        'link' => '#e2c188',
+    ]],
 ]);
 
 it('refuses a colour an email client could not read', function (mixed $colour) {

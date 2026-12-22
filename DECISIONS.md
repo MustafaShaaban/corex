@@ -24762,6 +24762,34 @@ What follows from that rule is by the session that wrote the spec.
 request: nobody could review it, and the Blackstone work would wait behind it. New addresses to match the new names: links in
 emails already sent would break.
 
+## #796 -- What slice 1 of spec 133 settled that the drawings leave open
+
+**Date:** 2026-12-22. **Spec:** 133, slice 1 (FR-001 to FR-006). **Decided** by the session that built it.
+
+- **The two visitor pages have a sheet, not a copy of the page.** `corex-visitor-page.css` sets today's values over the
+  admin's set, and `StandalonePage` loads it last for the Maintenance and plain Coming soon variants only. Measured in the
+  browser: no computed property of any element on either page differs from before.
+- **The Coming soon bar over the site keeps today's look too.** A client with a preview link sees it, so it is on the
+  visitor's side of the line. `coming-soon-bar.css` names the brand's values itself, dark and light.
+- **Table rows are parted by a line, not a stripe.** The stripe is a fill, and in light it is too close to the card's ground
+  to tell rows apart (FR-006). The drawings part rows with a line.
+- **A pressed button has one rule in the shell:** the text colour, a subtle ground, a chart-coloured edge and bold, so
+  the state does not rest on a fill.
+- **A state's chip is an outline on whatever it stands on.** In light, the success text on its own tint over the page is
+  4.17:1. On the card or the page it passes. Its words are in the text colour and its icon carries the tone, as the kit
+  draws it. The shell gives the icon by the state's class, so no screen changes its markup for it.
+- **A notification's severity is that same chip.** Its board writes it as a quiet word, but a severity is a state, and a
+  state has one part.
+- **The current half of a two-way switch has a line inside its edge.** The drawn ground alone is 1.1:1 against the box in
+  light (FR-006).
+- **Closing a notice stays 44px at every width.** The kit's icon button is 44 by 44; only a button with words is 40px.
+- **The colour of a chosen item's line is the chart colour, the choice card's edge too.** Some boards draw it in brass, which is
+  2.07:1 on white; the hand-off's rule wins.
+- **`--corex-admin-space-card` is the only new measure.** The rail's and the bar's sizes come with the frame, in slice 2.
+
+*Not chosen.* New property names for the redesigned colours: a client's CSS that reads today's names would keep the old
+look. Styling the parts per screen: that is what FR-002 removes.
+
 ## #797 -- The numbers around a list: which are built in, which are settings, and what each costs
 
 **Date:** 2026-12-23. **Spec:** 149 (G-062), slices 7a, 7b and 8. **Decided:** by the waves 2 and 3 planning session; the
@@ -24827,3 +24855,17 @@ Query Loop per year: a new year would need an editor, and paging would break.
 *Not chosen.* Clearing everything on each save: a busy editor would leave the site without a cache. Searching the content of all
 pages for a list on each save: it misses lists in templates and patterns, and costs most on the largest sites. A script that
 corrects the dates in the browser: the page would still be wrong with scripts off and for a search engine.
+
+## #805 -- The filters, the section navigation and the article parts are approved as drawn
+
+**Date:** 2026-12-23. **Specs:** 149 (G-009, G-061, G-062) and 150 (G-015, G-017). **Decided:** by the owner, in the session that coordinates the
+gap programme: shown the three tables of choices and the boards, and asked "Do you approve the three CoreX drawings as drawn (filters, floating
+bar, contents list and author), or which numbers should change?", the owner answered "Yes, all as drawn". **Records:**
+`design/handoffs/spec-149-filters.md`, `spec-150-section-navigation.md`, `spec-150-article-parts.md`.
+
+All eleven choices of designs 149-D4, 150-D1 and 150-D2 are the left column of each handoff's table. For spec 149 this settles what a visitor sees
+by default: the sheet rises from the foot and its button says how many items wait; counts beside the options are off; the line under a list is on and the number
+on "Load more" is off; the year's number stands beside it. Each stays a setting where the spec says so.
+
+The filters, the year groups, the section navigation, the contents list and the author box wait on no drawing. A client theme can move the actions of the
+phone's sheet to its top, use a word for the way out, show the choices inside it and let it float (spec 149 FR-072a to FR-072c, slice 8).

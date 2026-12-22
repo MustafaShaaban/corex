@@ -64,7 +64,7 @@
 
 .corex-admin .corex-opsec__summary-link {
 	margin-inline-start: auto;
-	color: var(--corex-admin-action);
+	color: var(--corex-admin-link);
 	font-size: var(--corex-admin-font-sm);
 }
 
@@ -79,14 +79,6 @@
 
 .corex-admin .corex-opsec__mode-now h2 {
 	margin: 0;
-}
-
-.corex-admin .corex-opsec__mode-pill {
-	padding: var(--corex-admin-space-2xs) var(--corex-admin-space-sm);
-	color: var(--corex-admin-text);
-	font-size: var(--corex-admin-font-xs);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
-	border-radius: var(--corex-admin-radius-pill);
 }
 
 /* A real list: markers, and room between the items. Unmarked and unspaced,
@@ -193,16 +185,6 @@
 	margin: 0;
 }
 
-.corex-admin .corex-security__head > span {
-	padding-block: var(--corex-admin-space-2xs);
-	padding-inline: var(--corex-admin-space-xs);
-	border-radius: var(--corex-admin-radius-pill);
-	background: var(--corex-admin-surface-alt);
-	color: var(--corex-admin-text-muted);
-	font-family: var(--corex-admin-font-mono);
-	font-size: var(--corex-admin-font-xs);
-}
-
 .corex-admin .corex-security__panel ul {
 	display: flex;
 	flex-direction: column;
@@ -242,7 +224,7 @@
 .corex-admin .corex-security__login-url {
 	margin-block: var(--corex-admin-space-md) 0;
 	padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);
-	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-action);
+	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-info);
 	border-radius: var(--corex-admin-radius-md);
 	background: var(--corex-admin-surface-alt);
 	color: var(--corex-admin-text);
@@ -251,7 +233,7 @@
 }
 
 .corex-admin .corex-security__login-url a {
-	color: var(--corex-admin-action);
+	color: var(--corex-admin-link);
 	font-family: var(--corex-admin-font-mono);
 }
 
@@ -261,8 +243,8 @@
 	padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);
 	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning);
 	border-radius: var(--corex-admin-radius-md);
-	background: var(--corex-admin-warning-soft);
-	color: var(--corex-admin-warning);
+	background: var(--corex-admin-surface-raised);
+	color: var(--corex-admin-text);
 	font-size: var(--corex-admin-font-sm);
 }
 
@@ -529,7 +511,6 @@
 .corex-admin .corex-login__field textarea {
 	inline-size: 100%;
 	margin: 0;
-	border-color: var(--corex-admin-border-strong);
 }
 
 .corex-admin .corex-login__field textarea {
@@ -537,11 +518,6 @@
 	font-size: var(--corex-admin-font-sm);
 	line-height: var(--corex-admin-line-normal);
 	resize: vertical;
-}
-
-.corex-admin .corex-login__field [aria-invalid="true"] {
-	border-color: var(--corex-admin-error);
-	box-shadow: 0 0 0 var(--corex-admin-border-width) var(--corex-admin-error);
 }
 
 .corex-admin .corex-login p.corex-login__error {
@@ -620,11 +596,12 @@
 
 .corex-admin .corex-login__alert {
 	padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-error);
-	border-radius: var(--corex-admin-radius-sm);
-	background: var(--corex-admin-error-soft);
 	color: var(--corex-admin-text);
 	font-size: var(--corex-admin-font-sm);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
+	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-error);
+	border-radius: var(--corex-admin-radius-md);
+	background: var(--corex-admin-surface-raised);
 }
 
 .corex-admin .corex-login__alert ul {
@@ -646,8 +623,7 @@
 }
 
 .corex-admin .corex-login__alert.is-warning {
-	border-color: var(--corex-admin-warning);
-	background: var(--corex-admin-warning-soft);
+	border-inline-start-color: var(--corex-admin-warning);
 }
 
 .corex-admin .corex-login .corex-security__head {
@@ -762,6 +738,10 @@
 		inline-size: 100%;
 	}
 
+	.corex-admin .corex-login__field textarea {
+		font-size: var(--corex-admin-font-md);
+	}
+
 	.corex-admin .corex-login .button {
 		min-block-size: var(--corex-admin-touch-target);
 	}
@@ -796,6 +776,7 @@
 		gap: var(--corex-admin-space-sm);
 		padding: var(--corex-admin-space-2xs) var(--corex-admin-space-sm);
 		text-align: start;
+		border-block-end: 0;
 	}
 
 	.corex-admin .corex-login .corex-data__table td > * {
@@ -948,8 +929,7 @@
 }
 
 .corex-admin .corex-mode__card.is-selected {
-	border-color: var(--corex-admin-link);
-	box-shadow: 0 0 0 var(--corex-admin-border-width) var(--corex-admin-link);
+	border-color: var(--corex-admin-chart);
 	background: var(--corex-admin-action-subtle);
 }
 
@@ -968,15 +948,6 @@
 
 .corex-admin .corex-mode__card.is-off .corex-mode__tone {
 	color: inherit;
-}
-
-.corex-admin .corex-mode__now {
-	padding: 0 var(--corex-admin-space-xs);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
-	border-radius: var(--corex-admin-radius-pill);
-	color: var(--corex-admin-text);
-	font-size: var(--corex-admin-font-xs);
-	font-weight: 400;
 }
 
 .corex-admin table.corex-mode__rows {
@@ -1083,16 +1054,16 @@
 
 .corex-admin .corex-mode__box {
 	padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-warning);
-	border-radius: var(--corex-admin-radius-sm);
-	background: var(--corex-admin-warning-soft);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
+	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning);
+	border-radius: var(--corex-admin-radius-md);
+	background: var(--corex-admin-surface-raised);
 	color: var(--corex-admin-text);
 	font-size: var(--corex-admin-font-sm);
 }
 
 .corex-admin .corex-mode__box.is-error {
-	border-color: var(--corex-admin-error);
-	background: var(--corex-admin-error-soft);
+	border-inline-start-color: var(--corex-admin-error);
 }
 
 .corex-admin .corex-mode__box p + p,
@@ -1216,7 +1187,6 @@
 }
 
 .corex-admin .corex-mode__when input {
-	block-size: var(--corex-admin-touch-target);
 	margin: 0;
 }
 
@@ -1225,24 +1195,8 @@
 	margin: 0;
 }
 
-.corex-admin .corex-mode__when .button {
-	min-block-size: var(--corex-admin-touch-target);
-}
-
 .corex-admin .corex-mode__when .button[hidden] {
 	display: none;
-}
-
-.corex-admin .corex-mode__field [aria-invalid="true"] {
-	border-color: var(--corex-admin-error);
-}
-
-/* Its edge keeps the error's colour, so focus is a ring outside it. */
-.corex-admin .corex-mode__field [aria-invalid="true"]:focus {
-	border-color: var(--corex-admin-error);
-	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
-	outline-offset: var(--corex-admin-focus-offset);
-	box-shadow: none;
 }
 
 /* What an address or a link lands on, clear of the line above it or its

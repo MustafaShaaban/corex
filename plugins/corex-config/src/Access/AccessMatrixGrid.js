@@ -1,4 +1,5 @@
 import { __, sprintf } from '@wordpress/i18n';
+import { showWhole } from '../admin/showWhole.js';
 
 /**
  * The words and mark for each state a cell resolves to (spec 117, US-ACC-02). The mark is drawn for
@@ -122,6 +123,7 @@ export default function AccessMatrixGrid( { roles, rows, onEdit } ) {
 			aria-label={ __( 'CoreX abilities by role', 'corex' ) }
 			// The frame scrolls on its own, so a keyboard has to be able to reach it.
 			tabIndex={ 0 }
+			onFocus={ showWhole }
 		>
 			<table className="corex-access__grid">
 				<thead>

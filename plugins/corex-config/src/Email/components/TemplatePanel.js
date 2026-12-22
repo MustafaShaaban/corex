@@ -1,4 +1,4 @@
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _x, sprintf } from '@wordpress/i18n';
 import CorexSelect from '../../admin/components/CorexSelect.js';
 import CorexTime from '../../admin/components/CorexTime.js';
 import { useContext, useState } from '@wordpress/element';
@@ -81,7 +81,9 @@ function TemplateRail( {
 								value={ template.updated_at }
 								absent={ __( 'Never edited', 'corex' ) }
 							/>
-							<span>{ template.status }</span>
+							<span>
+								{ templateStatusLabel( template.status ) }
+							</span>
 						</button>
 					</li>
 				) ) }
@@ -322,6 +324,25 @@ function SaveWarnings( { warnings } ) {
 	);
 }
 
+/**
+ * A template's status in words: the server sends its key.
+ *
+ * @param {string} status The template's status.
+ * @return {string} The status's label.
+ */
+export function templateStatusLabel( status ) {
+	switch ( status ) {
+		case 'draft':
+			return __( 'Draft', 'corex' );
+		case 'active':
+			return _x( 'Active', 'an email template', 'corex' );
+		case 'inactive':
+			return _x( 'Inactive', 'an email template', 'corex' );
+		default:
+			return __( 'Unknown', 'corex' );
+	}
+}
+
 function TemplateEditor( {
 	layouts,
 	detail,
@@ -355,7 +376,7 @@ function TemplateEditor( {
 					<code>{ detail.template.slug }</code>
 				</div>
 				<span className="corex-email-app__badge">
-					{ detail.template.status }
+					{ templateStatusLabel( detail.template.status ) }
 				</span>
 			</header>
 			<SaveWarnings warnings={ warnings } />

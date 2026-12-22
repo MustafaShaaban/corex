@@ -13,6 +13,34 @@
  * Logical properties throughout: the bar is the same in either direction.
  */
 
+/* The brand's own colours, named here: a client who holds a preview link sees
+   this bar, so it keeps them while the admin takes others (spec 133,
+   FR-005). */
+.corex-admin.corex-coming-soon-bar {
+	--corex-admin-surface: #16181d;
+	--corex-admin-text: #f4f5f7;
+	--corex-admin-border-strong: #343b47;
+	--corex-admin-link: #e2c188;
+	--corex-admin-link-hover: #f0d4a4;
+	--corex-admin-focus: #f0c97d;
+	--corex-admin-warning: #e0a33a;
+	--corex-admin-info: #6e9be6;
+}
+
+@media (prefers-color-scheme: light) {
+
+	.corex-admin.corex-coming-soon-bar {
+		--corex-admin-surface: #f6f7f9;
+		--corex-admin-text: #14151a;
+		--corex-admin-border-strong: #c2c8d1;
+		--corex-admin-link: #76521d;
+		--corex-admin-link-hover: #573a10;
+		--corex-admin-focus: #8b6427;
+		--corex-admin-warning: #8a5b13;
+		--corex-admin-info: #176b96;
+	}
+}
+
 .corex-coming-soon-bar {
 	display: flex;
 	flex-wrap: wrap;

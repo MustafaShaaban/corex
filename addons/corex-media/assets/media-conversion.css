@@ -28,7 +28,7 @@
 	max-inline-size: 28rem;
 	block-size: var(--corex-admin-space-xs);
 	margin-block-start: var(--corex-admin-space-sm);
-	accent-color: var(--corex-admin-action);
+	accent-color: var(--corex-admin-chart);
 }
 
 .corex-admin .corex-media-conversion [hidden] {

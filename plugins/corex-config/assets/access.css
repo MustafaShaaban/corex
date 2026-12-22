@@ -28,17 +28,6 @@
 	gap: var(--corex-admin-space-sm);
 }
 
-.corex-admin .corex-access__window {
-	padding-block: var(--corex-admin-space-2xs);
-	padding-inline: var(--corex-admin-space-xs);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
-	border-radius: var(--corex-admin-radius-pill);
-	color: var(--corex-admin-text-subtle);
-	font-family: var(--corex-admin-font-mono);
-	font-size: var(--corex-admin-font-xs);
-	letter-spacing: var(--corex-admin-letter-wide);
-}
-
 /* Role summary cards (overview) */
 .corex-admin .corex-access__roles {
 	display: grid;
@@ -48,7 +37,7 @@
 }
 
 .corex-admin .corex-access__role {
-	padding: var(--corex-admin-space-lg);
+	padding: var(--corex-admin-space-card);
 }
 
 .corex-admin .corex-access__role-head {
@@ -61,22 +50,6 @@
 .corex-admin .corex-access__role-head h3 {
 	margin: 0;
 	font-size: var(--corex-admin-font-md);
-}
-
-.corex-admin .corex-access__origin {
-	padding-block: var(--corex-admin-space-2xs);
-	padding-inline: var(--corex-admin-space-xs);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
-	border-radius: var(--corex-admin-radius-pill);
-	color: var(--corex-admin-text-subtle);
-	font-family: var(--corex-admin-font-mono);
-	font-size: var(--corex-admin-font-xs);
-	letter-spacing: var(--corex-admin-letter-wide);
-}
-
-.corex-admin .corex-access__origin.is-custom {
-	border-color: var(--corex-admin-action);
-	color: var(--corex-admin-action);
 }
 
 .corex-admin .corex-access__role-users {
@@ -156,33 +129,6 @@
 	flex: none;
 }
 
-/* Chips (shared: groups, matrix, audit) */
-.corex-admin .corex-access__chip {
-	padding-block: var(--corex-admin-space-2xs);
-	padding-inline: var(--corex-admin-space-xs);
-	border-radius: var(--corex-admin-radius-pill);
-	background: var(--corex-admin-surface-alt);
-	color: var(--corex-admin-text-muted);
-	font-family: var(--corex-admin-font-mono);
-	font-size: var(--corex-admin-font-xs);
-	white-space: nowrap;
-}
-
-.corex-admin .corex-access__chip.is-danger {
-	background: var(--corex-admin-error-soft);
-	color: var(--corex-admin-error);
-}
-
-.corex-admin .corex-access__chip.is-warning {
-	background: var(--corex-admin-warning-soft);
-	color: var(--corex-admin-warning);
-}
-
-.corex-admin .corex-access__chip.is-locked {
-	background: var(--corex-admin-warning-soft);
-	color: var(--corex-admin-warning);
-}
-
 /* Legend + matrix marks */
 .corex-admin .corex-access__legend {
 	display: flex;
@@ -208,11 +154,12 @@
 	border-radius: var(--corex-admin-radius-sm);
 	font-size: var(--corex-admin-font-xs);
 	font-weight: 700;
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);
 }
 
 .corex-admin .corex-access__mark.is-yes {
-	background: var(--corex-admin-success-soft);
 	color: var(--corex-admin-success);
+	border-color: var(--corex-admin-success);
 }
 
 .corex-admin .corex-access__mark.is-no {
@@ -221,8 +168,8 @@
 }
 
 .corex-admin .corex-access__mark.is-locked {
-	background: var(--corex-admin-warning-soft);
 	color: var(--corex-admin-warning);
+	border-color: var(--corex-admin-warning);
 }
 
 /* Conflict + preview notices */
@@ -465,7 +412,7 @@
 }
 
 .corex-admin .corex-access__panels section {
-	padding: var(--corex-admin-space-md);
+	padding: var(--corex-admin-space-card);
 	border: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);
 	border-radius: var(--corex-admin-radius-md);
 	background: var(--corex-admin-surface);
@@ -602,6 +549,9 @@
 	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
 	border-radius: var(--corex-admin-radius-md);
 	margin-block-end: var(--corex-admin-space-lg);
+
+	/* The column that stays put covers what scrolls under it. */
+	scroll-padding-inline-start: 16rem; /* corex-token-allow: the frozen column's own width */
 }
 
 .corex-admin .corex-access__grid-frame:focus-visible {

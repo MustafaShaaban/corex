@@ -161,7 +161,7 @@ export function RoutingTab( { routing, schema, catalog, onChange } ) {
 						/>
 						<button
 							type="button"
-							className="button"
+							className="button corex-danger"
 							onClick={ () =>
 								onChange( {
 									...routing,
