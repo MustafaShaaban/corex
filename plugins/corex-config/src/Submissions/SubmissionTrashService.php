@@ -15,6 +15,7 @@ use Corex\Config\Retention\SubmissionRetentionTrash;
 use Corex\Mail\SubmissionEmailRecords;
 use DateTimeImmutable;
 use DomainException;
+use RuntimeException;
 
 /**
  * Moves submissions to the trash and back, and deletes them for good from it (spec 105, US1 and
@@ -162,7 +163,7 @@ final readonly class SubmissionTrashService implements SubmissionRetentionTrash
      * Delete the submissions the trash has kept since before a moment, oldest first, because it
      * keeps nothing longer (FR-017). The same removal as a person's, recorded as the trash's own.
      *
-     * One whose file cannot be removed stays, and is passed over to those behind it: it is older
+     * One that cannot be deleted stays, and is passed over to those behind it: it is older
      * than they are, so a sweep that began with it each time would never reach them. The whole
      * sweep is one entry, a warning when it left any, because nobody was there to be told.
      *
@@ -182,7 +183,7 @@ final readonly class SubmissionTrashService implements SubmissionRetentionTrash
             }
             foreach ($due as $id) {
                 $record = $this->trash->findTrashed($id);
-                if ($record === null || $this->erase($id) !== '') {
+                if ($record === null || ! $this->eraseUnattended($id)) {
                     $left[] = $id;
 
                     continue;
@@ -256,6 +257,19 @@ final readonly class SubmissionTrashService implements SubmissionRetentionTrash
         $this->trash->delete($id);
 
         return '';
+    }
+
+    /**
+     * The same for the trash's own clock. WordPress refuses a deletion when another plugin says so,
+     * and one such submission must not stop the sweep, nor the entry about those already gone.
+     */
+    private function eraseUnattended(int $id): bool
+    {
+        try {
+            return $this->erase($id) === '';
+        } catch (RuntimeException) {
+            return false;
+        }
     }
 
     /**

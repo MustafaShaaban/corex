@@ -328,6 +328,18 @@ it('FR-017: passes over the ones it cannot delete to those behind them, in one s
         ->and($bench->activity->events)->toHaveCount(2);
 });
 
+it('FR-017: goes on past a submission WordPress refuses to delete, and records the ones that went', function () {
+    $bench = trashBench();
+    $bench->service->trash(trashAdministrator(), [10 => 'v1', 11 => 'v2']);
+    $bench->trash->refused = [10];
+    $bench->trash->trashedAt = [10 => '2026-08-01', 11 => '2026-08-02'];
+
+    expect($bench->service->expire(new DateTimeImmutable('2026-09-01'), 100))->toBe(1)
+        ->and($bench->trash->deleted)->toBe([11])
+        ->and($bench->activity->events[1]->outcome)->toBe('warning')
+        ->and($bench->activity->events[1]->context)->toMatchArray(['count' => 1, 'not_deleted_ids' => [10]]);
+});
+
 it('FR-017: looks at a bounded number of submissions in one sweep, and deletes no more than it was told to', function () {
     $bench = trashBench();
     foreach (range(1, 60) as $id) {

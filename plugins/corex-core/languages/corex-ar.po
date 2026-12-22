@@ -13967,8 +13967,8 @@ msgid "No notification was recorded for this submission."
 msgstr "لم يُسجَّل أي إشعار لهذا الإرسال."
 
 #: plugins/corex-config/src/Submissions/detail/detailState.js
-msgid "This form is defined in code. It sends its notification without recording it here, so there is nothing to show."
-msgstr "هذا النموذج معرَّف في الشيفرة. وهو يرسل إشعاره دون تسجيله هنا، لذا لا يوجد ما يُعرض."
+msgid "This form is defined in code. When the result of its notification was recorded, it is in the history of this submission."
+msgstr "هذا النموذج معرَّف في الشيفرة. وإن سُجّلت نتيجة إشعاره فستجدها في سجل هذا الإرسال."
 
 #. translators: 1: a form's name. 2: a submission's number.
 #: plugins/corex-config/src/Submissions/detail/detailState.js
@@ -22037,11 +22037,11 @@ msgstr[5] "أخفى %1$s هوية %2$s إرسال. بقي بسبب ملف تعذ
 # Drafted 2026-12-22 (spec 105 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #. translators: 1: who, 2: how many submissions were deleted, 3: how many were not, as a number on its own.
 #: plugins/corex-config/src/Activity/ActivitySentences.php
-msgid "%1$s deleted %2$s submission for good. Left because a file could not be removed: %3$s"
-msgid_plural "%1$s deleted %2$s submissions for good. Left because a file could not be removed: %3$s"
-msgstr[0] "حذف %1$s %2$s إرسال نهائيًا. بقي بسبب ملف تعذّر حذفه: %3$s"
-msgstr[1] "حذف %1$s إرسالًا واحدًا نهائيًا. بقي بسبب ملف تعذّر حذفه: %3$s"
-msgstr[2] "حذف %1$s إرسالين نهائيًا. بقي بسبب ملف تعذّر حذفه: %3$s"
-msgstr[3] "حذف %1$s %2$s إرسالات نهائيًا. بقي بسبب ملف تعذّر حذفه: %3$s"
-msgstr[4] "حذف %1$s %2$s إرسالًا نهائيًا. بقي بسبب ملف تعذّر حذفه: %3$s"
-msgstr[5] "حذف %1$s %2$s إرسال نهائيًا. بقي بسبب ملف تعذّر حذفه: %3$s"
+msgid "%1$s deleted %2$s submission for good. Left because they could not be removed: %3$s"
+msgid_plural "%1$s deleted %2$s submissions for good. Left because they could not be removed: %3$s"
+msgstr[0] "حذف %1$s %2$s إرسال نهائيًا. بقي لتعذّر حذفه: %3$s"
+msgstr[1] "حذف %1$s إرسالًا واحدًا نهائيًا. بقي لتعذّر حذفه: %3$s"
+msgstr[2] "حذف %1$s إرسالين نهائيًا. بقي لتعذّر حذفه: %3$s"
+msgstr[3] "حذف %1$s %2$s إرسالات نهائيًا. بقي لتعذّر حذفه: %3$s"
+msgstr[4] "حذف %1$s %2$s إرسالًا نهائيًا. بقي لتعذّر حذفه: %3$s"
+msgstr[5] "حذف %1$s %2$s إرسال نهائيًا. بقي لتعذّر حذفه: %3$s"

@@ -370,7 +370,10 @@ final class FormsServiceProvider extends ServiceProvider
                 $c->make(\Corex\Events\EventDispatcher::class),
                 $c->make(AttachmentStorage::class),
                 $c->make(SubmissionChallenge::class),
-                $c->make(SubmissionRepository::class),
+                // Its history is only for submissions it stored: another store's numbers are its own.
+                $c->make(\Corex\Forms\Submission\SubmissionStore::class) instanceof SubmissionRepository
+                    ? $c->make(SubmissionRepository::class)
+                    : null,
             ),
         );
         $this->container->singleton(SubmitController::class);

@@ -181,8 +181,8 @@ export function technicalGroups( record ) {
  * Why no delivery is shown for a submission, in words (FR-043).
  *
  * "Delivery unavailable" was the answer for every submission of a form defined in code. It is
- * not a failure and nothing is wrong with the site: those forms send their notification without
- * recording it here.
+ * not a failure and nothing is wrong with the site: those forms write how each email went on the
+ * submission's history, and one received before spec 105's fifth slice has nothing written.
  *
  * @param {Object} record One submission.
  * @return {string} The explanation, or '' when a delivery was recorded.
@@ -197,7 +197,7 @@ export function untrackedReason( record ) {
 	return Number( record.flow_version_id ) > 0
 		? __( 'No notification was recorded for this submission.', 'corex' )
 		: __(
-				'This form is defined in code. It sends its notification without recording it here, so there is nothing to show.',
+				'This form is defined in code. When the result of its notification was recorded, it is in the history of this submission.',
 				'corex'
 			);
 }

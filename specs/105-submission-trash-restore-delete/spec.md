@@ -301,7 +301,7 @@ both are deleted as in User Story 2, and the tool's report says two items were r
   the form, the date, the status, the owner, who read it and when, and a history without free text or
   addresses. Anything else CoreX stores on it goes, a kind of data added later included.
 - **FR-024b**: The record and every captured copy of each email sent about it MUST be removed, as FR-011
-  does for a deletion.
+  does for a deletion. (A row of the mail log is tied to no submission; FR-025 removes those by address.)
 - **FR-024c**: If a file cannot be removed, that submission MUST be left with all its data, MUST still
   count as due, and the run MUST go on and say how many were left and why. A file counts as removed
   when it is gone from the disk, not when its record is. Every file is asked about before any is

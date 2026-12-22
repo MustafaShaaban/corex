@@ -31,6 +31,9 @@ final class InMemorySubmissionTrash implements SubmissionTrashStore
     /** @var list<int> Attachments whose files can be seen not to be removable, before it is tried. */
     public array $locked = [];
 
+    /** @var list<int> Submissions WordPress will not delete, because another plugin says so. */
+    public array $refused = [];
+
     /** @var array<int,list<string>> Each submission's email attempt ids. */
     public array $attempts = [];
 
@@ -115,6 +118,9 @@ final class InMemorySubmissionTrash implements SubmissionTrashStore
     {
         if (! isset($this->records[$id])) {
             throw new DomainException('Submission was not found in the trash.');
+        }
+        if (in_array($id, $this->refused, true)) {
+            throw new \RuntimeException('The submission could not be deleted.');
         }
         unset($this->records[$id], $this->trashedAt[$id]);
         $this->deleted[] = $id;

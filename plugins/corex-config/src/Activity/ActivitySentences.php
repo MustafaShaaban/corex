@@ -162,7 +162,7 @@ final class ActivitySentences
         if ($left > 0) {
             return sprintf(
                 /* translators: 1: who, 2: how many submissions were deleted, 3: how many were not, as a number on its own. */
-                _n('%1$s deleted %2$s submission for good. Left because a file could not be removed: %3$s', '%1$s deleted %2$s submissions for good. Left because a file could not be removed: %3$s', $count, 'corex'),
+                _n('%1$s deleted %2$s submission for good. Left because they could not be removed: %3$s', '%1$s deleted %2$s submissions for good. Left because they could not be removed: %3$s', $count, 'corex'),
                 $who,
                 number_format_i18n($count),
                 number_format_i18n($left),

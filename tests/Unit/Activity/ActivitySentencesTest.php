@@ -102,8 +102,8 @@ it('spec 105 FR-017: says how many the trash deleted by its own clock, and how m
     expect(sentences()->of(activityEvent('submission.deleted', ['context' => $context]))['text'])->toBe($said);
 })->with([
     'none left'         => [['count' => 4, 'by' => 'expiry', 'not_deleted' => 0], 'Mustafa deleted 4 submissions for good'],
-    'some left'         => [['count' => 1, 'by' => 'expiry', 'not_deleted' => 2], 'Mustafa deleted 1 submission for good. Left because a file could not be removed: 2'],
-    'none deleted'      => [['count' => 0, 'by' => 'expiry', 'not_deleted' => 100], 'Mustafa deleted 0 submissions for good. Left because a file could not be removed: 100'],
+    'some left'         => [['count' => 1, 'by' => 'expiry', 'not_deleted' => 2], 'Mustafa deleted 1 submission for good. Left because they could not be removed: 2'],
+    'none deleted'      => [['count' => 0, 'by' => 'expiry', 'not_deleted' => 100], 'Mustafa deleted 0 submissions for good. Left because they could not be removed: 100'],
     // A person is told why each one stayed when they delete; it may have left the trash meanwhile.
     'left for a person' => [['count' => 3, 'by' => 'person', 'not_deleted' => 1], 'Mustafa deleted 3 submissions for good'],
 ]);

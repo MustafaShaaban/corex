@@ -111,9 +111,9 @@ was attempted. The states are distinguished by text and icon, never colour alone
 - **Notification failed** — an attempted delivery failed. A resend may be available.
 - **Notification rejected** — routing, policy, or configuration prevented an attempt.
 - **No notification** — none was required or configured for this form.
-- **Not tracked** — no delivery was recorded for the submission. A form defined in code sends its notification without
-  recording it, so every one of its submissions reads this way; so does a submission stored before delivery was
-  tracked. The pane says which.
+- **Not tracked**: no delivery status was recorded for the submission. Every submission of a form defined in code
+  reads this way, and its history says how each email went; so does a submission stored before delivery was tracked.
+  The pane says which.
 
 A saved submission with a failed notification is still saved and still readable — the failure is surfaced, never hidden.
 The timeline records a **notification** event alongside the submission event, so the outcome is visible in the history.
@@ -283,7 +283,8 @@ one run. After confirming, choose one operation:
   emails sent about it, and everything the person sent or your team wrote on it: answers, name and address, hidden
   fields, campaign data, consent, notes and replies. The form, the dates, the status, the owner and a history without
   free text stay. It cannot be undone. Like the trash, it takes only the responses the person running it can see, and
-  the activity stream has one entry for the run. An export made earlier keeps its copy of the answers until it expires.
+  the activity stream has one entry for the run. An export made earlier keeps its copy of the answers until it expires,
+  and the mail log keeps a line for an email a form defined in code sent: its address, its subject and the time.
 
 If the server will not let a file be deleted, that response is left as it was and stays due, and the notice says how many
 were left. Check the permissions of the uploads folder, then apply retention again.

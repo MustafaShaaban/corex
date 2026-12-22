@@ -520,9 +520,9 @@ Submissions: anonymizing takes the whole person out (spec 105 slice 5; DECISIONS
   the activity log has one entry for it.
 - **Submissions anonymized by an earlier release are finished.** They kept a second copy of hidden fields, campaign
   data, consent and recipients. They count as due again, and the next "Anonymize personal data" run removes it.
-- **An email sent about a submission is forgotten whole** when the submission is anonymized or deleted for good: the
+- **What Email Studio keeps of an email sent about a submission is forgotten whole** when the submission is anonymized or deleted for good: the
   record of every recipient, not only the first, and the captured copy of an email from a form defined in code. That
-  form's submissions now show in their history how each email went.
+  form's submissions now show in their history how each email went. The mail log's own line for such an email stays.
 - **A file counts as removed when it is gone from the disk.** If the server refuses, the submission is left as it was
   and stays due, and the panel says how many were left. Deleting a submission for good from the trash checks the
   same way; before, it could report a file as removed that was still on the server. The trash's own clock no longer
