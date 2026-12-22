@@ -496,12 +496,18 @@ network log shows no request for the video; the LCP entry is the poster.
     brought into view with a part of the tab beside it, on load, by a key and by a press.
   - The line fades at an end while more tabs are that way, and only then. The fade covers neither the chosen tab, its
     focus ring nor the hairline, and is not drawn in forced colours.
-  - A label takes at most three quarters of the line and then wraps, so no word is cut.
+  - A label takes at most three quarters of the visible line and then wraps, so no word is cut.
   - A tab is at least 48px tall, and a press between two labels chooses the nearer one: a three-letter Arabic label
     is 20px wide.
   - "Advance by itself" does not run there and shows no Pause button, as design D-1 has it.
   - The width of the fade and the most a label takes are the tokens `settings.custom.tabs.phoneFade` and
-    `phoneLabelMax`, with the drawing's defaults and a literal fallback, as spec 149 FR-080 has it.
+    `phoneLabelMax`, with the drawing's defaults and a literal fallback, as spec 149 FR-080 has it. `0px` turns the fade
+    off, and a test proves it.
+  - The box that scrolls and the line that holds the tabs MUST be two elements, each with a class listed in
+    `addons/corex-ui/README.md`. The line is as wide as its tabs, and never narrower than the box, so a client theme can
+    give it a background, a border, a radius and a shadow that move with the tabs. The box MUST NOT cut the focus ring,
+    in CoreX's own look or in such a theme's. Tests with a fixture theme cover the wide line and the ring, in both
+    directions. CoreX's own look keeps the hairline still while the tabs move, as drawn.
 - **FR-047**: With both settings at their defaults, tabs MUST print the same bytes as before them, and tabs in the old
   shape MUST offer neither until they are converted. A test compares the markup.
 
@@ -654,7 +660,8 @@ Slice 10 was added on 2026-12-22 for the client site's G-056 (DECISIONS #769). 1
 the kit's, as drawn. 10b waits on no drawing: the owner approved D-4 the same day (DECISIONS #766).
 
 Slice 11 was added the same day for G-059 (DECISIONS #764). 11a shows nothing new and can be built now; 11b waits for the
-owner's approval of D-5. Neither waits on the other.
+owner's approval of D-5. Neither waits on the other; once D-5 is approved, 11b is built first, because the client's Home
+page needs it.
 
 **A follow-up for the accordion, in no slice:** on an open item the focus ring comes within a pixel or two of the answer's
 first line, with or without a picture (seen while drawing D-4).

@@ -28,8 +28,13 @@ New keys under `settings.custom.tabs`, each a value a client theme can change:
 
 | Token | Default |
 |---|---|
-| `phoneFade` | 2rem (32px) |
-| `phoneLabelMax` | 75% |
+| `phoneFade` | 2rem (32px); `0px` turns the fade off |
+| `phoneLabelMax` | `75cqi`: 75% of the visible line, as the boards show |
+
+## A client theme may look different
+
+The box that scrolls and the line that holds the tabs are two elements (FR-046), so a theme can give the whole line its own
+background, border, radius and shadow, wider than the screen, and turn the fade off. CoreX's own look stays as drawn.
 
 ## Right to left and dark theme
 

@@ -24257,6 +24257,12 @@ session, on a gap a client design showed that day.
   nothing to say there are more; a label of 60 letters is 491px wide; a Pause button beside the tabs leaves room for two
   of the seven; and a label can be 20px wide.
 - **Tabs that advance stand still on a phone, either way.** D-1 was approved so, and a finger has no hover to hold them.
+- **A client theme can draw the line its own way, with no new setting** (#731): the fade can be turned off, and the
+  scrolling box and the line of tabs are two elements, so a line wider than the screen can carry its own background and
+  move as one piece. Tried in the same three browsers at 375px, in both directions: it moves whole, the page does not,
+  and the focus ring is not cut. A label's width then has to be measured from the scrolling box (a container unit,
+  `75cqi`): with `75%` a label of 61 letters came out 485px wide, not 245px.
+- **11b is built before 11a** once D-5 is approved, because a client's Home page waits for it.
 - **The address wins over the set tab,** because a link to a tab is a person's own choice.
 - Both settings start at today's behaviour, and tabs without them print the same bytes.
 
