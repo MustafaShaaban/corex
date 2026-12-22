@@ -1198,8 +1198,7 @@ Modes that do what they say (spec 124, revamp release R3.8, slices 1 to 11; DECI
   proxies with `wp corex security trusted-proxies` (it prints the list). A `/0` range keeps working as before, but
   is now a Hardening finding and blocks Production in the launch checklist until it is replaced with the proxies'
   own ranges; a list of more than 100 entries keeps working and cannot be saved again as it is. A deploy script that
-  passes a `/0` range or a 101st entry to the command now exits 1 and changes nothing. This slice is not released
-  before slice 10 (DECISIONS #628).
+  passes a `/0` range or a 101st entry to the command now exits 1 and changes nothing.
 - **Muva and Perego, the lockout release routes (slice 6)**: nothing a visitor or an owner sees changes; the panel
   gains no button until its redesign. After `wp corex security reset-login`, one more mistyped password no longer
   locks the person out again. A client script that read a Lockouts row's `id` as `<fingerprint>-<time>` reads the row
@@ -1235,6 +1234,24 @@ Modes that do what they say (spec 124, revamp release R3.8, slices 1 to 11; DECI
   `ModeCommandTest`, `ActivitySentencesTest`, `MailGateTest`, `SiteEnvironmentTest`, `ModeChangeClearsCachesTest`,
   `OperationsModeControllerNoticeTest`, `PageCachePurgeTest`, `PreviewLinkScreenTest` and `OperationsSectionsTest`, and the new
   `ModeGuardrailsTest`, `ModePanelTest` and `OperationsModeRedirectTest`.
+- **Muva and Perego, messages for visitors (slice 9)**: the maintenance page has a new look, and shows the brand's
+  email address when one is set in Settings > Brand; clear it there if it must not be public. A readable
+  `wp-content/maintenance.php` now takes the page over: neither client's repository has one, so look on the server
+  too. `Retry-After` on the page and on a refused submission follows the time saved in "Back by"; with none saved it
+  is 3600, or 600 once it has passed. `MaintenanceGuard`, `OperationsSecurityScreen` and `PublicSubmissionPause::retryAfter()` take different
+  arguments; all come from the container, and neither client's own code uses them. A client repository that carries
+  copies of CoreX's tests takes the updated `ActivitySentencesTest`, `FlowBlocksTest`, `FormBlockRenderTest`,
+  `PublicSubmissionPauseTest`, `MaintenanceGuardTest` and `MaintenanceModeTest`, and the new `VisitorMessagesTest`
+  and `tests/Unit/VisitorMessages/`.
+- **Muva and Perego, hardening by mode (slice 11)**: a live site counts and says what it did, in shorter words. Its
+  staging and local copies stop warning about HTTPS, debug output and search indexing, and a notice raised there
+  earlier is resolved the next time a screen reads the checklist. On every site, a notification whose problem ended and came back is
+  new again for people who had dismissed or read it. `LaunchChecklist`, `ReadinessCard`, `ReadinessProvider`,
+  `ReadinessNotificationProducer` and `ReadinessScorer::score()` take new arguments; neither client's own code uses them. A client repository
+  that carries copies of CoreX's tests takes the updated `LaunchChecklistTest` (both suites),
+  `WpNotificationRepositoryTest`, `InsightWidgetsTest`, `ReadinessScorerTest`,
+  `ReadinessNotificationProducerTest`, `HardeningChecksTest` and `RecordingNotificationService`, and the new
+  `HardeningByModeTest`.
 - **Mizzey** is pinned to v0.42.0 and is not affected until it moves; then slice 8's line above applies to it too. When it moves, its own listener
   `StaffActivityLog::lockedOut()` (`platform/mizzey-site/src/Security/StaffActivityLog.php`) stops recording who was
   locked out: it reads `$event->identity` and `$event->clientIp` behind `isset`, which are gone, so it silently writes

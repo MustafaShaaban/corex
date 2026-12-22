@@ -4,8 +4,8 @@
 
 **Created**: 2026-12-22
 
-**Status**: The drawing was approved by the owner on 2026-12-22, as drawn (DECISIONS #772). Built after spec 124's slices
-8 to 11, in its own repository, which waits for the owner's word on whether it is private or public
+**Status**: The drawing was approved by the owner on 2026-12-22, as drawn (DECISIONS #772). Built in its own
+private repository, `MustafaShaaban/corex-site` (DECISIONS #781). The hand-off is `design/handoffs/spec-154-product-site.md`
 
 **Input**: DECISIONS #620, step 3 of ROADMAP §13 "Public hosts": `corex.mustafashaaban.com` is CoreX's product site,
 built with CoreX. The planning workspace's story US-DOC-04 asked for a landing page inside the docs site; #620 gave it
@@ -181,13 +181,11 @@ Each is one pull request in the site's repository. None starts before the owner 
 
 ## What it waits for
 
-- **The owner's approval** of the drawing and this spec.
-- **A new repository**, which the owner creates or tells a session to create.
+- ~~**The owner's approval** of the drawing and this spec.~~ Given on 2026-12-22 (DECISIONS #772).
+- ~~**A new repository**.~~ Created on 2026-12-23 (DECISIONS #781).
 - **The staging host** (spec 131), which waits on the owner's server details.
 - **The admin's approved screens**, for slice 2's picture alone. Slice 1 needs none of them.
 
 ## Questions for the owner
 
-1. **The drawing:** approve it, or say what to change.
-2. **The site's repository:** private or public? Recommended: private, as the client sites are. The page is public
-   either way.
+None. The drawing is approved (DECISIONS #772), and the site's repository is private (DECISIONS #781).
