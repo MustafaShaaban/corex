@@ -24313,6 +24313,10 @@ What follows from that rule is by the session that wrote the spec.
   wears the new colours around its old layout, so `main` can be released between slices.
 - **The admin's colours part from the email's and the theme's** in `brand-contract.json`. Those two are approved and
   shipped as they are, and this approval is not about them.
+- **What a visitor sees stays as it is.** The Maintenance page and the plain Coming soon page read the admin's colours
+  today, and are given the values they have now. Spec 124 slice 9 owns those pages.
+- **Retention can still be applied from the Inbox.** The drawing moves it to Settings, which does not open for everyone who
+  may apply it today, so both places offer it and nobody gains or loses the right.
 - **What is drawn and marked Later is not built here** and does not show. Its stories stay in the plan.
 
 *Not chosen.* A switch between the old and the new admin: every screen, guide and test would exist twice. One large pull
