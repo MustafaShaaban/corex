@@ -8,8 +8,8 @@
 https://claude.ai/artifact/RQJQkLkUCw7wA6TS36tPeZ#page-m1. The boards stay on the owner's private canvas; the repository
 keeps no design-tool export.
 
-**Engineering target:** `specs/138-forms-that-hold/spec.md`, slices 6, 7b and 9 (FR-030 to FR-032, FR-043 to FR-045, FR-050
-to FR-055). Gaps G-028 and G-066 of the Blackstone gap programme; DECISIONS #801 and #802.
+**Engineering target:** `specs/138-forms-that-hold/spec.md`, slices 6, 7b and 9b (FR-030, FR-030a, FR-032, FR-043 to FR-045, FR-050
+to FR-055). Gaps G-028, G-066 and G-067 of the Blackstone gap programme; DECISIONS #801 and #802.
 
 ## Scope
 

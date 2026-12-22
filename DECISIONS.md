@@ -24861,8 +24861,10 @@ corrects the dates in the browser: the page would still be wrong with scripts of
 **Date:** 2026-12-23. **Spec:** 138 (G-027, G-030). **Decided:** by the waves 2 and 3 planning session.
 
 - **WordPress itself refuses the old nonce of a cached page,** with 403, before CoreX sees the request and before anything is counted or
-  stored. So the runtime fetches a fresh one and sends the same request again, once. It is in `Corex.api`, so every add-on's form gains it.
-- **Signed out, the nonce comes from a small route that nothing may keep;** signed in, from WordPress's own `rest-nonce`.
+  stored. So the runtime fetches a fresh one and sends the same request again, once. The newsletter, account and
+  assistant scripts, which send by themselves today, move to the same helper. This keeps #659: a form never depends on the printed nonce.
+- **A small route that nothing may keep decides by the sign-in cookie,** not by how the page was printed: a visitor gets a nonce, a signed-in person is
+  sent to WordPress's own `rest-nonce`.
 - **The routes without a rate limit get one,** by visitor, and by address where an email is sent. They do not begin to ask for a nonce: for a
   signed-out visitor it proves nothing, and clients' own scripts would stop working.
 
@@ -24905,13 +24907,15 @@ VIS-D1 (only where the theme opts in; CoreX's theme does). The drawing 138-D1 wa
 **Date:** 2026-12-23. **Spec:** 138 (G-029, G-068, G-025). **Decided:** by the waves 2 and 3 planning session, within the owner's D3 and D12 for the
 gap programme.
 
-- **A route may lead to an address with a name.** It gives no access and is no person: the inbox shows where the email went, and nobody handles it
-  until someone takes it.
+- **A route may lead to an address with a name.** It gives no access and is no person: the inbox goes on along the chain of spec 122 to the fallback or
+  the owner, and the history shows where the email went. It is a new kind of target; the retired kind `email` stays without effect, so no saved flow
+  begins to mail anyone.
+- **A flow takes files at its storage stage only,** when nothing can refuse any more, so a bot leaves none behind (G-024).
 - **Campaign facts were accepted but never sent.** The runtime will send them where a form asks for it, from its own page only: keeping them from page
   to page needs consent (spec 145).
 - **`dataLayer` says that a form was sent, never what was in it.**
-- **The webhook sends only ticked fields, signed, to a public `https` address, after the visitor was answered.** Its key stands with the other keys, not in
-  the flow.
+- **The webhook sends only ticked fields, signed, to a public `https` address, after the visitor was answered.** Its key and its address stand with the other
+  keys, not in the flow, and the scheduled event holds the submission's number and no answer.
 - **reCAPTCHA loads at the first touch of a form** (the owner's D3). Code forms still ask for protection themselves, and the settings list those that do
   not: turning it on for them would refuse the forms of a theme that prints its own markup.
 
