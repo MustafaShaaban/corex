@@ -209,7 +209,8 @@ common page slugs there is. Without the check, the login and that page would com
 URL, and you would not find out until somebody tried to sign in.
 
 If a value has to be adjusted before it can be used, CoreX tells you the address that is actually
-in force and explains the change. It never shows you what you typed as though it were live.
+in force and explains the change. It never shows you what you typed as though it were live. Type another
+address, or save any change: a save stores the address in force in place of the one that cannot be used.
 
 ### Recovery
 
@@ -225,6 +226,11 @@ networks apart and cannot be read back.
 
 **Release** ends one lockout at once. **Release all active lockouts** asks first, then ends every one; it changes no
 setting. A lockout that ended while the page was open is reported as already ended, and the table is redrawn.
+
+While failed sign-ins are not limited, nobody is blocked. A lockout that has not ended then reads **Not applied**,
+the count reads "None applied", and **Release all active lockouts** is not shown. Each such lockout keeps its own
+**Release**, because it applies again if the limit is turned on before it ends.
+
 [Security](security.md#releasing-a-lockout) has the routes behind the two buttons.
 
 ## Dates

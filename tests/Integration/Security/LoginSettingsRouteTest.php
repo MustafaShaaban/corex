@@ -299,6 +299,38 @@ it('FR-015: takes a whole-minute window posted back beside its seconds', functio
         ->and(get_option(LoginProtectionSettingsStore::OPTION)['threshold'])->toBe(4);
 });
 
+it('FR-011a, FR-015: a save of another field stores the address in force over one that cannot be used', function () {
+    LoadedOptions::store(LoginProtectionSettingsStore::OPTION, ['custom_slug' => 'wp-admin'] + LOGIN_SETTINGS_SET_FROM_THE_COMMAND_LINE);
+    $inForce = loginSettingsRoute('GET')->get_data()['login_protection'];
+    expect($inForce['slug_substituted'])->toBeTrue();
+
+    $saved = loginSettingsRoute('POST', ['max_attempts' => 8])->get_data()['login_protection'];
+
+    expect(get_option(LoginProtectionSettingsStore::OPTION)['custom_slug'])->toBe($inForce['custom_slug'])
+        ->and($saved['slug_substituted'])->toBeFalse()
+        ->and($saved['custom_slug'])->toBe($inForce['custom_slug']);
+});
+
+it('FR-011a, FR-015: a request that changes nothing does not rewrite an address that cannot be used', function () {
+    LoadedOptions::store(LoginProtectionSettingsStore::OPTION, ['custom_slug' => 'wp-admin'] + LOGIN_SETTINGS_SET_FROM_THE_COMMAND_LINE);
+    $before = loginSettingsRow();
+
+    loginSettingsRoute('POST', ['max_attempts' => 5]);
+
+    expect(loginSettingsRow())->toBe($before);
+});
+
+it('FR-015: a tab opened before the address was changed keeps the newer address when it saves another field', function () {
+    LoadedOptions::store(LoginProtectionSettingsStore::OPTION, ['custom_slug' => 'wp-admin'] + LOGIN_SETTINGS_SET_FROM_THE_COMMAND_LINE);
+    loginSettingsRoute('POST', ['custom_slug' => 'newer-door']);
+
+    $response = loginSettingsRoute('POST', ['max_attempts' => 8]);
+
+    expect($response->get_status())->toBe(200)
+        ->and(get_option(LoginProtectionSettingsStore::OPTION)['custom_slug'])->toBe('newer-door')
+        ->and(get_option(LoginProtectionSettingsStore::OPTION)['threshold'])->toBe(8);
+});
+
 it('FR-014: the previous screen saving Max attempts leaves wp-login.php hidden and limits off as they are', function () {
     LoadedOptions::store(LoginProtectionSettingsStore::OPTION, [
         'hide_wp_login'           => true,

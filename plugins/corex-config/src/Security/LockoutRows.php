@@ -12,6 +12,7 @@ defined('ABSPATH') || exit;
 
 use Corex\Config\Security\LoginProtection\LoginAttemptRecord;
 use Corex\Config\Security\LoginProtection\LoginLockoutReader;
+use Corex\Config\Security\LoginProtection\LoginLockoutReleases;
 use Corex\Config\Security\LoginProtection\LoginProtectionPolicy;
 use DateTimeImmutable;
 
@@ -40,11 +41,9 @@ final class LockoutRows
     /** The most rows the panel draws. */
     private const SHOWN = 20;
 
-    /** The most lockouts read to count the active ones; the reader's own ceiling. */
-    private const COUNTED = 100;
-
     public function __construct(
         private readonly LoginLockoutReader $lockouts,
+        private readonly LoginLockoutReleases $releases,
         private readonly LoginProtectionPolicy $policy,
     ) {
     }
@@ -57,13 +56,20 @@ final class LockoutRows
      */
     public function payload(DateTimeImmutable $now): array
     {
-        $records = $this->lockouts->recentLockouts($now, self::COUNTED);
+        // One row more than the panel draws says whether there are more.
+        $records = $this->lockouts->recentLockouts($now, self::SHOWN + 1);
 
         return [
             'lockouts'        => $this->rows(array_slice($records, 0, self::SHOWN), $now),
-            'lockouts_active' => count(array_filter($records, fn (LoginAttemptRecord $record): bool => $this->active($record, $now))),
+            'lockouts_active' => $this->activeCount($now),
             'lockouts_more'   => count($records) > self::SHOWN,
         ];
+    }
+
+    /** How many lockouts "release all" would end now: exact, however many there are. */
+    public function activeCount(DateTimeImmutable $now): int
+    {
+        return $this->releases->countActive($now);
     }
 
     /**
@@ -91,7 +97,9 @@ final class LockoutRows
 
     private function active(LoginAttemptRecord $record, DateTimeImmutable $now): bool
     {
-        return $record->lockedUntil !== null && $record->lockedUntil > $now;
+        return $record->lockedUntil !== null
+            && $record->lockedUntil > $now
+            && ! in_array($record->reasonCode, LoginAttemptRecord::RELEASED, true);
     }
 
     /** The account a lockout hit, when the attempt matched a real user. */

@@ -63,6 +63,44 @@ it('tells the Security Center whether recovery is on', function (bool $active) {
     expect($config['recoveryActive'])->toBe($active);
 })->with([true, false]);
 
+/** `window.corexSecurity` as the page prints it, read as the browser reads it. */
+function printedSecurityConfig(OperationsSecurityScreen $screen): array
+{
+    (new ReflectionProperty($screen, 'hook'))->setValue($screen, 'corex_page_operations');
+    ob_start();
+    try {
+        $screen->maybeEnqueue('corex_page_operations');
+        wp_scripts()->do_item('corex-operations-security');
+    } finally {
+        $printed = (string) ob_get_clean();
+        wp_deregister_script('corex-operations-security');
+    }
+
+    expect($printed)->toMatch('/window\.corexSecurity = (\{.*\});/');
+    preg_match('/window\.corexSecurity = (\{.*\});/', $printed, $found);
+    // The config must not be able to close its own script element.
+    expect($found[1])->not->toContain('<');
+
+    return json_decode($found[1], true, 512, JSON_THROW_ON_ERROR);
+}
+
+// Spec 124, FR-016: localizing turned `true` into "1" and each count into text, so the card said
+// "Hidden" while recovery served wp-login.php, and "0 active" stood where "None active" belongs.
+it('spec 124 FR-016: prints the screen\'s config with its types, so recovery reads as on and a count as a number', function () {
+    $hostile = static fn (): array => ['hide_wp_login' => true, 'custom_slug' => '</script><script>alert(1)</script>'];
+    add_filter('pre_option_' . LoginProtectionSettingsStore::OPTION, $hostile, 20);
+    try {
+        $config = printedSecurityConfig(securityScreenWithRecovery(true));
+    } finally {
+        remove_filter('pre_option_' . LoginProtectionSettingsStore::OPTION, $hostile, 20);
+    }
+
+    expect($config['recoveryActive'])->toBeTrue()
+        ->and($config['lockouts_active'])->toBeInt()
+        ->and($config['lockouts_more'])->toBeBool()
+        ->and($config['loginPolicy']['stored_slug'])->toBe('</script><script>alert(1)</script>');
+});
+
 it('says on the overview that the default login endpoints are reachable while recovery is on', function () {
     $html = callScreen(securityScreenWithRecovery(true), 'overviewCard', recoverySnapshot());
 

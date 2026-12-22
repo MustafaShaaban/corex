@@ -244,6 +244,15 @@ describe( 'the status card (FR-015)', () => {
 		expect( statusText() ).toContain( 'Open: recovery is on' );
 	} );
 
+	it.each( [
+		[ 'open, whatever it was set to', true, 'Open: recovery is on' ],
+		[ 'as it was, when it was never hidden', false, 'Sends visitors' ],
+	] )( 'with recovery on, says the admin is %s', ( _, hidden, words ) => {
+		render( { hide_admin: hidden }, { recoveryActive: true } );
+
+		expect( statusText() ).toContain( `Admin, when signed out${ words }` );
+	} );
+
 	it( 'keeps telling the owner that a stored address was unusable', () => {
 		render( {
 			slug_substituted: true,
@@ -252,7 +261,7 @@ describe( 'the status card (FR-015)', () => {
 		} );
 
 		expect( statusText() ).toContain(
-			'The saved login address (ab) cannot be used, so CoreX is serving the login at corex-login instead.'
+			'The saved login address (ab) cannot be used, so CoreX is serving the login at corex-login instead. Type another address, or save any change to keep the one in use.'
 		);
 	} );
 
@@ -301,7 +310,7 @@ describe( 'the switches (User Story 6)', () => {
 	} );
 } );
 
-it( 'leaves a length that is not whole minutes empty and says what it is (FR-016)', () => {
+it( 'leaves a length that is not whole minutes empty and says what it is (FR-015)', () => {
 	render( { lockout_minutes: null, lockout_seconds: 30 } );
 	const field = control( 'Locked for, minutes' );
 
@@ -349,6 +358,38 @@ describe( 'saving (FR-013)', () => {
 		expect( working.getAttribute( 'aria-disabled' ) ).toBe( 'true' );
 		expect( document.activeElement ).toBe( working );
 		expect( post ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'keeps a change made while a save was on its way', async () => {
+		let answer;
+		post.mockReturnValue(
+			new Promise( ( resolve ) => {
+				answer = resolve;
+			} )
+		);
+		render();
+		type( control( 'Failed attempts' ), '8' );
+		await save();
+		flip( HIDE_ADMIN );
+		await act( async () => answer( saved( { max_attempts: 8 } ) ) );
+
+		expect( switchNamed( HIDE_ADMIN ).checked ).toBe( true );
+		expect( control( 'Failed attempts' ).value ).toBe( '8' );
+		expect( container.textContent ).toContain(
+			'You have unsaved changes.'
+		);
+	} );
+
+	it( 'says there is nothing to save, and sends nothing', async () => {
+		render();
+		await save();
+
+		expect( post ).not.toHaveBeenCalled();
+		expect( toast().textContent ).toContain(
+			'Nothing to save. No setting has changed.'
+		);
+		expect( toast().className ).toContain( 'corex-toast--info' );
+		expect( alertText() ).toBeUndefined();
 	} );
 
 	it( 'names each refused field, links to it and keeps what was typed', async () => {
@@ -479,14 +520,31 @@ describe( 'the lockouts (User Story 8, FR-017)', () => {
 		expect( alertText() ).toBeUndefined();
 	} );
 
-	it( 'says who is still locked out, and until when, after a failure', async () => {
+	it( 'claims nothing about the lockout when no answer came', async () => {
 		post.mockResolvedValue( NO_ANSWER );
 		render( {}, list( sara ) );
 		await press( button( 'Release: sara' ) );
 
 		expect( alertText() ).toBe(
-			'The lockout was not released: sara is still locked out until 22 December 2026 at 11:42. Try again.'
+			'The site did not answer, so it is not known whether the lockout was released. Reload the page to see.'
 		);
+		expect( document.activeElement ).toBe( button( 'Release: sara' ) );
+	} );
+
+	it( 'says why the route refused a release, in its own words', async () => {
+		post.mockResolvedValue( {
+			ok: false,
+			status: 403,
+			envelope: {
+				code: 'rest_cookie_invalid_nonce',
+				message: 'Cookie check failed',
+				details: { status: 403 },
+			},
+		} );
+		render( {}, list( sara ) );
+		await press( button( 'Release: sara' ) );
+
+		expect( alertText() ).toBe( 'Cookie check failed' );
 		expect( document.activeElement ).toBe( button( 'Release: sara' ) );
 	} );
 
@@ -540,11 +598,100 @@ describe( 'the lockouts (User Story 8, FR-017)', () => {
 		);
 	} );
 
+	it( 'says the lockouts are not applied while nothing is limited', () => {
+		render(
+			{ limit_attempts: false },
+			list( sara, stranger, lockout( 3, { active: false } ) )
+		);
+		const text = panel( 'Lockouts' ).textContent;
+
+		expect( text ).toContain( 'None applied' );
+		expect( text ).toContain(
+			'Failed sign-ins are not limited, so these lockouts are not applied. Those that have not ended apply again if you turn the limit on.'
+		);
+		expect( rows()[ 0 ] ).toContain( 'Not applied' );
+		expect( rows()[ 2 ] ).toContain( 'Ended' );
+		expect( text ).not.toContain( 'Locked out' );
+		expect( button( 'Release: sara' ) ).toBeTruthy();
+		expect( button( 'Release all active lockouts' ) ).toBeUndefined();
+	} );
+
 	it( 'says there are older lockouts than the ones listed', () => {
 		render( {}, { ...list( sara ), lockouts_more: true } );
 
 		expect( panel( 'Lockouts' ).textContent ).toContain(
 			'The 20 most recent lockouts are shown.'
 		);
+	} );
+} );
+
+describe( 'the toast (FR-013)', () => {
+	const sara = lockout( 1, { account: 'sara' } );
+
+	const pass = ( milliseconds ) =>
+		act( () => jest.advanceTimersByTime( milliseconds ) );
+
+	const point = ( kind ) =>
+		act( () =>
+			toast().dispatchEvent(
+				new window.MouseEvent( kind, { bubbles: true } )
+			)
+		);
+
+	const dismissButton = () => button( 'Dismiss' );
+
+	beforeEach( () => jest.useFakeTimers() );
+	afterEach( () => jest.useRealTimers() );
+
+	it( 'leaves by itself, but not while it has the focus', async () => {
+		render();
+		await save();
+		act( () => dismissButton().focus() );
+		pass( 20000 );
+		expect( toast() ).not.toBeNull();
+
+		act( () => button( 'Save login protection' ).focus() );
+		pass( 5000 );
+		expect( toast() ).toBeNull();
+	} );
+
+	it( 'does not leave while the pointer is on it', async () => {
+		render();
+		await save();
+		point( 'pointerover' );
+		pass( 20000 );
+		expect( toast() ).not.toBeNull();
+
+		point( 'pointerout' );
+		pass( 5000 );
+		expect( toast() ).toBeNull();
+	} );
+
+	it( 'gives the focus back where it was when it is dismissed', async () => {
+		render();
+		await save();
+		act( () => dismissButton().focus() );
+		await press( dismissButton() );
+
+		expect( toast() ).toBeNull();
+		expect( document.activeElement ).toBe(
+			button( 'Save login protection' )
+		);
+	} );
+
+	it( 'gives the focus to a heading when what had it is gone', async () => {
+		post.mockResolvedValue( {
+			ok: true,
+			status: 200,
+			envelope: { message: 'Released.', data: list() },
+		} );
+		render( {}, list( sara ) );
+		await save();
+		act( () => button( 'Release: sara' ).focus() );
+		act( () => dismissButton().focus() );
+		await act( async () => button( 'Release: sara' ).click() );
+		await press( dismissButton() );
+
+		expect( document.activeElement.textContent ).toBe( 'Lockouts' );
 	} );
 } );

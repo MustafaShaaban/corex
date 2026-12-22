@@ -13688,10 +13688,10 @@ msgid "Recovery is on: wp-login.php is open to everyone. Remove COREX_LOGIN_UNGU
 msgstr "وضع الاسترداد مفعّل: صفحة wp-login.php مفتوحة للجميع. احذف COREX_LOGIN_UNGUARD من wp-config.php لإخفائها مرة أخرى."
 
 #. translators: 1: the unusable saved address, 2: the address in use instead.
-#: plugins/corex-config/src/Security/SecurityCenter.js
+#: plugins/corex-config/src/Security/LoginStatusCard.js
 #, js-format
-msgid "The saved login address (%1$s) cannot be used, so CoreX is serving the login at %2$s instead. Save a valid address to resolve this."
-msgstr "لا يمكن استخدام عنوان تسجيل الدخول المحفوظ (%1$s)، لذا يقدّم CoreX صفحة تسجيل الدخول على %2$s بدلًا منه. احفظ عنوانًا صالحًا لحل هذه المشكلة."
+msgid "The saved login address (%1$s) cannot be used, so CoreX is serving the login at %2$s instead. Type another address, or save any change to keep the one in use."
+msgstr "لا يمكن استخدام عنوان تسجيل الدخول المحفوظ (%1$s)، لذا يقدّم CoreX صفحة تسجيل الدخول على %2$s بدلًا منه. اكتب عنوانًا آخر، أو احفظ أي تغيير للإبقاء على العنوان المستخدم."
 
 #: plugins/corex-config/src/Security/SecurityCenter.js
 msgid "Enable failed-login protection"
@@ -22265,15 +22265,64 @@ msgid "Now %s, set from the command line. Leave this empty to keep it."
 msgstr "المدة الآن %s، وقد ضُبطت من سطر الأوامر. اترك الحقل فارغًا للإبقاء عليها."
 
 # Drafted 2026-12-22 (spec 124 slice 10); native review owed, see specs/121-tokens-and-type/arabic-review.md
-#. translators: 1: a username, or a code that stands for one, 2: a date and time.
 #: plugins/corex-config/src/Security/LoginLockouts.js
-msgid "The lockout was not released: %1$s is still locked out until %2$s. Try again."
-msgstr "لم يُنهَ الحظر: ما زال %1$s محظورًا حتى %2$s. حاول مجددًا."
+msgid "The site did not answer, so it is not known whether the lockout was released. Reload the page to see."
+msgstr "لم يُجب الموقع، فلا يُعرف هل أُنهي الحظر أم لا. أعد تحميل الصفحة لترى."
 
 # Drafted 2026-12-22 (spec 124 slice 10); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Security/LoginLockouts.js
-msgid "The lockouts were not released. Try again."
-msgstr "لم تُنهَ حالات الحظر. حاول مجددًا."
+msgid "The site did not answer, so it is not known whether the lockouts were released. Reload the page to see."
+msgstr "لم يُجب الموقع، فلا يُعرف هل أُنهيت حالات الحظر أم لا. أعد تحميل الصفحة لترى."
+
+# Drafted 2026-12-22 (spec 124 slice 10); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/LoginLockouts.js
+msgid "None applied"
+msgstr "لا حالات مطبّقة"
+
+# Drafted 2026-12-22 (spec 124 slice 10); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/LoginLockouts.js
+msgid "Failed sign-ins are not limited, so these lockouts are not applied. Those that have not ended apply again if you turn the limit on."
+msgstr "محاولات الدخول الفاشلة بلا حد، ولذلك لا تُطبَّق حالات الحظر هذه. وما لم ينتهِ منها يُطبَّق من جديد إذا فعّلت الحد."
+
+# Drafted 2026-12-22 (spec 124 slice 10); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/LoginLockouts.js
+msgid "Not applied"
+msgstr "غير مطبّق"
+
+# Drafted 2026-12-22 (spec 124 slice 10); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/LoginProtection.js
+msgid "Nothing to save. No setting has changed."
+msgstr "لا شيء لحفظه. لم يتغير أي إعداد."
+
+# Drafted 2026-12-22 (spec 124 slice 10); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/LoginSwitches.js
+msgctxt "a login protection switch"
+msgid "On"
+msgstr "مفعّل"
+
+# Drafted 2026-12-22 (spec 124 slice 10); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/LoginSwitches.js
+msgctxt "a login protection switch"
+msgid "Off"
+msgstr "متوقف"
+
+# Drafted 2026-12-22 (spec 124 slice 10); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/LoginProtection/LoginProtectionSummary.php
+msgctxt "login protection"
+msgid "Could not check"
+msgstr "تعذّر الفحص"
+
+# Drafted 2026-12-22 (spec 124 slice 10); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/OperationsSecurityScreen.php
+msgctxt "state of the default login addresses"
+msgid "Hidden"
+msgstr "مخفية"
+
+# Drafted 2026-12-22 (spec 124 slice 10); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/OperationsSecurityScreen.php
+msgctxt "state of the default login addresses"
+msgid "Open"
+msgstr "مفتوحة"
 
 # Drafted 2026-12-22 (spec 124 slice 10); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Security/LoginLockouts.js

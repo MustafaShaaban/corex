@@ -116,7 +116,7 @@ final class OperationsSecurityScreen
             $asset['version'],
             true,
         );
-        wp_localize_script('corex-operations-security', 'corexSecurity', $this->securityConfig());
+        wp_add_inline_script('corex-operations-security', $this->securityConfigScript(), 'before');
         wp_set_script_translations('corex-operations-security', 'corex');
 
         // The mode form's disclosure. Deliberately a separate, buildless file rather than part of
@@ -307,7 +307,8 @@ final class OperationsSecurityScreen
         $warnings = $this->hardeningOpen($launch);
         $policy   = $this->loginSettings->current();
         $login    = LoginProtectionSummary::of($policy->switches(), $this->recovery->active());
-        $active   = $this->lockoutRows->payload(new DateTimeImmutable('now'))['lockouts_active'];
+        // With no limit nobody is turned away, whatever the evidence table still holds.
+        $active   = $policy->limitAttempts ? $this->lockoutRows->activeCount(new DateTimeImmutable('now')) : 0;
 
         $rows = [
             [
@@ -909,6 +910,18 @@ final class OperationsSecurityScreen
     }
 
     /**
+     * The config as the script reads it, types kept. `wp_localize_script()` prints every top-level
+     * `true` as "1" and every number as text, which a screen that compares `=== true` or counts reads
+     * wrongly. The hex flags keep a stored value from closing the script element.
+     */
+    private function securityConfigScript(): string
+    {
+        $flags = JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT;
+
+        return 'window.corexSecurity = ' . (string) wp_json_encode($this->securityConfig(), $flags) . ';';
+    }
+
+    /**
      * @return array<string,mixed>
      */
     private function securityConfig(): array
@@ -955,14 +968,14 @@ final class OperationsSecurityScreen
         $loginHidden = $state === LoginAddressState::HIDDEN;
 
         return match (true) {
-            $loginHidden && $policy->hideAdmin => [__('Hidden', 'corex'), 'login', ''],
+            $loginHidden && $policy->hideAdmin => [_x('Hidden', 'state of the default login addresses', 'corex'), 'login', ''],
             $loginHidden => [
                 __('wp-login.php hidden, wp-admin reachable', 'corex'),
                 'login',
                 __('A signed-out visit to wp-admin is sent to the login address, so the address is not private. Hide the admin as well to keep it private.', 'corex'),
             ],
             $policy->hideAdmin => [__('wp-login.php reachable, wp-admin hidden', 'corex'), 'login', ''],
-            default => [__('Open', 'corex'), 'login', ''],
+            default => [_x('Open', 'state of the default login addresses', 'corex'), 'login', ''],
         };
     }
 

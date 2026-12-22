@@ -1,5 +1,5 @@
 /**
- * What the Login Protection tab reads and sends (spec 124, slice 10: FR-013, FR-015, FR-016).
+ * What the Login Protection tab reads and sends (spec 124, slice 10: FR-013, FR-015).
  */
 import {
 	changedSettings,
@@ -68,7 +68,7 @@ describe( 'what a save sends', () => {
 		} );
 	} );
 
-	it( 'leaves out an empty length whose stored value is not whole minutes (FR-016)', () => {
+	it( 'leaves out an empty length whose stored value is not whole minutes (FR-015)', () => {
 		const seconds = { lockout_minutes: null, lockout_seconds: 30 };
 
 		expect( changed( {}, seconds ) ).toEqual( {} );
@@ -83,14 +83,14 @@ describe( 'what a save sends', () => {
 		} );
 	} );
 
-	it( 'sends the address in use when the stored one cannot be used, so a save mends it', () => {
+	it( 'never sends an address nobody touched, even one the site cannot use', () => {
 		expect(
 			changed( {}, { slug_substituted: true, stored_slug: 'ab' } )
-		).toEqual( { custom_slug: 'team-entrance' } );
+		).toEqual( {} );
 	} );
 } );
 
-describe( 'what the numbers do together (FR-016)', () => {
+describe( 'what the numbers do together (FR-015)', () => {
 	const sentence = ( typed, changes = {} ) => {
 		const stored = storedLogin( payload( changes ) );
 

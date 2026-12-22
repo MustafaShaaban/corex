@@ -96,7 +96,8 @@ attempts before the release stay recorded but no longer count.
 Each row of the Lockouts panel's data has an `id` (what the release route takes), the account's login when the
 username belonged to one (otherwise empty, read as "unknown username"), a short fingerprint of the username and one
 of the network, when the lockout ends (`locked_until`), whether it is still `active`, and whether it was `released`
-and why (`reason`). What was typed is never stored, so it is never shown.
+and why (`reason`). What was typed is never stored, so it is never shown. `active` means the lockout has not ended.
+Whether it blocks anyone also depends on "Limit failed sign-ins": with the limit off, none is applied.
 
 Releasing one lockout is recorded in the activity log with who released whose lockout (the account, or the
 fingerprint of an unknown username); releasing all records who did it and how many lockouts ended. The answers use the standard response envelope, and each carries the panel's rows so the screen

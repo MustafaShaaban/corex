@@ -35,21 +35,10 @@ export default function LoginStatusCard( {
 				</div>
 				<div>
 					<dt>{ __( 'Admin, when signed out', 'corex' ) }</dt>
-					{ stored.hideAdmin ? (
-						<State
-							kind="done"
-							word={ _x(
-								'Hidden',
-								'a sign-in address',
-								'corex'
-							) }
-						/>
-					) : (
-						<State
-							kind="inapplicable"
-							word={ __( 'Sends visitors to sign in', 'corex' ) }
-						/>
-					) }
+					<AdminState
+						isHidden={ stored.hideAdmin }
+						isRecoveryActive={ isRecoveryActive }
+					/>
 				</div>
 				<div>
 					<dt>{ __( 'Failed sign-ins', 'corex' ) }</dt>
@@ -82,7 +71,7 @@ export default function LoginStatusCard( {
 					{ sprintf(
 						/* translators: 1: the unusable saved address, 2: the address in use instead. */
 						__(
-							'The saved login address (%1$s) cannot be used, so CoreX is serving the login at %2$s instead. Save a valid address to resolve this.',
+							'The saved login address (%1$s) cannot be used, so CoreX is serving the login at %2$s instead. Type another address, or save any change to keep the one in use.',
 							'corex'
 						),
 						stored.storedSlug,
@@ -117,12 +106,7 @@ function LoginPageState( { stored, isRecoveryActive } ) {
 	}
 
 	if ( isRecoveryActive ) {
-		return (
-			<State
-				kind="attention"
-				word={ __( 'Open: recovery is on', 'corex' ) }
-			/>
-		);
+		return <OpenForRecovery />;
 	}
 
 	return (
@@ -133,6 +117,35 @@ function LoginPageState( { stored, isRecoveryActive } ) {
 			{ ! stored.hideAdmin &&
 				__( 'Your address is still public', 'corex' ) }
 		</State>
+	);
+}
+
+function AdminState( { isHidden, isRecoveryActive } ) {
+	if ( ! isHidden ) {
+		return (
+			<State
+				kind="inapplicable"
+				word={ __( 'Sends visitors to sign in', 'corex' ) }
+			/>
+		);
+	}
+
+	return isRecoveryActive ? (
+		<OpenForRecovery />
+	) : (
+		<State
+			kind="done"
+			word={ _x( 'Hidden', 'a sign-in address', 'corex' ) }
+		/>
+	);
+}
+
+function OpenForRecovery() {
+	return (
+		<State
+			kind="attention"
+			word={ __( 'Open: recovery is on', 'corex' ) }
+		/>
 	);
 }
 

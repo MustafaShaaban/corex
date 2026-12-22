@@ -24245,7 +24245,9 @@ the project's settings: it would also hold every client site and every later rel
   `wp-config.php` overrides every other answer; settings nobody could read are a warning, never a success.
 - The settings route and the page load answer in one shape (`LoginSettingsPayload`, `LockoutRows::payload()`). The previous
   release's two keys, `enabled` and `block_default_endpoints`, are still accepted (FR-014) and are no longer answered.
-- The Lockouts panel lists at most 20 rows, active ones first. The count of active lockouts is exact up to 100.
+- The Lockouts panel lists at most 20 rows, active ones first. The count of active lockouts is exact: the
+  database counts them. While failed sign-ins are not limited, no lockout blocks anyone, so the count is 0 and those that
+  have not ended read "Not applied".
 
 ## #790 -- The motion check leaves out the colour fade of WordPress 7.2's own toolbar icons
 

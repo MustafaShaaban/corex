@@ -9,6 +9,7 @@ import LoginSwitches from './LoginSwitches.js';
 import LoginToast from './LoginToast.js';
 import {
 	changedSettings,
+	formAfterSave,
 	isChanged,
 	lockoutList,
 	loginForm,
@@ -22,7 +23,7 @@ import { securityEndpoint } from './securityCenterState.js';
  * limits with one Save, the lockouts, and the ways back in.
  *
  * @param {Object} root0        Props.
- * @param {Object} root0.config The localized security config.
+ * @param {Object} root0.config The security config the page prints.
  */
 export default function LoginProtection( { config } ) {
 	const [ stored, setStored ] = useState( () =>
@@ -34,6 +35,7 @@ export default function LoginProtection( { config } ) {
 	const [ isSaving, setIsSaving ] = useState( false );
 	const [ toast, setToast ] = useState( null );
 	const isPressed = useRef( false );
+	const lockoutsHeading = useRef( null );
 	const dismissToast = useCallback( () => setToast( null ), [] );
 
 	const post = async ( path, body = {} ) => {
@@ -60,9 +62,19 @@ export default function LoginProtection( { config } ) {
 		if ( isPressed.current ) {
 			return;
 		}
+		setRefusal( null );
+		if ( ! isChanged( form, stored ) ) {
+			setToast( {
+				tone: 'info',
+				message: __(
+					'Nothing to save. No setting has changed.',
+					'corex'
+				),
+			} );
+			return;
+		}
 		isPressed.current = true;
 		setIsSaving( true );
-		setRefusal( null );
 		const { ok, envelope } = await post(
 			'login-protection',
 			changedSettings( form, stored )
@@ -81,7 +93,7 @@ export default function LoginProtection( { config } ) {
 
 		const saved = storedLogin( envelope.data.login_protection );
 		setStored( saved );
-		setForm( loginForm( saved ) );
+		setForm( ( current ) => formAfterSave( current, form, saved ) );
 		setToast( { tone: 'success', message: envelope.data.message } );
 	};
 
@@ -108,6 +120,7 @@ export default function LoginProtection( { config } ) {
 				onSave={ save }
 			/>
 			<LoginLockouts
+				headingRef={ lockoutsHeading }
 				lockouts={ lockouts }
 				isLimited={ stored.limitAttempts }
 				post={ post }
@@ -115,7 +128,11 @@ export default function LoginProtection( { config } ) {
 				onToast={ setToast }
 			/>
 			<LoginRecovery command={ config.recoveryCommand } />
-			<LoginToast toast={ toast } onDismiss={ dismissToast } />
+			<LoginToast
+				toast={ toast }
+				fallbackFocus={ lockoutsHeading }
+				onDismiss={ dismissToast }
+			/>
 		</div>
 	);
 }

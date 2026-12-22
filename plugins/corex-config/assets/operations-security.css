@@ -549,6 +549,7 @@
 
 .corex-admin .corex-security__recovery ol li {
 	display: list-item;
+	margin: 0;
 	padding: 0;
 	border: 0;
 }
@@ -819,6 +820,7 @@
 
 .corex-admin .corex-login__alert li {
 	display: block;
+	margin: 0;
 	padding: 0;
 	border: 0;
 }
@@ -867,6 +869,19 @@
 ) {
 	font-family: var(--corex-admin-font-body);
 	letter-spacing: 0;
+}
+
+/* The dialog is inside a panel, whose paragraphs are small print. Its question
+   is what there is to read. */
+.corex-admin .corex-login__dialog .corex-dialog__body p {
+	color: var(--corex-admin-text);
+	font-size: inherit;
+}
+
+.corex-admin .corex-login__dialog .corex-dialog__footer {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
 }
 
 /* The region a toast is said from: always there, so out of the panels'
@@ -965,6 +980,20 @@
 		gap: var(--corex-admin-space-sm);
 		padding: var(--corex-admin-space-2xs) var(--corex-admin-space-sm);
 		text-align: start;
+	}
+
+	.corex-admin .corex-login .corex-data__table td > * {
+		min-inline-size: 0;
+		max-inline-size: 100%;
+	}
+
+	/* Nothing is beside the cell for a ring to be drawn on. */
+	.corex-admin .corex-login .corex-data__table td:focus-visible {
+		outline-offset: calc(-1 * var(--corex-admin-focus-width));
+	}
+
+	.corex-admin .corex-login__dialog .corex-dialog__footer .button {
+		inline-size: 100%;
 	}
 
 	.corex-admin .corex-login .corex-data__table td::before {

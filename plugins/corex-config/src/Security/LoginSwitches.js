@@ -1,4 +1,4 @@
-import { __ } from '@wordpress/i18n';
+import { __, _x } from '@wordpress/i18n';
 import LoginField from './LoginField.js';
 import { FIELD_IDS } from './loginProtectionState.js';
 import { withCode } from './loginText.js';
@@ -125,10 +125,10 @@ function SwitchRow( { id, title, help, isOn, onChange, children } ) {
 				</span>
 				<span className="corex-switch__state" aria-hidden="true">
 					<span className="corex-switch__on">
-						{ __( 'On', 'corex' ) }
+						{ _x( 'On', 'a login protection switch', 'corex' ) }
 					</span>
 					<span className="corex-switch__off">
-						{ __( 'Off', 'corex' ) }
+						{ _x( 'Off', 'a login protection switch', 'corex' ) }
 					</span>
 				</span>
 			</label>

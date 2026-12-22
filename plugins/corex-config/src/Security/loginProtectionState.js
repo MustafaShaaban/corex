@@ -111,8 +111,8 @@ export function isChanged( form, stored ) {
 /**
  * The body of a save: the fields that changed, by the route's keys.
  *
- * A saved address the site cannot use is not the one the field shows, so the field's is sent even
- * when nobody touched it. That is what "Save a valid address to resolve this" asks for.
+ * A saved address the site cannot use stays out of it: the server puts that right on any save, and
+ * a tab opened earlier would send the address of that time over a newer one.
  *
  * @param {Object} form   The form.
  * @param {Object} stored The saved settings.
@@ -123,12 +123,25 @@ export function changedSettings( form, stored ) {
 
 	return Object.fromEntries(
 		Object.keys( KEYS )
-			.filter(
-				( field ) =>
-					form[ field ] !== saved[ field ] ||
-					( field === 'slug' && stored.slugSubstituted )
-			)
+			.filter( ( field ) => form[ field ] !== saved[ field ] )
 			.map( ( field ) => [ KEYS[ field ], form[ field ] ] )
+	);
+}
+
+/**
+ * The form after a save: what was stored, and what was typed while the save was on its way.
+ *
+ * @param {Object} current   The form as it is now.
+ * @param {Object} submitted The form as it was when the save was pressed.
+ * @param {Object} saved     The settings the route stored.
+ * @return {Object} One value for each field.
+ */
+export function formAfterSave( current, submitted, saved ) {
+	return Object.fromEntries(
+		Object.entries( loginForm( saved ) ).map( ( [ field, value ] ) => [
+			field,
+			current[ field ] === submitted[ field ] ? value : current[ field ],
+		] )
 	);
 }
 

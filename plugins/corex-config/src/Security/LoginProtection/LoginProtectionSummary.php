@@ -52,7 +52,7 @@ final readonly class LoginProtectionSummary
     /** The settings could not be read: never drawn as a success. */
     public static function unreadable(): self
     {
-        $word = __('Could not check', 'corex');
+        $word = _x('Could not check', 'login protection', 'corex');
 
         return new self($word, self::TONE_WARNING, '', $word);
     }

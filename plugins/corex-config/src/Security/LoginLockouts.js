@@ -1,6 +1,5 @@
 import { forwardRef, useEffect, useRef, useState } from '@wordpress/element';
 import { __, _n, _x, sprintf } from '@wordpress/i18n';
-import { formatDateTime } from '../admin/adminDateTime.js';
 import CorexDialog from '../admin/components/CorexDialog.js';
 import CorexTime from '../admin/components/CorexTime.js';
 import { lockoutList } from './loginProtectionState.js';
@@ -13,6 +12,7 @@ const ALL = 'all';
  * Who is locked out, and the way to let them back in (spec 124, User Story 8, FR-017).
  *
  * @param {Object}   root0            Props.
+ * @param {Object}   root0.headingRef Takes the heading, for the focus to go to.
  * @param {Object}   root0.lockouts   The rows, how many are active and whether there are more.
  * @param {boolean}  root0.isLimited  Whether failed sign-ins are limited, as saved.
  * @param {Function} root0.post       Posts to a path of the security API.
@@ -20,6 +20,7 @@ const ALL = 'all';
  * @param {Function} root0.onToast    Takes what to say, and its tone.
  */
 export default function LoginLockouts( {
+	headingRef,
 	lockouts,
 	isLimited,
 	post,
@@ -31,8 +32,9 @@ export default function LoginLockouts( {
 	const [ isAsking, setIsAsking ] = useState( false );
 	const [ focusNext, setFocusNext ] = useState( null );
 	const section = useRef( null );
-	const heading = useRef( null );
 	const releaseAllButton = useRef( null );
+	// Nobody is blocked while nothing is limited, whatever the lockouts on record say.
+	const isUnapplied = ! isLimited && lockouts.active > 0;
 
 	// The button that was pressed is gone with the lockout it released, so the focus moves to the
 	// words that say what became of it.
@@ -43,18 +45,19 @@ export default function LoginLockouts( {
 		const state = [
 			...section.current.querySelectorAll( '[data-lockout]' ),
 		].find( ( cell ) => cell.dataset.lockout === focusNext.id );
-		( state || heading.current ).focus();
-	}, [ focusNext ] );
+		( state || headingRef.current ).focus();
+	}, [ focusNext, headingRef ] );
 
-	const release = async ( { id, path, pressed, failureText } ) => {
+	const release = async ( { id, path, pressed, unknownText } ) => {
 		setReleasing( id );
 		setFailure( '' );
-		const { ok, envelope } = await post( path );
+		const { ok, status, envelope } = await post( path );
 		setReleasing( '' );
 
 		const answer = ok ? envelope.data : envelope.details;
 		if ( ! Array.isArray( answer?.lockouts ) ) {
-			setFailure( failureText );
+			// Status 0 is no answer at all: the release may have gone through.
+			setFailure( ok || status === 0 ? unknownText : envelope.message );
 			return;
 		}
 
@@ -74,14 +77,9 @@ export default function LoginLockouts( {
 			id: lockout.id,
 			path: `lockouts/${ encodeURIComponent( lockout.id ) }/release`,
 			pressed,
-			failureText: sprintf(
-				/* translators: 1: a username, or a code that stands for one, 2: a date and time. */
-				__(
-					'The lockout was not released: %1$s is still locked out until %2$s. Try again.',
-					'corex'
-				),
-				lockout.account || lockout.identity,
-				formatDateTime( lockout.locked_until ).human
+			unknownText: __(
+				'The site did not answer, so it is not known whether the lockout was released. Reload the page to see.',
+				'corex'
 			),
 		} );
 
@@ -91,8 +89,8 @@ export default function LoginLockouts( {
 			id: ALL,
 			path: 'lockouts/release-all',
 			pressed: releaseAllButton.current,
-			failureText: __(
-				'The lockouts were not released. Try again.',
+			unknownText: __(
+				'The site did not answer, so it is not known whether the lockouts were released. Reload the page to see.',
 				'corex'
 			),
 		} );
@@ -106,19 +104,21 @@ export default function LoginLockouts( {
 		>
 			<header className="corex-security__head">
 				<div>
-					<h2 ref={ heading } tabIndex={ -1 }>
+					<h2 ref={ headingRef } tabIndex={ -1 }>
 						{ __( 'Lockouts', 'corex' ) }
 					</h2>
 					{ lockouts.rows.length > 0 && (
 						<p className="corex-login__count">
-							{ activeText( lockouts.active ) }
+							{ isUnapplied
+								? __( 'None applied', 'corex' )
+								: activeText( lockouts.active ) }
 						</p>
 					) }
 				</div>
-				{ lockouts.active > 1 && (
+				{ isLimited && lockouts.active > 1 && (
 					<ReleaseButton
 						ref={ releaseAllButton }
-						isBusy={ releasing === ALL }
+						isReleasing={ releasing === ALL }
 						isWaiting={ releasing !== '' }
 						onPress={ () => setIsAsking( true ) }
 					>
@@ -137,9 +137,18 @@ export default function LoginLockouts( {
 					<p>{ failure }</p>
 				</LoginAlert>
 			) }
+			{ isUnapplied && (
+				<p>
+					{ __(
+						'Failed sign-ins are not limited, so these lockouts are not applied. Those that have not ended apply again if you turn the limit on.',
+						'corex'
+					) }
+				</p>
+			) }
 			{ lockouts.rows.length > 0 ? (
 				<LockoutTable
 					lockouts={ lockouts }
+					isLimited={ isLimited }
 					releasing={ releasing }
 					onRelease={ releaseOne }
 				/>
@@ -174,26 +183,26 @@ function activeText( active ) {
  * its way the others wait: each answer replaces the whole list.
  */
 const ReleaseButton = forwardRef(
-	( { name, isBusy, isWaiting, onPress, children }, ref ) => (
+	( { name, isReleasing, isWaiting, onPress, children }, ref ) => (
 		<button
 			ref={ ref }
 			type="button"
 			className="button"
-			aria-label={ isBusy ? undefined : name }
+			aria-label={ isReleasing ? undefined : name }
 			aria-disabled={ isWaiting ? 'true' : undefined }
-			aria-busy={ isBusy ? 'true' : undefined }
+			aria-busy={ isReleasing ? 'true' : undefined }
 			onClick={ ( event ) => {
 				if ( ! isWaiting ) {
 					onPress( event.currentTarget );
 				}
 			} }
 		>
-			{ isBusy ? __( 'Releasing…', 'corex' ) : children }
+			{ isReleasing ? __( 'Releasing…', 'corex' ) : children }
 		</button>
 	)
 );
 
-function LockoutTable( { lockouts, releasing, onRelease } ) {
+function LockoutTable( { lockouts, isLimited, releasing, onRelease } ) {
 	const canRelease = lockouts.rows.some( ( lockout ) => lockout.active );
 
 	return (
@@ -220,6 +229,7 @@ function LockoutTable( { lockouts, releasing, onRelease } ) {
 							<LockoutRow
 								key={ lockout.id }
 								lockout={ lockout }
+								isLimited={ isLimited }
 								hasAction={ canRelease }
 								releasing={ releasing }
 								onRelease={ onRelease }
@@ -237,7 +247,7 @@ function LockoutTable( { lockouts, releasing, onRelease } ) {
 	);
 }
 
-function LockoutRow( { lockout, hasAction, releasing, onRelease } ) {
+function LockoutRow( { lockout, isLimited, hasAction, releasing, onRelease } ) {
 	return (
 		<tr className={ lockout.active ? undefined : 'is-ended' }>
 			<td data-label={ __( 'Username', 'corex' ) }>
@@ -261,7 +271,7 @@ function LockoutRow( { lockout, hasAction, releasing, onRelease } ) {
 				data-lockout={ lockout.id }
 				tabIndex={ -1 }
 			>
-				<LockoutState lockout={ lockout } />
+				<LockoutState lockout={ lockout } isLimited={ isLimited } />
 			</td>
 			{ hasAction && (
 				<td data-label={ __( 'Action', 'corex' ) }>
@@ -272,7 +282,9 @@ function LockoutRow( { lockout, hasAction, releasing, onRelease } ) {
 								__( 'Release: %s', 'corex' ),
 								lockout.account || lockout.identity
 							) }
-							isBusy={ [ lockout.id, ALL ].includes( releasing ) }
+							isReleasing={ [ lockout.id, ALL ].includes(
+								releasing
+							) }
 							isWaiting={ releasing !== '' }
 							onPress={ ( pressed ) =>
 								onRelease( lockout, pressed )
@@ -287,10 +299,12 @@ function LockoutRow( { lockout, hasAction, releasing, onRelease } ) {
 	);
 }
 
-function LockoutState( { lockout } ) {
+function LockoutState( { lockout, isLimited } ) {
 	let kind = 'inapplicable';
 	let word = __( 'Ended', 'corex' );
-	if ( lockout.active ) {
+	if ( lockout.active && ! isLimited ) {
+		word = __( 'Not applied', 'corex' );
+	} else if ( lockout.active ) {
 		kind = 'blocked';
 		word = __( 'Locked out', 'corex' );
 	} else if ( lockout.released ) {
@@ -337,6 +351,7 @@ function ReleaseAllDialog( { active, onCancel, onConfirm } ) {
 				),
 				active.toLocaleString()
 			) }
+			className="corex-login__dialog"
 			onClose={ onCancel }
 			footer={
 				<>

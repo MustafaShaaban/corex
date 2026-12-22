@@ -86,7 +86,10 @@ without showing what was typed or the address it came from.
 
 **Release** ends one lockout at once, and **Release all active lockouts** ends every one after you confirm. The person
 can then sign in straight away, and one more mistyped password does not lock them out again. Each release is recorded
-in the activity log. On a site that does not limit failed sign-ins, nobody is locked out and the panel says so.
+in the activity log.
+
+On a site that does not limit failed sign-ins, nobody is blocked. A lockout that has not ended then reads
+**Not applied**, and applies again if you turn the limit on before it ends. Release it if you do not want that.
 
 ## Recovery
 

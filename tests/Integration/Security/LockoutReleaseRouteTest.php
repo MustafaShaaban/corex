@@ -28,6 +28,7 @@ use Corex\Config\Activity\SecurityActivityRecorder;
 use Corex\Config\Notifications\Lockouts\LoginLockoutNotice;
 use Corex\Config\Notifications\NotificationTable;
 use Corex\Config\Operations\OperationsModeStore;
+use Corex\Config\Operations\ProductionReadinessSnapshotFactory;
 use Corex\Config\Security\LockoutRows;
 use Corex\Config\Security\LoginProtection\ClientIpResolver;
 use Corex\Config\Security\LoginProtection\LoginAccounts;
@@ -595,18 +596,31 @@ it('FR-017, User Story 8 scenario 5: releasing a lockout that has already ended 
         ->and(lockoutReleaseEvents($this->activityBefore, SecurityActivityRecorder::LOGIN_RELEASED))->toBe([]);
 });
 
-it('FR-017: draws the 20 newest lockouts, counts the active ones past them, and says there are more', function () {
+it('FR-017: draws the 20 newest lockouts, counts every active one past 100, and says there are more', function () {
     $activeBefore = Boot::app()->container()->make(LockoutRows::class)->payload(new DateTimeImmutable('now'))['lockouts_active'];
-    foreach (range(1, 21) as $number) {
+    foreach (range(1, 101) as $number) {
         storeLockoutRow('corex-many-' . $number . '-' . wp_generate_password(6, false), new DateTimeImmutable('+1 hour'));
     }
 
     $payload = Boot::app()->container()->make(LockoutRows::class)->payload(new DateTimeImmutable('now'));
 
     expect($payload['lockouts'])->toHaveCount(20)
-        ->and($payload['lockouts_active'])->toBe($activeBefore + 21)
+        ->and($payload['lockouts_active'])->toBe($activeBefore + 101)
         ->and($payload['lockouts_more'])->toBeTrue();
 });
+
+it('FR-016: the Operations summary counts no active lockout while failed sign-ins are not limited', function (bool $limited, string $shown) {
+    storeLockoutRow('corex-unlimited-' . wp_generate_password(6, false), new DateTimeImmutable('+1 hour'));
+    $answer = static fn (): array => ['hide_wp_login' => false, 'hide_admin' => false, 'limit_attempts' => $limited];
+    add_filter('pre_option_' . LoginProtectionSettingsStore::OPTION, $answer);
+
+    $screen = Boot::app()->container()->make(OperationsSecurityScreen::class);
+    $snapshot = Boot::app()->container()->make(ProductionReadinessSnapshotFactory::class)->fromCurrentSite(new DateTimeImmutable('now'));
+    $html = (new ReflectionMethod($screen, 'overviewCard'))->invoke($screen, $snapshot);
+    remove_filter('pre_option_' . LoginProtectionSettingsStore::OPTION, $answer);
+
+    expect($html)->toMatch('/Active lockouts<\/span><span class="corex-opsec__summary-value">' . $shown . '</');
+})->with(['limits off' => [false, '0'], 'limits on' => [true, '[1-9]\d*']]);
 
 it('FR-017: releasing the same lockout twice ends it once and says the second time that it has ended', function () {
     $login = 'corex-release-twice-' . wp_generate_password(6, false);

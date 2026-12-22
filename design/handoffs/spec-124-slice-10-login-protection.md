@@ -35,6 +35,7 @@ after a save, a release or a reload.
 | | hidden, recovery constant set | attention, "Open: recovery is on" | none |
 | Admin, when signed out | hidden | done, "Hidden" | none |
 | | open | inapplicable, "Sends visitors to sign in" | none |
+| | hidden, recovery constant set | attention, "Open: recovery is on" | none |
 | Failed sign-ins | limited | done, "Limited" | "{n} active lockouts", a link to the Lockouts panel; nothing when there are none |
 | | not limited | attention, "Not limited" | "Passwords can be guessed without end" |
 
@@ -94,6 +95,10 @@ One button for sections 2 and 3, "Save login protection", at the end edge, full 
 - Somebody else is saving: a warning in the same place, "The login settings are being saved by another request. Nothing
   was saved; try again in a moment."
 - Only fields that changed are sent.
+- Nothing changed: nothing is sent, and a neutral toast says "Nothing to save. No setting has changed."
+- A field changed while a save is on its way keeps what was typed, and "You have unsaved changes." shows for it.
+- The saved address cannot be used: a warning under the field names the address in use instead and ends "Type another
+  address, or save any change to keep the one in use." The next save that writes stores the address in use.
 
 ## 5. Lockouts
 
@@ -111,7 +116,13 @@ most recent lockouts are shown." On a phone each row is a block with its labels,
 - Releasing one happens at once, with no question: "Releasing…", then the row reads "Released" and a toast says "The
   lockout was released. That username can sign in again from that network now."
 - It had already ended: the row reads "Ended", and a warning toast says "This lockout has already ended. Nothing was changed."
-- It failed: an alert in the panel, "The lockout was not released: {who} is still locked out until {time}. Try again."
+- It failed: an alert in the panel with the site's own sentence (an expired nonce, no permission). With no answer at all,
+  "The site did not answer, so it is not known whether the lockout was released. Reload the page to see." It never says the
+  person is still locked out, which the screen cannot know.
+- Limits off (the saved setting) and a lockout that has not ended: its State is "Not applied", inapplicable, and it keeps
+  its Release. The count reads "None applied", "Release all active lockouts" is not shown, and a sentence above the table
+  says "Failed sign-ins are not limited, so these lockouts are not applied. Those that have not ended apply again if you
+  turn the limit on." The Operations summary's "Active lockouts" is 0.
 - Releasing all asks first, in the admin's dialog: "Release all {5} active lockouts?", "Every username in the list can sign
   in again straight away, from the network it was locked out of. If someone is guessing passwords right now, they can try
   again too, until the limit stops them.", Cancel and "Release all". Afterwards a toast, "{5} lockouts were released."
