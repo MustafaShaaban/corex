@@ -1,6 +1,9 @@
 # Tabs on a Phone Handoff (spec 136, design D-5)
 
-**Status:** Waiting for the owner's approval
+**Status:** Approved
+
+**Approved:** 2026-12-22, by the owner, as drawn: shown the four choices and the boards, and asked "Do you approve it as
+drawn, or which numbers should change?", the owner answered "yes" (DECISIONS #764).
 
 **Design source:** a Design on the CoreX design system in Claude Design, private to the owner:
 https://claude.ai/artifact/RQJQkLkUCw7wA6TS36tPeZ#page-d5, the canvas that also holds D-4 and spec 149's drawings. The
@@ -41,9 +44,9 @@ background, border, radius and shadow, wider than the screen, and turn the fade 
 In Arabic the line starts at the right and fades at the left, and the arrow keys follow the reading direction. The colours
 and the focus ring are D-1's.
 
-## What the owner chooses
+## What the owner chose
 
-What is drawn and recommended, then the other way. Board 5 shows both, side by side:
+What is approved, then the other way that was offered. Board 5 shows both, side by side:
 
 1. One line that a person swipes; or as many lines as it takes, which shows every label but reads as a list.
 2. The line fades where there are more tabs; or nothing says so but a cut label, as on a desktop today.

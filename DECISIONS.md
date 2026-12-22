@@ -24245,12 +24245,14 @@ breadcrumbs block: the block often sits in a template, and a page's name is need
 
 ## #764 -- G-059: a tab that opens when the page loads, and tabs that stay tabs on a phone, as spec 136 slice 11
 
-**Date:** 2026-12-22. **Spec:** 136, slices 11a and 11b (FR-045 to FR-047). **Decided:** by the waves 2 and 3 planning
-session, on a gap a client design showed that day.
+**Date:** 2026-12-22. **Spec:** 136, slices 11a and 11b (FR-045 to FR-047). **Decided:** the plan by the waves 2 and 3
+planning session, on a gap a client design showed that day; design D-5 by the owner, in the coordinating session.
 
 - **Spec 136, wave `v0.50.0`,** for the reason #769 gives for the accordion: two settings on blocks that spec already owns.
-- **Two slices that do not wait on each other.** 11a (open when the page loads) shows nothing new and can be built now.
-  11b (stay tabs on a phone) is a new look, so it waits for the owner's approval of design D-5.
+- **Two slices that do not wait on each other.** 11a (open when the page loads) shows nothing new. 11b (stay tabs on a
+  phone) is a new look, drawn as design D-5.
+- **The owner approved D-5 as drawn, all four choices** (`design/handoffs/spec-136-tabs-phone.md`): one line that a person
+  swipes; a fade where there are more tabs; a long label on a second or third line; tabs that advance stand still.
 - **Measured with the shipped script and styles** held as tabs at 375px and 320px, in Chromium 153, Firefox 155 and
   WebKit 26.6: the keys, the right to left order and the scroll to the chosen tab already work, and the page does not
   move sideways. Four things needed an answer, and D-5 draws them: a line of 327px shows four of seven short labels with
@@ -24262,7 +24264,7 @@ session, on a gap a client design showed that day.
   move as one piece. Tried in the same three browsers at 375px, in both directions: it moves whole, the page does not,
   and the focus ring is not cut. A label's width then has to be measured from the scrolling box (a container unit,
   `75cqi`): with `75%` a label of 61 letters came out 485px wide, not 245px.
-- **11b is built before 11a** once D-5 is approved, because a client's Home page waits for it.
+- **11b is built before 11a,** because a client's Home page waits for it. Both are ready to build.
 - **The address wins over the set tab,** because a link to a tab is a person's own choice.
 - Both settings start at today's behaviour, and tabs without them print the same bytes.
 

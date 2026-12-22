@@ -571,7 +571,7 @@ approved by the owner before they are built. Each approval is recorded in `desig
 | D-2 | A modal and a drawer holding a heading, a list, an image and a form; the drawer itself, which the kit does not have; phone width | 8 |
 | D-3a | The hero holding a child block in its slot: where the slot sits, the scrim and the Pause button's clearance over it, phone width | 9 (FR-057 only) |
 | D-4 | An accordion item with a picture beside its question: closed and open, a question of two lines, items with and without a picture in one accordion, keyboard focus, phone width, Arabic, the dark theme. Approved 2026-12-22, as drawn (`design/handoffs/spec-136-accordion.md`, DECISIONS #766) | 10b |
-| D-5 | Tabs kept as tabs on a phone: the line at its start and further along, its fade, a long label, keyboard focus, Arabic, the dark theme. Drawn 2026-12-22, waiting for the owner (`design/handoffs/spec-136-tabs-phone.md`) | 11b |
+| D-5 | Tabs kept as tabs on a phone: the line at its start and further along, its fade, a long label, keyboard focus, Arabic, the dark theme. Approved 2026-12-22, as drawn (`design/handoffs/spec-136-tabs-phone.md`, DECISIONS #764) | 11b |
 | D-3 | The hero: Centred and Split, text at the start, media behind with each scrim strength, the second action as outline and as link, the video's Pause button, phone width, Arabic | 9 |
 
 The kit's rule stands in all of them: nothing opens, moves or plays by itself unless a site turns it on, never under
@@ -654,14 +654,13 @@ One pull request each, test first, merged into `main` on green. "Rests on" names
 | 10a | An accordion item open when the page loads, and an accordion that always keeps one open (G-056, `v0.50.0`) | FR-041, FR-042, FR-044 | 5 | VI, VIII | slice 5 |
 | 10b | A picture beside an accordion item's question (G-056, `v0.50.0`) | FR-043, FR-044 | 10a, D-4 approved (approved 2026-12-22, DECISIONS #766) | V, VI, VIII | slice 5 |
 | 11a | A tab that opens when the page loads (G-059, `v0.50.0`) | FR-045, FR-047 | 6b | VI, VIII | slices 6a and 6b |
-| 11b | Tabs that stay tabs on a phone (G-059, `v0.50.0`) | FR-046, FR-047 | 6b, D-5 approved | V, VI, VIII | slices 6a and 6b |
+| 11b | Tabs that stay tabs on a phone (G-059, `v0.50.0`) | FR-046, FR-047 | 6b, D-5 approved (approved 2026-12-22, DECISIONS #764) | V, VI, VIII | slices 6a and 6b |
 
 Slice 10 was added on 2026-12-22 for the client site's G-056 (DECISIONS #769). 10a shows nothing new: its open item is
 the kit's, as drawn. 10b waits on no drawing: the owner approved D-4 the same day (DECISIONS #766).
 
-Slice 11 was added the same day for G-059 (DECISIONS #764). 11a shows nothing new and can be built now; 11b waits for the
-owner's approval of D-5. Neither waits on the other; once D-5 is approved, 11b is built first, because the client's Home
-page needs it.
+Slice 11 was added the same day for G-059 (DECISIONS #764). Neither slice waits on the other, and the owner
+approved D-5 the same day, so both can be built. 11b goes first, because the client's Home page needs it.
 
 **A follow-up for the accordion, in no slice:** on an open item the focus ring comes within a pixel or two of the answer's
 first line, with or without a picture (seen while drawing D-4).
