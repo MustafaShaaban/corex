@@ -13,10 +13,10 @@ import { docsAddress } from './docs-address.mjs';
 // (DocumentRoot), or browse the repo path http://localhost/corex/docs-app/dist/.
 //
 // Published by `.github/workflows/docs.yml`, which builds for the address GitHub Pages reports:
-// the project page https://mustafashaaban.github.io/corex/, or the custom domain once one is
-// set (spec 130). A project page is served from a repository subpath, so `base` is not optional
-// there: without it every internal link, asset and Pagefind index URL resolves to the domain
-// root and the site 404s on itself. A custom domain is served from its root.
+// https://corex-docs.mustafashaaban.com/, served from its root (spec 130). A copy published on a
+// GitHub project page is served from a repository subpath, so `base` is not optional there:
+// without it every internal link, asset and Pagefind index URL resolves to the domain root and
+// the site 404s on itself.
 //
 // The address comes from COREX_DOCS_SITE and COREX_DOCS_BASE, read by `./docs-address.mjs`
 // (the one rule the link test reads too). Set them for a dedicated domain (an empty base is the

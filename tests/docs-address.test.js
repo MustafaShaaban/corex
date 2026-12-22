@@ -9,10 +9,10 @@
 const { docsAddress } = require( '../docs-app/docs-address.mjs' );
 
 describe( 'docsAddress', () => {
-	it( 'is the GitHub project page when nothing is set', () => {
+	it( 'is the published site at the root of its domain when nothing is set', () => {
 		expect( docsAddress( {} ) ).toEqual( {
-			site: 'https://mustafashaaban.github.io',
-			base: '/corex',
+			site: 'https://corex-docs.mustafashaaban.com',
+			base: '/',
 		} );
 	} );
 

@@ -264,11 +264,12 @@ and approved first, a spec ends in slices, and nothing merges without the review
   the order of the answers).
 - **Spec 130, the docs on their own host** (DECISIONS #620, #622, ROADMAP §13 "Public hosts"). Slice 1 is
   branch `spec/130-docs-own-host` (2026-11-12): the docs build reads its address from GitHub Pages and the
-  published site is checked after every deploy, so the custom domain can be set at any time. The switch waits
-  on the owner's steps, walked by `specs/130-docs-own-host/switch.sh` (verify the domain on GitHub, point
-  `corex-docs` at `mustafashaaban.github.io` as DNS only, set the custom domain). Slice 2 (`DocsUrl`'s fallback,
-  in `plugins/`) waits for the switch. Measured 2026-12-22: no host has moved yet; all five still reach the
-  owner's server through Cloudflare's proxy.
+  published site is checked after every deploy; merged 2026-12-22 (#464). The switch was made the same day, on the
+  owner's yes: the docs are at `https://corex-docs.mustafashaaban.com/` with HTTPS enforced, and an old
+  `github.io/corex/` address redirects to the same page (the docs workflow's own check passed). Slice 2, branch
+  `spec/130-slice-2`: the admin's links, the README and the docs build's defaults name the new address. One step is
+  left for the owner, `switch.sh`'s first stage: verify `mustafashaaban.com` on GitHub. The other four hosts still
+  reach the owner's server through Cloudflare's tunnel.
 - **Spec 110, deploy to production from the local admin**, draft PR #417: waits on the owner's three questions.
 - **Lead left by this pass, not built:** the Settings guide still asks for "Manage settings", so a holder of the
   view ability does not see it (a guide takes one capability).
