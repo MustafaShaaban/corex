@@ -15,10 +15,12 @@ declare(strict_types=1);
 
 use Brain\Monkey\Functions;
 use Corex\Config\Overview\OverviewTiles;
-use Corex\Config\Security\LoginProtection\LoginAddressState;
+use Corex\Config\Security\LoginProtection\LoginProtectionSummary;
+use Corex\Config\Security\LoginProtection\LoginSwitches;
 
 beforeEach(function () {
     Functions\when('__')->returnArg();
+    Functions\when('_x')->returnArg();
     Functions\when('_n')->alias(static fn (string $single, string $plural, int $number): string => $number === 1 ? $single : $plural);
     Functions\when('number_format_i18n')->alias(static fn ($number): string => (string) $number);
 });
@@ -28,7 +30,7 @@ function tileFacts(array $overrides = []): array
     return array_merge([
         'health'      => ['issues' => [], 'fatal' => null],
         'environment' => ['label' => 'Production', 'detail' => 'Live environment.', 'wpType' => 'production', 'differs' => false],
-        'login'       => LoginAddressState::HIDDEN,
+        'login'       => LoginProtectionSummary::of(new LoginSwitches(true, true, true), false),
         'addons'      => ['active' => 3, 'total' => 12],
     ], $overrides);
 }
@@ -47,6 +49,8 @@ it('draws four state tiles where the counts were', function () {
         ->and($tiles['health']['meta'])->toBe('No PHP fatal errors in the last 7 days')
         ->and($tiles['health']['href'])->toBe('site-health.php')
         ->and($tiles['login']['value'])->toBe('On')
+        ->and($tiles['login']['tone'])->toBe('success')
+        ->and($tiles['login']['detail'])->toBe('Failed sign-ins limited, login address private')
         ->and($tiles['addons']['value'])->toBe('3 of 12 active');
 });
 
@@ -77,7 +81,7 @@ it('names the WordPress environment beside the mode only when the two differ', f
 });
 
 it('says "Could not check" on a tile whose fact could not be read, and the others still say theirs', function () {
-    $tiles = tilesByKey(['health' => null, 'login' => null]);
+    $tiles = tilesByKey(['health' => null, 'login' => LoginProtectionSummary::unreadable()]);
 
     expect($tiles['health']['value'])->toBe('Could not check')
         ->and($tiles['login']['value'])->toBe('Could not check')

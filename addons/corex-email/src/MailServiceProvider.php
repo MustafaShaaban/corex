@@ -207,7 +207,11 @@ final class MailServiceProvider extends ServiceProvider
         $this->container->singleton(
             \Corex\Email\Capture\CaptureRetention::class,
             static fn (ContainerInterface $c): \Corex\Email\Capture\CaptureRetention =>
-                new \Corex\Email\Capture\CaptureRetention($c->make(WpEmailStudioStore::class)),
+                new \Corex\Email\Capture\CaptureRetention(
+                    $c->make(WpEmailStudioStore::class),
+                    $c->make(\Corex\Email\Log\WpEmailLogPruning::class),
+                    $c->make(BootLogger::class),
+                ),
         );
 
         // The gate asks the provider question as Email Studio asks it (spec 113, FR-011).
@@ -378,7 +382,8 @@ final class MailServiceProvider extends ServiceProvider
         // only when a queued send actually fires (during queue processing, after init).
         add_action(MailQueueDispatcher::HOOK, [$this, 'runQueuedSend'], 10, 1);
 
-        // Captured and held emails are deleted after their 30 days (spec 113, FR-020).
+        // Captured and held emails are deleted after their 30 days (spec 113, FR-020), the mail log
+        // and delivery records after their 180 (DECISIONS #794).
         $this->container->make(\Corex\Email\Capture\CaptureRetention::class)->register();
     }
 

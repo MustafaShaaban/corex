@@ -24258,6 +24258,33 @@ the project's settings: it would also hold every client site and every later rel
 - **Not here:** the drawer's Anonymize button, "File removed" in the drawer, and the list of files left behind by
   earlier runs. They have screens, which need an approved drawing.
 
+## #772 -- The owner approves the drawings of spec 124's last four slices and of the product site
+
+**Date:** 2026-12-22. **Specs:** 124 (slices 8 to 11), 154.
+
+- Approved as drawn: login protection (slice 10), modes, messages and hardening (slices 8, 9 and 11), and the product
+  site's landing page. Each gets a hand-off file in `design/handoffs/` before its build.
+- Slice 10 is built first: #628 holds any release until the login screens say what the switches do.
+- They are drawn on today's admin look. The new look (spec 133) restyles them with every other screen when its turn comes.
+- Choices the drawing settles: the tab opens with what is saved and in use, never the unsaved form; one Save for the
+  switches and the limits; one lockout is released at once and only "Release all" asks; the Overview says "On" only when
+  failed sign-ins are limited, because hiding an address does not stop guessing.
+
+## #773 -- One place says how a site's sign-in is protected, and "On" means failed sign-ins are limited
+
+**Date:** 2026-12-22. **Spec:** 124 (slice 10, FR-013, FR-015 to FR-017). Follows #628 and #772.
+
+- `LoginProtectionSummary` alone decides the word, the tone and the sentence for the Overview's tile, its row and the
+  Operations summary. "On" needs the limits; hiding without them is "Partly on" and a warning; the recovery line in
+  `wp-config.php` overrides every other answer; settings nobody could read are a warning, never a success.
+- The settings route and the page load answer in one shape (`LoginSettingsPayload`, `LockoutRows::payload()`). The previous
+  release's two keys, `enabled` and `block_default_endpoints`, are still accepted (FR-014) and are no longer answered.
+- The Lockouts panel lists at most 20 rows, active ones first. The count of active lockouts is exact: the
+  database counts them. While failed sign-ins are not limited, no lockout blocks anyone, so the count is 0 and those that
+  have not ended read "Not applied".
+- A saved login address the site cannot use is replaced by the address in force on the next save that writes. It is the one
+  value a save rewrites without being sent (FR-015, amended); the screen never sends an address nobody typed.
+
 ## #790 -- The motion check leaves out the colour fade of WordPress 7.2's own toolbar icons
 
 **Date:** 2026-12-22. **Spec:** 116 (US-NFR-03, the Definition of Done's reduced motion). **Decided:** by the session that
@@ -24332,6 +24359,43 @@ what the daily retention run cleans.
 
 *Not chosen.* A cutoff worked out from the row's date, for the reason above. A setting for the period: the screens state a
 fixed one. A clean-up schedule for each: the daily run exists for this.
+
+## #794 -- The mail log and delivery records are deleted after 180 days, by the daily run that deletes captured email
+
+**Date:** 2026-12-22. **Spec:** 113 (FR-020), 068 (FR-149). **Decided:** the period and the permanent deletion by the
+owner; the rest by the session that closed the gap. Follows #793.
+
+- **Promised.** The CoreX Mail plan says old logs are purged, and the submissions guide left a row that names a submitter
+  "to the log's own retention".
+- **Missing.** There was none. `corex_email_log` posts, with full addresses and subjects, and Email Studio's
+  `email_attempt` records, with a masked address and a subject, were kept for good.
+- **One daily run.** `CaptureRetention` deletes all three kinds on its existing hook, by UTC post date, in batches of 50.
+  The kinds take turns, a batch each, so that a large backlog of one does not use the 20 seconds every day while the others
+  wait. A kind that throws, or finds records and can delete none, ends for that day and the others go on; the failure is
+  logged by its kind and class only, as an error's own words can hold an address. A record with no date is kept. The
+  class and the hook keep their names, so no site has a scheduled event to replace.
+- **One number.** `Corex\Mail\MailRecordRetention::DAYS`, in core, because the inbox states it and must not need the
+  email add-on.
+- **A submission can outlive its email's record.** The gateway can now say whether it still has one
+  (`RecordAwareSubmissionEmailGateway`). When it has none, the inbox says there is no delivery record and offers neither
+  Resend nor Open log, and both routes refuse in the same words. It does not say "deleted": a team email whose template
+  has no active version, or any email sent while CoreX Mail was off, never had one, and the two cannot be told apart. The
+  interface is optional, so a client site's own gateway works as before.
+- **A retried email is still found from its submission.** Each attempt keeps the id of the first attempt of the original
+  request (`origin_attempt_id`), carried along a chain of retries, so forgetting a submission's emails (spec 105, FR-011
+  and FR-024b) no longer walks through attempts that may be gone. A retry recorded before this update has no such id: it is
+  found while the attempts before it exist, and otherwise goes at its own 180 days, its captured copy at 30.
+- **A reply still joins its conversation** (spec 106, FR-038). An email leaves under an id made of its attempt's own, which
+  the submission keeps, so the id is made again and nothing more is stored. Only for an email known to have reached the
+  person: a reply that went, or a confirmation with them among its recorded recipients. A confirmation from before v0.47.0
+  has none recorded and a reply from before v0.46.0 left under another id, so neither is joined. A site that has changed
+  its host makes an id the email did not leave under, and a mail program then shows that reply on its own.
+- **Email Studio's words follow.** An empty log says that no attempts are kept, not that none was made, and "No test sends
+  yet" is "No recent test sends".
+
+*Not chosen.* A second cron hook: another event to schedule for the same work on the same day. A setting for the period:
+the screens state a fixed one. Keeping a record while its submission is kept: a form with no retention would keep it for
+good, which is what this ends.
 
 ## #795 -- The admin's redesign is approved, and spec 133 builds it over the existing names and addresses
 

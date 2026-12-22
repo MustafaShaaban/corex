@@ -512,7 +512,7 @@ it('FR-020: the Lockouts panel shows an old unkeyed row by fingerprints that are
     ));
     $screen = Boot::app()->container()->make(OperationsSecurityScreen::class);
 
-    $panel = (new ReflectionMethod($screen, 'lockoutsPayload'))->invoke($screen);
+    $panel = (new ReflectionMethod($screen, 'securityConfig'))->invoke($screen)['lockouts'];
     $shown = (string) wp_json_encode($panel);
     $row = array_values(array_filter($panel, static fn (array $lockout): bool => $lockout['network'] === signInPrivacyPolicy()->networkFingerprint($plainNetwork)));
 
@@ -529,7 +529,7 @@ it('FR-020: the Lockouts panel and the notice give a new lockout the same finger
     failUntilLockedOut($username);
 
     $screen = Boot::app()->container()->make(OperationsSecurityScreen::class);
-    $panel = (new ReflectionMethod($screen, 'lockoutsPayload'))->invoke($screen);
+    $panel = (new ReflectionMethod($screen, 'securityConfig'))->invoke($screen)['lockouts'];
     $metadata = json_decode((string) lockoutNoticesSince($this->noticesBefore)[0]['metadata_json'], true);
     $row = array_values(array_filter($panel, static fn (array $lockout): bool => $lockout['identity'] === $metadata['identity_fingerprint']));
 

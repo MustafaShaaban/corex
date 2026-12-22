@@ -128,7 +128,7 @@ final class LoginSettingsMessages
                 'corex',
             ),
             LoginSlugAvailability::REASON_TAKEN_BY_PAGE => __(
-                'A published page already uses that address. Choose a different one, or the login and that page would compete for the same URL.',
+                'A page of this site already uses this address. Choose another.',
                 'corex',
             ),
             LoginSlugAvailability::REASON_TAKEN_BY_ROUTE => __(

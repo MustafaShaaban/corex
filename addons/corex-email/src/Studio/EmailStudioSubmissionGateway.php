@@ -22,6 +22,7 @@ use Corex\Mail\MessageId;
 use Corex\Mail\MailResult;
 use Corex\Mail\ReplyConversation;
 use Corex\Mail\RecipientAwareSubmissionEmailGateway;
+use Corex\Mail\RecordAwareSubmissionEmailGateway;
 use Corex\Mail\ReplyReadiness;
 use Corex\Support\Config\ConfigInterface;
 use DomainException;
@@ -29,7 +30,7 @@ use DomainException;
 /**
  * Email Studio adapter for permission-scoped submission reply, resend, and log actions.
  */
-final readonly class EmailStudioSubmissionGateway implements RecipientAwareSubmissionEmailGateway
+final readonly class EmailStudioSubmissionGateway implements RecipientAwareSubmissionEmailGateway, RecordAwareSubmissionEmailGateway
 {
     private const AN_ATTEMPT_ID = '/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\z/i';
 
@@ -135,11 +136,7 @@ final readonly class EmailStudioSubmissionGateway implements RecipientAwareSubmi
     {
         $sent = [];
         foreach (array_unique(array_filter($attemptIds, 'is_string')) as $attemptId) {
-            // An id is asked for only if it is one: the list comes from what a submission
-            // has stored, and the repository refuses anything else by throwing.
-            $attempt = preg_match(self::AN_ATTEMPT_ID, $attemptId) === 1
-                ? $this->repositories->attempts->findByAttemptId($attemptId)
-                : null;
+            $attempt = $this->storedAttempt($attemptId);
             if (
                 $attempt !== null
                 && $this->repositories->attempts->wasSentTo($attempt, $recipient)
@@ -236,6 +233,23 @@ final readonly class EmailStudioSubmissionGateway implements RecipientAwareSubmi
         $attempt = $this->repositories->attempts->findByAttemptId($attemptId);
 
         return $attempt !== null && $this->repositories->attempts->wasSentTo($attempt, $address);
+    }
+
+    public function hasRecordOf(string $attemptId): bool
+    {
+        return $this->storedAttempt($attemptId) !== null;
+    }
+
+    /**
+     * The attempt a submission names, or null when it is not kept. An id is asked for only if it is
+     * one: it comes from what the submission stored, and the repository refuses anything else by
+     * throwing.
+     */
+    private function storedAttempt(string $attemptId): ?EmailAttempt
+    {
+        return preg_match(self::AN_ATTEMPT_ID, $attemptId) === 1
+            ? $this->repositories->attempts->findByAttemptId($attemptId)
+            : null;
     }
 
     public function log(string $attemptId): ?array

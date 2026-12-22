@@ -10,6 +10,9 @@ namespace Corex\Email\Studio;
 
 defined('ABSPATH') || exit;
 
+use Corex\Email\Capture\PrunedBatch;
+use Corex\Email\Delivery\FirstAttemptLookup;
+
 /**
  * Private WordPress persistence for Email Studio assets and immutable events.
  *
@@ -17,16 +20,18 @@ defined('ABSPATH') || exit;
  * so each is handed over with one put on: a record is read back as the text it was given, a
  * path or a CSS escape in it included.
  */
-final class WpEmailStudioStore implements EmailStudioStore, EmailAttemptRemoval, EmailRecordPruning
+final class WpEmailStudioStore implements EmailStudioStore, EmailAttemptRemoval, EmailRecordPruning, FirstAttemptLookup
 {
     /** The kinds of record that are about one attempt to send an email. */
     private const ATTEMPT_RECORDS = ['email_attempt', 'captured_email'];
 
     /**
      * Where a record names the attempt it is about, the request that attempt was part of, or the
-     * attempt it was made again from. A captured copy whose email had no attempt has only its own id.
+     * attempt it was made again from, or the first attempt of the email it began with, which still
+     * leads to it once the attempts between are deleted by age. A captured copy whose email had no
+     * attempt has only its own id.
      */
-    private const ATTEMPT_KEYS = ['attempt_id', 'uuid', 'parent_attempt_id', 'request_id', 'capture_id'];
+    private const ATTEMPT_KEYS = ['attempt_id', 'uuid', 'parent_attempt_id', 'origin_attempt_id', 'request_id', 'capture_id'];
 
     public const POST_TYPE = 'corex_email_asset';
 
@@ -132,6 +137,20 @@ final class WpEmailStudioStore implements EmailStudioStore, EmailAttemptRemoval,
         return $removed;
     }
 
+    public function firstAttemptOf(string $requestId): ?string
+    {
+        if ($requestId === '') {
+            return null;
+        }
+        $ofRequest = array_filter(
+            $this->recordsNaming($requestId),
+            static fn (array $payload): bool => ($payload['request_id'] ?? null) === $requestId && is_string($payload['attempt_id'] ?? null),
+        );
+        ksort($ofRequest);
+
+        return array_values($ofRequest)[0]['attempt_id'] ?? null;
+    }
+
     /**
      * The attempts and captured copies that name this id themselves.
      *
@@ -185,7 +204,7 @@ final class WpEmailStudioStore implements EmailStudioStore, EmailAttemptRemoval,
         ));
     }
 
-    public function pruneOlderThan(string $type, \DateTimeImmutable $cutoff, int $limit): int
+    public function pruneOlderThan(string $type, \DateTimeImmutable $cutoff, int $limit): PrunedBatch
     {
         $this->assertKey($type, 'type');
         $old = new \WP_Query([
@@ -203,6 +222,8 @@ final class WpEmailStudioStore implements EmailStudioStore, EmailAttemptRemoval,
             // payload is removed as surely as a readable one.
             'date_query'             => [[
                 'column'    => 'post_date_gmt',
+                // A post with no date (0000-00-00) is kept: nothing says how old it is.
+                'after'     => '1970-01-01 00:00:00',
                 'before'    => $cutoff->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s'),
                 'inclusive' => false,
             ]],
@@ -215,7 +236,7 @@ final class WpEmailStudioStore implements EmailStudioStore, EmailAttemptRemoval,
             }
         }
 
-        return $removed;
+        return new PrunedBatch(count($old->posts), $removed);
     }
 
     public function findBySlug(string $type, string $slug): ?array

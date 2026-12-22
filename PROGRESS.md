@@ -46,7 +46,7 @@ slice of both merges into `main` first, and each lane merges `origin/main` befor
 | Lane | Works in | DECISIONS | Now |
 |---|---|---|---|
 | Blackstone gaps (first) | `addons/corex-ui/`, `theme/`, `plugins/corex-blocks/`, specs 136 and 149, the gap table below, `release/gap-line` | #749 to #769 | spec 136 slice 9 (the hero), then `v0.49.0` |
-| Revamp | `plugins/corex-config/`, the login and modes code of `plugins/corex-core/`, spec 124 | #771 to #789 | the design of spec 124 slice 10, which blocks a tag from `main` (#628) |
+| Revamp | `plugins/corex-config/`, the login and modes code of `plugins/corex-core/`, spec 124 | #771 to #789 | building spec 124 slice 10, which blocks a tag from `main` (#628) |
 | Public hosts | specs 130 to 132 (ROADMAP section 13) | numbers already in their pull requests | the docs host |
 
 The lanes meet at a `main` that can be tagged: then a wave ships from `main` and the line closes (#651, point 4). To
@@ -57,6 +57,11 @@ that needs a file of another lane agrees it with that lane first; the front-end 
 five parts, loaded by what the page's markup holds, so a plain page went from 39,267 to 14,745 bytes of CoreX CSS and
 JavaScript. A slice that adds header rules puts them in the part they belong to, or a new one, never in the main file
 unless every header needs them. It changes spec 137's files, so `release/gap-line` takes it with spec 137.
+
+**The records of sent email, 2026-12-22 (DECISIONS #794).** Lines of the mail log and Email Studio's delivery records are
+deleted for good after 180 days, by the daily run that deletes captured email. The inbox says when there is no delivery
+record of an email, a reply still joins its conversation, and forgetting a submission still finds its retried emails.
+Branch `fix/email-log-retention`; the Arabic of its new strings awaits native review.
 
 **The admin redesign, 2026-12-22 (spec 133, DECISIONS #795).** The owner approved the drawings of all sixteen CoreX screens.
 Spec 133 has 15 slices: colours and parts, then the frame, then the screens. Next: slice 1. Its screens are the revamp
@@ -275,8 +280,10 @@ and approved first, a spec ends in slices, and nothing merges without the review
   on load from the same rows; DECISIONS #630) is merged (#469). Slice 7 (the flow block notices: the test-site
   notice from the mail gate, the paused panel with the owner's message and back-by line, drawn after load from the
   503 too; DECISIONS #650; design approved 2026-11-15, `design/handoffs/spec-124-slice-7-flow-notices.md`) is
-  merged (#482, `6207ba64`); the owner's recorded rounds for it and for spec 134's look and logo are in the review
-  library (`.agent-review/`). Slices 8 to 11 each wait for an approved design. Held: `OperationsMode.php:189`
+  merged (#482, `6207ba64`). Slice 10 (the Login Protection tab, the Lockouts panel's Release buttons, one set of
+  words for the Overview and the Operations summary; `design/handoffs/spec-124-slice-10-login-protection.md`) is
+  merged (#569). The owner's recorded rounds for slice 7 and for spec 134's
+  look and logo are in the review library (`.agent-review/`). The designs of slices 8, 9 and 11 are approved. Held: `OperationsMode.php:189`
   and `ModeDisclosure.php:157` still tell a Staging owner that search engines "should be discouraged", which is no
   longer true once slice 2 ships; the wording is held for slice 8's screen copy, but a release cut before slice 8
   would ship it.
@@ -284,10 +291,10 @@ and approved first, a spec ends in slices, and nothing merges without the review
   #456, DECISIONS #617 to #619: merged into `main` 2026-12-22 (`be500a50`), unreleased. Reviewed again 2026-12-22 and its findings fixed (a listener that fails no
   longer leaves the claim unsettled; older zone names; a `required_if` field written with a hyphen or a capital;
   the order of the answers).
-- **Three drawings wait for the owner (2026-12-22), and nothing of them is built:** spec 124 slice 10 (login
-  protection; it blocks a tag from `main`, #628), spec 124 slices 8, 9 and 11 (modes, messages for visitors,
-  hardening), and **spec 154**, the landing page of `corex.mustafashaaban.com` (`specs/154-product-site/spec.md`,
-  draft). Measured for 154: the site cannot be committed here, because `sites/**` belongs to clients and no release
+- **Three drawings approved by the owner (2026-12-22, DECISIONS #772):** spec 124 slice 10 (login protection; it
+  blocks a tag from `main`, #628) is being built on `spec/124-slice-10-login-screens`; then spec 124 slices 8, 9 and
+  11 (modes, messages for visitors, hardening); then **spec 154**, the landing page of `corex.mustafashaaban.com`
+  (`specs/154-product-site/spec.md`). Measured for 154: the site cannot be committed here, because `sites/**` belongs to clients and no release
   may carry a file there, so it gets its own repository.
 - **Spec 130, the docs on their own host** (DECISIONS #620, #622, ROADMAP §13 "Public hosts"). Slice 1 is
   branch `spec/130-docs-own-host` (2026-11-12): the docs build reads its address from GitHub Pages and the
@@ -1020,11 +1027,10 @@ top of "In flight", with the table of every gap. It releases from `release/gap-l
 
 The revamp comes first on `main`, in its release plan's order, under the CoreX loop (AGENTS.md). As of 2026-11-20 `main`
 holds R2.1, R2.2 (complete), R3.1, R3.2, R3.4, R3.9, R3.11 and spec 124 (R3.8) slices 1 to 7, all unreleased:
-1. **No tag from `main` until spec 124 slice 10 lands.** Slice 5 (#468) is merged and may not be released before
-   slice 10's Overview words (DECISIONS #628). Slice 10 needs an approved design first (admin screens: the login
-   protection tab, the Lockouts panel, the Overview rows); then slices 8, 9 and 11, each design first.
+1. Spec 124 slice 10 is merged (#569), so its hold on the tag is lifted (DECISIONS #628). Slices 8, 9 and 11 are next;
+   their drawings are approved (DECISIONS #772).
 2. Before the tag: the owner's native Arabic review (`specs/121-tokens-and-type/arabic-review.md`, now with the
-   drafts of 2026-11-16 and 2026-11-20); the owner's acceptance of what is visible (recorded review rounds are in
+   drafts of 2026-11-16, 2026-11-20 and 2026-12-22); the owner's acceptance of what is visible (recorded review rounds are in
    the local review library, `.agent-review/`); the Muva and Perego sessions told the client impact (the
    changelog's Unreleased sections); the client merge check (`scripts/client-merge-check.mjs`, run on 2026-11-20:
    `CODEOWNERS` for both, and five agent-instruction files Perego edited on purpose, no product code).
@@ -1343,9 +1349,11 @@ Each is stated with the file that records it in [`PROJECT-STATUS.md`](PROJECT-ST
 - **A captured email that went through the mail queue is not found from its submission** (the queue's
   attempt id is not the capture's). It goes with the 30-day limit on captured mail.
 - **The mail log keeps a line for each email a form defined in code sent**, with its address and
-  subject, after its submission is anonymized or deleted. Spec 105 slice 6 removes them by address.
+  subject, after its submission is anonymized or deleted, until it is 180 days old (DECISIONS #794).
+  Spec 105 slice 6 removes them by address.
 - **Forgetting a submission's emails slows as Email Studio's records grow**: about a second for each
-  email at 20,000 stored attempts, which nothing prunes. A run of 500 could outlast one request, and
+  email at 20,000 stored attempts. They are deleted after 180 days (DECISIONS #794), so only a site
+  that sends that many in the time reaches it. A run of 500 could outlast one request, and
   the activity entry is written at its end. Look attempts up by an indexed key, and record in batches.
 - **The WebP copy the media add-on makes of an uploaded picture is not checked.** The add-on deletes
   it with the picture; if the server refuses that one file, nothing says so.

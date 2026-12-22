@@ -9,7 +9,7 @@ declare(strict_types=1);
 namespace Corex\Config\Overview;
 
 use Corex\Config\Insights\InsightResult;
-use Corex\Config\Security\LoginProtection\LoginAddressState;
+use Corex\Config\Security\LoginProtection\LoginProtectionSummary;
 
 defined('ABSPATH') || exit;
 
@@ -126,22 +126,13 @@ final class OverviewModel
     }
 
     /**
-     * The Security Center's own answer: protection on or off, and whether the login address is
-     * hidden. It counted hardening warnings instead.
+     * The Security Center's own answer, in the words the tile and the Operations summary use.
      *
      * @return array{label:string,note:string,tone:string}
      */
-    private function loginRow(?string $state): array
+    private function loginRow(LoginProtectionSummary $login): array
     {
-        $label = __('Login protection', 'corex');
-
-        return match ($state) {
-            null                        => $this->notCheckedIntegration($label),
-            LoginAddressState::OFF      => ['label' => $label, 'note' => __('Off', 'corex'), 'tone' => self::TONE_WARNING],
-            LoginAddressState::HIDDEN   => ['label' => $label, 'note' => __('On, login address hidden', 'corex'), 'tone' => self::TONE_SUCCESS],
-            LoginAddressState::RECOVERY => ['label' => $label, 'note' => __('On, recovery active: login address reachable', 'corex'), 'tone' => self::TONE_WARNING],
-            default                     => ['label' => $label, 'note' => __('On, login address reachable', 'corex'), 'tone' => self::TONE_INFO],
-        };
+        return ['label' => __('Login protection', 'corex'), 'note' => $login->line, 'tone' => $login->tone];
     }
 
     /**

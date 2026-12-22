@@ -45,6 +45,10 @@ the editor's words in «», so the reviewer keeps them matching the strings they
 slice 3, UI review)`: the product panel's side card (its eyebrow "Guide", title, line and link) and its pattern's
 description, which now names a guide.
 
+**Added 2026-12-22 (spec 124 slice 10).** `# Drafted 2026-12-22 (spec 124 slice 10)`: the Login Protection tab, the
+Lockouts panel and the Overview's words for login protection, about 110 strings. Recovery is الاسترداد. Off is معطّل,
+as on every other CoreX screen (the drawing had متوقف).
+
 <details>
 <summary>The 825 originals, by the plug-in or add-on that asks for them</summary>
 

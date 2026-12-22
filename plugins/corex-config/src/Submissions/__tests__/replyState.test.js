@@ -401,6 +401,9 @@ describe( 'the emails a flow sent, in the drawer (spec 112)', () => {
 		expect(
 			whyNotResent( { not_resendable_reason: 'not_retryable' } )
 		).toContain( 'cannot be sent again' );
+		expect( whyNotResent( { not_resendable_reason: 'no_record' } ) ).toBe(
+			'There is no delivery record of this email, so it cannot be sent again. Records are deleted after 180 days.'
+		);
 	} );
 
 	it( 'says in the history who an email sent again went to', () => {

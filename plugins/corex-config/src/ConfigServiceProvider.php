@@ -552,6 +552,7 @@ final class ConfigServiceProvider extends ServiceProvider
                 ),
         );
         $this->container->singleton(\Corex\Config\Security\LoginProtection\LoginProtectionEnforcer::class);
+        $this->container->singleton(\Corex\Config\Security\LoginSettingsPayload::class);
         $this->container->singleton(\Corex\Config\Security\SecuritySettingsController::class);
         $this->container->singleton(\Corex\Config\Security\LoginProtection\WpLoginAttemptStore::class);
         $this->container->singleton(

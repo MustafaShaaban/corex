@@ -66,12 +66,19 @@ final class EmailAttempt
          * @var list<string>
          */
         public readonly array $missingVariables = [],
+        /**
+         * The first attempt of the email this one began with, itself where it is that one: the only
+         * id a submission keeps. It outlives the attempts between, which are deleted by age, so that
+         * an email sent again is still found and removed with its submission (spec 105, FR-011).
+         * Null for an attempt recorded before it was kept.
+         */
+        public readonly ?string $originAttemptId = null,
     ) {
         if ($this->id < 0) {
             throw new InvalidArgumentException(__('Email attempt ID cannot be negative.', 'corex'));
         }
 
-        foreach ([$this->attemptId, $this->requestId, $this->parentAttemptId] as $correlationId) {
+        foreach ([$this->attemptId, $this->requestId, $this->parentAttemptId, $this->originAttemptId] as $correlationId) {
             if ($correlationId !== null && preg_match('/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i', $correlationId) !== 1) {
                 throw new InvalidArgumentException(__('Email attempt correlation ID is invalid.', 'corex'));
             }
