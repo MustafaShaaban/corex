@@ -29,7 +29,11 @@ beforeEach(function () {
     Functions\when('esc_url_raw')->returnArg();
     Functions\when('wp_high_priority_element_flag')->justReturn(false);
     Functions\when('wp_unique_id')->alias(fn (string $prefix = '') => $prefix . '1');
+<<<<<<< HEAD
     $this->hero = new HeroRenderer(new HeroImage(new HeroPriority()), new InnerContent(), new BlockStyles('', ''), new HeroVideo());
+=======
+    $this->hero = new HeroRenderer(new HeroImage(new HeroPriority()), new InnerContent(), new BlockStyles('', ''));
+>>>>>>> origin/main
 });
 
 $block = (object) [];

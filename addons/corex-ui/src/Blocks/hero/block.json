@@ -5,7 +5,11 @@
 	"title": "Corex Hero",
 	"category": "corex",
 	"icon": "cover-image",
+<<<<<<< HEAD
 	"description": "A page hero: eyebrow, heading, subheadline, one or two actions, and an optional picture or silent video behind the text or beside it.",
+=======
+	"description": "A page hero: eyebrow, heading, subheadline, one or two actions, and an optional picture behind the text or beside it.",
+>>>>>>> origin/main
 	"textdomain": "corex",
 	"attributes": {
 		"eyebrow": { "type": "string", "default": "" },
@@ -20,9 +24,13 @@
 		"scrim": { "type": "string", "enum": ["none", "light", "medium", "strong"], "default": "none" },
 		"secondStyle": { "type": "string", "enum": ["none", "outline", "link"], "default": "none" },
 		"secondText": { "type": "string", "default": "" },
+<<<<<<< HEAD
 		"secondUrl": { "type": "string", "default": "" },
 		"videoWebm": { "type": "string", "default": "" },
 		"videoMp4": { "type": "string", "default": "" }
+=======
+		"secondUrl": { "type": "string", "default": "" }
+>>>>>>> origin/main
 	},
 	"allowedBlocks": [],
 	"supports": {

@@ -6,7 +6,10 @@
  * and D-3a), which a hero takes when it uses a setting of that slice.
  */
 @use "../shared/own-ground" as *;
+<<<<<<< HEAD
 @use "../shared/play-pause";
+=======
+>>>>>>> origin/main
 
 .corex-hero {
 	position: relative;
@@ -377,6 +380,7 @@ $link-ink: var(--wp--preset--color--accent-dark, linktext);
 	object-fit: cover;
 }
 
+<<<<<<< HEAD
 // The video, over its poster and under the scrim. It shows once it plays, so
 // nothing flashes between the two.
 .corex-hero__video {
@@ -443,6 +447,8 @@ $link-ink: var(--wp--preset--color--accent-dark, linktext);
 	}
 }
 
+=======
+>>>>>>> origin/main
 // The blocks that stand in place of the title and the text (design D-3a).
 .corex-hero__slot {
 	display: grid;

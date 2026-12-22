@@ -118,7 +118,7 @@ it( 'copies the plugin as its author shipped it, without what a site refuses in 
 	// The copy alone, with the builder's own rule for this kind of tree.
 	cpSync( mailer, packaged, {
 		recursive: true,
-		filter: mod.copyFilter( 'third-party-plugin' ),
+		filter: mod.copyFilter( 'third-party-plugin', mailer ),
 	} );
 
 	expect( existsSync( join( packaged, 'acme-mailer.php' ) ) ).toBe( true );
@@ -130,6 +130,31 @@ it( 'copies the plugin as its author shipped it, without what a site refuses in 
 	// A site refuses a package that holds either, whoever wrote them.
 	expect( existsSync( join( packaged, 'tests' ) ) ).toBe( false );
 	expect( existsSync( join( packaged, '.github' ) ) ).toBe( false );
+} );
+
+it( 'copies a tree whose checkout sits under a name the package may never hold', () => {
+	const { root, write } = makeRepo();
+	write( '.claude/worktrees/one/plugins/corex-core/corex-core.php' );
+	write( '.claude/worktrees/one/plugins/corex-core/src/tests/ATest.php' );
+	const from = join( root, '.claude/worktrees/one/plugins/corex-core' );
+	const to = join( root, 'dist', 'corex-core' );
+
+	cpSync( from, to, {
+		recursive: true,
+		filter: mod.copyFilter( 'plugin', from ),
+	} );
+
+	expect( existsSync( join( to, 'corex-core.php' ) ) ).toBe( true );
+	expect( existsSync( join( to, 'src', 'tests' ) ) ).toBe( false );
+} );
+
+it( 'leaves out a folder that is only the build output of a plugin this version does not have', () => {
+	const { root, write } = makeRepo();
+	write( 'addons/corex-gone/build/index.js' );
+	const { manifest, warnings } = planWith( root, [] );
+
+	expect( manifest.plugins ).toEqual( [ 'corex-core' ] );
+	expect( warnings.join( ' ' ) ).toContain( 'addons/corex-gone' );
 } );
 
 it.each( [

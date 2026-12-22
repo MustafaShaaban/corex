@@ -8,7 +8,7 @@ All notable changes to Corex are documented here. The format follows
 
 Gap programme, wave 1 (the Blackstone gap programme, DECISIONS #651 and #652): fixes to what a client site is
 generated with and checked by, and to what an editor can do with a CoreX block (DECISIONS #656). These lines move
-to the wave's own entry when it is tagged from `release/gap-line`.
+to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758).
 
 ### Added
 
@@ -190,6 +190,7 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   picture of the media library is printed from its attachment, with its width, height, `srcset` and `sizes`; the page's
   first hero picture has `fetchpriority="high"` and is not lazy, later ones are lazy. A slot holds the blocks a site
   names (`allowed_blocks`, through `register_block_type_args`) in place of the title and the text; none can go there by
+<<<<<<< HEAD
   default. A hero with none of these set prints the markup it did, but for its picture's attributes.
 - **The hero can have a background video, with a Pause button** (spec 136 slice 9b, which closes gap G-011; FR-055,
   FR-056; US-BLK-14; design D-3; DECISIONS #677, #757). In the side panel, "Background video": a WebM file, an MP4 file
@@ -200,6 +201,10 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   button, as it does when the file cannot play. Pause stops it and becomes Play; it waits, and plays on by itself, when
   the hero is out of view, in a closed dialog, a hidden tab or a slide not shown, or the page is in the background. The
   script loads only on a page with such a hero. The new words have a first Arabic draft, waiting for review.
+=======
+  default. A hero with none of these set prints the markup it did, but for its picture's attributes. The background
+  video and its Pause button are slice 9b.
+>>>>>>> origin/main
 - **The editor shows a section band's colours on a page saved with one**: the band sheet was lost when the editor
   preloaded the page, so its canvas drew the band with no ground (spec 136 slice 9a; `BlockStyles`).
 - **Corex Media keeps an image a block printed from an attachment**: `corex_media_optimize_image` takes the attachment's
@@ -301,8 +306,24 @@ to the wave's own entry when it is tagged from `release/gap-line`.
 
 ### Fixed
 
+- **`build:dist` builds the same package wherever the checkout is.** In a checkout under a folder the package may never hold,
+  such as a worktree under `.claude`, it copied no plugin and no theme, and its own check then refused the package. It also
+  packed an empty plugin folder when only another version's build output was left there; that folder is now left out, with
+  a warning.
+
 - **The Inbox's count is marked as loading while it loads,** as its list already was, so a screen reader is told the same of
   both. It showed only on a slow server.
+
+- **A Settings save's result is no longer overwritten by a second save** (#474; DECISIONS #646). The result of a save
+  (its toast and the saved bar) was kept in one slot for each person, so two saves made before either page was drawn,
+  from two tabs or by two sessions of the same administrator, left the first page without its answer. Each save now
+  waits under its own id: the page's form posts to an address with `corex_saved=<id>`, the redirect carries the same
+  id, and only a version 4 UUID is read. WordPress drops the parameter from the address bar. No setting changes.
+
+- **The forms list says it is ready only once its flows are here** (#560). The catalogue on CoreX > Forms & Flows
+  carries `data-status`, and it said `ready` between the first draw and the first answer, while the list was still a
+  placeholder. It now says `loading` until the flows have been answered once or the first request has failed. Nothing a
+  person sees changes: only browser tests read the attribute.
 
 - **The records of sent email are deleted after 180 days** (DECISIONS #794). The mail log keeps the full address and
   the subject of each email it records, and Email Studio keeps a delivery record of each of its own, and nothing
@@ -394,16 +415,32 @@ to the wave's own entry when it is tagged from `release/gap-line`.
 
 ### Client impact
 
+**Copy the database before you update.** From the first daily run after the update, CoreX deletes old records for
+good, on every site that has them, by itself and with no setting to turn it off. Activity entries and blog reading
+events go when the date each was given has passed: most are kept 180 days, an email refused or held back with CoreX
+Mail off 30 days, an email sent without its template 90 days, a data export, import or migration a year. On a site with
+CoreX Mail on, the mail log's lines and Email Studio's delivery records go after 180 days. Deleted records cannot be
+brought back (DECISIONS #793 and #794).
+
+- **The CoreX loop (#458, DECISIONS #621).** Muva, Perego and Mizzey: nothing runs differently and there is no upgrade
+  step. The pull request rewrote the framework's `AGENTS.md`, `CLAUDE.md`, the agent files under `.claude/agents/`, the
+  pull request template and the team-workflow guides in `docs/en/04-team-workflow/` (and their Arabic index). A client
+  repository that carries its own edits of any of these files, or that records them in its baseline, meets a merge
+  conflict in each when it takes this line: keep the site's own text and take the loop's changes by hand. It is also
+  the reason the generated agent files of spec 135 slice 2 reach a client only with this release.
 - **Gap programme, wave 1.**
   - **Spec 136 slice 9a, the hero (G-011, G-051).** Muva, Perego and Mizzey: no upgrade step, and no saved content
     changes. Muva and Mizzey run no CoreX hero on this line. **Perego**, and any site that shows `corex/hero`: a hero with
     no new setting looks as it did; its picture now prints its width, height and sizes when it is of the media library,
     and the first of a page loads at once and not lazily. Code that matches the hero's `<img>` by exact strings must
     allow for that. Code that makes a `HeroRenderer` itself takes it from the container: it has a constructor now.
+<<<<<<< HEAD
   - **Spec 136 slice 9b, the hero's video (G-011).** Muva, Perego and Mizzey: no upgrade step, no saved content changes,
     and a hero with no video prints what it did and loads no script. The hero's style sheet is a little larger, for
     every page that shows one. Code that makes a `HeroRenderer` itself takes it from the container: its constructor has
     one more argument.
+=======
+>>>>>>> origin/main
   - **The header's files in parts (DECISIONS #792).** Muva and Perego (standalone themes) and Mizzey: nothing changes and
     there is no upgrade step. A child of the CoreX theme that ships its own `assets/css/corex-navigation.css` or
     `assets/js/corex-navigation.js` keeps exactly that file, and the parent's parts of that kind are not added to it. If
@@ -578,7 +615,7 @@ to the wave's own entry when it is tagged from `release/gap-line`.
     - **Perego**: the same. Its own language toggle is untouched: nothing of CoreX replaces it or reads it.
     - **Mizzey**: not on this line.
   - **Spec 137 slice 3 (G-013).** No upgrade step, no stored data changed. Slices 1 (#520, `fbe03540`) and 2
-    (#522, `78b00c0e`) are merged; slice 3 is built on its branch, `spec/137-slice-3-mega-menu`. It rests on slice 1,
+    (#522, `78b00c0e`) and slice 3 (#535) are merged. Slice 3 rests on slice 1,
     on spec 136's renderer base (#496, #506, #511) and on spec 121 (#470: the Arabic catalogue, its glossary and
     review, and the e2e Arabic fixture), all after v0.48.1; carried to `release/gap-line` only with slice 4.
     - **Muva** runs no CoreX UI block, and the spec's client notes record the add-on only on Perego: its pages
@@ -592,7 +629,8 @@ to the wave's own entry when it is tagged from `release/gap-line`.
       panel is made, no longer `<details>` blocks to place in a header; a header that already holds one keeps it
       and it keeps working. Their titles and descriptions change with them. Its header's menu is drawn as the kit's
       bar: its links gain padding, a hover ground and the ink-soft colour, and sit 4px apart instead of the block
-      gap, which `corex-navigation.css` sets (about 1 KB more on every page with a CoreX header). Muva and Perego run
+      gap, which `corex-navigation.css` sets (that file holds what every header needs and is 3,976 bytes since the header's
+      files were put in parts, DECISIONS #792). Muva and Perego run
       their own themes, which load no `corex-navigation.css`.
   - **Spec 137 slice 5a (G-013).** No stored data changes, and there is no upgrade step.
     - **Muva** and **Perego** run their own themes, so nothing changes.
@@ -633,7 +671,7 @@ Submissions: anonymizing takes the whole person out (spec 105 slice 5; DECISIONS
   data, consent and recipients. They count as due again, and the next "Anonymize personal data" run removes it.
 - **What Email Studio keeps of an email sent about a submission is forgotten whole** when the submission is anonymized or deleted for good: the
   record of every recipient, not only the first, and the captured copy of an email from a form defined in code. That
-  form's submissions now show in their history how each email went. The mail log's own line for such an email stays.
+  form's submissions now show in their history how each email went. The mail log's own line for such an email stays until its 180 days are up (DECISIONS #794).
 - **A file counts as removed when it is gone from the disk.** If the server refuses, the submission is left as it was
   and stays due, and the panel says how many were left. Deleting a submission for good from the trash checks the
   same way; before, it could report a file as removed that was still on the server. The trash's own clock no longer

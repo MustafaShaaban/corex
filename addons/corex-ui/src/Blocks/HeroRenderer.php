@@ -17,11 +17,19 @@ use Corex\Blocks\BlockRenderer;
  * picture. Text fields are edited inline with RichText (spec 029) so they may carry safe inline HTML
  * (wp_kses_post). With no title and nothing in its slot it renders nothing.
  *
+<<<<<<< HEAD
  * Spec 136 slice 9 (User Story 7, FR-050 to FR-057; designs D-3 and D-3a) gives it settings, each with today's
  * drawing as its default: the picture beside the text (Split) and not behind it, the text at the start of the line,
  * a scrim over the picture, a second action, a video over the picture, which is then its poster ({@see HeroVideo}),
  * and a slot that holds a site's own blocks in place of the title and the subheadline. A hero that uses one takes
  * the visitor kit's look, by the class `corex-hero--kit`; one that uses none prints the markup it always did.
+=======
+ * Spec 136 slice 9a (User Story 7, FR-050 to FR-054, FR-057; designs D-3 and D-3a) gives it settings, each with
+ * today's drawing as its default: the picture beside the text (Split) and not behind it, the text at the start of
+ * the line, a scrim over the picture, a second action, and a slot that holds a site's own blocks in place of the
+ * title and the subheadline. A hero that uses one takes the visitor kit's look, by the class `corex-hero--kit`;
+ * one that uses none prints the markup it always did.
+>>>>>>> origin/main
  *
  * Under a scrim the hero is the dark band, by the class and the sheet a Group has for it ({@see BlockStyles}), so
  * the text, the actions and what the slot holds take the band's colours. The style sheet has a plain pair of
@@ -41,7 +49,10 @@ final class HeroRenderer implements BlockRenderer
         private readonly HeroImage $image,
         private readonly InnerContent $inner,
         private readonly BlockStyles $styles,
+<<<<<<< HEAD
         private readonly HeroVideo $video,
+=======
+>>>>>>> origin/main
     ) {
     }
 
@@ -62,30 +73,44 @@ final class HeroRenderer implements BlockRenderer
         $isStart = ! $isSplit && ($attributes['textAlign'] ?? '') === 'start';
         $scrim   = $isSplit ? '' : $this->scrim($attributes, $image);
         $second  = $this->choice($attributes['secondStyle'] ?? '', array_keys(self::SECOND_ACTIONS));
+<<<<<<< HEAD
         $video   = $this->video($attributes, $image);
         $isKit   = $isSplit || $isStart || $scrim !== '' || $second !== '' || $video !== '' || $slot !== '';
+=======
+        $isKit   = $isSplit || $isStart || $scrim !== '' || $second !== '' || $slot !== '';
+>>>>>>> origin/main
 
         $text = '<div class="corex-hero__inner">' . $this->eyebrow($attributes) . $words
             . ($isKit ? $this->actions($attributes, $second) : $this->cta($attributes, 'corex-hero__cta'))
             . '</div>';
 
         return sprintf(
+<<<<<<< HEAD
             '<section class="%s"%s>%s</section>',
+=======
+            '<section class="%s">%s</section>',
+>>>>>>> origin/main
             esc_attr(implode(' ', array_filter([
                 'corex-hero',
                 $isKit ? 'corex-hero--kit' : '',
                 $isSplit ? 'corex-hero--split' : '',
                 $isStart ? 'corex-hero--start' : '',
                 $scrim !== '' ? 'corex-hero--scrim' : '',
+<<<<<<< HEAD
                 $video !== '' && ! $isSplit ? 'corex-hero--video' : '',
                 $scrim !== '' && $this->styles->loadBands() ? 'is-style-corex-band-dark' : '',
             ]))),
             $video,
+=======
+                $scrim !== '' && $this->styles->loadBands() ? 'is-style-corex-band-dark' : '',
+            ]))),
+>>>>>>> origin/main
             $isSplit
                 ? '<div class="corex-hero__split">' . $text . $this->frame($image) . '</div>'
                 : $this->image->behind($image) . $this->scrimLayer($scrim) . $text,
         );
     }
+<<<<<<< HEAD
 
     /**
      * The video's addresses as attributes, its script loaded; '' for none, and with no picture to be its poster
@@ -112,6 +137,17 @@ final class HeroRenderer implements BlockRenderer
             : '';
     }
 
+=======
+
+    /** What the blocks in the slot drew, in its element; '' when they drew nothing (FR-057). */
+    private function slot(string $content, object $block): string
+    {
+        return $this->inner->holdsBlocks($block) && ! $this->inner->isBlank($content)
+            ? '<div class="corex-hero__slot">' . $content . '</div>'
+            : '';
+    }
+
+>>>>>>> origin/main
     /**
      * The title and the text under it; '' with no title.
      *
@@ -183,6 +219,7 @@ final class HeroRenderer implements BlockRenderer
             ? ''
             : sprintf('<a class="%s" href="%s">%s</a>', esc_attr($class), $url, $words);
     }
+<<<<<<< HEAD
 
     /** The picture in its frame, beside the text; '' with no picture. */
     private function frame(mixed $image): string
@@ -192,6 +229,17 @@ final class HeroRenderer implements BlockRenderer
         return $picture === '' ? '' : '<div class="corex-hero__media">' . $picture . '</div>';
     }
 
+=======
+
+    /** The picture in its frame, beside the text; '' with no picture. */
+    private function frame(mixed $image): string
+    {
+        $picture = $this->image->beside($image);
+
+        return $picture === '' ? '' : '<div class="corex-hero__media">' . $picture . '</div>';
+    }
+
+>>>>>>> origin/main
     /**
      * How strong the scrim is; '' for none, and with no picture for it to cover (FR-054).
      *

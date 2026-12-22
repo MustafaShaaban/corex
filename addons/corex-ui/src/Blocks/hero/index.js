@@ -1,9 +1,15 @@
 /**
  * Corex Hero: a dynamic block edited in place (spec 029; spec 136, FR-017 and User Story 7; designs D-3 and
  * D-3a). The editor draws the elements HeroRenderer prints: a `section`, its picture, its words and its actions
+<<<<<<< HEAD
  * typed on the canvas, an action a link as on the page. A video is drawn as its poster, the picture. The address
  * fields are the editor's own (`data-corex-editor-only`); the picture and the settings are in the side panel.
  * `parity.json` and `tests/Fixtures/Blocks/hero-variants.json` are the trees both must draw.
+=======
+ * typed on the canvas, an action a link as on the page. The address fields are the editor's own
+ * (`data-corex-editor-only`); the picture and the settings are in the side panel. `parity.json` and
+ * `tests/Fixtures/Blocks/hero-variants.json` are the trees both must draw.
+>>>>>>> origin/main
  * The text lives in attributes, and HeroRenderer prints it: the block saves only what its slot holds (`./slot`).
  */
 import './style.scss';
@@ -32,7 +38,10 @@ import { __, _x } from '@wordpress/i18n';
 import { plainText } from '../shared/plain-text';
 import metadata from './block.json';
 import { Slot, useSlot } from './slot';
+<<<<<<< HEAD
 import { hasVideo, VideoPanel } from './video-panel';
+=======
+>>>>>>> origin/main
 
 /** The classes of the second action, by what it is. HeroRenderer prints the same. */
 const SECOND_ACTIONS = {
@@ -65,6 +74,7 @@ const address = ( label, url, onChange ) => (
 		<URLInputButton url={ url } onChange={ onChange } />
 	</div>
 );
+<<<<<<< HEAD
 
 function Edit( { name, attributes, setAttributes, clientId } ) {
 	const {
@@ -83,6 +93,26 @@ function Edit( { name, attributes, setAttributes, clientId } ) {
 	const hasBands = useHasBands();
 	const { isFilled, titles } = useSlot( name || metadata.name, clientId );
 
+=======
+
+function Edit( { name, attributes, setAttributes, clientId } ) {
+	const {
+		eyebrow,
+		title,
+		subtitle,
+		level,
+		ctaText,
+		ctaUrl,
+		image,
+		layout,
+		textAlign,
+		secondText,
+		secondUrl,
+	} = attributes;
+	const hasBands = useHasBands();
+	const { isFilled, titles } = useSlot( name || metadata.name, clientId );
+
+>>>>>>> origin/main
 	const hasImage = Boolean( image && image.url );
 	const isSplit = layout === 'split';
 	const isBehind = hasImage && ! isSplit;
@@ -90,11 +120,15 @@ function Edit( { name, attributes, setAttributes, clientId } ) {
 	const scrim =
 		isBehind && attributes.scrim !== 'none' ? attributes.scrim : undefined;
 	const second = SECOND_ACTIONS[ attributes.secondStyle ];
+<<<<<<< HEAD
 	// With no picture to be its poster the page draws no video.
 	const isVideo = hasImage && hasVideo( attributes );
 	const isKit = Boolean(
 		isSplit || isStart || scrim || second || isVideo || isFilled
 	);
+=======
+	const isKit = Boolean( isSplit || isStart || scrim || second || isFilled );
+>>>>>>> origin/main
 	const set = ( attribute ) => ( value ) =>
 		setAttributes( { [ attribute ]: value } );
 
@@ -105,7 +139,10 @@ function Edit( { name, attributes, setAttributes, clientId } ) {
 			isSplit && 'corex-hero--split',
 			isStart && 'corex-hero--start',
 			scrim && 'corex-hero--scrim',
+<<<<<<< HEAD
 			isVideo && ! isSplit && 'corex-hero--video',
+=======
+>>>>>>> origin/main
 			scrim && hasBands && 'is-style-corex-band-dark',
 		]
 			.filter( Boolean )

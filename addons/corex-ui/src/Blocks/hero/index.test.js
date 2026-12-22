@@ -136,11 +136,19 @@ const words = ( node ) =>
 		.flatMap( ( child ) => [ child.props.children ].flat() )
 		.filter( ( child ) => typeof child === 'string' )
 		.join( ' ' );
+<<<<<<< HEAD
 
 beforeEach( () => {
 	Object.assign( mockStores, { count: 0, allowed: [], styles: [] } );
 } );
 
+=======
+
+beforeEach( () => {
+	Object.assign( mockStores, { count: 0, allowed: [], styles: [] } );
+} );
+
+>>>>>>> origin/main
 describe( 'hero block: inline editing', () => {
 	test( 'registers, and saves what its slot holds', () => {
 		expect( name ).toBe( metadata.name );
@@ -306,6 +314,7 @@ describe( 'the settings of slice 9a', () => {
 	);
 } );
 
+<<<<<<< HEAD
 describe( 'FR-055: a video', () => {
 	const VIDEO = { videoMp4: 'https://cdn/x.mp4' };
 	const classOf = ( set ) => draw( set ).props.className;
@@ -330,6 +339,8 @@ describe( 'FR-055: a video', () => {
 	} );
 } );
 
+=======
+>>>>>>> origin/main
 describe( 'FR-057: the slot', () => {
 	const slot = ( element ) => find( element, ofClass( 'corex-hero__slot' ) );
 	const hint = ( element ) =>

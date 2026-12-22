@@ -9989,6 +9989,7 @@ msgid "Second action"
 msgstr "الإجراء الثاني"
 
 #: addons/corex-ui/src/Blocks/hero/index.js
+<<<<<<< HEAD
 msgid "Outline button"
 msgstr "زر بإطار"
 
@@ -9997,6 +9998,56 @@ msgid "Text link"
 msgstr "رابط نصي"
 
 #: addons/corex-ui/src/Blocks/hero/index.js
+=======
+msgid "Replace picture"
+msgstr "استبدال الصورة"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Add a picture"
+msgstr "إضافة صورة"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Remove picture"
+msgstr "إزالة الصورة"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Layout"
+msgstr "التخطيط"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Split puts the picture beside the text where there is room, and under it where there is not."
+msgstr "يضع التخطيط المقسوم الصورة بجانب النص حيث يتسع المكان، وتحته حيث لا يتسع."
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Centered"
+msgstr "في الوسط"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Split"
+msgstr "مقسوم"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Text position"
+msgstr "موضع النص"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Center"
+msgstr "الوسط"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Second action"
+msgstr "الإجراء الثاني"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Outline button"
+msgstr "زر بإطار"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Text link"
+msgstr "رابط نصي"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+>>>>>>> origin/main
 msgid "Picture"
 msgstr "الصورة"
 
@@ -15150,8 +15201,13 @@ msgstr "قسم الواجهة Corex"
 
 #: addons/corex-ui/src/Blocks/hero/block.json
 msgctxt "block description"
+<<<<<<< HEAD
 msgid "A page hero: eyebrow, heading, subheadline, one or two actions, and an optional picture or silent video behind the text or beside it."
 msgstr "قسم واجهة للصفحة: عنوان تمهيدي وعنوان رئيسي وعنوان فرعي وإجراء أو إجراءان، وصورة أو فيديو صامت اختياريان خلف النص أو بجانبه."
+=======
+msgid "A page hero: eyebrow, heading, subheadline, one or two actions, and an optional picture behind the text or beside it."
+msgstr "قسم واجهة للصفحة: عنوان تمهيدي وعنوان رئيسي وعنوان فرعي وإجراء أو إجراءان، وصورة اختيارية خلف النص أو بجانبه."
+>>>>>>> origin/main
 
 #: addons/corex-ui/src/Blocks/modal/block.json
 msgctxt "block title"
@@ -16605,6 +16661,23 @@ msgstr "أي وقت يناسب الفريق"
 #: addons/corex-assistant/src/Front/AssistantStrings.php:131
 msgid "Times are in your time zone (%s). The team confirms the time with you."
 msgstr "الأوقات بمنطقتك الزمنية (%s). يؤكد الفريق الوقت معك."
+
+# Drafted 2026-12-22 (release 0.49.0 readiness); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-assistant/src/Front/AssistantStrings.php:130
+msgid "Someone has just asked for that time. Please choose another."
+msgstr "طلب شخص آخر هذا الوقت للتو. يُرجى اختيار وقت آخر."
+
+# Drafted 2026-12-22 (release 0.49.0 readiness); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: a requested call time for the team. 1: its day, such as "Thu 12 Nov"; 2: its time, such as "7:00 pm".
+#: addons/corex-assistant/src/Booking/TeamClock.php:37
+msgid "%1$s, %2$s"
+msgstr "%1$s، %2$s"
+
+# Drafted 2026-12-22 (release 0.49.0 readiness); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: the day of a requested call time, as PHP's date() writes it: "Thu 12 Nov".
+#: addons/corex-assistant/src/Booking/TeamClock.php:39
+msgid "D j M"
+msgstr "D j M"
 
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md

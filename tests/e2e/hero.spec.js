@@ -1,4 +1,5 @@
 /**
+<<<<<<< HEAD
  * Spec 136, slice 9 (User Story 7; FR-050 to FR-057; designs D-3 and D-3a): the hero's layouts, its second action,
  * its scrim, its picture, its video and its slot, as a browser draws them.
  *
@@ -12,6 +13,16 @@
 const fs = require( 'node:fs' );
 const { join } = require( 'node:path' );
 
+=======
+ * Spec 136, slice 9a (User Story 7; FR-050 to FR-054 and FR-057; designs D-3 and D-3a): the hero's layouts, its
+ * second action, its scrim, its picture and its slot, as a browser draws them.
+ *
+ * One published page holds a hero for each way to set it, over a picture that is all white, the hardest to read on;
+ * another holds the same in Arabic; a third the hard cases, a group that chose colours and words that do not fit. A
+ * draft holds an old hero and another new ones, for the editor. The spec makes them and removes them. That a hero
+ * with no new setting is drawn as before is `HeroTest.php`'s. ENVIRONMENT-GATED: needs the site at COREX_BASE_URL.
+ */
+>>>>>>> origin/main
 const { test, expect } = require( '@playwright/test' );
 
 const { STORAGE_STATE } = require( './global-setup' );
@@ -163,6 +174,7 @@ function hardOf( image ) {
 	].join( '' );
 }
 
+<<<<<<< HEAD
 const LOOP = fs.readFileSync( join( __dirname, 'fixtures', 'hero-loop.webm' ) );
 const FOOTAGE = 'https://video.example.test/loop.webm';
 
@@ -237,6 +249,8 @@ const heldOf = ( image ) => {
 	].join( '' );
 };
 
+=======
+>>>>>>> origin/main
 async function adminSession( browser ) {
 	const context = await browser.newContext( { storageState: STORAGE_STATE } );
 	const page = await context.newPage();
@@ -259,10 +273,16 @@ async function adminSession( browser ) {
  * @param {string|false}                       [options.arabic] The site, when the request is in Arabic.
  * @param {boolean}                            [options.isDark] Whether the theme is in its dark style.
  * @param {Object}                             [options.more]   What else the browser is told.
+<<<<<<< HEAD
  * @param {(page: Object) => void}             [prepare]        Sets the page up before it is opened.
  * @return {Promise<{context: import('@playwright/test').BrowserContext, page: import('@playwright/test').Page}>} The page, loaded.
  */
 async function visit( browser, { url, arabic, isDark, more }, prepare ) {
+=======
+ * @return {Promise<{context: import('@playwright/test').BrowserContext, page: import('@playwright/test').Page}>} The page, loaded.
+ */
+async function visit( browser, { url, arabic, isDark, more } ) {
+>>>>>>> origin/main
 	const context = await browser.newContext( {
 		storageState: VISITOR,
 		viewport: DESKTOP,
@@ -275,7 +295,10 @@ async function visit( browser, { url, arabic, isDark, more }, prepare ) {
 		] );
 	}
 	const page = await context.newPage();
+<<<<<<< HEAD
 	await prepare?.( page );
+=======
+>>>>>>> origin/main
 	await page.goto( url );
 	if ( isDark ) {
 		await showDarkVariation( page );
@@ -285,6 +308,7 @@ async function visit( browser, { url, arabic, isDark, more }, prepare ) {
 	return { context, page };
 }
 
+<<<<<<< HEAD
 // A fast connection, whatever the machine's is.
 const onFastConnection = ( page ) =>
 	page.addInitScript( () =>
@@ -411,6 +435,8 @@ const withoutTokens = ( page ) =>
 			);
 	} );
 
+=======
+>>>>>>> origin/main
 /**
  * A hero and its parts.
  *
@@ -562,6 +588,7 @@ const attributeOf = ( page, index, name ) =>
 
 const made = {};
 let picture;
+<<<<<<< HEAD
 let poster;
 
 test.beforeAll( async ( { browser } ) => {
@@ -592,6 +619,26 @@ test.beforeAll( async ( { browser } ) => {
 		'hx136-poster',
 		'repeating-conic-gradient(#e2c188 0 3deg, #5b616d 6deg 9deg)'
 	);
+=======
+
+test.beforeAll( async ( { browser } ) => {
+	// A picture and five pages, on a site that may answer slowly.
+	test.setTimeout( 180_000 );
+	const { context, page, headers, route } = await adminSession( browser );
+	const white = await context.newPage();
+	await white.setViewportSize( { width: 1600, height: 900 } );
+	await white.setContent( '<body style="background: white"></body>' );
+	picture = await (
+		await page.request.post( route( 'wp/v2/media' ), {
+			headers: {
+				...headers,
+				'Content-Type': 'image/jpeg',
+				'Content-Disposition': 'attachment; filename="hx136-white.jpg"',
+			},
+			data: await white.screenshot( { type: 'jpeg' } ),
+		} )
+	).json();
+>>>>>>> origin/main
 	const image = { id: picture.id, url: picture.source_url, alt: 'A wall' };
 	const create = async ( title, status, content ) =>
 		(
@@ -607,6 +654,7 @@ test.beforeAll( async ( { browser } ) => {
 		layoutsOf( WORDS.ar, image )
 	);
 	made.hard = await create( 'hx136-hard', 'publish', hardOf( image ) );
+<<<<<<< HEAD
 	const still = { id: poster.id, url: poster.source_url, alt: 'Rays' };
 	for ( const language of [ 'en', 'ar' ] ) {
 		made[ `${ language }Video` ] = await create(
@@ -628,6 +676,8 @@ test.beforeAll( async ( { browser } ) => {
 			videoWebm: FOOTAGE,
 		} )
 	);
+=======
+>>>>>>> origin/main
 	made.old = await create(
 		'hx136 old',
 		'draft',
@@ -668,10 +718,15 @@ test.afterAll( async ( { browser } ) => {
 			await remove( `wp/v2/pages/${ entry.id }` );
 		}
 	}
+<<<<<<< HEAD
 	for ( const media of [ picture, poster ] ) {
 		if ( media?.id ) {
 			await remove( `wp/v2/media/${ media.id }` );
 		}
+=======
+	if ( picture?.id ) {
+		await remove( `wp/v2/media/${ picture.id }` );
+>>>>>>> origin/main
 	}
 	await context.close();
 } );
@@ -1153,7 +1208,29 @@ test( 'on a theme with none of CoreX’s tokens and bands the words are read und
 	browser,
 } ) => {
 	const { context, page } = await visit( browser, { url: made.en.link } );
+<<<<<<< HEAD
 	await withoutTokens( page );
+=======
+	await page.evaluate( () => {
+		const names = [ ...document.styleSheets ]
+			.flatMap( ( sheet ) => [ ...sheet.cssRules ] )
+			.flatMap( ( rule ) => [ ...( rule.style ?? [] ) ] )
+			.filter( ( name ) =>
+				/^--(wp--(preset|custom)|corex)-/.test( name )
+			);
+		const none = document.createElement( 'style' );
+		none.textContent = `* { ${ [ ...new Set( names ) ]
+			.map( ( name ) => `${ name }: initial !important;` )
+			.join( '' ) } }`;
+		document.head.append( none );
+		// Where the theme cannot draw the bands the renderer names none.
+		document
+			.querySelectorAll( '.corex-hero' )
+			.forEach( ( root ) =>
+				root.classList.remove( 'is-style-corex-band-dark' )
+			);
+	} );
+>>>>>>> origin/main
 
 	for ( const [ scrim, strength ] of Object.entries( SCRIMS ) ) {
 		const parts = partsOf( page, `hx-${ scrim }` );
@@ -1212,6 +1289,7 @@ test( 'in forced colours the arrow, the edge of a button and the ring are drawn'
 	await context.close();
 } );
 
+<<<<<<< HEAD
 for ( const viewport of [ DESKTOP, PHONE ] ) {
 	for ( const language of [ 'en', 'ar' ] ) {
 		const isArabic = language === 'ar';
@@ -1675,6 +1753,8 @@ test( 'FR-055: the editor draws the poster and not the video, and says when a vi
 	await expect( warning ).toHaveCount( 0 );
 } );
 
+=======
+>>>>>>> origin/main
 test( 'FR-057: an old hero opened in the editor is valid, is drawn as it was, and leaves the page as it was saved', async ( {
 	page,
 } ) => {

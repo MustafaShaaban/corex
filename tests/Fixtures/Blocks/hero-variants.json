@@ -89,6 +89,7 @@
 				] }
 			] }
 		]
+<<<<<<< HEAD
 	},
 	{
 		"name": "A video over its poster, behind the text, under a scrim",
@@ -138,5 +139,7 @@
 				] }
 			] }
 		]
+=======
+>>>>>>> origin/main
 	}
 ]

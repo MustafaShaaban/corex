@@ -45,7 +45,7 @@ slice of both merges into `main` first, and each lane merges `origin/main` befor
 
 | Lane | Works in | DECISIONS | Now |
 |---|---|---|---|
-| Blackstone gaps (first) | `addons/corex-ui/`, `theme/`, `plugins/corex-blocks/`, specs 136 and 149, the gap table below, `release/gap-line` | #749 to #769 | spec 136 slice 9 (the hero), then `v0.49.0` |
+| Blackstone gaps (first) | `addons/corex-ui/`, `theme/`, `plugins/corex-blocks/`, specs 136 and 149, the gap table below, `main` | #749 to #769 | spec 136 slice 9 (the hero), a fixed commit for Blackstone (#758), then spec 149 |
 | Revamp | `plugins/corex-config/`, the login and modes code of `plugins/corex-core/`, spec 124 | #771 to #789 | building spec 124 slice 10, which blocks a tag from `main` (#628) |
 | Public hosts | specs 130 to 132 (ROADMAP section 13) | numbers already in their pull requests | the docs host |
 
@@ -119,8 +119,9 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
   - Spec 137 (the header system, G-013 and G-054) is complete on `main`: slices 1 to 6, the last (4c, the phone
     action bar) by #544 on 2026-12-13. #548 (5b) was closed as landed: #549 carried its commits. Each slice's
     commit and decisions are in the G-013 row below.
-  - Then the release: `release/gap-line` from `v0.48.1`, the wave carried slice by slice, `0.49.0`, the changelog,
-    `scripts/client-merge-check.mjs`, `build:dist` and `verify:dist`, the tag.
+  - Then no release: the owner put `v0.49.0` on hold on 2026-12-22 (DECISIONS #758). Blackstone takes one fixed commit
+    of `main`, chosen after spec 136 slice 9b with every check green on it. The next release is cut from `main`, not
+    from `release/gap-line`, and needs his new go. Then spec 149 slices 1 to 6.
   - Spec 135's G-055 slices 7 to 9 (#518) build only when the order above leaves a slot. The spec 149 design
     session and the specs 150 and 153 session are briefed and not started.
 - **G-048 joins wave 1 (spec 135 slice 6, after slice 5).** A child of the CoreX theme sees all of the parent's
@@ -130,7 +131,7 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
   lists (never from template resolution) and keeps the parent's custom templates when the child declares its
   own (DECISIONS #664, FR-021 to FR-023, recorded by spec 135's own pull request). It rests on nothing `main`
   gained after `v0.48.1`.
-- **What `v0.49.0` waits for, and what it will not hold.** The tag is cut when every wave 1 slice the line can
+- **What `v0.49.0` waited for before it was put on hold (DECISIONS #758).** The tag is cut when every wave 1 slice the line can
   carry is on `main`, designed slices included (the owner, 2026-11-22: "No, full wave", when offered an earlier
   tag without them). Its date follows his design approvals: spec 136 slices 6b, 8 and 9 waited for designs D-1 to
   D-3, all approved now (D-3 on 2026-11-23, D-1 and D-2 on 2026-12-07, DECISIONS #737). Spec 137's session reports that he approved all three steps of the header
@@ -177,7 +178,11 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
 | G-008 | High | List blocks read one post type, titles only, no picker | `v0.50.0` | 149 | 1 | | | specced: a record picker on core's Query Loop; `corex/posts` and `corex/projects` retire from the inserter, saved copies render (DECISIONS #722). Waits on spec 136 slice 4 (it rewrites `posts/index.js`); rests on spec 136 slices 1, 2a, 3 and 4. No drawing needed |
 | G-009 | High | No visitor-side filters for a list | `v0.50.0` if on `main` with slices 1 to 6, else the next tag | 149 | 7a, 7b, 8 | | | specced: a filter bar inside the Query Loop, a GET form first, term ids in the address, `noindex` (DECISIONS #728). Waits on drawing 149-D4. Slice 7 is split: 7a the bar and term filter, 7b year and status |
 | G-010 | High | Carousel: text slides, fixed timing, no ticker | `v0.50.0` | 149 | 2, 3, 4 | | | specced: items from slides, a Query Loop or a Gallery (#723); sizes, controls, loop, timing, edge fade (#724); a ticker mode with Pause always shown (#725). Slice 2 rests on spec 136 slice 7; drawings 149-D1 and 149-D2 approved by the owner 2026-12-22 (DECISIONS #752, `design/handoffs/spec-149-carousel.md`, `spec-149-ticker.md`), so 3 and 4 wait on no drawing; a saved carousel keeps its layout and gains only the Pause button and larger controls (#724) |
+<<<<<<< HEAD
 | G-011 | Medium | Hero: one button, no media background, lazy image | 1 | 136 | 9a (layouts, second action, image delivery, scrim, slot), 9b (the video), design D-3 approved | 9a: #574 | | spec written; the hero drawing (D-3) approved 2026-11-23 (DECISIONS #677, `design/handoffs/spec-136-hero.md`); the design system gained its scrim tokens, icons, 44px link and the drawer on 2026-12-22 (DECISIONS #751), so nothing blocks slice 9. 9a merged into `main` by #574 (`9f52931d`; DECISIONS #756); 9b, the background video and its Pause button (FR-055, FR-056; DECISIONS #757), is built on `spec/136-slice-9b-hero-video` and closes this row |
+=======
+| G-011 | Medium | Hero: one button, no media background, lazy image | 1 | 136 | 9 | | | spec written; the hero drawing (D-3) approved 2026-11-23 (DECISIONS #677, `design/handoffs/spec-136-hero.md`); the design system gained its scrim tokens, icons, 44px link and the drawer on 2026-12-22 (DECISIONS #751), so nothing blocks slice 9. 9a (layouts, second action, image delivery, scrim, slot) is built on `spec/136-slice-9a-hero`; 9b is the video and its Pause button |
+>>>>>>> origin/main
 | G-012 | Medium | No reveal on scroll, no count-up | `v0.50.0` | 149 | 5, 6 | | | specced: count-up on `corex/stat` and the attribute `data-corex-count-up` (#727); reveal as a block setting that never hides content without the script (#726). Drawing 149-D3 approved by the owner 2026-12-22 (DECISIONS #752, `design/handoffs/spec-149-motion.md`), so neither waits on it. Their motion tokens are new keys with literal defaults, not `main`'s spec 121 durations |
 | G-013 | High | Header system: panels beside the menu, three breakpoints, no utility menu or language slot | 1 | 137 | all six: 1 one width, 2 language switcher, 3 mega menu item, 4 phone menu (4a, 4b, 4c), 5 utility menu, search and patterns (5a, 5b, 5c), 6 the header scroll distance (DECISIONS #698, from #701) | spec: #493; 1: #520; 2: #522; 3: #535; 4a: #542; 4b: #543; 4c: #544; 5a: #547; 5b and 5c: #549 (#548 closed, its commits carried by #549); 6: #546 | | merged into `main`, complete with #544 (2026-12-13). Spec `4d0a2b8d`; every drawing approved by the owner on 2026-11-22 (`design/handoffs/header-system.md`, DECISIONS #696). Slice 1 `fbe03540` (DECISIONS #692, #699, #704); 2 `78b00c0e` (#703); 3 by #535 (#705, #706, #738; follow-ups #536, #537); 4a `40b4119d` (#739); 4b `d28dbf95` (#740, #741); 4c #544 (#742); 5a `9101efb3` (#745); 5b and 5c `bbf9e0c9` (#746, #747: the search button keeps WordPress's names, decided 2026-12-10 on the owner's delegation); 6 `f7d82393` (#744). Rests on spec 136's base (#496, #506, #511) and spec 121 (#470). Polish left for later: the switcher keeps the kit's `ink` on a header an owner gives light text (#746); no search without script (#747) |
 | G-014 | Medium | Breadcrumbs print Home and the title only | `v0.51.0` | 150 | | | | open: the visible trail moved from spec 144 to 150; the `BreadcrumbList` data stays with 144 (DECISIONS #701) |
@@ -217,7 +222,11 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
 | G-048 | High | A child of the CoreX theme cannot hide the parent's patterns and templates from the editor | 1 | 135 | 6 (after slice 5) | #515 | | slice 6 merged into `main` (#515, `22770c01`): the parent's patterns are hidden and custom templates are completed (DECISIONS #664, #667, #668); hiding the parent's templates is withdrawn and goes to spec 153, v0.51.0 (DECISIONS #701); rests on nothing the tag lacks |
 | G-049 | Medium | A theme cannot ship synced patterns, menus or starter pages (`wp corex seed`) | `v0.51.0` | 153 | | | | open (DECISIONS #701) |
 | G-050 | Medium | No pattern parity check in the client workflow stub | `v0.51.0` | 153 | | | | open (DECISIONS #701) |
+<<<<<<< HEAD
 | G-051 | High | The hero takes no child block, so a site block cannot sit inside its media and scrim | 1 | 136 | 9a (with G-011) | #574 | | spec written (DECISIONS #679); addendum board D-3a approved (DECISIONS #681); the slot merged into `main` with slice 9a by #574 (`9f52931d`; DECISIONS #756), which closes this row |
+=======
+| G-051 | High | The hero takes no child block, so a site block cannot sit inside its media and scrim | 1 | 136 | 9 (with G-011) | | | spec written (DECISIONS #679); addendum board D-3a approved (DECISIONS #681); the slot is built in slice 9a, with G-011 |
+>>>>>>> origin/main
 | G-052 | Medium | Repeatable items in a locked section, if content-only mode cannot add or reorder them (conditional) | `v0.51.0` | 153 | | | | open (DECISIONS #701) |
 | G-053 | Low | No pre-publish checks (alt text, sample text, empty required fields) | `v0.51.0` | 153 | | | | open (DECISIONS #701) |
 | G-054 | Medium | The language switcher cannot print only the other language's name (a toggle) | 1 | 137 | 2 | #522 | | merged into `main` with spec 137 slice 2 (`78b00c0e`): FR-032a (DECISIONS #697), drawing step 2a approved by the owner on 2026-11-23 (DECISIONS #702), built as the switcher's toggle form (#703) |
@@ -305,9 +314,10 @@ and approved first, a spec ends in slices, and nothing merges without the review
   left for the owner, `switch.sh`'s first stage: verify `mustafashaaban.com` on GitHub. The other four hosts still
   reach the owner's server through Cloudflare's proxy.
 - **Specs 131 and 132, the staging host and the update channel**, drafts (DECISIONS #623, #624, #791, ROADMAP §13 "Public
-  hosts" steps 2 and 4). The owner's server was read on 2026-12-22 and fits both. Slice 1 of each waits for his go-ahead to
-  change the server and to put Cloudflare Access in front of staging. CI then installs each push to `main` on staging after
-  his watched installation, and a release tag's package reaches `corex-updates.mustafashaaban.com` by the server's own fetch.
+  hosts" steps 2 and 4). Spec 131 slice 1 is done (2026-12-22, the owner's yes): staging runs v0.48.1 behind Cloudflare
+  Access, and its checks are in the spec. Next is slice 2, his watched installation from CoreX → Releases; CI installs each
+  push to `main` after that. Spec 132 follows: a release tag's package reaches `corex-updates.mustafashaaban.com` by the
+  server's own fetch.
 - **Spec 110, deploy to production from the local admin**, draft PR #417: waits on the owner's three questions.
 - **Lead left by this pass, not built:** the Settings guide still asks for "Manage settings", so a holder of the
   view ability does not see it (a guide takes one capability).
