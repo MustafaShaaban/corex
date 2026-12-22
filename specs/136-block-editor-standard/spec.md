@@ -467,6 +467,10 @@ network log shows no request for the video; the LCP entry is the poster.
   - Its size, radius and gap are the tokens `settings.custom.accordion.pictureSize`, `pictureRadius` and `pictureGap`,
     with the approved drawing's defaults and a literal fallback, as spec 149 FR-080 has it. Its class,
     `corex-accordion__picture`, is listed in `addons/corex-ui/README.md`.
+  - A client theme MUST be able to hide the picture on an open item by style alone, with that class and the `open`
+    attribute of `corex-accordion__item`; the README names both. So no script reads or sets the picture, its size or the
+    line's height, and the picture never takes focus. It is not a setting, and CoreX's own look keeps the picture (D-4).
+    Hiding a picture that has a description takes those words out of the question's name while the item is open.
 - **FR-044**: With the three settings off, an accordion MUST print the same bytes as before them, in both its shapes.
   A test compares them.
 
@@ -529,7 +533,7 @@ approved by the owner before they are built. Each approval is recorded in `desig
 | D-1 | Tabs with "Advance by itself" on: the Pause and Play button and its place, at desktop and phone width | 6b |
 | D-2 | A modal and a drawer holding a heading, a list, an image and a form; the drawer itself, which the kit does not have; phone width | 8 |
 | D-3a | The hero holding a child block in its slot: where the slot sits, the scrim and the Pause button's clearance over it, phone width | 9 (FR-057 only) |
-| D-4 | An accordion item with a picture beside its question: closed and open, a question of two lines, items with and without a picture in one accordion, keyboard focus, phone width, Arabic, the dark theme. **Not drawn yet** | 10b |
+| D-4 | An accordion item with a picture beside its question: closed and open, a question of two lines, items with and without a picture in one accordion, keyboard focus, phone width, Arabic, the dark theme. Approved 2026-12-22, as drawn (`design/handoffs/spec-136-accordion.md`, DECISIONS #766) | 10b |
 | D-3 | The hero: Centred and Split, text at the start, media behind with each scrim strength, the second action as outline and as link, the video's Pause button, phone width, Arabic | 9 |
 
 The kit's rule stands in all of them: nothing opens, moves or plays by itself unless a site turns it on, never under
@@ -609,10 +613,13 @@ One pull request each, test first, merged into `main` on green. "Rests on" names
 | 8b | The drawer holds blocks, on the same parts | FR-037 to FR-039 | 8a, D-2 approved | VI, VIII | nothing |
 | 9 | The hero | FR-050 to FR-057 | 3, D-3 approved (approved 2026-11-23), D-3a approved for FR-057 (approved 2026-11-23, DECISIONS #681) | V, VI, VIII | nothing |
 | 10a | An accordion item open when the page loads, and an accordion that always keeps one open (G-056, `v0.50.0`) | FR-041, FR-042, FR-044 | 5 | VI, VIII | slice 5 |
-| 10b | A picture beside an accordion item's question (G-056, `v0.50.0`) | FR-043, FR-044 | 10a, D-4 approved | V, VI, VIII | slice 5 |
+| 10b | A picture beside an accordion item's question (G-056, `v0.50.0`) | FR-043, FR-044 | 10a, D-4 approved (approved 2026-12-22, DECISIONS #766) | V, VI, VIII | slice 5 |
 
 Slice 10 was added on 2026-12-22 for the client site's G-056 (DECISIONS #769). 10a shows nothing new: its open item is
-the kit's, as drawn. 10b waits for the owner's approval of D-4.
+the kit's, as drawn. 10b waits on no drawing: the owner approved D-4 the same day (DECISIONS #766).
+
+**A follow-up for the accordion, in no slice:** on an open item the focus ring comes within a pixel or two of the answer's
+first line, with or without a picture (seen while drawing D-4).
 
 Slices 1, 3, 4, 5, 6a and 7 show nothing that is not already approved or WordPress's own, and are built while
 D-1 to D-3 waited for the owner (all approved: D-3 and D-3a on 2026-11-23, D-1 and D-2 on 2026-12-07, DECISIONS #737). Slices 2a, 2b, 5, 6a and 7 change what a visitor may see and run the full UI

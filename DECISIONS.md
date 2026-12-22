@@ -24241,6 +24241,20 @@ bound the rest). **Decided:** by the waves 2 and 3 planning session, after the c
 - **Not run locally: the full builds.** The disk had under 4 GB free; CI installs from the locks and builds.
 - **When to remove the `domutils` override:** once `svgo` takes a `css-select` that asks for `domutils` 4.1.0 or later.
 
+## #766 -- Spec 136: the owner approves the accordion picture as drawn, and a client theme may hide it on an open item
+
+**Date:** 2026-12-22. **Decided:** the approval by the owner, in the coordinating session; the theme point by the waves 2 and
+3 planning session. **Records:** `design/handoffs/spec-136-accordion.md` (#579). Gap G-056, slice 10b (FR-043).
+
+- **Design D-4 is approved as drawn, all five choices:** a picture of 48px, a square with soft corners, which stays when
+  the item opens; the answer starts at the edge of the card; an item with no picture starts at the edge too. Slice 10b no
+  longer waits on a drawing.
+- **A client theme may hide the picture on an open item by its own style.** The picture's class and the item's `open`
+  attribute are enough, so there is no new setting. CoreX's own look is unchanged.
+- **The focus ring close to the answer** is older than the picture. It is a follow-up in spec 136, not part of 10b.
+
+*Not chosen.* An editor's setting to hide it: it is a look, and looks belong to the theme (#731).
+
 ## #767 -- A carousel may open on a chosen slide, and a client theme may lay its arrows over the slides
 
 **Date:** 2026-12-22. **Spec:** 149, slice 3 (G-010; FR-022a, FR-022b, FR-023a). **Decided:** by the waves 2 and 3
