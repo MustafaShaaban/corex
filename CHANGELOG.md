@@ -8,7 +8,7 @@ All notable changes to Corex are documented here. The format follows
 
 Gap programme, wave 1 (the Blackstone gap programme, DECISIONS #651 and #652): fixes to what a client site is
 generated with and checked by, and to what an editor can do with a CoreX block (DECISIONS #656). These lines move
-to the wave's own entry when it is tagged from `release/gap-line`.
+to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758).
 
 ### Added
 
