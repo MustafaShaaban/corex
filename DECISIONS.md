@@ -24285,6 +24285,25 @@ the project's settings: it would also hold every client site and every later rel
 - A saved login address the site cannot use is replaced by the address in force on the next save that writes. It is the one
   value a save rewrites without being sent (FR-015, amended); the screen never sends an address nobody typed.
 
+## #775 -- A site updates with one button, from a signed channel of its own
+
+**Date:** 2026-12-22. **Spec:** 155. **Decided:** the owner asked for an update button like any WordPress plugin's, and
+approved the plan with its three recommended answers: "yes i approve".
+
+- **A site is told of a release, and installs it when a person presses.** Nothing updates by itself.
+- **The owner approves each release before it is signed.** The release workflow signs it with a key it is given only then.
+- **Whoever may install a release today sees the button**, administrators at first.
+- **Each site has one channel.** A site with no client code reads CoreX's. A client's site reads its own, filled by its own
+  repository once it has taken the CoreX release and passed its tests. A framework-only package is refused on a client's
+  site, and stays refused: its shared autoloader does not know that client's code.
+- **The Releases screen's installer does the installing**, with its checks, confirmation, record and way back.
+- **Amended when it is built:** spec 107's FR-060 (a site may fetch from its own signed channel, and from nowhere else) and
+  spec 132's FR-005 and FR-007 (a client's package may be on the updates host, never public; packages are signed).
+
+*Not chosen.* WordPress's own updater for `corex-core`, as spec 034 built it: it replaces one plugin of a release whose
+parts move together. Updates with nobody watching: a client's site would change while no one could go back. A key on the
+owner's own computer: safer, and no release could be made without that computer.
+
 ## #790 -- The motion check leaves out the colour fade of WordPress 7.2's own toolbar icons
 
 **Date:** 2026-12-22. **Spec:** 116 (US-NFR-03, the Definition of Done's reduced motion). **Decided:** by the session that
