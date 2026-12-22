@@ -24325,3 +24325,27 @@ what the daily retention run cleans.
 
 *Not chosen.* A cutoff worked out from the row's date, for the reason above. A setting for the period: the screens state a
 fixed one. A clean-up schedule for each: the daily run exists for this.
+
+## #795 -- The admin's redesign is approved, and spec 133 builds it over the existing names and addresses
+
+**Date:** 2026-12-22. **Spec:** 133. **Decided:** the drawings by the owner, in three rounds the same day: "Approve round
+one", then, asked about rounds two and three, "always go with the recommended answers that fits with the business".
+What follows from that rule is by the session that wrote the spec.
+
+- **Approved.** All sixteen CoreX screens, their frame and their parts, in 295 boards: `design/handoffs/admin-redesign.md`.
+- **Names change, addresses do not.** Submissions is Inbox, Insights is Performance, Releases is Updates. Every `?page=`,
+  ability key, filter and `--corex-admin-*` property keeps its name, so a client's code, bookmarks and emails sent
+  earlier still work.
+- **The colours land first, in one slice,** then the frame, then one screen or two at a time. A screen not rebuilt yet
+  wears the new colours around its old layout, so `main` can be released between slices.
+- **The admin's colours part from the email's and the theme's** in `brand-contract.json`. Those two are approved and
+  shipped as they are, and this approval is not about them.
+- **What a visitor sees stays as it is.** The Maintenance page and the plain Coming soon page read the admin's colours
+  today, and are given the values they have now. Spec 124 slice 9 owns those pages.
+- **Retention can still be applied from the Inbox.** The drawing moves it to Settings, which does not open for everyone who
+  may apply it today, so both places offer it and nobody gains or loses the right.
+- **What is drawn and marked Later is not built here** and does not show. Its stories stay in the plan.
+
+*Not chosen.* A switch between the old and the new admin: every screen, guide and test would exist twice. One large pull
+request: nobody could review it, and the Blackstone work would wait behind it. New addresses to match the new names: links in
+emails already sent would break.
