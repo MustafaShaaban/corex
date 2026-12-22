@@ -102,14 +102,26 @@ client's own tests.
 1. **Start clean, on a new branch**, and confirm `npm run verify:framework` passes.
 2. **Read the _Client impact_ section** of `CHANGELOG.md` for every release between the one you are
    on and the one you are taking. A clean merge does not mean nothing your site depends on changed.
-3. **Merge it.**
+   For a commit of `main`, read the parts under `[Unreleased]` too.
+3. **Copy the database**, before the merge. Where WordPress is linked to the repository, the new code is live as
+   soon as the merge ends: tables change on the next admin page or scheduled run, and a daily run may delete old
+   records for good. The file holds personal data, so keep it outside the repository.
+
+   ```bash
+   wp db export ../before-corex-v1.2.4.sql --path=wp
+   ```
+
+4. **Merge it.**
 
    ```bash
    git fetch upstream --tags
    git merge v1.2.4
    ```
 
-4. **Install and build** the framework, then the client's packages.
+   A commit of `main` works in place of a tag, here and for `--record`, by its full 40-character id. Fetch it with
+   `git fetch --no-tags upstream main`.
+
+5. **Install and build** the framework, then the client's packages.
 
    ```bash
    composer install && npm ci && npm run build
@@ -118,13 +130,13 @@ client's own tests.
    In `sites/acme/acme-site` and `sites/acme/acme-theme`, wherever there is a `package.json`, run
    `npm ci` (or `npm install`) and `npm run build`.
 
-5. **Apply any database change.**
+6. **Apply any database change.**
 
    ```bash
    wp corex migrate --path=wp
    ```
 
-6. **Record the new baseline, then check against it.**
+7. **Record the new baseline, then check against it.**
 
    ```bash
    npm run verify:framework -- --record v1.2.4
@@ -139,8 +151,11 @@ client's own tests.
    Record first. Before that the check still compares with the old release and reports the update
    itself as drift.
 
-7. **Run the framework's suites and the client's**, compare the public pages with how they were,
-   and open a pull request. `corex-baseline.json` is the only file under `sites/` that changes.
+8. **Check the client theme** with `npm run verify:client-theme`, and add each `MISSING` entry it names. A theme that
+   repeats values CoreX changed, such as the status colours or the Arabic font faces, keeps the old ones until you edit it;
+   no check reports that.
+9. **Run the framework's suites and the client's**, compare the public pages with how they were,
+   and open a pull request. `corex-baseline.json` is often the only file under `sites/` that changes.
 
 ## When the merge conflicts
 
