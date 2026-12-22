@@ -231,6 +231,12 @@ US-BLK-02, its criteria as written:
 6. Accordions saved before the change keep their questions and answers.
 7. The FAQ pattern (US-KIT-07) uses the same accordion.
 
+Added for G-056 (2026-12-22, DECISIONS #769), each off by default:
+
+8. An editor can have an item open when the page loads, with scripts on and off.
+9. An accordion that opens one at a time can always keep one open: pressing the open question leaves it open.
+10. An item can show a picture beside its question, closed and open.
+
 **Independent Test**: The story's test cases TC-BLK-02-01 to 06, with scripts on and off, in English and Arabic.
 
 ### User Story 5 - Tabs hold any content and behave as tabs (Priority: P1)
@@ -439,6 +445,30 @@ network log shows no request for the video; the LCP entry is the poster.
 - **FR-040**: The FAQ pattern of corex-ui MUST insert an accordion with items, so it shows questions to an editor.
   The accordion is sample content (`is-corex-sample`): a visitor sees its questions once an editor has written them
   (DECISIONS #683).
+- **FR-041**: An accordion item MUST offer "Open when the page loads", off by default, printed as the `open` attribute
+  of its `<details>`, so it holds with scripts off. With "Open one at a time" on, only the first printed item that asks
+  for it is printed open. The editor's canvas keeps every item open, as today, so the setting's help says it is seen on
+  the page.
+- **FR-042**: The accordion MUST offer "Always keep one open", off by default, shown only with "Open one at a time" on
+  and ignored without it.
+  - When no item asks to be open, the first item that prints is printed open.
+  - Pressing the open question by mouse, touch, Enter or Space leaves it open and keeps the focus. One view script does
+    this, and loads only where such an accordion is.
+  - The open question is announced as expanded and unavailable (`aria-disabled`, as the ARIA pattern for accordions
+    has it), set by the script and moved when another item opens. A test MUST read it from the accessibility tree.
+  - With scripts off one item starts open, the browser still keeps at most one open, and a visitor can close it.
+  - An accordion inside an answer follows its own settings.
+- **FR-043**: An accordion item MUST offer one picture from the media library, shown in its `<summary>` at the start of
+  the line, outside the question's heading, closed and open.
+  - It is printed by WordPress's own image function, with its size, `srcset` and loading attributes, so nothing moves
+    when it arrives. A picture deleted from the library prints nothing.
+  - It is decoration by default (an empty `alt`), because words in a `<summary>` become part of the question's name.
+    The item has a field for a description, whose help says when to fill it.
+  - Its size, radius and gap are the tokens `settings.custom.accordion.pictureSize`, `pictureRadius` and `pictureGap`,
+    with the approved drawing's defaults and a literal fallback, as spec 149 FR-080 has it. Its class,
+    `corex-accordion__picture`, is listed in `addons/corex-ui/README.md`.
+- **FR-044**: With the three settings off, an accordion MUST print the same bytes as before them, in both its shapes.
+  A test compares them.
 
 ### The hero (G-011)
 
@@ -490,7 +520,7 @@ network log shows no request for the video; the LCP entry is the poster.
 
 Parity draws nothing new: the editor shows what the page already shows. The accordion, the tabs and the carousel
 are built on the components of the approved visitor kit (`design/handoffs/visitor-kit.md`, DECISIONS #639) and
-are reviewed against it. The phone state of the tabs is the kit's Accordion as drawn. Three things are seen for the
+are reviewed against it. The phone state of the tabs is the kit's Accordion as drawn. Four things are seen for the
 first time and are drawn on the CoreX design system and
 approved by the owner before they are built. Each approval is recorded in `design/handoffs/spec-136-<name>.md`.
 
@@ -499,9 +529,10 @@ approved by the owner before they are built. Each approval is recorded in `desig
 | D-1 | Tabs with "Advance by itself" on: the Pause and Play button and its place, at desktop and phone width | 6b |
 | D-2 | A modal and a drawer holding a heading, a list, an image and a form; the drawer itself, which the kit does not have; phone width | 8 |
 | D-3a | The hero holding a child block in its slot: where the slot sits, the scrim and the Pause button's clearance over it, phone width | 9 (FR-057 only) |
+| D-4 | An accordion item with a picture beside its question: closed and open, a question of two lines, items with and without a picture in one accordion, keyboard focus, phone width, Arabic, the dark theme. **Not drawn yet** | 10b |
 | D-3 | The hero: Centred and Split, text at the start, media behind with each scrim strength, the second action as outline and as link, the video's Pause button, phone width, Arabic | 9 |
 
-The kit's rule stands in all three: nothing opens, moves or plays by itself unless a site turns it on, never under
+The kit's rule stands in all of them: nothing opens, moves or plays by itself unless a site turns it on, never under
 reduced motion, always with a control a person can see (DECISIONS #652).
 
 ## Success Criteria *(mandatory)*
@@ -534,6 +565,7 @@ reduced motion, always with a control a person can see (DECISIONS #652).
   pages keep their content and behave as today; an accordion's marker becomes the kit's chevron. A tabs block
   becomes scripted tabs only when an editor presses its "Convert" button. Its form markup and messages do not change. No
   step is needed.
+- **Slice 10** changes no accordion already on a page: its three settings are off by default (FR-044).
 - **Mizzey** is not on this line.
 
 ## Assumptions
@@ -576,6 +608,11 @@ One pull request each, test first, merged into `main` on green. "Rests on" names
 | 8a | The modal holds blocks, on parts the drawer shares (DECISIONS #754) | FR-037 to FR-039 | 3, D-2 approved | VI, VIII | nothing |
 | 8b | The drawer holds blocks, on the same parts | FR-037 to FR-039 | 8a, D-2 approved | VI, VIII | nothing |
 | 9 | The hero | FR-050 to FR-057 | 3, D-3 approved (approved 2026-11-23), D-3a approved for FR-057 (approved 2026-11-23, DECISIONS #681) | V, VI, VIII | nothing |
+| 10a | An accordion item open when the page loads, and an accordion that always keeps one open (G-056, `v0.50.0`) | FR-041, FR-042, FR-044 | 5 | VI, VIII | slice 5 |
+| 10b | A picture beside an accordion item's question (G-056, `v0.50.0`) | FR-043, FR-044 | 10a, D-4 approved | V, VI, VIII | slice 5 |
+
+Slice 10 was added on 2026-12-22 for the client site's G-056 (DECISIONS #769). 10a shows nothing new: its open item is
+the kit's, as drawn. 10b waits for the owner's approval of D-4.
 
 Slices 1, 3, 4, 5, 6a and 7 show nothing that is not already approved or WordPress's own, and are built while
 D-1 to D-3 waited for the owner (all approved: D-3 and D-3a on 2026-11-23, D-1 and D-2 on 2026-12-07, DECISIONS #737). Slices 2a, 2b, 5, 6a and 7 change what a visitor may see and run the full UI

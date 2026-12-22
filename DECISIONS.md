@@ -24220,6 +24220,57 @@ to the wave's session. It replaces the go he gave earlier that day for publishin
 **Why:** a release would make the whole revamp public as the latest version before those four are answered, and the
 Blackstone site does not need them answered: it starts in English and holds no records yet.
 
+## #768 -- A client theme may start a reveal from nothing, and a block may reveal as the page opens
+
+**Date:** 2026-12-22. **Spec:** 149, slice 6 (G-012; FR-052a, FR-053a). **Decided:** by the waves 2 and 3 planning
+session, on two points a client design raised. Amends #726. The owner's approval of 149-D3 (#752) did not cover either.
+**CoreX's defaults do not change.**
+
+1. **`reveal.opacityStart` takes 0 to 1; the floor of 0.3 goes.** The default stays the approved 0.9. The floor was there
+   so a fault could not hide text for good. Other rules now do that at any start: the script hides a block only in the step
+   that begins to watch it, focus, a fragment, print and reduced motion show it at once, and a test scrolls a page at
+   start 0 to its end and finds every block shown, at 400% zoom too.
+2. **"Also when the page opens" is an opt-in on the block, off by default.** The style sheet does it, not the script, so
+   nothing is shown, hidden and shown again, and a late script leaves nothing hidden. Scripts off, reduced motion and
+   print show the block at once.
+3. **On opening, the start is never under 0.3, even when the theme sets 0.** Measured on 2026-12-22 in Chromium 153, five
+   loads each, on a bare page whose largest element is a headline, with a 500ms fade in CSS:
+
+   | Start strength | Largest paint |
+   |---|---|
+   | no reveal | 24 to 32ms (one cold first load at 236ms) |
+   | 0.9, 0.3 or 0.01 | 20 to 36ms, the first paint |
+   | 0 | 520 to 540ms |
+   | 0, after a wait of 400ms | 916 to 944ms |
+
+   A detailed picture in place of the headline did the same: 916 to 944ms from 0 with the wait, 44 to 52ms from 0.3. A
+   start of 0.01 would pass the measure while the reader still sees an empty screen, so the floor is a strength a person
+   can see. Layout shift was 0 in every headline case.
+
+*Not chosen.* Lowering CoreX's own default: the approved 0.9 is what holds 4.5:1 for text a reader stops on. Letting the
+script start the reveal on opening: the block is painted, hidden and painted again. Starting at 0 on opening for some
+texts only: nobody can tell from the settings which element will be the largest on every screen.
+
+## #769 -- G-056: an accordion item with a picture, open at first, and one item always open, as spec 136 slice 10
+
+**Date:** 2026-12-22. **Spec:** 136, slices 10a and 10b (FR-041 to FR-044). **Decided:** by the waves 2 and 3 planning
+session, on a gap a client design showed that day.
+
+- **Spec 136, wave `v0.50.0`.** The accordion's requirements and tests are there (slice 5, #683). It is three settings on
+  two blocks, so it needs neither a spec of its own nor the wait for spec 150 in `v0.51.0`.
+- **Two slices.** 10a (open when the page loads, always keep one open) shows nothing that is not drawn and can be built now.
+  10b (the picture) is a new look, so it waits for drawing D-4, which is not made yet and which the owner approves.
+- **The build order of #701 stands.** 10a goes in between spec 149's slices when the builder has a gap, and 10b after D-4.
+- **"Always keep one open" needs a script,** and only it does: `<details>` with a shared `name` keeps at most one open,
+  never at least one. In Chromium 153, refusing the click of the open question also refuses Enter and Space, and leaves another
+  question free to open. With scripts off, one item starts open and a visitor can close it.
+- **The picture is decoration unless an editor describes it,** because words in a `<summary>` join the question's name.
+- Every setting is off by default, and an accordion without them prints the same bytes.
+
+*Not chosen.* `core/accordion`: #672 stands. A slot for any block in the question: a link or a button inside a
+`<summary>` is a control inside a control. Panels side by side, or a title turned on its side: a client's own style over
+the same markup.
+
 ## #770 -- CoreX's agents run on Opus 5.6 and Sonnet 5.6, pinned by full id
 
 **Date:** 2026-12-22. **Decided:** by the owner, in session, that CoreX takes the two models Anthropic released on
