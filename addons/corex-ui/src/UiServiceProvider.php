@@ -1,0 +1,125 @@
+<?php
+
+/**
+ * @package Corex\Ui
+ */
+
+declare(strict_types=1);
+
+namespace Corex\Ui;
+
+defined('ABSPATH') || exit;
+
+use Corex\Blocks\BlockMap;
+use Corex\Blocks\DynamicBlockRegistrar;
+use Corex\Container\ContainerInterface;
+use Corex\Foundation\ServiceProvider;
+use Corex\Support\Config\ConfigInterface;
+use Corex\Ui\Blocks\AccordionGroups;
+use Corex\Ui\Blocks\BlockStyles;
+use Corex\Ui\Blocks\MegaMenuArea;
+use Corex\Ui\Blocks\MegaMenuPanels;
+use Corex\Ui\Blocks\PostsProvider;
+use Corex\Ui\Blocks\TabFragments;
+use Corex\Ui\Blocks\TabsViewScript;
+use Corex\Ui\Blocks\TemplatePartMegaMenuPanels;
+use Corex\Ui\Blocks\WpPostsProvider;
+use Corex\Ui\Patterns\ActionLinks;
+use Corex\Ui\Patterns\PatternLibrary;
+use Corex\Ui\Patterns\PatternRegistrar;
+
+/**
+ * Boots the Corex UI library: binds the dynamic-block renderers' dependencies,
+ * registers the corex/* dynamic blocks through the corex-blocks engine, and (per
+ * later stories) the section patterns + the UI manifest. Presentation only.
+ */
+final class UiServiceProvider extends ServiceProvider
+{
+    public function register(): void
+    {
+        $this->container->singleton(PostsProvider::class, WpPostsProvider::class);
+        $this->container->singleton(MegaMenuPanels::class, TemplatePartMegaMenuPanels::class);
+
+        // One name per accordion drawn, shared by its items (spec 136, FR-031).
+        $this->container->singleton(AccordionGroups::class);
+
+        // One record per request of the tab fragments printed, so each panel's id is unique (spec 136, FR-033).
+        $this->container->singleton(TabFragments::class);
+        $this->container->singleton(TabsViewScript::class);
+
+        $this->container->singleton(
+            UiManifest::class,
+            // Block metadata lives under the (case-exact) Blocks/ dir alongside the renderers;
+            // BlockMap scans only */block.json, so the .php classes are ignored. The exact case
+            // matters on case-sensitive filesystems (Linux/CI).
+            static fn (ContainerInterface $c): UiManifest => new UiManifest($c->make(PatternLibrary::class), __DIR__ . '/Blocks'),
+        );
+
+        $this->container->singleton(
+            ActionLinks::class,
+            static fn (ContainerInterface $c): ActionLinks => new ActionLinks(
+                $c->make(ConfigInterface::class),
+                dirname(__DIR__) . '/assets/action-link.css',
+            ),
+        );
+
+        $this->container->singleton(
+            BlockStyles::class,
+            static fn (): BlockStyles => new BlockStyles(
+                plugins_url('assets/block-styles.css', dirname(__DIR__) . '/corex-ui.php'),
+                plugins_url('assets/section-bands.css', dirname(__DIR__) . '/corex-ui.php'),
+            ),
+        );
+    }
+
+    public function boot(): void
+    {
+        add_action('init', [$this, 'registerBlocks']);
+        add_action('init', [$this, 'registerPatterns']);
+        add_action('init', [$this, 'registerBlockStyles']);
+
+        // The hero and call-to-action buttons get a real address when drawn, or are not drawn (spec 115).
+        $this->container->make(ActionLinks::class)->register();
+
+        // Mega menu panels are template parts of their own area (spec 137, FR-010).
+        $this->container->make(MegaMenuArea::class)->register();
+
+        // "Open one at a time": an accordion's items learn its name as block context (spec 136, FR-031).
+        $this->container->make(AccordionGroups::class)->register();
+
+        // Tabs saved in the old shape load no script, as before (spec 136, FR-039).
+        $this->container->make(TabsViewScript::class)->register();
+    }
+
+    /**
+     * Register the DLS block styles (card/section/empty/striped/secondary/ghost; spec 054 US3) and, under a
+     * theme with the CoreX palette roles, the quiet, dark and brass bands (spec 134, DECISIONS #642).
+     */
+    public function registerBlockStyles(): void
+    {
+        $this->container->make(BlockStyles::class)->register();
+    }
+
+    /**
+     * Register the Corex pattern category and the section patterns.
+     */
+    public function registerPatterns(): void
+    {
+        $this->container->make(PatternRegistrar::class)->register();
+    }
+
+    /**
+     * Discover and register the corex/* dynamic blocks. Each block's view assets are
+     * declared in its block.json, so they load only where the block renders.
+     */
+    public function registerBlocks(): void
+    {
+        $registrar = $this->container->make(DynamicBlockRegistrar::class);
+        $built = dirname(__DIR__) . '/build/blocks';
+        $blocksDir = is_dir($built) ? $built : __DIR__ . '/Blocks';
+
+        foreach ($this->container->make(BlockMap::class)->discover($blocksDir) as $block) {
+            $registrar->register($block);
+        }
+    }
+}

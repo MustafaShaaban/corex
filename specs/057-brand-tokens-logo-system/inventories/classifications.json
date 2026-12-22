@@ -1,0 +1,949 @@
+{
+  "generated_at": "source-controlled",
+  "authority": "theme/theme.json",
+  "summary": {
+    "definitions": 110,
+    "consumer_records": 1553,
+    "retained": 89,
+    "added": 10,
+    "aliased": 11,
+    "migration_batches": 4,
+    "deprecated": 0
+  },
+  "retained": [
+    {
+      "id": "color.accent",
+      "generated_property": "--wp--preset--color--accent",
+      "source_path": "theme/theme.json#settings.color.palette[2]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.accent-dark",
+      "generated_property": "--wp--preset--color--accent-dark",
+      "source_path": "theme/theme.json#settings.color.palette[3]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.accentHover",
+      "generated_property": "--wp--custom--color--accent-hover",
+      "source_path": "theme/theme.json#settings.custom.color.accentHover",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.accentSubtle",
+      "generated_property": "--wp--custom--color--accent-subtle",
+      "source_path": "theme/theme.json#settings.custom.color.accentSubtle",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.band",
+      "generated_property": "--wp--custom--color--band",
+      "source_path": "theme/theme.json#settings.custom.color.band",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.bandAccent",
+      "generated_property": "--wp--custom--color--band-accent",
+      "source_path": "theme/theme.json#settings.custom.color.bandAccent",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.bandAccentHover",
+      "generated_property": "--wp--custom--color--band-accent-hover",
+      "source_path": "theme/theme.json#settings.custom.color.bandAccentHover",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.bandAccentSubtle",
+      "generated_property": "--wp--custom--color--band-accent-subtle",
+      "source_path": "theme/theme.json#settings.custom.color.bandAccentSubtle",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.bandBorder",
+      "generated_property": "--wp--custom--color--band-border",
+      "source_path": "theme/theme.json#settings.custom.color.bandBorder",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.bandInk",
+      "generated_property": "--wp--custom--color--band-ink",
+      "source_path": "theme/theme.json#settings.custom.color.bandInk",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.bandInkSoft",
+      "generated_property": "--wp--custom--color--band-ink-soft",
+      "source_path": "theme/theme.json#settings.custom.color.bandInkSoft",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.bandLine",
+      "generated_property": "--wp--custom--color--band-line",
+      "source_path": "theme/theme.json#settings.custom.color.bandLine",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.bandLink",
+      "generated_property": "--wp--custom--color--band-link",
+      "source_path": "theme/theme.json#settings.custom.color.bandLink",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.bandRaised",
+      "generated_property": "--wp--custom--color--band-raised",
+      "source_path": "theme/theme.json#settings.custom.color.bandRaised",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.border",
+      "generated_property": "--wp--preset--color--border",
+      "source_path": "theme/theme.json#settings.color.palette[6]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.error",
+      "generated_property": "--wp--preset--color--error",
+      "source_path": "theme/theme.json#settings.color.palette[11]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.errorSoft",
+      "generated_property": "--wp--custom--color--error-soft",
+      "source_path": "theme/theme.json#settings.custom.color.errorSoft",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.info",
+      "generated_property": "--wp--preset--color--info",
+      "source_path": "theme/theme.json#settings.color.palette[12]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.infoSoft",
+      "generated_property": "--wp--custom--color--info-soft",
+      "source_path": "theme/theme.json#settings.custom.color.infoSoft",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.ink",
+      "generated_property": "--wp--preset--color--ink",
+      "source_path": "theme/theme.json#settings.color.palette[7]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.ink-soft",
+      "generated_property": "--wp--preset--color--ink-soft",
+      "source_path": "theme/theme.json#settings.color.palette[8]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.onAccent",
+      "generated_property": "--wp--custom--color--on-accent",
+      "source_path": "theme/theme.json#settings.custom.color.onAccent",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.primary",
+      "generated_property": "--wp--preset--color--primary",
+      "source_path": "theme/theme.json#settings.color.palette[0]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.primary-dark",
+      "generated_property": "--wp--preset--color--primary-dark",
+      "source_path": "theme/theme.json#settings.color.palette[1]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.success",
+      "generated_property": "--wp--preset--color--success",
+      "source_path": "theme/theme.json#settings.color.palette[9]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.successSoft",
+      "generated_property": "--wp--custom--color--success-soft",
+      "source_path": "theme/theme.json#settings.custom.color.successSoft",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.surface",
+      "generated_property": "--wp--preset--color--surface",
+      "source_path": "theme/theme.json#settings.color.palette[4]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.surface-alt",
+      "generated_property": "--wp--preset--color--surface-alt",
+      "source_path": "theme/theme.json#settings.color.palette[5]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.warning",
+      "generated_property": "--wp--preset--color--warning",
+      "source_path": "theme/theme.json#settings.color.palette[10]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "color.warningSoft",
+      "generated_property": "--wp--custom--color--warning-soft",
+      "source_path": "theme/theme.json#settings.custom.color.warningSoft",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "control.height",
+      "generated_property": "--wp--custom--control--height",
+      "source_path": "theme/theme.json#settings.custom.control.height",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "focus.color",
+      "generated_property": "--wp--custom--focus--color",
+      "source_path": "theme/theme.json#settings.custom.focus.color",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "focus.offset",
+      "generated_property": "--wp--custom--focus--offset",
+      "source_path": "theme/theme.json#settings.custom.focus.offset",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "focus.width",
+      "generated_property": "--wp--custom--focus--width",
+      "source_path": "theme/theme.json#settings.custom.focus.width",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "font-family.arabic",
+      "generated_property": "--wp--preset--font-family--arabic",
+      "source_path": "theme/theme.json#settings.typography.fontFamilies[1]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "font-family.heading",
+      "generated_property": "--wp--preset--font-family--heading",
+      "source_path": "theme/theme.json#settings.typography.fontFamilies[0]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "font-size.2xl",
+      "generated_property": "--wp--preset--font-size--2-xl",
+      "source_path": "theme/theme.json#settings.typography.fontSizes[5]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "font-size.3xl",
+      "generated_property": "--wp--preset--font-size--3-xl",
+      "source_path": "theme/theme.json#settings.typography.fontSizes[6]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "font-size.base",
+      "generated_property": "--wp--preset--font-size--base",
+      "source_path": "theme/theme.json#settings.typography.fontSizes[2]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "font-size.display",
+      "generated_property": "--wp--preset--font-size--display",
+      "source_path": "theme/theme.json#settings.typography.fontSizes[8]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "font-size.hero",
+      "generated_property": "--wp--preset--font-size--hero",
+      "source_path": "theme/theme.json#settings.typography.fontSizes[7]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "font-size.lg",
+      "generated_property": "--wp--preset--font-size--lg",
+      "source_path": "theme/theme.json#settings.typography.fontSizes[3]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "font-size.sm",
+      "generated_property": "--wp--preset--font-size--sm",
+      "source_path": "theme/theme.json#settings.typography.fontSizes[1]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "font-size.xl",
+      "generated_property": "--wp--preset--font-size--xl",
+      "source_path": "theme/theme.json#settings.typography.fontSizes[4]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "font-size.xs",
+      "generated_property": "--wp--preset--font-size--xs",
+      "source_path": "theme/theme.json#settings.typography.fontSizes[0]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "header.height",
+      "generated_property": "--wp--custom--header--height",
+      "source_path": "theme/theme.json#settings.custom.header.height",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "header.heightCompact",
+      "generated_property": "--wp--custom--header--height-compact",
+      "source_path": "theme/theme.json#settings.custom.header.heightCompact",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "header.scrollDistance",
+      "generated_property": "--wp--custom--header--scroll-distance",
+      "source_path": "theme/theme.json#settings.custom.header.scrollDistance",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "layout.contentSize",
+      "generated_property": "--wp--style--global--content-size",
+      "source_path": "theme/theme.json#settings.layout.contentSize",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "layout.wideSize",
+      "generated_property": "--wp--style--global--wide-size",
+      "source_path": "theme/theme.json#settings.layout.wideSize",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "motion.duration.base",
+      "generated_property": "--wp--custom--motion--duration--base",
+      "source_path": "theme/theme.json#settings.custom.motion.duration.base",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "motion.duration.fast",
+      "generated_property": "--wp--custom--motion--duration--fast",
+      "source_path": "theme/theme.json#settings.custom.motion.duration.fast",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "motion.duration.instant",
+      "generated_property": "--wp--custom--motion--duration--instant",
+      "source_path": "theme/theme.json#settings.custom.motion.duration.instant",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "motion.duration.slow",
+      "generated_property": "--wp--custom--motion--duration--slow",
+      "source_path": "theme/theme.json#settings.custom.motion.duration.slow",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "motion.easing.emphasized",
+      "generated_property": "--wp--custom--motion--easing--emphasized",
+      "source_path": "theme/theme.json#settings.custom.motion.easing.emphasized",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "motion.easing.standard",
+      "generated_property": "--wp--custom--motion--easing--standard",
+      "source_path": "theme/theme.json#settings.custom.motion.easing.standard",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "nav.breakpoint",
+      "generated_property": "--wp--custom--nav--breakpoint",
+      "source_path": "theme/theme.json#settings.custom.nav.breakpoint",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "radius.full",
+      "generated_property": "--wp--custom--radius--full",
+      "source_path": "theme/theme.json#settings.custom.radius.full",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "radius.lg",
+      "generated_property": "--wp--custom--radius--lg",
+      "source_path": "theme/theme.json#settings.custom.radius.lg",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "radius.md",
+      "generated_property": "--wp--custom--radius--md",
+      "source_path": "theme/theme.json#settings.custom.radius.md",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "radius.sm",
+      "generated_property": "--wp--custom--radius--sm",
+      "source_path": "theme/theme.json#settings.custom.radius.sm",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "radius.xs",
+      "generated_property": "--wp--custom--radius--xs",
+      "source_path": "theme/theme.json#settings.custom.radius.xs",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "scrim.light",
+      "generated_property": "--wp--custom--scrim--light",
+      "source_path": "theme/theme.json#settings.custom.scrim.light",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "scrim.medium",
+      "generated_property": "--wp--custom--scrim--medium",
+      "source_path": "theme/theme.json#settings.custom.scrim.medium",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "scrim.strong",
+      "generated_property": "--wp--custom--scrim--strong",
+      "source_path": "theme/theme.json#settings.custom.scrim.strong",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "shadow.lg",
+      "generated_property": "--wp--preset--shadow--lg",
+      "source_path": "theme/theme.json#settings.shadow.presets[2]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "shadow.md",
+      "generated_property": "--wp--preset--shadow--md",
+      "source_path": "theme/theme.json#settings.shadow.presets[1]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "shadow.sm",
+      "generated_property": "--wp--preset--shadow--sm",
+      "source_path": "theme/theme.json#settings.shadow.presets[0]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "spacing.10",
+      "generated_property": "--wp--preset--spacing--10",
+      "source_path": "theme/theme.json#settings.spacing.spacingSizes[0]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "spacing.20",
+      "generated_property": "--wp--preset--spacing--20",
+      "source_path": "theme/theme.json#settings.spacing.spacingSizes[1]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "spacing.25",
+      "generated_property": "--wp--preset--spacing--25",
+      "source_path": "theme/theme.json#settings.spacing.spacingSizes[2]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "spacing.30",
+      "generated_property": "--wp--preset--spacing--30",
+      "source_path": "theme/theme.json#settings.spacing.spacingSizes[3]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "spacing.40",
+      "generated_property": "--wp--preset--spacing--40",
+      "source_path": "theme/theme.json#settings.spacing.spacingSizes[4]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "spacing.50",
+      "generated_property": "--wp--preset--spacing--50",
+      "source_path": "theme/theme.json#settings.spacing.spacingSizes[5]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "spacing.60",
+      "generated_property": "--wp--preset--spacing--60",
+      "source_path": "theme/theme.json#settings.spacing.spacingSizes[6]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "spacing.70",
+      "generated_property": "--wp--preset--spacing--70",
+      "source_path": "theme/theme.json#settings.spacing.spacingSizes[7]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "spacing.80",
+      "generated_property": "--wp--preset--spacing--80",
+      "source_path": "theme/theme.json#settings.spacing.spacingSizes[8]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "tracking.close",
+      "generated_property": "--wp--custom--tracking--close",
+      "source_path": "theme/theme.json#settings.custom.tracking.close",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "tracking.slight",
+      "generated_property": "--wp--custom--tracking--slight",
+      "source_path": "theme/theme.json#settings.custom.tracking.slight",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "tracking.snug",
+      "generated_property": "--wp--custom--tracking--snug",
+      "source_path": "theme/theme.json#settings.custom.tracking.snug",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "tracking.tight",
+      "generated_property": "--wp--custom--tracking--tight",
+      "source_path": "theme/theme.json#settings.custom.tracking.tight",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "tracking.tighter",
+      "generated_property": "--wp--custom--tracking--tighter",
+      "source_path": "theme/theme.json#settings.custom.tracking.tighter",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "tracking.tightest",
+      "generated_property": "--wp--custom--tracking--tightest",
+      "source_path": "theme/theme.json#settings.custom.tracking.tightest",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "z.base",
+      "generated_property": "--wp--custom--z--base",
+      "source_path": "theme/theme.json#settings.custom.z.base",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "z.dropdown",
+      "generated_property": "--wp--custom--z--dropdown",
+      "source_path": "theme/theme.json#settings.custom.z.dropdown",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "z.modal",
+      "generated_property": "--wp--custom--z--modal",
+      "source_path": "theme/theme.json#settings.custom.z.modal",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "z.overlay",
+      "generated_property": "--wp--custom--z--overlay",
+      "source_path": "theme/theme.json#settings.custom.z.overlay",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "z.sticky",
+      "generated_property": "--wp--custom--z--sticky",
+      "source_path": "theme/theme.json#settings.custom.z.sticky",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "z.toast",
+      "generated_property": "--wp--custom--z--toast",
+      "source_path": "theme/theme.json#settings.custom.z.toast",
+      "status": "retained-pending-contract-tests"
+    }
+  ],
+  "added": [
+    {
+      "id": "border.width.strong",
+      "rationale": "Approved Spec 057 semantic gap; exact value is governed by contract and accessibility evidence",
+      "status": "implemented"
+    },
+    {
+      "id": "border.width.thin",
+      "rationale": "Approved Spec 057 semantic gap; exact value is governed by contract and accessibility evidence",
+      "status": "implemented"
+    },
+    {
+      "id": "color.inverse",
+      "rationale": "Approved Spec 057 semantic gap; exact value is governed by contract and accessibility evidence",
+      "status": "implemented"
+    },
+    {
+      "id": "color.overlay",
+      "rationale": "Approved Spec 057 semantic gap; exact value is governed by contract and accessibility evidence",
+      "status": "implemented"
+    },
+    {
+      "id": "color.selection",
+      "rationale": "Approved Spec 057 semantic gap; exact value is governed by contract and accessibility evidence",
+      "status": "implemented"
+    },
+    {
+      "id": "color.selection-text",
+      "rationale": "Approved Spec 057 semantic gap; exact value is governed by contract and accessibility evidence",
+      "status": "implemented"
+    },
+    {
+      "id": "color.surface-raised",
+      "rationale": "Approved Spec 057 semantic gap; exact value is governed by contract and accessibility evidence",
+      "status": "implemented"
+    },
+    {
+      "id": "color.surface-strong",
+      "rationale": "Approved Spec 057 semantic gap; exact value is governed by contract and accessibility evidence",
+      "status": "implemented"
+    },
+    {
+      "id": "font-family.body",
+      "rationale": "Approved Spec 057 semantic gap; exact value is governed by contract and accessibility evidence",
+      "status": "implemented"
+    },
+    {
+      "id": "font-family.mono",
+      "rationale": "Approved Spec 057 semantic gap; exact value is governed by contract and accessibility evidence",
+      "status": "implemented"
+    }
+  ],
+  "aliased": [
+    {
+      "legacy_property": "--wp--preset--color--background",
+      "target_definition": "color.surface",
+      "consumer_paths": [],
+      "introduced_version": "0.28.0",
+      "remove_after_version": "0.29.0",
+      "status": "active"
+    },
+    {
+      "legacy_property": "--wp--preset--color--corex-danger",
+      "target_definition": "color.error",
+      "consumer_paths": [],
+      "introduced_version": "0.28.0",
+      "remove_after_version": "0.29.0",
+      "status": "active"
+    },
+    {
+      "legacy_property": "--wp--preset--color--corex-info",
+      "target_definition": "color.info",
+      "consumer_paths": [],
+      "introduced_version": "0.28.0",
+      "remove_after_version": "0.29.0",
+      "status": "active"
+    },
+    {
+      "legacy_property": "--wp--preset--color--corex-primary",
+      "target_definition": "color.primary",
+      "consumer_paths": [],
+      "introduced_version": "0.28.0",
+      "remove_after_version": "0.29.0",
+      "status": "active"
+    },
+    {
+      "legacy_property": "--wp--preset--color--corex-success",
+      "target_definition": "color.success",
+      "consumer_paths": [],
+      "introduced_version": "0.28.0",
+      "remove_after_version": "0.29.0",
+      "status": "active"
+    },
+    {
+      "legacy_property": "--wp--preset--color--corex-warning",
+      "target_definition": "color.warning",
+      "consumer_paths": [],
+      "introduced_version": "0.28.0",
+      "remove_after_version": "0.29.0",
+      "status": "active"
+    },
+    {
+      "legacy_property": "--wp--preset--color--danger",
+      "target_definition": "color.error",
+      "consumer_paths": [
+        "plugins/corex-blocks/src/blocks/newsletter-signup/style.scss"
+      ],
+      "introduced_version": "0.28.0",
+      "remove_after_version": "0.29.0",
+      "status": "active"
+    },
+    {
+      "legacy_property": "--wp--preset--color--foreground",
+      "target_definition": "color.ink",
+      "consumer_paths": [],
+      "introduced_version": "0.28.0",
+      "remove_after_version": "0.29.0",
+      "status": "active"
+    },
+    {
+      "legacy_property": "--wp--preset--color--white",
+      "target_definition": "color.inverse",
+      "consumer_paths": [],
+      "introduced_version": "0.28.0",
+      "remove_after_version": "0.29.0",
+      "status": "active"
+    },
+    {
+      "legacy_property": "--wp--preset--font-size--medium",
+      "target_definition": "font-size.base",
+      "consumer_paths": [],
+      "introduced_version": "0.28.0",
+      "remove_after_version": "0.29.0",
+      "status": "active"
+    },
+    {
+      "legacy_property": "--wp--preset--font-size--small",
+      "target_definition": "font-size.sm",
+      "consumer_paths": [
+        "addons/corex-kit-portfolio/src/Blocks/project-meta/style.scss"
+      ],
+      "introduced_version": "0.28.0",
+      "remove_after_version": "0.29.0",
+      "status": "active"
+    }
+  ],
+  "migrated": [
+    {
+      "owner": "other-addon",
+      "paths": [
+        "addons/corex-assistant/assets/assistant-admin.css",
+        "addons/corex-captcha/assets/captcha-admin.css",
+        "addons/corex-guides/assets/guides.css",
+        "addons/corex-kit-company/assets/setup-wizard.css",
+        "addons/corex-kit-portfolio/src/Blocks/project-meta/style.scss",
+        "addons/corex-media/assets/media-conversion.css"
+      ],
+      "properties": [
+        "--corex-admin-action",
+        "--corex-admin-action-subtle",
+        "--corex-admin-border",
+        "--corex-admin-border-soft",
+        "--corex-admin-border-strong",
+        "--corex-admin-border-width",
+        "--corex-admin-control-height",
+        "--corex-admin-error",
+        "--corex-admin-error-soft",
+        "--corex-admin-focus",
+        "--corex-admin-focus-offset",
+        "--corex-admin-focus-width",
+        "--corex-admin-font-display",
+        "--corex-admin-font-lg",
+        "--corex-admin-font-md",
+        "--corex-admin-font-mono",
+        "--corex-admin-font-sm",
+        "--corex-admin-font-xs",
+        "--corex-admin-letter-wide",
+        "--corex-admin-measure",
+        "--corex-admin-radius-md",
+        "--corex-admin-radius-pill",
+        "--corex-admin-radius-sm",
+        "--corex-admin-space-2xl",
+        "--corex-admin-space-2xs",
+        "--corex-admin-space-lg",
+        "--corex-admin-space-md",
+        "--corex-admin-space-sm",
+        "--corex-admin-space-xl",
+        "--corex-admin-space-xs",
+        "--corex-admin-state-border",
+        "--corex-admin-success",
+        "--corex-admin-success-soft",
+        "--corex-admin-surface",
+        "--corex-admin-surface-alt",
+        "--corex-admin-surface-raised",
+        "--corex-admin-text",
+        "--corex-admin-text-muted",
+        "--corex-admin-text-subtle",
+        "--corex-admin-warning",
+        "--wp--preset--font-size--small"
+      ]
+    },
+    {
+      "owner": "blocks-plugin",
+      "paths": [
+        "plugins/corex-blocks/src/blocks/newsletter-signup/style.scss"
+      ],
+      "properties": [
+        "--wp--preset--color--danger"
+      ]
+    },
+    {
+      "owner": "config-plugin",
+      "paths": [
+        "plugins/corex-config/assets/access.css",
+        "plugins/corex-config/assets/addons.css",
+        "plugins/corex-config/assets/blog-pro.css",
+        "plugins/corex-config/assets/control-panel.css",
+        "plugins/corex-config/assets/css/coming-soon-bar.css",
+        "plugins/corex-config/assets/data-models.css",
+        "plugins/corex-config/assets/data-models.scss",
+        "plugins/corex-config/assets/data.css",
+        "plugins/corex-config/assets/data.scss",
+        "plugins/corex-config/assets/email-studio.css",
+        "plugins/corex-config/assets/email-studio.scss",
+        "plugins/corex-config/assets/forms-admin.css",
+        "plugins/corex-config/assets/forms-admin.scss",
+        "plugins/corex-config/assets/insights.css",
+        "plugins/corex-config/assets/operations-security.css",
+        "plugins/corex-config/assets/releases.css",
+        "plugins/corex-config/assets/submissions-admin.css",
+        "plugins/corex-config/assets/submissions-admin.scss"
+      ],
+      "properties": [
+        "--corex-admin-action",
+        "--corex-admin-action-hover",
+        "--corex-admin-action-subtle",
+        "--corex-admin-border",
+        "--corex-admin-border-soft",
+        "--corex-admin-border-strong",
+        "--corex-admin-border-width",
+        "--corex-admin-control-height",
+        "--corex-admin-disabled-opacity",
+        "--corex-admin-error",
+        "--corex-admin-error-soft",
+        "--corex-admin-focus",
+        "--corex-admin-focus-offset",
+        "--corex-admin-focus-width",
+        "--corex-admin-font-2xl",
+        "--corex-admin-font-body",
+        "--corex-admin-font-display",
+        "--corex-admin-font-lg",
+        "--corex-admin-font-md",
+        "--corex-admin-font-mono",
+        "--corex-admin-font-sm",
+        "--corex-admin-font-ui",
+        "--corex-admin-font-xl",
+        "--corex-admin-font-xs",
+        "--corex-admin-info",
+        "--corex-admin-info-soft",
+        "--corex-admin-letter-wide",
+        "--corex-admin-line-normal",
+        "--corex-admin-line-tight",
+        "--corex-admin-link",
+        "--corex-admin-link-hover",
+        "--corex-admin-measure",
+        "--corex-admin-motion-fast",
+        "--corex-admin-overlay",
+        "--corex-admin-radius-lg",
+        "--corex-admin-radius-md",
+        "--corex-admin-radius-pill",
+        "--corex-admin-radius-sm",
+        "--corex-admin-shadow-lg",
+        "--corex-admin-shadow-md",
+        "--corex-admin-shadow-sm",
+        "--corex-admin-space-2xl",
+        "--corex-admin-space-2xs",
+        "--corex-admin-space-lg",
+        "--corex-admin-space-md",
+        "--corex-admin-space-sm",
+        "--corex-admin-space-xl",
+        "--corex-admin-space-xs",
+        "--corex-admin-state-border",
+        "--corex-admin-success",
+        "--corex-admin-success-soft",
+        "--corex-admin-surface",
+        "--corex-admin-surface-alt",
+        "--corex-admin-surface-raised",
+        "--corex-admin-text",
+        "--corex-admin-text-muted",
+        "--corex-admin-text-subtle",
+        "--corex-admin-touch-target",
+        "--corex-admin-warning",
+        "--corex-admin-warning-soft"
+      ]
+    },
+    {
+      "owner": "core-plugin",
+      "paths": [
+        "plugins/corex-core/assets/css/corex-admin-login.css",
+        "plugins/corex-core/assets/css/corex-admin-shell.css",
+        "plugins/corex-core/assets/css/corex-admin-standalone.css",
+        "plugins/corex-core/assets/css/corex-admin-tokens.css",
+        "plugins/corex-core/src/Admin/AdminPage.php"
+      ],
+      "properties": [
+        "--corex-admin-action",
+        "--corex-admin-action-hover",
+        "--corex-admin-action-ink",
+        "--corex-admin-action-subtle",
+        "--corex-admin-border",
+        "--corex-admin-border-soft",
+        "--corex-admin-border-strong",
+        "--corex-admin-border-width",
+        "--corex-admin-canvas",
+        "--corex-admin-control-height",
+        "--corex-admin-disabled-opacity",
+        "--corex-admin-ease",
+        "--corex-admin-error",
+        "--corex-admin-error-soft",
+        "--corex-admin-focus",
+        "--corex-admin-focus-offset",
+        "--corex-admin-focus-width",
+        "--corex-admin-font-2xl",
+        "--corex-admin-font-base",
+        "--corex-admin-font-body",
+        "--corex-admin-font-display",
+        "--corex-admin-font-lg",
+        "--corex-admin-font-md",
+        "--corex-admin-font-mono",
+        "--corex-admin-font-sm",
+        "--corex-admin-font-ui",
+        "--corex-admin-font-xl",
+        "--corex-admin-font-xs",
+        "--corex-admin-info",
+        "--corex-admin-letter-wide",
+        "--corex-admin-line-base",
+        "--corex-admin-line-normal",
+        "--corex-admin-line-tight",
+        "--corex-admin-link",
+        "--corex-admin-link-hover",
+        "--corex-admin-loading-delay",
+        "--corex-admin-login-backdrop",
+        "--corex-admin-login-card",
+        "--corex-admin-login-field",
+        "--corex-admin-login-inline-size",
+        "--corex-admin-login-logo",
+        "--corex-admin-login-logo-height",
+        "--corex-admin-measure",
+        "--corex-admin-motion-fast",
+        "--corex-admin-motion-shimmer",
+        "--corex-admin-motion-slow",
+        "--corex-admin-motion-spin",
+        "--corex-admin-notice-dismiss-size",
+        "--corex-admin-overlay",
+        "--corex-admin-page-min-height",
+        "--corex-admin-radius-lg",
+        "--corex-admin-radius-md",
+        "--corex-admin-radius-pill",
+        "--corex-admin-radius-sm",
+        "--corex-admin-radius-xs",
+        "--corex-admin-shadow-lg",
+        "--corex-admin-shadow-md",
+        "--corex-admin-shadow-sm",
+        "--corex-admin-shell",
+        "--corex-admin-skeleton",
+        "--corex-admin-skeleton-shine",
+        "--corex-admin-space-2xl",
+        "--corex-admin-space-2xs",
+        "--corex-admin-space-lg",
+        "--corex-admin-space-md",
+        "--corex-admin-space-sm",
+        "--corex-admin-space-xl",
+        "--corex-admin-space-xs",
+        "--corex-admin-state-border",
+        "--corex-admin-success",
+        "--corex-admin-success-soft",
+        "--corex-admin-surface",
+        "--corex-admin-surface-alt",
+        "--corex-admin-surface-raised",
+        "--corex-admin-text",
+        "--corex-admin-text-muted",
+        "--corex-admin-text-subtle",
+        "--corex-admin-touch-target",
+        "--corex-admin-warning",
+        "--corex-admin-warning-soft"
+      ]
+    }
+  ],
+  "deprecated": [],
+  "deprecation_policy": "Active compatibility aliases remain for at least one minor release and until first-party consumer count is zero.",
+  "compatibility_windows": {
+    "client_brand_lists": "replace wholesale; complete palette/font arrays required",
+    "aliases": "one minor release minimum",
+    "rollback": "restore complete theme/style arrays and active aliases together"
+  },
+  "blockers": {
+    "fonts": "PASS: approved WOFF2 files and provenance recorded (T047-T049)",
+    "logos": "PASS: owner-approved vector package and provenance recorded (T059-T064)"
+  },
+  "evidence_status": "implementation-in-progress"
+}

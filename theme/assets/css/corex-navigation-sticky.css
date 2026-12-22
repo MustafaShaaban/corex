@@ -1,0 +1,40 @@
+.corex-header--transparent {
+	position: sticky;
+	inset-block-start: 0;
+	z-index: var(--wp--custom--z--sticky);
+	background-color: transparent;
+}
+
+.corex-header--transparent[data-corex-header-state="scrolled"] {
+	background-color: var(--wp--preset--color--surface);
+	box-shadow: var(--wp--preset--shadow--sm);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+	.corex-header--transparent {
+		transition:
+			background-color var(--wp--custom--motion--duration--base)
+			var(--wp--custom--motion--easing--standard);
+	}
+}
+
+.corex-header--sticky {
+	position: sticky;
+	inset-block-start: 0;
+	z-index: var(--wp--custom--z--sticky);
+	background-color: var(--wp--preset--color--surface);
+}
+
+.corex-header--sticky[data-corex-header-state="scrolled"] {
+	box-shadow: var(--wp--preset--shadow--sm);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+	.corex-header--sticky {
+		transition:
+			box-shadow var(--wp--custom--motion--duration--base)
+			var(--wp--custom--motion--easing--standard);
+	}
+}

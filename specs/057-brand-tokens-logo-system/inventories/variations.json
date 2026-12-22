@@ -1,0 +1,229 @@
+{
+  "generated_at": "source-controlled",
+  "canonical_source": "theme/theme.json",
+  "required_palette_slugs": [
+    "primary",
+    "primary-dark",
+    "accent",
+    "accent-dark",
+    "surface",
+    "surface-alt",
+    "border",
+    "ink",
+    "ink-soft",
+    "success",
+    "warning",
+    "error",
+    "info",
+    "inverse",
+    "overlay",
+    "selection",
+    "selection-text",
+    "surface-raised",
+    "surface-strong",
+    "background",
+    "foreground",
+    "danger",
+    "corex-danger",
+    "corex-info",
+    "corex-primary",
+    "corex-success",
+    "corex-warning",
+    "white"
+  ],
+  "required_font_family_slugs": [
+    "heading",
+    "arabic",
+    "body",
+    "mono"
+  ],
+  "variations": [
+    {
+      "mode": "dark",
+      "source_path": "theme/styles/dark.json",
+      "replacement_arrays": {
+        "palette": {
+          "declared_slugs": [
+            "primary",
+            "primary-dark",
+            "accent",
+            "accent-dark",
+            "surface",
+            "surface-alt",
+            "border",
+            "ink",
+            "ink-soft",
+            "success",
+            "warning",
+            "error",
+            "info",
+            "inverse",
+            "overlay",
+            "selection",
+            "selection-text",
+            "surface-raised",
+            "surface-strong",
+            "background",
+            "foreground",
+            "danger",
+            "corex-danger",
+            "corex-info",
+            "corex-primary",
+            "corex-success",
+            "corex-warning",
+            "white"
+          ],
+          "missing_required_slugs": [],
+          "complete": true,
+          "mappings": [
+            {
+              "slug": "primary",
+              "value": "#f4f5f7"
+            },
+            {
+              "slug": "primary-dark",
+              "value": "#c2c8d1"
+            },
+            {
+              "slug": "accent",
+              "value": "#c9a25e"
+            },
+            {
+              "slug": "accent-dark",
+              "value": "#e2c188"
+            },
+            {
+              "slug": "surface",
+              "value": "#16181d"
+            },
+            {
+              "slug": "surface-alt",
+              "value": "#1a1d23"
+            },
+            {
+              "slug": "border",
+              "value": "#646b78"
+            },
+            {
+              "slug": "ink",
+              "value": "#f4f5f7"
+            },
+            {
+              "slug": "ink-soft",
+              "value": "#9aa0ab"
+            },
+            {
+              "slug": "success",
+              "value": "#5fb787"
+            },
+            {
+              "slug": "warning",
+              "value": "#e0a33a"
+            },
+            {
+              "slug": "error",
+              "value": "#e0645c"
+            },
+            {
+              "slug": "info",
+              "value": "#6e9be6"
+            },
+            {
+              "slug": "inverse",
+              "value": "#14151a"
+            },
+            {
+              "slug": "overlay",
+              "value": "rgba(7, 9, 12, 0.72)"
+            },
+            {
+              "slug": "selection",
+              "value": "#c9a25e"
+            },
+            {
+              "slug": "selection-text",
+              "value": "#14151a"
+            },
+            {
+              "slug": "surface-raised",
+              "value": "#1c1f26"
+            },
+            {
+              "slug": "surface-strong",
+              "value": "#262a32"
+            },
+            {
+              "slug": "background",
+              "value": "#16181d"
+            },
+            {
+              "slug": "foreground",
+              "value": "#f4f5f7"
+            },
+            {
+              "slug": "danger",
+              "value": "#e0645c"
+            },
+            {
+              "slug": "corex-danger",
+              "value": "#e0645c"
+            },
+            {
+              "slug": "corex-info",
+              "value": "#6e9be6"
+            },
+            {
+              "slug": "corex-primary",
+              "value": "#f4f5f7"
+            },
+            {
+              "slug": "corex-success",
+              "value": "#5fb787"
+            },
+            {
+              "slug": "corex-warning",
+              "value": "#e0a33a"
+            },
+            {
+              "slug": "white",
+              "value": "#14151a"
+            }
+          ]
+        },
+        "font_families": {
+          "declared_slugs": [
+            "heading",
+            "arabic",
+            "body",
+            "mono"
+          ],
+          "missing_required_slugs": [],
+          "complete": true,
+          "mappings": [
+            {
+              "slug": "heading",
+              "value": "'Space Grotesk', system-ui, sans-serif"
+            },
+            {
+              "slug": "arabic",
+              "value": "'IBM Plex Sans Arabic', system-ui, sans-serif"
+            },
+            {
+              "slug": "body",
+              "value": "system-ui, sans-serif"
+            },
+            {
+              "slug": "mono",
+              "value": "'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace"
+            }
+          ]
+        }
+      },
+      "style_references": [
+        "--wp--preset--color--ink",
+        "--wp--preset--color--surface"
+      ],
+      "status": "planned"
+    }
+  ]
+}

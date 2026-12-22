@@ -1,0 +1,370 @@
+/* stylelint-disable @stylistic/max-line-length -- existing module documentation */
+
+/**
+ * Corex Tabs: token-only, logical CSS (RTL-correct), conditional asset.
+ *
+ * Tabs that hold blocks (spec 136, FR-033, FR-034): each tab is its title, then its panel. With
+ * scripts off, and in the editor, every panel is shown under its title, in order. The view script
+ * marks the root `is-tabs` (a tab list, one panel shown) at and above the theme's navigation
+ * breakpoint, and `is-accordion` below it, where the rows take the accordion block's look: its
+ * sheet is part of this one, and the script gives the rows its classes. The tab list is the kit's
+ * Tabs (design D-1, slice 6b): a hairline, a line under the chosen tab, a panel with no card; tabs
+ * that advance have the kit's Pause button in the row.
+ *
+ * Tabs saved in the old shape (FR-039): a CSS-only disclosure, NO view JavaScript. Each tab is
+ * `radio + label + panel`; the hidden radios share a name, so checking one (click the label, or
+ * arrow-key between them) reveals exactly one panel via the `:checked` sibling rule. Labels are
+ * reordered above the panels with flex `order`. The `.is-editing` class (editor only) opts out of
+ * the hiding so all panels stay visible to edit.
+ */
+/* stylelint-enable @stylistic/max-line-length */
+@use "../accordion/style" as accordion;
+@use "../shared/play-pause";
+
+// What a focus ring takes outside its element, from the focus tokens.
+$ring: calc(var(--wp--custom--focus--width) + var(--wp--custom--focus--offset));
+
+// The line under the chosen tab: two of the kit's hairlines.
+$line: calc(2 * var(--wp--custom--border--width--thin));
+
+.corex-tabs {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--wp--preset--spacing--10);
+
+	&__radio {
+
+		/* Visually hidden, but focusable and retained in the tab order. */
+		position: absolute;
+		inline-size: 1px; /* corex-token-allow: screen-reader-only reset */
+		block-size: 1px; /* corex-token-allow: screen-reader-only reset */
+		margin: -1px; /* corex-token-allow: screen-reader-only reset */
+		padding: 0;
+		overflow: hidden;
+		clip-path: inset(50%);
+	}
+
+	&__label {
+		order: 1;
+		cursor: pointer;
+		padding-block: var(--wp--preset--spacing--20);
+		padding-inline: var(--wp--preset--spacing--40);
+		color: var(--wp--preset--color--ink-soft);
+		border-radius: var(--wp--custom--radius--md) var(--wp--custom--radius--md) 0 0;
+	}
+
+	&__panel {
+		order: 2;
+		inline-size: 100%;
+		padding: var(--wp--preset--spacing--40);
+		background-color: var(--wp--preset--color--surface);
+		border-radius: 0 var(--wp--custom--radius--md) var(--wp--custom--radius--md);
+		box-shadow: var(--wp--preset--shadow--sm);
+		color: var(--wp--preset--color--ink);
+	}
+}
+
+/* Front-end interactivity; every panel remains visible while editing. */
+.corex-tabs:not(.is-editing) {
+
+	.corex-tabs__radio ~ .corex-tabs__panel {
+		display: none;
+	}
+
+	.corex-tabs__radio:checked + .corex-tabs__label {
+		background-color: var(--wp--preset--color--surface);
+		color: var(--wp--preset--color--primary);
+	}
+
+	.corex-tabs__radio:checked + .corex-tabs__label + .corex-tabs__panel {
+		display: block;
+	}
+
+	.corex-tabs__radio:focus-visible + .corex-tabs__label {
+		outline: var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);
+		outline-offset: var(--wp--custom--focus--offset);
+	}
+}
+
+// Tabs that hold blocks have room around them where their edge shows: at the
+// screen's edge, and on a background an editor chose. No weight, so a padding
+// an editor or a site sets wins. The room is inside the width they have.
+:where(.corex-tabs:has(> .corex-tabs__section)) {
+	box-sizing: border-box;
+}
+
+:where(.corex-tabs.alignfull:has(> .corex-tabs__section)) {
+	padding-inline: var(--wp--preset--spacing--40);
+}
+
+:where(.corex-tabs.has-background:has(> .corex-tabs__section)) {
+	padding: var(--wp--preset--spacing--40);
+}
+
+// Tabs that hold blocks (spec 136, FR-033, FR-034). One tab under another:
+// its title, then its panel, as the page is with scripts off.
+.corex-tabs:has(> .corex-tabs__section) {
+	row-gap: var(--wp--preset--spacing--30);
+}
+
+.corex-tabs > .corex-tabs__section {
+	inline-size: 100%;
+}
+
+.corex-tabs__title {
+	margin-block-end: var(--wp--preset--spacing--20);
+	font-size: var(--wp--preset--font-size--lg);
+	font-weight: 600;
+	color: var(--wp--preset--color--ink);
+}
+
+// A panel is as wide as its section, its padding inside, so nothing scrolls
+// sideways on a phone. Old tabs keep the width they had.
+.corex-tabs > .corex-tabs__section > .corex-tabs__panel {
+	box-sizing: border-box;
+	border-radius: var(--wp--custom--radius--md);
+}
+
+// At and above the breakpoint: a tab list, then the chosen tab's panel, as the
+// kit draws Tabs (design D-1). What the panel holds sits flush with it, so the
+// panel's padding is all there is between the row and the text.
+.corex-tabs.is-tabs {
+	row-gap: 0;
+
+	> .corex-tabs__section > .corex-tabs__panel {
+		padding-block: var(--wp--preset--spacing--40) 0;
+		padding-inline: 0;
+		border-radius: 0;
+		background-color: transparent;
+		box-shadow: none;
+
+		> :first-child {
+			margin-block-start: 0;
+		}
+
+		> :last-child {
+			margin-block-end: 0;
+		}
+	}
+}
+
+// The tab list, and the Pause button at the end of the line when the tabs
+// advance. The button is first in the page, so the keyboard reaches it before
+// anything that moves. Its foot is above the tabs' line.
+.corex-tabs__bar {
+	display: flex;
+	align-items: flex-end;
+	gap: var(--wp--preset--spacing--40);
+	inline-size: 100%;
+
+	&[hidden] {
+		display: none;
+	}
+
+	> .corex-tabs__list {
+		flex: 1 1 auto;
+		inline-size: auto;
+		min-inline-size: 0;
+	}
+
+	> .corex-play-pause {
+		order: 2;
+		flex: none;
+		margin-block-end: var(--wp--preset--spacing--20);
+	}
+}
+
+// Tabs that do not fit scroll inside the list, which clips what reaches
+// outside it. So it keeps room for a focus ring, and an equal negative margin
+// takes the room back: no tab moves. At the end the room is the last tab's
+// margin, so the list never reaches past the block. The hairline is a
+// background, which stays while the tabs scroll, as wide as the block, under
+// the line of the chosen tab. No scrollbar is drawn, as in the design: the
+// arrow keys walk along, and beside the tab scrolled to there is always room
+// for the gap and a part of the next one, to press.
+.corex-tabs__list {
+	display: flex;
+	box-sizing: border-box;
+	gap: var(--wp--preset--spacing--40);
+	inline-size: calc(100% + #{$ring});
+	margin-block: calc(-1 * #{$ring});
+	margin-inline-start: calc(-1 * #{$ring});
+	padding-block: #{$ring};
+	padding-inline-start: #{$ring};
+	overflow: auto hidden;
+	scroll-padding-inline: var(--wp--preset--spacing--70);
+	scrollbar-width: none;
+	background-image: linear-gradient(var(--wp--preset--color--surface-strong, var(--wp--preset--color--border)) 0 0);
+	background-repeat: no-repeat;
+	background-position: center bottom;
+	background-origin: content-box;
+	background-size: 100% var(--wp--custom--border--width--thin);
+
+	&::-webkit-scrollbar {
+		display: none;
+	}
+
+	&[hidden] {
+		display: none;
+	}
+}
+
+.corex-tabs__list > .corex-tabs__label {
+	flex: none;
+	box-sizing: border-box;
+	min-block-size: var(--wp--custom--control--height);
+	margin: 0;
+	padding: 0;
+	border: 0;
+	border-block-end: #{$line} solid transparent;
+	border-radius: 0;
+	background-color: transparent;
+	font-family: var(--wp--preset--font-family--heading);
+	font-size: var(--wp--preset--font-size--base);
+	font-weight: 600;
+
+	&:last-child {
+		margin-inline-end: #{$ring};
+	}
+
+	&:hover {
+		color: var(--wp--preset--color--ink);
+	}
+}
+
+// Inside a band the line takes the band's own ring colour: on brass, brass
+// would not show.
+.corex-tabs__list > .corex-tabs__label[aria-selected="true"] {
+	color: var(--wp--preset--color--ink);
+	border-block-end-color: var(--corex-band-ring, var(--wp--preset--color--accent));
+}
+
+// The heading face is Latin only: an Arabic page's tabs take the Arabic one.
+:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) .corex-tabs__list > .corex-tabs__label {
+	font-family: var(--wp--preset--font-family--arabic);
+}
+
+// Below the breakpoint: the accordion's rows, gap and chevron, one open.
+.corex-tabs.is-accordion {
+	row-gap: var(--wp--preset--spacing--30);
+
+	> .corex-tabs__section > .corex-tabs__title {
+		margin-block-end: 0;
+		font-weight: inherit;
+	}
+
+	> .corex-tabs__section > .corex-tabs__panel {
+		padding-block: 0 var(--wp--preset--spacing--30);
+		padding-inline: var(--wp--preset--spacing--30);
+		font-size: var(--wp--preset--font-size--sm);
+		background-color: transparent;
+		border-radius: 0;
+		box-shadow: none;
+	}
+}
+
+.corex-tabs__toggle {
+	inline-size: 100%;
+	margin: 0;
+	border: 0;
+	background-color: transparent;
+	font-family: inherit;
+	font-weight: inherit;
+	line-height: inherit;
+	text-align: start;
+}
+
+.corex-tabs__toggle[aria-expanded="true"] .corex-accordion__icon {
+	transform: none;
+}
+
+.corex-tabs__list > .corex-tabs__label:focus-visible,
+.corex-tabs__toggle:focus-visible,
+.corex-tabs > .corex-tabs__section > .corex-tabs__panel:focus-visible {
+	outline: var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);
+	outline-offset: var(--wp--custom--focus--offset);
+}
+
+/* Editor: stack each tab's label + panel for editing. */
+.corex-tabs.is-editing {
+	display: block;
+
+	.corex-tabs__edit-row {
+		margin-block-end: var(--wp--preset--spacing--30);
+	}
+
+	/* stylelint-disable-next-line no-descending-specificity -- editor override */
+	.corex-tabs__label {
+		display: inline-block;
+		font-weight: 600;
+		color: var(--wp--preset--color--ink);
+	}
+}
+
+// A text colour chosen in the editor (spec 136, FR-008). Written on the
+// class WordPress gives both the page's root and the editor's wrapper,
+// so a preview drawn inside the wrapper takes it too. The headings, the
+// text and the links take the chosen colour, as core's paragraph does.
+// The cards drop their surface, so the text sits on the background it
+// was chosen against.
+// The tab shown is marked by a line under it, not by a colour alone.
+.wp-block-corex-tabs.has-text-color {
+
+	:where(h1, h2, h3, h4, h5, h6),
+	a:where(:not(.wp-element-button)),
+	.corex-tabs__label,
+	.corex-tabs__title,
+	.corex-tabs__panel,
+	.corex-accordion__summary,
+	.corex-accordion__content {
+		color: inherit;
+	}
+
+	.corex-tabs__panel,
+	.corex-accordion__item {
+		background-color: transparent;
+	}
+
+	.corex-tabs__label {
+		border-block-end: var(--wp--custom--border--width--strong) solid transparent;
+	}
+
+	.corex-tabs__list > .corex-tabs__label {
+		border-block-end-width: $line;
+	}
+}
+
+.wp-block-corex-tabs.has-text-color:not(.is-editing) {
+
+	.corex-tabs__radio:checked + .corex-tabs__label {
+		background-color: transparent;
+		color: inherit;
+		border-block-end-color: currentcolor;
+	}
+}
+
+.wp-block-corex-tabs.has-text-color .corex-tabs__list > .corex-tabs__label[aria-selected="true"] {
+	background-color: transparent;
+	color: inherit;
+	border-block-end-color: currentcolor;
+}
+
+// Forced colours draw a transparent edge too, and drop a background's line.
+// So the tabs not chosen have no edge, its room kept as padding, and the list
+// draws its hairline in a colour of the system's; its tabs stay forced.
+@media (forced-colors: active) {
+
+	.corex-tabs .corex-tabs__list {
+		background-image: linear-gradient(GrayText 0 0);
+		forced-color-adjust: none;
+
+		> .corex-tabs__label {
+			forced-color-adjust: auto;
+
+			&:not([aria-selected="true"]) {
+				padding-block-end: $line;
+				border-block-end-width: 0;
+			}
+		}
+	}
+}

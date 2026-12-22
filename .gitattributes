@@ -1,0 +1,14 @@
+* text=auto eol=lf
+
+# Binary assets
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+
+# A release folder whose hash is recorded: its bytes are the test (spec 107).
+tests/Fixtures/Releases/hashed/** -text

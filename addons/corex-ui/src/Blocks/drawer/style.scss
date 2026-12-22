@@ -1,0 +1,70 @@
+/* stylelint-disable @stylistic/max-line-length -- existing module documentation */
+
+/**
+ * corex/drawer: a button and a panel on one side of the window that holds any blocks (spec 136, design D-2).
+ * Token-only, logical properties: the start is the left of a page read left to right and the right of one read right to
+ * left. The panel's parts are shared (`shared/_dialog-panel.scss`): here are its place, its edge, its corners and how it
+ * comes in.
+ *
+ * 384px wide, or the window less 48px, so a strip of the page shows beside it to press; as tall as the window. Its edge
+ * and its round corners are on its inner side. It comes in from 24px beyond the edge it is on and from clear, over the
+ * kit's slow step; its scrim is there at once, and it closes at once.
+ *
+ * It comes in by a logical margin: `translateX` is to the right whichever way the page reads (DECISIONS #315).
+ */
+/* stylelint-enable @stylistic/max-line-length */
+@use "../shared/dialog-panel" as *;
+
+$edge: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--border);
+$corner: var(--wp--custom--radius--lg);
+$beyond-its-edge: calc(-1 * #{$space-40});
+
+.corex-drawer {
+	margin: 0;
+	block-size: 100%;
+	max-block-size: 100%;
+	border: 0;
+}
+
+.corex-drawer--end {
+	margin-inline-start: auto;
+	border-inline-start: $edge;
+	border-start-start-radius: $corner;
+	border-end-start-radius: $corner;
+}
+
+.corex-drawer--start {
+	margin-inline-end: auto;
+	border-inline-end: $edge;
+	border-start-end-radius: $corner;
+	border-end-end-radius: $corner;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+
+	.corex-drawer--end[open] {
+		animation: corex-drawer-in-end var(--wp--custom--motion--duration--slow) var(--wp--custom--motion--easing--standard);
+	}
+
+	.corex-drawer--start[open] {
+		animation: corex-drawer-in-start var(--wp--custom--motion--duration--slow) var(--wp--custom--motion--easing--standard);
+	}
+}
+
+@keyframes corex-drawer-in-end {
+
+	from {
+		opacity: 0;
+		margin-inline-end: $beyond-its-edge;
+	}
+}
+
+@keyframes corex-drawer-in-start {
+
+	from {
+		opacity: 0;
+		margin-inline-start: $beyond-its-edge;
+	}
+}
+
+@include dialog-panel("corex-drawer", $inline-size: 24rem, $clear: $space-60);

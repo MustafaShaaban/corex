@@ -1,0 +1,33 @@
+{
+	"prefix": "corex-modal",
+	"attributes": { "title": "Visit our studio", "triggerLabel": "See where we are" },
+	"innerBlocks": [
+		{
+			"name": "core/paragraph",
+			"attributes": {},
+			"innerHTML": "<p>Sunday to Thursday, ten to five.</p>"
+		}
+	],
+	"tree": [
+		{ "tag": "button", "classes": [ "corex-modal__trigger" ] },
+		{
+			"tag": "dialog",
+			"classes": [ "corex-modal" ],
+			"children": [
+				{
+					"tag": "div",
+					"classes": [ "corex-modal__header" ],
+					"children": [
+						{ "tag": "h2", "classes": [ "corex-modal__title" ] },
+						{
+							"tag": "button",
+							"classes": [ "corex-modal__close" ],
+							"children": [ { "tag": "svg", "classes": [ "corex-modal__cross" ] } ]
+						}
+					]
+				},
+				{ "tag": "div", "classes": [ "corex-modal__body" ] }
+			]
+		}
+	]
+}

@@ -1,0 +1,812 @@
+/* CoreX Submissions Inbox (spec 068). Token-only, responsive, RTL-safe. */
+
+/*
+ * One column that takes the width it is given. As an `auto` track it grew to
+ * its widest child's minimum, so the filter row pushed the whole inbox past
+ * the window and the clipped part could not be scrolled to.
+ */
+.corex-admin .corex-inbox {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--corex-admin-space-lg);
+	min-inline-size: 0;
+}
+
+.corex-admin .corex-inbox__header,
+.corex-admin .corex-inbox-retention > header {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--corex-admin-space-md);
+}
+
+.corex-admin .corex-inbox__header h2,
+.corex-admin .corex-inbox-retention h2 {
+	margin-block: 0;
+	color: var(--corex-admin-text);
+	font-size: var(--corex-admin-font-xl);
+}
+
+.corex-admin .corex-inbox__header p,
+.corex-admin .corex-inbox-retention p {
+	margin-block: var(--corex-admin-space-2xs) 0;
+	color: var(--corex-admin-text-muted);
+}
+
+/* The eyebrow, the title, and the count are one stack, so the stack owns
+   their rhythm. Per-element margins produced a compressed block that also
+   collapsed differently once a translation wrapped a line; a grid gap cannot
+   collapse and does not care how tall a line is. */
+.corex-admin .corex-inbox__heading {
+	display: grid;
+	gap: var(--corex-admin-space-xs);
+	min-inline-size: 0;
+}
+
+/* Zeroed because the gap above is now the only source of separation — leaving
+   both would add the two together and reintroduce the drift this fixes. */
+.corex-admin .corex-inbox__heading > p {
+	margin-block: 0;
+}
+
+.corex-admin .corex-inbox__eyebrow {
+	color: var(--corex-admin-action);
+	font-size: var(--corex-admin-font-xs);
+	font-weight: 700;
+	letter-spacing: var(--corex-admin-letter-wide);
+	line-height: var(--corex-admin-line-tight);
+	text-transform: uppercase;
+}
+
+.corex-admin .corex-inbox__count {
+	font-size: var(--corex-admin-font-sm);
+	line-height: var(--corex-admin-line-tight);
+}
+
+.corex-admin .corex-inbox__notice {
+	padding: var(--corex-admin-space-md);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
+	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-success);
+	border-radius: var(--corex-admin-radius-sm);
+	background: var(--corex-admin-surface);
+}
+
+.corex-admin .corex-inbox__notice.is-error {
+	border-inline-start-color: var(--corex-admin-error);
+}
+
+/*
+ * The filters are laid out by the width of their own panel. A breakpoint on
+ * the window cannot do it: the content column is narrower than the window by
+ * two sidebars. So the panel is a container and the grid inside it asks how
+ * wide that is.
+ *
+ * Search has the first row. Under it, form, status and owner, then the date
+ * range, which is one item so that "From" and "To" are never parted. Left to
+ * wrap freely, "To" fell onto a row of its own.
+ *
+ * The range is two fifths of the row, as two of five columns were, and never
+ * narrower than its two dates side by side need: a date field is as wide as
+ * its date, so a column too narrow for it is not an option.
+ */
+.corex-admin .corex-inbox__filters {
+	container-type: inline-size;
+	padding: var(--corex-admin-space-md);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
+	border-radius: var(--corex-admin-radius-md);
+	background: var(--corex-admin-surface);
+}
+
+.corex-admin .corex-inbox__filter-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(max-content, 2fr);
+	gap: var(--corex-admin-space-sm);
+}
+
+.corex-admin .corex-inbox__filters .is-wide {
+	grid-column: 1 / -1;
+}
+
+/*
+ * "From" and "To" share a line while both dates fit on it, and "To" goes under
+ * "From" when they do not: on a phone, or with the text made larger. A grid of
+ * two columns kept them side by side at any width, so each field spilled out
+ * of its half and its label lay over the other's.
+ */
+.corex-admin .corex-inbox__dates {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--corex-admin-space-sm);
+}
+
+.corex-admin .corex-inbox__dates > label {
+	flex: 1 1 0;
+}
+
+@container (max-width: 44rem) { /* corex-token-allow: the filter panel's own width */
+	.corex-admin .corex-inbox__filter-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	/* Owner, the odd one of three, and the range, which is two fields: each
+	   a row of its own, not half a row beside nothing or a field in half. */
+	.corex-admin .corex-inbox__owner,
+	.corex-admin .corex-inbox__dates {
+		grid-column: 1 / -1;
+	}
+}
+
+@container (max-width: 24rem) { /* corex-token-allow: the filter panel's own width */
+	.corex-admin .corex-inbox__filter-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+.corex-admin .corex-inbox__filters label,
+.corex-admin .corex-inbox__drawer label,
+.corex-admin .corex-inbox-retention label {
+	display: grid;
+	gap: var(--corex-admin-space-2xs);
+	color: var(--corex-admin-text);
+	font-size: var(--corex-admin-font-sm);
+	font-weight: 600;
+}
+
+.corex-admin .corex-inbox__filters .is-check {
+	display: flex;
+	align-items: center;
+	gap: var(--corex-admin-space-xs);
+	grid-column: 1 / -1;
+}
+
+/* WordPress lifts a checkbox four pixels, for a line of text. In a row that
+   centres its items, that puts it above the words beside it. */
+.corex-admin .corex-inbox__filters .is-check input {
+	margin: 0;
+}
+
+.corex-admin .corex-inbox input:not([type="checkbox"], [type="radio"]),
+.corex-admin .corex-inbox textarea,
+.corex-admin .corex-inbox-retention input[type="number"] {
+	inline-size: 100%;
+	min-block-size: var(--corex-admin-control-height);
+	color: var(--corex-admin-text);
+	background: var(--corex-admin-surface);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
+	border-radius: var(--corex-admin-radius-sm);
+}
+
+/*
+ * One height and one inner padding for every text control here. They came out
+ * at 50, 47 and 54 pixels beside selects of 40, with 16, 2 and 16 pixels of
+ * padding, because each input type brought its own from WordPress.
+ */
+.corex-admin .corex-inbox input:not([type="checkbox"], [type="radio"]) {
+	box-sizing: border-box;
+	block-size: var(--corex-admin-control-height);
+	padding-block: 0;
+	padding-inline: var(--corex-admin-space-sm);
+}
+
+.corex-admin .corex-inbox textarea {
+	min-block-size: calc(var(--corex-admin-control-height) * 2);
+	resize: vertical;
+}
+
+.corex-admin .corex-inbox__bulk {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--corex-admin-space-sm);
+	padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);
+	color: var(--corex-admin-text);
+	background: var(--corex-admin-surface-raised);
+	border-radius: var(--corex-admin-radius-md);
+}
+
+.corex-admin .corex-inbox__bulk .corex-select,
+/* stylelint-disable-next-line no-descending-specificity */
+.corex-admin .corex-inbox__bulk input {
+	inline-size: auto;
+	min-inline-size: 9rem;
+}
+
+/* A grid item's automatic minimum size is its content's, so `overflow-x: auto`
+   alone did not stop the wide table stretching this container past the
+   viewport — it just gave it a scrollbar it was too wide to need. Visible in
+   RTL at narrow widths, where the overflow runs off the start edge and the
+   page itself scrolls sideways. */
+.corex-admin .corex-inbox__table-wrap {
+	min-inline-size: 0;
+	overflow-x: auto;
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
+	border-radius: var(--corex-admin-radius-md);
+	background: var(--corex-admin-surface);
+	box-shadow: var(--corex-admin-shadow-sm);
+}
+
+.corex-admin .corex-inbox__table {
+	inline-size: 100%;
+	border-collapse: collapse;
+	color: var(--corex-admin-text);
+}
+
+.corex-admin .corex-inbox__table th,
+.corex-admin .corex-inbox__table td {
+	padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);
+	border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border);
+	text-align: start;
+	vertical-align: middle;
+	white-space: nowrap;
+}
+
+.corex-admin .corex-inbox__table th {
+	color: var(--corex-admin-text-muted);
+	background: var(--corex-admin-surface-alt);
+	font-size: var(--corex-admin-font-xs);
+	text-transform: uppercase;
+}
+
+/*
+ * Any cell of a row opens its submission. The row's one button is stretched
+ * over the whole row, so there is one control and one keyboard stop. Anything
+ * interactive added to a row has to be lifted above that area, as the checkbox
+ * cell is.
+ */
+.corex-admin .corex-inbox__table tbody tr {
+	position: relative;
+	cursor: pointer;
+}
+
+/* On the heading cell too, or its checkbox stands two pixels off the column. */
+.corex-admin .corex-inbox__table th:first-child,
+.corex-admin .corex-inbox__table td:first-child {
+	border-inline-start: var(--corex-admin-space-2xs) solid transparent;
+}
+
+.corex-admin .corex-inbox__table tr.is-unread td {
+	background: color-mix(in srgb, var(--corex-admin-info) 6%, var(--corex-admin-surface));
+}
+
+.corex-admin .corex-inbox__table tbody tr:hover td,
+.corex-admin .corex-inbox__table tbody tr:focus-within td {
+	background: var(--corex-admin-surface-alt);
+}
+
+/* The open row: a tint, and a leading-edge bar, so not colour alone. */
+.corex-admin .corex-inbox__table tbody tr.is-open td {
+	background: color-mix(in srgb, var(--corex-admin-action) 8%, var(--corex-admin-surface));
+}
+
+.corex-admin .corex-inbox__table tbody tr.is-open td:first-child {
+	border-inline-start-color: var(--corex-admin-action);
+}
+
+.corex-admin .corex-inbox__select-cell {
+	position: relative;
+	z-index: 1;
+	cursor: default;
+}
+
+/* A measure for the sender: a long address is cut with an ellipsis, not run
+   under the next column. The pane shows it whole. */
+.corex-admin .corex-inbox__row-button {
+	display: grid;
+	grid-template-columns: var(--corex-admin-space-md) minmax(0, 1fr);
+	row-gap: var(--corex-admin-space-2xs);
+	inline-size: 100%;
+	min-inline-size: 12rem;
+	max-inline-size: 20rem;
+	padding: 0;
+	color: var(--corex-admin-text);
+	background: transparent;
+	border: 0;
+	text-align: start;
+	cursor: pointer;
+}
+
+.corex-admin .corex-inbox__row-button::after {
+	content: "";
+	position: absolute;
+	inset: 0;
+}
+
+/* The focus ring belongs to the row the button stands for. Drawn on the row,
+   it is not cut by the checkbox cell lifted above the button's hit area. */
+.corex-admin .corex-inbox__row-button:focus-visible {
+	outline: none;
+}
+
+.corex-admin .corex-inbox__table tbody tr:has(.corex-inbox__row-button:focus-visible) {
+	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
+	outline-offset: calc(-1 * var(--corex-admin-focus-width));
+}
+
+.corex-admin .corex-inbox__row-button > * {
+	grid-column: 2;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+
+.corex-admin .corex-inbox__row-button small {
+	color: var(--corex-admin-text-muted);
+}
+
+.corex-admin .corex-inbox__row-button em {
+	inline-size: fit-content;
+	padding-inline: var(--corex-admin-space-xs);
+	color: var(--corex-admin-warning);
+	background: var(--corex-admin-warning-soft);
+	border-radius: var(--corex-admin-radius-pill);
+	font-size: var(--corex-admin-font-xs);
+	font-style: normal;
+}
+
+.corex-admin .corex-inbox__row-button > .corex-inbox__unread {
+	grid-column: 1;
+	grid-row: 1;
+	align-self: center;
+	inline-size: var(--corex-admin-space-xs);
+	block-size: var(--corex-admin-space-xs);
+	background: var(--corex-admin-info);
+	border-radius: var(--corex-admin-radius-pill);
+}
+
+.corex-admin tr:not(.is-unread) .corex-inbox__unread {
+	display: none;
+}
+
+.corex-admin .corex-inbox__status {
+	display: inline-flex;
+	padding: var(--corex-admin-space-2xs) var(--corex-admin-space-xs);
+	color: var(--corex-admin-text);
+	background: var(--corex-admin-surface-raised);
+	border-radius: var(--corex-admin-radius-pill);
+	font-size: var(--corex-admin-font-xs);
+	font-weight: 700;
+}
+
+.corex-admin .corex-inbox__status.is-new,
+.corex-admin .corex-inbox__status.is-in_progress {
+	color: var(--corex-admin-info);
+	background: var(--corex-admin-info-soft);
+}
+
+.corex-admin .corex-inbox__status.is-replied,
+.corex-admin .corex-inbox__status.is-closed {
+	color: var(--corex-admin-success);
+	background: var(--corex-admin-success-soft);
+}
+
+.corex-admin .corex-inbox__status.is-spam {
+	color: var(--corex-admin-error);
+	background: var(--corex-admin-error-soft);
+}
+
+/* Notification-delivery badge: icon + text so the state never relies on
+   colour alone. */
+.corex-admin .corex-inbox__delivery {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--corex-admin-space-2xs);
+	color: var(--corex-admin-text);
+	font-size: var(--corex-admin-font-xs);
+	font-weight: 600;
+}
+
+.corex-admin .corex-inbox__delivery .dashicons {
+	inline-size: 1em;
+	block-size: 1em;
+	font-size: 1em; /* corex-token-allow: icon glyph scales with its label, not a design size */
+}
+
+.corex-admin .corex-inbox__delivery.is-success {
+	color: var(--corex-admin-success);
+}
+
+.corex-admin .corex-inbox__delivery.is-warning {
+	color: var(--corex-admin-warning);
+}
+
+.corex-admin .corex-inbox__delivery.is-info {
+	color: var(--corex-admin-info);
+}
+
+.corex-admin .corex-inbox__delivery.is-neutral {
+	color: var(--corex-admin-text-muted);
+}
+
+.corex-admin .corex-inbox__pagination,
+.corex-admin .corex-inbox__modal-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: var(--corex-admin-space-sm);
+}
+
+.corex-admin .corex-inbox__pagination span {
+	margin-inline-end: auto;
+	color: var(--corex-admin-text-muted);
+}
+
+.corex-admin .corex-inbox__state {
+	display: grid;
+	place-items: center;
+	gap: var(--corex-admin-space-sm);
+	min-block-size: 12rem;
+	padding: var(--corex-admin-space-xl);
+	text-align: center;
+	border: var(--corex-admin-border-width) dashed var(--corex-admin-border);
+	border-radius: var(--corex-admin-radius-md);
+}
+
+/*
+ * The detail pane (spec 103): one submission, in the order it is read. It is a
+ * drawer form of the shared dialog, which gives it its position, its header
+ * and its scrolling. Everything here is what is inside.
+ */
+.corex-admin .corex-pane p,
+.corex-admin .corex-pane h3,
+.corex-admin .corex-pane h4 {
+	margin: 0;
+}
+
+/* A rule and the same space above every part after the first. */
+.corex-admin .corex-pane .corex-dialog__body > * + * {
+	padding-block-start: var(--corex-admin-space-lg);
+	border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border);
+}
+
+.corex-admin .corex-pane__waiting {
+	display: flex;
+	align-items: center;
+	gap: var(--corex-admin-space-sm);
+	color: var(--corex-admin-text-muted);
+}
+
+.corex-admin .corex-pane__header {
+	display: grid;
+	gap: var(--corex-admin-space-xs);
+}
+
+.corex-admin .corex-pane__contact,
+.corex-admin .corex-pane__identity,
+.corex-admin .corex-pane__state,
+.corex-admin .corex-pane__delivery {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--corex-admin-space-2xs) var(--corex-admin-space-md);
+}
+
+.corex-admin .corex-pane__contact a {
+	overflow-wrap: anywhere;
+}
+
+/* "Mark unread" is a line of text, and still something a finger has to hit.
+   This is the smallest target WCAG 2.2 accepts (2.5.8). */
+.corex-admin .corex-pane__state .components-button.is-link {
+	min-block-size: var(--corex-admin-space-lg);
+}
+
+.corex-admin .corex-pane__identity,
+.corex-admin .corex-pane__read,
+.corex-admin .corex-pane__muted {
+	color: var(--corex-admin-text-muted);
+	font-size: var(--corex-admin-font-sm);
+}
+
+.corex-admin .corex-pane__section {
+	display: grid;
+	gap: var(--corex-admin-space-sm);
+}
+
+.corex-admin .corex-pane__section h3 {
+	color: var(--corex-admin-text);
+	font-size: var(--corex-admin-font-md);
+}
+
+/* A question above its answer: a question is a sentence, and a narrow column
+   beside the answer broke it over four lines. */
+.corex-admin .corex-pane__fields {
+	display: grid;
+	gap: var(--corex-admin-space-sm);
+	margin: 0;
+}
+
+.corex-admin .corex-pane__fields > div {
+	display: grid;
+	gap: var(--corex-admin-space-2xs);
+}
+
+.corex-admin .corex-pane__fields dt {
+	color: var(--corex-admin-text-muted);
+	font-size: var(--corex-admin-font-sm);
+	font-weight: 600;
+}
+
+/* The answer is what the pane is opened for, so it is the larger of the two. */
+.corex-admin .corex-pane__fields dd {
+	margin: 0;
+	color: var(--corex-admin-text);
+	font-size: var(--corex-admin-font-md);
+	line-height: var(--corex-admin-line-normal);
+	overflow-wrap: anywhere;
+	white-space: pre-wrap;
+}
+
+.corex-admin .corex-pane__triage {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+	gap: var(--corex-admin-space-sm);
+}
+
+.corex-admin .corex-pane__actions {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: var(--corex-admin-space-sm);
+}
+
+.corex-admin .corex-pane__timeline,
+.corex-admin .corex-pane__emails {
+	display: grid;
+	gap: var(--corex-admin-space-sm);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.corex-admin .corex-pane__timeline li {
+	display: grid;
+	gap: var(--corex-admin-space-2xs);
+	margin: 0;
+	padding-inline-start: var(--corex-admin-space-md);
+	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-border);
+}
+
+.corex-admin .corex-pane__timeline small {
+	color: var(--corex-admin-text-muted);
+}
+
+.corex-admin .corex-pane__emails li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--corex-admin-space-sm);
+	margin: 0;
+}
+
+.corex-admin .corex-pane__log {
+	margin: 0;
+	padding: var(--corex-admin-space-sm);
+	overflow: auto;
+	background: var(--corex-admin-surface-alt);
+	border-radius: var(--corex-admin-radius-sm);
+}
+
+.corex-admin .corex-pane__more > summary {
+	color: var(--corex-admin-text);
+	font-size: var(--corex-admin-font-md);
+	font-weight: 600;
+	cursor: pointer;
+}
+
+.corex-admin .corex-pane__more > summary:focus-visible {
+	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
+	outline-offset: var(--corex-admin-focus-offset);
+}
+
+.corex-admin .corex-pane__more[open] > summary {
+	margin-block-end: var(--corex-admin-space-sm);
+}
+
+.corex-admin .corex-pane__group {
+	display: grid;
+	gap: var(--corex-admin-space-xs);
+}
+
+.corex-admin .corex-pane__group + .corex-pane__group {
+	margin-block-start: var(--corex-admin-space-md);
+}
+
+.corex-admin .corex-pane__group h4 {
+	color: var(--corex-admin-text-muted);
+	font-size: var(--corex-admin-font-xs);
+	letter-spacing: var(--corex-admin-letter-wide);
+	text-transform: uppercase;
+}
+
+.corex-admin .corex-pane__facts {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--corex-admin-space-2xs) var(--corex-admin-space-md);
+	color: var(--corex-admin-text-muted);
+	font-size: var(--corex-admin-font-xs);
+}
+
+.corex-admin .corex-inbox-retention {
+	display: grid;
+	gap: var(--corex-admin-space-md);
+	margin-block-start: var(--corex-admin-space-xl);
+	padding: var(--corex-admin-space-lg);
+}
+
+.corex-admin .corex-inbox-retention form {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: var(--corex-admin-space-sm);
+}
+
+.corex-admin .corex-inbox-retention__apply {
+	padding-block-start: var(--corex-admin-space-md);
+	border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border);
+}
+
+
+@media (max-width: 480px) { /* corex-token-allow: compact mobile breakpoint */
+	.corex-admin .corex-inbox__header,
+	.corex-admin .corex-inbox__bulk,
+	.corex-admin .corex-inbox-retention form {
+		align-items: stretch;
+		flex-direction: column;
+	}
+}
+
+/*
+ * The inbox and its trash (spec 105): two views of one list, chosen by two
+ * buttons that say which is pressed. Not tabs: what is under them is the same
+ * filters and the same table.
+ */
+.corex-admin .corex-inbox__views {
+	display: inline-flex;
+	justify-self: start;
+	gap: var(--corex-admin-space-2xs);
+	padding: var(--corex-admin-space-2xs);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
+	border-radius: var(--corex-admin-radius-md);
+	background: var(--corex-admin-surface);
+}
+
+.corex-admin .corex-inbox__view {
+	min-block-size: var(--corex-admin-control-height);
+	padding-block: 0;
+	padding-inline: var(--corex-admin-space-md);
+	border: 0;
+	border-radius: var(--corex-admin-radius-sm);
+	color: var(--corex-admin-text-muted);
+	background: transparent;
+	font: inherit;
+	font-size: var(--corex-admin-font-sm);
+	cursor: pointer;
+}
+
+.corex-admin .corex-inbox__view[aria-pressed="true"] {
+	color: var(--corex-admin-text);
+	background: var(--corex-admin-surface-raised);
+	font-weight: 600;
+}
+
+.corex-admin .corex-inbox__view:focus-visible {
+	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
+	outline-offset: var(--corex-admin-focus-offset);
+}
+
+/* A notice with something to do beside what it says: "Undo". */
+.corex-admin .corex-inbox__notice {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--corex-admin-space-sm) var(--corex-admin-space-md);
+}
+
+/* Who moved a submission to the trash, and the day it will be deleted for
+   good, under when it was moved. They wrap inside the width the date above
+   them takes: on one line each they made the column 150 pixels wider than
+   the table had. */
+.corex-admin .corex-inbox__trashed small {
+	display: block;
+	color: var(--corex-admin-text-muted);
+	font-size: var(--corex-admin-font-xs);
+	white-space: normal;
+}
+
+/* The line a trashed submission's pane opens with. */
+.corex-admin .corex-pane__trash {
+	display: grid;
+	justify-items: start;
+	gap: var(--corex-admin-space-sm);
+	padding: var(--corex-admin-space-md);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
+	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning);
+	border-radius: var(--corex-admin-radius-sm);
+	background: var(--corex-admin-surface);
+}
+
+.corex-admin .corex-pane__trash p {
+	margin: 0;
+}
+
+/* A trashed submission's two actions, side by side. */
+.corex-admin .corex-pane__trash-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--corex-admin-space-sm);
+}
+
+/*
+ * The confirmation before a permanent delete (spec 105): what goes, a note
+ * about copies, and the box that has to be ticked. One distance between its
+ * parts, none of it from a paragraph's own margin.
+ */
+.corex-admin .corex-inbox__deletion {
+	display: grid;
+	gap: var(--corex-admin-space-md);
+}
+
+.corex-admin .corex-inbox__deletion p,
+.corex-admin .corex-inbox__deletion ul {
+	margin: 0;
+}
+
+.corex-admin .corex-inbox__deletion ul {
+	padding-inline-start: var(--corex-admin-space-lg);
+	list-style: disc;
+}
+
+.corex-admin .corex-inbox__deletion li {
+	margin-block: var(--corex-admin-space-2xs) 0;
+}
+
+.corex-admin .corex-inbox__deletion-note {
+	color: var(--corex-admin-text-muted);
+	font-size: var(--corex-admin-font-sm);
+}
+
+.corex-admin .corex-inbox__acknowledge {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--corex-admin-space-sm);
+	padding: var(--corex-admin-space-md);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
+	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning);
+	border-radius: var(--corex-admin-radius-sm);
+	background: var(--corex-admin-surface);
+}
+
+.corex-admin .corex-inbox__acknowledge input {
+	margin: 0;
+	flex: none;
+}
+
+/* The box stands in a box one line of its label tall, centred in it,
+   so it is level with the first line at any line height (right to left
+   reads at 1.8, spec 121) and any box size. */
+.corex-admin .corex-inbox__acknowledge-box {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	block-size: 1lh;
+}
+
+.corex-admin .corex-inbox__acknowledge label {
+	font-weight: 600;
+}
+
+/* The label and the box measure one line alike, the row's: right to left
+   gives a label its own line height, which the box would not share. */
+.corex-admin .corex-inbox__acknowledge :is(label, .corex-inbox__acknowledge-box) {
+	line-height: inherit;
+}
+
+/* How long the trash keeps a submission, said once above its table. */
+.corex-admin .corex-inbox__trash-keeps {
+	margin: 0;
+	color: var(--corex-admin-text-muted);
+	font-size: var(--corex-admin-font-sm);
+}

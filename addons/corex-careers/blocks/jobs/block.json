@@ -1,0 +1,23 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "corex/jobs",
+	"title": "Corex Jobs",
+	"category": "corex",
+	"icon": "businessperson",
+	"description": "A list of open positions as accessible cards (dynamic, bounded).",
+	"textdomain": "corex",
+	"attributes": {
+		"count": { "type": "number", "default": 10 }
+	},
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"align": ["wide", "full"],
+		"spacing": { "margin": ["top", "bottom"], "padding": ["vertical", "horizontal"] },
+		"color": { "background": true, "text": true }
+	},
+	"editorScript": "file:./index.js",
+	"style": "file:./style-index.css",
+	"corex": { "renderer": "Corex\\Careers\\Block\\JobsRenderer", "editor": "records" }
+}

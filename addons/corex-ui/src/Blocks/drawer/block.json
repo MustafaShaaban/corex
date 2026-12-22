@@ -1,0 +1,21 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "corex/drawer",
+	"title": "Corex Drawer",
+	"category": "corex",
+	"icon": "align-pull-right",
+	"description": "A button that opens a panel on one side of the window, holding any blocks: text, an image, a form, a video.",
+	"textdomain": "corex",
+	"attributes": {
+		"title": { "type": "string", "default": "" },
+		"triggerLabel": { "type": "string", "default": "" },
+		"content": { "type": "string", "default": "" },
+		"side": { "type": "string", "default": "end" }
+	},
+	"supports": { "html": false, "anchor": true, "spacing": { "margin": ["top", "bottom"] } },
+	"editorScript": "file:./index.js",
+	"viewScript": "file:./view.js",
+	"style": "file:./style-index.css",
+	"corex": { "renderer": "Corex\\Ui\\Blocks\\DrawerRenderer", "editor": "in-place" }
+}

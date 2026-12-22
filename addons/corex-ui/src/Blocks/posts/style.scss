@@ -1,0 +1,51 @@
+/**
+ * Corex Posts — token-only, logical CSS (RTL-correct), conditional asset.
+ * Compiled by @wordpress/scripts; loaded only when the block renders.
+ */
+.corex-posts {
+	display: grid;
+
+	/* 16rem is a functional responsive grid track (layout structure), not a design
+	   token — colors/spacing/fonts below all resolve from theme.json. */
+	grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+	gap: var(--wp--preset--spacing--50);
+}
+
+.corex-posts__item {
+	padding: var(--wp--preset--spacing--50);
+	background-color: var(--wp--preset--color--surface);
+	box-shadow: var(--wp--preset--shadow--md);
+	border-radius: var(--wp--custom--radius--md);
+	text-align: start;
+}
+
+.corex-posts__title {
+	font-size: var(--wp--preset--font-size--lg);
+	color: var(--wp--preset--color--ink);
+	margin-block: 0;
+}
+
+.corex-posts__empty {
+	color: var(--wp--preset--color--ink);
+	text-align: start;
+}
+
+// A text colour chosen in the editor (spec 136, FR-008). Written on the
+// class WordPress gives both the page's root and the editor's wrapper,
+// so a preview drawn inside the wrapper takes it too. The headings, the
+// text and the links take the chosen colour, as core's paragraph does.
+// The cards drop their surface, so the text sits on the background it
+// was chosen against.
+.wp-block-corex-posts.has-text-color {
+
+	:where(h1, h2, h3, h4, h5, h6),
+	a:where(:not(.wp-element-button)),
+	.corex-posts__empty,
+	.corex-posts__title {
+		color: inherit;
+	}
+
+	.corex-posts__item {
+		background-color: transparent;
+	}
+}

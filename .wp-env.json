@@ -1,0 +1,24 @@
+{
+    "$schema": "https://raw.githubusercontent.com/WordPress/gutenberg/trunk/schemas/json/wp-env.json",
+    "core": "WordPress/WordPress#master",
+    "phpVersion": "8.3",
+    "plugins": [
+        "./plugins/corex-core",
+        "./plugins/corex-blocks",
+        "./plugins/corex-config",
+        "./plugins/corex-forms"
+    ],
+    "mappings": {
+        "wp-content/themes/corex": "./theme",
+        "wp-content/vendor": "./vendor",
+        "wp-content/composer.json": "./composer.json",
+        "wp-content/composer.lock": "./composer.lock",
+        "wp-content/packages/cli": "./packages/cli",
+        "wp-content/addons": "./addons"
+    },
+    "config": {
+        "WP_DEBUG": true,
+        "WP_DEBUG_LOG": true,
+        "SCRIPT_DEBUG": true
+    }
+}
