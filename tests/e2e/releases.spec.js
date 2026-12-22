@@ -39,7 +39,9 @@ const SPACE_LG = 24;
 
 /**
  * A card's inner space: less on a phone (design/handoffs/admin-redesign.md, "Card").
- * @param width
+ *
+ * @param {number} width The window's width.
+ * @return {number} The space in pixels.
  */
 const cardSpaceAt = ( width ) => ( width <= 782 ? 16 : 20 );
 const BORDER = 1;
