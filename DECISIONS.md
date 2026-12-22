@@ -22327,6 +22327,33 @@ The two header patterns that hold a raw HTML search get WordPress's Search block
 The one search overlay with its keyboard shortcut is US-NAV-09 (R4.1) and is not built here. Headers saved earlier
 keep the raw search and the script that opens it. Blackstone's header has no search (its decision 6).
 
+## #700 -- The model table runs without Fable: Opus for judgment, specs and both reviews
+
+**Date:** 2026-11-23. **Decided:** by the owner, in session (in Arabic): each kind of work runs on the Claude model and
+effort that fits it, Opus where Opus is needed and Haiku or another model elsewhere, after his Fable allowance ran
+out and the four gap programme sessions, all set to Fable, stopped. Changes the model column of #621's table only; the loop,
+the agents and the gates are unchanged.
+
+- **Opus, high** for what Fable did in the main session: grilling, specs, architecture, final judgment on a diff,
+  Claude Design work. **xhigh** for a security fix, a release or a data migration. A new row gives routine steps
+  (merging `main` into a branch, re-running CI, PROGRESS and handoff lines) **Opus, low**, medium when a merge
+  conflicts.
+- `corex-reviewer` runs on **Opus, xhigh**; `corex-ui-reviewer` on **Opus, high** (their agent files say so, so
+  a spawn no longer names a model that cannot run). Builder Opus medium, tester Sonnet medium, scout Haiku low and
+  Codex as the second reviewer stay.
+- The review's independence now rests on the reviewer being its own agent given the code and the spec (never the
+  builder's conclusion), on the other vendor's review, and on the reviewer running at a higher effort than the
+  builder (xhigh against medium or high); no longer on a different model.
+- `make:site`'s `AGENTS.md` stub (`packages/cli/stubs/site/AGENTS.md.stub`) gives client sites the same models,
+  and its test follows: `SiteScaffolderTest.php` holds the stub to the agent files, so they change together. Only
+  the model cells change; spec 135's open slice 3 edits other lines of both files.
+- **Numbers:** #700 sits just past spec 137's range (#690 to #699, #652); wave 2's ranges start at #701.
+
+*Not chosen.* Keeping Fable in the table for when it returns: a row that cannot run stops every session that
+follows it, which is what happened on 2026-11-22. Max effort for the reviewer to make up for the shared model: the
+owner keeps max for one task he names. Sonnet for the reviewer: the review is the gate the owner relies on most,
+and it stays on the strongest model that runs.
+
 ## #696 -- The header system's drawings are approved (spec 137)
 
 **Date:** 2026-11-22. **Spec:** 137, slices 2, 4 and 5. **Decided:** by the owner, in session, in three steps, each
@@ -23833,3 +23860,93 @@ and one Opus review (Codex is paused until about 2026-12-16); the owner can over
   2.9:1 between the two, as the old tabs always did; a marker (an underline in the primary colour) needs a design
   and covers both shapes. The tab list has no accessible name (the WAI-ARIA pattern suggests one, WCAG does not
   require it). The block registrar makes every view script depend on `wp-i18n`, so this string-free one loads it.
+
+## #749 -- The 2026-12-22 dependency advisories: six closed by patched releases, `glob` 7's exception deleted
+
+**Date:** 2026-12-22. **Policy:** `SECURITY.md`, "Dependency advisories"; spec 056's order (fix what is compatible,
+bound the rest). **Decided:** by the wave 1 session.
+
+- **Ship to sites:** `setasign/fpdi` 2.6.8 to 2.6.12 (PKSA-1fxj-39k4-szvc, PKSA-f9nt-2wxy-64rf: memory exhaustion and an
+  endless loop on a crafted PDF; `mpdf` asks for `^2.1`) and `vlucas/phpdotenv` 5.7.0 to 5.8.1 (PKSA-z26z-pvg7-6wn1,
+  PKSA-w814-cy5q-nwjc: excessive processor time on crafted `.env` values; `^5.6`). No constraint changed and nothing
+  else moved in the Composer lock.
+- **Build and test tooling only:** `semver` (GHSA-rfgr-cjwv-66j6, moderate), each copy to the patched release of its own
+  major (5.7.3, 6.3.2, 7.8.6); `parse5` (GHSA-wp8c-jm64-5g84, high; fixed in 8.1.1 only).
+- **`parse5` in the root is an override, `^8.1.1`.** Its one user there is `jsdom` 26, which Jest's environment pins and
+  which asks for `parse5` 7. `parse5` 8 is an ES module that `jsdom` loads with `require()`, which Node 22 (CI, and the
+  root's `engines`) allows. Tested, not assumed: the whole Jest suite runs on it. The docs site needed no override:
+  newer releases of `hast-util-from-html` and `hast-util-raw` ask for `parse5` 8 themselves. Remove the override when
+  Jest's environment takes a `jsdom` that asks for `parse5` 8.
+- **`glob` 7's exception (#732) is deleted, not renewed:** the advisory was narrowed to 14.0.0 to 14.0.5, so the gate
+  called the exception stale. The policy file now holds none.
+- **Not done:** the built files were not compared byte for byte with `main`'s, as #734 did. No package that a build of
+  the blocks runs through changed its major.
+
+## #750 -- Spec 136 slice 7: carousel slides hold blocks, and a carousel moves only its own row
+
+**Date:** 2026-12-22. **Spec:** 136 slice 7 (FR-036, FR-039), on #672 and #675. **Decided:** by the wave 1 session on the
+builder's proposals. Built and reviewed by Claude agents; Codex is paused.
+
+- **A slide prints before its carousel**, which alone knows how many slides print. So a slide is drawn with its label
+  and index empty and the carousel fills them in. A carousel inside a slide has numbered its own by then.
+- **A slide that draws nothing** (blank paragraphs included) is neither printed nor counted, as an empty old slide was.
+- **Old slides migrate one to one.** One with no text stays as an empty slide, as in the accordion: nothing is lost and
+  the page still skips it. A new carousel starts with two slides, the fewest its arrows can move between.
+- **In the editor** arrows and dots go to a slide by selecting it, which scrolls it into view. `corex/slide` has no
+  attribute of its own; it supports an anchor and a block margin (FR-004, FR-007).
+- **Per-view rules reach a carousel's own slides only** and keep their old weight through `:where()`, so a site's own
+  rules still win.
+- **A carousel scrolls its own row by a measured distance, never `scrollIntoView`.** That call scrolls every ancestor:
+  measured, an Autoplay carousel below the fold took `scrollY` from 0 to 1993 in 6.5 seconds, and an inner carousel
+  moved the outer one. An old defect, fixed here because nesting rests on it.
+- **The marked dot is the first slide at least 60% in view.** A slide gone to stays current until a person acts on the
+  row, so the arrows reach the last slides where the row cannot scroll further. A scroll that comes from neither (find
+  in page) leaves the old dot marked.
+- **The row keeps room for the focus ring**, taken back by an equal negative margin, and gives up the room at its sides
+  where the carousel touches the page's edge. Card shadows are still cut square: spec 149's drawing (149-D1) decides.
+- **`InnerContent`** holds the two rules that blocks that hold blocks share: does it hold blocks, is what it holds blank.
+
+## #751 -- The design system gains the hero's scrims and the drawer before the code that uses them
+
+**Date:** 2026-12-22. **Rests on:** #677 and #681 (the hero's drawings), #737 (the drawer's), `AGENTS.md`, "UI, UX and
+front end", step 7: the design system is extended first, then the code. **Decided:** by the wave 1 session.
+
+- **Three theme tokens, `settings.custom.scrim`: `light` 0.75, `medium` 0.82, `strong` 0.9.** They are the opacity of a
+  layer in the `band` colour, not colours of their own, which is how the drawing uses them: a client that changes its
+  band changes its scrim with it, and the dark variation needs no second set.
+- **The approved contrast is held by a test**, over pure white, in both variations: text and links at 4.5:1, the brass
+  button's edge at 3:1. `light` over white with the default colours is the tightest (7.44, 4.72, 3.40), so it is the
+  floor. The test reads CoreX's own values. `make:site` hands a client both the scrims and the band's colours, so a
+  client that changes either checks the three pairs again; the docs page says so.
+- **Nothing on a page uses them yet.** Spec 136 slice 9 (the hero) does.
+- **In the design system artifact, not in this repository:** the three tokens, the pause and play icons, the `Drawer`
+  component and the 44px text link beside buttons. The drawer takes tokens the theme already has.
+
+*Not chosen.* Colours with the opacity baked in (`rgba(20, 21, 26, 0.75)`): two sets, light and dark, that drift from
+the band a client changes.
+
+## #770 -- CoreX's agents run on Opus 5.6 and Sonnet 5.6, pinned by full id
+
+**Date:** 2026-12-22. **Decided:** by the owner, in session, that CoreX takes the two models Anthropic released on
+2026-12-21 (`claude-opus-5-6`, `claude-sonnet-5-6`, at the 5.5 pair's prices); how is the orchestrator's choice. Builds on
+#700: its roles, efforts and "no Fable" are unchanged.
+
+- **The agent files name versions, the tables name families.** `corex-builder`, `corex-reviewer` and
+  `corex-ui-reviewer` say `claude-opus-5-6`, `corex-tester` says `claude-sonnet-5-6`, `corex-scout` keeps the `haiku`
+  alias (Haiku has no newer model). `CLAUDE.md` and `make:site`'s stub keep "Opus" and "Sonnet".
+  `SiteScaffolderTest` reads the family out of a pinned id, so it still fails when an agent moves to another family.
+- **Why pinned:** Claude Code maps `opus` and `sonnet` to 5.6 only from 2.1.354. The desktop app here runs 2.1.353, where
+  an agent asked for `opus` ran on 5.5 and a `corex-tester` ran on Sonnet 5.5 (read from their transcripts, 2026-12-22).
+- **A call's `model` wins over the agent file**, and it takes an alias only, so a `corex-*` agent is spawned without one.
+  A session that is already open can keep the agent files it started with: this one did, so the pin counts from the next
+  session, and the transcript's `model` is the proof of what ran.
+- **The trial behind it:** one blind review of #456 at `216539c9`, already reviewed on 2026-11-22. Opus 5.6 at xhigh found
+  that review's blocking defect and proved it by running the classes, and found three defects it had not listed
+  (`required_if` with a key the resolver renames, a binned request's claim confirmed after the bin, a restored
+  request's time offered again). It did not list two of that review's nits. One diff is a sign, not a measurement.
+- **Efforts stay as #700 set them.** Anthropic says a level is not the same amount of thinking on 5.6 as on 5.5 and to
+  start at medium; the builder is there already, and the reviewer's xhigh is what the trial ran.
+- **Numbers:** #770 leaves #749 onwards to the session building spec 136's last slices.
+
+*Not chosen.* Waiting for the app to update: the work until then runs on 5.5 unnoticed. `ANTHROPIC_DEFAULT_OPUS_MODEL` in
+the project's settings: it would also hold every client site and every later release of the alias to 5.6, out of sight.

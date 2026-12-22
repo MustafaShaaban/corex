@@ -1,6 +1,6 @@
 {
   "generated_at": "source-controlled",
-  "count": 107,
+  "count": 110,
   "properties": [
     {
       "id": "border.width.strong",
@@ -580,6 +580,27 @@
       "id": "radius.xs",
       "source_path": "theme/theme.json#settings.custom.radius.xs",
       "generated_property": "--wp--custom--radius--xs",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "scrim.light",
+      "source_path": "theme/theme.json#settings.custom.scrim.light",
+      "generated_property": "--wp--custom--scrim--light",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "scrim.medium",
+      "source_path": "theme/theme.json#settings.custom.scrim.medium",
+      "generated_property": "--wp--custom--scrim--medium",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "scrim.strong",
+      "source_path": "theme/theme.json#settings.custom.scrim.strong",
+      "generated_property": "--wp--custom--scrim--strong",
       "unique": true,
       "status": "observed"
     },
