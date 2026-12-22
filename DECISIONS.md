@@ -24311,6 +24311,7 @@ the project's settings: it would also hold every client site and every later rel
   focus. The names of overridden checks are said in the reader's language, from their keys.
 - **Buttons and fields keep the shared shell's look.** The primary button is 3.35:1 in light and about 42px high, as on
   every CoreX screen today. Spec 133 gives the shell its new colours; this slice does not repaint one button.
+
 ## #775 -- A site updates with one button, from a signed channel of its own
 
 **Date:** 2026-12-22. **Spec:** 155. **Decided:** the owner asked for an update button like any WordPress plugin's, and
