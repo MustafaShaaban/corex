@@ -15,9 +15,9 @@
 		"submitLabel": { "type": "string", "default": "" }
 	},
 	"usesContext": [ "postId" ],
-	"supports": { "html": false, "className": false, "anchor": true },
+	"supports": { "html": false, "className": false, "anchor": true, "spacing": { "margin": ["top", "bottom"] } },
 	"editorScript": "file:./index.js",
 	"style": "file:./style-index.css",
 	"viewScript": "file:./view.js",
-	"corex": { "renderer": "Corex\\Forms\\Block\\FlowBlockRenderer" }
+	"corex": { "renderer": "Corex\\Forms\\Block\\FlowBlockRenderer", "editor": "pending" }
 }

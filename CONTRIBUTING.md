@@ -223,7 +223,7 @@ needs the page, and each spec that signs in as one of those users fails at the s
 Run that step's `wp` commands against a new install, or set the environment variables read at the top of each
 such spec to users of your own.
 
-No workflow runs the suite against wp-env, and `wp-env.json` maps the theme and three plugins and none of the
+No workflow runs the suite against wp-env, and `.wp-env.json` activates the four framework plugins and none of the
 add-ons whose screens the specs open, so `npm run env:start` is not a way to run it.
 
 A local run is a check before you push. CI is the authority, for the reason given under

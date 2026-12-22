@@ -65,7 +65,8 @@ CoreX's blocks do not meet it, in three ways that were measured on `main` on 202
    go with G-010 in spec 149. US-BLK-09 (a video in a dialog) stays in its release; the modal holding blocks is
    what it will be built on. The trail of the breadcrumbs is G-014 (spec 144). Width, height and responsive
    sizes for team and gallery images are G-016 (spec 150). Of the G-011 row's wishes, child blocks inside the
-   hero and a slideshow background are not taken: the owner's decision 18 lists the scope and names neither.
+   hero and a slideshow background are not taken: the owner's decision 18 lists the scope and names neither. Gap
+   G-051 later added a slot for child blocks in the hero (DECISIONS #679); the slideshow stays out.
 7. **A container block keeps its name and migrates its content** (#675): the section "Blocks that hold blocks".
 
 ## The parity contract
@@ -84,14 +85,18 @@ with each element's tag, its block classes and its nesting, is the same in the e
 markup. A class of the block is one that is the fixture's `prefix` or starts with it followed by `__` or `--`
 (`corex-hero`, `corex-hero__title`, `corex-hero--split`); a child block prints its parent's prefix. An element
 the editor needs and the page does not (a remove button, a link field) carries `data-corex-editor-only` and no
-block class. An element the page needs and the editor does not (a trap field against robots) is named in the
-fixture's `pageOnly` list. Classes that are not the block's (`is-selected`, `wp-block`, WordPress's own) are
+block class. An element the page needs and the editor does not, and that carries no block class, is named in the
+fixture's `pageOnly` list; one that carries a block class (the newsletter's trap field against robots) is drawn in
+the editor as an empty element (DECISIONS #678, #682). Classes that are not the block's (`is-selected`, `wp-block`, WordPress's own) are
 ignored. Where a block holds other blocks, the element that holds them is compared and what the child blocks
-draw is compared through their own fixtures.
+draw is compared through their own fixtures: on the page side the test marks each child block's output
+(`data-corex-parity-child`) and both sides skip what it marks, and the marked element must sit inside an element of
+the block (DECISIONS #683). A child block (its `block.json` names a `parent`) prints its parent's prefix.
 
 **The fixture.** Each `in-place` block has a `parity.json` beside its `block.json`: the class `prefix`, the
 `attributes` to draw with, the `innerBlocks` when the block holds blocks, what the page `needs` to draw it (a
-current post), the optional `pageOnly` list, and the expected `tree`.
+current post, or a plugin: `plugin:<folder>/<file>.php`), the `context` a parent block passes to a child, the
+optional `pageOnly` list, and the expected `tree`.
 
 **The two tests.** Neither language reads the other; each compares its tree with the fixture's.
 - PHP, in the integration suite: every fixture is drawn through WordPress (`render_block`), so the renderer comes
@@ -104,15 +109,15 @@ current post), the optional `pageOnly` list, and the expected `tree`.
 **The gate.** A test reads every `block.json` in the repository. It fails when a block declares no kind, when an
 `in-place` block has no fixture or imports the server render, when a `records` block does not use it, or when a
 block outside the waiting list declares `pending`. That list is in the test and may only get shorter. It starts,
-in slice 3, as the 13 blocks of spec 150 and the eight wave 1 blocks not yet brought over (copyright, newsletter
+in slice 3, as the 12 blocks of spec 150 and the eight wave 1 blocks not yet brought over (copyright, newsletter
 signup, social share, tabs, accordion, carousel, modal, drawer); each later slice takes its own blocks off it,
-and when this spec is done it holds the 13.
+and when this spec is done it holds the 12.
 
 | Kind after this spec | Blocks |
 |---|---|
 | `in-place`, wave 1 | hero, cta, stat, team, tabs, accordion, carousel, modal, drawer, copyright, newsletter signup, social share, and the three child blocks (tab, accordion item, slide) |
 | `records`, wave 1 | posts, jobs, breadcrumbs, `corex/form` |
-| `pending`, for spec 150 | alert, badge, gallery, pricing, testimonial, entity field, project meta, projects, flow, cta flow, subscribe, success message, survey |
+| `pending`, for spec 150 | alert, badge, gallery, pricing, testimonial, entity field, project meta, flow, cta flow, subscribe, success message, survey (`corex/projects` is retired by spec 149 as `records`) |
 | `none` | assistant |
 
 `corex/account` (corex-profile) is registered in code with no `block.json`, so it has no kind; it receives the
@@ -313,6 +318,11 @@ And, from G-011 and the Blackstone decision 18:
 14. While a video plays, a Pause button is shown on the hero; pressing it stops the video and it becomes Play.
     With scripts off no video and no button is drawn.
 
+15. A hero can hold child blocks in one slot inside its media and scrim, where its title and text sit, so a
+    site's own block (Blackstone's headline scenes) can be part of the hero. No block is allowed there unless a
+    site names it. With the slot empty the hero draws exactly as without it. The scrim, the contrast of
+    criterion 4 and the Pause button's place and clearance hold over what the slot holds. (Gap G-051.)
+
 **Independent Test**: The stories' test cases; then, with a throttled connection and with reduced motion, the
 network log shows no request for the video; the LCP entry is the poster.
 
@@ -409,7 +419,9 @@ network log shows no request for the video; the LCP entry is the poster.
   still announced as a control that is expanded or collapsed.
 - **FR-033**: `corex/tabs` MUST hold `corex/tab` blocks; a tab has a label (typed in place) and a fragment (made
   from its label, kept when the label changes, editable), and holds any blocks. The fragment keeps the letters
-  of any script and is the `id` of the tab's panel; an `id` already printed on the page gets a number added.
+  of any script and is the `id` of the tab's panel; a fragment another tab already printed on the page gets a
+  number added. An `id` another block prints (an anchor an editor set) stays the editor's to keep unique, as
+  WordPress has it for anchors (amended 2026-12-14, DECISIONS #748).
 - **FR-034**: The tabs MUST meet criteria 2 to 7 of User Story 5 with one view script loaded only where the block
   is, and MUST print every panel under its title when the script has not run.
 - **FR-035**: The tabs MUST offer "Advance by itself" as criterion 9 says. The seconds have a floor of 4.
@@ -424,7 +436,9 @@ network log shows no request for the video; the LCP entry is the poster.
   editor, tabs only by their button. A test MUST render one saved example of each old shape, and for tabs MUST
   compare it with today's markup; a test MUST prove that old tabs loaded and saved untouched stay in the old
   shape.
-- **FR-040**: The FAQ pattern of corex-ui MUST insert an accordion with items, so it shows questions.
+- **FR-040**: The FAQ pattern of corex-ui MUST insert an accordion with items, so it shows questions to an editor.
+  The accordion is sample content (`is-corex-sample`): a visitor sees its questions once an editor has written them
+  (DECISIONS #683).
 
 ### The hero (G-011)
 
@@ -448,6 +462,11 @@ network log shows no request for the video; the LCP entry is the poster.
   the video's addresses (WebM, MP4 or both) as data; the view script adds the video element only when every
   condition allows it.
 - **FR-056**: The hero's view script MUST be enqueued by the renderer, only for a hero that has a video.
+- **FR-057**: The hero MUST hold child blocks in one slot, placed as the approved addendum board D-3a shows,
+  and the renderer MUST print them there. No block is allowed in the slot by default; a site names the blocks
+  it allows through WordPress's `allowedBlocks` for `corex/hero`. A hero saved with no children MUST render
+  exactly as it does without the slot, with no deprecation. User Story 7 criterion 15 (gap G-051; DECISIONS
+  #679).
 
 ### Every slice (the gap programme's rules)
 
@@ -479,6 +498,7 @@ approved by the owner before they are built. Each approval is recorded in `desig
 |---|---|---|
 | D-1 | Tabs with "Advance by itself" on: the Pause and Play button and its place, at desktop and phone width | 6b |
 | D-2 | A modal and a drawer holding a heading, a list, an image and a form; the drawer itself, which the kit does not have; phone width | 8 |
+| D-3a | The hero holding a child block in its slot: where the slot sits, the scrim and the Pause button's clearance over it, phone width | 9 (FR-057 only) |
 | D-3 | The hero: Centred and Split, text at the start, media behind with each scrim strength, the second action as outline and as link, the video's Pause button, phone width, Arabic | 9 |
 
 The kit's rule stands in all three: nothing opens, moves or plays by itself unless a site turns it on, never under
@@ -490,7 +510,7 @@ reduced motion, always with a control a person can see (DECISIONS #652).
   the slide when they exist, and `corex/account`), an anchor set in the editor is the `id` of the block's root.
 - **SC-002**: The six form and flow blocks, with nothing set, print markup identical to `main` before this spec.
 - **SC-003**: When the spec is done: every `block.json` declares a kind; the 12 wave 1 `in-place` blocks and the
-  three child blocks pass both parity tests; exactly 13 blocks declare `pending`, none of them a wave 1 block.
+  three child blocks pass both parity tests; exactly 12 blocks declare `pending`, none of them a wave 1 block.
 - **SC-004**: A block generated by `make:block` into a scratch folder of the framework builds and passes the
   parity tests and the gate untouched.
 - **SC-005**: Every test case of US-BLK-01, US-BLK-02 and US-BLK-06 passes; of US-BLK-03, the cases for a slide's
@@ -528,9 +548,9 @@ reduced motion, always with a control a person can see (DECISIONS #652).
 
 ## Out of scope
 
-- The other 13 blocks' editors (spec 150), the record picker and the list blocks' content (spec 149), the
+- The other 12 blocks' editors (spec 150), the record picker and the list blocks' content (spec 149), the
   carousel's widths, controls and ticker (spec 149), the breadcrumb trail (spec 144), reveal on scroll and
-  count-up (spec 150).
+  count-up (spec 149).
 - The site stubs (`packages/cli/stubs/site/`, spec 135) and the header patterns and navigation files of the theme
   (spec 137).
 - A tag, and the line `release/gap-line`: the coordinating session's.
@@ -544,7 +564,7 @@ One pull request each, test first, merged into `main` on green. "Rests on" names
 |---|---|---|---|---|---|
 | 0 | This spec, DECISIONS #670 to #675, the gap table rows | | | X | nothing |
 | 1 | Wrapper attributes reach the page | FR-001 to FR-006a | 0 | IV, VII | each forms `block.json` (one line each) and corex-profile's `ProfileServiceProvider.php` changed after the tag: the cherry-pick may need a hand merge there |
-| 2a | Margin, padding and colour | FR-007, FR-008 | 1 | V, VIII | nothing |
+| 2a | Margin, padding and colour | FR-007, FR-008 | 1, 3 | V, VIII | slice 3 (#506), cherry-picked first: the gate imports its parity helpers and the `supports` lines sit beside its `corex.editor` keys (DECISIONS #680) |
 | 2b | The bands on the section blocks | FR-009 | 2a | V | the section bands (spec 134, #640, #642), which the line does not carry: this slice waits for `main` to be released and is not cherry-picked |
 | 3 | The standard: kinds, the two parity tests, the gate, `make:block`, the starter's block, the READMEs, and hero, cta, stat, team | FR-010 to FR-017 | 1 | X, V, VIII | nothing |
 | 4 | Copyright, newsletter signup and social share in place; posts, jobs, breadcrumbs and the form as records | FR-018 to FR-020 | 3 | VI, VII | nothing (the form: editor files only) |
@@ -553,9 +573,9 @@ One pull request each, test first, merged into `main` on green. "Rests on" names
 | 6b | Tabs advance by themselves, with Pause | FR-035 | 6a, D-1 approved | VI | nothing |
 | 7 | Carousel slides hold blocks | FR-036, FR-039 | 3 | VI, VIII | nothing |
 | 8 | Modal and drawer hold blocks | FR-037 to FR-039 | 3, D-2 approved | VI, VIII | nothing |
-| 9 | The hero | FR-050 to FR-056 | 3, D-3 approved | V, VI, VIII | nothing |
+| 9 | The hero | FR-050 to FR-057 | 3, D-3 approved (approved 2026-11-23), D-3a approved for FR-057 (approved 2026-11-23, DECISIONS #681) | V, VI, VIII | nothing |
 
 Slices 1, 3, 4, 5, 6a and 7 show nothing that is not already approved or WordPress's own, and are built while
-D-1 to D-3 wait for the owner. Slices 2a, 2b, 5, 6a and 7 change what a visitor may see and run the full UI
+D-1 to D-3 waited for the owner (all approved: D-3 and D-3a on 2026-11-23, D-1 and D-2 on 2026-12-07, DECISIONS #737). Slices 2a, 2b, 5, 6a and 7 change what a visitor may see and run the full UI
 steps of `AGENTS.md` against the approved kit. Every slice runs the Guard Gate, `corex-reviewer` and the two-model
 review before its pull request.

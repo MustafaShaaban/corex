@@ -9430,6 +9430,11 @@ msgstr "بحث…"
 msgid "Start free"
 msgstr "ابدأ مجانًا"
 
+#: theme/inc/pattern-links.php
+msgctxt "navigation landmark label"
+msgid "Utility"
+msgstr "روابط سريعة"
+
 #: theme/patterns/header-simple.php
 msgctxt "navigation landmark label"
 msgid "Primary"
@@ -9975,23 +9980,24 @@ msgstr "التسمية"
 msgid "Description (optional)"
 msgstr "الوصف (اختياري)"
 
-#: addons/corex-ui/src/Blocks/tabs/index.js
+#: addons/corex-ui/src/Blocks/tabs/legacy.js
 msgid "Tabs"
 msgstr "علامات التبويب"
 
-#: addons/corex-ui/src/Blocks/tabs/index.js
+#: addons/corex-ui/src/Blocks/tabs/legacy.js
 msgid "Add tab"
 msgstr "إضافة علامة تبويب"
 
-#: addons/corex-ui/src/Blocks/tabs/index.js
+#: addons/corex-ui/src/Blocks/tab/index.js
+#: addons/corex-ui/src/Blocks/tabs/legacy.js
 msgid "Tab label"
 msgstr "تسمية علامة التبويب"
 
-#: addons/corex-ui/src/Blocks/tabs/index.js
+#: addons/corex-ui/src/Blocks/tabs/legacy.js
 msgid "Tab content"
 msgstr "محتوى علامة التبويب"
 
-#: addons/corex-ui/src/Blocks/tabs/index.js
+#: addons/corex-ui/src/Blocks/tabs/legacy.js
 msgid "Remove tab"
 msgstr "إزالة علامة التبويب"
 
@@ -15003,10 +15009,11 @@ msgctxt "block title"
 msgid "Corex Tabs"
 msgstr "علامات تبويب Corex"
 
+# Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/tabs/block.json
 msgctxt "block description"
-msgid "Tabbed content with no front-end JavaScript — a CSS-only accessible tabs pattern (dynamic, edited inline)."
-msgstr "محتوى بعلامات تبويب دون JavaScript في الواجهة الأمامية، بنمط علامات تبويب سهل الوصول يعتمد على CSS فقط (ديناميكي، يُحرَّر في مكانه)."
+msgid "Tabs that each hold any blocks: a tab list on wide screens, an accordion on phones, and every panel in order without JavaScript."
+msgstr "علامات تبويب تحتوي كلٌّ منها على أي مكوّنات: قائمة علامات تبويب على الشاشات العريضة، وأكورديون على الهواتف، وكل اللوحات بالترتيب دون JavaScript."
 
 #: addons/corex-ui/src/Blocks/team/block.json
 msgctxt "block title"
@@ -15404,6 +15411,26 @@ msgid "Footer"
 msgstr "التذييل"
 
 #: theme/theme.json
+msgctxt "Template part name"
+msgid "Phone menu"
+msgstr "قائمة الهاتف"
+
+#: theme/theme.json
+msgctxt "Template part name"
+msgid "Phone menu with search"
+msgstr "قائمة الهاتف مع البحث"
+
+#: theme/theme.json
+msgctxt "Template part name"
+msgid "Phone menu with utility menu"
+msgstr "قائمة الهاتف مع قائمة الأدوات"
+
+#: theme/theme.json
+msgctxt "Template part name"
+msgid "Header actions"
+msgstr "إجراءات الترويسة"
+
+#: theme/theme.json
 msgctxt "Custom template name"
 msgid "Landing page"
 msgstr "صفحة هبوط"
@@ -15530,8 +15557,68 @@ msgstr "ترويسة: SaaS / منتج"
 
 #: theme/patterns/header-saas.php
 msgctxt "Pattern description"
-msgid "A product header — brand, primary navigation with a features mega menu, and a secondary link plus a primary call-to-action."
-msgstr "ترويسة للمنتج: العلامة التجارية، وتنقل رئيسي مع قائمة موسّعة للميزات، ورابط ثانوي مع دعوة رئيسية إلى إجراء."
+msgid "A product header: brand, primary navigation, a search button, the language switcher and the call to action from the Brand settings."
+msgstr "ترويسة للمنتج: العلامة التجارية، والتنقل الرئيسي، وزر بحث، ومبدّل اللغة، والدعوة إلى إجراء من إعدادات الهوية."
+
+#: theme/theme.json
+msgctxt "Template part name"
+msgid "Utility menu"
+msgstr "قائمة الروابط السريعة"
+
+#: theme/patterns/utility-menu.php
+msgctxt "Pattern title"
+msgid "Utility menu"
+msgstr "قائمة الروابط السريعة"
+
+#: theme/patterns/utility-menu.php
+msgctxt "Pattern description"
+msgid "A short menu above the header's bar, read from the Brand settings: the phone and the email as links. Shown by the utility-menu template part until an owner edits it; with neither set nothing is printed."
+msgstr "قائمة قصيرة فوق شريط الترويسة، تُقرأ من إعدادات الهوية: الهاتف والبريد الإلكتروني رابطين. يعرضها جزء القالب utility-menu إلى أن يعدّله المالك، ولا يُطبع شيء حين لا يُضبط أيّ منهما."
+
+#: theme/patterns/header-corporate.php
+msgctxt "Pattern description"
+msgid "A corporate header: a utility row (a short menu, the Brand phone and email until an owner edits it, and the language switcher) above the bar with the logo, the menu and the call to action."
+msgstr "ترويسة للشركات: صف روابط سريعة (قائمة قصيرة فيها هاتف الهوية وبريدها إلى أن يعدّلها المالك، ومبدّل اللغة) فوق الشريط الذي يحمل الشعار والقائمة ودعوة الإجراء."
+
+#: theme/theme.json
+msgctxt "Template part name"
+msgid "Utility menu"
+msgstr "قائمة الروابط السريعة"
+
+#: theme/patterns/utility-menu.php
+msgctxt "Pattern title"
+msgid "Utility menu"
+msgstr "قائمة الروابط السريعة"
+
+#: theme/patterns/utility-menu.php
+msgctxt "Pattern description"
+msgid "A short menu above the header's bar, read from the Brand settings: the phone and the email as links. Shown by the utility-menu template part until an owner edits it; with neither set nothing is printed."
+msgstr "قائمة قصيرة فوق شريط الترويسة، تُقرأ من إعدادات الهوية: الهاتف والبريد الإلكتروني رابطين. يعرضها جزء القالب utility-menu إلى أن يعدّله المالك، ولا يُطبع شيء حين لا يُضبط أيّ منهما."
+
+#: theme/patterns/header-corporate.php
+msgctxt "Pattern description"
+msgid "A corporate header: a utility row (a short menu, the Brand phone and email until an owner edits it, and the language switcher) above the bar with the logo, the menu and the call to action."
+msgstr "ترويسة للشركات: صف روابط سريعة (قائمة قصيرة فيها هاتف الهوية وبريدها إلى أن يعدّلها المالك، ومبدّل اللغة) فوق الشريط الذي يحمل الشعار والقائمة ودعوة الإجراء."
+
+#: theme/patterns/mobile-action-bar.php
+msgctxt "Pattern title"
+msgid "Phone action bar"
+msgstr "شريط الإجراء على الهاتف"
+
+#: theme/patterns/mobile-action-bar.php
+msgctxt "Pattern description"
+msgid "A bar fixed to the foot of the screen on phones holding the header's call to action, read from the Brand settings. Hidden from the breakpoint up, and absent when no Brand link is set."
+msgstr "شريط مثبّت أسفل الشاشة على الهاتف يحمل دعوة الترويسة إلى إجراء، تُقرأ من إعدادات الهوية. يُخفى من نقطة التحول فما فوق، ولا يظهر حين لا يُضبط رابط في الهوية."
+
+#: theme/patterns/header-actions.php
+msgctxt "Pattern title"
+msgid "Header actions"
+msgstr "إجراءات الترويسة"
+
+#: theme/patterns/header-actions.php
+msgctxt "Pattern description"
+msgid "The header's call to action, read from the Brand settings: the primary action's label and link. Shown by the header-actions template part, in the bar and in the phone menu."
+msgstr "دعوة الترويسة إلى إجراء، تُقرأ من إعدادات الهوية: عنوان الإجراء الرئيسي ورابطه. يعرضها جزء القالب header-actions في الشريط وفي قائمة الهاتف."
 
 #: theme/patterns/header-simple.php
 msgctxt "Pattern title"
@@ -15583,45 +15670,53 @@ msgctxt "Pattern description"
 msgid "A centered maintenance notice — heading, message, and a contact line to the brand settings' email (left out when none is set). Mirrors the live Operations maintenance surface (Corex\\Admin\\StandalonePage) for editor use. Built on core blocks and CoreX brand tokens."
 msgstr "إشعار صيانة في وسط الصفحة: عنوان ورسالة وسطر للتواصل عبر البريد الإلكتروني من إعدادات العلامة التجارية (يُحذف إن لم يُعيَّن). يحاكي صفحة الصيانة الحية في وضع التشغيل (Corex\\Admin\\StandalonePage) للاستخدام في المحرر. مبني على مكوّنات WordPress الأساسية ومتغيرات تصميم العلامة التجارية في CoreX."
 
+# Drafted 2026-11-23 (spec 137 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: theme/patterns/megamenu-docs.php
 msgctxt "Pattern title"
-msgid "Mega Menu — Docs / Resources"
-msgstr "قائمة موسّعة: التوثيق / الموارد"
+msgid "Mega menu panel: Docs and resources"
+msgstr "لوحة قائمة موسّعة: التوثيق والموارد"
 
+# Drafted 2026-11-23 (spec 137 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: theme/patterns/megamenu-docs.php
 msgctxt "Pattern description"
-msgid "A docs/resources mega menu — grouped resource links across columns. Native details/summary disclosure; usable with no JavaScript."
-msgstr "قائمة موسّعة للتوثيق والموارد: روابط موارد مجمّعة عبر أعمدة. إفصاح أصلي بعنصري details/summary؛ تعمل دون JavaScript."
+msgid "The content of a mega menu panel: resource links in three groups. To use it, turn on the CoreX UI add-on, add a Mega menu item to a Navigation block, and in the item's settings, under New panel, choose this pattern and select Create panel."
+msgstr "محتوى لوحة قائمة موسّعة: روابط موارد في ثلاث مجموعات. لاستخدامها، فعّل الوحدة الإضافية CoreX UI، وأضف «عنصر قائمة موسّعة» إلى مكوّن التنقل، ثم في إعدادات العنصر، تحت «لوحة جديدة»، اختر هذا النمط واضغط «إنشاء لوحة»."
 
+# Drafted 2026-11-23 (spec 137 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: theme/patterns/megamenu-product.php
 msgctxt "Pattern title"
-msgid "Mega Menu — Product / Features"
-msgstr "قائمة موسّعة: المنتج / الميزات"
+msgid "Mega menu panel: Product"
+msgstr "لوحة قائمة موسّعة: المنتج"
 
+# Drafted 2026-11-23 (spec 137 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: theme/patterns/megamenu-product.php
 msgctxt "Pattern description"
-msgid "A product mega menu — feature links plus a featured card and a call-to-action. Native details/summary disclosure; usable with no JavaScript."
-msgstr "قائمة موسّعة للمنتج: روابط الميزات مع بطاقة مميّزة ودعوة إلى إجراء. إفصاح أصلي بعنصري details/summary؛ تعمل دون JavaScript."
+msgid "The content of a mega menu panel: product links beside a card for a guide. To use it, turn on the CoreX UI add-on, add a Mega menu item to a Navigation block, and in the item's settings, under New panel, choose this pattern and select Create panel."
+msgstr "محتوى لوحة قائمة موسّعة: روابط المنتج بجانب بطاقة لدليل. لاستخدامها، فعّل الوحدة الإضافية CoreX UI، وأضف «عنصر قائمة موسّعة» إلى مكوّن التنقل، ثم في إعدادات العنصر، تحت «لوحة جديدة»، اختر هذا النمط واضغط «إنشاء لوحة»."
 
+# Drafted 2026-11-23 (spec 137 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: theme/patterns/megamenu-services.php
 msgctxt "Pattern title"
-msgid "Mega Menu — Services"
-msgstr "قائمة موسّعة: الخدمات"
+msgid "Mega menu panel: Services"
+msgstr "لوحة قائمة موسّعة: الخدمات"
 
+# Drafted 2026-11-23 (spec 137 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: theme/patterns/megamenu-services.php
 msgctxt "Pattern description"
-msgid "A services mega menu — a multi-column panel of service items, each with a title, description, and link. Native details/summary disclosure; usable with no JavaScript."
-msgstr "قائمة موسّعة للخدمات: لوحة متعددة الأعمدة لعناصر الخدمات، لكل منها عنوان ووصف ورابط. إفصاح أصلي بعنصري details/summary؛ تعمل دون JavaScript."
+msgid "The content of a mega menu panel: services, each a link with a line of text. To use it, turn on the CoreX UI add-on, add a Mega menu item to a Navigation block, and in the item's settings, under New panel, choose this pattern and select Create panel."
+msgstr "محتوى لوحة قائمة موسّعة: الخدمات، لكل منها رابط وسطر نصي. لاستخدامها، فعّل الوحدة الإضافية CoreX UI، وأضف «عنصر قائمة موسّعة» إلى مكوّن التنقل، ثم في إعدادات العنصر، تحت «لوحة جديدة»، اختر هذا النمط واضغط «إنشاء لوحة»."
 
+# Drafted 2026-11-23 (spec 137 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: theme/patterns/megamenu-simple.php
 msgctxt "Pattern title"
-msgid "Mega Menu — Simple Dropdown"
-msgstr "قائمة موسّعة: قائمة منسدلة بسيطة"
+msgid "Mega menu panel: Simple links"
+msgstr "لوحة قائمة موسّعة: روابط بسيطة"
 
+# Drafted 2026-11-23 (spec 137 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: theme/patterns/megamenu-simple.php
 msgctxt "Pattern description"
-msgid "A single-column dropdown built on the native details/summary disclosure — keyboard-operable and usable with no JavaScript. Insert into a header's navigation area."
-msgstr "قائمة منسدلة بعمود واحد مبنية على الإفصاح الأصلي بعنصري details/summary، تعمل بلوحة المفاتيح ودون JavaScript. أدرجها في منطقة التنقل في الترويسة."
+msgid "The content of a mega menu panel: a short list of links. To use it, turn on the CoreX UI add-on, add a Mega menu item to a Navigation block, and in the item's settings, under New panel, choose this pattern and select Create panel."
+msgstr "محتوى لوحة قائمة موسّعة: قائمة قصيرة من الروابط. لاستخدامها، فعّل الوحدة الإضافية CoreX UI، وأضف «عنصر قائمة موسّعة» إلى مكوّن التنقل، ثم في إعدادات العنصر، تحت «لوحة جديدة»، اختر هذا النمط واضغط «إنشاء لوحة»."
 
 #: theme/patterns/project-card.php
 msgctxt "Pattern title"
@@ -16195,6 +16290,7 @@ msgstr "مرحبًا! أنا %s. أستطيع أن أخبرك بما نقدمه 
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-assistant/src/Front/AssistantStrings.php:101
+#: addons/corex-ui/src/Patterns/PatternLibrary.php
 msgid "What do you offer?"
 msgstr "ماذا تقدمون؟"
 
@@ -21456,3 +21552,401 @@ msgstr "نعود بحلول %1$s في %2$s."
 #: plugins/corex-forms/src/Block/SiteModeNotice.php
 msgid "This is a test copy of the site. What you send here is kept for testing. This form's emails are not delivered."
 msgstr "هذه نسخة تجريبية من الموقع. ما ترسله هنا يُحفظ للاختبار. رسائل البريد الخاصة بهذا النموذج لا تُرسَل."
+
+# Drafted 2026-11-23 (spec 136 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/breadcrumbs/index.js
+msgid "Breadcrumbs"
+msgstr "مسار التنقل"
+
+# Drafted 2026-11-23 (spec 136 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/posts/index.js
+msgid "Loading posts…"
+msgstr "جارٍ تحميل المقالات…"
+
+# Drafted 2026-11-23 (spec 136 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/posts/index.js
+msgid "No posts to show."
+msgstr "لا توجد مقالات لعرضها."
+
+# Drafted 2026-11-23 (spec 136 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/breadcrumbs/index.js
+msgid "Loading the trail…"
+msgstr "جارٍ تحميل مسار التنقل…"
+
+# Drafted 2026-11-23 (spec 136 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/breadcrumbs/index.js
+msgid "No trail to show."
+msgstr "لا يوجد مسار تنقل لعرضه."
+
+# Drafted 2026-11-23 (spec 136 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-careers/blocks/jobs/index.js
+msgid "Loading open positions…"
+msgstr "جارٍ تحميل الوظائف الشاغرة…"
+
+# Drafted 2026-11-23 (spec 136 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-careers/blocks/jobs/index.js
+msgid "No open positions to show."
+msgstr "لا توجد وظائف شاغرة لعرضها."
+
+# Drafted 2026-11-23 (spec 136 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/shared/records-states.js
+#: addons/corex-careers/blocks/shared/records-states.js
+#: plugins/corex-forms/src/Block/blocks/records-states.js
+msgid "The preview did not load."
+msgstr "لم تُحمَّل المعاينة."
+
+# Drafted 2026-11-23 (spec 136 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-forms/src/Block/blocks/corex-form/index.js
+msgid "Loading the form…"
+msgstr "جارٍ تحميل النموذج…"
+
+# Drafted 2026-11-23 (spec 136 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-forms/src/Block/blocks/corex-form/index.js
+msgid "This form is not available. Choose another in the block settings."
+msgstr "هذا النموذج غير متاح. اختر نموذجًا آخر من إعدادات المكوّن."
+
+# Drafted 2026-11-23 (spec 136 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-forms/src/Block/blocks/corex-form/index.js
+msgid "Choose the form this block shows."
+msgstr "اختر النموذج الذي يعرضه هذا المكوّن."
+
+# Drafted 2026-11-23 (spec 136 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-forms/src/Block/blocks/corex-form/index.js
+msgid "No published forms yet."
+msgstr "لا توجد نماذج منشورة بعد."
+
+# Drafted 2026-11-23 (spec 136 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-forms/src/Block/blocks/corex-form/index.js
+msgid "No registered forms yet."
+msgstr "لا توجد نماذج مسجّلة بعد."
+
+# Drafted 2026-11-23 (spec 136 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-forms/src/Block/blocks/corex-form/index.js
+msgid "You cannot see the list of forms. Ask someone who manages forms to choose one."
+msgstr "لا يمكنك عرض قائمة النماذج. اطلب من أحد مديري النماذج اختيار نموذج."
+
+# Drafted 2026-11-23 (spec 136 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-forms/src/Block/blocks/corex-form/index.js
+msgid "The list of forms did not load."
+msgstr "لم تُحمَّل قائمة النماذج."
+
+# Drafted 2026-11-23 (spec 137 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: Read by a screen reader only, straight after the current language's name on the language menu's button, so it begins with its own separator.
+#: plugins/corex-blocks/src/LanguageSwitcherRenderer.php
+msgid ", choose a language"
+msgstr "، اختر لغة"
+
+# Drafted 2026-11-23 (spec 137 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/LanguageSwitcherRenderer.php
+msgid "Languages"
+msgstr "اللغات"
+
+# Drafted 2026-11-23 (spec 137 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/blocks/language-switcher/index.js
+msgid "Language switcher"
+msgstr "مبدّل اللغات"
+
+# Drafted 2026-11-23 (spec 137 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/blocks/language-switcher/index.js
+msgid "The switcher appears here once the site has a second language."
+msgstr "يظهر المبدّل هنا حين تصبح للموقع لغة ثانية."
+
+# Drafted 2026-11-23 (spec 137 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/blocks/language-switcher/index.js
+msgid "With three or more languages, the toggle shows as the list."
+msgstr "مع ثلاث لغات أو أكثر، يظهر التبديل على شكل قائمة."
+
+# Drafted 2026-11-23 (spec 137 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/blocks/language-switcher/index.js
+msgid "Menu"
+msgstr "قائمة منسدلة"
+
+# Drafted 2026-11-23 (spec 137 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/blocks/language-switcher/index.js
+msgid "List"
+msgstr "قائمة"
+
+# Drafted 2026-11-23 (spec 137 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/blocks/language-switcher/index.js
+msgid "Toggle"
+msgstr "تبديل"
+
+# Drafted 2026-11-23 (spec 137 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/blocks/language-switcher/block.json
+msgctxt "block title"
+msgid "Language switcher"
+msgstr "مبدّل اللغات"
+
+# Drafted 2026-11-23 (spec 137 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/blocks/language-switcher/block.json
+msgctxt "block description"
+msgid "Takes a visitor to this page in another of the site's languages. Shows nothing while the site has one language."
+msgstr "ينقل الزائر إلى هذه الصفحة بلغة أخرى من لغات الموقع. لا يعرض شيئًا ما دام للموقع لغة واحدة."
+
+# Drafted 2026-11-23 (spec 137 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/blocks/language-switcher/block.json
+msgctxt "block keyword"
+msgid "language"
+msgstr "لغة"
+
+# Drafted 2026-11-23 (spec 137 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/blocks/language-switcher/block.json
+msgctxt "block keyword"
+msgid "translation"
+msgstr "ترجمة"
+
+# Drafted 2026-11-23 (spec 137 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/blocks/language-switcher/block.json
+msgctxt "block keyword"
+msgid "multilingual"
+msgstr "متعدد اللغات"
+
+# Drafted 2026-11-23 (spec 137 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/MegaMenuArea.php
+msgctxt "template part area"
+msgid "Mega menu panels"
+msgstr "لوحات القائمة الموسّعة"
+
+# Drafted 2026-11-23 (spec 137 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/MegaMenuArea.php
+msgid "A panel opens under a mega menu item of a navigation menu. Each panel is chosen on its item."
+msgstr "تُفتح اللوحة تحت عنصر قائمة موسّعة في قائمة التنقل. تُختار كل لوحة من عنصرها."
+
+# Drafted 2026-11-23 (spec 137 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/mega-menu/block.json
+msgctxt "block title"
+msgid "Mega menu item"
+msgstr "عنصر قائمة موسّعة"
+
+# Drafted 2026-11-23 (spec 137 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/mega-menu/block.json
+msgctxt "block description"
+msgid "An item of the menu that opens a panel: a template part of the Mega menu panels area."
+msgstr "عنصر في القائمة يفتح لوحة: جزء قالب من منطقة «لوحات القائمة الموسّعة»."
+
+# Drafted 2026-11-23 (spec 137 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/mega-menu/block.json
+msgctxt "block keyword"
+msgid "mega menu"
+msgstr "قائمة موسّعة"
+
+# Drafted 2026-11-23 (spec 137 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/mega-menu/block.json
+msgctxt "block keyword"
+msgid "panel"
+msgstr "لوحة"
+
+# Drafted 2026-11-23 (spec 137 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/mega-menu/block.json
+msgctxt "block keyword"
+msgid "dropdown"
+msgstr "قائمة منسدلة"
+
+# Drafted 2026-11-23 (spec 137 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/mega-menu/panel-controls.js
+msgid "Panel"
+msgstr "اللوحة"
+
+# Drafted 2026-11-23 (spec 137 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/mega-menu/panel-controls.js
+msgid "Choose a panel"
+msgstr "اختر لوحة"
+
+# Drafted 2026-11-23 (spec 137 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/mega-menu/panel-controls.js
+msgid "Panels are template parts of the Mega menu panels area."
+msgstr "اللوحات أجزاء قالب في منطقة «لوحات القائمة الموسّعة»."
+
+# Drafted 2026-11-23 (spec 137 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/mega-menu/panel-controls.js
+msgid "Choose a panel. Until one is chosen, this item is not shown on the page."
+msgstr "اختر لوحة. لن يظهر هذا العنصر في الصفحة حتى تختار واحدة."
+
+# Drafted 2026-11-23 (spec 137 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/mega-menu/panel-controls.js
+msgid "The chosen panel no longer exists. Choose another; until then this item is not shown on the page."
+msgstr "اللوحة المختارة لم تعد موجودة. اختر غيرها؛ وحتى ذلك الحين لا يظهر هذا العنصر في الصفحة."
+
+# Drafted 2026-11-23 (spec 137 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/mega-menu/panel-controls.js
+msgid "Edit panel"
+msgstr "تحرير اللوحة"
+
+# Drafted 2026-11-23 (spec 137 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/mega-menu/panel-controls.js
+msgid "New panel"
+msgstr "لوحة جديدة"
+
+# Drafted 2026-11-23 (spec 137 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/mega-menu/panel-controls.js
+msgid "Start from"
+msgstr "البدء من"
+
+# Drafted 2026-11-23 (spec 137 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/mega-menu/panel-controls.js
+msgid "Choose a pattern"
+msgstr "اختر نمطًا"
+
+# Drafted 2026-11-23 (spec 137 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/mega-menu/panel-controls.js
+msgid "Create panel"
+msgstr "إنشاء لوحة"
+
+# Drafted 2026-11-23 (spec 137 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/mega-menu/panel-controls.js
+msgid "The panel could not be created."
+msgstr "تعذّر إنشاء اللوحة."
+
+# Drafted 2026-11-23 (spec 137 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/mega-menu/panel-controls.js
+msgid "No panel pattern is available."
+msgstr "لا يتوفر نمط للوحات."
+
+# Drafted 2026-11-24 (spec 137 slice 3, UI review); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: theme/patterns/megamenu-product.php
+msgid "Guide"
+msgstr "دليل"
+
+# Drafted 2026-11-24 (spec 137 slice 3, UI review); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: theme/patterns/megamenu-product.php
+msgid "How to brief a web project"
+msgstr "كيف تكتب موجز مشروع موقع"
+
+# Drafted 2026-11-24 (spec 137 slice 3, UI review); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: theme/patterns/megamenu-product.php
+msgid "Six questions to answer before you ask for a quote."
+msgstr "ستة أسئلة تجيب عنها قبل أن تطلب عرض سعر."
+
+# Drafted 2026-11-24 (spec 137 slice 3, UI review); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: theme/patterns/megamenu-product.php
+msgid "Read the guide"
+msgstr "اقرأ الدليل"
+
+# Drafted 2026-11-24 (spec 136 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/accordion/index.js
+msgid "Accordion settings"
+msgstr "إعدادات الأكورديون"
+
+# Drafted 2026-11-24 (spec 136 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/accordion/index.js
+msgid "Open one at a time"
+msgstr "فتح سؤال واحد في كل مرة"
+
+# Drafted 2026-11-24 (spec 136 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/accordion/index.js
+msgid "Opening a question closes the one that is open. Works without JavaScript."
+msgstr "فتح سؤال يُغلق السؤال المفتوح. يعمل دون JavaScript."
+
+# Drafted 2026-11-24 (spec 136 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/accordion/index.js
+msgid "Question heading level"
+msgstr "مستوى عنوان الأسئلة"
+
+# Drafted 2026-11-24 (spec 136 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/accordion/index.js
+msgid "Makes each question a heading of this level, so the questions fit the page outline."
+msgstr "يجعل كل سؤال عنوانًا بهذا المستوى، لتتناسب الأسئلة مع مخطط الصفحة."
+
+# Drafted 2026-11-24 (spec 136 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/accordion/index.js
+msgid "None: plain text"
+msgstr "بلا: نص عادي"
+
+# Drafted 2026-11-24 (spec 136 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %d: a heading level, from 2 to 6.
+#: addons/corex-ui/src/Blocks/accordion/index.js
+#, javascript-format
+msgid "Heading %d"
+msgstr "عنوان %d"
+
+# Drafted 2026-11-24 (spec 136 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/accordion-item/index.js
+msgid "Question"
+msgstr "السؤال"
+
+# Drafted 2026-11-24 (spec 136 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/accordion/block.json
+msgctxt "block description"
+msgid "Questions that open to show their answers, each answer holding any blocks. Works without JavaScript."
+msgstr "أسئلة تُفتح لتعرض أجوبتها، وكل جواب يحتوي على أي مكوّنات. يعمل دون JavaScript."
+
+# Drafted 2026-11-24 (spec 136 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/accordion-item/block.json
+msgctxt "block title"
+msgid "Corex Accordion item"
+msgstr "عنصر أكورديون Corex"
+
+# Drafted 2026-11-24 (spec 136 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/accordion-item/block.json
+msgctxt "block description"
+msgid "One question and its answer, which holds any blocks."
+msgstr "سؤال واحد وجوابه، ويحتوي الجواب على أي مكوّنات."
+
+# Drafted 2026-11-24 (spec 136 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Patterns/PatternLibrary.php
+msgid "Describe what you offer and who it is for, in a sentence or two."
+msgstr "صِف ما تقدمه ولمن هو، في جملة أو جملتين."
+
+# Drafted 2026-11-24 (spec 136 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Patterns/PatternLibrary.php
+msgid "How do I get in touch?"
+msgstr "كيف أتواصل معكم؟"
+
+# Drafted 2026-11-24 (spec 136 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Patterns/PatternLibrary.php
+msgid "Say how a visitor reaches you and how soon you reply."
+msgstr "اذكر كيف يصل إليك الزائر ومتى تردّ."
+
+# Drafted 2026-11-24 (spec 136 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Patterns/PatternLibrary.php
+msgid "What happens after I get in touch?"
+msgstr "ماذا يحدث بعد أن أتواصل معكم؟"
+
+# Drafted 2026-11-24 (spec 136 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Patterns/PatternLibrary.php
+msgid "Describe the next steps, so a visitor knows what to expect."
+msgstr "صِف الخطوات التالية، ليعرف الزائر ما يتوقعه."
+
+# Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/tab/block.json
+msgctxt "block title"
+msgid "Corex Tab"
+msgstr "علامة تبويب Corex"
+
+# Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/tab/block.json
+msgctxt "block description"
+msgid "One tab: its label, and a panel that holds any blocks."
+msgstr "علامة تبويب واحدة: تسميتها، ولوحة تحتوي على أي مكوّنات."
+
+# Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/tab/index.js
+msgid "Tab settings"
+msgstr "إعدادات علامة التبويب"
+
+# Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/tab/index.js
+msgid "Tab address"
+msgstr "عنوان علامة التبويب"
+
+# Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %s: the tab's address fragment, such as "pricing".
+#: addons/corex-ui/src/Blocks/tab/index.js
+#, javascript-format
+msgid "A link to this page that ends in #%s opens this tab. It is made from the label when the tab is new, and kept when the label changes."
+msgstr "رابط إلى هذه الصفحة ينتهي بـ #%s يفتح علامة التبويب هذه. يُنشأ من التسمية عندما تكون علامة التبويب جديدة، ويبقى كما هو عند تغيير التسمية."
+
+# Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/tab/index.js
+msgid "Made from the label when the tab is new, and kept when the label changes. A link to this page that ends in it opens this tab."
+msgstr "يُنشأ من التسمية عندما تكون علامة التبويب جديدة، ويبقى كما هو عند تغيير التسمية. رابط إلى هذه الصفحة ينتهي به يفتح علامة التبويب هذه."
+
+# Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/tabs/legacy.js
+msgid "Convert"
+msgstr "تحويل"
+
+# Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/tabs/legacy.js
+msgid "These tabs were saved before a tab could hold blocks, and the page shows them as it always has. Converting makes each tab a tab block: its label stays, its text becomes a paragraph you can add any blocks to, and the page shows the tabs with keyboard keys, a link to each tab and an accordion on phones."
+msgstr "حُفظت علامات التبويب هذه قبل أن تتمكن علامة التبويب من احتواء المكوّنات، وتعرضها الصفحة كما كانت دائمًا. يجعل التحويل كل علامة تبويب مكوّن علامة تبويب: تبقى تسميتها، ويصبح نصها فقرة يمكنك إضافة أي مكوّنات إليها، وتعرض الصفحة علامات التبويب مع مفاتيح لوحة المفاتيح ورابط لكل علامة تبويب وأكورديون على الهواتف."

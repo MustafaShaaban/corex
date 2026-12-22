@@ -18,22 +18,23 @@ are composed of these units. Optional add-on; requires `corex-core` and the `cor
 | `corex/stat` | A single statistic — `value`, `label`, optional `description` |
 | `corex/testimonial` | A quote with attribution — accessible `figure`/`blockquote`/`figcaption` (`quote`/`author`/`role`) |
 | `corex/pricing` | A pricing card — `plan`, `price`, `period`, `features` (one per line), optional CTA |
-| `corex/accordion` | Accessible disclosures from `items` (one `Title \| Content` per line) — native `<details>`, no JS |
+| `corex/accordion` | Questions that open to show their answers: it holds `corex/accordion-item` blocks, each a question typed in place and an answer that holds any blocks. Native `<details>`, no JS. Settings: "Open one at a time" (the `name` of `<details>`, off by default) and the questions' heading level (none by default). An accordion saved with its `items` attribute (the spec-029 list) is drawn from it until it is opened in the editor, which migrates it; the older text shape (one `Question | Answer` per line) prints nothing until then (spec 136 slice 5, DECISIONS #683) |
 | `corex/hero` | A page hero — `eyebrow`/`title`/`subtitle`, gated CTA, optional media-library background `image` |
 | `corex/cta` | A call-to-action banner — `title`/`text` + a gated button |
 | `corex/team` | A responsive grid of `members[]` — media-library photo, `name`/`role`/`bio`; nameless skipped |
 | `corex/gallery` | A responsive CSS grid of `images[]` from the media library, alt text + optional captions |
-| `corex/tabs` | Tabbed content from `tabs[]` — a CSS-only accessible widget with **no view JavaScript** |
+| `corex/tabs` | Tabs that hold `corex/tab` blocks, each a label typed in place, an address fragment (made from the label while the tab is new, kept after, editable; the `id` of its panel, with a number added when another tab on the page already printed it) and a panel that holds any blocks. Every panel is printed under its label, so with scripts off all show in order; one view script makes them a WAI-ARIA tab list at and above the theme's `nav.breakpoint` token and an accordion, one section open, below it. Tabs saved with `tabs[]` (the spec-029 list) print exactly their old CSS-only radio markup and load no script until an editor presses "Convert" (spec 136 slice 6a, DECISIONS #748) |
 | `corex/modal` | An accessible dialog — a trigger + native `<dialog>` (focus-trap, ESC, backdrop), `title`/`triggerLabel`/`content`; degrades without JS (spec 054) |
 | `corex/carousel` | The one slider primitive — a scroll-snap row of `slides[]`, `perView` (1–6), opt-in `autoplay`. Swipeable and keyboard-scrollable with **no JS**; enhanced with prev/next/dot buttons. Autoplay pauses on hover/focus/tab-blur and never runs under reduced motion; RTL-correct (spec 068) |
 
 Each is server-rendered, escaped, and token-styled; its CSS loads only where the block renders
-(declared in `block.json`). The component blocks (`stat`/`testimonial`/`pricing`/`accordion` plus the
-spec-035 set `hero`/`cta`/`team`/`gallery`/`tabs`) are **edited inline on the canvas** (RichText) while
+(declared in `block.json`). The component blocks (`stat`/`testimonial`/`pricing` plus the
+spec-035 set `hero`/`cta`/`team`/`gallery`) are **edited inline on the canvas** (RichText) while
 staying dynamic — the renderer reads the attributes and renders rich text safely with `wp_kses_post`;
-repeatable lists (pricing features, accordion panels, team members, gallery images, tabs) are inline rows.
+repeatable lists (pricing features, team members, gallery images) are inline rows. The accordion and the
+tabs hold blocks instead (spec 136).
 Image blocks pick from the **media library** (storing `{id, url, alt}`, rendering real `<img>` with alt +
-lazy loading), and `tabs` ships **zero front-end JavaScript** (a CSS `:checked` radio/label disclosure). The
+lazy loading). The
 `corex/form` block **selects a form from a dropdown** (the cap-gated `corex/v1/forms` route), not a typed slug.
 (Specs 029, 035.)
 
@@ -49,7 +50,8 @@ styles, not blocks.
 
 Under the **Corex** inserter category: **hero, features, call-to-action, testimonial, contact**, plus the spec-054
 **section-header, content-split, stats, FAQ, latest-news**. The contact pattern composes the `corex/form` contact
-block (spec 007); stats/FAQ/news compose `corex/stat`/`corex/accordion`/`corex/posts`. Every pattern is styled
+block (spec 007); stats/FAQ/news compose `corex/stat`/`corex/accordion`/`corex/posts`, the FAQ with three
+questions as accordion items. Every pattern is styled
 only with `theme.json` presets (color slugs + `var:preset` spacing), uses logical CSS (RTL-correct), is
 translation-ready, and is intentionally **neutral** — a client brand restyles it via `brand.json` with no markup
 edits.

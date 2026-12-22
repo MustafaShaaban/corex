@@ -1,6 +1,6 @@
 {
   "generated_at": "source-controlled",
-  "count": 106,
+  "count": 107,
   "properties": [
     {
       "id": "border.width.strong",
@@ -475,6 +475,13 @@
       "id": "header.heightCompact",
       "source_path": "theme/theme.json#settings.custom.header.heightCompact",
       "generated_property": "--wp--custom--header--height-compact",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "header.scrollDistance",
+      "source_path": "theme/theme.json#settings.custom.header.scrollDistance",
+      "generated_property": "--wp--custom--header--scroll-distance",
       "unique": true,
       "status": "observed"
     },

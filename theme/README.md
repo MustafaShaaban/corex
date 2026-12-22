@@ -57,9 +57,12 @@ renders (Principle VI):
 - **Sticky / transparent headers** — a passive, rAF-throttled scroll listener flips
   `data-corex-header-state="top|scrolled"` on `.corex-header--transparent` and
   `.corex-header--sticky` so CSS can resolve the elevation; reduced-motion is CSS-gated.
-- **Search overlay** — a hidden-until-enhanced toggle reveals the search panel, moving
-  focus into it; Escape or an outside click closes it and returns focus to the toggle.
-  With no JS the panel is a normal inline search form.
+- **Search in the bar**: the SaaS and sticky headers hold WordPress's Search block in its
+  button-only form (spec 137 FR-039); WordPress opens it and moves focus into it, and the
+  script flips it to open toward the inline end where it would leave the window.
+- **Search overlay (headers saved before FR-039)**: a hidden-until-enhanced toggle reveals
+  the search panel, moving focus into it; Escape or an outside click closes it and returns
+  focus to the toggle. With no JS the panel is a normal inline search form.
 
 ## Tokens
 
@@ -69,7 +72,8 @@ tests). Layout is RTL-first via logical properties.
 
 ## The favicon (`functions.php`, `inc/favicon.php`, `assets/favicon/`)
 
-`functions.php` holds one presentation hook: when the site has no site icon, `wp_head` links the CoreX favicon
+`functions.php` holds one presentation hook: when the site has no site icon and the CoreX theme is the active
+theme itself (not the parent of a client's child theme), `wp_head` links the CoreX favicon
 (SVG, 16, 32, 512 and an apple-touch 180) from the theme's own copies in `assets/favicon/`. A site icon chosen in
 WordPress always wins, and the Coming soon page links none. The copies are written by
 `scripts/generate-logo-assets.py`, and `LogoAssetContractTest` holds them equal to the logo folder's (spec 134,

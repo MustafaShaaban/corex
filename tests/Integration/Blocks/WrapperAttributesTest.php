@@ -10,6 +10,9 @@
 
 declare(strict_types=1);
 
+use Corex\Blocks\Languages\Language;
+use Corex\Blocks\Languages\LanguageSource;
+use Corex\Blocks\Languages\WordPressLanguageSource;
 use Corex\Blocks\WordPressBlockWrapper;
 use Corex\Boot;
 use Corex\Environment\SiteEnvironment;
@@ -25,6 +28,26 @@ use Corex\Tests\Support\WatchedTransients;
 
 /** The blocks whose root is not always their first element name it in block.json (`corex.root`, FR-003). */
 const WRAPPER_TEST_NAMED_ROOTS = ['corex/form' => ['corex-flow', 'corex-form']];
+
+/** The blocks that declare no anchor: a tab, whose fragment is the `id` of its panel (FR-004, FR-033). */
+const WRAPPER_TEST_NO_ANCHOR = ['corex/tab'];
+
+/** The slug of the mega menu panel the mega menu item is printed with. */
+const WRAPPER_TEST_MEGA_MENU_PANEL = 'wrapper-mega-menu-panel';
+
+/** Saves the mega menu item's panel, a template part of the `mega-menu` area for the active theme. */
+function wrapperTestMegaMenuPanel(): void
+{
+    $id = wp_insert_post([
+        'post_type' => 'wp_template_part',
+        'post_name' => WRAPPER_TEST_MEGA_MENU_PANEL,
+        'post_title' => 'Wrapper panel',
+        'post_status' => 'publish',
+        'post_content' => '<!-- wp:paragraph --><p>Panel</p><!-- /wp:paragraph -->',
+    ]);
+    wp_set_post_terms($id, get_stylesheet(), 'wp_theme');
+    wp_set_post_terms($id, 'mega-menu', 'wp_template_part_area');
+}
 
 function wrapperTestRequest(string $method, string $route, array $payload = [], array $urlParams = []): WP_REST_Request
 {
@@ -71,6 +94,8 @@ function wrapperTestMinimalAttributes(int $flowId): array
     return [
         'corex/account'           => [],
         'corex/accordion'         => ['items' => [['title' => 'Q', 'content' => 'A']]],
+        // A child block, drawn alone here: inside its accordion the page prints it the same way.
+        'corex/accordion-item'    => ['question' => 'Q'],
         'corex/alert'             => ['message' => 'M'],
         'corex/badge'             => ['label' => 'L'],
         'corex/breadcrumbs'       => [],
@@ -82,6 +107,10 @@ function wrapperTestMinimalAttributes(int $flowId): array
         'corex/gallery'           => ['images' => [['url' => 'https://example.test/a.jpg', 'alt' => 'A']]],
         'corex/hero'              => ['title' => 'T'],
         'corex/jobs'              => [],
+        // Prints only with two languages: the test binds a source that has them (spec 137, FR-031).
+        'corex/language-switcher' => ['form' => 'list'],
+        // Prints only with its panel: the test saves one (spec 137, FR-012).
+        'corex/mega-menu'         => ['label' => 'L', 'panel' => WRAPPER_TEST_MEGA_MENU_PANEL],
         'corex/modal'             => ['title' => 'T'],
         'corex/newsletter-signup' => [],
         'corex/posts'             => [],
@@ -90,6 +119,8 @@ function wrapperTestMinimalAttributes(int $flowId): array
         'corex/projects'          => [],
         'corex/social-share'      => [],
         'corex/stat'              => ['value' => '1'],
+        // A child block, drawn alone here; it declares no anchor, its fragment is its panel's id (FR-004).
+        'corex/tab'               => ['label' => 'One'],
         'corex/tabs'              => ['tabs' => [['label' => 'One', 'content' => 'C']]],
         'corex/team'              => ['members' => [['name' => 'N']]],
         'corex/testimonial'       => ['quote' => 'Q'],
@@ -143,7 +174,7 @@ function wrapperTestInsertableBlocks(): array
 
 beforeEach(function () {
     Boot::app()->container()->make(WpFlowStore::class)->registerPostType();
-    $this->posts = CreatedPosts::watch(WpFlowStore::POST_TYPE, 'corex_submission', 'post');
+    $this->posts = CreatedPosts::watch(WpFlowStore::POST_TYPE, 'corex_submission', 'post', 'wp_template_part');
     $this->transients = WatchedTransients::watch('corex_throttle_');
     $this->mode = get_option(SiteEnvironment::MODE_OPTION, null);
     $this->globalPost = $GLOBALS['post'] ?? null;
@@ -172,9 +203,9 @@ it('FR-006: prints a hero\'s anchor, alignment and class on its section, beside 
         ->and($root?->has_class('wp-block-corex-hero'))->toBeTrue();
 });
 
-it('FR-004: every CoreX block a person can insert declares the anchor', function () {
+it('FR-004: every CoreX block a person can insert declares the anchor, but a tab', function () {
     $missing = [];
-    foreach (wrapperTestInsertableBlocks() as $name) {
+    foreach (array_diff(wrapperTestInsertableBlocks(), WRAPPER_TEST_NO_ANCHOR) as $name) {
         $type = WP_Block_Type_Registry::get_instance()->get_registered($name);
         if (($type->supports['anchor'] ?? false) !== true) {
             $missing[] = $name;
@@ -204,22 +235,39 @@ it('FR-001, FR-006: an anchor reaches the root of every CoreX block a person can
     update_post_meta($postId, WpProjectMetaProvider::CLIENT, 'Client');
     $GLOBALS['post'] = get_post($postId);
     $minimal = wrapperTestMinimalAttributes(wrapperTestPublishedFlow('wrapper-every-block'));
+    wrapperTestMegaMenuPanel();
 
     // A new block fails here until it is given what it needs to print.
     expect(array_diff(wrapperTestInsertableBlocks(), array_keys($minimal)))->toBe([]);
 
-    $missed = [];
-    foreach (wrapperTestInsertableBlocks() as $name) {
-        $html = do_blocks(sprintf('<!-- wp:%s %s /-->', $name, wp_json_encode(['anchor' => 'about'] + $minimal[$name], JSON_UNESCAPED_SLASHES)));
-        $root = wrapperTestRoot($html, WRAPPER_TEST_NAMED_ROOTS[$name] ?? []);
-        // The id must sit on the block's own element: one that carries a class of CoreX's.
-        $own = $root === null ? [] : array_filter(
-            explode(' ', (string) $root->get_attribute('class')),
-            static fn (string $class): bool => str_starts_with($class, 'corex-'),
-        );
-        if ($root === null || $root->get_attribute('id') !== 'about' || $own === []) {
-            $missed[$name] = substr($html, 0, 160);
+    // The language switcher prints nothing for the site's one language; give it two for this test.
+    $container = Boot::app()->container();
+    $container->instance(LanguageSource::class, new class () implements LanguageSource {
+        public function languages(): array
+        {
+            return [
+                new Language('en', 'English', 'ltr', home_url('/'), true),
+                new Language('ar', 'العربية', 'rtl', home_url('/ar/'), false),
+            ];
         }
+    });
+
+    $missed = [];
+    try {
+        foreach (array_diff(wrapperTestInsertableBlocks(), WRAPPER_TEST_NO_ANCHOR) as $name) {
+            $html = do_blocks(sprintf('<!-- wp:%s %s /-->', $name, wp_json_encode(['anchor' => 'about'] + $minimal[$name], JSON_UNESCAPED_SLASHES)));
+            $root = wrapperTestRoot($html, WRAPPER_TEST_NAMED_ROOTS[$name] ?? []);
+            // The id must sit on the block's own element: one that carries a class of CoreX's.
+            $own = $root === null ? [] : array_filter(
+                explode(' ', (string) $root->get_attribute('class')),
+                static fn (string $class): bool => str_starts_with($class, 'corex-'),
+            );
+            if ($root === null || $root->get_attribute('id') !== 'about' || $own === []) {
+                $missed[$name] = substr($html, 0, 160);
+            }
+        }
+    } finally {
+        $container->instance(LanguageSource::class, new WordPressLanguageSource());
     }
 
     expect($missed)->toBe([]);

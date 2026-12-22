@@ -72,7 +72,7 @@ Composer version 2.7.0 ...
 **Node.js** runs JavaScript tooling; **npm** (bundled with it) installs the JS packages and builds the block
 assets.
 
-- Install the LTS from <https://nodejs.org/> (≥ 20).
+- Install Node.js 22.22.2 or later from <https://nodejs.org/>: it is what the repository's `package.json` asks for.
 
 ```powershell
 node --version
@@ -80,8 +80,8 @@ npm --version
 ```
 
 ```text
-v20.11.0
-10.2.4
+v22.22.2
+10.9.7
 ```
 
 ### WP-CLI
@@ -141,7 +141,7 @@ npm run build
 ```
 
 ```text
-> corex-framework@0.1.0 build
+> corex-framework@<version> build
 ...
 webpack compiled successfully
 ```

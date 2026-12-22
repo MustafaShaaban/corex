@@ -26,8 +26,207 @@ to the wave's own entry when it is tagged from `release/gap-line`.
 - The editor's server-rendered preview (WordPress's block renderer route) gets the previewed block's markup
   without the merge, since the editor's own wrapper already carries the attributes (FR-006a; DECISIONS #676).
 - A hero or a call to action set to full width has square corners, since it reaches both edges of the screen.
+- **The editor standard: every block declares its kind, and the editor draws the page** (spec 136 slice 3, gap
+  G-003; FR-010 to FR-013, FR-017; DECISIONS #656, #671). Every `block.json` declares `corex.editor`:
+  `in-place` for hero, cta, stat and team, `records` for posts, jobs, breadcrumbs and `corex/form`, `none` for
+  the assistant, `pending` for the 21 whose turn has not come. An `in-place` block keeps a `parity.json` beside
+  its `block.json`, and two tests find every one by search and compare the tree of the block's elements (tag,
+  block classes, nesting) with it: one draws the block through WordPress, the other renders its `edit` with one
+  shared set of stand-ins for the `@wordpress/*` packages. A gate fails a block with no kind, an `in-place` block
+  without a fixture or with a server-rendered preview, a `records` block without one, and `pending` on a block
+  outside its waiting list. The helper is exported as `@corex/build-tools/parity`. The hero is a `section` in the
+  editor as on the page, and the hero's and the call to action's button is a link typed in place, without the
+  extra wrapper; its address field, and team's photo, add and remove buttons, are marked as the editor's own.
+- **`make:block` generates a block edited in place** (spec 136 slice 3, gap G-003; FR-014 to FR-016, SC-004;
+  DECISIONS #656). By default the block declares `in-place`, draws its renderer's elements with its title typed on
+  the canvas, comes with its `parity.json` and imports no server render; `--records` gives a block that shows
+  records, previewed by the server render inside its wrapper and inert. Both declare `anchor`, print one root
+  element and leave the wrapper attributes to the registrar; their strings are translated with the configured
+  text domain and their style sheet uses theme.json tokens and logical properties only. A test generates each
+  shape and proves, without touching the files, that both pass the gate and the in-place one passes the parity
+  comparison. The `make:site --starter` example block declares `records`, previews its server render inert, and
+  passes its markup through `Corex\Blocks\BlockWrapper`, so an anchor or class set on it reaches the page. The
+  build-tools and CLI READMEs and the docs site state the rule: a static block is edited in place, a block that
+  shows records keeps a server render.
+- **Margin, padding and colour on the CoreX blocks** (spec 136 slice 2a, gap G-005; FR-007, FR-008). Every block
+  a person can insert supports a top and bottom margin, the six `corex-forms` blocks and the account block
+  included (the assistant, which a person does not insert, does not); `make:block` generates blocks with it
+  (DECISIONS #680). Hero, cta, team, posts, gallery, tabs, accordion, carousel, newsletter signup, jobs,
+  projects, testimonial, pricing, stat and alert support padding set by axis (top and bottom together, left and
+  right together), never one side alone. The section blocks and stat support a background and a text colour,
+  with no gradient or link colour. A chosen text colour reaches the block's headings, text and links, on the
+  page and in the editor's preview: each one's style sheet makes its text, its headings and its links (but
+  its buttons) inherit it, and its cards (team, posts, gallery, accordion, tab panel, jobs, projects) drop
+  their surface so the text sits on the background it was chosen against. Buttons, fields and carousel
+  controls keep their own colours; the tab shown is marked by a line under it. Cta, hero, pricing,
+  testimonial and stat set their text colour on their root, so WordPress's contrast check reads it; they draw
+  as before. A test checks every `block.json` for these supports and every one of these style sheets,
+  compiled, for the rule, an integration test reads the margin from WordPress's registry, and a browser test
+  measures the colours.
+- **Copyright, newsletter signup and social share are edited in place; the records blocks say what they are
+  doing** (spec 136 slice 4, gap G-003; FR-018 to FR-020; DECISIONS #671, #673). The three are drawn in the
+  editor with the elements their page prints, without asking the server: the copyright line with the year and
+  the site's name (decoded, so an apostrophe or an ampersand in it shows as itself), the share bar with its
+  chosen networks, and the newsletter's form, whose heading, button label and consent text are typed where
+  they stand (an empty one shows the words the page prints in its place). What is typed or pasted there is
+  kept as plain text, since the renderer escapes it. With the newsletter add-on off, the editor draws the
+  renderer's note that signup is not available, as the page does; the server tells the block's editor script
+  which (`Corex\Blocks\NewsletterSignupEditor`). The newsletter's form never submits in the editor. Each has
+  its `parity.json` and declares `in-place`, and the gate's waiting list loses them. Posts, jobs, breadcrumbs
+  and `corex/form` preview their server render inert, inside the block's wrapper; the first load and an empty
+  render are named in WordPress's own Placeholder, a later load is WordPress's own (the last preview dimmed
+  under a Spinner), and a preview that failed is WordPress's Notice with WordPress's message. `corex/form` with
+  no form chosen asks which one on the canvas, with WordPress's selects, and a block inserted from the
+  inserter starts with none; a choice there draws the form. The chooser tells an empty list from one that
+  failed, and tells a person who may not list the forms so. A parity fixture may now say the page needs a
+  plug-in active (`"needs": [ "plugin:<folder>/<file>.php" ]`), and the parity helper's stand-ins cover
+  `@wordpress/data` and `@wordpress/core-data`. A browser test opens the editor on all seven. The new words
+  have a first Arabic draft, waiting for review.
+- **An accordion answer holds any blocks, and an accordion can open one question at a time** (spec 136 slice 5,
+  gap G-004, US-BLK-02; FR-030 to FR-032, FR-039, FR-040; DECISIONS #672, #675, #683). `corex/accordion` holds a new
+  child block, `corex/accordion-item` ("Corex Accordion item"), whose question is typed in place in its
+  `<summary>` and whose answer holds any blocks: paragraphs, lists, images, buttons. The markup stays native
+  `<details>` and `<summary>`, so a question opens and closes with Enter and Space with scripts off. Two
+  settings, both off by default: "Open one at a time", which gives the items of one accordion the same `name`
+  of `<details>`, so the browser closes the open one, with or without scripts, and the questions' heading
+  level (2 to 6), which makes each question a heading of that level inside its `<summary>`; Chromium's tree
+  then reads a heading inside a control announced as expanded or collapsed. Each question ends with the kit's
+  chevron, pointing forward when closed and down when open, mirrored in Arabic, turned without a transition
+  under reduced motion; the browser's triangle is not drawn. A question whose answer is empty, or holds only
+  empty paragraphs (the one an item starts with, left blank), opens to nothing: no empty answer is printed.
+  An accordion saved before keeps its questions and answers and is drawn from them in the new markup;
+  opening it in the editor turns each one into an accordion item holding a paragraph, losing none. The
+  older shape, one `Question | Answer` per line of text (spec 029 replaced it in June), has printed nothing
+  since then, because WordPress drops text from a list attribute; it still prints nothing, and opening it in
+  the editor now turns its lines into accordion items too. The FAQ pattern now inserts an accordion with
+  three questions as headings 3, marked as sample content, so a visitor sees none until someone edits one,
+  and WordPress then loads no accordion style sheet for that visitor. Both
+  blocks are `in-place` with a `parity.json`, and the accordion leaves the gate's waiting list. The parity
+  standard now compares a block that holds blocks as its contract says: the page's side marks what each child
+  block drew (`data-corex-parity-child`) and leaves it out, so the element that holds them is compared and the
+  children through their own fixtures; a fixture may give the block context a parent gives a child
+  (`context`), and a child block's first root carries a class of its parent's prefix. A browser test covers
+  TC-BLK-02-01 to 06 on one site, with scripts on and off and in Arabic. The new words have a first Arabic
+  draft, waiting for review.
+- **Tabs hold any blocks and behave as tabs** (spec 136 slice 6a, gap G-004, US-BLK-01; FR-033, FR-034, FR-039;
+  DECISIONS #675, #748). `corex/tabs` holds a new child block, `corex/tab` ("Corex Tab"): a label typed in place and
+  a panel that holds any blocks (cards, a pricing group, a table, a form, an accordion); tabs are added, moved and
+  removed as blocks. Each tab has an address fragment, the `id` of its panel: made from the label while the tab is
+  new, kept when the label changes later, shown and editable as "Tab address" in its side panel. It keeps the
+  letters of any script (an Arabic label gives an Arabic fragment), and a fragment another tab already printed on the
+  page gets a number added, so two tabs with the same label, in one block or two, differ (an anchor another block
+  prints stays the editor's to keep unique). A label keeps bold and italic only. The page prints every panel under
+  its label, so with scripts off all show in order. One view script, loaded only where the block is, makes them a
+  tab list at and above the theme's navigation breakpoint (the `nav.breakpoint` token, 782px in the CoreX theme): a
+  tab list, each tab with its selected state, each panel named by its tab; Left and Right move between tabs
+  (reversed right to left), Home and End go to the first and the last, and Tab moves into the panel; a link to a
+  tab's fragment opens it (on load, scrolled into view), and choosing a tab changes the address without a history
+  step. Below the breakpoint the same content is an accordion drawn with the accordion block's rows and chevron,
+  one section open. Convert is one Undo step. Two tabs
+  blocks on a page, and tabs inside a tab, work apart. A tab with no label is shown in the editor and not printed.
+  Tabs saved before keep printing exactly their old markup, radio inputs and no script (the view script is not
+  loaded for them), until an editor presses "Convert" in the notice the editor shows above them, which turns each
+  tab into a Corex Tab holding its text as a paragraph; saving the page for another reason leaves them as they were.
+  Both blocks are `in-place` with a `parity.json`, and the tabs leave the gate's waiting list. A browser test covers
+  TC-BLK-01-01 to 07 on one site, in English and Arabic, with scripts on and off and at 375px. The new words have a
+  first Arabic draft, waiting for review.
+- **`npm run verify:client-theme`** checks every client theme that is a child: a preset list it declares names
+  every entry of the CoreX theme's (WordPress replaces the parent's whole list with a child's), in its
+  `theme.json` and its style variations, and every font file it lists exists. The generated site workflow, the
+  update checklist and CoreX's own CI run it. `verify:dist` fails a theme whose parent is not in the package.
+- **A language switcher block and the source it reads** (spec 137 slice 2, gaps G-013 and G-054; FR-021, FR-029
+  to FR-035, FR-032a; DECISIONS #694, #697, #702, #703). `corex-blocks` binds `Corex\Blocks\Languages\LanguageSource`
+  in the container: one method returning the request's languages, each with its code, its name in its own
+  language, its direction, the address of this page in it (or its home page) and whether it is current. The
+  source CoreX ships reads WordPress alone, which has one language; it calls no multilingual plugin, fetches
+  nothing and finds nothing by its slug. A site, or spec 148's Polylang and WPML sources, binds another in its
+  place. The block `corex/language-switcher` ("Language switcher") prints nothing, not even its wrapper, with
+  fewer than two languages, and its editor then shows WordPress's placeholder. With two or more it prints the
+  form an editor chose: **menu** (the default: a ghost button naming the current language over a Dropdown of every
+  language, opened by click or keyboard, Escape back to the button, kept inside the window by opening from the
+  button's other side when it must; the list without script), **list** (every
+  language in a row, the current one ticked, tinted, `aria-current` and not a link) or **toggle** (with exactly
+  two languages one link naming the other language in its own script, "العربية" on an English page; the list
+  with three or more). Every name carries its own `lang` and `dir` and is drawn in its own face; every link has
+  its `hreflang` and a 44px target. Its script and style load only where it prints something. It sits beside a
+  Navigation block, never inside one. `docs/internal/COREX-FRAMEWORK.md` describes the source in place of the
+  `I18nHandler`, which was never built.
+- **The corporate header has a utility row** (spec 137 slice 5a, gap G-013; FR-036, FR-037, FR-040; DECISIONS
+  #745). A new `utility-menu` template part shows the `corex/utility-menu` pattern: a Navigation block named
+  "Utility" that never folds, whose links are the Brand phone (`tel:`) and email (`mailto:`) until an owner edits
+  the part. `corex/header-corporate` holds it and the language switcher in a quiet row above its bar; a row with no
+  link and no button takes no room, and below the breakpoint the row leaves the bar.
+- **The SaaS and sticky headers search with WordPress's Search block** (spec 137 slice 5c, gap G-013; FR-039,
+  FR-020; DECISIONS #747). Their raw-HTML search is the Search block's button-only form: an icon button that opens a
+  14rem field over the end of the menu, so nothing in the bar moves, with focus moved into it and Escape closing it.
+  The SaaS header loses its `details` mega panel beside the menu (a mega item now lives in the menu, slice 3). No
+  shipped pattern, part or template holds a `wp:html` block. The raw search's script and styles stay for headers
+  saved earlier.
+- **Every CoreX header with actions offers the language switcher** (spec 137 slice 5b, gap G-013; FR-038; DECISIONS
+  #746). The default `header` part and the docs, SaaS, simple, sticky and transparent header patterns hold
+  `corex/language-switcher` in its menu form after the menu and before the call to action; the corporate header
+  holds it in its utility row. With the site's one language it prints nothing; below the breakpoint it leaves the
+  bar for the phone menu's own Language row.
+- **A phone action bar** (spec 137 slice 4c, gap G-013; FR-027, FR-028; DECISIONS #742). The pattern
+  `corex/mobile-action-bar` puts the Brand call to action in a full-width button fixed to the foot of the screen
+  below the navigation breakpoint, on one line. The page is padded by the bar's height so its last content stays
+  readable above it; the bar steps aside while the phone menu is open, keeps clear of the safe areas on a site that
+  sets `viewport-fit=cover`, and prints nothing when no call-to-action link is set. Its rules load under a header
+  with no menu too. The slide-in drawer is recorded in `ROADMAP.md` as later work.
+- **A theme sets how far the page scrolls before its header changes** (spec 137 slice 6, gap G-013; FR-046 to
+  FR-048; DECISIONS #744). The token `settings.custom.header.scrollDistance` (`8px`) is the distance past which a
+  transparent or sticky CoreX header takes its scrolled state; a child theme sets its own in `theme.json`. Only
+  pixels are read: anything else, or no token, is 8px, as before.
+- **The phone menu is drawn and behaves as approved** (spec 137 slice 4b, gap G-013; FR-023, FR-024, FR-025,
+  FR-025a, FR-026 and FR-018's group; DECISIONS #740, #741). Below the breakpoint a header whose phone menu holds
+  its actions shows the logo and the menu button only, on one row. The opened menu takes the theme's surface and
+  ink in light and dark; the menu and close buttons are 44px; every row is 48px and the menu's width, its label
+  wrapping, in the Arabic face on an Arabic page. Groups start collapsed and open one at a time, a mega item and a
+  WordPress sub-menu alike. The brand and the close button stay at the top while a long menu scrolls inside itself.
+  Focus stays in the opened menu, and Escape and the close button return it to the menu button (WordPress's own,
+  proven in a browser on WordPress 7.0 and the newest). A phone menu the Site Editor gave the fallback menu's `ref`
+  still shows the header's menu.
+- **The phone menu shows the header's own menu and action** (spec 137 slice 4a, gap G-013; FR-022 to FR-024;
+  DECISIONS #739). The theme ships three phone menu template parts in WordPress's `navigation-overlay` area
+  (`mobile-menu`, `mobile-menu-search`, `mobile-menu-utility`) and a `header-actions` part whose pattern prints the
+  Brand call to action (the Brand label, or "Get started"; nothing without a Brand link). Every header with a menu
+  names its phone menu and shows that part, so the bar and the phone menu hold the same action. While a header
+  renders, its phone menu's empty Navigation block takes the header's menu. `corex/header-saas` no longer has a
+  "Sign in" button, and a header's action no longer falls back to the contact page. The phone menu's look, its
+  groups and the action bar follow in slices 4b and 4c.
+- **A mega menu is an item of the menu** (spec 137 slice 3, gap G-013; FR-009 to FR-021 but the phone group of
+  FR-018, slice 4's, and FR-020's first sentence, slice 5's (FR-039); US-NAV-02 but its phone criterion, US-NAV-04;
+  DECISIONS #691, #705, #706, #738). The CoreX UI add-on adds the block "Mega menu item" (`corex/mega-menu`), which the
+  Navigation block accepts beside its links, and the template part area "Mega menu panels" (`mega-menu`). An item
+  holds a label, typed in place in the menu, and its panel, a template part of that area chosen in the item's
+  settings, which also open the panel for editing and make a new one from a panel pattern. The label takes one line.
+  On the page the item is a list item of the menu holding a button and its panel: the panel opens under the header,
+  as wide as the header's content, inside the window in both directions, and the header keeps its height. A mouse
+  resting on the item for 150ms opens it; a click, a tap, Enter or Space opens and closes it; it closes when focus
+  leaves it, on a click outside and on Escape, which returns focus to the button; arrow keys, Home and End move
+  among its links and among the menu's items, mirrored right to left. Without the script a panel opens while the
+  pointer or the focus is in its item, and its caret turns. In a panel, an entry whose title is a link is one target: the link reaches across the entry, which lights on hover and takes the focus ring; an entry that is a group of links does not light as one, and a badge does not lift its entry off its row. The mouse leaving does not close a panel while keyboard focus is in it; a key
+  pressed with Alt, Ctrl or Meta stays the browser's; opening a panel closes the menu's open WordPress sub-menu, and
+  opening a sub-menu closes the panel. An item with no label or no panel, or whose panel was deleted, is a draft or
+  shows nothing, is not shown, and a panel that holds its own menu is drawn once. The trigger is drawn in the menu's
+  face, the Arabic face on an Arabic page; its caret turns, without motion under reduced motion. Inside WordPress's
+  opened phone menu the panel shows in place for now: the group that opens one at a time is slice 4's. The four mega
+  menu patterns (`corex/megamenu-simple`, `-services`, `-product`, `-docs`) are now the content of a panel, kept out
+  of the inserter and offered where a panel is made, and say how to put one on an item. A child theme ships a panel
+  as a file in its `parts/`, listed in its `templateParts` in the `mega-menu` area after the CoreX theme's two
+  entries. Headers saved with a `<details>` panel keep working; `corex/header-saas` still places one beside its menu
+  until slice 5 (FR-039). The parity standard's fixtures may now say a page `needs` a `panel`.
+- **A CoreX header's menu is drawn as the kit's bar** (spec 137 slice 3, the measured UI review; DECISIONS #705). In a
+  CoreX header every top-level item of the menu, WordPress's links and sub-menu toggles and the mega trigger, is 40px
+  tall with 12px on each side, weight 500, ink-soft at rest and ink on the quiet ground on hover, 4px apart, so the
+  row has one rhythm. A menu given a text colour keeps it. The opened phone menu is unchanged.
 
 ### Fixed
+
+- **Social share's copy and device-share buttons stay hidden until its script shows them.** Their sheet's
+  `display: inline-flex` beat the `hidden` they are printed with, so both showed from the first paint: without
+  scripts, and the device-share button on browsers that cannot share, where it did nothing. A `[hidden]` rule hides
+  them again; the view script still shows each where the browser can copy or share.
 
 - **A new client repository is checked before it has a remote** (spec 135 slice 1, gap G-001; DECISIONS #661).
   `npm run verify:framework` took a repository with no `origin` for the framework's own and passed without
@@ -40,10 +239,48 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   the repository root is drift), the model routing table and the UI steps. `corex-builder` used to refuse every
   `sites/<client>/` folder: it now works in one when its brief says the slice is a client site's, and then
   edits nothing outside it.
+- **The theme `make:site` writes is a child of the CoreX theme** (spec 135 slice 3, gap G-006; DECISIONS #655,
+  #660, #663). A generated theme had an empty `theme.json` and no parent, so CoreX's block styles read tokens
+  nobody defined and the header, mega menu and footer did not exist for it. Its `style.css` now names
+  `Template: corex`, and its `theme.json` lists every colour, font family, font size, spacing size, shadow and
+  custom token of the CoreX theme with CoreX's values, read from the CoreX theme's own file when the site is
+  generated, for the client to change. It writes no index, front page, header or footer: those are the CoreX
+  theme's until the client's design replaces them. `make:site --force` keeps an existing theme's `style.css`
+  and `theme.json`.
+- **The site plugin `make:site` writes boots, and a block of the site's own registers and builds** (spec 135
+  slice 5, gap G-007; DECISIONS #662, #665). The generated plugin ended in a comment and booted nothing, so a block
+  `make:block` wrote into it was never registered and had nothing to build it. The plugin now declares
+  `Requires Plugins: corex-core`, autoloads its namespace and boots its provider once through `Corex::onReady`,
+  whichever plugin loads first. The provider registers the blocks in the plugin's `build/blocks` (or `src/Blocks`
+  before a build) through `corex-blocks`, and the plugin has a `package.json` that builds them with
+  `@wordpress/scripts`. The `--starter` example uses the same plugin file and its block is discovered like any
+  other. A block's editor strings are bound to its own text domain (`corex` for every CoreX block, as before).
+  `verify:dist` warns, without failing, about a block of a site plugin that names a file its folder does not
+  hold (a compiled stylesheet, say) and has no build; a block written by hand with all its files is left alone.
+- **A child theme may keep the CoreX theme's patterns out of its editors' way** (spec 135 slice 6, gap G-048;
+  DECISIONS #664, #667, #668). A switch in the child's own `theme.json`, `settings.custom.corex.parent.hidePatterns`,
+  off unless set, takes the CoreX theme's patterns out of the inserter and the Site Editor's Patterns screen;
+  every template and page that uses one still draws it. Hiding the CoreX theme's templates was withdrawn (the
+  editor finds a page's template in the same list) and moves to spec 153. A child's `customTemplates` is completed with CoreX's six, so a client adds its
+  own without copying them, and `verify:client-theme` no longer asks for them there.
+- **A CoreX header changes form at one width, its navigation breakpoint** (spec 137 slice 1, gap G-013;
+  FR-001 to FR-008; DECISIONS #692). WordPress folded the header's menu at 600px, the theme switched its mega and
+  search panels at 768px, and the token `settings.custom.nav.breakpoint` said 782px and was read by nothing. Every
+  rule that depends on the width is now in `theme/assets/css/corex-navigation-collapse.css`, written at 782px:
+  inside `.corex-header`, between 600px and the token the menu stays behind its button, and from the token up the
+  menu is inline and the panels are dropdowns. `Corex\Theme\NavigationServiceProvider` serves the file when the
+  token is 782px and otherwise prints the same rules inline at the token's width, on the page and in the editor's
+  canvas, so a child theme moves the switch from its own `theme.json` with no file copied. Only a number of `px` is
+  taken (anything else is 782px) and a value below 600px is read as 600px. It loads where a Navigation block
+  renders, and does nothing under a theme that is neither the CoreX theme nor its child. Spec 058's research note
+  (R6) said WordPress folds at 782px; it now says 600px.
 
 ### Client impact
 
 - **Gap programme, wave 1.**
+  - **Social share's hidden buttons.** Muva and Perego, where a page shows social share: a visitor without
+    scripts, or on a browser that cannot share, no longer sees a button that does nothing. Nothing else changes
+    and there is no upgrade step. Mizzey is not on this line.
   - **Spec 135 slice 1 (G-001).** Muva, Perego and Mizzey: no page, setting or stored data changes, and there
     is no upgrade step. `npm run verify:framework` answers as before in a repository whose `origin` is the
     client's own. A client clone whose `origin` still points at CoreX's repository now fails that check, with a
@@ -54,6 +291,30 @@ to the wave's own entry when it is tagged from `release/gap-line`.
     folder name (`wp corex make:site Muva --dir=<scratch>/muva`) and copies the two files from it: the files
     carry that name and that folder in their paths. This slice rests on the loop itself (#458), so it reaches a
     client only in a release that carries that too.
+  - **Spec 135 slice 3 (G-006).** Muva, Perego and Mizzey: nothing on a running site changes and there is no
+    upgrade step. Muva's and Perego's themes stay standalone: `make:site` never converts a theme, and
+    `--force` keeps an existing theme's `style.css` and `theme.json`. `npm run verify:client-theme` reports a
+    standalone theme and checks nothing in it, so it passes for both. A site that wants to become a child
+    follows the steps in `docs/en/04-team-workflow/client-site-workflow.md`. Mizzey has no client theme under
+    `sites/`. From this release, a CoreX release that adds a palette slug or a font size says so here, because
+    a child theme's list must gain it too.
+  - **Spec 135 slice 4 (FR-016).** Muva, Perego and Mizzey: nothing changes. Muva and Perego run their own
+    standalone themes, so the CoreX theme's `functions.php` never runs there, and Mizzey's theme names no
+    `Template:` line either. A site that runs the CoreX theme itself keeps its favicon. On `main` only: not
+    carried to `release/gap-line`, whose CoreX theme links no favicon, so it does not move into the wave's entry.
+  - **Spec 135 slice 5 (G-007).** Muva, Perego and Mizzey: no page changes and there is no upgrade step. Their
+    site plugins are their own and are not rewritten; Muva and Perego register their blocks with
+    `register_block_type` themselves, so the change to how `corex-blocks` binds a block's translations does not
+    reach them, and every CoreX block still binds `corex`. `npm run verify:dist` now prints a `WARN` line, and still
+    passes, for a block of a site plugin that names a file its folder does not hold and has no build. Muva's
+    blocks are written by hand and hold every file they name: no warning. **Perego** will see one per unbuilt
+    block when its pipeline packages without building the site plugin (its `build/Blocks` is git-ignored and
+    its `azure-pipelines.yml` builds only the workspaces): the fix is to run `npm ci` and `npm run build` in
+    `sites/perego/perego-site` before `build:dist`. Nothing fails.
+  - **Spec 135 slice 6 (G-048).** Muva, Perego and Mizzey: nothing changes and there is no upgrade step. The
+    switch acts only under a child of the CoreX theme that sets it; Muva's and Perego's themes are standalone
+    and Mizzey's names no `Template:`. A site on the CoreX theme itself is unchanged even if its theme's file
+    held it.
   - **Spec 136 slice 1 (G-005).** No upgrade step, no stored data changed.
     - **Muva** runs no corex-ui block, and its forms print the same bytes as before: the form and flow blocks
       gain an `id` or a class only where an editor set one. Where it shows the account block, that block's root
@@ -66,6 +327,118 @@ to the wave's own entry when it is tagged from `release/gap-line`.
       unchanged wherever no editor typed a class or an anchor on the form block; where one did, the form's root
       now carries it, which matters to code that matches that markup by exact strings.
     - **Mizzey** is not on this line.
+  - **Spec 136 slice 3 (G-003).** Muva, Perego and Mizzey: nothing changes on any page, and there is no upgrade
+    step. The hero, call to action and team editors change for the people who edit them (the hero and the call to
+    action show their button as the link the page prints); the stat's editor already drew the page. No saved
+    content changes, and the renderers are untouched: a hero, call to action, stat or team block saved earlier
+    still loads in the editor unchanged, with no block validation message, because none of the four saves
+    markup and their attributes are the same. A block generated by `make:block` before this change is not
+    altered; a block generated from now on has the new shape. A site generated with `make:site --starter` before
+    this change keeps its example block as it is.
+  - **Spec 136 slice 2a (G-005).** Muva, Perego and Mizzey: with nothing set, every page prints exactly as
+    before, and there is no upgrade step. Editors gain a margin on every CoreX block, padding on the section
+    blocks, stat and alert, and colour on the section blocks and stat; what they set is printed
+    on the block's root as WordPress's own classes and inline style. The controls appear where the site's
+    theme turns them on: the CoreX theme does, through `appearanceTools`; a standalone client theme that does
+    not turn them on shows none, and nothing changes. **Perego**: a margin set on a form or flow block adds a
+    `style` attribute to the form's root, as an anchor set on it adds an `id` (slice 1), which matters to code
+    that matches that markup by exact strings.
+  - **Spec 136 slice 4 (G-003).** Muva, Perego and Mizzey: no page changes and there is no upgrade step. No
+    renderer and no saved attribute changes, so every page prints exactly as before, Perego's form markup
+    included. Editors see copyright, newsletter signup and social share drawn as on the page and type the
+    newsletter's words on the canvas instead of in the side panel; posts, jobs, breadcrumbs and the form name
+    their loading and empty states, and a form block with no form asks for one on the canvas. An editor who
+    may not manage forms is told so there. A newsletter heading, button label or consent text saved earlier
+    with markup in it is shown as its text in the editor and keeps printing as before until it is edited. A
+    block saved
+    earlier loads in the editor unchanged, with no block validation message: all seven save no markup. A form
+    block saved earlier with no form named keeps showing the contact form, as its page does; only a form block
+    inserted from now on starts with none.
+  - **Spec 136 slice 5 (G-004).** No upgrade step, and no stored data changes until an editor opens a page.
+    - **Muva** runs no corex-ui block: nothing changes.
+    - **Perego** has corex-ui active, and an accordion saved on its pages keeps every question and answer and
+      opens and closes as before. Its markup changes inside each `<summary>`: the question, which was the
+      summary's bare text, is wrapped in `<span class="corex-accordion__question">`, and the kit's chevron
+      follows it (`<svg class="corex-accordion__icon" aria-hidden="true">`); the summary is a flex row, so the
+      browser's triangle is no longer drawn and the chevron sits at the end of the line. The root, the
+      `<details class="corex-accordion__item">` and the answer's `<div class="corex-accordion__content">` are as
+      they were. When an editor opens such a page, the accordion becomes accordion items; once the page is
+      saved, each `<details>` also carries `wp-block-corex-accordion-item`, and each answer is a paragraph
+      (`<p>`) inside its content `<div>` instead of bare text. A style or a script that matched the old
+      summary's text or the bare answer by exact strings needs a look. A page that holds the FAQ pattern by
+      reference (`<!-- wp:pattern {"slug":"corex/faq"} /-->`, as the Company kit places it) shows a visitor
+      what it showed before (its heading, no question), and an editor sees three sample questions, labelled,
+      until one is edited. Where the pattern was inserted by hand, the page holds the bare
+      `<!-- wp:corex/accordion /-->` it inserted then: it prints nothing on the page, as before, and shows
+      one empty item in the editor, waiting for a question.
+    - **Mizzey** is not on this line.
+  - **Spec 136 slice 6a (G-004).** No upgrade step, and no stored data changes until an editor presses Convert.
+    - **Muva** and **Perego** have tabs saved in the old shape where they use the block (Perego has corex-ui
+      active): those print exactly the markup they printed before, radio inputs and no script, and load no new
+      file, until an editor opens the page and presses "Convert" on the tabs. Opening and saving the page for
+      another reason leaves them as they were. After Convert, the page prints the new markup (each tab's label
+      and panel, made tabs by a script) and loads the tabs' view script; a style or a script that matched the
+      radio inputs by exact strings needs a look then. Editors gain a notice above old tabs, and the "Corex Tab"
+      block inside new ones.
+    - **Mizzey** is not on this line.
+  - **Spec 137 slice 1 (G-013).** No upgrade step, no stored data changed.
+    - **Muva** runs its own theme, which ships no `corex-navigation-collapse.css`, so the breakpoint writer does
+      nothing there: its pages print the same markup, scripts and styles as before.
+    - **Perego** runs its own theme too: the same holds, and its own header is untouched.
+    - **Mizzey** is not on this line.
+    - **A site on the CoreX theme**, or on a child of it: its header now folds at 782px instead of at 600px for
+      the menu and 768px for the mega and search panels, so between 600px and 781px a visitor gets the menu
+      button where the menu used to be inline. A child that sets `settings.custom.nav.breakpoint` folds at its
+      own width. In the Site Editor the header is drawn folded whenever the canvas is narrower than the token,
+      since the canvas measures its own width, not the window's: an editor on a laptop with the sidebars open may
+      see the menu button where visitors see the menu. No client runs the CoreX theme.
+  - **Spec 137 slice 2 (G-013, G-054).** No page changes, no stored data changes, and there is no upgrade step.
+    - **Muva**: its editor gains one block, "Language switcher", in the CoreX category. It prints nothing unless
+      it is placed, and then only on a site with two languages: Muva's source is WordPress's, with one.
+    - **Perego**: the same. Its own language toggle is untouched: nothing of CoreX replaces it or reads it.
+    - **Mizzey**: not on this line.
+  - **Spec 137 slice 3 (G-013).** No upgrade step, no stored data changed. Slices 1 (#520, `fbe03540`) and 2
+    (#522, `78b00c0e`) are merged; slice 3 is built on its branch, `spec/137-slice-3-mega-menu`. It rests on slice 1,
+    on spec 136's renderer base (#496, #506, #511) and on spec 121 (#470: the Arabic catalogue, its glossary and
+    review, and the e2e Arabic fixture), all after v0.48.1; carried to `release/gap-line` only with slice 4.
+    - **Muva** runs no CoreX UI block, and the spec's client notes record the add-on only on Perego: its pages
+      print the same markup, scripts and styles as before. Where the add-on is on, its editor gains the item and
+      the area as Perego's does, and both do nothing until used.
+    - **Perego** has the CoreX UI add-on on: its editor gains "Mega menu item" in the Navigation block's inserter
+      and its Site Editor the area "Mega menu panels". Both do nothing until used, and its pages print the same
+      markup, scripts and styles as before. Its own header and language toggle are untouched.
+    - **Mizzey** is not on this line.
+    - **A site on the CoreX theme**: the four mega menu patterns change. They are now panels, offered when a
+      panel is made, no longer `<details>` blocks to place in a header; a header that already holds one keeps it
+      and it keeps working. Their titles and descriptions change with them. Its header's menu is drawn as the kit's
+      bar: its links gain padding, a hover ground and the ink-soft colour, and sit 4px apart instead of the block
+      gap, which `corex-navigation.css` sets (about 1 KB more on every page with a CoreX header). Muva and Perego run
+      their own themes, which load no `corex-navigation.css`.
+  - **Spec 137 slice 5a (G-013).** No stored data changes, and there is no upgrade step.
+    - **Muva** and **Perego** run their own themes, so nothing changes.
+    - **Mizzey** is not on this line.
+    - **A site on the CoreX theme** that uses the corporate header: its top bar becomes the utility row, with the
+      phone first, then the email (the bar had the email first), and the language switcher where the site has more
+      than one language. A phone with no digit or an address that is not valid is no longer printed as plain text.
+      The same links are now in the opened phone menu. A header saved into the site's database before this keeps its old top bar, which is still styled.
+  - **Spec 137 slice 5c (G-013).** No stored data changes, and there is no upgrade step.
+    - **Muva** and **Perego** run their own themes, so nothing changes.
+    - **Mizzey** is not on this line.
+    - **A site on the CoreX theme** that inserts the SaaS or sticky header from now on gets the Search block and,
+      for the SaaS one, no Product panel beside the menu. A header inserted before keeps its saved markup, and its
+      search and panel keep working.
+  - **Spec 137 slice 5b (G-013).** No stored data changes, and there is no upgrade step.
+    - **Muva** and **Perego** run their own themes, so nothing changes.
+    - **Mizzey** is not on this line.
+    - **A site on the CoreX theme** with more than one language (a multilingual plugin that binds a language
+      source): its header shows the language menu beside the call to action. A one-language site sees no change.
+      A site that edited its `header` part in the Site Editor, or inserted one of these header patterns before,
+      keeps that saved markup and gets no switcher until the block is added there.
+  - **Spec 137 slice 6 (G-013).** No page changes, no stored data changes, and there is no upgrade step.
+    - **Muva** and **Perego** run their own themes, which ship no `corex-navigation.js`, so nothing changes.
+    - **Mizzey** is not on this line.
+    - **A site on the CoreX theme**: its transparent and sticky headers turn at 8px as before. A child theme that
+      sets `custom.header.scrollDistance` moves that point; one that does not is read as 8px.
 
 The CoreX theme in CoreX colours (spec 134, revamp release R2.2; DECISIONS #633 to #647, #649). Built on the visitor kit
 the owner approved on 15 November 2026 and the logo set he approved on 16 November 2026. Every template before and
@@ -85,7 +458,8 @@ shows the whole CoreX mark, and corex-ui's block styles start drawing for visito
 - **The logo set** (US-BRD-05, FR-018 to FR-024; DECISIONS #647). Fixed-colour lockups for light and dark grounds,
   stacked lockups, the symbol in both, a graphite knockout on brass, and a favicon as SVG and PNG at 16, 32, 180
   and 512px, all written by `scripts/generate-logo-assets.py` and listed in `logo-manifest.json` with their use,
-  colours and hash. The CoreX theme links its own favicon copies when a site has no site icon; the Coming soon
+  colours and hash. The CoreX theme links its own favicon copies when a site has no site icon and it is the active theme
+  itself, never under a client's child theme (spec 135 slice 4, FR-016); the Coming soon
   page links none.
 - **The theme preview is a capture** (US-BRD-07, FR-025 to FR-027; DECISIONS #638). `npm run theme:preview --
   --url=<address> --wp-path=<folder>` takes the front page of a scratch site with the Company kit at 1200 by 900
@@ -950,8 +1324,75 @@ client site's own code hands to the shared mailer are sent exactly as before.
   never narrower than its two dates, so the To field stays inside the panel; form, status and owner
   give up 4px each at 1280px.
 
+- **`npm run env:start` reads CoreX's wp-env configuration** (DECISIONS #735). The committed file was named
+  `wp-env.json`, and `@wordpress/env` only looks for `.wp-env.json`, so the script warned that it found no
+  configuration and started a WordPress release with no CoreX plugin or theme. The file is renamed
+  `.wp-env.json`, which `wp-env start`, `stop`, `run`, `reset` and `destroy` all find without `--config`.
+  Measured against Docker on 2026-12-06: no warning, WordPress 7.3-alpha from trunk, `corex-core`,
+  `corex-blocks` and `corex-config` listed as active, ports 8888 and 8889 answering, and `npm run env:stop`
+  leaving no container.
+  - Found by this measurement: CoreX did not start in that environment. The root `vendor/` folder was not
+    mapped into the container, so the three plugins found no autoloader and stayed dormant. Fixed in the next
+    entry.
+  - The setup guides are corrected to what was measured: wp-env does not match CI, which does not use it; the
+    theme is mapped as `theme` and has to be activated; `wp-env reset` replaces `clean`; and the four native
+    guides ask for Node.js 22.22.2 or later, as `package.json` does, where they said 20.
+
+- **CoreX starts under wp-env** (DECISIONS #736). `.wp-env.json` mapped three plugins and the theme, and not the
+  root `vendor/` folder their classes are loaded from, so WordPress listed the plugins as active and CoreX never
+  ran there: `wp corex` was not a registered command. The file now maps what the root autoloader names, at the
+  paths it has in the repository: `vendor/`, `packages/cli` and `addons/` under `wp-content/`, `corex-forms` as a
+  fourth active plugin (a core provider is in it), and the theme as `corex`. It also maps `composer.json` and
+  `composer.lock`, so `npx wp-env run cli --env-cwd=wp-content composer install` writes `vendor/` with no PHP on
+  the host.
+  - Measured against Docker on 2026-12-06, starting with no `vendor/` folder: the start, Composer in the
+    container (83 s), `wp theme activate corex`, then `wp corex doctor` passes, the tests site answers
+    `wp corex` too, `corex/v1` is a REST namespace, CoreX's tables exist, three CoreX admin screens answer 200 with no PHP notice, and no
+    `debug.log` is written.
+  - `tests/wp-env-config.test.js` fails when `composer.json` autoloads from a folder the file does not map.
+  - The add-ons are mapped for their classes and are not activated; the theme is activated by hand. The wp-env
+    guides give the steps as they were run.
+
 ### Security
 
+- **Three `css-what` advisories are closed with its patched release** (DECISIONS #743; GHSA-2xp8-p559-r942,
+  GHSA-4x64-245j-54h4 and GHSA-9j36-46c5-8qff, moderate, published 2026-12-10). Both npm trees take `css-what`
+  8.1.0 through an override, in place of 6.2.2 (root, under `svgo` 3 and `css-select` 5) and 7.0.0 (docs site, under
+  `svgo` 4 and `css-select` 6). "Validate dependency advisories" passes again.
+- **The four `simple-git` advisories are closed: `@wordpress/env` 12 is installed and their exceptions are
+  deleted** (DECISIONS #734; GHSA-x6jw-m9v5-85vh and GHSA-v5rq-49vh-5v5c, critical; GHSA-g4wm-2vf7-vfgr and
+  GHSA-858h-whjf-mvg5, high). They had been bounded since 2026-10-07 because the fix is in `simple-git` 4 and
+  `@wordpress/env` 11 could only run `simple-git` 3. `@wordpress/env` goes from 11.16.0 to 12.3.0, which depends
+  on `simple-git` `^4.0.2`: the tree now holds `simple-git` 4.2.0 and no 3.x. The WordPress Playground packages
+  under it move from 3.1.47 to 3.1.67 with it. One exception is left in the policy file, `glob` 7.
+  - No CI job runs wp-env, so it was measured by hand against Docker, on 11.16.0 and again on 12.3.0:
+    `wp-env start --config wp-env.json` cloned `WordPress/WordPress#master`, activated the three mapped CoreX
+    plugins and answered on ports 8888 and 8889, `start --update` fetched again, and `stop` left no container.
+    The plugin and theme lists were the same on both versions.
+  - `@wordpress/env` 12 requires Node.js 22.13 or later (its `engines` field). CoreX already asks for 22.22.2; the wp-env setup guide,
+    which still said 20, is corrected.
+  - The 183 built files are byte-identical before and after.
+  - Found by that measurement: `npm run env:start` passed no `--config`, and wp-env looks for `.wp-env.json`, so
+    it started a WordPress with nothing of CoreX mapped, on 11 and on 12 alike. The file is renamed in this
+    release (DECISIONS #735, under Fixed).
+- **Thirteen dependency advisories published from 2026-12-01 to 2026-12-04 are closed or bounded**
+  (DECISIONS #732). They failed "Validate dependency advisories" on every pull request
+  from 2026-12-01. All are in build, test or local-development tooling.
+  - Patched releases inside the ranges already asked for: `cross-spawn` 7.0.6 to 7.1.2 (GHSA-ghv9-86vm-4v8m,
+    critical, and two high: command and argument injection on Windows), `minimatch` 11.0.5 to 11.0.10, `glob`
+    14.0.4 to 14.0.7, `terser` to one 5.51.4, `http-proxy-middleware` 4.2.0 to 4.2.2, `fast-xml-parser`
+    5.12.0 to 5.12.1, `ws` 7.5.13 to 7.5.14. The floors of the `glob` and `minimatch` overrides are raised to
+    the first patched releases, `^14.0.6` and `^11.0.8`.
+  - One new root `package.json` override, `ws@>=8.0.0 <9.0.0`: `^8.23.0` (GHSA-37g9-w4hg-h9qr, high):
+    `@php-wasm/node` and `@php-wasm/xdebug-bridge`, under `@wordpress/env`, pin 8.21.0 exactly. PHP inside
+    `@php-wasm/node` was run on 8.23.1 and reached a local server through it.
+  - Of the 183 built files, 181 are byte-identical. The assistant block's `view.js` and `view.asset.php` change
+    by one version string each, because the build mixes terser's version into the address of the chat script
+    `view.js` loads on demand. No minified code changes.
+- **`glob` 7 is a bounded exception** (GHSA-c6wh-w8c3-cv3g, moderate): the only patched release is 14.0.6, and
+  `npm-packlist` 3, which `@wordpress/scripts` requires, needs glob 7's callback form. It never passes the
+  `ignore` option the defect is in, and only `wp-scripts plugin-zip` loads it, which CoreX does not run. Review
+  by 2027-02-28.
 - **Seven dependency advisories published from 2026-09-18 to 2026-11-09 are closed or bounded**
   (DECISIONS #514). They failed "Validate dependency advisories" on every pull request from 2026-11-09.
   All are in build, test or local-development tooling; the 169 built files are byte-identical before and
@@ -1076,6 +1517,27 @@ the shell's rule and needs a more specific selector to keep its own look.
   `corex-assistant-callback` in it); otherwise the team gets CoreX's form notification.
 - **Muva**: no change unless its owner turns the assistant on.
 - **Mizzey**: not on this release (pinned at v0.42.0); nothing changes until it moves.
+
+**The wp-env configuration file (DECISIONS #735, #736):**
+
+- **Muva, Perego and Mizzey**: nothing on a site changes; `.wp-env.json` is a file of the framework's repository
+  and is in no release package. `make:site` generates no wp-env configuration, so no client repository holds the
+  old name through CoreX.
+
+**`@wordpress/env` 12 (DECISIONS #734):**
+
+- **Muva, Perego and Mizzey**: nothing on a site changes; `@wordpress/env` is a development tool and nothing
+  under `node_modules` ships. A developer who starts wp-env in a client repository needs Node.js 22.13 or later
+  (CoreX already asks for 22.22.2) and should run `npm ci` after the update, so that `simple-git` 4 replaces 3.
+
+**Dependency advisories (DECISIONS #732):**
+
+- **Every client**: no page, setting or stored data changes, and there is no upgrade step. On a site that runs
+  the assistant add-on, a visitor's browser fetches the assistant's two
+  scripts once more after the update, because their version strings changed; the code in them did not. A client
+  repository takes the lockfile, the overrides and the policy file with the framework update; "Validate dependency
+  advisories" runs in CoreX's repository only, so it has nothing to keep in step by hand. A developer on Windows
+  should run `npm ci` after updating: the three `cross-spawn` advisories are about Windows.
 
 **Dependency advisories (DECISIONS #514):**
 
