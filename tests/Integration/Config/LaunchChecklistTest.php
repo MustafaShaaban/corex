@@ -200,6 +200,8 @@ it('shows the same count on the Overview and on Operations of a live site', func
 });
 
 it('keeps one notification for a blocked check however often readiness is evaluated', function () {
+    // Before going live a live-only check raises none (spec 124, FR-018).
+    ($this->answer)(OperationsModeStore::OPTION, OperationsMode::PRODUCTION);
     $factory = $this->container->make(ProductionReadinessSnapshotFactory::class);
     $blocked = $factory->fromCurrentSite(new DateTimeImmutable('now'))->blockingKeys();
     if ($blocked === []) {

@@ -96,7 +96,8 @@ function LaunchChecklist( { state } ) {
 
 /**
  * One check: its name (the link to its fix while it is not ready), its state in a word beside an
- * icon, and what is missing. The same markup the server draws on the Hardening tab.
+ * icon, and what is missing. The markup the server draws on the Hardening tab, except that a
+ * constant named in a note is plain text here.
  *
  * @param {Object} root0       Props.
  * @param {Object} root0.check One normalized check.

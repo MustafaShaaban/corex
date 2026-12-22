@@ -8,9 +8,8 @@ since: specs 117 (abilities), 122 (live flows) and 129 (the Assistant). This fil
 slices, and there is no separate plan or task file.
 
 **Status**: Slices 1 to 7 merged (#463, #465 to #469, #482). The designs of slices 8 to 11 were approved by the owner on
-2026-12-22 (DECISIONS #772). Slice 10 is merged with pull request #569
-(`design/handoffs/spec-124-slice-10-login-protection.md`). Slice 8 is built and waits for its reviews
-(`design/handoffs/spec-124-slice-8-modes.md`).
+2026-12-22 (DECISIONS #772). Slices 8 (#575), 9 (#584) and 10 (#569) are merged, and slice 11 is in review; each has its hand-off in
+`design/handoffs/`. Slice 12, the docs, is next.
 
 **Input**: Release R3.8 of the CoreX revamp, eleven stories approved under the owner's 2026-10-21 mandate:
 US-OPS-01, US-OPS-02, US-OPS-05, US-OPS-06, US-OPS-07, US-SEC-01, US-SEC-02, US-SEC-03, US-SEC-07, US-SEC-10 and

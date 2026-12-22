@@ -24645,6 +24645,10 @@ from it by the session that built it.
   search visibility is no warning; a missing HTTPS is said, and is not scored or advised.
 - **No notice for the three.** One raised earlier is resolved, and raised again after the site leaves these modes. This
   happens at the next screen that reads the checklist, so a mode changed with WP-CLI waits for one.
+- **A condition that ended and came back is new for everyone,** whichever notice it is. A dismissal used to outlive the
+  problem, so an owner who had dismissed the HTTPS notice in Development would not have seen it on the live site. A
+  snooze holds until its time, and a dismissal holds while the condition stays open.
+- **What could not be read is not said to be left to settle:** it may be met. It still counts in "Hardening warnings".
 - **Known limits.** Files served straight from uploads never carry `noindex`, so "keeps search engines out" is about
   pages. With the environment locked to Development or Staging and the mode on Coming soon, Forms paused or Maintenance, the
   screen counts all seven while CoreX still sends `noindex`. A stored Insights result keeps its old score until it is run.

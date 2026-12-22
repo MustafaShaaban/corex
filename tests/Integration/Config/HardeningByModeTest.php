@@ -13,6 +13,9 @@
 declare(strict_types=1);
 
 use Corex\Boot;
+use Corex\Config\Insights\InsightRegistry;
+use Corex\Config\Notifications\CommandCenterWidget;
+use Corex\Config\Operations\ModePanel;
 use Corex\Config\Operations\OperationsMode;
 use Corex\Config\Operations\OperationsModeStore;
 use Corex\Config\Operations\ProductionReadinessSnapshotFactory;
@@ -21,11 +24,14 @@ use Corex\Config\Overview\Cards\ReadinessCard;
 use Corex\Config\Readiness\ChecklistMarkup;
 use Corex\Config\Readiness\HardeningFactSource;
 use Corex\Config\Readiness\LaunchChecklist;
+use Corex\Config\Readiness\ReadinessController;
+use Corex\Config\Readiness\ReadinessWords;
 use Corex\Config\Readiness\SiteReadinessFacts;
 use Corex\Config\Security\HardeningChecks;
 use Corex\Config\Security\OperationsSecurityScreen;
 use Corex\Multisite\PluginActivationInspector;
 use Corex\Tests\Fixtures\Operations\FixedHardeningFacts;
+use Corex\Tests\Support\RecordingNotificationService;
 
 beforeEach(function () {
     $this->container = Boot::app()->container();
@@ -193,5 +199,68 @@ it('spec 124 FR-018: says "Could not check" in both groups in Staging when the f
 
     expect(array_unique(modeTexts($card, '//li/span[contains(@class, "corex-state-chip")]')))->toBe(['Could not check'])
         ->and(array_unique(modeTexts($card, '//li/span[contains(@class, "note")]')))->toBe(['This could not be checked.'])
-        ->and(modeTexts($card, '//span[@class="corex-opsec__count"]'))->toBe(['0 of 4 ready']);
+        ->and(modeTexts($card, '//span[@class="corex-opsec__count"]'))->toBe(['0 of 4 ready'])
+        // Nobody knows whether these three are met, so none is said to be left to settle.
+        ->and(hardeningSummary($snapshot))->toBe('4');
 });
+
+it('spec 124 FR-018: what going live asks counts every check in Staging, on each of its screens', function () {
+    $this->mode = OperationsMode::STAGING;
+    $snapshot   = modeSnapshot('ssl');
+    $container  = Boot::app()->container();
+    $readiness  = modeReadiness(new FixedHardeningFacts('ssl'));
+    $gate       = (new LaunchChecklist())->build($snapshot, ReadinessWords::GATE);
+    $standing   = (new LaunchChecklist())->forMode($snapshot, ReadinessWords::GATE, OperationsMode::STAGING);
+    $groups     = [ReadinessSnapshot::GROUP_SECURITY, ReadinessSnapshot::GROUP_SITE];
+    expect($gate['count'])->not->toBe($standing['count']);
+
+    $summary = modeTexts(operationsCard('overviewCard', $snapshot), '//li[contains(., "Production readiness")]//span[contains(@class, "summary-value")]');
+
+    $route = (new ReadinessController(
+        $readiness,
+        new LaunchChecklist(),
+        new OperationsMode(),
+        $container->make(OperationsModeStore::class),
+        $container->make(ModePanel::class),
+    ))->show()->get_data()['data']['checklist'];
+
+    ob_start();
+    (new CommandCenterWidget(
+        new OperationsMode(),
+        $container->make(OperationsModeStore::class),
+        new RecordingNotificationService(),
+        $readiness,
+        new LaunchChecklist(),
+    ))->render();
+    $widget = (string) ob_get_clean();
+
+    // The Environment tab reads the install's own facts, so its shape is held and not its numbers.
+    $screen      = $container->make(OperationsSecurityScreen::class);
+    $environment = (new ReflectionMethod($screen, 'readinessPayload'))->invoke($screen);
+
+    expect($summary[0])->toStartWith($gate['count'])
+        ->and($route['count'])->toBe($gate['count'])
+        ->and(array_column($route['groups'], 'key'))->toBe($groups)
+        ->and($widget)->toContain($gate['count'])
+        ->and(array_column($environment['groups'], 'key'))->toBe($groups);
+});
+
+it('spec 124 FR-018: scores HTTPS in Insights only once the site is live', function (string $mode, string $said, bool $advised) {
+    $this->mode = $mode;
+    $http       = static fn (): string => 'http://not-secure.test';
+    $offline    = static fn (): WP_Error => new WP_Error('offline', 'No request leaves this test.');
+    add_filter('pre_option_home', $http);
+    add_filter('pre_http_request', $offline);
+
+    $result = Boot::app()->container()->make(InsightRegistry::class)->find('readiness')?->run('http://not-secure.test');
+
+    remove_filter('pre_option_home', $http);
+    remove_filter('pre_http_request', $offline);
+
+    expect(array_column($result->metrics, 'value', 'label')['HTTPS enabled'])->toBe($said)
+        ->and(str_contains(implode(' ', $result->recommendations), 'HTTPS'))->toBe($advised);
+})->with([
+    'Development' => [OperationsMode::DEVELOPMENT, 'Not yet, needed before going live', false],
+    'Staging'     => [OperationsMode::STAGING, 'Not yet, needed before going live', false],
+    'Production'  => [OperationsMode::PRODUCTION, 'No', true],
+]);

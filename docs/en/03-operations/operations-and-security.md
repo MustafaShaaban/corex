@@ -234,6 +234,8 @@ site is in Development or Staging they are listed under **Before going live**, e
 everything, because they are what going live asks. Going live checks the same things and blocks on the same things
 in every mode.
 
+An Insights result is the last run's, so run it again after changing the mode.
+
 Staging and Development keep search engines out by themselves, so the search check is **Ready** there while
 **Settings → Reading** allows them. When that setting discourages them, the check is not ready in any mode, because it
 would still keep them out after the site goes live.

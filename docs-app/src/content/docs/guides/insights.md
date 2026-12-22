@@ -7,7 +7,7 @@ description: The Corex → Insights dashboard — a PageSpeed/Lighthouse perform
 
 - **Performance** — Google **PageSpeed Insights / Lighthouse**: a 0–100 performance score, the Core Web Vitals
   (LCP, INP, CLS, FCP, TBT), and the highest-impact opportunities to fix.
-- **Readiness**: your site's **agent- & delivery-readiness**: HTTPS (in Development and Staging a missing certificate is noted but not scored), an `llms.txt`, an XML sitemap, robots that
+- **Readiness**: your site's **agent- & delivery-readiness**: HTTPS (in Development and Staging a missing certificate is noted but not scored, so run it again after changing the mode), an `llms.txt`, an XML sitemap, robots that
   allow agents, and exposed **MCP abilities** — scored, with a recommendation per failing signal. When a
   Cloudflare token is configured it also folds in a URL-scan security signal.
 

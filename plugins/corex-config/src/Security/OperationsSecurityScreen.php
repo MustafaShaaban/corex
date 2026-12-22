@@ -328,7 +328,7 @@ final class OperationsSecurityScreen
         $launch   = $this->checklist->build($snapshot, ReadinessWords::GATE);
         // The warnings are the mode's; "Production readiness" stays the gate's own (spec 124, FR-018).
         $standing = $this->checklist->forMode($snapshot, ReadinessWords::GATE, $current);
-        $later    = $this->open($standing, LaunchChecklist::GROUP_BEFORE_LIVE);
+        $later    = $this->blocking($standing, LaunchChecklist::GROUP_BEFORE_LIVE);
         $policy   = $this->loginSettings->current();
         $login    = LoginProtectionSummary::of($policy->switches(), $this->recovery->active());
         // With no limit nobody is turned away, whatever the evidence table still holds.
@@ -779,6 +779,16 @@ final class OperationsSecurityScreen
         $group = $this->group($launch, $key);
 
         return $group['total'] - $group['done'];
+    }
+
+    /**
+     * How many checks of one group are known not to be met: one that could not be read may well be.
+     *
+     * @param array{groups:list<array<string,mixed>>} $launch
+     */
+    private function blocking(array $launch, string $key): int
+    {
+        return count(array_filter(array_column($this->group($launch, $key)['rows'], 'blocks')));
     }
 
     /**
