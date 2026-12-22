@@ -12,7 +12,8 @@ defined('ABSPATH') || exit;
 
 /**
  * The outcome of a send attempt: a final status (`sent` | `failed` | `rejected`), a
- * short message, and the audit log id (when one was written).
+ * short message, the audit log id (when one was written), and the id Email Studio kept the
+ * email under (when it was captured and not sent).
  */
 final class EmailResult
 {
@@ -20,6 +21,7 @@ final class EmailResult
         public readonly string $status,
         public readonly string $message,
         public readonly ?int $logId = null,
+        public readonly ?string $captureId = null,
     ) {
     }
 

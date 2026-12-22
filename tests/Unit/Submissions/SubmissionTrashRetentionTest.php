@@ -11,6 +11,7 @@ declare(strict_types=1);
 use Brain\Monkey\Functions;
 use Corex\Activity\ActivityService;
 use Corex\Config\Retention\RetentionSettings;
+use Corex\Config\Submissions\SubmissionActivity;
 use Corex\Config\Submissions\SubmissionTimelineStore;
 use Corex\Config\Submissions\SubmissionTrashRetention;
 use Corex\Config\Submissions\SubmissionTrashService;
@@ -36,7 +37,7 @@ function trashClock(): object
         Mockery::mock(SubmissionWorkflowStore::class),
         $trash,
         Mockery::mock(SubmissionTimelineStore::class),
-        new ActivityService($activity),
+        new SubmissionActivity(new ActivityService($activity)),
         new RecordingSubmissionEmailRecords(),
     );
 

@@ -72,6 +72,6 @@ final readonly class SubmissionTrashRetention implements PrunableStore
         // clock first: it has WordPress's date and none of CoreX's.
         $this->trash->adoptWordPressTrash(self::MOST_DELETED_IN_ONE_SWEEP);
 
-        return $this->service->expire($this->trash->trashedBefore($cutoff, self::MOST_DELETED_IN_ONE_SWEEP));
+        return $this->service->expire($cutoff, self::MOST_DELETED_IN_ONE_SWEEP);
     }
 }

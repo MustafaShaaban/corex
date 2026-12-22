@@ -88,6 +88,26 @@ it('says who moved how many submissions to the trash, and links to the trash', f
         ->and($said['href'])->toBe(AdminUrlStubs::BASE . 'admin.php?page=corex-submissions&view=trash');
 });
 
+it('spec 105 FR-024d: says who anonymized submissions, how many, and how many were left', function (array $context, string $said) {
+    expect(sentences()->of(activityEvent('submission.anonymized', ['context' => $context]))['text'])->toBe($said);
+})->with([
+    'none'              => [['count' => 0, 'not_anonymized' => 0], 'Mustafa anonymized 0 submissions'],
+    'one'               => [['count' => 1, 'not_anonymized' => 0], 'Mustafa anonymized 1 submission'],
+    'several'           => [['count' => 25, 'not_anonymized' => 0], 'Mustafa anonymized 25 submissions'],
+    'one, some left'    => [['count' => 1, 'not_anonymized' => 3], 'Mustafa anonymized 1 submission. Left because a file could not be removed: 3'],
+    'none, one left'    => [['count' => 0, 'not_anonymized' => 1], 'Mustafa anonymized 0 submissions. Left because a file could not be removed: 1'],
+]);
+
+it('spec 105 FR-017: says how many the trash deleted by its own clock, and how many it had to leave', function (array $context, string $said) {
+    expect(sentences()->of(activityEvent('submission.deleted', ['context' => $context]))['text'])->toBe($said);
+})->with([
+    'none left'         => [['count' => 4, 'by' => 'expiry', 'not_deleted' => 0], 'Mustafa deleted 4 submissions for good'],
+    'some left'         => [['count' => 1, 'by' => 'expiry', 'not_deleted' => 2], 'Mustafa deleted 1 submission for good. Left because they could not be removed: 2'],
+    'none deleted'      => [['count' => 0, 'by' => 'expiry', 'not_deleted' => 100], 'Mustafa deleted 0 submissions for good. Left because they could not be removed: 100'],
+    // A person is told why each one stayed when they delete; it may have left the trash meanwhile.
+    'left for a person' => [['count' => 3, 'by' => 'person', 'not_deleted' => 1], 'Mustafa deleted 3 submissions for good'],
+]);
+
 it('calls a person who no longer exists a deleted user', function () {
     expect(sentences()->of(activityEvent('submission.trashed', ['actorId' => 99]))['text'])
         ->toBe('A deleted user moved 25 submissions to the trash');
