@@ -4,15 +4,15 @@
  * One rule, read by `astro.config.mjs` and by `tests/docs-links.test.js`, so the link test checks
  * the base the build actually used. The published build gets both values from GitHub Pages
  * (`.github/workflows/docs.yml` passes `actions/configure-pages`'s outputs), so the build follows
- * whatever address Pages serves, the `github.io` project page or the custom domain.
+ * whatever address Pages serves. Unset, it is the published site at its own domain's root.
  *
  * - `COREX_DOCS_SITE`: the origin, e.g. `https://corex-docs.mustafashaaban.com`.
  * - `COREX_DOCS_BASE`: the path the site lives under. Set but empty means the domain root,
- *   which is what Pages reports for a custom domain. Unset means the project page's `/corex`.
+ *   which is what Pages reports for a custom domain, and so does leaving it unset.
  */
 
-const DEFAULT_SITE = "https://mustafashaaban.github.io";
-const DEFAULT_BASE = "/corex";
+const DEFAULT_SITE = "https://corex-docs.mustafashaaban.com";
+const DEFAULT_BASE = "/";
 
 /**
  * The build address for an environment.

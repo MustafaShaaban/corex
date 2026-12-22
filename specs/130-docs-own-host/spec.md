@@ -4,7 +4,7 @@
 
 **Created**: 2026-11-11
 
-**Status**: Sliced 2026-11-12 (DECISIONS #622). Slice 1 built; the switch waits on the owner's three steps; slice 2 waits on the switch
+**Status**: Sliced 2026-11-12 (DECISIONS #622). Slice 1 merged and the switch made 2026-12-22 (domain verification on GitHub still owed); slice 2 built
 
 **Input**: Owner direction, 2026-11-11: CoreX's public hosts on `mustafashaaban.com` (DECISIONS #620). Step 1
 of that plan moves the documentation site from `https://mustafashaaban.github.io/corex/` to

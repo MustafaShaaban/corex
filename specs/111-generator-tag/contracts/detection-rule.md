@@ -27,7 +27,7 @@ Check both again before submitting: either may have changed.
   "scriptSrc": [
     "/wp-content/plugins/corex-(?:blocks|config|core|forms)/"
   ],
-  "website": "https://mustafashaaban.github.io/corex/"
+  "website": "https://corex-docs.mustafashaaban.com/"
 }
 ```
 

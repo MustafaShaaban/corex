@@ -38,9 +38,10 @@ final class DocsUrl
      * only while no site existed; one has been published since v0.40.0 (spec 090), and a relative
      * docs path maps onto it directly — `/guides/media/` is a page there.
      *
-     * Note the `/corex` segment: it is a GitHub *project* page, served from a repository subpath.
+     * Until 2026-12-22 it was the project page `mustafashaaban.github.io/corex/`; GitHub redirects
+     * those addresses here, path included (spec 130).
      */
-    private const PUBLISHED_DOCS_SITE = 'https://mustafashaaban.github.io/corex';
+    private const PUBLISHED_DOCS_SITE = 'https://corex-docs.mustafashaaban.com';
 
     public function __construct(private readonly ConfigInterface $config)
     {
