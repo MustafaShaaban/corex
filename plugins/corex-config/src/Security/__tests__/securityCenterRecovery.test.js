@@ -1,5 +1,5 @@
 /**
- * The Security Center's recovery panel, bookmark warning and recovery notice (spec 112, User
+ * The Security Center's recovery panel and recovery notice (spec 112, User
  * Story 4, FR-020 to FR-023): an owner with no command line can follow it, and is told while
  * recovery is switched on.
  */
@@ -36,9 +36,9 @@ function render( config = {} ) {
 				config={ {
 					recoveryCommand: COMMAND,
 					loginPolicy: {
-						enabled: true,
-						blockDefaultEndpoints: true,
-						loginUrl: 'https://example.test/sign-in',
+						hide_wp_login: true,
+						hide_admin: true,
+						login_url: 'https://example.test/sign-in/',
 					},
 					...config,
 				} }
@@ -92,20 +92,22 @@ it( 'says what each way does and does not do', () => {
 	expect( text ).toContain( 'ends every lockout' );
 } );
 
-it( 'names both ways in the bookmark warning', () => {
-	render();
-	const warning = container.querySelector(
-		'.corex-security__warning'
-	).textContent;
-
-	expect( warning ).toContain( 'COREX_LOGIN_UNGUARD' );
-	expect( warning ).toContain( COMMAND );
-} );
-
 it( 'says recovery is on while the constant is set', () => {
 	render( { recoveryActive: true } );
 
 	expect( container.textContent ).toContain( NOTICE );
+} );
+
+it( 'does not offer to hide wp-login.php again when it was never hidden', () => {
+	render( {
+		recoveryActive: true,
+		loginPolicy: { hide_wp_login: false, hide_admin: true },
+	} );
+
+	expect( container.textContent ).toContain(
+		'Recovery is on: nothing is hidden while it is. Remove COREX_LOGIN_UNGUARD from wp-config.php when you no longer need it.'
+	);
+	expect( container.textContent ).not.toContain( NOTICE );
 } );
 
 it( 'says nothing about recovery while the constant is not set', () => {

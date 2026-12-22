@@ -964,7 +964,9 @@ body.corex-admin-screen .corex-admin__shell {
 .corex-admin .button-primary:hover,
 .corex-admin .button-primary:focus,
 .corex-admin button.button-primary:hover,
-.corex-admin input.button-primary:hover {
+.corex-admin button.button-primary:focus,
+.corex-admin input.button-primary:hover,
+.corex-admin input.button-primary:focus {
 	color: var(--corex-admin-action-ink);
 	background: var(--corex-admin-action-hover);
 	border-color: var(--corex-admin-action-hover);
@@ -1139,6 +1141,11 @@ body.corex-admin-screen .corex-admin__shell {
 	font-family: var(--corex-admin-font-body);
 	font-size: var(--corex-admin-font-sm);
 	font-weight: 400;
+}
+
+/* A button that says "Saving…" has something to read, so it is not dimmed. */
+.corex-admin [aria-disabled="true"][aria-busy="true"] {
+	opacity: 1;
 }
 
 .corex-admin input:not([type]),
@@ -1760,15 +1767,16 @@ body.corex-admin-screen .corex-admin__shell {
    that disables its buttons while it loads. A disabled CoreX button keeps the
    colours it has when it is not disabled, and is dimmed by the rule that dims
    every disabled control; a working one keeps them and is not dimmed. Nothing
-   less than `!important` answers wp-admin's. */
-.corex-admin .button:disabled,
+   less than `!important` answers wp-admin's, which paints `aria-disabled`
+   buttons the same way. */
+.corex-admin .button:is(:disabled, [aria-disabled="true"]),
 :is(.corex-admin, .corex-admin-screen) .button[data-corex-working] {
 	color: var(--corex-admin-text) !important;
 	background: var(--corex-admin-surface-raised) !important;
 	border-color: var(--corex-admin-border-strong) !important;
 }
 
-.corex-admin .button-primary:disabled,
+.corex-admin .button-primary:is(:disabled, [aria-disabled="true"]),
 :is(.corex-admin, .corex-admin-screen) .button-primary[data-corex-working] {
 	color: var(--corex-admin-action-ink) !important;
 	background: var(--corex-admin-action) !important;
@@ -2383,10 +2391,12 @@ body.corex-admin-screen .corex-admin__shell {
 
 .corex-admin .corex-toast__dismiss {
 	flex: none;
+	min-inline-size: 1.5rem; /* corex-token-allow: the smallest target WCAG 2.2 accepts */
+	min-block-size: 1.5rem; /* corex-token-allow: the smallest target WCAG 2.2 accepts */
 	padding: 0;
 	border: 0;
 	background: transparent;
-	color: var(--corex-admin-text-subtle);
+	color: var(--corex-admin-text-muted);
 	font-size: var(--corex-admin-font-lg);
 	line-height: 1;
 	cursor: pointer;
@@ -2400,6 +2410,14 @@ body.corex-admin-screen .corex-admin__shell {
 .corex-admin .corex-toast__dismiss:focus-visible {
 	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
 	outline-offset: var(--corex-admin-focus-offset);
+}
+
+@media (max-width: 782px) { /* corex-token-allow: WordPress admin breakpoint */
+
+	.corex-admin .corex-toast__dismiss {
+		min-inline-size: var(--corex-admin-touch-target);
+		min-block-size: var(--corex-admin-touch-target);
+	}
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -3529,6 +3547,11 @@ body.corex-admin-screen .corex-admin__shell {
 .corex-admin .corex-switch input.corex-switch__input:checked {
 	background: var(--corex-admin-action);
 	border-color: var(--corex-admin-action);
+}
+
+.corex-admin .corex-switch input.corex-switch__input:focus-visible {
+	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
+	outline-offset: var(--corex-admin-focus-offset);
 }
 
 .corex-admin .corex-switch__control .corex-toggle__knob {

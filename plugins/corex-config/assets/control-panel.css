@@ -459,6 +459,13 @@
 	gap: var(--corex-admin-space-xs);
 }
 
+/* Letter spacing breaks the joins between Arabic letters, and the mono face
+   has none. */
+[dir="rtl"] .corex-admin .corex-overview__tile-label {
+	font-family: var(--corex-admin-font-body);
+	letter-spacing: 0;
+}
+
 .corex-admin .corex-overview__tile.is-success .corex-overview__tile-icon {
 	color: var(--corex-admin-success);
 }
@@ -673,6 +680,7 @@
 }
 
 .corex-admin .corex-overview__integration-note {
+	text-align: end;
 	font-size: var(--corex-admin-font-sm);
 	color: var(--corex-admin-text-muted);
 }

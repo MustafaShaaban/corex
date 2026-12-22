@@ -3,7 +3,7 @@
   "authority": "theme/theme.json",
   "summary": {
     "definitions": 110,
-    "consumer_records": 1557,
+    "consumer_records": 1803,
     "retained": 89,
     "added": 10,
     "aliased": 11,
@@ -788,6 +788,7 @@
         "--corex-admin-control-height",
         "--corex-admin-disabled-opacity",
         "--corex-admin-error",
+        "--corex-admin-error-soft",
         "--corex-admin-field-edge",
         "--corex-admin-focus",
         "--corex-admin-focus-offset",
@@ -834,7 +835,8 @@
         "--corex-admin-text-subtle",
         "--corex-admin-touch-target",
         "--corex-admin-track",
-        "--corex-admin-warning"
+        "--corex-admin-warning",
+        "--corex-admin-warning-soft"
       ]
     },
     {

@@ -135,7 +135,7 @@ function RecentTestSends( { attempts } ) {
 		<section className="corex-surface corex-email-app__table-card">
 			<h2>{ __( 'Recent test sends', 'corex' ) }</h2>
 			{ attempts.length === 0 ? (
-				<p>{ __( 'No test sends yet.', 'corex' ) }</p>
+				<p>{ __( 'No recent test sends.', 'corex' ) }</p>
 			) : (
 				<ul className="corex-email-app__captures">
 					{ attempts.map( ( attempt ) => (

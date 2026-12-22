@@ -542,11 +542,21 @@ final class LoginRouteGuard
         );
     }
 
+    /**
+     * The path that was asked for, from the site's own home: a site at example.test/blog/ is asked for
+     * /blog/team-door/, and its login address is team-door. Without this neither address was
+     * recognised there, and hiding wp-login.php locked everyone out.
+     */
     private function requestPath(): string
     {
         $uri = isset($_SERVER['REQUEST_URI']) ? (string) wp_unslash($_SERVER['REQUEST_URI']) : '';
+        $path = (string) (parse_url(rawurldecode($uri), PHP_URL_PATH) ?: '/');
+        $home = rtrim(rawurldecode((string) parse_url(home_url(), PHP_URL_PATH)), '/');
 
-        return (string) (parse_url(rawurldecode($uri), PHP_URL_PATH) ?: '/');
+        // Blind to case, as WordPress is when it takes the home path off a request.
+        return $home !== '' && stripos($path . '/', $home . '/') === 0
+            ? '/' . ltrim(substr($path, strlen($home)), '/')
+            : $path;
     }
 
     private function script(string $path): string

@@ -96,7 +96,7 @@ final class LockoutReleaseController
             $now,
             sprintf(
                 /* translators: %s: how many lockouts were released. */
-                _n('%s active lockout was released.', '%s active lockouts were released.', max(1, $outcome->released), 'corex'),
+                _n('%s lockout was released.', '%s lockouts were released.', max(1, $outcome->released), 'corex'),
                 number_format_i18n($outcome->released),
             ),
         );
@@ -104,11 +104,11 @@ final class LockoutReleaseController
 
     private function answer(LockoutReleaseOutcome $outcome, DateTimeImmutable $now, string $released): WP_REST_Response
     {
-        $lockouts = $this->rows->rows($now);
+        $lockouts = $this->rows->payload($now);
 
         if ($outcome->status === LockoutReleaseOutcome::RELEASED) {
             return new WP_REST_Response(
-                ResponseEnvelope::success(['released' => $outcome->released, 'lockouts' => $lockouts], $released)->toArray(),
+                ResponseEnvelope::success(['released' => $outcome->released] + $lockouts, $released)->toArray(),
                 200,
             );
         }
@@ -132,7 +132,7 @@ final class LockoutReleaseController
         };
 
         return new WP_REST_Response(
-            ResponseEnvelope::error($code, $message, ['lockouts' => $lockouts])->toArray(),
+            ResponseEnvelope::error($code, $message, $lockouts)->toArray(),
             $status,
         );
     }

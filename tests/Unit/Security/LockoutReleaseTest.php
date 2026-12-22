@@ -59,6 +59,11 @@ final class ReleaseTestLockouts implements LoginLockoutReleases
         return $released;
     }
 
+    public function countActive(DateTimeImmutable $now): int
+    {
+        return count(array_filter($this->rows, static fn (LoginAttemptRecord $row): bool => $row->lockedUntil > $now));
+    }
+
     public function releaseAllActive(DateTimeImmutable $now): int
     {
         $this->allReleased++;

@@ -31,6 +31,9 @@ interface LoginLockoutReleases
      */
     public function releasePair(string $identityHash, string $networkHash, DateTimeImmutable $now): int;
 
+    /** How many lockouts are still active at `$now`: the rows {@see self::releaseAllActive()} would end. */
+    public function countActive(DateTimeImmutable $now): int;
+
     /** Ends every lockout still active at `$now`, as released by the owner, and returns how many. */
     public function releaseAllActive(DateTimeImmutable $now): int;
 }

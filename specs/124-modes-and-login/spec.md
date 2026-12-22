@@ -7,8 +7,9 @@ left on 2026-10-26, is on `spec/124-modes-and-login`, commit 34294b63)
 since: specs 117 (abilities), 122 (live flows) and 129 (the Assistant). This file is the whole spec: it ends in
 slices, and there is no separate plan or task file.
 
-**Status**: Slices 1 to 6 merged (#463, #465 to #469). Slice 7 (flow block notices, design approved 2026-11-15) in
-review on `spec/124-slice-7-flow-notices`. Slices 8 to 11 each wait for an approved design.
+**Status**: Slices 1 to 7 merged (#463, #465 to #469, #482). The designs of slices 8 to 11 were approved by the owner on
+2026-12-22 (DECISIONS #772). Slice 10 is merged with pull request #569
+(`design/handoffs/spec-124-slice-10-login-protection.md`).
 
 **Input**: Release R3.8 of the CoreX revamp, eleven stories approved under the owner's 2026-10-21 mandate:
 US-OPS-01, US-OPS-02, US-OPS-05, US-OPS-06, US-OPS-07, US-SEC-01, US-SEC-02, US-SEC-03, US-SEC-07, US-SEC-10 and
@@ -369,6 +370,8 @@ Production: gone, and Settings > Reading unchanged.
   refused. The previous screen's two old keys sent as they are in force change no switch. Saves of the login
   settings, from the route and from the command line, are written one at a time; one that cannot wait its turn writes
   nothing and says to try again.
+  *Amended 2026-12-22 (slice 10):* one value is rewritten without being sent. When a save writes and the stored login
+  address cannot be used, it stores the address in force in its place. The screen never sends an address nobody typed.
 - **FR-016**: A lockout of a username that belongs to an account MUST record and show that account; others MUST show
   "unknown username" and a short fingerprint.
 - **FR-017**: A lockout, or every active lockout, MUST be releasable from the screen, at once, recorded in the
@@ -380,6 +383,8 @@ Production: gone, and Settings > Reading unchanged.
   and for `wp corex security reset-login` alike, so one mistyped password afterwards does not lock the person out
   again; as many failures as the limit after it do. A release that has nothing to end (the lockout had ended, or
   release all finds none active) answers 409 and changes nothing; an id that names no lockout answers 404.
+  *Amended 2026-12-22 (DECISIONS #773):* while failed sign-ins are not limited, a lockout that has not ended blocks
+  nobody and MUST read as not applied. It keeps its release, and is not counted as active.
 - **FR-018**: In Development and Staging, HTTPS, debug output and search engines MUST be shown under "Before going
   live" with their state and left out of the counts on the Overview, the Operations Overview tab and Insights; the
   launch gate MUST still evaluate every check; no check text may call the site "production" outside Production.

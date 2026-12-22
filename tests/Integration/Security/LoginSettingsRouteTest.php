@@ -18,6 +18,7 @@ use Corex\Boot;
 use Corex\Config\Access\AccessAuditLog;
 use Corex\Config\Security\LoginProtection\LoginProtectionSettingsStore;
 use Corex\Config\Security\LoginProtection\LoginSettingsLock;
+use Corex\Config\Security\OperationsSecurityScreen;
 use Corex\Support\Options\LoadedOptions;
 use Corex\Tests\Support\OptionRow;
 
@@ -243,7 +244,7 @@ it('FR-015: refuses an address a published page already answers at, and saves no
 
     expect($response->get_status())->toBe(422)
         ->and($data['details']['fields']['custom_slug'])->toBe(['reason' => 'address', 'detail' => 'taken_by_page'])
-        ->and($data['errors']['custom_slug'])->toContain('published page')
+        ->and($data['errors']['custom_slug'])->toBe('A page of this site already uses this address. Choose another.')
         ->and(loginSettingsRow())->toBe($before);
 });
 
@@ -258,6 +259,16 @@ it('FR-013, FR-015: says hiding wp-login.php needs an address of its own when th
         ->and($data['details']['fields']['custom_slug'])->toBe(['reason' => 'address_needed_to_hide', 'detail' => 'taken_by_page'])
         ->and($data['errors']['custom_slug'])->toContain('wp-login.php can only be hidden behind a login address of your own.')
         ->and(loginSettingsRow())->toBe($before);
+});
+
+it('FR-013, FR-015: answers a save in the shape the tab reads on load', function () {
+    $saved = loginSettingsRoute('POST', ['hide_admin' => true])->get_data()['login_protection'];
+    $screen = Boot::app()->container()->make(OperationsSecurityScreen::class);
+    $config = (new ReflectionMethod($screen, 'securityConfig'))->invoke($screen);
+
+    expect($config['loginPolicy'])->toBe($saved)
+        ->and($saved)->toHaveKeys(['slug_substituted', 'stored_slug', 'login_url_base'])
+        ->and($saved)->not->toHaveKeys(['enabled', 'block_default_endpoints']);
 });
 
 it('FR-015: takes the route\'s own answer posted back with one field changed, and changes only that field', function () {
@@ -286,6 +297,38 @@ it('FR-015: takes a whole-minute window posted back beside its seconds', functio
         ->and($response->get_status())->toBe(200)
         ->and(get_option(LoginProtectionSettingsStore::OPTION)['window_seconds'])->toBe(600)
         ->and(get_option(LoginProtectionSettingsStore::OPTION)['threshold'])->toBe(4);
+});
+
+it('FR-015: a save of another field stores the address in force over one that cannot be used', function () {
+    LoadedOptions::store(LoginProtectionSettingsStore::OPTION, ['custom_slug' => 'wp-admin'] + LOGIN_SETTINGS_SET_FROM_THE_COMMAND_LINE);
+    $inForce = loginSettingsRoute('GET')->get_data()['login_protection'];
+    expect($inForce['slug_substituted'])->toBeTrue();
+
+    $saved = loginSettingsRoute('POST', ['max_attempts' => 8])->get_data()['login_protection'];
+
+    expect(get_option(LoginProtectionSettingsStore::OPTION)['custom_slug'])->toBe($inForce['custom_slug'])
+        ->and($saved['slug_substituted'])->toBeFalse()
+        ->and($saved['custom_slug'])->toBe($inForce['custom_slug']);
+});
+
+it('FR-015: a request that changes nothing does not rewrite an address that cannot be used', function () {
+    LoadedOptions::store(LoginProtectionSettingsStore::OPTION, ['custom_slug' => 'wp-admin'] + LOGIN_SETTINGS_SET_FROM_THE_COMMAND_LINE);
+    $before = loginSettingsRow();
+
+    loginSettingsRoute('POST', ['max_attempts' => 5]);
+
+    expect(loginSettingsRow())->toBe($before);
+});
+
+it('FR-015: a tab opened before the address was changed keeps the newer address when it saves another field', function () {
+    LoadedOptions::store(LoginProtectionSettingsStore::OPTION, ['custom_slug' => 'wp-admin'] + LOGIN_SETTINGS_SET_FROM_THE_COMMAND_LINE);
+    loginSettingsRoute('POST', ['custom_slug' => 'newer-door']);
+
+    $response = loginSettingsRoute('POST', ['max_attempts' => 8]);
+
+    expect($response->get_status())->toBe(200)
+        ->and(get_option(LoginProtectionSettingsStore::OPTION)['custom_slug'])->toBe('newer-door')
+        ->and(get_option(LoginProtectionSettingsStore::OPTION)['threshold'])->toBe(8);
 });
 
 it('FR-014: the previous screen saving Max attempts leaves wp-login.php hidden and limits off as they are', function () {
