@@ -306,9 +306,10 @@ and approved first, a spec ends in slices, and nothing merges without the review
   left for the owner, `switch.sh`'s first stage: verify `mustafashaaban.com` on GitHub. The other four hosts still
   reach the owner's server through Cloudflare's proxy.
 - **Specs 131 and 132, the staging host and the update channel**, drafts (DECISIONS #623, #624, #791, ROADMAP §13 "Public
-  hosts" steps 2 and 4). The owner's server was read on 2026-12-22 and fits both. Slice 1 of each waits for his go-ahead to
-  change the server and to put Cloudflare Access in front of staging. CI then installs each push to `main` on staging after
-  his watched installation, and a release tag's package reaches `corex-updates.mustafashaaban.com` by the server's own fetch.
+  hosts" steps 2 and 4). Spec 131 slice 1 is done (2026-12-22, the owner's yes): staging runs v0.48.1 behind Cloudflare
+  Access, and its checks are in the spec. Next is slice 2, his watched installation from CoreX → Releases; CI installs each
+  push to `main` after that. Spec 132 follows: a release tag's package reaches `corex-updates.mustafashaaban.com` by the
+  server's own fetch.
 - **Spec 110, deploy to production from the local admin**, draft PR #417: waits on the owner's three questions.
 - **Lead left by this pass, not built:** the Settings guide still asks for "Manage settings", so a holder of the
   view ability does not see it (a guide takes one capability).

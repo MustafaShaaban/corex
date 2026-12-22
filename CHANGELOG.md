@@ -293,6 +293,11 @@ to the wave's own entry when it is tagged from `release/gap-line`.
 
 ### Fixed
 
+- **`build:dist` builds the same package wherever the checkout is.** In a checkout under a folder the package may never hold,
+  such as a worktree under `.claude`, it copied no plugin and no theme, and its own check then refused the package. It also
+  packed an empty plugin folder when only another version's build output was left there; that folder is now left out, with
+  a warning.
+
 - **The Inbox's count is marked as loading while it loads,** as its list already was, so a screen reader is told the same of
   both. It showed only on a slow server.
 
