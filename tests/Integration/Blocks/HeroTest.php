@@ -154,7 +154,7 @@ it('FR-054: under a scrim the page loads the sheet of the dark band it is drawn 
         ->and(wp_style_is(BlockStyles::BANDS_HANDLE, 'enqueued'))->toBeTrue();
 });
 
-it('FR-057: the slot holds a block, and the hero saved with one is still valid and drawn under its scrim', function () {
+it('FR-057: a hero saved with a block in its slot draws the block in place of the title, under the scrim', function () {
     $markup = heroMarkup(
         ['title' => 'Hidden', 'eyebrow' => 'New', 'scrim' => 'light', 'image' => ['url' => 'https://example.test/a.jpg']],
         '<!-- wp:heading {"level":1} --><h1 class="wp-block-heading">Scene</h1><!-- /wp:heading -->',

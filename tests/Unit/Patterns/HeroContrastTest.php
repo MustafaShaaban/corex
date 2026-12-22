@@ -160,7 +160,7 @@ function underScrim(string $behind, string $band, float $strength): string
     ));
 }
 
-// Spec 136, FR-054, US-BLK-15 (design D-3): under every scrim the hero's words hold 4.5:1, and the edge of its brass
+// Spec 136, FR-054, US-BLK-06 criterion 4 (design D-3): under every scrim the hero's words hold 4.5:1, and the edge of its brass
 // button and of the focus ring 3:1, whatever the picture is. White is the hardest.
 it('spec 136, FR-054: a hero under each scrim reads over every picture', function (string $paletteFile, string $scrim, string $picture) {
     $palette = themePalette($paletteFile);

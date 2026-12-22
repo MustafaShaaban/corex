@@ -147,6 +147,14 @@ function hardOf( image ) {
 			},
 			SCENE
 		),
+		...[ undefined, 'wide' ].map( ( align ) =>
+			hero( {
+				...words,
+				className: 'hx-words',
+				secondStyle: 'outline',
+				align,
+			} )
+		),
 	].join( '' );
 }
 
@@ -230,11 +238,14 @@ const css = ( locator, name, pseudo = null ) =>
 		[ name, pseudo ]
 	);
 
+// `color-mix()` is read as `color(srgb …)`, whose channels go from 0 to 1.
 const channels = ( colour ) =>
 	colour
 		.match( /[\d.]+/g )
 		.slice( 0, 3 )
-		.map( Number );
+		.map( ( channel ) =>
+			colour.startsWith( 'color(' ) ? channel * 255 : Number( channel )
+		);
 
 /**
  * How far two colours stand apart (WCAG 2.2, 1.4.3).
@@ -541,7 +552,7 @@ test( 'D-3: Split stands side by side from 928px, and folds under it', async ( {
 } );
 
 for ( const isDark of [ false, true ] ) {
-	test( `FR-054, US-BLK-15: over a white picture the words, the actions and the focus ring are read under every scrim, ${
+	test( `FR-054, US-BLK-06 criterion 4: over a white picture the words, the actions and the focus ring are read under every scrim, ${
 		isDark ? 'dark' : 'light'
 	}`, async ( { browser } ) => {
 		const { context, page } = await visit( browser, {
@@ -643,6 +654,143 @@ test( 'FR-053: each entry of a REST answer has a first picture', async ( {
 	).toEqual( [ 1, 1 ] );
 	await context.close();
 } );
+
+test( 'D-3: the padding of a hero and of its actions is whole at 1280px, 375px and 320px, at any width of the hero', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, { url: made.hard.link } );
+
+	for ( const width of [ 1280, 375, 320 ] ) {
+		await page.setViewportSize( { width, height: 800 } );
+		const read = await page
+			.locator( '.hx-words' )
+			.evaluateAll( ( heroes ) =>
+				heroes.flatMap( ( element ) =>
+					[
+						element,
+						element.querySelector( '.corex-hero__cta' ),
+						element.querySelector( '.corex-hero__second' ),
+					].map(
+						( part ) =>
+							window.getComputedStyle( part ).paddingInlineStart
+					)
+				)
+			);
+		expect( read, `${ width }px` ).toEqual( [
+			'24px',
+			'32px',
+			'32px',
+			'24px',
+			'32px',
+			'32px',
+		] );
+	}
+	await context.close();
+} );
+
+test( 'with text at 200% at 375px no short word of a title or an action breaks, at any width of the hero', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.hard.link,
+		more: { viewport: PHONE },
+	} );
+	await page.addStyleTag( { content: 'html { font-size: 200%; }' } );
+
+	const broken = await page
+		.locator( '.hx-words' )
+		.locator( '.corex-hero__title, .corex-hero__cta, .corex-hero__second' )
+		.evaluateAll( ( elements ) =>
+			elements.flatMap( ( element ) => {
+				const text = element.firstChild;
+				const range = document.createRange();
+
+				return [ ...text.data.matchAll( /\S+/g ) ]
+					.filter( ( { 0: word, index } ) => {
+						range.setStart( text, index );
+						range.setEnd( text, index + word.length );
+
+						return range.getClientRects().length > 1;
+					} )
+					.map( ( [ word ] ) => word );
+			} )
+		);
+	expect( broken ).toEqual( [] );
+	await context.close();
+} );
+
+test( 'FR-050: in a hero read right to left the letters of the label and the title are not spaced, whatever the page’s language', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, { url: made.en.link } );
+	const { root, eyebrow, title } = partsOf( page, 'hx-plain' );
+	await root.evaluate( ( element ) => element.setAttribute( 'dir', 'rtl' ) );
+
+	for ( const part of [ eyebrow, title ] ) {
+		expect( parseFloat( await css( part, 'letter-spacing' ) ) || 0 ).toBe(
+			0
+		);
+	}
+	await context.close();
+} );
+
+for ( const name of [ 'hx-centred', 'hx-split' ] ) {
+	test( `US7 criterion 7, SC-005: nothing moves when the picture of ${ name } arrives late`, async ( {
+		browser,
+	} ) => {
+		const context = await browser.newContext( {
+			storageState: VISITOR,
+			viewport: DESKTOP,
+		} );
+		const page = await context.newPage();
+		let release;
+		const held = new Promise( ( resolve ) => {
+			release = resolve;
+		} );
+		await page.route( /hx136-white/, async ( route ) => {
+			await held;
+			await route.continue();
+		} );
+		await page.goto( made.en.link, { waitUntil: 'domcontentloaded' } );
+		await page.evaluate( () => document.fonts.ready );
+		const { root } = partsOf( page, name );
+		await root.scrollIntoViewIfNeeded();
+		await root.evaluate( ( element ) => {
+			window.moved = 0;
+			new window.PerformanceObserver( ( list ) =>
+				list.getEntries().forEach( ( { value } ) => {
+					window.moved += value;
+				} )
+			).observe( { type: 'layout-shift' } );
+
+			return element.offsetHeight;
+		} );
+		const moved = async () => {
+			await page.waitForTimeout( 400 );
+
+			return page.evaluate( () => window.moved );
+		};
+		const image = root.locator( 'img' );
+		expect(
+			await image.evaluate( ( { naturalWidth } ) => naturalWidth )
+		).toBe( 0 );
+
+		release();
+		await expect
+			.poll( () =>
+				image.evaluate( ( { naturalWidth } ) => naturalWidth )
+			)
+			.toBeGreaterThan( 0 );
+		expect( await moved() ).toBe( 0 );
+
+		// What does move is seen.
+		await root.evaluate( ( element ) => {
+			element.style.marginBlockStart = '200px';
+		} );
+		expect( await moved() ).toBeGreaterThan( 0 );
+		await context.close();
+	} );
+}
 
 for ( const [ width, scale ] of [
 	[ 1280, 100 ],
@@ -808,6 +956,15 @@ test( 'on a theme with none of CoreX’s tokens and bands the words are read und
 	] ) {
 		expect( await onItsGround( action ) ).toBeGreaterThanOrEqual( 4.5 );
 	}
+	// The main action does not look like the outline one: it stands out from the page.
+	expect(
+		contrast(
+			channels(
+				await css( partsOf( page, 'hx-plain' ).cta, 'background-color' )
+			),
+			[ 255, 255, 255 ]
+		)
+	).toBeGreaterThanOrEqual( 3 );
 	await context.close();
 } );
 

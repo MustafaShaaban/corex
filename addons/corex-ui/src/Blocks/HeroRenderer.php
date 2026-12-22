@@ -153,14 +153,14 @@ final class HeroRenderer implements BlockRenderer
         return $text === '' ? '' : $this->link($class, $attributes['ctaUrl'] ?? '', wp_kses_post($text));
     }
 
-    /** An action; '' unless its words and its address are both set (FR-051). `$words` are safe HTML. */
+    /** An action; '' unless it has words and an address a link may have (FR-051). `$words` are safe HTML. */
     private function link(string $class, mixed $url, string $words): string
     {
-        $url = trim((string) $url);
+        $url = esc_url(trim((string) $url));
 
         return $url === '' || $words === ''
             ? ''
-            : sprintf('<a class="%s" href="%s">%s</a>', esc_attr($class), esc_url($url), $words);
+            : sprintf('<a class="%s" href="%s">%s</a>', esc_attr($class), $url, $words);
     }
 
     /** The picture in its frame, beside the text; '' with no picture. */

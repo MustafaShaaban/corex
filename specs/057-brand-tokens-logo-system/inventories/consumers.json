@@ -19,7 +19,7 @@
     "docs-app/ (recorded in docs-and-brand.json)",
     "tests/ (recorded as fixtures)"
   ],
-  "count": 1574,
+  "count": 1576,
   "consumers": [
     {
       "path": "addons/corex-assistant/assets/assistant-admin.css",
@@ -3203,13 +3203,33 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 271: background-color: var(--corex-dark-ground, canvas);",
+      "selector_or_context": "lines 284: background-color: var(--corex-dark-ground, canvas);",
       "property": "--corex-dark-ground",
       "owner": "ui-addon",
       "surface": "front-end",
       "direction_context": "not-applicable",
       "resolution": "valid",
       "target_definition": "component property declared in addons/corex-ui/assets/section-bands.css"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/hero/style.scss",
+      "selector_or_context": "lines 190, 195: background-color: var(--corex-hero-button, canvastext); | background-color: var(--wp--custom--color--accent-hover, var(--corex-hero-button, canvastext));",
+      "property": "--corex-hero-button",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/hero/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/hero/style.scss",
+      "selector_or_context": "lines 189, 191: --corex-hero-button: color-mix(in srgb, var(--wp--preset--color--accent) 100%, var(--corex-hero-label)); | color: var(--corex-hero-label, canvas);",
+      "property": "--corex-hero-label",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/hero/style.scss"
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
@@ -3223,7 +3243,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 188: background-color: var(--wp--custom--color--accent-hover, var(--wp--preset--color--accent, buttonface));",
+      "selector_or_context": "lines 195: background-color: var(--wp--custom--color--accent-hover, var(--corex-hero-button, canvastext));",
       "property": "--wp--custom--color--accent-hover",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3233,7 +3253,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 184: color: var(--wp--custom--color--on-accent, var(--wp--preset--color--inverse, buttontext));",
+      "selector_or_context": "lines 188: --corex-hero-label: var(--wp--custom--color--on-accent, var(--wp--preset--color--inverse));",
       "property": "--wp--custom--color--on-accent",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3243,7 +3263,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 242: outline-offset: var(--wp--custom--focus--offset, 2px); // corex-token-allow: fallback only",
+      "selector_or_context": "lines 249: outline-offset: var(--wp--custom--focus--offset, 2px); // corex-token-allow: fallback only",
       "property": "--wp--custom--focus--offset",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3253,7 +3273,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 178: transition-duration: var(--wp--custom--motion--duration--fast);",
+      "selector_or_context": "lines 181: transition-duration: var(--wp--custom--motion--duration--fast);",
       "property": "--wp--custom--motion--duration--fast",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3263,7 +3283,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 179: transition-timing-function: var(--wp--custom--motion--easing--standard);",
+      "selector_or_context": "lines 182: transition-timing-function: var(--wp--custom--motion--easing--standard);",
       "property": "--wp--custom--motion--easing--standard",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3273,7 +3293,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 28, 355: border-radius: var(--wp--custom--radius--lg);",
+      "selector_or_context": "lines 28, 368: border-radius: var(--wp--custom--radius--lg);",
       "property": "--wp--custom--radius--lg",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3283,7 +3303,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 84, 168: border-radius: var(--wp--custom--radius--md);",
+      "selector_or_context": "lines 84, 171: border-radius: var(--wp--custom--radius--md);",
       "property": "--wp--custom--radius--md",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3293,7 +3313,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 210: border-radius: var(--wp--custom--radius--sm);",
+      "selector_or_context": "lines 217: border-radius: var(--wp--custom--radius--sm);",
       "property": "--wp--custom--radius--sm",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3303,7 +3323,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 276: opacity: var(--wp--custom--scrim--light, 0.75);",
+      "selector_or_context": "lines 289: opacity: var(--wp--custom--scrim--light, 0.75);",
       "property": "--wp--custom--scrim--light",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3313,7 +3333,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 272: opacity: var(--wp--custom--scrim--medium, 0.82);",
+      "selector_or_context": "lines 285: opacity: var(--wp--custom--scrim--medium, 0.82);",
       "property": "--wp--custom--scrim--medium",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3323,7 +3343,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 280: opacity: var(--wp--custom--scrim--strong, 0.9);",
+      "selector_or_context": "lines 293: opacity: var(--wp--custom--scrim--strong, 0.9);",
       "property": "--wp--custom--scrim--strong",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3333,7 +3353,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 136: letter-spacing: var(--wp--custom--tracking--tighter);",
+      "selector_or_context": "lines 138: letter-spacing: var(--wp--custom--tracking--tighter);",
       "property": "--wp--custom--tracking--tighter",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3343,7 +3363,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 183, 188: background-color: var(--wp--preset--color--accent, buttonface); | background-color: var(--wp--custom--color--accent-hover, var(--wp--preset--color--accent, buttonface));",
+      "selector_or_context": "lines 189: --corex-hero-button: color-mix(in srgb, var(--wp--preset--color--accent) 100%, var(--corex-hero-label));",
       "property": "--wp--preset--color--accent",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3363,7 +3383,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 192: border-color: var(--wp--preset--color--border, currentcolor);",
+      "selector_or_context": "lines 199: border-color: var(--wp--preset--color--border, currentcolor);",
       "property": "--wp--preset--color--border",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3393,7 +3413,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 184: color: var(--wp--custom--color--on-accent, var(--wp--preset--color--inverse, buttontext));",
+      "selector_or_context": "lines 188: --corex-hero-label: var(--wp--custom--color--on-accent, var(--wp--preset--color--inverse));",
       "property": "--wp--preset--color--inverse",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3413,7 +3433,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 83, 193, 328: color: var(--wp--preset--color--surface); | background-color: var(--wp--preset--color--surface-raised, var(--wp--preset--color--surface, canvas)); | background-color: var(--wp--preset--color--surface);",
+      "selector_or_context": "lines 83, 200, 341: color: var(--wp--preset--color--surface); | background-color: var(--wp--preset--color--surface-raised, var(--wp--preset--color--surface, canvas)); | background-color: var(--wp--preset--color--surface);",
       "property": "--wp--preset--color--surface",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3423,7 +3443,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 24, 199: background-color: var(--wp--preset--color--surface-alt); | background-color: var(--wp--preset--color--surface-alt, canvas);",
+      "selector_or_context": "lines 24, 206: background-color: var(--wp--preset--color--surface-alt); | background-color: var(--wp--preset--color--surface-alt, canvas);",
       "property": "--wp--preset--color--surface-alt",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3433,7 +3453,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 193: background-color: var(--wp--preset--color--surface-raised, var(--wp--preset--color--surface, canvas));",
+      "selector_or_context": "lines 200: background-color: var(--wp--preset--color--surface-raised, var(--wp--preset--color--surface, canvas));",
       "property": "--wp--preset--color--surface-raised",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3443,7 +3463,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 356: background-color: var(--wp--preset--color--surface-strong);",
+      "selector_or_context": "lines 369: background-color: var(--wp--preset--color--surface-strong);",
       "property": "--wp--preset--color--surface-strong",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3453,7 +3473,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 394: font-family: var(--wp--preset--font-family--arabic);",
+      "selector_or_context": "lines 407: font-family: var(--wp--preset--font-family--arabic);",
       "property": "--wp--preset--font-family--arabic",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3463,7 +3483,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 133, 170, 211: font-family: var(--wp--preset--font-family--heading);",
+      "selector_or_context": "lines 135, 173, 218: font-family: var(--wp--preset--font-family--heading);",
       "property": "--wp--preset--font-family--heading",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3473,7 +3493,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 125: font-family: var(--wp--preset--font-family--mono);",
+      "selector_or_context": "lines 127: font-family: var(--wp--preset--font-family--mono);",
       "property": "--wp--preset--font-family--mono",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3483,7 +3503,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 171: font-size: var(--wp--preset--font-size--base, medium);",
+      "selector_or_context": "lines 174: font-size: var(--wp--preset--font-size--base, medium);",
       "property": "--wp--preset--font-size--base",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3493,7 +3513,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 66, 134: font-size: var(--wp--preset--font-size--hero); | font-size: var(--wp--preset--font-size--hero, xxx-large);",
+      "selector_or_context": "lines 66, 136: font-size: var(--wp--preset--font-size--hero); | font-size: var(--wp--preset--font-size--hero, xxx-large);",
       "property": "--wp--preset--font-size--hero",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3503,7 +3523,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 73, 142: font-size: var(--wp--preset--font-size--lg); | font-size: var(--wp--preset--font-size--lg, larger);",
+      "selector_or_context": "lines 73, 144: font-size: var(--wp--preset--font-size--lg); | font-size: var(--wp--preset--font-size--lg, larger);",
       "property": "--wp--preset--font-size--lg",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3513,7 +3533,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 59, 399: font-size: var(--wp--preset--font-size--sm); | font-size: var(--wp--preset--font-size--sm, small);",
+      "selector_or_context": "lines 59, 412: font-size: var(--wp--preset--font-size--sm); | font-size: var(--wp--preset--font-size--sm, small);",
       "property": "--wp--preset--font-size--sm",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3523,7 +3543,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 126: font-size: var(--wp--preset--font-size--xs, small);",
+      "selector_or_context": "lines 128: font-size: var(--wp--preset--font-size--xs, small);",
       "property": "--wp--preset--font-size--xs",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3543,7 +3563,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/hero/style.scss",
-      "selector_or_context": "lines 205: gap: var(--wp--preset--spacing--10, 0.25rem); // corex-token-allow: fallback only",
+      "selector_or_context": "lines 212: gap: var(--wp--preset--spacing--10, 0.25rem); // corex-token-allow: fallback only",
       "property": "--wp--preset--spacing--10",
       "owner": "ui-addon",
       "surface": "front-end",

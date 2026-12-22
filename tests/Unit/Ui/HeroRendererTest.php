@@ -100,6 +100,16 @@ it('FR-051: the second action is the kit\'s outline button or its text link, its
         ->toContain('<a class="corex-hero__link" href="/work">See &lt;work&gt;</a>');
 });
 
+it('FR-051: an action whose address is not allowed is not drawn', function (array $set) {
+    Functions\when('esc_url')->alias(fn (string $url): string => str_starts_with($url, 'javascript:') ? '' : $url);
+
+    expect(($this->draw)($set + ['title' => 'T'] + HERO_WORDS + HERO_SECOND))->not->toContain('href=""')
+        ->toContain('corex-hero__title');
+})->with([
+    'the first' => [['ctaUrl' => 'javascript:alert(1)']],
+    'both' => [['ctaUrl' => 'javascript:alert(1)', 'secondUrl' => 'javascript:alert(1)', 'secondStyle' => 'link']],
+]);
+
 it('FR-054: under each scrim it is the dark band, and the band\'s sheet is loaded', function (string $scrim) {
     $html = ($this->draw)(['scrim' => $scrim] + HERO_WORDS + HERO_PICTURE);
 

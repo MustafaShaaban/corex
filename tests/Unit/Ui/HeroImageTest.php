@@ -57,23 +57,37 @@ it('FR-053: a hero with no picture does not take the turn', function (mixed $non
         ->and($this->image->beside($this->address))->toContain('fetchpriority="high"');
 })->with([[null], [[]], ['x'], [['url' => ' ']], [['id' => 7]]]);
 
-it('FR-053: each page has a first hero, and each entry of a REST answer', function (string $start, bool $isRest, bool $isFirst) {
+it('FR-053: each page has a first hero, and each entry of a REST answer, but not a loop inside one', function (string $start, bool $isRest, bool $isInside, bool $isFirst) {
     Functions\when('wp_is_serving_rest_request')->justReturn($isRest);
+    Functions\when('doing_filter')->alias(fn (string $hook): bool => $hook === 'the_content' && $isInside);
     $this->image->behind($this->address);
 
     expect($this->priority->{$start}('passed on'))->toBe('passed on')
         ->and(str_contains($this->image->behind($this->address), 'fetchpriority="high"'))->toBe($isFirst);
 })->with([
-    'a page starts' => ['onPageStart', false, true],
-    'an entry of a REST answer is set up' => ['onPostSetup', true, true],
-    'an entry of a query on a page is set up' => ['onPostSetup', false, false],
+    'a page starts' => ['onPageStart', false, false, true],
+    'an entry of a REST answer is set up' => ['onPostSetup', true, false, true],
+    'an entry of a loop inside an entry of a REST answer' => ['onPostSetup', true, true, false],
+    'an entry of a query on a page is set up' => ['onPostSetup', false, false, false],
 ]);
 
-it('FR-053: listens for the start of a page, for the end of its head and for each entry', function () {
+it('FR-053: what is drawn inside the head is forgotten, and what was drawn before it is not', function (bool $isTaken) {
+    if ($isTaken) {
+        $this->image->behind($this->address);
+    }
+    $this->priority->onHeadStart();
+    $this->image->behind($this->address);
+    $this->priority->onHeadEnd();
+
+    expect(str_contains($this->image->behind($this->address), 'fetchpriority="high"'))->toBe(! $isTaken);
+})->with(['a block theme, its template drawn before the head' => [true], 'a theme that prints its content after it' => [false]]);
+
+it('FR-053: listens for the start of a page, for its head and for each entry', function () {
     $this->priority->register();
 
     expect(has_filter('template_include', [$this->priority, 'onPageStart']))->toBe(PHP_INT_MAX)
-        ->and(has_action('wp_head', [$this->priority, 'onPageStart']))->toBe(PHP_INT_MAX)
+        ->and(has_action('wp_head', [$this->priority, 'onHeadStart']))->toBe(PHP_INT_MIN)
+        ->and(has_action('wp_head', [$this->priority, 'onHeadEnd']))->toBe(PHP_INT_MAX)
         ->and(has_action('the_post', [$this->priority, 'onPostSetup']))->toBe(10);
 });
 
@@ -103,7 +117,8 @@ it('FR-052: a later picture keeps its sizes, to which WordPress adds the width o
 
     expect($this->image->behind($this->library))->toBe('<img class="corex-hero__bg" sizes="max(100vw, 150vh)">')
         ->and(has_filter('wp_content_img_tag', [$this->image, 'ownSizes']))->toBe(10)
-        ->and($this->image->ownSizes('<img class="wp-image-7" sizes="auto, 100vw">'))->toBe('<img class="wp-image-7" sizes="auto, 100vw">');
+        ->and($this->image->ownSizes('<img class="wp-image-7" sizes="auto, 100vw">'))->toBe('<img class="wp-image-7" sizes="auto, 100vw">')
+        ->and($this->image->ownSizes(null))->toBeNull();
 });
 
 it('FR-052: an address with no attachment, or whose id is another picture, is drawn from the address', function (array $image) {

@@ -182,11 +182,11 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   in reach of the keyboard when it is more than fits. The block is `in-place` with a `parity.json`, so no block that
   holds blocks is left on the gate's waiting list. The new words have a first Arabic draft, waiting for review.
 - **The hero has layouts, a second action, a scrim and a slot, and its picture is delivered as it should be** (spec 136
-  slice 9a, gaps G-011 and G-051; FR-050 to FR-054, FR-057; US-BLK-14, US-BLK-15; designs D-3 and D-3a; DECISIONS #677,
+  slice 9a, gaps G-011 and G-051; FR-050 to FR-054, FR-057; US-BLK-14, US-BLK-06; designs D-3 and D-3a; DECISIONS #677,
   #679, #681, #756). In the side panel: **Split**, the picture beside the text in a 4 by 3 frame; the text at the start;
   a **second action**, an outline button or a text link, each action drawn only with its words and its address; and a
   **scrim** over the picture, Light, Medium or Strong, under which the hero is the dark band and its text, its buttons'
-  edge and its focus ring hold WCAG AA contrast over any picture. A picture with no scrim warns in the editor. A
+  edge and its focus ring hold WCAG AA contrast over any picture with CoreX's own colours. A picture with no scrim warns in the editor. A
   picture of the media library is printed from its attachment, with its width, height, `srcset` and `sizes`; the page's
   first hero picture has `fetchpriority="high"` and is not lazy, later ones are lazy. A slot holds the blocks a site
   names (`allowed_blocks`, through `register_block_type_args`) in place of the title and the text; none can go there by

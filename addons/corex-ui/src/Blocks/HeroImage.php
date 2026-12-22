@@ -44,10 +44,12 @@ final class HeroImage
     /**
      * Takes out the `auto` WordPress puts before the sizes of a lazy image: a browser reads it as the width of the
      * image's box, and the hero's is drawn wider than that.
+     *
+     * @param mixed $img the tag; what another filter made no string of is returned as it came
      */
-    public function ownSizes(string $img): string
+    public function ownSizes(mixed $img): mixed
     {
-        return str_contains($img, 'class="corex-hero__') ? str_replace('sizes="auto, ', 'sizes="', $img) : $img;
+        return is_string($img) && str_contains($img, 'class="corex-hero__') ? str_replace('sizes="auto, ', 'sizes="', $img) : $img;
     }
 
     /** @param mixed $image the media attribute ({id, url, alt}) */
@@ -139,7 +141,7 @@ final class HeroImage
         $width  = (int) ($meta['width'] ?? 0);
         $height = (int) ($meta['height'] ?? 0);
 
-        return $this->ownSizes(wp_get_attachment_image($id, 'full', false, $attributes + [
+        return (string) $this->ownSizes(wp_get_attachment_image($id, 'full', false, $attributes + [
             'sizes'    => $sizes($width > 0 && $height > 0 ? $width / $height : self::FRAME_SHAPE),
             'decoding' => 'async',
         ] + ($isFirst ? ['loading' => false, 'fetchpriority' => 'high'] : ['loading' => 'lazy'])));

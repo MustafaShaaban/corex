@@ -101,7 +101,9 @@ $link-ink: var(--wp--preset--color--accent-dark, linktext);
 	// A long word is as wide as the hero at most.
 	grid-template-columns: minmax(0, 1fr);
 	padding-block: $space-80;
-	padding-inline: $space-40;
+
+	// With large text, or in a narrow column, the words need the room.
+	padding-inline: min(#{$space-40}, 9%);
 
 	@media (max-width: 781px) { // corex-token-allow: WordPress's breakpoint
 		padding-block: $space-70;
@@ -149,6 +151,7 @@ $link-ink: var(--wp--preset--color--accent-dark, linktext);
 		align-items: center;
 		justify-content: center;
 		gap: $space-25;
+		inline-size: 100%;
 	}
 
 	.corex-hero__cta,
@@ -163,7 +166,7 @@ $link-ink: var(--wp--preset--color--accent-dark, linktext);
 
 		// The space over and under a label of more than one line.
 		padding-block: $space-20;
-		padding-inline: $space-50;
+		padding-inline: min(#{$space-50}, 15%);
 		border: $border-width solid transparent;
 		border-radius: var(--wp--custom--radius--md);
 		box-shadow: none;
@@ -179,13 +182,17 @@ $link-ink: var(--wp--preset--color--accent-dark, linktext);
 		transition-timing-function: var(--wp--custom--motion--easing--standard);
 	}
 
+	// The accent and what is read on it, or, in a theme that lacks one of the
+	// two, neither: the mix is the accent alone, and is nothing without both.
 	.corex-hero__cta {
-		background-color: var(--wp--preset--color--accent, buttonface);
-		color: var(--wp--custom--color--on-accent, var(--wp--preset--color--inverse, buttontext));
+		--corex-hero-label: var(--wp--custom--color--on-accent, var(--wp--preset--color--inverse));
+		--corex-hero-button: color-mix(in srgb, var(--wp--preset--color--accent) 100%, var(--corex-hero-label));
+		background-color: var(--corex-hero-button, canvastext);
+		color: var(--corex-hero-label, canvas);
 	}
 
 	.corex-hero__cta:hover {
-		background-color: var(--wp--custom--color--accent-hover, var(--wp--preset--color--accent, buttonface));
+		background-color: var(--wp--custom--color--accent-hover, var(--corex-hero-button, canvastext));
 	}
 
 	.corex-hero__second {
@@ -241,6 +248,12 @@ $link-ink: var(--wp--preset--color--accent-dark, linktext);
 		outline: $focus-ring;
 		outline-offset: var(--wp--custom--focus--offset, 2px); // corex-token-allow: fallback only
 	}
+}
+
+// Letters that join are not spaced. The editor's canvas has a direction and no
+// language.
+.corex-hero--kit:dir(rtl) :is(.corex-hero__eyebrow, .corex-hero__title) {
+	letter-spacing: 0;
 }
 
 // The kit's secondary button on brass: graphite text and edge, nothing behind.

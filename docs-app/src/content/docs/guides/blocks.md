@@ -148,14 +148,16 @@ The hero has more to set in the side panel (spec 136):
 - **Text position**, Center or Start, when the layout is Centered.
 - **Second action**: an outline button or a text link. Each action is drawn only when its words and its address are
   both set.
-- **Scrim**: a dark layer between the picture and the text, Light (75%), Medium (82%) or Strong (90%). Under every one
-  the text, the button's edge and the focus ring hold WCAG AA contrast whatever the picture is, and the hero takes the
-  colours of the dark band. With no scrim the editor warns that the text may not be readable.
+- **Scrim**: a dark layer between the picture and the text, Light (75%), Medium (82%) or Strong (90%). Under one
+  the hero takes the colours of the dark band. With CoreX's own colours the text, the button's edge and the focus ring
+  then hold WCAG AA contrast whatever the picture is. A brand with band colours of its own checks them over a white
+  picture, Light first: a link colour that passes under Medium can fail under Light. With no scrim the editor warns that the text may not be readable.
 
 With none of these set a hero is drawn as it always was.
 
-A picture chosen from the media library is printed with its width, its height and its sizes, so a phone is sent a smaller
-file. The page's first hero with a picture loads it at once with a high priority; later ones are lazy. One set by its
+A picture chosen from the media library is printed with its width, its height and its sizes, so a phone can be
+sent a smaller file. Where Corex Media serves a WebP, every screen is sent that file, which is made in the full size
+only. The page's first hero with a picture loads it at once with a high priority; later ones are lazy. One set by its
 address alone, as in a pattern, still works.
 
 The hero has a **slot** for a site's own block, such as a rotating headline: what it holds stands in place of the
