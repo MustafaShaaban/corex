@@ -121,8 +121,8 @@ const MANIFEST_SCHEMA = 2;
 /** What `--pdf-fonts` may be: the few fonts above, or every font the library ships. */
 const PDF_FONT_SETS = [ 'lean', 'all' ];
 
-const isForbidden = ( absPath ) => {
-	const parts = absPath.split( /[\\/]/ ).map( ( p ) => p.toLowerCase() );
+const isForbidden = ( path ) => {
+	const parts = path.split( /[\\/]/ ).map( ( p ) => p.toLowerCase() );
 	return FORBIDDEN_SEGMENTS.some( ( seg ) =>
 		parts.includes( seg.toLowerCase() )
 	);
@@ -130,6 +130,21 @@ const isForbidden = ( absPath ) => {
 
 /** What a site takes for the name of a plugin's or a theme's folder (`ReleaseManifest::OWNED`). */
 const A_FOLDER_OF_A_RELEASE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+
+/**
+ * Whether WordPress would see a plugin in a folder: a PHP file at its top names one.
+ *
+ * @param {string} folder The folder.
+ * @return {boolean} Whether it holds a plugin.
+ */
+const holdsAPlugin = ( folder ) =>
+	readdirSync( folder )
+		.filter( ( entry ) => entry.endsWith( '.php' ) )
+		.some( ( entry ) =>
+			/^[ \t/*#@]*Plugin Name:/im.test(
+				readFileSync( join( folder, entry ), 'utf8' )
+			)
+		);
 
 /**
  * Refuse a folder that cannot travel in a package as a plugin (spec 107, plan D17).
@@ -152,14 +167,7 @@ function refuseWhatIsNotAPluginToCarry( folder, name, already ) {
 			`--with-plugin: the package already holds a plugin named ${ name }.`
 		);
 	}
-	const isAPlugin = readdirSync( folder )
-		.filter( ( entry ) => entry.endsWith( '.php' ) )
-		.some( ( entry ) =>
-			/^[ \t/*#@]*Plugin Name:/im.test(
-				readFileSync( join( folder, entry ), 'utf8' )
-			)
-		);
-	if ( ! isAPlugin ) {
+	if ( ! holdsAPlugin( folder ) ) {
 		throw new Error(
 			`--with-plugin: no PHP file at the top of ${ name } has a "Plugin Name:" header, so WordPress would not see a plugin there.`
 		);
@@ -216,6 +224,13 @@ export function buildPlan( cfg ) {
 		for ( const entry of readdirSync( p( dir ) ) ) {
 			const src = p( dir, entry );
 			if ( ! statSync( src ).isDirectory() ) {
+				continue;
+			}
+			// A checkout that moved between versions keeps the build output of a plugin this one does not have.
+			if ( ! holdsAPlugin( src ) && ! existsSync( join( src, 'src' ) ) ) {
+				warnings.push(
+					`${ dir }/${ entry } holds no plugin and no code of one, so it is left out: it looks like what another version's build left behind.`
+				);
 				continue;
 			}
 			copies.push( {
@@ -448,10 +463,15 @@ function readCorexVersion( repoRoot ) {
  * A third-party plugin is copied as its author shipped it, less the forbidden paths: a site refuses a
  * package that holds one, and what else the plugin reads of its own files is not the builder's to guess.
  *
+ * What is above the copied tree is not looked at: a checkout may itself sit under a forbidden name, as a
+ * worktree under `.claude` does.
+ *
  * @param {string} kind What is being copied: `core`, `third-party-plugin`, or one of CoreX's or the site's trees.
+ * @param {string} from The tree being copied.
  * @return {(src: string) => boolean} Whether a path cpSync is about to copy belongs in the bundle.
  */
-export function copyFilter( kind ) {
+export function copyFilter( kind, from ) {
+	const above = join( from, '..' );
 	const leftOutByKind = {
 		core: DEV_EXCLUDES,
 		'third-party-plugin': [],
@@ -462,7 +482,8 @@ export function copyFilter( kind ) {
 	];
 
 	return ( src ) =>
-		! leftOut.includes( basename( src ) ) && ! isForbidden( src );
+		! leftOut.includes( basename( src ) ) &&
+		! isForbidden( relative( above, src ) );
 }
 
 /**
@@ -548,7 +569,7 @@ export function runBuild( plan, distDir, options = {} ) {
 		mkdirSync( join( op.to, '..' ), { recursive: true } );
 		cpSync( op.from, op.to, {
 			recursive: true,
-			filter: copyFilter( op.kind ),
+			filter: copyFilter( op.kind, op.from ),
 			force: true,
 		} );
 	}

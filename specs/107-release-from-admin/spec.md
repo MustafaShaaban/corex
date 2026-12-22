@@ -29,6 +29,9 @@ clarification of that date says how it was decided.
 add a header or an address argument to its calls, so FR-024a also accepts the installation's key
 from a small JSON request body.
 
+**To be amended when spec 155 is built** (DECISIONS #775): FR-060 will let a site fetch a release from its
+own signed channel, and from nowhere else. Until then it stands as written.
+
 **Input**: The owner's instruction of 2026-10-08, "continue with the muva and peregos asked", and
 the outline that reached this spec from the session moving the first client site to shared
 hosting. That session sent the outline in full after the first draft was written; this draft
