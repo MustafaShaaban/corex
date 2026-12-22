@@ -19,7 +19,7 @@ are composed of these units. Optional add-on; requires `corex-core` and the `cor
 | `corex/testimonial` | A quote with attribution — accessible `figure`/`blockquote`/`figcaption` (`quote`/`author`/`role`) |
 | `corex/pricing` | A pricing card — `plan`, `price`, `period`, `features` (one per line), optional CTA |
 | `corex/accordion` | Questions that open to show their answers: it holds `corex/accordion-item` blocks, each a question typed in place and an answer that holds any blocks. Native `<details>`, no JS. Settings: "Open one at a time" (the `name` of `<details>`, off by default) and the questions' heading level (none by default). An accordion saved with its `items` attribute (the spec-029 list) is drawn from it until it is opened in the editor, which migrates it; the older text shape (one `Question | Answer` per line) prints nothing until then (spec 136 slice 5, DECISIONS #683) |
-| `corex/hero` | A page hero — `eyebrow`/`title`/`subtitle`, gated CTA, optional media-library background `image` |
+| `corex/hero` | A page hero: `eyebrow`/`title`/`subtitle`, a gated CTA and a gated second action (`secondStyle` `outline` or `link`), an optional `image` behind the text or beside it (`layout` `split`), text at the `start` (`textAlign`), a `scrim` over the image (`light`, `medium`, `strong`), and a slot for the blocks a site names in `allowed_blocks` |
 | `corex/cta` | A call-to-action banner — `title`/`text` + a gated button |
 | `corex/team` | A responsive grid of `members[]` — media-library photo, `name`/`role`/`bio`; nameless skipped |
 | `corex/gallery` | A responsive CSS grid of `images[]` from the media library, alt text + optional captions |

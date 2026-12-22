@@ -24181,6 +24181,25 @@ the builder's proposals. Built and reviewed by Claude agents; Codex is paused.
   column, its label broken over three lines.
 - **The two blocks share one set of tests**, run for each, so neither can drift from the other.
 
+## #756 -- Spec 136 slice 9a: the hero's layouts, second action, image delivery, scrim and slot
+
+**Date:** 2026-12-22. **Spec:** 136 slice 9a (FR-050 to FR-054, FR-057), designs D-3 and D-3a (#677, #681). **Decided:** by
+the wave 1 session on the builder's proposals. Built by a Claude agent; Codex is paused.
+
+- **A hero that uses a new setting takes the kit's look, by one class** (`corex-hero--kit`). One that uses none prints the
+  markup it always did, but for its picture's attributes.
+- **Under a scrim the hero is the dark band**, by the band's own class and sheet, so nothing lists the band's colours twice.
+  A theme that cannot draw the bands gets the browser's own light on dark.
+- **The page's first hero with a picture takes the loading priority.** Each page, and each entry of a REST answer, starts
+  again.
+- **An attachment is printed only when its file matches the saved address**: an import from another site can leave an id
+  that is another picture here.
+- **WordPress's `auto` is taken out of a later picture's `sizes`.** The picture is drawn wider than its box, and `auto` sent
+  a phone a 768px file where 1536px was needed.
+- **The slot allows no block until a site names one**, through `register_block_type_args`.
+- **Corex Media keeps an `<img>` a block printed from an attachment**, with its sizes and its priority. Its WebP is still the
+  full-size file: smaller WebP files are a slice of their own.
+
 ## #770 -- CoreX's agents run on Opus 5.6 and Sonnet 5.6, pinned by full id
 
 **Date:** 2026-12-22. **Decided:** by the owner, in session, that CoreX takes the two models Anthropic released on

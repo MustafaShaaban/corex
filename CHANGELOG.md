@@ -181,6 +181,21 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   each open over the other in their own place. In both blocks, what a script puts in the panel after the page loaded is
   in reach of the keyboard when it is more than fits. The block is `in-place` with a `parity.json`, so no block that
   holds blocks is left on the gate's waiting list. The new words have a first Arabic draft, waiting for review.
+- **The hero has layouts, a second action, a scrim and a slot, and its picture is delivered as it should be** (spec 136
+  slice 9a, gaps G-011 and G-051; FR-050 to FR-054, FR-057; US-BLK-14, US-BLK-06; designs D-3 and D-3a; DECISIONS #677,
+  #679, #681, #756). In the side panel: **Split**, the picture beside the text in a 4 by 3 frame; the text at the start;
+  a **second action**, an outline button or a text link, each action drawn only with its words and its address; and a
+  **scrim** over the picture, Light, Medium or Strong, under which the hero is the dark band and its text, its buttons'
+  edge and its focus ring hold WCAG AA contrast over any picture with CoreX's own colours. A picture with no scrim warns in the editor. A
+  picture of the media library is printed from its attachment, with its width, height, `srcset` and `sizes`; the page's
+  first hero picture has `fetchpriority="high"` and is not lazy, later ones are lazy. A slot holds the blocks a site
+  names (`allowed_blocks`, through `register_block_type_args`) in place of the title and the text; none can go there by
+  default. A hero with none of these set prints the markup it did, but for its picture's attributes. The background
+  video and its Pause button are slice 9b.
+- **The editor shows a section band's colours on a page saved with one**: the band sheet was lost when the editor
+  preloaded the page, so its canvas drew the band with no ground (spec 136 slice 9a; `BlockStyles`).
+- **Corex Media keeps an image a block printed from an attachment**: `corex_media_optimize_image` takes the attachment's
+  id (`attachment`), wraps the `<img>` it was given in a `<picture>` and leaves its sizes and priority as they are.
 - **`npm run verify:client-theme`** checks every client theme that is a child: a preset list it declares names
   every entry of the CoreX theme's (WordPress replaces the parent's whole list with a child's), in its
   `theme.json` and its style variations, and every font file it lists exists. The generated site workflow, the
@@ -372,6 +387,11 @@ to the wave's own entry when it is tagged from `release/gap-line`.
 ### Client impact
 
 - **Gap programme, wave 1.**
+  - **Spec 136 slice 9a, the hero (G-011, G-051).** Muva, Perego and Mizzey: no upgrade step, and no saved content
+    changes. Muva and Mizzey run no CoreX hero on this line. **Perego**, and any site that shows `corex/hero`: a hero with
+    no new setting looks as it did; its picture now prints its width, height and sizes when it is of the media library,
+    and the first of a page loads at once and not lazily. Code that matches the hero's `<img>` by exact strings must
+    allow for that. Code that makes a `HeroRenderer` itself takes it from the container: it has a constructor now.
   - **The header's files in parts (DECISIONS #792).** Muva and Perego (standalone themes) and Mizzey: nothing changes and
     there is no upgrade step. A child of the CoreX theme that ships its own `assets/css/corex-navigation.css` or
     `assets/js/corex-navigation.js` keeps exactly that file, and the parent's parts of that kind are not added to it. If

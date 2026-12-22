@@ -9,8 +9,11 @@
 
 declare(strict_types=1);
 
+use Corex\Ui\Blocks\BlockStyles;
 use Corex\Ui\Blocks\CtaRenderer;
 use Corex\Ui\Blocks\GalleryRenderer;
+use Corex\Ui\Blocks\HeroImage;
+use Corex\Ui\Blocks\HeroPriority;
 use Corex\Ui\Blocks\HeroRenderer;
 use Corex\Ui\Blocks\InnerContent;
 use Corex\Ui\Blocks\TabsRenderer;
@@ -23,14 +26,16 @@ beforeEach(function () {
     Functions\when('esc_url')->returnArg();
     Functions\when('wp_kses_post')->returnArg();
     Functions\when('esc_url_raw')->returnArg();
+    Functions\when('wp_high_priority_element_flag')->justReturn(false);
     Functions\when('wp_unique_id')->alias(fn (string $prefix = '') => $prefix . '1');
+    $this->hero = new HeroRenderer(new HeroImage(new HeroPriority()), new InnerContent(), new BlockStyles('', ''));
 });
 
 $block = (object) [];
 
 // ── Hero ───────────────────────────────────────────────────────────────────────
 it('renders a hero with a heading + gated CTA + background image, empty title -> nothing', function () use ($block) {
-    $html = (new HeroRenderer())->render([
+    $html = $this->hero->render([
         'eyebrow'  => 'New',
         'title'    => 'Build faster',
         'subtitle' => 'A WordPress framework.',
@@ -44,8 +49,8 @@ it('renders a hero with a heading + gated CTA + background image, empty title ->
         ->toContain('corex-hero__title">Build faster')
         ->toContain('corex-hero__subtitle">A WordPress framework.')
         ->toContain('<a class="corex-hero__cta" href="https://example.com">Start</a>')
-        ->toContain('<img class="corex-hero__bg" src="https://cdn/bg.jpg" alt="Backdrop" loading="lazy"')
-        ->and((new HeroRenderer())->render(['ctaText' => 'x'], '', $block))->toBe('');
+        ->toContain('<img class="corex-hero__bg" src="https://cdn/bg.jpg" alt="Backdrop" fetchpriority="high"')
+        ->and($this->hero->render(['ctaText' => 'x'], '', $block))->toBe('');
 });
 
 it('opts hero/gallery/team images into the corex_media_optimize_image delivery seam (class preserved)', function () use ($block) {
@@ -58,7 +63,7 @@ it('opts hero/gallery/team images into the corex_media_optimize_image delivery s
         return sprintf('<picture data-class="%s" data-url="%s">%s</picture>', $args['class'] ?? '', $args['url'] ?? '', $value);
     });
 
-    $hero = (new HeroRenderer())->render(['title' => 'T', 'ctaText' => 'C', 'image' => ['url' => 'https://cdn/bg.jpg', 'alt' => 'a']], '', $block);
+    $hero = $this->hero->render(['title' => 'T', 'ctaText' => 'C', 'image' => ['url' => 'https://cdn/bg.jpg', 'alt' => 'a']], '', $block);
     $gallery = (new GalleryRenderer())->render(['images' => [['url' => 'https://cdn/1.jpg', 'alt' => 'o']]], '', $block);
     $team = (new TeamRenderer())->render(['members' => [['name' => 'A', 'image' => ['url' => 'https://cdn/a.jpg', 'alt' => 'a']]]], '', $block);
 
@@ -69,7 +74,7 @@ it('opts hero/gallery/team images into the corex_media_optimize_image delivery s
 });
 
 it('omits the hero CTA unless both text and url are set', function () use ($block) {
-    expect((new HeroRenderer())->render(['title' => 'T', 'ctaText' => 'Go'], '', $block))
+    expect($this->hero->render(['title' => 'T', 'ctaText' => 'Go'], '', $block))
         ->not->toContain('corex-hero__cta');
 });
 
@@ -151,7 +156,7 @@ it('renders CSS-only tabs from tabs[], first checked, skips label-less, empty ->
 });
 
 it('uses no hardcoded colors, pixel sizes, or inline styles in any v2 markup (token-only)', function () use ($block) {
-    $markup = (new HeroRenderer())->render(['title' => 'T', 'subtitle' => 's', 'ctaText' => 'C', 'ctaUrl' => 'https://e.com', 'image' => ['url' => 'https://cdn/x.jpg', 'alt' => 'a']], '', $block)
+    $markup = $this->hero->render(['title' => 'T', 'subtitle' => 's', 'ctaText' => 'C', 'ctaUrl' => 'https://e.com', 'image' => ['url' => 'https://cdn/x.jpg', 'alt' => 'a']], '', $block)
         . (new CtaRenderer())->render(['title' => 'T', 'text' => 'x', 'ctaText' => 'C', 'ctaUrl' => 'https://e.com'], '', $block)
         . (new TeamRenderer())->render(['members' => [['name' => 'A', 'role' => 'r', 'image' => ['url' => 'https://cdn/a.jpg', 'alt' => 'a'], 'bio' => 'b']]], '', $block)
         . (new GalleryRenderer())->render(['images' => [['url' => 'https://cdn/1.jpg', 'alt' => 'o', 'caption' => 'c']]], '', $block)

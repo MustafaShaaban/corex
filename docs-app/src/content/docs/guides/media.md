@@ -91,7 +91,11 @@ echo apply_filters( 'corex_media_optimize_image', $img, [ 'url' => $url, 'alt' =
 
 When Corex Media is active and a gated WebP sibling exists, the filter returns the `<picture>`; otherwise it returns
 your fallback `<img>` unchanged. Pass `class` (and optionally `loading`/`lcp`) in the args so the wrapped `<img>`
-keeps its markup. The built-in CoreX UI image blocks (Hero, Gallery, Team) already opt in through this seam — and
+keeps its markup. For an `<img>` you printed from an attachment (`wp_get_attachment_image()`), pass its id as
+`attachment`: the filter then keeps that `<img>` as it is, with its `srcset`, its width and height and its priority, and
+serves the WebP only when the activation gate allows it.
+
+The built-in CoreX UI image blocks (Hero, Gallery, Team) already opt in through this seam, and
 their styles set `picture { display: contents }` so the optional wrapper never changes layout.
 
 ## Diagnostics
