@@ -279,7 +279,7 @@ and approved first, a spec ends in slices, and nothing merges without the review
   words for the Overview and the Operations summary; `design/handoffs/spec-124-slice-10-login-protection.md`) is
   merged (#569). Slice 8 (the mode cards, what a mode does before it is applied, the two launch phrases, a history
   that names what was overridden, the Setup Wizard's launch step and the command line on the same rules;
-  `design/handoffs/spec-124-slice-8-modes.md`) is built on `spec/124-slice-8-modes` and waits for its reviews; it
+  `design/handoffs/spec-124-slice-8-modes.md`) is built on `spec/124-slice-8-modes`, reviewed twice with the findings fixed (DECISIONS #774); it
   also rewrites the stale sentence that told a Staging owner search engines "should be discouraged". The owner's recorded rounds for slice 7 and for spec 134's
   look and logo are in the review library (`.agent-review/`). The designs of slices 9 and 11 are approved; they
   are next. A release cut before slice 8 merges would still ship that stale sentence.

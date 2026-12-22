@@ -92,18 +92,35 @@ it('refuses a mode the corex_app_env option does not allow, and changes nothing'
         ->and($store->allows(OperationsMode::COMING_SOON))->toBeTrue();
 });
 
-it('shows the lock on the Operations screen and disables the modes it refuses', function () {
-    answerOption('corex_app_env', 'production');
+/** The Environment tab as WordPress draws it. */
+function environmentTab(object $container): string
+{
     \Corex\Tests\Support\AdminScreen::set('toplevel_page_corex-operations-security');
-
     $_GET['tab'] = 'environment';
     ob_start();
-    $this->container->make(\Corex\Config\Security\OperationsSecurityScreen::class)->render();
-    $html = (string) ob_get_clean();
+    $container->make(\Corex\Config\Security\OperationsSecurityScreen::class)->render();
     unset($_GET['tab']);
 
-    expect($html)->toContain('data-corex-mode-lock')
-        ->and($html)->toContain('the corex_app_env option')
-        ->and($html)->toMatch('/<option value="development"[^>]*disabled/')
-        ->and($html)->not->toMatch('/<option value="coming-soon"[^>]*disabled/');
+    return (string) ob_get_clean();
+}
+
+it('shows the lock on the Operations screen and disables the modes it refuses', function () {
+    answerOption('corex_app_env', 'production');
+
+    $html = environmentTab($this->container);
+
+    expect($html)->toContain('Not available: corex_app_env sets this site to Production.')
+        ->and($html)->toMatch('/<input type="radio"[^>]*value="development"[^>]*disabled/')
+        ->and($html)->not->toMatch('/<input type="radio"[^>]*value="coming-soon"[^>]*disabled/');
+});
+
+it('names the lock, and does not call the mode inherited, when nothing is stored (US-OPS-01)', function () {
+    answerOption(OperationsModeStore::OPTION, '');
+    answerOption('corex_app_env', 'production');
+
+    $html = environmentTab($this->container);
+
+    expect($html)->toContain('<p class="corex-mode__help">This site is set to Production by corex_app_env.</p>')
+        ->and($html)->toContain('data-current-mode="production" data-mode-settled="1"')
+        ->and($html)->not->toContain('Inherited from WordPress');
 });

@@ -27,6 +27,8 @@ use Corex\Config\Operations\ProductionLaunchService;
 use Corex\Config\Operations\ProductionReadinessSnapshotFactory;
 use Corex\Config\Operations\ReadinessEvaluatedEvent;
 use Corex\Config\Security\HardeningChecks;
+use Corex\Environment\SiteEnvironment;
+use Corex\Support\Config\Source;
 use Corex\Events\EventDispatcher;
 use Corex\Events\ListenerProvider;
 use Corex\Support\BootLogger;
@@ -426,6 +428,7 @@ it('says nothing changed when a live site is told to go live again, whatever blo
 
 it('answers failed, records nothing and announces nothing when WordPress does not keep the mode (spec 124, US-OPS-04)', function () {
     Functions\when('update_option')->justReturn(false);
+    Functions\when('wp_cache_delete')->justReturn(true);
     Functions\expect('do_action')->never();
 
     $result = $this->service->apply(new ModeChangeRequest('staging', 7, $this->now));
@@ -433,5 +436,91 @@ it('answers failed, records nothing and announces nothing when WordPress does no
     expect($result->status)->toBe(ModeChangeResult::FAILED)
         ->and($result->proposed)->toBe('staging')
         ->and($this->store->current())->toBe('development')
+        ->and(modeChangeLog())->toBe([]);
+});
+
+/** A service over a site whose environment a lock holds, with nothing stored. */
+function lockedModeStore(string $environment): OperationsModeStore
+{
+    return new OperationsModeStore(new OperationsMode(), new SiteEnvironment([
+        [SiteEnvironment::BY_DOTENV, new class ($environment) implements Source {
+            public function __construct(private readonly string $environment)
+            {
+            }
+
+            public function has(string $key): bool
+            {
+                return $key === 'app.env';
+            }
+
+            public function get(string $key): mixed
+            {
+                return $this->environment;
+            }
+        }],
+    ]));
+}
+
+it('answers unchanged for the mode in force, whatever that mode would otherwise ask (spec 124, FR-012)', function (string $mode) {
+    $GLOBALS['corex_test_options'][OperationsModeStore::OPTION] = $mode;
+
+    $result = $this->service->apply(modeChange($mode));
+
+    expect($result->status)->toBe(ModeChangeResult::UNCHANGED)
+        ->and($result->applied)->toBe($mode)
+        ->and(modeChangeLog())->toBe([]);
+})->with([OperationsMode::PRODUCTION, OperationsMode::COMING_SOON, OperationsMode::FORMS_PAUSED, OperationsMode::MAINTENANCE]);
+
+it('declares a Production the site only inherited with no phrase, as a choice and not a launch (spec 124, FR-005, FR-006)', function () {
+    Functions\when('wp_get_environment_type')->justReturn(OperationsMode::PRODUCTION);
+    $service = new ModeChangeService(
+        new OperationsMode(),
+        $this->store,
+        new ProductionReadinessSnapshotFactory(new HardeningChecks(), hardeningFacts: new FixedHardeningFacts('ssl')),
+        new ProductionLaunchService($this->store),
+        $this->preview,
+    );
+
+    $result = $service->apply(modeChange(OperationsMode::PRODUCTION));
+
+    expect($result->status)->toBe(ModeChangeResult::SAVED)
+        ->and($result->wasInherited)->toBeTrue()
+        ->and($result->overridden)->toBe([])
+        ->and($this->store->isDeclared())->toBeTrue()
+        ->and($this->store->timeline()[0]['from'])->toBe(OperationsMode::PRODUCTION)
+        ->and($this->store->timeline()[0]['overridden'])->toBe([]);
+});
+
+it('treats a mode a lock fixes as in force when nothing is stored, and stores nothing (spec 124, FR-012)', function () {
+    $store   = lockedModeStore('production');
+    $service = new ModeChangeService(
+        new OperationsMode(),
+        $store,
+        new ProductionReadinessSnapshotFactory(new HardeningChecks(), hardeningFacts: new FixedHardeningFacts('ssl')),
+        new ProductionLaunchService($store),
+        $this->preview,
+    );
+
+    expect($service->apply(modeChange(OperationsMode::PRODUCTION))->status)->toBe(ModeChangeResult::UNCHANGED)
+        ->and($store->isDeclared())->toBeFalse()
+        ->and(modeChangeLog())->toBe([]);
+});
+
+it('answers unchanged when somebody else applied the same mode a moment before (spec 124, US-OPS-04)', function () {
+    // WordPress refuses a write of the value already in the database; this request still holds the
+    // old one in its cache until the option is dropped from it.
+    $dropped = [];
+    Functions\when('update_option')->justReturn(false);
+    Functions\when('wp_cache_delete')->alias(static function (string $key) use (&$dropped): bool {
+        $dropped[] = $key;
+        $GLOBALS['corex_test_options'][OperationsModeStore::OPTION] = OperationsMode::STAGING;
+
+        return true;
+    });
+
+    $result = $this->service->apply(modeChange(OperationsMode::STAGING));
+
+    expect($result->status)->toBe(ModeChangeResult::UNCHANGED)
+        ->and($dropped)->toContain(OperationsModeStore::OPTION, 'alloptions', 'notoptions')
         ->and(modeChangeLog())->toBe([]);
 });

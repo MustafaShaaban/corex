@@ -15,9 +15,9 @@ const CONFIRMATIONS = {
 	production:
 		'<input type="text" name="corex_confirm_phrase" data-phrase="GO LIVE ANYWAY" data-reason="Type GO LIVE ANYWAY to continue." /><input type="hidden" name="corex_seen_blockers" value="ssl" />',
 	'coming-soon':
-		'<input type="checkbox" name="corex_confirm" value="coming-soon" data-reason="Tick the box to continue." />',
+		'<input type="checkbox" name="corex_confirm[]" value="coming-soon" data-reason="Tick the box to continue." />',
 	maintenance:
-		'<input type="checkbox" name="corex_confirm" value="maintenance" data-reason="Tick the box to continue." />',
+		'<input type="checkbox" name="corex_confirm[]" value="maintenance" data-reason="Tick the box to continue." />',
 };
 
 /**
@@ -26,36 +26,36 @@ const CONFIRMATIONS = {
  * @param {Object}  options
  * @param {string}  options.current    The mode the site is in.
  * @param {string}  [options.proposed] The mode the server proposes, the current one by default.
- * @param {boolean} [options.declared] Whether the site declared its mode, or only inherits it.
+ * @param {boolean} [options.settled]  Whether the mode was chosen here or locked, or is only inherited.
+ * @param {boolean} [options.refused]  Whether the current card is not on offer to this person.
  * @param {string}  [options.toast]    A toast above the form.
  * @return {HTMLFormElement} The form.
  */
 function modeForm( {
 	current,
 	proposed = current,
-	declared = true,
+	settled = true,
+	refused = false,
 	toast = '',
 } ) {
 	document.body.innerHTML = `${ toast }
-		<form data-corex-mode-form data-current-mode="${ current }" data-mode-declared="${
-			declared ? '1' : '0'
-		}" data-reason-current="This is the mode the site is in." data-label-busy="Applying…">
+		<form data-corex-mode-form data-current-mode="${ current }" data-mode-settled="${
+			settled ? '1' : '0'
+		}" data-reason-current="This is the mode the site is in." data-reason-inherited="Applying keeps this mode." data-label-busy="Applying…">
 			${ MODES.map(
 				( mode ) =>
 					`<label class="corex-mode__card${
 						mode === proposed ? ' is-selected' : ''
 					}"><input type="radio" name="corex_mode" value="${ mode }" ${
 						mode === proposed ? 'checked' : ''
-					} /></label>`
+					} ${ mode === current && refused ? 'disabled' : '' } /></label>`
 			).join( '' ) }
 			${ MODES.map(
 				( mode ) =>
 					`<div class="corex-mode__plan${
 						mode === proposed ? ' is-active' : ''
 					}" data-mode="${ mode }">${
-						mode === current && declared
-							? ''
-							: CONFIRMATIONS[ mode ] || ''
+						mode === current ? '' : CONFIRMATIONS[ mode ] || ''
 					}</div>`
 			).join( '' ) }
 			<button type="submit" data-corex-mode-apply>Apply mode</button>
@@ -136,7 +136,7 @@ describe( 'the mode panel', () => {
 		expect( state( form ) ).toEqual( {
 			active: [ 'maintenance' ],
 			selected: [ 'maintenance' ],
-			submittable: [ 'corex_confirm' ],
+			submittable: [ 'corex_confirm[]' ],
 			canApply: false,
 			reason: 'Tick the box to continue.',
 		} );
@@ -171,10 +171,45 @@ describe( 'the mode panel', () => {
 		] );
 	} );
 
-	it( 'lets an inherited mode be declared (US-OPS-01)', () => {
-		const form = modeForm( { current: 'staging', declared: false } );
+	it( 'lets an inherited mode be kept, and says what applying it does (US-OPS-01)', () => {
+		const form = modeForm( { current: 'production', settled: false } );
 
-		expect( state( form ).canApply ).toBe( true );
+		expect( state( form ) ).toMatchObject( {
+			canApply: true,
+			submittable: [],
+			reason: 'Applying keeps this mode.',
+		} );
+
+		choose( form, 'staging' );
+		expect( state( form ).reason ).toBe( '' );
+	} );
+
+	it( 'does not offer the inherited mode to a person the server would refuse (FR-004c)', () => {
+		const form = modeForm( {
+			current: 'production',
+			settled: false,
+			refused: true,
+		} );
+
+		expect( state( form ).canApply ).toBe( false );
+		expect( submit( form ) ).toBe( false );
+	} );
+
+	it( 'takes over the hiding of the other modes only once it has run (FR-003)', () => {
+		expect(
+			modeForm( { current: 'staging' } ).classList.contains(
+				'is-enhanced'
+			)
+		).toBe( true );
+	} );
+
+	it( 'moves the reader to why a change did not happen (US-OPS-04)', () => {
+		modeForm( {
+			current: 'staging',
+			toast: '<div id="corex-mode-refusal" role="alert" tabindex="-1"></div>',
+		} );
+
+		expect( document.activeElement.id ).toBe( 'corex-mode-refusal' );
 	} );
 
 	it( 'says it is applying and refuses a second press (US-OPS-04)', () => {

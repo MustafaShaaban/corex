@@ -16,6 +16,7 @@ use Brain\Monkey\Functions;
 use Corex\Activity\ActivityEvent;
 use Corex\Config\Activity\ActivitySentences;
 use Corex\Config\Operations\OperationsMode;
+use Corex\Config\Security\HardeningChecks;
 use Corex\Config\Security\LoginProtection\LoginAccounts;
 use Corex\Tests\Support\AdminUrlStubs;
 
@@ -78,7 +79,7 @@ final class SentencesTestAccounts implements LoginAccounts
 
 function sentences(): ActivitySentences
 {
-    return new ActivitySentences(new OperationsMode(), new SentencesTestAccounts());
+    return new ActivitySentences(new OperationsMode(), new SentencesTestAccounts(), new HardeningChecks());
 }
 
 it('says who moved how many submissions to the trash, and links to the trash', function () {
@@ -219,6 +220,7 @@ it('FR-017, User Story 8 scenario 4: says who released every active lockout, and
 
 it('FR-006: says who went live over which blocking checks, and links to the environment tab', function () {
     Functions\when('wp_sprintf_l')->alias(static fn (string $pattern, array $names): string => implode(' and ', $names));
+
     $said = sentences()->of(activityEvent('security.launch.overridden', [
         'context' => ['overridden' => [['key' => 'ssl', 'label' => 'HTTPS'], ['key' => 'file_edit', 'label' => 'File editing']]],
     ]));
@@ -226,4 +228,20 @@ it('FR-006: says who went live over which blocking checks, and links to the envi
     expect($said['text'])->toContain('went live with 2 blockers overridden: HTTPS')
         ->and($said['text'])->toContain('File editing')
         ->and($said['href'])->toContain('tab=environment');
+});
+
+it('names a check from its key, so a reader sees it in their own language, and one it does not know as stored (spec 124, FR-006)', function () {
+    Functions\when('wp_sprintf_l')->alias(static fn (string $pattern, array $names): string => implode(', ', $names));
+
+    $said = sentences()->of(activityEvent('security.launch.overridden', [
+        'context' => ['overridden' => [['key' => 'ssl', 'label' => 'HTTPS as the actor read it'], ['key' => 'gone', 'label' => 'A retired check']]],
+    ]));
+
+    expect($said['text'])->toContain('HTTPS, A retired check')->not->toContain('as the actor read it');
+});
+
+it('says a mode the site had only inherited was chosen, not changed (spec 124, FR-006)', function () {
+    $said = sentences()->of(activityEvent('operations.mode.changed', ['context' => ['from' => 'production', 'to' => 'production']]));
+
+    expect($said['text'])->toContain('chose Production')->not->toContain('changed the mode');
 });

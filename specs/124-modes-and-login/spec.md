@@ -333,6 +333,9 @@ Production: gone, and Settings > Reading unchanged.
   MUST also need "Run dangerous actions" (#520). A refusal is spec 117's standard refusal, recorded once.
 - **FR-005**: Going live MUST need PRODUCTION when nothing blocks and "GO LIVE ANYWAY" when something does, evaluated
   at submit; the wrong phrase MUST be refused naming the blockers and the phrase; the phrases are never translated.
+  *Amended 2026-12-22 (slice 8's review):* the mode in force never asks for a confirmation. Declared, or decided by a
+  lock, asking for it again answers "unchanged". Only inherited, applying it stores it without a tick or a phrase, and
+  the history says it was chosen here, never "Went live".
 - **FR-006**: A launch MUST write a history row that says "Went live" or "Went live with N blockers overridden" and names
   each blocker; an override MUST also be written to the activity log as a security event.
 - **FR-007**: The Environment tab MUST have a "Messages for visitors" card: per site language a message of up to 300

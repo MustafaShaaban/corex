@@ -109,6 +109,33 @@ final class OperationsModeStore
     }
 
     /**
+     * Whether the mode in force is settled: chosen here, or fixed by a lock. Applying it again
+     * changes nothing. A mode only inherited from WordPress is not settled: choosing it keeps it
+     * when WordPress's environment type changes.
+     */
+    public function isSettled(): bool
+    {
+        return $this->isDeclared() || $this->lock() !== null;
+    }
+
+    /** The lock that decides the mode in force, or null when a choice or WordPress's type does. */
+    public function decidingLock(): ?SiteEnvironmentAnswer
+    {
+        return in_array($this->current(), SiteEnvironment::VISITOR_MODES, true) ? null : $this->lock();
+    }
+
+    /**
+     * Read the mode from the database next time. Another request may have changed it since this one
+     * read it, and WordPress refuses to write a value that is already there.
+     */
+    public function refresh(): void
+    {
+        foreach ([self::OPTION, 'alloptions', 'notoptions'] as $key) {
+            wp_cache_delete($key, 'options');
+        }
+    }
+
+    /**
      * Persist a new mode and append an audit entry. Returns the normalised mode actually stored.
      * Caller is responsible for the capability + nonce gate.
      *

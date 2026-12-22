@@ -63,6 +63,31 @@ it('still reports a real change as saved', function () {
     expect($saved)->toContain('The site is now in')->toContain('role="status"');
 });
 
+it('FR-004b: says which cache was asked, and keeps one that could not be on screen', function () {
+    $screen = corexOperationsScreen();
+    $_GET   = ['corex_status' => 'saved', 'corex_cache' => 'wp-rocket,not-a-plugin'];
+    $asked  = renderNotice($screen);
+    $_GET  += ['corex_cache_failed' => 'litespeed-cache'];
+    $failed = renderNotice($screen);
+    $_GET   = [];
+
+    expect($asked)->toContain('WP Rocket was asked to clear its page cache.')
+        ->toContain('role="status"')
+        ->not->toContain('not-a-plugin')
+        ->and($failed)->toContain('WP Rocket was asked to clear its page cache.')
+        ->toContain('The page cache of LiteSpeed Cache could not be cleared.')
+        ->toContain('role="alert"')
+        ->toContain('data-corex-toast-stays');
+});
+
+it('leads to the sentence that says a change did not happen (US-OPS-04)', function () {
+    $_GET   = ['corex_status' => 'failed'];
+    $failed = renderNotice(corexOperationsScreen());
+    $_GET   = [];
+
+    expect($failed)->toContain('id="corex-mode-refusal" tabindex="-1"')->toContain('The mode was not changed');
+});
+
 /**
  * The screen, resolved from the container so its real collaborators are used.
  */

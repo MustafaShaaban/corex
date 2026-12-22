@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace Corex\Config\Operations;
 
+use Corex\Config\Security\HardeningChecks;
 use Corex\Support\DateTime\AdminDateTime;
 
 defined('ABSPATH') || exit;
@@ -25,6 +26,7 @@ final class ModeHistory
         private readonly OperationsMode $modes,
         private readonly OperationsModeStore $store,
         private readonly AdminDateTime $dateTime,
+        private readonly HardeningChecks $checks,
     ) {
     }
 
@@ -43,7 +45,7 @@ final class ModeHistory
     private function row(array $entry): string
     {
         $when    = $this->dateTime->format($entry['time'], AdminDateTime::FULL, __('Time not recorded', 'corex'));
-        $skipped = array_column($entry['overridden'], 'label');
+        $skipped = $this->checks->names($entry['overridden']);
 
         /* translators: %s: the names of the checks a launch went ahead over. */
         $named = $skipped === [] ? '' : sprintf(__('Overridden: %s', 'corex'), wp_sprintf_l('%l', $skipped));
@@ -64,6 +66,11 @@ final class ModeHistory
                 OperationsModeStore::EVENT_PREVIEW_REVOKED     => __('Preview link revoked', 'corex'),
                 default                                        => $entry['event'],
             };
+        }
+
+        if ($entry['from'] === $entry['to']) {
+            /* translators: %s: operations mode. WordPress's environment type had put the site in it. */
+            return sprintf(__('%s chosen here (inherited until then)', 'corex'), $this->modes->describe($entry['to'])['label']);
         }
 
         if ($entry['to'] !== OperationsMode::PRODUCTION) {

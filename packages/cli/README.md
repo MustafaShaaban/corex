@@ -265,14 +265,16 @@ The same change the Operations & Security screen makes, by the same rules: both 
 | `production`, nothing blocks going live | `--phrase=PRODUCTION` and `--user=<login>` | nothing changes, exit 1 |
 | `production`, a check blocks going live | `--phrase="GO LIVE ANYWAY"` and `--user=<login>` | nothing changes, exit 1, and the checks are named |
 
+- **The mode the site is already in needs nothing**: no `--acknowledge`, no `--phrase`, no `--user`. When the
+  site had only inherited it from WordPress's environment type, the command stores it as chosen and says so.
 - **Exit codes.** 0 when the site is in the mode asked for afterwards, including when it already
   was — a deploy script that sets the mode on every run does not fail on its second. 1 for
   everything else: a confirmation not given, a mode that does not exist, a launch that was blocked.
 - **Going live over a blocker** is recorded in the history and the activity log with the checks that were
   skipped. `GO LIVE ANYWAY` is refused while nothing blocks: it then asks for `PRODUCTION`.
 - **`--user`.** The change is recorded in the mode history against the user WP-CLI runs as. Without
-  `--user` that is nobody, and the history shows "system". Going live refuses to be recorded
-  against nobody.
+  `--user` that is nobody, and the history shows "System, from the command line". Going live refuses
+  to be recorded against nobody.
 - **Leaving Coming soon** removes the preview link, exactly as it does from the screen.
 - **A mistyped flag is an error.** `--acknowlege` does not quietly count as no acknowledgement:
   WP-CLI rejects it before the command runs.

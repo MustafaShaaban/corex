@@ -22,7 +22,7 @@ final readonly class ModeChangeResult
     /** The mode was changed, and the change is in the history. */
     public const SAVED = 'saved';
 
-    /** The mode asked for was already declared. Nothing was written. */
+    /** The site was already in the mode asked for, chosen or locked. Nothing was written. */
     public const UNCHANGED = 'unchanged';
 
     /** The mode needs a ticked acknowledgement that was not given. Nothing was written. */
@@ -55,13 +55,15 @@ final readonly class ModeChangeResult
         public array $startedBlocking = [],
         /** @var list<array{key:string,label:string,url:string}> The blockers a launch went ahead over. */
         public array $overridden = [],
+        /** Whether the site was in the mode already, only inheriting it: chosen now, not changed. */
+        public bool $wasInherited = false,
     ) {
     }
 
     /** @param list<array{key:string,label:string,url:string}> $overridden */
-    public static function saved(string $mode, array $overridden = []): self
+    public static function saved(string $mode, array $overridden = [], bool $wasInherited = false): self
     {
-        return new self(self::SAVED, applied: $mode, overridden: $overridden);
+        return new self(self::SAVED, applied: $mode, overridden: $overridden, wasInherited: $wasInherited);
     }
 
     public static function unchanged(string $mode): self

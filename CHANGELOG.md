@@ -825,7 +825,9 @@ Modes that do what they say (spec 124, revamp release R3.8, slices 1 to 8 and 10
   approved 2026-12-22). Forms paused can now be chosen on the screen. Each mode is a card with its tone in words and
   one sentence; a card that cannot be chosen says why. A table compares email, form submissions, search engines and
   analytics now and after, from the mail gate's and the environment's own answers. Apply waits for the confirmation
-  the chosen mode needs and says what is missing. The form still works with scripts off.
+  the chosen mode needs and says what is missing. The form still works with scripts off. The mode in force never
+  asks for a confirmation: applying a mode the site had only inherited from WordPress's environment type keeps it, and
+  the history says it was chosen here. A refused change takes the person to its reason.
 - **Going live over a blocking check needs its own phrase, and is recorded** (spec 124 slice 8, FR-005, FR-006).
   `PRODUCTION` is enough only when nothing blocks; otherwise the owner types `GO LIVE ANYWAY`. The checks are read
   again at submit, and a check that began to block since the page was opened refuses the launch and is named. The
@@ -1084,16 +1086,24 @@ Modes that do what they say (spec 124, revamp release R3.8, slices 1 to 8 and 10
   `OverviewTruthTest`, `RecoveryOnTest`, `SignInPrivacyTest`, `LoginSettingsRouteTest` and `LockoutReleaseRouteTest`.
 - **Muva and Perego, the mode screen and going live (slice 8)**: a deploy script that runs
   `wp corex mode set production --phrase=PRODUCTION` now exits 1 while a launch check blocks, and names the checks;
-  fix them, or pass `--phrase="GO LIVE ANYWAY"`. A site already in Production is not asked again and still exits 0.
-  The mode screen's markup is new: a client's browser test that used `.corex-opsec__env` or the disclosure blocks
+  fix them, or pass `--phrase="GO LIVE ANYWAY"`. The mode a site is already in needs no flag and exits 0, whichever
+  mode it is (`mode set maintenance` on a site in Maintenance used to ask for `--acknowledge`). The command's answers
+  are reworded and name a mode by its label ("Coming soon"), not its slug: a script reads the exit code, not the
+  text. `ProductionLaunchService` refuses `PRODUCTION` while a check blocks, for a caller of the class too.
+  `ModeChangeResult::blocked()` now fills `proposed` with the mode asked for. `ModeDisclosure::describeAll()` is
+  removed. A site with no mode stored that follows WordPress into Production can apply Production without a phrase; it
+  is recorded as chosen, not as a launch, and `corex_operations_mode_changed` then fires with the same mode twice, so
+  a listener that acts on a change compares the two.
+  The mode form posts its ticks as `corex_confirm[]`; the single `corex_confirm` is still accepted. The mode screen's
+  markup is new: a client's browser test that used `.corex-opsec__env` or the disclosure blocks
   reads `[data-corex-mode-form]` instead. The hook `corex_operations_mode_changed` passes a fourth argument, the
   overridden checks; a listener that takes three is not affected. `ModeDisclosure::describe()` no longer returns
-  `reference`, and `OperationsSecurityScreen` and `ReadinessController` take different constructor arguments; they
+  `reference`, and `OperationsSecurityScreen`, `ReadinessController`, `ActivitySentences` and `ModeHistory` take different constructor arguments; they
   come from the container. A client repository that carries copies of CoreX's tests takes the updated
   `OperationsModeTest`, `ModeChangeServiceTest`, `ProductionLaunchServiceTest`, `ModeDisclosureTest`,
   `ModeCommandTest`, `ActivitySentencesTest`, `MailGateTest`, `SiteEnvironmentTest`, `ModeChangeClearsCachesTest`,
-  `OperationsModeControllerNoticeTest`, `PreviewLinkScreenTest` and `OperationsSectionsTest`, and the new
-  `ModeGuardrailsTest` and `ModePanelTest`.
+  `OperationsModeControllerNoticeTest`, `PageCachePurgeTest`, `PreviewLinkScreenTest` and `OperationsSectionsTest`, and the new
+  `ModeGuardrailsTest`, `ModePanelTest` and `OperationsModeRedirectTest`.
 - **Mizzey** is pinned to v0.42.0 and is not affected until it moves; then slice 8's line above applies to it too. When it moves, its own listener
   `StaffActivityLog::lockedOut()` (`platform/mizzey-site/src/Security/StaffActivityLog.php`) stops recording who was
   locked out: it reads `$event->identity` and `$event->clientIp` behind `isset`, which are gone, so it silently writes

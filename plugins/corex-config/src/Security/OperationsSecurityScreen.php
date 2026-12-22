@@ -494,7 +494,15 @@ final class OperationsSecurityScreen
             default   => ['', ''],
         };
 
-        return $message === '' ? '' : $this->page->state($tone, __('Operations mode', 'corex'), $message);
+        if ($message === '') {
+            return '';
+        }
+
+        $notice = $this->page->state($tone, __('Operations mode', 'corex'), $message);
+
+        return $tone === 'error'
+            ? '<div id="' . esc_attr(ModePanel::REFUSAL_ID) . '" tabindex="-1">' . $notice . '</div>'
+            : $notice;
     }
 
     /**
@@ -596,8 +604,14 @@ final class OperationsSecurityScreen
      */
     private function savedToast(): string
     {
-        /* translators: %s: operations mode. */
-        $sentence = sprintf(__('The site is now in %s.', 'corex'), $this->currentModeLabel());
+        $sentence = sprintf(
+            $this->asked('corex_inherited') === '1'
+                /* translators: %s: operations mode. */
+                ? __('The site stays in %s. That is now chosen here, so it no longer follows WordPress\'s environment type.', 'corex')
+                /* translators: %s: operations mode. */
+                : __('The site is now in %s.', 'corex'),
+            $this->currentModeLabel(),
+        );
         $asked    = $this->cacheNames('corex_cache');
         $failed   = $this->cacheNames('corex_cache_failed');
 

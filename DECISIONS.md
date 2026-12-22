@@ -24262,13 +24262,21 @@ the project's settings: it would also hold every client site and every later rel
 - **A check that starts to block after the page was opened refuses the launch,** even with `GO LIVE ANYWAY`: agreeing to
   skip one check is not agreeing to skip another. The form carries the blockers it showed. The command line shows none, so
   there the phrase alone decides.
-- **A live site told to go live answers "unchanged"**, asks for no phrase and exits 0: a deploy script that sets the mode on
-  every run must not fail when a check does.
+- **The mode in force never asks for a confirmation**, on the screen, in the wizard or on the command line. Declared, or
+  fixed by a lock, it answers "unchanged" and exits 0: a deploy script that sets the mode on every run must not fail when a
+  check does. Only inherited from WordPress's environment type, it is stored as chosen here, with no tick, phrase or
+  `--user`, and the history says so, never "Went live". No page changes for a visitor, so no page cache is cleared. On the
+  screen, choosing an inherited Production, Forms paused or Maintenance still needs "Run dangerous actions". (Added after
+  slice 8's review: the panel asked an already live site to "go live anyway".)
 - **A mode WordPress did not keep is a failure**, with no history row and no announcement. The toast and the wizard read the
   mode from the store, never from the address.
 - The history keeps the key and the name of each check that was overridden. `corex_operations_mode_changed` passes them as a
   fourth argument, and the activity log records a security event beside the mode change.
 - A tick confirms only the mode it names. The older form value `1` is still accepted.
+- **A change that did not happen leads to its reason**: the address ends at the sentence, and with scripts it takes the
+  focus. The names of overridden checks are said in the reader's language, from their keys.
+- **Buttons and fields keep the shared shell's look.** The primary button is 3.35:1 in light and about 42px high, as on
+  every CoreX screen today. Spec 133 gives the shell its new colours; this slice does not repaint one button.
 
 ## #790 -- The motion check leaves out the colour fade of WordPress 7.2's own toolbar icons
 

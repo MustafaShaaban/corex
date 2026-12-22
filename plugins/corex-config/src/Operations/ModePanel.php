@@ -8,6 +8,7 @@ declare(strict_types=1);
 
 namespace Corex\Config\Operations;
 
+use Corex\Access\AbilityNames;
 use Corex\Access\CorexAbility;
 use Corex\Config\Readiness\ChecklistMarkup;
 
@@ -25,6 +26,9 @@ final class ModePanel
 {
     /** The blockers the person was shown, so one that starts to block meanwhile is not skipped unseen. */
     public const SEEN_FIELD = 'corex_seen_blockers';
+
+    /** The element that says why a change did not happen: the answer's address leads to it. */
+    public const REFUSAL_ID = 'corex-mode-refusal';
 
     public function __construct(
         private readonly OperationsMode $modes,
@@ -55,20 +59,40 @@ final class ModePanel
             . '<p class="corex-admin__eyebrow">' . esc_html__('OPERATIONS MODE', 'corex') . '</p>'
             . '<div class="corex-opsec__mode-now"><h2>' . esc_html($this->label($current)) . '</h2>'
             . '<span class="corex-opsec__mode-pill">' . esc_html__('Current mode', 'corex') . '</span></div></header>'
-            . ($this->store->isDeclared() ? '' : '<p class="corex-mode__help">'
-                . esc_html__('Inherited from WordPress\'s environment type. Applying a mode here replaces it.', 'corex') . '</p>')
+            . $this->origin()
             . '<form class="corex-mode" method="post" action="' . esc_url(admin_url('admin-post.php')) . '" data-corex-mode-form'
-            . ' data-current-mode="' . esc_attr($current) . '" data-mode-declared="' . ($this->store->isDeclared() ? '1' : '0') . '"'
+            . ' data-current-mode="' . esc_attr($current) . '" data-mode-settled="' . ($this->store->isSettled() ? '1' : '0') . '"'
             . ' data-reason-current="' . esc_attr__('This is the mode the site is in. Choose another to see what it would change.', 'corex') . '"'
+            . ' data-reason-inherited="' . esc_attr__('Applying keeps this mode even if WordPress\'s environment type changes.', 'corex') . '"'
             . ' data-label-busy="' . esc_attr__('Applying…', 'corex') . '">'
             . '<input type="hidden" name="action" value="' . esc_attr(OperationsModeController::ACTION) . '" />'
             . wp_nonce_field(OperationsModeController::ACTION, OperationsModeController::NONCE, true, false)
             . $this->cards($current, $selected)
-            . '<div aria-live="polite">' . $plans . '</div>'
+            . '<div class="corex-mode__plans" aria-live="polite">' . $plans . '</div>'
             . '<div class="corex-mode__apply"><button type="submit" class="button button-primary" data-corex-mode-apply'
             . ' aria-describedby="corex-mode-reason">' . esc_html__('Apply mode', 'corex') . '</button>'
             . '<p class="corex-mode__help" id="corex-mode-reason" data-corex-mode-reason></p></div>'
             . '</form></section>';
+    }
+
+    /** What the mode in force comes from, when nobody chose it here. */
+    private function origin(): string
+    {
+        $lock = $this->store->decidingLock();
+        if ($lock === null && $this->store->isDeclared()) {
+            return '';
+        }
+
+        $sentence = $lock === null
+            ? __('Inherited from WordPress\'s environment type. Applying a mode here replaces it.', 'corex')
+            : sprintf(
+                /* translators: 1: what sets the environment, such as APP_ENV, 2: the environment, such as Staging. */
+                __('This site is set to %2$s by %1$s.', 'corex'),
+                $lock->lockName(),
+                $lock->label(),
+            );
+
+        return '<p class="corex-mode__help">' . esc_html($sentence) . '</p>';
     }
 
     /** Whether the panel would let this person choose the mode on this site. */
@@ -81,16 +105,17 @@ final class ModePanel
     {
         $cards = '';
         foreach ($this->modes->offered() as $mode) {
-            $why   = $mode === $current ? '' : $this->reasonNotOffered($mode);
+            // The mode in force changes nothing, so it is never refused; one only inherited can be.
+            $why   = $mode === $current && $this->store->isSettled() ? '' : $this->reasonNotOffered($mode);
             $id    = 'corex-mode-' . $mode;
             $class = 'corex-mode__card' . ($mode === $selected ? ' is-selected' : '') . ($why === '' ? '' : ' is-off');
 
             $cards .= '<label class="' . esc_attr($class) . '"><input type="radio" name="corex_mode" value="' . esc_attr($mode) . '"'
-                . ' aria-labelledby="' . esc_attr($id . '-name') . '" aria-describedby="' . esc_attr($id . '-help') . '"'
+                . ' aria-labelledby="' . esc_attr($id . '-name') . '" aria-describedby="' . esc_attr($id . '-tone ' . $id . '-help') . '"'
                 . checked($mode, $selected, false) . disabled($why !== '', true, false) . ' />'
                 . '<span class="corex-mode__name" id="' . esc_attr($id . '-name') . '"><span>' . esc_html($this->label($mode)) . '</span>'
                 . ($mode === $current ? ' <span class="corex-mode__now">' . esc_html__('Current mode', 'corex') . '</span>' : '')
-                . '</span><span class="corex-mode__tone">' . esc_html($this->modes->standing($mode)) . '</span>'
+                . '</span><span class="corex-mode__tone" id="' . esc_attr($id . '-tone') . '">' . esc_html($this->modes->standing($mode)) . '</span>'
                 . '<span class="corex-mode__help" id="' . esc_attr($id . '-help') . '">'
                 . esc_html($this->modes->describe($mode)['detail'])
                 . ($why === '' ? '' : ' <span class="corex-mode__why">' . esc_html($why) . '</span>') . '</span></label>';
@@ -114,10 +139,19 @@ final class ModePanel
             );
         }
 
-        return in_array($mode, OperationsModeController::DANGEROUS_MODES, true)
-            && ! current_user_can(CorexAbility::RUN_DANGEROUS_ACTIONS)
-            ? __('Needs the ability “Run dangerous actions”.', 'corex')
-            : '';
+        $needed = [CorexAbility::MANAGE_OPERATIONS];
+        if (in_array($mode, OperationsModeController::DANGEROUS_MODES, true)) {
+            $needed[] = CorexAbility::RUN_DANGEROUS_ACTIONS;
+        }
+
+        foreach ($needed as $ability) {
+            if (! current_user_can($ability)) {
+                /* translators: %s: the name of a CoreX ability, such as "Run dangerous actions". */
+                return sprintf(__('Needs the ability “%s”.', 'corex'), AbilityNames::label($ability));
+            }
+        }
+
+        return '';
     }
 
     /**
@@ -137,8 +171,8 @@ final class ModePanel
         return '<div class="corex-mode__plan' . ($active ? ' is-active' : '') . '" data-mode="' . esc_attr($mode) . '">'
             . ($isCurrent ? $this->currentTable($mode) : $this->changeTable($mode, $this->store->current()))
             . ($lines === '' ? '' : '<ul class="corex-opsec__mode-consequences">' . $lines . '</ul>')
-            // A mode the site only inherits can still be declared, so it still asks its question.
-            . ($isCurrent && $this->store->isDeclared() ? '' : $this->confirmation($mode, $snapshot, $refusal, $started))
+            // The mode in force changes nothing for visitors, chosen or inherited, so it asks nothing.
+            . ($isCurrent ? '' : $this->confirmation($mode, $snapshot, $refusal, $started))
             . '</div>';
     }
 
@@ -159,25 +193,28 @@ final class ModePanel
         $body   = '';
 
         foreach ($this->guardrails->rows($mode) as $index => $after) {
-            // An answer nobody could read is never "No change".
-            $same = $after['known'] && $after === $before[$index];
+            // An answer nobody could read is never "No change"; a note that only words the same
+            // answer differently is no change either.
+            $now  = $before[$index];
+            $same = $after['known'] && $now['known'] && $after['value'] === $now['value'];
+            $note = $after['note'] === '' || $after['note'] === $now['note'] ? '' : ' <small>' . esc_html($after['note']) . '</small>';
 
             $body .= '<tr><th scope="row">' . esc_html($after['label']) . '</th>'
-                . '<td data-label="' . esc_attr_x('Now', 'the mode the site is in', 'corex') . '">' . $this->answer($before[$index]) . '</td>'
+                . '<td data-label="' . esc_attr_x('Now', 'the mode the site is in', 'corex') . '">' . $this->answer($now) . '</td>'
                 . '<td data-label="' . esc_attr_x('After', 'the mode being considered', 'corex') . '"'
                 . ($same ? '>' : ' class="is-change">')
-                . ($same ? esc_html__('No change', 'corex') : $this->answer($after)) . '</td></tr>';
+                . ($same ? esc_html__('No change', 'corex') . $note : $this->answer($after)) . '</td></tr>';
         }
 
         /* translators: %s: operations mode. */
         $caption = sprintf(__('Switching to %s: what would change', 'corex'), $this->label($mode));
         /* translators: %s: operations mode. */
-        $now = sprintf(__('Now: %s', 'corex'), $this->label($current));
+        $here = sprintf(__('Now: %s', 'corex'), $this->label($current));
         /* translators: %s: operations mode. */
         $then = sprintf(__('After: %s', 'corex'), $this->label($mode));
 
         return '<table class="corex-mode__rows"><caption>' . esc_html($caption) . '</caption>'
-            . '<thead><tr><td></td><th scope="col">' . esc_html($now) . '</th><th scope="col">' . esc_html($then) . '</th></tr></thead>'
+            . '<thead><tr><td></td><th scope="col">' . esc_html($here) . '</th><th scope="col">' . esc_html($then) . '</th></tr></thead>'
             . '<tbody>' . $body . '</tbody></table>';
     }
 
@@ -208,7 +245,7 @@ final class ModePanel
             $this->label($this->store->current()),
         ));
 
-        return $refused . '<label class="corex-mode__tick"><input type="checkbox" name="corex_confirm" value="' . esc_attr($mode) . '"'
+        return $refused . '<label class="corex-mode__tick"><input type="checkbox" name="corex_confirm[]" value="' . esc_attr($mode) . '"'
             . ' data-reason="' . esc_attr__('Tick the box to continue.', 'corex') . '" /><span>'
             . esc_html($this->disclosure->acknowledgement($mode)) . '</span></label>';
     }
@@ -227,13 +264,13 @@ final class ModePanel
         $reason = sprintf(__('Type %s to continue.', 'corex'), $phrase);
 
         return $this->launchRefusal($blockers, $phrase, $refusal, $started)
-            . '<div class="corex-mode__box">' . ($blockers === [] ? '' : $this->blockers($blockers))
+            . ($blockers === [] ? '' : '<div class="corex-mode__box">' . $this->blockers($blockers) . '</div>')
             . '<div class="corex-mode__confirm"><label for="corex-mode-phrase">'
-            . sprintf($prompt, '<strong dir="ltr" translate="no">' . esc_html($phrase) . '</strong>') . '</label>'
+            . sprintf($prompt, '<code dir="ltr" translate="no">' . esc_html($phrase) . '</code>') . '</label>'
             . '<input type="text" id="corex-mode-phrase" name="corex_confirm_phrase" dir="ltr" autocomplete="off" spellcheck="false"'
             . ' data-phrase="' . esc_attr($phrase) . '" data-reason="' . esc_attr($reason) . '" /></div>'
             . '<input type="hidden" name="' . esc_attr(self::SEEN_FIELD) . '" value="'
-            . esc_attr(implode(',', array_column($blockers, 'key'))) . '" /></div>';
+            . esc_attr(implode(',', array_column($blockers, 'key'))) . '" />';
     }
 
     /** @param list<array{key:string,label:string,url:string}> $blockers */
@@ -275,7 +312,12 @@ final class ModePanel
         if ($new !== []) {
             return $this->refused(sprintf(
                 /* translators: %s: the names of the checks. */
-                __('The site did not go live, and the mode has not changed. A check started to block it since you opened this page: %s.', 'corex'),
+                _n(
+                    'The site did not go live, and the mode has not changed. A check started to block it since you opened this page: %s.',
+                    'The site did not go live, and the mode has not changed. These checks started to block it since you opened this page: %s.',
+                    count($new),
+                    'corex',
+                ),
                 wp_sprintf_l('%l', $new),
             ));
         }
@@ -290,7 +332,7 @@ final class ModePanel
 
     private function refused(string $sentence): string
     {
-        return '<div class="corex-mode__box is-error" role="alert"><p>' . esc_html($sentence) . '</p></div>';
+        return '<div class="corex-mode__box is-error" id="' . esc_attr(self::REFUSAL_ID) . '" role="alert" tabindex="-1"><p>' . esc_html($sentence) . '</p></div>';
     }
 
     private function label(string $mode): string

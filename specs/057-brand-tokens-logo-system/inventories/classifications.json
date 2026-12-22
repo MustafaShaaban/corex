@@ -3,7 +3,7 @@
   "authority": "theme/theme.json",
   "summary": {
     "definitions": 110,
-    "consumer_records": 1573,
+    "consumer_records": 1572,
     "retained": 89,
     "added": 10,
     "aliased": 11,
@@ -705,7 +705,6 @@
       ],
       "properties": [
         "--corex-admin-action",
-        "--corex-admin-action-hover",
         "--corex-admin-action-subtle",
         "--corex-admin-border",
         "--corex-admin-border-soft",

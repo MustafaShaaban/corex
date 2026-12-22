@@ -28,6 +28,8 @@
 		}
 		return count === 1 ? one : many;
 	};
+	const _x = ( text, context, domain ) =>
+		wp.i18n ? wp.i18n._x( text, context, domain ) : text;
 	/* eslint-enable @wordpress/i18n-no-variables, @wordpress/i18n-text-domain */
 
 	const STEPS = [
@@ -62,6 +64,8 @@
 		launchStatus: '',
 		// The checks that began to block between the page being read and Go live being pressed.
 		launchStarted: [],
+		/** Whether the reader was already taken to why the launch did not happen. */
+		isRefusalShown: false,
 		// Kept here because the step is drawn again under the person who is typing it.
 		launchPhrase: '',
 	};
@@ -82,6 +86,19 @@
 	 */
 	function failure( message ) {
 		return `<div class="corex-error-state corex-error-state--action" role="alert"><p class="corex-error-state__message">${ escape(
+			message
+		) }</p></div>`;
+	}
+
+	/**
+	 * Why the launch did not happen, in the Operations screen's red box. The answer's address leads
+	 * to it, and it can take the focus.
+	 *
+	 * @param {string} message What to say.
+	 * @return {string} The box's HTML.
+	 */
+	function refusal( message ) {
+		return `<div class="corex-setup__launch-box is-error" id="corex-mode-refusal" role="alert" tabindex="-1"><p>${ escape(
 			message
 		) }</p></div>`;
 	}
@@ -343,7 +360,7 @@
 			return '';
 		}
 		if ( state.launchStatus === 'failed' ) {
-			return failure(
+			return refusal(
 				/* translators: %s: the name of the operations mode the site is in. */
 				__(
 					'The mode was not changed: the site is still in %s. Try again.',
@@ -352,24 +369,39 @@
 			);
 		}
 		if (
-			! [ 'blocked', 'production_confirm' ].includes( state.launchStatus )
+			! [ 'blocked', 'production_confirm', 'locked' ].includes(
+				state.launchStatus
+			)
 		) {
 			return '';
+		}
+		// A person or a site that cannot go live at all is never asked for a phrase.
+		if ( form.unavailable ) {
+			return refusal( form.unavailable );
 		}
 		const started = form.blockers
 			.filter( ( { key } ) => state.launchStarted.includes( key ) )
 			.map( ( { label } ) => label );
 		if ( started.length > 0 ) {
-			return failure(
+			return refusal(
 				/* translators: %s: the names of the checks. */
-				__(
+				_n(
 					'The site did not go live, and the mode has not changed. A check started to block it since you opened this page: %s.',
+					'The site did not go live, and the mode has not changed. These checks started to block it since you opened this page: %s.',
+					started.length,
 					'corex'
-				).replace( '%s', () => started.join( ', ' ) )
+				).replace( '%s', () =>
+					started.reduce( ( list, name ) =>
+						/* translators: 1: the names so far, 2: the next name. */
+						_x( '%1$s, %2$s', 'names in a list', 'corex' )
+							.replace( '%1$s', () => list )
+							.replace( '%2$s', () => name )
+					)
+				)
 			);
 		}
 		if ( form.blockers.length > 0 ) {
-			return failure(
+			return refusal(
 				/* translators: %s: the phrase PRODUCTION, in English. */
 				__(
 					'The site did not go live, and the mode has not changed. %s is enough only when nothing blocks.',
@@ -377,7 +409,7 @@
 				).replace( '%s', 'PRODUCTION' )
 			);
 		}
-		return failure(
+		return refusal(
 			/* translators: %s: the phrase to type, in English. */
 			__(
 				'The site did not go live, and the mode has not changed. Type %s to continue.',
@@ -478,12 +510,13 @@
 	}
 
 	/**
-	 * What still blocks going live, each linked to where it is fixed.
+	 * What still blocks going live, each linked to where it is fixed, in its box.
 	 *
 	 * @param {Object[]} blockers The checks that block.
+	 * @param {string}   after    What to say below the list.
 	 * @return {string} The HTML, or '' when nothing blocks.
 	 */
-	function blockerList( blockers ) {
+	function blockerBox( blockers, after ) {
 		const count = blockers.length;
 		if ( count === 0 ) {
 			return '';
@@ -498,7 +531,7 @@
 					}</li>`
 			)
 			.join( '' );
-		return `<p><strong>${ escape(
+		return `<div class="corex-setup__launch-box"><p><strong>${ escape(
 			/* translators: %d: how many checks block going live. */
 			_n(
 				'%d check still blocks going live',
@@ -506,14 +539,7 @@
 				count,
 				'corex'
 			).replace( '%d', count )
-		) }</strong></p><ul>${ items }</ul><p>${ escape(
-			_n(
-				'Fix it first, or go live anyway. Going live anyway is recorded in the history and the activity log with your name and what was skipped.',
-				'Fix them first, or go live anyway. Going live anyway is recorded in the history and the activity log with your name and what was skipped.',
-				count,
-				'corex'
-			)
-		) }</p>`;
+		) }</strong></p><ul>${ items }</ul><p>${ escape( after ) }</p></div>`;
 	}
 
 	/**
@@ -542,9 +568,10 @@
 				: /* translators: %s: the phrase to type, in English. */
 					__( 'To go live, type %s', 'corex' );
 		if ( form.unavailable ) {
-			return `<div class="corex-setup__golive"><div class="corex-setup__launch-box">${ blockerList(
-				form.blockers
-			) }<p>${ escape( form.unavailable ) }</p></div></div>`;
+			return `<div class="corex-setup__golive">${
+				blockerBox( form.blockers, form.unavailable ) ||
+				`<p>${ escape( form.unavailable ) }</p>`
+			}</div>`;
 		}
 		return (
 			`<form class="corex-setup__golive" method="post" action="${ escape(
@@ -558,16 +585,23 @@
 						) }" value="${ escape( hidden[ name ] ) }" />`
 				)
 				.join( '' ) +
-			`<div class="corex-setup__launch-box">${ blockerList(
-				form.blockers
-			) }<div class="corex-setup__phrase">` +
+			blockerBox(
+				form.blockers,
+				_n(
+					'Fix it first, or go live anyway. Going live anyway is recorded in the history and the activity log with your name and what was skipped.',
+					'Fix them first, or go live anyway. Going live anyway is recorded in the history and the activity log with your name and what was skipped.',
+					form.blockers.length,
+					'corex'
+				)
+			) +
+			'<div class="corex-setup__phrase">' +
 			`<label for="corex-setup-golive-phrase">${ escape( prompt ).replace(
 				'%s',
-				`<strong dir="ltr" translate="no">${ escape( form.phrase ) }</strong>`
+				`<code dir="ltr" translate="no">${ escape( form.phrase ) }</code>`
 			) }</label>` +
 			`<input type="text" id="corex-setup-golive-phrase" name="corex_confirm_phrase" dir="ltr" autocomplete="off" spellcheck="false" value="${ escape(
 				state.launchPhrase
-			) }" /></div></div>` +
+			) }" /></div>` +
 			`<div class="corex-setup__apply"><button type="submit" class="button button-primary" id="corex-setup-golive" aria-describedby="corex-setup-golive-reason">${ escape(
 				__( 'Go live', 'corex' )
 			) }</button><p class="corex-setup__muted" id="corex-setup-golive-reason"></p></div></form>`
@@ -656,12 +690,22 @@
 		);
 	}
 
+	/** Takes the reader to why the launch did not happen, once: a step drawn again leaves them be. */
+	function showRefusal() {
+		const box = root.querySelector( '#corex-mode-refusal' );
+		if ( box && ! state.isRefusalShown ) {
+			state.isRefusalShown = true;
+			box.focus();
+		}
+	}
+
 	/** Reads the launch checklist, then draws the step again. */
 	function loadReadiness() {
 		state.readiness = null;
 		return api.get( readinessUrl, { nonce } ).then( ( res ) => {
 			state.readiness = res.envelope.ok ? res.envelope.data : false;
 			render();
+			showRefusal();
 		} );
 	}
 

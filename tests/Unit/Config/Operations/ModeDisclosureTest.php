@@ -87,12 +87,11 @@ it('agrees with OperationsMode about which modes need confirming at all', functi
 ]);
 
 it('describes all six modes, each by the sentence of its card, in the order of the cards (spec 124, FR-001)', function () {
-    $modes     = new OperationsMode();
-    $described = $this->disclosure->describeAll();
+    $modes = new OperationsMode();
 
-    expect(array_column($described, 'mode'))->toBe($modes->all());
-    foreach ($described as $mode) {
-        expect($mode['summary'])->toBe($modes->describe($mode['mode'])['detail']);
+    expect($modes->offered())->toBe($modes->all());
+    foreach ($modes->offered() as $mode) {
+        expect($this->disclosure->describe($mode)['summary'])->toBe($modes->describe($mode)['detail']);
     }
 });
 

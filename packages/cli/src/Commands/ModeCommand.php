@@ -79,16 +79,16 @@ final class ModeCommand
     private function get(): ModeCommandResult
     {
         $mode = $this->store->current();
+        $lock = $this->store->decidingLock();
 
-        return new ModeCommandResult(
-            true,
-            $mode,
-            $this->store->isDeclared()
-                /* translators: %s: operations mode. */
-                ? sprintf(__('Operations mode: %s (declared).', 'corex'), $mode)
-                /* translators: %s: operations mode. */
-                : sprintf(__('Operations mode: %s (inherited from the WordPress environment type; no mode has been declared).', 'corex'), $mode),
-        );
+        return new ModeCommandResult(true, $mode, match (true) {
+            /* translators: 1: operations mode. 2: what fixes it, such as APP_ENV. */
+            $lock !== null => sprintf(__('Operations mode: %1$s (set by %2$s).', 'corex'), $mode, $lock->lockName()),
+            /* translators: %s: operations mode. */
+            $this->store->isDeclared() => sprintf(__('Operations mode: %s (declared).', 'corex'), $mode),
+            /* translators: %s: operations mode. */
+            default => sprintf(__('Operations mode: %s (inherited from the WordPress environment type; no mode has been declared).', 'corex'), $mode),
+        });
     }
 
     /**
@@ -103,8 +103,9 @@ final class ModeCommand
         }
 
         // A launch is recorded against a person, and the launch service refuses to record one
-        // against nobody. WP-CLI is nobody unless told otherwise, so say what to pass.
-        if ($mode === OperationsMode::PRODUCTION && $actorId < 1) {
+        // against nobody. WP-CLI is nobody unless told otherwise, so say what to pass. A site already
+        // in Production has nothing to launch.
+        if ($mode === OperationsMode::PRODUCTION && $actorId < 1 && $this->store->current() !== $mode) {
             return $this->failure(__('Going live is recorded against a user. Re-run with --user=<login>.', 'corex'));
         }
 
@@ -154,6 +155,14 @@ final class ModeCommand
 
     private function changed(ModeChangeResult $result): string
     {
+        if ($result->wasInherited) {
+            return sprintf(
+                /* translators: %s: operations mode. */
+                __('The site stays in %s. That is now chosen here, so it no longer follows WordPress\'s environment type.', 'corex'),
+                $this->label($result->applied),
+            );
+        }
+
         if ($result->applied !== OperationsMode::PRODUCTION) {
             /* translators: %s: operations mode, e.g. Forms paused. */
             return sprintf(__('The site is now in %s.', 'corex'), $this->label($result->applied));

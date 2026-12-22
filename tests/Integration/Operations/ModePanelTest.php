@@ -99,7 +99,7 @@ it('sets a considered mode beside the current one, and says where nothing change
 it('gives each tick its own mode as its value, so one never confirms another (FR-003)', function () {
     $page = panelPage($this->panel->render(panelSnapshot()));
 
-    expect(panelValues($page, '//input[@name="corex_confirm"]/@value'))->toBe(['coming-soon', 'forms-paused', 'maintenance']);
+    expect(panelValues($page, '//input[@name="corex_confirm[]"]/@value'))->toBe(['coming-soon', 'forms-paused', 'maintenance']);
 });
 
 it('lists each blocker as a link to its fix and asks for GO LIVE ANYWAY (FR-005)', function () {
@@ -110,7 +110,8 @@ it('lists each blocker as a link to its fix and asks for GO LIVE ANYWAY (FR-005)
 
     expect(panelValues($page, $box . '//li/a'))->toBe(array_column($snapshot->blockers(), 'label'))
         ->and(panelValues($page, $box . '//li/a/@href'))->toBe(array_column($snapshot->blockers(), 'url'))
-        ->and(panelValues($page, $box . '//label/strong'))->toBe(['GO LIVE ANYWAY'])
+        ->and(panelValues($page, $box . '//label/code'))->toBe(['GO LIVE ANYWAY'])
+        ->and(panelValues($page, $box . '//div[@class="corex-mode__box"]//input'))->toBe([])
         ->and(panelValues($page, $box . '//input[@type="hidden"]/@value'))->toBe([implode(',', $snapshot->blockingKeys())]);
 });
 
@@ -120,7 +121,7 @@ it('asks for PRODUCTION when nothing blocks, and says that nothing does (US-OPS-
 
     expect(panelValues($page, '//div[@data-mode="production"]//label'))
         ->toBe(['Nothing blocks going live. To go live, type PRODUCTION'])
-        ->and(panelValues($page, '//div[@data-mode="production"]//ul[not(@class)]'))->toBe([]);
+        ->and(panelValues($page, '//div[@data-mode="production"]//*[contains(@class, "corex-mode__box")]'))->toBe([]);
 });
 
 it('says in the panel why a launch did not happen, naming a check that began to block (US-OPS-04)', function () {
@@ -133,7 +134,45 @@ it('says in the panel why a launch did not happen, naming a check that began to 
     $started = panelPage($this->panel->render($snapshot, 'production', 'blocked', $key));
 
     expect(panelValues($wrong, '//*[@role="alert"]')[0])->toContain('PRODUCTION is enough only when nothing blocks')
-        ->and(panelValues($started, '//*[@role="alert"]')[0])->toContain('A check started to block it')->toContain($label);
+        ->and(panelValues($started, '//*[@role="alert"]')[0])->toContain('A check started to block it')->toContain($label)
+        ->and(panelValues($started, '//*[@id="corex-mode-refusal"]/@tabindex'))->toBe(['-1']);
+});
+
+it('names several checks that began to block, in the plural (US-OPS-04)', function () {
+    $this->mode = 'staging';
+    $snapshot   = panelSnapshot('indexingAllowed', 'ssl');
+
+    $page = panelPage($this->panel->render($snapshot, 'production', 'blocked', $snapshot->blockingKeys()));
+
+    expect(panelValues($page, '//*[@role="alert"]')[0])
+        ->toContain('These checks started to block it since you opened this page: ' . wp_sprintf_l('%l', array_column($snapshot->blockers(), 'label')) . '.');
+});
+
+it('lets an inherited Production be kept without a phrase, a tick or a blocker list (US-OPS-01)', function () {
+    $this->mode = '';
+    $type       = wp_get_environment_type();
+    $page       = panelPage($this->panel->render(panelSnapshot('indexingAllowed')));
+
+    expect(panelValues($page, '//form/@data-mode-settled'))->toBe(['0'])
+        ->and(panelValues($page, '//input[@checked]/@value'))->toBe([$type])
+        ->and(panelValues($page, '//div[@data-mode="' . $type . '"]//*[self::input or contains(@class, "corex-mode__box")]'))->toBe([])
+        ->and($page->document->textContent)->toContain('Inherited from WordPress');
+})->skip(fn (): bool => ! in_array(wp_get_environment_type(), ['production', 'staging', 'development'], true), 'this site has no environment type a mode is named after');
+
+it('refuses an inherited Production to a person the server would refuse, and not a chosen one (FR-004c)', function () {
+    $deny = static fn (array $caps): array => [...$caps, CorexAbility::RUN_DANGEROUS_ACTIONS => false];
+    add_filter('user_has_cap', $deny, 9999);
+    $production = '//input[@type="radio" and @value="production" and @disabled]';
+
+    try {
+        $chosen     = panelValues(panelPage($this->panel->render(panelSnapshot())), $production . '/@value');
+        $this->mode = '';
+        $inherited  = panelValues(panelPage($this->panel->render(panelSnapshot())), $production . '/@value');
+    } finally {
+        remove_filter('user_has_cap', $deny, 9999);
+    }
+
+    expect($chosen)->toBe([])->and($inherited)->toBe(['production']);
 });
 
 it('shows a mode that needs an ability the person does not have as a card that says so (FR-004c)', function () {

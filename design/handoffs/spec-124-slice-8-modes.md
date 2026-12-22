@@ -43,7 +43,7 @@ sentence; the mode in force has the pill "Current mode". Three columns on a wide
 A card that cannot be chosen is disabled and says why inside it:
 
 - a lock decides: "Not available: `APP_ENV` sets this site to Staging." with the lock's own name;
-- the person may not: "Needs the ability “Run dangerous actions”." on Production, Forms paused and Maintenance.
+- the person may not (the current card too, unless its mode is the declared one): "Needs the ability “Run dangerous actions”." on Production, Forms paused and Maintenance.
 
 ### What the mode does
 
@@ -65,6 +65,7 @@ marked in weight as well as colour.
   decides it (FR-002, amended).
 - A row whose answer cannot be read has the chip "Could not check".
 - No mode chosen: under the heading, "Inherited from WordPress's environment type. Applying a mode here replaces it."
+- A lock decides and no mode is chosen: "This site is set to {mode} by `APP_ENV`." instead. The mode counts as in force.
 
 Under the table, the sentences for the mode being considered:
 
@@ -78,6 +79,8 @@ Under the table, the sentences for the mode being considered:
 
 ### The confirmation and Apply
 
+- The mode in force: nothing to confirm, whichever it is. Declared or locked, Apply waits. Only inherited, Apply is usable,
+  with "Applying keeps this mode even if WordPress's environment type changes." beside it; it changes nothing for visitors.
 - Development and Staging: nothing to confirm.
 - Coming soon: "I understand visitors will see the coming-soon page instead of the site."
 - Forms paused: "I understand every form will refuse visitors."
@@ -98,6 +101,8 @@ or the other phrase. The phrases are never translated and are typed left to righ
 | A check began to block | "The site did not go live, and the mode has not changed. A check started to block it since you opened this page: {check}." |
 | Failed | "The mode was not changed: the site is still in {mode}. Try again." |
 
+A refused or failed change returns to the page at its message (a fragment), and with scripts the message takes the focus.
+
 With scripts off the form is the same form: every card is choosable, the confirmations show for all modes that need one, and
 the server refuses a missing one and returns the form with its field.
 
@@ -105,7 +110,8 @@ the server refuses a missing one and returns the form with its field.
 
 One row each: what happened in bold, then who and when. "{from} → {to}" (the arrow turns in right to left), "Went live",
 "Went live with {2} blockers overridden" with "Overridden: {names}" under it, "Preview link created". From the command line
-without a user, "System, from the command line". Empty: "No mode change is recorded yet."
+without a user, "System, from the command line". An inherited mode applied as it is: "{mode} chosen here (inherited until
+then)", never "Went live". Empty: "No mode change is recorded yet."
 
 ## 3. The Setup Wizard's launch step
 
@@ -130,5 +136,6 @@ The same history row and activity event are written as from the screen.
 - Every string is drawn in Arabic on the boards. The owner's native review applies.
 - The cards are one group for the arrow keys; focus is visible on the card, not only on its radio.
 - What a selection changes is announced: the table and the confirmation sit in a polite live region that says the mode's name.
+- The "Current mode" pill is an outline. Buttons and fields are drawn by the shared shell, not by this slice.
 - Every target is at least `--corex-admin-touch-target` high; contrast at least 4.5:1 in light and dark.
 - At 1280px and 375px, light and dark, LTR and RTL, against the boards, then one recorded round for the owner.

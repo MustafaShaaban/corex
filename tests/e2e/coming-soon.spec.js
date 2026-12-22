@@ -79,7 +79,7 @@ async function applyMode( page, mode ) {
 			action: 'corex_ops_mode',
 			corex_ops_mode_nonce: nonce,
 			corex_mode: mode,
-			corex_confirm: mode,
+			'corex_confirm[]': mode,
 			// The phrase depends on what blocks going live, and the page says which it wants
 			// (spec 124, FR-005).
 			corex_confirm_phrase: isLaunch
@@ -269,7 +269,7 @@ test( 'an operator turns Coming soon on from the screen, with its own acknowledg
 	);
 
 	// US1.1: with it, the mode is saved, said once, and the history says who did it.
-	await block.locator( 'input[name="corex_confirm"]' ).check();
+	await block.locator( 'input[name="corex_confirm[]"]' ).check();
 	await apply.click();
 
 	await expect( page ).toHaveURL( /corex_status=saved/ );

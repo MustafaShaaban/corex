@@ -7,11 +7,7 @@
  * is only what the server must refuse, and each of those tests reads the mode again afterwards.
  */
 const { test, expect } = require( '@playwright/test' );
-const {
-	collectConsoleErrors,
-	contrast,
-	pinAppearance,
-} = require( './helpers' );
+const { collectConsoleErrors, pinAppearance } = require( './helpers' );
 
 const SCREEN =
 	'/wp-admin/admin.php?page=corex-operations-security&tab=environment';
@@ -29,17 +25,17 @@ const plan = ( page, mode ) =>
 	page.locator( `.corex-mode__plan[data-mode="${ mode }"]` );
 
 /**
- * The mode the site is in, and whether it declared it.
+ * The mode the site is in, and whether that was chosen here or locked.
  *
  * @param {import('@playwright/test').Page} page The Environment tab.
- * @return {Promise<{current: string, declared: boolean}>} Where the site stands.
+ * @return {Promise<{current: string, settled: boolean}>} Where the site stands.
  */
 async function standing( page ) {
 	const form = page.locator( '[data-corex-mode-form]' );
 
 	return {
 		current: await form.getAttribute( 'data-current-mode' ),
-		declared: ( await form.getAttribute( 'data-mode-declared' ) ) === '1',
+		settled: ( await form.getAttribute( 'data-mode-settled' ) ) === '1',
 	};
 }
 
@@ -59,7 +55,7 @@ function confirmations( page ) {
  * Open the tab, and leave out the test when the site offers no launch to refuse.
  *
  * @param {import('@playwright/test').Page} page A page signed in as an administrator.
- * @return {Promise<{current: string, declared: boolean}>} Where the site stands.
+ * @return {Promise<{current: string, settled: boolean}>} Where the site stands.
  */
 async function openLaunch( page ) {
 	await page.goto( `${ SCREEN }&mode=production` );
@@ -77,7 +73,7 @@ test( 'the panel names the mode once in force and says what it does (FR-001, FR-
 } ) => {
 	const errors = collectConsoleErrors( page );
 	await page.goto( SCREEN );
-	const { current, declared } = await standing( page );
+	const { current, settled } = await standing( page );
 
 	await expect( card( page, current ) ).toBeChecked();
 	await expect( page.locator( '.corex-mode__now' ) ).toHaveCount( 1 );
@@ -89,13 +85,18 @@ test( 'the panel names the mode once in force and says what it does (FR-001, FR-
 		await plan( page, 'staging' ).locator( 'tbody tr' ).count()
 	);
 
-	// The mode already declared proposes nothing, and Apply says so instead of failing.
+	// The mode in force proposes nothing, and Apply says so; one only inherited can be kept.
 	const apply = page.locator( '[data-corex-mode-apply]' );
-	if ( declared ) {
+	if ( settled ) {
 		await expect( apply ).toHaveAttribute( 'aria-disabled', 'true' );
 		await expect(
 			page.locator( '[data-corex-mode-reason]' )
 		).toContainText( 'This is the mode the site is in.' );
+	} else {
+		await expect( apply ).toHaveAttribute( 'aria-disabled', 'false' );
+		await expect(
+			page.locator( '[data-corex-mode-reason]' )
+		).toContainText( 'Applying keeps this mode' );
 	}
 	expect( errors ).toEqual( [] );
 } );
@@ -130,7 +131,7 @@ test( 'each mode is described alone and asks only for its own confirmation (FR-0
 		}
 
 		expect( await confirmations( page ), mode ).toEqual( [
-			'corex_confirm',
+			'corex_confirm[]',
 		] );
 		await expect( apply, mode ).toHaveAttribute( 'aria-disabled', 'true' );
 		await plan( page, mode ).getByRole( 'checkbox' ).check();
@@ -196,12 +197,14 @@ test( 'the server refuses a launch the page would not have sent (FR-005)', async
 		},
 	} );
 
+	// The request drops the fragment, which only a browser follows.
 	await page.goto( response.url() );
-	await expect(
-		plan( page, 'production' ).getByRole( 'alert' )
-	).toContainText(
+	const refusal = plan( page, 'production' ).getByRole( 'alert' );
+	await expect( refusal ).toContainText(
 		'The site did not go live, and the mode has not changed.'
 	);
+	await expect( refusal ).toBeFocused();
+	await expect( refusal ).toBeInViewport();
 	expect( ( await standing( page ) ).current ).toBe( current );
 } );
 
@@ -226,11 +229,14 @@ test( 'without scripts every mode is explained and a missing tick changes nothin
 	await card( page, wanted ).check();
 	await page.locator( '[data-corex-mode-apply]' ).click();
 
-	await expect( page ).toHaveURL( /corex_status=confirm/ );
+	await expect( page ).toHaveURL(
+		/corex_status=confirm.*#corex-mode-refusal$/
+	);
 	await expect( card( page, wanted ) ).toBeChecked();
 	await expect( plan( page, wanted ).getByRole( 'alert' ) ).toContainText(
 		'Tick the box to continue.'
 	);
+	await expect( plan( page, wanted ).getByRole( 'alert' ) ).toBeInViewport();
 	expect( ( await standing( page ) ).current ).toBe( current );
 	await context.close();
 } );
@@ -250,7 +256,7 @@ test( 'the wizard asks the same question as the panel (FR-005, User Story 2)', a
 	const launch = page.locator( 'form.corex-setup__golive' );
 	const button = launch.getByRole( 'button', { name: 'Go live' } );
 
-	await expect( launch.locator( 'label strong' ) ).toHaveText( asked );
+	await expect( launch.locator( 'label code' ) ).toHaveText( asked );
 	expect( await launch.locator( 'li' ).allInnerTexts() ).toEqual( named );
 	await expect( button ).toHaveAttribute( 'aria-disabled', 'true' );
 	await launch.getByRole( 'textbox' ).fill( asked );
@@ -281,7 +287,6 @@ for ( const { width, theme, direction, columns } of [
 				...document.querySelectorAll( '.corex-mode__card' ),
 			];
 			const apply = document.querySelector( '[data-corex-mode-apply]' );
-			const style = window.getComputedStyle( apply );
 			const root = document.documentElement;
 
 			return {
@@ -289,21 +294,19 @@ for ( const { width, theme, direction, columns } of [
 					cards.map( ( node ) => Math.round( box( node ).left ) )
 				).size,
 				overflow: root.scrollWidth - root.clientWidth,
+				applyFills:
+					box( apply ).width >= box( apply.parentElement ).width - 1,
 				shortest: Math.min(
-					box( apply ).height,
 					...cards.map( ( node ) => box( node ).height )
 				),
-				text: style.color,
-				background: style.backgroundColor,
 			};
 		} );
 
 		expect( seen.columns ).toBe( columns );
 		expect( seen.overflow ).toBeLessThanOrEqual( 0 );
-		// The admin's own touch target.
+		// The admin's own touch target; the button's own look and height are the shared shell's.
 		expect( seen.shortest ).toBeGreaterThanOrEqual( 44 );
-		expect( contrast( seen.text, seen.background ) ).toBeGreaterThanOrEqual(
-			4.5
-		);
+		// On a phone it is as wide as the panel (the review of 2026-12-22).
+		expect( seen.applyFills ).toBe( width === 375 );
 	} );
 }

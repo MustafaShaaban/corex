@@ -336,6 +336,9 @@ it( 'FR-005: names each blocker, links it, and asks for GO LIVE ANYWAY', async (
 	expect( launchForm().querySelector( 'label' ).textContent ).toBe(
 		'To go live anyway, type GO LIVE ANYWAY'
 	);
+	const box = launchForm().querySelector( '.corex-setup__launch-box' );
+	expect( box.textContent ).toContain( 'Fix them first' );
+	expect( box.contains( phraseField() ) ).toBe( false );
 	expect(
 		launchForm().querySelector( '[name="corex_seen_blockers"]' ).value
 	).toBe( 'ssl,privacy' );
@@ -346,7 +349,9 @@ it( 'FR-005: asks for PRODUCTION when nothing blocks', async () => {
 
 	await goToTheLaunchStep();
 
-	expect( launchForm().querySelector( 'li' ) ).toBeNull();
+	expect(
+		launchForm().querySelector( '.corex-setup__launch-box' )
+	).toBeNull();
 	expect( launchForm().querySelector( 'label' ).textContent ).toBe(
 		'To go live, type PRODUCTION'
 	);
@@ -403,6 +408,32 @@ it.each( [
 	await comeBackFromTheModeForm( `corex_step=launch&${ query }` );
 
 	expect( alert().textContent ).toContain( words );
+	expect( alert().classList.contains( 'is-error' ) ).toBe( true );
+	expect( document.activeElement ).toBe( alert() );
+} );
+
+it( 'FR-005: names several checks that started to block, in the plural', async () => {
+	answers.readiness = ok( readiness() );
+
+	await comeBackFromTheModeForm(
+		'corex_step=launch&corex_status=blocked&corex_started=ssl,privacy'
+	);
+
+	expect( alert().textContent ).toContain(
+		'These checks started to block it since you opened this page: HTTPS, Privacy page.'
+	);
+} );
+
+it( 'takes the reader to the refusal once, not each time the step is drawn', async () => {
+	answers.readiness = ok( readiness() );
+	await comeBackFromTheModeForm( 'corex_step=launch&corex_status=blocked' );
+
+	phraseField().focus();
+	await press( 'corex-setup-next' );
+	await press( 'corex-setup-back' );
+	await settle();
+
+	expect( document.activeElement ).not.toBe( alert() );
 } );
 
 it( 'FR-005: after a launch says how many blockers were overridden, once', async () => {
@@ -444,6 +475,8 @@ it( 'FR-004c: says why this person cannot go live, with no form', async () => {
 	await goToTheLaunchStep();
 
 	expect( launchForm() ).toBeNull();
+	expect( document.body.textContent ).toContain( 'HTTPS' );
+	expect( document.body.textContent ).not.toContain( 'or go live anyway' );
 	expect( document.body.textContent ).toContain(
 		'Needs the ability “Run dangerous actions”.'
 	);

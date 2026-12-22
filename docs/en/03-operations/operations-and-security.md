@@ -36,6 +36,8 @@ so plainly — because reading one and assuming the other is how someone ends up
 
 If you have never declared a mode, CoreX follows the WordPress environment type and says it is doing
 so. That is not a conflict, and it is not warned about. WordPress's `local` counts as Development.
+Applying the mode the site already follows needs no confirmation: visitors see no difference, and the
+site then keeps that mode even if WordPress's environment type changes.
 
 ## The mode decides where mail goes
 
@@ -44,8 +46,9 @@ screen and every email follows it. In this order:
 
 1. `APP_ENV` in the site's `.env` file, a value the network locks, or the `corex_app_env` option.
    Each of these **locks** the mode: the mode card says what locks it, and only that environment's
-   mode, Coming soon and Maintenance can be chosen. Change it where it is set. Coming soon and
-   Maintenance stay in force under any lock: they change only what visitors see.
+   mode, Coming soon, Forms paused and Maintenance can be chosen. Change it where it is set. Coming
+   soon, Forms paused and Maintenance stay in force under any lock: they change only what visitors
+   see or can send.
 
 > **Before updating a live site**, check that its `.env`, if it has one, does not say
 > `APP_ENV=local`, `development` or `staging` (`.env.example` ships `APP_ENV=local`): a site set so

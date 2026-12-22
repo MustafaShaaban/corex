@@ -25,11 +25,12 @@ use Corex\Operations\OperationResult;
  *
  * - an unknown mode is refused;
  * - a mode a lock does not allow is refused (spec 113);
+ * - **the mode in force never asks for a confirmation** (spec 124): declared or fixed by a lock, it
+ *   is answered "unchanged"; only inherited, it is recorded as chosen here, which is no launch;
  * - production is a launch: readiness is evaluated at submit, a clean site needs one typed phrase
  *   and a blocked one another, and {@see ProductionLaunchService} records what was overridden
  *   (spec 124, FR-005 and FR-006);
  * - a mode that needs an acknowledgement is not applied without one;
- * - applying the mode already declared changes nothing and is reported as such;
  * - leaving Coming soon, by any route, removes the preview link (spec 101, FR-012a).
  *
  * Capability and nonce are not here. They belong to whichever boundary received the request.
@@ -72,6 +73,14 @@ final class ModeChangeService
             return ModeChangeResult::locked($request->mode);
         }
 
+        if ($this->isInForce($request->mode)) {
+            return ModeChangeResult::unchanged($request->mode);
+        }
+
+        if ($this->store->current() === $request->mode) {
+            return $this->write($request, wasInherited: true);
+        }
+
         if ($request->mode === OperationsMode::PRODUCTION) {
             return $this->launchProduction($request);
         }
@@ -80,28 +89,44 @@ final class ModeChangeService
             return ModeChangeResult::needsAcknowledgement($request->mode);
         }
 
-        // Asked before applying, because `set()` deliberately makes a no-change indistinguishable
-        // from a change in its return value — both answer "what is the mode now". The caller
-        // needs the other answer: whether anything happened.
-        $wasAlreadyInForce = $this->store->current() === $request->mode && $this->store->isDeclared();
+        return $this->write($request);
+    }
 
-        $applied = $this->store->set($request->mode, $request->actorId);
+    /**
+     * Whether the site is in the mode by its own choice or a lock's, so that applying it would
+     * change nothing. False for a mode it only inherits.
+     */
+    public function isInForce(string $mode): bool
+    {
+        return $this->store->isSettled() && $this->store->current() === $mode;
+    }
 
-        if ($wasAlreadyInForce) {
-            return ModeChangeResult::unchanged($applied);
+    private function write(ModeChangeRequest $request, bool $wasInherited = false): ModeChangeResult
+    {
+        $this->store->set($request->mode, $request->actorId);
+
+        return $this->outcome(ModeChangeResult::saved($request->mode, wasInherited: $wasInherited));
+    }
+
+    /**
+     * What a write came to. One WordPress did not keep may be one somebody else made a moment
+     * before, so the store is read again before it is called a failure.
+     */
+    private function outcome(ModeChangeResult $saved): ModeChangeResult
+    {
+        if ($this->kept($saved->applied)) {
+            return $saved;
         }
 
-        return $this->kept($request->mode) ? ModeChangeResult::saved($applied) : ModeChangeResult::failed($request->mode);
+        $this->store->refresh();
+
+        return $this->kept($saved->applied)
+            ? ModeChangeResult::unchanged($saved->applied)
+            : ModeChangeResult::failed($saved->applied);
     }
 
     private function launchProduction(ModeChangeRequest $request): ModeChangeResult
     {
-        // A live site told to go live has nothing to launch, whatever its checks say today: a deploy
-        // script that sets the mode on every run must not start failing when a check does.
-        if ($this->store->current() === OperationsMode::PRODUCTION && $this->store->isDeclared()) {
-            return ModeChangeResult::unchanged(OperationsMode::PRODUCTION);
-        }
-
         // Evaluated at submit, and before the phrase is checked: the evaluation announces itself,
         // which is what lets the Notification Center reconcile readiness warnings, so a submit that
         // still owes the phrase refreshes them too.
@@ -129,9 +154,7 @@ final class ModeChangeService
             return ModeChangeResult::blocked(OperationsMode::PRODUCTION, $blockers);
         }
 
-        return $this->kept(OperationsMode::PRODUCTION)
-            ? ModeChangeResult::saved(OperationsMode::PRODUCTION, $blockers)
-            : ModeChangeResult::failed(OperationsMode::PRODUCTION);
+        return $this->outcome(ModeChangeResult::saved(OperationsMode::PRODUCTION, $blockers));
     }
 
     /** Whether the site is now in the mode, asked of the store: a write WordPress refused changed nothing. */

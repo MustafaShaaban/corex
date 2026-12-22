@@ -22878,8 +22878,8 @@ msgstr "غير متاح: %1$s يضبط هذا الموقع على %2$s."
 
 # Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Operations/ModePanel.php
-msgid "Needs the ability “Run dangerous actions”."
-msgstr "يحتاج إلى صلاحية «تنفيذ الإجراءات الخطرة»."
+msgid "Needs the ability “%s”."
+msgstr "يحتاج إلى صلاحية «%s»."
 
 # Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Operations/ModePanel.php
@@ -23122,3 +23122,34 @@ msgstr "جارٍ الإطلاق…"
 #: addons/corex-kit-company/src/Setup/SetupProgress.php
 msgid "Launch"
 msgstr "الإطلاق"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: packages/cli/src/Commands/ModeCommand.php
+msgid "The site stays in %s. That is now chosen here, so it no longer follows WordPress's environment type."
+msgstr "يبقى الموقع في وضع %s. صار هذا الوضع مختارًا هنا، فلم يعد يتبع نوع بيئة WordPress."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Activity/ActivitySentences.php
+msgid "%1$s chose %2$s as the mode, which the site had only inherited"
+msgstr "اختار %1$s وضع %2$s، وكان الموقع يرثه فقط"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeHistory.php
+msgid "%s chosen here (inherited until then)"
+msgstr "اختير وضع %s هنا (وكان موروثًا حتى ذلك الحين)"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModePanel.php
+msgid "Applying keeps this mode even if WordPress's environment type changes."
+msgstr "التطبيق يُبقي هذا الوضع حتى لو تغيّر نوع بيئة WordPress."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModePanel.php
+msgid "This site is set to %2$s by %1$s."
+msgstr "هذا الموقع مضبوط على %2$s من خلال %1$s."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-kit-company/assets/setup-wizard.js
+msgctxt "names in a list"
+msgid "%1$s, %2$s"
+msgstr "%1$s، %2$s"

@@ -58,8 +58,10 @@ final class OperationsModeController
 
         // Production opens the site to everyone, Maintenance closes it and Forms paused closes every
         // public form: each also needs "Run dangerous actions" (spec 117, FR-003; spec 124, FR-004c).
-        // The command line has no person and keeps its rules.
+        // The mode in force changes nothing, so it is answered rather than refused. The command line
+        // has no person and keeps its rules.
         if (in_array($mode, self::DANGEROUS_MODES, true)
+            && ! $this->changes->isInForce($mode)
             && ! $this->guard->verifiedPost(self::NONCE, self::ACTION, CorexAbility::RUN_DANGEROUS_ACTIONS, self::SCREEN)) {
             $this->refuse(sprintf(
                 /* translators: %s: the name of a CoreX ability, "Run dangerous actions". */
@@ -151,7 +153,7 @@ final class OperationsModeController
             'page'         => 'corex-setup',
             'corex_step'   => $isDone ? 'done' : 'launch',
             'corex_status' => $result->status,
-        ] + $this->startedBlocking($result), admin_url('admin.php')));
+        ] + $this->startedBlocking($result), admin_url('admin.php')) . $this->fragment($result));
         exit;
     }
 
@@ -172,10 +174,22 @@ final class OperationsModeController
             'corex_status'       => $result->status,
             'corex_mode'         => $result->applied,
             'mode'               => $result->proposed,
+            'corex_inherited'    => $result->wasInherited ? '1' : '',
             'corex_cache'        => implode(',', $clearing['asked'] ?? []),
             'corex_cache_failed' => implode(',', $clearing['failed'] ?? []),
-        ]) + $this->startedBlocking($result), admin_url('admin.php')));
+        ]) + $this->startedBlocking($result), admin_url('admin.php')) . $this->fragment($result));
         exit;
+    }
+
+    /**
+     * A change that did not happen leads to the sentence that says so, wherever it is on the page
+     * and with scripts off too.
+     */
+    private function fragment(ModeChangeResult $result): string
+    {
+        return in_array($result->status, [ModeChangeResult::SAVED, ModeChangeResult::UNCHANGED], true)
+            ? ''
+            : '#' . ModePanel::REFUSAL_ID;
     }
 
     /** @return array<string,string> the checks that began to block since the page was opened */

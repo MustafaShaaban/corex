@@ -16,10 +16,10 @@
 	const TOAST_TIME = 5000;
 
 	/**
-	 * Whether the selection is the mode the site has already declared.
+	 * Whether the selection is the mode the site is in, chosen here or fixed by a lock.
 	 *
-	 * Declared, not merely current. A site that inherits its mode from the WordPress environment
-	 * type has stated none, and choosing that same mode states it: a change the server records.
+	 * Settled, not merely current. A site that inherits its mode from the WordPress environment
+	 * type has chosen none, and applying that same mode keeps it: the server records it.
 	 *
 	 * @param {HTMLFormElement} form     The mode form.
 	 * @param {string}          selected The mode now chosen.
@@ -27,7 +27,7 @@
 	 */
 	function proposesNothing( form, selected ) {
 		return (
-			form.getAttribute( 'data-mode-declared' ) === '1' &&
+			form.getAttribute( 'data-mode-settled' ) === '1' &&
 			selected === form.getAttribute( 'data-current-mode' )
 		);
 	}
@@ -72,13 +72,41 @@
 	}
 
 	/**
+	 * Whether the card chosen is one the server refuses: the mode the site only inherits, shown to
+	 * a person who may not apply it.
+	 *
+	 * @param {HTMLFormElement} form The mode form.
+	 * @return {boolean} True when the chosen card is not on offer.
+	 */
+	function isChoiceRefused( form ) {
+		const radio = form.querySelector( '[name="corex_mode"]:checked' );
+
+		return ! radio || radio.disabled;
+	}
+
+	/**
+	 * What to say beside Apply while it can be used: that keeping the inherited mode is a choice.
+	 *
+	 * @param {HTMLFormElement} form The mode form.
+	 * @return {string} The sentence, or '' when there is nothing to say.
+	 */
+	function noteBesideApply( form ) {
+		return chosen( form ) === form.getAttribute( 'data-current-mode' )
+			? form.getAttribute( 'data-reason-inherited' ) || ''
+			: '';
+	}
+
+	/**
 	 * Why the change cannot be applied yet.
 	 *
 	 * @param {HTMLFormElement} form The mode form.
 	 * @return {string} The reason, or '' when it can.
 	 */
 	function reasonNotReady( form ) {
-		if ( proposesNothing( form, chosen( form ) ) ) {
+		if (
+			isChoiceRefused( form ) ||
+			proposesNothing( form, chosen( form ) )
+		) {
 			return form.getAttribute( 'data-reason-current' ) || '';
 		}
 
@@ -107,7 +135,7 @@
 		const sync = function () {
 			const why = reasonNotReady( form );
 
-			reason.textContent = why;
+			reason.textContent = why || noteBesideApply( form );
 			apply.textContent = isSending
 				? form.getAttribute( 'data-label-busy' )
 				: label;
@@ -141,6 +169,21 @@
 
 		show( form, chosen( form ) );
 		sync();
+		// Last, once everything above ran: the styles hide the other modes' parts by this class, so
+		// a script that is absent or broke on the way hides nothing.
+		form.classList.add( 'is-enhanced' );
+	}
+
+	/**
+	 * Move the reader to why a change did not happen. The address already leads there; focus also
+	 * has it read out, and starts the keyboard there.
+	 */
+	function showRefusal() {
+		const refusal = document.getElementById( 'corex-mode-refusal' );
+
+		if ( refusal ) {
+			refusal.focus();
+		}
 	}
 
 	function bindToast( toast ) {
@@ -168,6 +211,7 @@
 	function init() {
 		document.querySelectorAll( '[data-corex-mode-form]' ).forEach( bind );
 		document.querySelectorAll( '[data-corex-toast]' ).forEach( bindToast );
+		showRefusal();
 	}
 
 	if ( document.readyState === 'loading' ) {

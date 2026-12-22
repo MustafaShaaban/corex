@@ -23,6 +23,7 @@ use Corex\Config\Operations\PreviewAccess;
 use Corex\Config\Operations\ProductionLaunchService;
 use Corex\Config\Operations\ProductionReadinessSnapshotFactory;
 use Corex\Config\Security\HardeningChecks;
+use Corex\Environment\SiteEnvironment;
 use Corex\Tests\Fixtures\Operations\FixedHardeningFacts;
 use Corex\Tests\Fixtures\Operations\InMemoryPreviewAccessStore;
 
@@ -88,6 +89,27 @@ it('reports a declared mode as declared', function () {
         ->and($result->message)->toContain('coming-soon')
         ->and($result->message)->toContain('declared')
         ->and($result->message)->not->toContain('inherited');
+});
+
+it('names the lock, not an inheritance, when nothing is stored under one (US-OPS-01)', function () {
+    $locked = new class implements \Corex\Support\Config\Source {
+        public function has(string $key): bool
+        {
+            return $key === 'app.env';
+        }
+
+        public function get(string $key): mixed
+        {
+            return 'production';
+        }
+    };
+    $modes = new OperationsMode();
+    $store = new OperationsModeStore($modes, new SiteEnvironment([[SiteEnvironment::BY_DOTENV, $locked]]));
+
+    $result = (new ModeCommand($this->service, $store, $modes))->execute('get', [], [], 0, $this->now);
+
+    expect($result->mode)->toBe(OperationsMode::PRODUCTION)
+        ->and($result->message)->toBe('Operations mode: production (set by APP_ENV).');
 });
 
 it('changes nothing when it reads the mode', function () {
@@ -286,4 +308,23 @@ it('fails on an action that is neither get nor set', function () {
 
     expect($result->ok)->toBeFalse()
         ->and($result->shouldExitNonZero())->toBeTrue();
+});
+
+it('succeeds with no flag at all when the site is already in a mode that would ask for one (FR-012)', function (string $mode) {
+    $GLOBALS['corex_test_options'][OperationsModeStore::OPTION] = $mode;
+
+    // Nobody (actor 0) and nothing acknowledged: a deploy script that runs again.
+    $result = $this->command->execute('set', [$mode], [], 0, new DateTimeImmutable());
+
+    expect($result->shouldExitNonZero())->toBeFalse()
+        ->and($result->message)->toStartWith('No change: the site was already in ')
+        ->and(modeCommandLog())->toBe([]);
+})->with([OperationsMode::MAINTENANCE, OperationsMode::PRODUCTION]);
+
+it('says that a mode only inherited is now chosen here, not that the site changed (FR-012)', function () {
+    $result = $this->command->execute('set', [OperationsMode::STAGING], [], 0, new DateTimeImmutable());
+
+    expect($result->shouldExitNonZero())->toBeFalse()
+        ->and($result->message)->toContain('The site stays in')
+        ->and(modeCommandLog())->toHaveCount(1);
 });

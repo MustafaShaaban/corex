@@ -100,20 +100,6 @@ final class ModeDisclosure
     }
 
     /**
-     * The description of every mode the chooser offers ({@see OperationsMode::offered()}), for the
-     * renderer that draws all of them and hides the inactive ones.
-     *
-     * @return list<array{mode:string,confirmation:string,summary:string,consequences:list<string>}>
-     */
-    public function describeAll(): array
-    {
-        return array_map(
-            fn (string $mode): array => $this->describe($mode),
-            $this->modes->offered(),
-        );
-    }
-
-    /**
      * The sentence the operator ticks: what will happen to visitors, in the operator's own voice.
      * '' for a mode that asks for no tick.
      */
