@@ -1,82 +1,118 @@
 /**
- * Corex Tabs — DYNAMIC block edited INLINE (spec 029). Tabs are repeatable rows; each label and
- * content is a RichText region. The PHP TabsRenderer renders an accessible, CSS-only (no view JS)
- * tabs widget server-side (save: () => null). In the editor each tab is shown stacked for editing.
+ * Corex Tabs: tabs that each hold any blocks (spec 136 slices 6a and 6b, User Story 5; FR-033 to
+ * FR-035, FR-039; DECISIONS #675).
+ *
+ * In place: the editor draws the tabs' root as the element that holds its tab blocks, as the page
+ * does, and each tab's label and blocks are edited where they stand; tabs are added, moved and removed
+ * as blocks. The block saves its inner blocks only; `TabsRenderer` prints the page, every panel under
+ * its title, and the view script (`./view.js`, loaded only where the block is) makes them tabs, or an
+ * accordion below the theme's navigation breakpoint. Tabs saved before they held blocks are shown as
+ * they are until an editor presses "Convert" (`./legacy`).
+ *
+ * One setting, in the sidebar: "Advance by itself", off by default, and the seconds each tab stays.
+ * Nothing advances in the editor.
  */
 import './style.scss';
 
 import { registerBlockType } from '@wordpress/blocks';
 import {
 	useBlockProps,
-	RichText,
+	useInnerBlocksProps,
+	InnerBlocks,
 	InspectorControls,
+	store as blockEditorStore,
 } from '@wordpress/block-editor';
-import { PanelBody, Button } from '@wordpress/components';
+import { PanelBody, RangeControl, ToggleControl } from '@wordpress/components';
+import { useSelect } from '@wordpress/data';
 import { __ } from '@wordpress/i18n';
 import metadata from './block.json';
+import { OldTabs, isOldShape } from './legacy';
 
-function Edit( { attributes, setAttributes } ) {
-	const blockProps = useBlockProps( {
-		className: 'corex-tabs is-editing',
-	} );
-	const tabs = Array.isArray( attributes.tabs ) ? attributes.tabs : [];
+const TAB = 'corex/tab';
 
-	const setTab = ( index, key, value ) =>
-		setAttributes( {
-			tabs: tabs.map( ( t, i ) =>
-				i === index ? { ...t, [ key ]: value } : t
-			),
-		} );
-	const addTab = () =>
-		setAttributes( { tabs: [ ...tabs, { label: '', content: '' } ] } );
-	const removeTab = ( index ) =>
-		setAttributes( { tabs: tabs.filter( ( _t, i ) => i !== index ) } );
+// The seconds a tab stays: the renderer keeps the same floor and top.
+const MIN_SECONDS = 4;
+const MAX_SECONDS = 60;
+
+/**
+ * @param {number|undefined} seconds The seconds chosen, or nothing when the field was emptied.
+ * @return {number} The seconds to keep.
+ */
+function allowedSeconds( seconds ) {
+	return Number.isFinite( seconds )
+		? Math.min( MAX_SECONDS, Math.max( MIN_SECONDS, seconds ) )
+		: metadata.attributes.seconds.default;
+}
+
+function BlockTabs( { attributes, setAttributes } ) {
+	const { advance, seconds } = attributes;
+	const innerBlocksProps = useInnerBlocksProps(
+		useBlockProps( { className: 'corex-tabs' } ),
+		{
+			allowedBlocks: [ TAB ],
+			template: [ [ TAB ], [ TAB ] ],
+			defaultBlock: { name: TAB },
+			directInsert: true,
+		}
+	);
 
 	return (
-		<div { ...blockProps }>
+		<>
 			<InspectorControls>
 				<PanelBody title={ __( 'Tabs', 'corex' ) }>
-					<Button variant="secondary" onClick={ addTab }>
-						{ __( 'Add tab', 'corex' ) }
-					</Button>
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __( 'Advance by itself', 'corex' ) }
+						help={ __(
+							'Moves to the next tab after a few seconds, with a Pause button beside the tabs. It never moves on a phone, or for a visitor who asked for less motion.',
+							'corex'
+						) }
+						checked={ !! advance }
+						onChange={ ( value ) =>
+							setAttributes( { advance: value } )
+						}
+					/>
+					{ advance && (
+						<RangeControl
+							__nextHasNoMarginBottom
+							__next40pxDefaultSize
+							label={ __( 'Seconds for each tab', 'corex' ) }
+							help={ __(
+								'Give a visitor time to read the longest tab.',
+								'corex'
+							) }
+							value={ seconds }
+							min={ MIN_SECONDS }
+							max={ MAX_SECONDS }
+							onChange={ ( value ) =>
+								setAttributes( {
+									seconds: allowedSeconds( value ),
+								} )
+							}
+						/>
+					) }
 				</PanelBody>
 			</InspectorControls>
+			<div { ...innerBlocksProps } />
+		</>
+	);
+}
 
-			{ tabs.map( ( tab, index ) => (
-				<div className="corex-tabs__edit-row" key={ index }>
-					<RichText
-						tagName="span"
-						className="corex-tabs__label"
-						value={ tab.label }
-						onChange={ ( v ) => setTab( index, 'label', v ) }
-						placeholder={ __( 'Tab label', 'corex' ) }
-					/>
-					<div className="corex-tabs__panel">
-						<RichText
-							tagName="div"
-							value={ tab.content }
-							onChange={ ( v ) => setTab( index, 'content', v ) }
-							placeholder={ __( 'Tab content', 'corex' ) }
-						/>
-						<Button
-							isDestructive
-							variant="link"
-							onClick={ () => removeTab( index ) }
-						>
-							{ __( 'Remove tab', 'corex' ) }
-						</Button>
-					</div>
-				</div>
-			) ) }
+function Edit( props ) {
+	const { attributes, clientId } = props;
+	const innerBlocks = useSelect(
+		( select ) => select( blockEditorStore ).getBlockCount( clientId ),
+		[ clientId ]
+	);
 
-			<Button variant="secondary" onClick={ addTab }>
-				{ __( 'Add tab', 'corex' ) }
-			</Button>
-		</div>
+	return isOldShape( attributes.tabs, innerBlocks ) ? (
+		<OldTabs { ...props } />
+	) : (
+		<BlockTabs { ...props } />
 	);
 }
 
 registerBlockType( metadata.name, {
 	edit: Edit,
-	save: () => null,
+	save: () => <InnerBlocks.Content />,
 } );

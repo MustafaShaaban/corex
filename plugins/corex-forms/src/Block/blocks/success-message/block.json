@@ -11,8 +11,8 @@
 		"flowId": { "type": "integer", "default": 0 },
 		"variant": { "type": "string", "default": "success-message" }
 	},
-	"supports": { "html": false },
+	"supports": { "html": false, "className": false, "anchor": true, "spacing": { "margin": ["top", "bottom"] } },
 	"editorScript": "file:./index.js",
 	"style": "file:./style-index.css",
-	"corex": { "renderer": "Corex\\Forms\\Block\\FlowBlockRenderer" }
+	"corex": { "renderer": "Corex\\Forms\\Block\\FlowBlockRenderer", "editor": "pending" }
 }

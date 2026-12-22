@@ -3,14 +3,25 @@ title: Create a block (CLI)
 description: Scaffold a complete, registered, working dynamic block with one command.
 ---
 
-Every Corex block is **dynamic** — its markup is produced server-side by a PHP renderer,
-and the editor previews that render with `<ServerSideRender>`. One command scaffolds the
-whole thing.
+Every Corex block is **dynamic**: its markup is produced server-side by a PHP renderer. How
+the editor draws it follows one rule (DECISIONS #656):
+
+- **A static block is edited in place.** Its editor draws the same elements as the page, and
+  its text is typed on the canvas. Its `parity.json` proves it: two tests draw the block in
+  the editor and on the page and compare both trees with it.
+- **A block that shows records keeps a server render.** A list of posts, a trail or a form
+  previews its server render with `<ServerSideRender>`, inside the block's wrapper and inert.
+
+Every `block.json` says which, in `corex.editor`: `in-place`, `records`, `none` (a block with no
+editor, such as the assistant) or `pending` (a framework block whose turn has not come; only the
+blocks on the gate's waiting list may say so). For the framework's own blocks, a test fails a
+block that breaks its rule. One command scaffolds either of the first two shapes.
 
 ## Scaffold
 
 ```bash
-wp corex make:block TeamMember --path=wp
+wp corex make:block TeamMember --path=wp             # edited in place
+wp corex make:block LatestNews --records --path=wp   # shows records
 ```
 
 This writes, under your app's `Blocks/` directory:
@@ -19,9 +30,14 @@ This writes, under your app's `Blocks/` directory:
 Blocks/
   team-member/
     block.json     # apiVersion 3, category "corex", editorScript + style wired,
-                   #   corex.renderer → App\Blocks\TeamMemberRenderer
-    index.js       # registerBlockType + <ServerSideRender>; imports style.scss
-    style.scss     # token-only, RTL-correct
+                   #   a title attribute, the anchor and a top and bottom
+                   #   margin supported,
+                   #   corex.renderer → App\Blocks\TeamMemberRenderer,
+                   #   corex.editor → in-place (records with --records)
+    index.js       # registerBlockType; the title typed on the canvas with RichText
+                   #   (--records: <ServerSideRender> inside <Disabled>)
+    parity.json    # the tree the editor and the page both draw (not with --records)
+    style.scss     # theme.json tokens and logical properties only
   TeamMemberRenderer.php   # implements Corex\Blocks\BlockRenderer
 ```
 
@@ -36,18 +52,50 @@ npm run build       # compile index.js + style.scss → build/blocks/
 ```
 
 After building, the block registers with an editor script and renders server-side. The
-PHP renderer is where you produce escaped markup:
+PHP renderer is where you produce escaped markup. It prints one root element; what an editor
+sets on the block (its anchor, an extra class) is added to that root for you:
 
 ```php
 final class TeamMemberRenderer implements BlockRenderer
 {
     public function render(array $attributes, string $content, object $block): string
     {
-        return sprintf('<div class="%s">%s</div>',
+        $title = trim((string) ($attributes['title'] ?? ''));
+
+        if ($title === '') {
+            return '';
+        }
+
+        return sprintf(
+            '<div class="%1$s"><p class="%1$s__title">%2$s</p></div>',
             esc_attr('corex-team-member'),
-            esc_html__('Team Member', 'corex'));
+            wp_kses_post($title)
+        );
     }
 }
+```
+
+When you add an element to the renderer, draw it in `index.js` too and add it to
+`parity.json`. The framework's parity tests cover the framework's blocks only (they search
+`plugins/` and `addons/`). A block `make:block` writes into your app or client plugin is checked
+by a test of your own that calls `@corex/build-tools/parity`:
+
+```js
+const {
+	blockIn,
+	editorParityProblem,
+	gateFailures,
+	installStandIns,
+} = require( '@corex/build-tools/parity' );
+
+installStandIns( jest );
+
+test( 'the team member block meets the editor standard', () => {
+	const folder = `${ __dirname }/../src/Blocks/team-member`;
+
+	expect( gateFailures( blockIn( folder ) ) ).toEqual( [] );
+	expect( editorParityProblem( folder ) ).toBe( '' );
+} );
 ```
 
 ## Why a build is required
@@ -70,12 +118,13 @@ category — all server-rendered, token-only, and RTL-correct:
 | `corex/stat` | A single statistic — value, label, optional description |
 | `corex/testimonial` | A quote with attribution (`<figure>`/`<blockquote>`/`<figcaption>`) |
 | `corex/pricing` | A pricing card — plan, price, features, optional CTA |
-| `corex/accordion` | Accessible disclosures from a list — native `<details>`, no JavaScript |
+| `corex/accordion` | Questions that open to show their answers, each an accordion item whose answer holds any blocks; native `<details>`, no JavaScript |
 | `corex/hero` | A page hero — eyebrow, heading, subheadline, button, optional background image |
 | `corex/cta` | A call-to-action banner — heading, supporting line, button |
 | `corex/team` | A responsive grid of team members — photo, name, role, bio |
 | `corex/gallery` | A responsive image gallery from the media library, with captions |
-| `corex/tabs` | Tabbed content with **no front-end JavaScript** (a CSS-only accessible tabs pattern) |
+| `corex/tabs` | Tabs that each hold any blocks: a tab list on wide screens, an accordion on phones, every panel in order without JavaScript |
+| `corex/carousel` | A row of slides that each hold any blocks, one to six in view, moved by swipe, keyboard, arrows and dots; every slide in reach without JavaScript |
 
 Together these are enough to build a full landing page — **hero → stats → team → gallery → cta** —
 entirely from Corex blocks, with no theme code. (A "stats grid" is just several `corex/stat` blocks
@@ -83,17 +132,72 @@ inside a columns/grid container.)
 
 ## Inline editing (modern, in-canvas)
 
-The component blocks (`stat`/`testimonial`/`pricing`/`accordion`/`hero`/`cta`/`team`/`gallery`/
-`tabs`) are edited **inline on the canvas** — you type the heading, quote, price, or panel text
+The component blocks (`stat`/`testimonial`/`pricing`/`hero`/`cta`/`team`/`gallery`) are edited **inline on the canvas**: you type the heading, quote, price, or panel text
 directly into the block like a modern page builder (not only in the right sidebar). They stay
 **dynamic**: the text lives in block attributes, `save` returns `null`, and the PHP renderer
 produces the markup from those attributes (so the editor and the front end share one source of
 truth). Rich text (bold, italic, links) is preserved safely with `wp_kses_post`. Repeatable lists
-— pricing features, accordion panels, team members, gallery images, tabs — are added/removed as
-inline rows. Image blocks (`hero`/`team`/`gallery`) pick from the **media library** (no pasted
-URLs), storing `{id, url, alt}` and rendering real `<img>` with alt text + lazy loading. `tabs`
-renders an accessible tabbed widget with **zero view JavaScript** (a CSS-only radio/label pattern),
-so it works even with scripts disabled.
+(pricing features, team members, gallery images) are added and removed as inline rows.
+
+The accordion holds blocks instead (spec 136). Each question is a **Corex Accordion item** inside
+it: you type the question where it stands, and its answer holds any blocks, such as paragraphs,
+lists, images and buttons. Add an item with the accordion's appender, and move or remove one as any
+block. In the editor every item is drawn open, so its answer stays in reach, and pressing or typing
+in a question does not close it. The accordion's settings, in the side panel: **Open one at a time**
+(off by default), which gives the items one `name`, so opening a question closes the open one, with
+or without scripts; and **Question heading level** (none by default, or 2 to 6), which makes each
+question a heading of that level for the page outline. A question with no answer, or only an empty
+paragraph, opens to nothing on the page, and an item with no question is not printed. An accordion
+saved before it held blocks as a list of questions and answers still prints them, and becomes
+accordion items the first time it is opened in the editor; one saved in the older text shape (one
+`Question | Answer` per line) prints nothing until it is opened in the editor, which migrates it.
+
+The tabs hold blocks too (spec 136 slice 6a). Each tab is a **Corex Tab** inside them: you type its
+label where it stands, and its panel holds any blocks, such as cards, a pricing group, a table, a form
+or an accordion. Add a tab with the tabs' appender, and move or remove one as any block. Each tab has
+an address: a link to the page that ends in `#pricing` opens the tab whose address is `pricing`. The
+address is made from the label while the tab is new, keeps the letters of any language (an Arabic
+label gives an Arabic address), and is kept when the label changes later; it is shown, and can be
+written, in the tab's side panel (**Tab address**). Two tabs with the same address get a number added
+on the page (`pricing-2`). On the page the tabs are a tab list at and above the theme's navigation
+breakpoint (782px in the CoreX theme): the arrow keys move between tabs (reversed right to left), Home
+and End go to the first and the last, and choosing a tab changes the address without a step in the
+browser's history. Below the breakpoint they are an accordion, one section open at a time. With
+scripts off every panel is shown under its label, in order. A tab with no label is shown in the editor
+so it can be filled, and is not printed.
+
+Tabs that hold blocks can advance by themselves (spec 136 slice 6b): turn on **Advance by itself** in
+the tabs' side panel, and set the seconds each tab stays, from 4 to 60. It is off by default. A **Pause**
+button then stands in the row of tabs. Pause stops the tabs until **Play** is pressed, and so does a
+visitor who chooses a tab or follows a link to one; the pointer or the keyboard focus inside the block
+(in an embedded player too), or a hidden page, only holds them while it lasts, and tabs in a closed
+accordion item wait until it opens. Advancing does not change the address. The tabs never
+advance, and show no button, for a visitor who asked for less motion, below the breakpoint, or with
+scripts off.
+
+When there are more tabs than fit, the row scrolls to the chosen one and shows a part of the next. Tabs
+set to full width, or on a background, keep 24px of room at their edges; a padding you set replaces it.
+
+Tabs saved before they held blocks keep printing exactly as
+before, a CSS-only radio/label pattern that loads no script, until an editor presses **Convert** in the
+notice the editor shows above them: each tab then becomes a Corex Tab holding its text as a paragraph.
+Saving the page for another reason leaves them as they were.
+
+The carousel holds blocks as well (spec 136 slice 7). Each slide is a **Corex Slide** inside it, and
+holds any blocks, such as a testimonial, an image, a logo, columns or text. The editor draws the
+slides one after another in the same row as the page: the arrows and the dots under it go to a slide,
+and **Add slide** in the carousel's toolbar puts one at the end; move or remove a slide as any block.
+Nothing moves by itself in the editor. The carousel's settings, in the side panel: **Slides per view**
+(1 to 6), **Autoplay** (off by default; it stops under the pointer and the focus, and never runs under
+reduced motion) and **Accessible label**, the name a screen reader gives the carousel. A slide with
+nothing in it is shown in the editor so it can be filled, and is not printed or counted. A carousel
+inside a slide has its own slides, arrows, dots and **Autoplay**: each moves its own row, never the one
+around it or the page. The marked dot is the first slide in view. A carousel saved before slides held
+blocks prints its slides as before, and each becomes a Corex Slide holding its text as a paragraph the
+first time the page is opened in the editor.
+
+Image blocks (`hero`/`team`/`gallery`) pick from the **media library** (no pasted
+URLs), storing `{id, url, alt}` and rendering real `<img>` with alt text + lazy loading.
 
 The **form** block lets you **pick a form from a dropdown** of the registered forms (no more
 typing a slug); the list comes from the cap-gated `corex/v1/forms` route.

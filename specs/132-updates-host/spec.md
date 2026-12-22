@@ -4,8 +4,7 @@
 
 **Created**: 2026-11-12
 
-**Status**: Draft (DECISIONS #624). Not to be built before spec 131 (staging) has passed, and not before the
-owner answers "Questions for the owner".
+**Status**: Draft (DECISIONS #624, #791). Not to be built before spec 131 (staging) has passed.
 
 **Input**: ROADMAP §13 "Public hosts", step 4 (DECISIONS #620): "Static manifest, packages and SHA-256 for the
 in-admin updater (`updates.endpoint`)". Owner direction of 2026-11-12 to deploy CoreX's hosts automatically.
@@ -32,6 +31,11 @@ The updates host is where both are published, as static files a site can fetch.
   Spec 107 states its packages are not signed; spec 123 left "the site pulls the package from a URL" out.
 - The updater replaces **one plugin** (the file and slug it was built with), while a CoreX release is several
   plugins, a theme and a CLI package that move together.
+
+### What was measured on 2026-12-22
+
+- A GitHub workflow has no way to upload to the owner's server, and needs none: the server already fetches the owner's own
+  site from GitHub releases, checking each package against its SHA-256.
 
 ## The question this spec must settle first
 
@@ -73,10 +77,10 @@ matches.
 
 **Acceptance Scenarios**:
 
-1. **Given** a release tag, **When** its workflow runs, **Then** the package and its `.sha256` are uploaded first
+1. **Given** a release tag, **When** its workflow runs, **Then** the package and its `.sha256` are in place first
    and the manifest last, so a site never reads a manifest naming a file that is not there yet.
-2. **Given** the upload fails, **When** the run ends, **Then** it fails and the manifest still names the previous
-   release.
+2. **Given** the build, or the server's fetch, fails, **When** it ends, **Then** the failure is reported and the manifest
+   still names the previous release.
 
 ---
 
@@ -107,7 +111,8 @@ A developer who downloads a package can check it against its published SHA-256 b
   WordPress and PHP versions it requires; it MAY add `sha256` beside them.
 - **FR-004**: What the updater does with the manifest MUST follow the owner's answer above.
 - **FR-005**: The host MUST NOT publish client packages.
-- **FR-006**: Upload MUST be over SSH with a key that can write only to the updates host's files.
+- **FR-006**: The server MUST fetch a release by itself: only from `MustafaShaaban/corex`, only a release its workflow
+  made that is not a pre-release, only after the package matches its SHA-256. Nothing outside the server writes there.
 - **FR-007**: Nothing here signs packages; signing is ROADMAP §13 step 6.
 
 ## Success Criteria *(mandatory)*
@@ -118,8 +123,8 @@ A developer who downloads a package can check it against its published SHA-256 b
 
 ## Questions for the owner
 
-1. What the updater offers (the two options above). Recommended: option 1.
-2. The same SSH access as spec 131, and whether the updates host may use a separate system user and key (FR-006).
+1. What the updater offers. Taken as option 1 (it tells and links, and installs nothing) unless the owner says otherwise
+   (DECISIONS #791).
 
 ## Assumptions
 
@@ -128,10 +133,10 @@ A developer who downloads a package can check it against its published SHA-256 b
 
 ## Slices
 
-1. **The host** (agent over SSH): a static vhost, a deploy user and key that write only there, the headers of the
-   cache edge case. Owner: the Cloudflare record stays proxied; the secrets `UPDATES_SSH_KEY`,
-   `UPDATES_SSH_HOST`, `UPDATES_KNOWN_HOSTS`, walked by a wizard. Check: an empty manifest is served over HTTPS.
-2. **A tag publishes itself**: a workflow on release tags builds the framework package, writes the `.sha256` and
-   the manifest, uploads in that order. Check: SC-001, SC-002.
+1. **A tag publishes itself**: a workflow on release tags builds the framework package, writes the `.sha256` and the
+   manifest, and attaches the three to the GitHub release. Check: SC-002 on the release's own files.
+2. **The host** (agent, after the owner's go-ahead): a static site that fetches the newest release (FR-006), puts the
+   package and hash in place and the manifest last, with the headers of the cache edge case. Check: SC-001; the manifest
+   never names a file that is not there.
 3. **The updater follows the owner's answer** (FR-004), test first, in `plugins/corex-core/src/Update/`. Check:
    SC-003 on staging.

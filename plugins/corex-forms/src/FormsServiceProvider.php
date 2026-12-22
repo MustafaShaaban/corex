@@ -18,6 +18,7 @@ use Corex\Foundation\ServiceProvider;
 use Corex\Forms\Block\FormBlockRenderer;
 use Corex\Forms\Block\FlowBlockRenderer;
 use Corex\Forms\Block\ProtectedFormRegistry;
+use Corex\Forms\Block\SiteModeNotice;
 use Corex\Forms\Catalog\FormCatalog;
 use Corex\Forms\Catalog\SubmissionCounts;
 use Corex\Forms\Forms\ContactForm;
@@ -86,6 +87,7 @@ use Corex\Forms\Submission\Stages\ValidationStage;
 use Corex\Forms\Validation\RuleRegistry;
 use Corex\Forms\Validation\Validator;
 use Corex\Forms\Success\SuccessStateRegistry;
+use Corex\Support\BootLogger;
 use Corex\Support\Config\ConfigInterface;
 use Corex\Http\ClientAddress;
 use Corex\Mail\EmailLanguage;
@@ -97,6 +99,7 @@ use Corex\Security\ChallengeVerifier;
 use Corex\Security\Upload\AttachmentStorage;
 use Corex\Security\Upload\AttachmentStore;
 use Corex\Security\Upload\UploadValidator;
+use Throwable;
 
 /**
  * Boots the forms engine: binds the headless cores (schema resolver, validator,
@@ -374,6 +377,8 @@ final class FormsServiceProvider extends ServiceProvider
         // Request-scoped: one registry per page render, shared between the renderer that declares
         // protected forms and the captcha asset controller that reads them at footer time.
         $this->container->singleton(ProtectedFormRegistry::class);
+        // What the site's mode tells a visitor at a flow (spec 124, FR-021).
+        $this->container->singleton(SiteModeNotice::class);
         $this->container->singleton(FlowBlockRenderer::class);
         $this->container->singleton(FormBlockRenderer::class);
     }
@@ -484,6 +489,10 @@ final class FormsServiceProvider extends ServiceProvider
      * A slug with no registered `Form` — a database-defined flow rather than a code-defined form —
      * matches nothing and is skipped, which is the correct answer rather than a fallback to
      * "everything".
+     *
+     * Best-effort one listener at a time: a listener that throws, or that the container cannot make, is
+     * logged and the form's next one still runs. The dispatcher sees this whole list as one listener, so
+     * without this a failed email would also skip whatever the form does after it.
      */
     private function registerListeners(): void
     {
@@ -499,7 +508,13 @@ final class FormsServiceProvider extends ServiceProvider
                 }
 
                 foreach ($form->listeners() as $listenerId) {
-                    ($container->make($listenerId))($event);
+                    try {
+                        ($container->make($listenerId))($event);
+                    } catch (Throwable $e) {
+                        $container->make(BootLogger::class)->error(
+                            sprintf('Listener %s of form %s failed: %s', $listenerId, $event->formSlug, $e->getMessage()),
+                        );
+                    }
                 }
             },
         );

@@ -1,0 +1,11 @@
+{
+	"prefix": "corex-carousel",
+	"innerBlocks": [
+		{
+			"name": "core/paragraph",
+			"attributes": {},
+			"innerHTML": "<p>What our clients say.</p>"
+		}
+	],
+	"tree": [ { "tag": "li", "classes": [ "corex-carousel__slide" ] } ]
+}

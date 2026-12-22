@@ -211,10 +211,13 @@ function assistantRouteUser(object $test, string $role): int
     return (int) $id;
 }
 
-it('is a public route that the site closes in Maintenance', function () {
+it('is not a public submission, so a site in Forms paused keeps answering in the chat (spec 124, FR-004a)', function () {
     $route = rest_get_server()->get_routes()['/corex/v1/assistant'][0] ?? [];
 
-    expect($route[PublicSubmission::MARKER] ?? false)->toBeTrue();
+    // Its own guards stay where it declares them: the page's token, then the limits.
+    expect($route)->not->toBe([])
+        ->and($route[PublicSubmission::MARKER] ?? false)->toBeFalse()
+        ->and($route['permission_callback'] ?? null)->toBe('__return_true');
 });
 
 it('refuses a request without the page’s token, and counts and locks nothing for it', function () {
@@ -479,4 +482,16 @@ it('draws the Assistant screen for an administrator, in the CoreX shell, with ev
         ->toContain('data-corex-assistant-check')
         ->toContain('name="corex_assistant_nonce"')
         ->not->toContain('test-key');
+});
+
+it('lists a booking zone written as an offset as the chosen time zone, since PHP lists none', function () {
+    wp_set_current_user(assistantRouteUser($this, 'administrator'));
+    $offset = static fn (): array => ['timezone' => '+02:00'];
+    add_filter('pre_option_' . AssistantSettings::BOOKING_OPTION, $offset);
+    ob_start();
+    Boot::app()->container()->make(\Corex\Assistant\Admin\AssistantScreen::class)->render();
+    $html = (string) ob_get_clean();
+    remove_filter('pre_option_' . AssistantSettings::BOOKING_OPTION, $offset);
+
+    expect($html)->toContain("<option value=\"+02:00\" selected='selected'>UTC+02:00</option>");
 });

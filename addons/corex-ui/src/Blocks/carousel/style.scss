@@ -8,14 +8,23 @@
  * buttons; under reduced motion scrolling jump-cuts. No hardcoded values.
  */
 /* stylelint-enable @stylistic/max-line-length */
+
+// What a focus ring takes outside its element, from the focus tokens.
+$ring: calc(var(--wp--custom--focus--width) + var(--wp--custom--focus--offset));
+
 .corex-carousel {
 	display: flex;
 	flex-direction: column;
 	gap: var(--wp--preset--spacing--20);
 }
 
+// The row clips what reaches outside it, so it keeps room above and below for
+// the focus ring of what a slide holds (spec 136 slice 7). An equal negative
+// margin takes the room back: no slide moves. At its sides a ring is still cut.
 .corex-carousel__viewport {
 	display: block;
+	margin-block: calc(-1 * #{$ring});
+	padding-block: #{$ring};
 	overflow-x: auto;
 	overflow-y: hidden;
 	scroll-snap-type: x mandatory;
@@ -23,9 +32,11 @@
 	scrollbar-width: thin;
 }
 
+// Inside the row's own box, so it is whole on every side, at the page's edge
+// too.
 .corex-carousel__viewport:focus-visible {
 	outline: var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);
-	outline-offset: var(--wp--custom--focus--offset);
+	outline-offset: calc(-1 * var(--wp--custom--focus--width));
 }
 
 .corex-carousel__track {
@@ -37,30 +48,46 @@
 }
 
 /* Slides-per-view: each modifier sets the slide basis directly with the real
-   gap token, so one engine yields 1-up through 6-up with no local props. */
+   gap token, so one engine yields 1-up through 6-up with no local props. A
+   slide holds any blocks, a carousel among them, so a modifier reaches the
+   carousel's own slides only (spec 136, FR-036). `:where()` keeps the weight
+   these rules always had (0,2,0), so a site's own rule still beats them. */
 .corex-carousel__slide {
 	flex: 0 0 100%;
 	min-inline-size: 0;
 	scroll-snap-align: start;
+
+	// A long word or address wraps, as it does in the editor.
+	overflow-wrap: break-word;
+
+	// The first and the last block sit flush with the slide, as its text did
+	// before a slide held blocks.
+	> :first-child {
+		margin-block-start: 0;
+	}
+
+	> :last-child {
+		margin-block-end: 0;
+	}
 }
 
-.corex-carousel--per-2 .corex-carousel__slide {
+:where(.corex-carousel--per-2 > .corex-carousel__viewport) > .corex-carousel__track > .corex-carousel__slide {
 	flex-basis: calc((100% - 1 * var(--wp--preset--spacing--30)) / 2);
 }
 
-.corex-carousel--per-3 .corex-carousel__slide {
+:where(.corex-carousel--per-3 > .corex-carousel__viewport) > .corex-carousel__track > .corex-carousel__slide {
 	flex-basis: calc((100% - 2 * var(--wp--preset--spacing--30)) / 3);
 }
 
-.corex-carousel--per-4 .corex-carousel__slide {
+:where(.corex-carousel--per-4 > .corex-carousel__viewport) > .corex-carousel__track > .corex-carousel__slide {
 	flex-basis: calc((100% - 3 * var(--wp--preset--spacing--30)) / 4);
 }
 
-.corex-carousel--per-5 .corex-carousel__slide {
+:where(.corex-carousel--per-5 > .corex-carousel__viewport) > .corex-carousel__track > .corex-carousel__slide {
 	flex-basis: calc((100% - 4 * var(--wp--preset--spacing--30)) / 5);
 }
 
-.corex-carousel--per-6 .corex-carousel__slide {
+:where(.corex-carousel--per-6 > .corex-carousel__viewport) > .corex-carousel__track > .corex-carousel__slide {
 	flex-basis: calc((100% - 5 * var(--wp--preset--spacing--30)) / 6);
 }
 
@@ -122,5 +149,18 @@
 
 	.corex-carousel__viewport {
 		scroll-behavior: auto;
+	}
+}
+
+// A text colour chosen in the editor (spec 136, FR-008). Written on the
+// class WordPress gives both the page's root and the editor's wrapper,
+// so a preview drawn inside the wrapper takes it too. The headings, the
+// text and the links take the chosen colour, as core's paragraph does.
+// The arrows and dots keep their own colours, drawn on their own fill.
+.wp-block-corex-carousel.has-text-color {
+
+	:where(h1, h2, h3, h4, h5, h6),
+	a:where(:not(.wp-element-button)) {
+		color: inherit;
 	}
 }

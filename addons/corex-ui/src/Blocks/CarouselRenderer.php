@@ -13,28 +13,40 @@ defined('ABSPATH') || exit;
 use Corex\Blocks\BlockRenderer;
 
 /**
- * Renders the corex/carousel block (spec 068, US9 / FR-154, FR-162) — the one slider primitive the
- * design asks for: a CSS scroll-snap row that is swipeable and keyboard-scrollable with NO JavaScript,
- * progressively enhanced by its viewScript with prev/next/dot buttons and opt-in autoplay. Autoplay is
- * off by default and, when enabled, pauses on hover/focus/blur and is disabled under reduced motion.
- * Configurable slides-per-view (1–6) powers the 1-up testimonial, 2-up project, 4-up product, and 6-up
- * logo layouts from one engine. Token-only, logical properties (RTL-correct), escaped, i18n. Every slide
- * is present in the DOM as a scrollable row, so nothing is lost before hydration or if JS fails. An empty
- * slide set renders nothing.
+ * Renders the corex/carousel block (spec 068, US9 / FR-154, FR-162; spec 136, FR-036, FR-039), the one
+ * slider primitive the design asks for: a CSS scroll-snap row that is swipeable and keyboard-scrollable
+ * with NO JavaScript, progressively enhanced by its viewScript with prev/next/dot buttons and opt-in
+ * autoplay. Autoplay is off by default and, when enabled, pauses on hover/focus/blur and is disabled
+ * under reduced motion. Configurable slides-per-view (1 to 6) powers the 1-up testimonial, 2-up project,
+ * 4-up product, and 6-up logo layouts from one engine. Token-only, logical properties (RTL-correct),
+ * escaped, i18n. Every slide is present in the DOM as a scrollable row, so nothing is lost before
+ * hydration or if JS fails.
+ *
+ * A carousel holds `corex/slide` blocks, which draw themselves; this prints the row and the controls
+ * around what they drew and numbers the slides that printed. One saved in the old shape (no inner
+ * blocks, its slides' text in `slides`) is drawn from that attribute, in the same markup, until an
+ * editor opens it and the editor migrates it. No slide to show renders nothing.
  */
 final class CarouselRenderer implements BlockRenderer
 {
     private const MIN_PER_VIEW = 1;
     private const MAX_PER_VIEW = 6;
 
+    public function __construct(
+        private readonly CarouselSlideMarkup $markup,
+        private readonly InnerContent $inner,
+    ) {
+    }
+
     /**
      * @param array<string,mixed> $attributes
      */
     public function render(array $attributes, string $content, object $block): string
     {
-        $slides = $this->slides($attributes);
+        $slides = $this->inner->holdsBlocks($block) ? $content : $this->oldSlides($attributes);
+        $total  = $this->markup->count($slides);
 
-        if ($slides === []) {
+        if ($total === 0) {
             return '';
         }
 
@@ -45,8 +57,7 @@ final class CarouselRenderer implements BlockRenderer
             $label = __('Carousel', 'corex');
         }
 
-        $total = count($slides);
-        $id    = uniqid('corex-carousel-');
+        $id = uniqid('corex-carousel-');
 
         return sprintf(
             '<section class="corex-carousel corex-carousel--per-%1$d" role="region"'
@@ -61,32 +72,9 @@ final class CarouselRenderer implements BlockRenderer
             esc_attr($label),
             $autoplay ? ' data-corex-carousel-autoplay' : '',
             esc_attr($id),
-            $this->slidesHtml($slides, $total),
+            $this->markup->number($slides),
             $this->controls($total),
         );
-    }
-
-    /**
-     * @param list<string> $slides
-     */
-    private function slidesHtml(array $slides, int $total): string
-    {
-        $html = '';
-
-        foreach ($slides as $index => $slide) {
-            $html .= sprintf(
-                '<li class="corex-carousel__slide" role="group" aria-roledescription="%1$s"'
-                . ' aria-label="%2$s" data-corex-carousel-slide="%3$d">%4$s</li>',
-                esc_attr__('slide', 'corex'),
-                /* translators: 1: current slide number, 2: total slides. */
-                esc_attr(sprintf(__('%1$d of %2$d', 'corex'), $index + 1, $total)),
-                $index,
-                // Inline-edited (RichText) slide body — safe inline HTML, scrubbed by wp_kses_post.
-                wp_kses_post($slide),
-            );
-        }
-
-        return $html;
     }
 
     private function controls(int $total): string
@@ -119,24 +107,26 @@ final class CarouselRenderer implements BlockRenderer
     }
 
     /**
+     * The slides of a carousel saved in the old shape (`[{content}]`), skipping any with no text.
+     *
      * @param array<string,mixed> $attributes
-     * @return list<string>
      */
-    private function slides(array $attributes): array
+    private function oldSlides(array $attributes): string
     {
-        $raw    = is_array($attributes['slides'] ?? null) ? $attributes['slides'] : [];
-        $slides = [];
+        $raw  = is_array($attributes['slides'] ?? null) ? $attributes['slides'] : [];
+        $html = '';
 
         foreach ($raw as $slide) {
             $slide = is_array($slide) ? $slide : [];
             $body  = trim((string) ($slide['content'] ?? ''));
 
             if ($body !== '') {
-                $slides[] = $body;
+                // Inline RichText when it was saved: safe inline HTML, scrubbed by wp_kses_post.
+                $html .= $this->markup->slide(wp_kses_post($body));
             }
         }
 
-        return $slides;
+        return $html;
     }
 
     /**

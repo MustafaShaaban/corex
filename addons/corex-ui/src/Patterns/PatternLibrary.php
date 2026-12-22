@@ -14,14 +14,17 @@ use Corex\Blocks\SampleBlocks;
 
 /**
  * The Corex section patterns — compositions of core blocks, styled only with
- * theme.json presets (color slugs + `var:preset` spacing), accessible, and
+ * theme.json tokens (color slugs, `var:preset` spacing) and corex-ui's section styles, accessible, and
  * translation-ready. Pure: it returns the catalog; registration is the registrar's
  * job. The contact pattern composes the spec-007 `corex/form` block.
  *
  * They make no claim for the site (spec 115): the figures and the quote are marked as samples, and the
- * hero and call-to-action buttons go to a real address or are not drawn. Their colours are chosen for
- * contrast in the light and the dark palette: text on the section at least 4.5:1, a button against its
- * section at least 3:1.
+ * hero and call-to-action buttons go to a real address or are not drawn. The hero is the dark band and
+ * the call to action the brass band ({@see \Corex\Ui\Blocks\BlockStyles}, spec 134, FR-015): the band
+ * draws the section, its heading and its button, so neither names a colour. Under a theme with the
+ * CoreX roles and no band tokens each draws the colours it named before. The bands exist only under a
+ * theme that defines the `band` colour or has every slug they fall back to (DECISIONS #642); under a
+ * client theme with a palette of its own the band class is inert and the theme's own look draws them.
  */
 final class PatternLibrary
 {
@@ -38,6 +41,12 @@ final class PatternLibrary
      * the contact page ({@see ActionLinks}, spec 115). With neither, it is not drawn.
      */
     public const ACTION_LINK = 'corex-action-link';
+
+    /** The section style of the hero: dark in both themes (DECISIONS #640). */
+    public const DARK_BAND = 'is-style-corex-band-dark';
+
+    /** The section style of the call to action: brass, with graphite text and a graphite button. */
+    public const BRASS_BAND = 'is-style-corex-band-brass';
 
     /**
      * @return list<array{name:string,title:string,content:string}>
@@ -61,12 +70,12 @@ final class PatternLibrary
     private function hero(): string
     {
         return sprintf(
-            '<!-- wp:group {"tagName":"section","align":"full","backgroundColor":"primary","textColor":"surface","style":{"spacing":{"padding":{"top":"var:preset|spacing|80","bottom":"var:preset|spacing|80"}}},"layout":{"type":"constrained"}} -->'
-            . '<section class="wp-block-group alignfull has-surface-color has-primary-background-color has-text-color has-background" style="padding-top:var(--wp--preset--spacing--80);padding-bottom:var(--wp--preset--spacing--80)">'
-            . '<!-- wp:heading {"textAlign":"center","level":1,"textColor":"surface"} --><h1 class="wp-block-heading has-text-align-center has-surface-color has-text-color">%1$s</h1><!-- /wp:heading -->'
+            '<!-- wp:group {"tagName":"section","align":"full","className":"' . self::DARK_BAND . '","style":{"spacing":{"padding":{"top":"var:preset|spacing|80","bottom":"var:preset|spacing|80"}}},"layout":{"type":"constrained"}} -->'
+            . '<section class="wp-block-group alignfull ' . self::DARK_BAND . '" style="padding-top:var(--wp--preset--spacing--80);padding-bottom:var(--wp--preset--spacing--80)">'
+            . '<!-- wp:heading {"textAlign":"center","level":1} --><h1 class="wp-block-heading has-text-align-center">%1$s</h1><!-- /wp:heading -->'
             . '<!-- wp:paragraph {"align":"center"} --><p class="has-text-align-center">%2$s</p><!-- /wp:paragraph -->'
             . '<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} --><div class="wp-block-buttons">'
-            . self::actionButton('surface', 'primary', '%3$s')
+            . self::actionButton('%3$s')
             . '</div><!-- /wp:buttons --></section><!-- /wp:group -->',
             esc_html__('Build something great', 'corex'),
             esc_html__('A clear, confident sentence about what your company does and who it helps.', 'corex'),
@@ -75,16 +84,14 @@ final class PatternLibrary
     }
 
     /**
-     * A button with no address of its own: {@see ActionLinks} gives it one when it is drawn. Its colours
-     * are its own, so it stands apart from the section behind it.
+     * A button with no address of its own: {@see ActionLinks} gives it one when it is drawn. It has no
+     * colours of its own: the section style it sits in draws it apart from the section.
      */
-    private static function actionButton(string $background, string $text, string $label): string
+    private static function actionButton(string $label): string
     {
         return sprintf(
-            '<!-- wp:button {"backgroundColor":"%1$s","textColor":"%2$s","className":"%4$s"} -->'
-            . '<div class="wp-block-button %4$s"><a class="wp-block-button__link has-%2$s-color has-%1$s-background-color has-text-color has-background wp-element-button">%3$s</a></div><!-- /wp:button -->',
-            $background,
-            $text,
+            '<!-- wp:button {"className":"%2$s"} -->'
+            . '<div class="wp-block-button %2$s"><a class="wp-block-button__link wp-element-button">%1$s</a></div><!-- /wp:button -->',
             $label,
             self::ACTION_LINK,
         );
@@ -113,11 +120,11 @@ final class PatternLibrary
     private function cta(): string
     {
         return sprintf(
-            '<!-- wp:group {"tagName":"section","align":"full","backgroundColor":"accent","textColor":"surface","style":{"spacing":{"padding":{"top":"var:preset|spacing|80","bottom":"var:preset|spacing|80"}}},"layout":{"type":"constrained"}} -->'
-            . '<section class="wp-block-group alignfull has-surface-color has-accent-background-color has-text-color has-background" style="padding-top:var(--wp--preset--spacing--80);padding-bottom:var(--wp--preset--spacing--80)">'
-            . '<!-- wp:heading {"textAlign":"center","textColor":"surface"} --><h2 class="wp-block-heading has-text-align-center has-surface-color has-text-color">%1$s</h2><!-- /wp:heading -->'
+            '<!-- wp:group {"tagName":"section","align":"full","className":"' . self::BRASS_BAND . '","style":{"spacing":{"padding":{"top":"var:preset|spacing|80","bottom":"var:preset|spacing|80"}}},"layout":{"type":"constrained"}} -->'
+            . '<section class="wp-block-group alignfull ' . self::BRASS_BAND . '" style="padding-top:var(--wp--preset--spacing--80);padding-bottom:var(--wp--preset--spacing--80)">'
+            . '<!-- wp:heading {"textAlign":"center"} --><h2 class="wp-block-heading has-text-align-center">%1$s</h2><!-- /wp:heading -->'
             . '<!-- wp:buttons {"layout":{"type":"flex","justifyContent":"center"}} --><div class="wp-block-buttons">'
-            . self::actionButton('surface', 'accent-dark', '%2$s')
+            . self::actionButton('%2$s')
             . '</div><!-- /wp:buttons --></section><!-- /wp:group -->',
             esc_html__('Ready to talk?', 'corex'),
             esc_html__('Contact us', 'corex')
@@ -194,13 +201,47 @@ final class PatternLibrary
             . '</div><!-- /wp:columns --></section><!-- /wp:group -->';
     }
 
+    /**
+     * The FAQ: an accordion with three questions (spec 136, FR-040), each a heading 3 under the
+     * section's heading 2, its answer a paragraph that says what to write there. The questions are
+     * the site's to write, so the accordion is sample content: a visitor sees the section's heading
+     * alone, as before the accordion held questions, until someone edits one in the editor.
+     */
     private function faq(): string
     {
+        $item = static fn (string $question, string $answer): string => sprintf(
+            '<!-- wp:corex/accordion-item %1$s -->'
+            . '<!-- wp:paragraph --><p>%2$s</p><!-- /wp:paragraph -->'
+            . '<!-- /wp:corex/accordion-item -->',
+            self::blockAttributes(['question' => $question]),
+            $answer,
+        );
+
         return '<!-- wp:group {"tagName":"section","align":"full","style":{"spacing":{"padding":{"top":"var:preset|spacing|80","bottom":"var:preset|spacing|80"}}},"layout":{"type":"constrained"}} -->'
             . '<section class="wp-block-group alignfull" style="padding-top:var(--wp--preset--spacing--80);padding-bottom:var(--wp--preset--spacing--80)">'
             . '<!-- wp:heading {"textAlign":"center"} --><h2 class="wp-block-heading has-text-align-center">' . esc_html__('Frequently asked questions', 'corex') . '</h2><!-- /wp:heading -->'
-            . '<!-- wp:corex/accordion /-->'
+            . '<!-- wp:corex/accordion {"headingLevel":3,"className":"' . self::SAMPLE . '"} -->'
+            . $item(esc_html__('What do you offer?', 'corex'), esc_html__('Describe what you offer and who it is for, in a sentence or two.', 'corex'))
+            . $item(esc_html__('How do I get in touch?', 'corex'), esc_html__('Say how a visitor reaches you and how soon you reply.', 'corex'))
+            . $item(esc_html__('What happens after I get in touch?', 'corex'), esc_html__('Describe the next steps, so a visitor knows what to expect.', 'corex'))
+            . '<!-- /wp:corex/accordion -->'
             . '</section><!-- /wp:group -->';
+    }
+
+    /**
+     * A block's attributes as its comment holds them: JSON in which nothing can end the comment or
+     * open a tag, as WordPress's own `serialize_block_attributes()` writes it.
+     *
+     * @param array<string,mixed> $attributes
+     */
+    private static function blockAttributes(array $attributes): string
+    {
+        $json = (string) json_encode(
+            $attributes,
+            JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT,
+        );
+
+        return str_replace('--', '\\u002d\\u002d', $json);
     }
 
     private function news(): string

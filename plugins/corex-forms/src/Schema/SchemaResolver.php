@@ -158,10 +158,27 @@ final class SchemaResolver
                 throw new InvalidArgumentException(sprintf('Unknown validation rule: "%s".', $rule['name']));
             }
 
-            $parsed[] = ['rule' => $rule['name'], 'params' => $rule['params']];
+            $parsed[] = ['rule' => $rule['name'], 'params' => $this->canonicalParams($rule['name'], $rule['params'])];
         }
 
         return $parsed;
+    }
+
+    /**
+     * `required_if` names another field, and answers are filed under canonical names: a rule that follows
+     * `reach-by` reads `reach_by`, on the server and in the browser alike.
+     *
+     * @param array<int,string> $params
+     *
+     * @return array<int,string>
+     */
+    private function canonicalParams(string $rule, array $params): array
+    {
+        if ($rule === 'required_if' && isset($params[0])) {
+            $params[0] = $this->canonicalName($params[0]);
+        }
+
+        return $params;
     }
 
     /**

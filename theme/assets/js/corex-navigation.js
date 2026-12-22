@@ -14,14 +14,27 @@
  *     `.corex-header--sticky` element gets `data-corex-header-state="top|scrolled"`
  *     toggled on a passive, rAF-throttled scroll listener so CSS can resolve a
  *     transparent header to a solid one and give a solid sticky header its scrolled
- *     elevation. The JS only flips state; the visual transition (and its reduced-motion
- *     gating) lives in CSS, so the module is inherently reduced-motion-safe.
+ *     elevation, once the page has scrolled past the theme's scroll distance token
+ *     (`--wp--custom--header--scroll-distance`, 8px by default). The JS only flips
+ *     state; the visual transition (and its reduced-motion gating) lives in CSS, so
+ *     the module is inherently reduced-motion-safe.
+ *
+ *   - Phone menu groups (spec 137, FR-025): inside an opened phone menu (WordPress's, or
+ *     the theme's phone menu part) one group is open at a time. WordPress opens and closes
+ *     its own sub-menus and the mega item's script its panel; when a sub-menu is about to
+ *     open, this closes the other open group of either kind through its own toggle, so each
+ *     script keeps its state and it works with the CoreX UI add-on off.
  *
  *   - Search overlay: a `[data-corex-search-toggle]` button reveals its
  *     `[data-corex-search-panel]` (referenced by `aria-controls`). Opening moves focus
  *     to the first field, sets `aria-expanded`, and unhides the panel; Escape or an
  *     outside click closes it and returns focus to the toggle. Purely progressive — with
  *     no JS the panel is a normal (visible) search form and the toggle a no-op link/anchor.
+ *
+ *   - The bar's Search block (spec 137 FR-039): its button-only field opens toward the inline
+ *     start, over the end of the menu. Where that would leave the window (the button starts a
+ *     wrapped row), the form gets `corex-header__search--flip` and the field opens toward the
+ *     inline end instead. WordPress's own script opens and closes it.
  *
  * Exposed as `window.Corex.navigation = { init, destroy }` for testing; auto-inits on
  * DOMContentLoaded. Loaded only where a CoreX header/navigation renders (Principle VI).
@@ -32,7 +45,16 @@
 ( function ( window, document ) {
 	'use strict';
 
-	const SCROLL_THRESHOLD = 8;
+	// Spec 137 FR-046, FR-047: how far the page scrolls before a transparent or sticky header
+	// takes its scrolled state, from the theme's `custom.header.scrollDistance` token.
+	const SCROLL_DISTANCE_PROPERTY = '--wp--custom--header--scroll-distance';
+	const SCROLL_DISTANCE_DEFAULT = 8;
+	const PIXELS = /^\d+(?:\.\d+)?px$/;
+	const PHONE_MENU =
+		'.wp-block-navigation__responsive-container.is-menu-open, .corex-mobile-menu';
+	const SUBMENU_TOGGLE = '.wp-block-navigation-submenu__toggle';
+	const OPEN_GROUP_TOGGLES =
+		'.wp-block-navigation-submenu__toggle[aria-expanded="true"], [data-corex-mega-menu] > button[aria-expanded="true"]';
 
 	function megas( root ) {
 		return Array.prototype.slice.call(
@@ -92,11 +114,110 @@
 		document.addEventListener( 'click', onOutside );
 		bound.push( { document: true, onOutside } );
 
+		document.addEventListener( 'click', onGroupClick, true );
+		bound.push( { group: true } );
+
+		document.addEventListener( 'focusin', onSearchFocus );
+		bound.push( { searchBlock: true } );
+
 		initHeaderState( root );
 		initSearch( root );
 	}
 
+	/**
+	 * When WordPress has opened the bar's search field and moved focus into it, keeps the field
+	 * in the window.
+	 *
+	 * @param {FocusEvent} event The focus.
+	 */
+	function onSearchFocus( event ) {
+		const input =
+			event.target && event.target.closest
+				? event.target.closest(
+						'.corex-header__search.wp-block-search__button-only .wp-block-search__input'
+					)
+				: null;
+		if ( input ) {
+			// WordPress focuses the field before it shows it: measure once it is drawn.
+			keepSearchInWindow( input.closest( '.corex-header__search' ), 10 );
+		}
+	}
+
+	/**
+	 * Opens the bar's search field toward the inline end when, opened toward the inline start,
+	 * it would leave the window (spec 137 FR-039).
+	 *
+	 * @param {HTMLElement} form   The Search block's form.
+	 * @param {number}      frames How many more frames to wait for the field to show.
+	 */
+	function keepSearchInWindow( form, frames ) {
+		const input = form.querySelector( '.wp-block-search__input' );
+		if ( ! input ) {
+			return;
+		}
+		if (
+			form.classList.contains( 'wp-block-search__searchfield-hidden' )
+		) {
+			if ( frames > 0 ) {
+				window.requestAnimationFrame( function () {
+					keepSearchInWindow( form, frames - 1 );
+				} );
+			}
+			return;
+		}
+		form.classList.remove( 'corex-header__search--flip' );
+		const box = input.getBoundingClientRect();
+		if (
+			box.left < 0 ||
+			box.right > document.documentElement.clientWidth
+		) {
+			form.classList.add( 'corex-header__search--flip' );
+		}
+	}
+
+	/**
+	 * Before WordPress opens a sub-menu of a phone menu, closes the other open groups there that
+	 * are not its own parents. Runs in the capture phase, while the toggle still says closed.
+	 *
+	 * @param {MouseEvent} event The click.
+	 */
+	function onGroupClick( event ) {
+		const toggle =
+			event.target.closest && event.target.closest( SUBMENU_TOGGLE );
+		const phoneMenu = toggle && toggle.closest( PHONE_MENU );
+		if (
+			! phoneMenu ||
+			toggle.getAttribute( 'aria-expanded' ) === 'true'
+		) {
+			return;
+		}
+		phoneMenu
+			.querySelectorAll( OPEN_GROUP_TOGGLES )
+			.forEach( function ( other ) {
+				if ( ! other.parentElement.contains( toggle ) ) {
+					other.click();
+				}
+			} );
+	}
+
 	let headerCleanup = null;
+
+	/**
+	 * The theme's scroll distance in pixels. Pixels only: a missing value, another unit, a
+	 * negative number or anything that is not a number reads as the default (FR-043).
+	 *
+	 * @return {number} The distance, in pixels.
+	 */
+	function scrollDistance() {
+		const value = window
+			.getComputedStyle( document.documentElement )
+			.getPropertyValue( SCROLL_DISTANCE_PROPERTY )
+			.trim();
+
+		return PIXELS.test( value )
+			? parseFloat( value )
+			: SCROLL_DISTANCE_DEFAULT;
+	}
 
 	function initHeaderState( root ) {
 		const headers = root.querySelectorAll
@@ -110,10 +231,10 @@
 			return;
 		}
 
+		const distance = scrollDistance();
 		let ticking = false;
 		function apply() {
-			const state =
-				window.scrollY > SCROLL_THRESHOLD ? 'scrolled' : 'top';
+			const state = window.scrollY > distance ? 'scrolled' : 'top';
 			headers.forEach( function ( header ) {
 				header.setAttribute( 'data-corex-header-state', state );
 			} );
@@ -222,6 +343,14 @@
 
 	function destroy() {
 		bound.forEach( function ( entry ) {
+			if ( entry.searchBlock ) {
+				document.removeEventListener( 'focusin', onSearchFocus );
+				return;
+			}
+			if ( entry.group ) {
+				document.removeEventListener( 'click', onGroupClick, true );
+				return;
+			}
 			if ( entry.document ) {
 				document.removeEventListener( 'click', entry.onOutside );
 				return;

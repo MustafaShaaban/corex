@@ -14,17 +14,20 @@ body.login.corex-login {
 	font-family: var(--corex-admin-font-body);
 }
 
-/* Ambient brass glow behind the card (animated pulse). */
+/* Ambient brass glow behind the card (animated pulse). Centred by two
+   equal insets, which holds in both directions: a translate is physical,
+   so `inset-inline-start: 50%` with `translate(-50%)` put it at the left
+   of a right-to-left page. The transform moves only the block axis. */
 body.login.corex-login::before {
 	position: fixed;
 	inset-block-start: 30%;
-	inset-inline-start: 50%;
+	inset-inline: calc(50% - 16rem);
 	z-index: 0;
 	inline-size: 32rem;
 	block-size: 32rem;
 	background: radial-gradient(circle, rgb(201 162 94 / 16%), transparent 68%);
 	filter: blur(20px);
-	transform: translate(-50%, -50%);
+	transform: translateY(-50%);
 	animation: corex-login-glow 7s ease-in-out infinite;
 	content: "";
 	pointer-events: none;
@@ -52,7 +55,7 @@ body.login.corex-login #login {
 	z-index: 1;
 	inline-size: var(--corex-admin-login-inline-size);
 	padding-block: var(--corex-admin-space-2xl);
-	animation: corex-login-in var(--corex-admin-motion-slow) cubic-bezier(0.2, 0, 0, 1) both;
+	animation: corex-login-in var(--corex-admin-motion-slow) var(--corex-admin-ease) both;
 }
 
 /* Brand logo (header reveal). */
@@ -63,7 +66,7 @@ body.login.corex-login #login h1 a {
 	background-image: var(--corex-admin-login-logo);
 	background-position: center;
 	background-size: contain;
-	animation: corex-login-rise var(--corex-admin-motion-slow) cubic-bezier(0.2, 0, 0, 1) both;
+	animation: corex-login-rise var(--corex-admin-motion-slow) var(--corex-admin-ease) both;
 }
 
 /* The form card. */
@@ -82,7 +85,7 @@ body.login.corex-login #login_error {
 }
 
 body.login.corex-login #loginform {
-	animation: corex-login-rise var(--corex-admin-motion-slow) cubic-bezier(0.2, 0, 0, 1) 80ms both;
+	animation: corex-login-rise var(--corex-admin-motion-slow) var(--corex-admin-ease) 80ms both;
 }
 
 body.login.corex-login #login_error {
@@ -97,6 +100,12 @@ body.login.corex-login label,
 body.login.corex-login .forgetmenot label {
 	color: var(--corex-admin-text-muted);
 	font-size: var(--corex-admin-font-sm);
+}
+
+/* Interface labels in the display face; long text stays in the system font
+   (decision BRD-D2, DECISIONS #464). */
+body.login.corex-login :is(label, .button, #nav a, #backtonav a, .privacy-policy-link) {
+	font-family: var(--corex-admin-font-ui);
 }
 
 /* Inputs + leading icons (username wrapped by corex-login.js). */
@@ -357,7 +366,7 @@ body.login.corex-login .corex-login__subtitle {
 	color: var(--corex-admin-text-muted);
 	font-size: var(--corex-admin-font-md);
 	text-align: center;
-	animation: corex-login-rise var(--corex-admin-motion-slow) cubic-bezier(0.2, 0, 0, 1) 40ms both;
+	animation: corex-login-rise var(--corex-admin-motion-slow) var(--corex-admin-ease) 40ms both;
 }
 
 @keyframes corex-login-in {
@@ -389,12 +398,12 @@ body.login.corex-login .corex-login__subtitle {
 	0%,
 	100% {
 		opacity: 0.7;
-		transform: translate(-50%, -50%) scale(1);
+		transform: translateY(-50%) scale(1);
 	}
 
 	50% {
 		opacity: 1;
-		transform: translate(-50%, -50%) scale(1.08);
+		transform: translateY(-50%) scale(1.08);
 	}
 }
 
@@ -409,6 +418,9 @@ body.login.corex-login .corex-login__subtitle {
 
 	/* Accessibility override — !important so it wins over the higher-specificity
 	   per-element animation rules (e.g. #login) above. */
+	body.login.corex-login,
+	body.login.corex-login::before,
+	body.login.corex-login::after,
 	body.login.corex-login *,
 	body.login.corex-login *::before,
 	body.login.corex-login *::after {

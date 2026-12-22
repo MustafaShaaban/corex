@@ -1,55 +1,101 @@
 /**
  * corex/carousel front-end behavior. Progressive enhancement over a native scroll-snap row:
  * without JS the viewport is already swipeable and keyboard-scrollable and every slide is in the
- * DOM. This wires the prev/next arrows and dot buttons (direction-agnostic via scrollIntoView, so
- * RTL is correct for free), tracks the active slide to update the dots, and runs opt-in autoplay
- * that pauses on hover / focus / tab-blur and never runs under reduced motion. Loaded only where
- * the block renders (viewScript).
+ * DOM. This wires the prev/next arrows and dot buttons, which scroll the carousel's own row and never
+ * the page, marks the dot of the first slide in view, and runs opt-in autoplay that pauses on hover /
+ * focus / tab-blur and never runs under reduced motion. A slide holds any blocks, a carousel among
+ * them, so each carousel wires its own slides and controls and leaves those of a carousel inside it.
+ * Loaded only where the block renders (viewScript).
  */
 ( function () {
 	const reduceMotion = window.matchMedia
 		? window.matchMedia( '(prefers-reduced-motion: reduce)' )
 		: { matches: false };
 
+	// The share of a slide that must show for it to count as in view.
+	const SEEN = 0.6;
+
 	function wire( root ) {
+		// The elements of this carousel, not those of a carousel inside one of its slides.
+		function own( selector ) {
+			return Array.from( root.querySelectorAll( selector ) ).filter(
+				function ( element ) {
+					return element.closest( '[data-corex-carousel]' ) === root;
+				}
+			);
+		}
+
 		const viewport = root.querySelector( '.corex-carousel__viewport' );
-		const slides = root.querySelectorAll( '.corex-carousel__slide' );
+		const slides = own( '.corex-carousel__slide' );
 		if ( ! viewport || ! slides.length ) {
 			return;
 		}
 
-		const dots = root.querySelectorAll( '.corex-carousel__dot' );
+		const dots = own( '.corex-carousel__dot' );
 		let current = 0;
 
 		function behavior() {
 			return reduceMotion.matches ? 'auto' : 'smooth';
 		}
 
-		function go( index ) {
-			current = Math.max( 0, Math.min( slides.length - 1, index ) );
-			slides[ current ].scrollIntoView( {
-				behavior: behavior(),
-				block: 'nearest',
-				inline: 'start',
+		// Whether each slide shows at least that share, by index, as the observer last reported them.
+		const inView = [];
+		// A slide gone to stays the current one until a person scrolls the row themselves: at the end
+		// of the row the last slides can be gone to and yet never be the first in view.
+		let held = false;
+
+		function mark( index ) {
+			current = index;
+			dots.forEach( function ( dot, i ) {
+				if ( i === index ) {
+					dot.setAttribute( 'aria-current', 'true' );
+				} else {
+					dot.removeAttribute( 'aria-current' );
+				}
 			} );
 		}
 
-		root.querySelectorAll( '[data-corex-carousel-prev]' ).forEach(
-			function ( btn ) {
-				btn.addEventListener( 'click', function () {
-					pause();
-					go( current - 1 );
-				} );
+		// How far the slide's start edge is from the row's. Only the row scrolls: scrollIntoView would
+		// scroll the page and an outer carousel too.
+		function go( index ) {
+			held = true;
+			mark( Math.max( 0, Math.min( slides.length - 1, index ) ) );
+			const slide = slides[ current ].getBoundingClientRect();
+			const row = viewport.getBoundingClientRect();
+			const distance =
+				window.getComputedStyle( viewport ).direction === 'rtl'
+					? slide.right - row.right
+					: slide.left - row.left;
+			viewport.scrollTo( {
+				left: viewport.scrollLeft + distance,
+				behavior: behavior(),
+			} );
+		}
+
+		[ 'wheel', 'touchstart', 'pointerdown', 'keydown', 'focusin' ].forEach(
+			function ( type ) {
+				viewport.addEventListener(
+					type,
+					function () {
+						held = false;
+					},
+					{ passive: true }
+				);
 			}
 		);
-		root.querySelectorAll( '[data-corex-carousel-next]' ).forEach(
-			function ( btn ) {
-				btn.addEventListener( 'click', function () {
-					pause();
-					go( current + 1 );
-				} );
-			}
-		);
+
+		own( '[data-corex-carousel-prev]' ).forEach( function ( btn ) {
+			btn.addEventListener( 'click', function () {
+				pause();
+				go( current - 1 );
+			} );
+		} );
+		own( '[data-corex-carousel-next]' ).forEach( function ( btn ) {
+			btn.addEventListener( 'click', function () {
+				pause();
+				go( current + 1 );
+			} );
+		} );
 		dots.forEach( function ( dot ) {
 			dot.addEventListener( 'click', function () {
 				pause();
@@ -62,34 +108,20 @@
 			} );
 		} );
 
-		// Reflect the most-visible slide on the dots.
+		// Mark the dot of the first slide in view.
 		if ( 'IntersectionObserver' in window ) {
 			const observer = new window.IntersectionObserver(
 				function ( entries ) {
 					entries.forEach( function ( entry ) {
-						if ( ! entry.isIntersecting ) {
-							return;
-						}
-						const index = parseInt(
-							entry.target.getAttribute(
-								'data-corex-carousel-slide'
-							),
-							10
-						);
-						if ( isNaN( index ) ) {
-							return;
-						}
-						current = index;
-						dots.forEach( function ( dot, i ) {
-							if ( i === index ) {
-								dot.setAttribute( 'aria-current', 'true' );
-							} else {
-								dot.removeAttribute( 'aria-current' );
-							}
-						} );
+						inView[ slides.indexOf( entry.target ) ] =
+							entry.intersectionRatio >= SEEN;
 					} );
+					const first = inView.indexOf( true );
+					if ( ! held && first !== -1 ) {
+						mark( first );
+					}
 				},
-				{ root: viewport, threshold: 0.6 }
+				{ root: viewport, threshold: SEEN }
 			);
 			slides.forEach( function ( slide ) {
 				observer.observe( slide );
@@ -103,7 +135,12 @@
 			! reduceMotion.matches;
 
 		function tick() {
-			go( current >= slides.length - 1 ? 0 : current + 1 );
+			// Not drawn, in a tab not chosen for one: there is no row to scroll.
+			if ( ! viewport.getClientRects().length ) {
+				return;
+			}
+			const last = slides.length - 1;
+			go( current >= last || inView[ last ] ? 0 : current + 1 );
 		}
 		function start() {
 			if ( autoplay && ! timer ) {
