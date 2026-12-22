@@ -21,14 +21,18 @@ it affects real visitors.
 
 Login protection can:
 
-- rate-limit failed login attempts by hashed identity and network evidence;
-- block default login endpoints behind a custom login slug;
+- limit failed sign-ins, counted by hashed username and network;
+- hide `wp-login.php`, so people sign in only at your own address;
+- hide the admin from visitors who are not signed in;
 - retain only bounded login-attempt evidence;
-- release one lockout, or every active one, through the REST API, or all of them through the recovery command.
+- release one lockout, or every active one, from the Lockouts panel, or all of them through the recovery command.
+
+The switches, the limits and the words the overview uses are in
+[Operations & Security](operations-and-security.md#login-protection).
 
 ### What a hidden endpoint looks like from outside
 
-With hiding enabled, a signed-out request to `/wp-login.php` or `/wp-admin` gets the site's ordinary "not found"
+With both addresses hidden, a signed-out request to `/wp-login.php` or `/wp-admin` gets the site's ordinary "not found"
 page — the same 404 your theme serves for any address that was never there. Nothing in the response names the
 custom address, and the conventional shortcuts (`/login`, `/dashboard`, `/admin`) stop redirecting to it.
 
@@ -78,10 +82,9 @@ prints a line saying the other save may have been overwritten; check the login s
 
 ### Releasing a lockout
 
-A lockout blocks one username from one network, not the whole site. Two routes in `corex/v1` end a lockout at
-once, without waiting for its lockout length and without a command line. The Lockouts panel does not have Release
-controls yet; they are coming, and will call these routes. Until then, someone who may manage Operations & Security
-can call them through the REST API while signed in, with the REST nonce. The person whose lockout ends can then sign
+A lockout blocks one username from one network, not the whole site. The Lockouts panel's **Release** and **Release all
+active lockouts** buttons end a lockout at once, without waiting for its lockout length and without a command line.
+They call two routes in `corex/v1`, which need "Manage operations" and the REST nonce. The person whose lockout ends can then sign
 in from the same network straight away, and one more mistyped password does not lock them out again: the failed
 attempts before the release stay recorded but no longer count.
 

@@ -24163,6 +24163,17 @@ the project's settings: it would also hold every client site and every later rel
   switches and the limits; one lockout is released at once and only "Release all" asks; the Overview says "On" only when
   failed sign-ins are limited, because hiding an address does not stop guessing.
 
+## #773 -- One place says how a site's sign-in is protected, and "On" means failed sign-ins are limited
+
+**Date:** 2026-12-22. **Spec:** 124 (slice 10, FR-013, FR-015 to FR-017). Follows #628 and #772.
+
+- `LoginProtectionSummary` alone decides the word, the tone and the sentence for the Overview's tile, its row and the
+  Operations summary. "On" needs the limits; hiding without them is "Partly on" and a warning; the recovery line in
+  `wp-config.php` overrides every other answer; settings nobody could read are a warning, never a success.
+- The settings route and the page load answer in one shape (`LoginSettingsPayload`, `LockoutRows::payload()`). The previous
+  release's two keys, `enabled` and `block_default_endpoints`, are still accepted (FR-014) and are no longer answered.
+- The Lockouts panel lists at most 20 rows, active ones first. The count of active lockouts is exact up to 100.
+
 ## #790 -- The motion check leaves out the colour fade of WordPress 7.2's own toolbar icons
 
 **Date:** 2026-12-22. **Spec:** 116 (US-NFR-03, the Definition of Done's reduced motion). **Decided:** by the session that

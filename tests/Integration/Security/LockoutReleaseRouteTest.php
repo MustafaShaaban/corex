@@ -90,7 +90,7 @@ function lockoutReleaseRow(string $username): array
     $policy = lockoutReleasePolicy();
     $identity = $policy->identityFingerprint($policy->identityHashOf($username));
     $network = $policy->networkFingerprint($policy->networkHashOf(LOCKOUT_RELEASE_IP));
-    $rows = Boot::app()->container()->make(LockoutRows::class)->rows(new DateTimeImmutable('now'));
+    $rows = Boot::app()->container()->make(LockoutRows::class)->payload(new DateTimeImmutable('now'))['lockouts'];
     $mine = array_values(array_filter(
         $rows,
         static fn (array $row): bool => $row['identity'] === $identity && $row['network'] === $network,
@@ -332,7 +332,7 @@ it('FR-016, User Story 8 scenario 1: the panel names the account, says when the 
     lockOutFromTheTestNetwork($login);
     $row = lockoutReleaseRow($login);
     $screen = Boot::app()->container()->make(OperationsSecurityScreen::class);
-    $panel = (new ReflectionMethod($screen, 'lockoutsPayload'))->invoke($screen);
+    $panel = (new ReflectionMethod($screen, 'securityConfig'))->invoke($screen)['lockouts'];
 
     expect($row['account'])->toBe($login)
         ->and($row['active'])->toBeTrue()
@@ -553,6 +553,8 @@ it('FR-017, User Story 8 scenario 4: release all ends every active lockout, reco
 
     expect($response->get_status())->toBe(200)
         ->and($data['data']['released'])->toBe(2 + count($this->siteLockouts))
+        ->and($data['message'])->toBe((2 + count($this->siteLockouts)) . ' lockouts were released.')
+        ->and($data['data']['lockouts_active'])->toBe(0)
         ->and($active)->toBe([])
         ->and(lockoutReleaseRow($first)['released'])->toBeTrue()
         ->and(lockoutReleaseRow($second)['released'])->toBeTrue()
@@ -591,6 +593,19 @@ it('FR-017, User Story 8 scenario 5: releasing a lockout that has already ended 
         ->and($response->get_data()['details']['lockouts'])->toBeArray()
         ->and(lockoutReleaseStoredRow($id))->toBe($before)
         ->and(lockoutReleaseEvents($this->activityBefore, SecurityActivityRecorder::LOGIN_RELEASED))->toBe([]);
+});
+
+it('FR-017: draws the 20 newest lockouts, counts the active ones past them, and says there are more', function () {
+    $activeBefore = Boot::app()->container()->make(LockoutRows::class)->payload(new DateTimeImmutable('now'))['lockouts_active'];
+    foreach (range(1, 21) as $number) {
+        storeLockoutRow('corex-many-' . $number . '-' . wp_generate_password(6, false), new DateTimeImmutable('+1 hour'));
+    }
+
+    $payload = Boot::app()->container()->make(LockoutRows::class)->payload(new DateTimeImmutable('now'));
+
+    expect($payload['lockouts'])->toHaveCount(20)
+        ->and($payload['lockouts_active'])->toBe($activeBefore + 21)
+        ->and($payload['lockouts_more'])->toBeTrue();
 });
 
 it('FR-017: releasing the same lockout twice ends it once and says the second time that it has ended', function () {

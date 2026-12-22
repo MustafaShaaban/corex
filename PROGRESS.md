@@ -271,8 +271,10 @@ and approved first, a spec ends in slices, and nothing merges without the review
   on load from the same rows; DECISIONS #630) is merged (#469). Slice 7 (the flow block notices: the test-site
   notice from the mail gate, the paused panel with the owner's message and back-by line, drawn after load from the
   503 too; DECISIONS #650; design approved 2026-11-15, `design/handoffs/spec-124-slice-7-flow-notices.md`) is
-  merged (#482, `6207ba64`); the owner's recorded rounds for it and for spec 134's look and logo are in the review
-  library (`.agent-review/`). The designs of slices 8 to 11 are approved. Held: `OperationsMode.php:189`
+  merged (#482, `6207ba64`). Slice 10 (the Login Protection tab, the Lockouts panel's Release buttons, one set of
+  words for the Overview and the Operations summary; `design/handoffs/spec-124-slice-10-login-protection.md`) is
+  built on `spec/124-slice-10-login-screens`, not merged. The owner's recorded rounds for slice 7 and for spec 134's
+  look and logo are in the review library (`.agent-review/`). The designs of slices 8, 9 and 11 are approved. Held: `OperationsMode.php:189`
   and `ModeDisclosure.php:157` still tell a Staging owner that search engines "should be discouraged", which is no
   longer true once slice 2 ships; the wording is held for slice 8's screen copy, but a release cut before slice 8
   would ship it.
@@ -1013,8 +1015,8 @@ top of "In flight", with the table of every gap. It releases from `release/gap-l
 The revamp comes first on `main`, in its release plan's order, under the CoreX loop (AGENTS.md). As of 2026-11-20 `main`
 holds R2.1, R2.2 (complete), R3.1, R3.2, R3.4, R3.9, R3.11 and spec 124 (R3.8) slices 1 to 7, all unreleased:
 1. **No tag from `main` until spec 124 slice 10 lands.** Slice 5 (#468) is merged and may not be released before
-   slice 10's Overview words (DECISIONS #628). Slice 10 needs an approved design first (admin screens: the login
-   protection tab, the Lockouts panel, the Overview rows); then slices 8, 9 and 11, each design first.
+   slice 10's Overview words (DECISIONS #628). Slice 10 is built on `spec/124-slice-10-login-screens` and waits for
+   review and merge; then slices 8, 9 and 11, whose drawings are approved (DECISIONS #772).
 2. Before the tag: the owner's native Arabic review (`specs/121-tokens-and-type/arabic-review.md`, now with the
    drafts of 2026-11-16 and 2026-11-20); the owner's acceptance of what is visible (recorded review rounds are in
    the local review library, `.agent-review/`); the Muva and Perego sessions told the client impact (the

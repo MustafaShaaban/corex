@@ -16,14 +16,50 @@ wp-admin, and the recovery path does not rename WordPress core files.
 
 ## Login protection
 
-Login protection rate-limits failed login attempts using hashed identity/network evidence. It can also block default
-login endpoints behind a custom slug. The policy panel shows the active settings and the exact serialized shape CoreX
-uses for the security workflow.
+The **Login Protection** tab has three switches. Each acts on its own:
+
+- **Hide `wp-login.php`**: people sign in only at your own address.
+- **Hide the admin from visitors who are not signed in**: a signed-out visit to `wp-admin` answers "not found". The
+  addresses that forms and plugins use keep working.
+- **Limit failed sign-ins**: too many wrong passwords lock that username from that network for a while. This is what
+  stops guessing; hiding an address only makes it harder to find.
+
+With `wp-login.php` hidden and the admin not, a signed-out visit to `wp-admin` is sent to your login address, so the
+address is not private. Hide the admin as well to keep it private.
+
+The card at the top, "How sign-in is protected now", reads what is saved, never what is typed in the form. The page
+says "You have unsaved changes." until you save, and warns you to bookmark the address before a save hides
+`wp-login.php`.
+
+The overview's "Login protection" row says the same in one word:
+
+| Word | When |
+|---|---|
+| On | Failed sign-ins are limited, whether or not an address is hidden. |
+| Partly on | An address is hidden and failed sign-ins are not limited. |
+| Off | All three switches are off. |
+| Recovery on | The recovery line is in `wp-config.php`. |
+| Could not check | The settings could not be read. |
+
+### Sign-in limits
+
+| Setting | Range |
+|---|---|
+| Failed attempts | 1 to 50 |
+| Counted within, minutes | 1 to 1,440 |
+| Locked for, minutes | 1 to 10,080 |
+| Keep records, days | 1 to 365 |
+
+A length set from the command line that is not a whole number of minutes, such as 30 seconds, is shown under an empty
+field. Leave the field empty to keep it. A save sends only what you changed; when a value is refused, nothing is saved
+and each problem is listed with a link to its field.
+
+### What CoreX keeps, and what a visitor sees
 
 CoreX stores bounded login-attempt evidence for reporting and recovery. It does not store passwords, raw submitted
 credentials, or raw IP addresses.
 
-With hiding enabled, a signed-out request to `/wp-login.php` or `/wp-admin` gets the site's ordinary "not found"
+With both addresses hidden, a signed-out request to `/wp-login.php` or `/wp-admin` gets the site's ordinary "not found"
 page, and the conventional shortcuts (`/login`, `/dashboard`, `/admin`) stop redirecting to the custom address.
 `/wp-login.php` is byte-identical to a genuine miss; `/wp-admin` carries the same page with fewer of WordPress's
 per-block stylesheets, so response size can still reveal that the admin address is handled specially — though not
@@ -42,9 +78,30 @@ Only a rule in the web server can change what they answer.
 Hiding is obscurity, not access control: it cuts automated probing, while the rate limiting above is what defends
 credentials.
 
+### Lockouts
+
+A lockout stops one username from one network, not the whole site, and ends by itself at the time shown. The Lockouts
+panel lists the newest ones as **Locked out**, **Ended** or **Released**. The codes tell usernames and networks apart
+without showing what was typed or the address it came from.
+
+**Release** ends one lockout at once, and **Release all active lockouts** ends every one after you confirm. The person
+can then sign in straight away, and one more mistyped password does not lock them out again. Each release is recorded
+in the activity log. On a site that does not limit failed sign-ins, nobody is locked out and the panel says so.
+
 ## Recovery
 
-If a protected route or lockout blocks owner access, run:
+Lost the login address, or locked out? There are two ways back in, both shown in the tab with the code ready to copy.
+
+**Without a command line**: open `wp-config.php` with your host's file manager, add this line above the one that says
+"That's all, stop editing!", sign in at `/wp-login.php`, then remove the line.
+
+```php
+define( 'COREX_LOGIN_UNGUARD', true );
+```
+
+While the line is there, `wp-login.php` is open to everyone. It does not end a lockout.
+
+**With a command line**:
 
 ```bash
 wp corex security reset-login
@@ -52,8 +109,6 @@ wp corex security reset-login
 
 The command restores the standard `wp-login.php` route by disabling CoreX login-protection gates and releasing active
 lockouts. It does not change users, roles, passwords, content, or unrelated settings.
-
-Use `COREX_LOGIN_UNGUARD` only as a temporary emergency bypass and remove it after access is restored.
 
 ## What every page says the site runs
 
