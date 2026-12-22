@@ -23939,3 +23939,29 @@ and one Opus review (Codex is paused until about 2026-12-16); the owner can over
   2.9:1 between the two, as the old tabs always did; a marker (an underline in the primary colour) needs a design
   and covers both shapes. The tab list has no accessible name (the WAI-ARIA pattern suggests one, WCAG does not
   require it). The block registrar makes every view script depend on `wp-i18n`, so this string-free one loads it.
+
+## #770 -- CoreX's agents run on Opus 5.6 and Sonnet 5.6, pinned by full id
+
+**Date:** 2026-12-22. **Decided:** by the owner, in session, that CoreX takes the two models Anthropic released on
+2026-12-21 (`claude-opus-5-6`, `claude-sonnet-5-6`, at the 5.5 pair's prices); how is the orchestrator's choice. Builds on
+#700: its roles, efforts and "no Fable" are unchanged.
+
+- **The agent files name versions, the tables name families.** `corex-builder`, `corex-reviewer` and
+  `corex-ui-reviewer` say `claude-opus-5-6`, `corex-tester` says `claude-sonnet-5-6`, `corex-scout` keeps the `haiku`
+  alias (Haiku has no newer model). `CLAUDE.md` and `make:site`'s stub keep "Opus" and "Sonnet".
+  `SiteScaffolderTest` reads the family out of a pinned id, so it still fails when an agent moves to another family.
+- **Why pinned:** Claude Code maps `opus` and `sonnet` to 5.6 only from 2.1.354. The desktop app here runs 2.1.353, where
+  an agent asked for `opus` ran on 5.5 and a `corex-tester` ran on Sonnet 5.5 (read from their transcripts, 2026-12-22).
+- **A call's `model` wins over the agent file**, and it takes an alias only, so a `corex-*` agent is spawned without one.
+  A session that is already open can keep the agent files it started with: this one did, so the pin counts from the next
+  session, and the transcript's `model` is the proof of what ran.
+- **The trial behind it:** one blind review of #456 at `216539c9`, already reviewed on 2026-11-22. Opus 5.6 at xhigh found
+  that review's blocking defect and proved it by running the classes, and found three defects it had not listed
+  (`required_if` with a key the resolver renames, a binned request's claim confirmed after the bin, a restored
+  request's time offered again). It did not list two of that review's nits. One diff is a sign, not a measurement.
+- **Efforts stay as #700 set them.** Anthropic says a level is not the same amount of thinking on 5.6 as on 5.5 and to
+  start at medium; the builder is there already, and the reviewer's xhigh is what the trial ran.
+- **Numbers:** #770 leaves #749 onwards to the session building spec 136's last slices.
+
+*Not chosen.* Waiting for the app to update: the work until then runs on 5.5 unnoticed. `ANTHROPIC_DEFAULT_OPUS_MODEL` in
+the project's settings: it would also hold every client site and every later release of the alias to 5.6, out of sight.

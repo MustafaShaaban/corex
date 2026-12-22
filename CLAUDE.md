@@ -92,6 +92,10 @@ by feel. Max effort only when the owner asks for it, for one task. Fable is not 
 | The recorded round for the owner (`ui-review-loop`), one per UI slice | `corex-tester` agent | Sonnet | medium |
 | The second, other-vendor review | `debate-review`'s `review-debate` lane | Codex | high |
 
+- **The table names families; the agent files name versions** (DECISIONS #770): Opus is `claude-opus-5-6`, Sonnet is
+  `claude-sonnet-5-6`, Haiku is the `haiku` alias. Spawn a `corex-*` agent without a `model` on the call: a call's
+  `model: "opus"` replaces the pinned version, and on Claude Code before 2.1.354 it means Opus 5.5. A new model
+  gets one blind review of a diff already reviewed before the files move to it.
 - The five agents are in `.claude/agents/`. Each brief names the spec, the slice, the files the agent
   owns, and the gate commands, because an agent does not see this conversation.
 - **Builders work in the root checkout, one at a time per set of files.** Two builders run together only
