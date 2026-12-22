@@ -4,13 +4,19 @@
  * <details> — single-open (siblings close), Escape closes + returns focus to summary,
  * outside-click closes — the transparent-header scroll state, and listener teardown.
  * Rendered RTL/reduced-motion remain browser-gated (CSS-owned).
+ * What only some headers use is in parts, loaded after the main file as WordPress loads them.
  */
 
 const MODULE = '../theme/assets/js/corex-navigation.js';
 
-function load() {
+const PARTS = [ 'saved', 'sticky', 'search' ];
+
+function load( parts = PARTS ) {
 	jest.isolateModules( () => {
 		require( MODULE );
+		parts.forEach( ( part ) =>
+			require( `../theme/assets/js/corex-navigation-${ part }.js` )
+		);
 	} );
 	return window.Corex.navigation;
 }
@@ -433,5 +439,58 @@ describe( "FR-039: the bar's search field stays in the window", () => {
 		input.focus();
 		await new Promise( ( resolve ) => setTimeout( resolve, 5 ) );
 		expect( form.classList ).not.toContain( 'corex-header__search--flip' );
+	} );
+} );
+
+describe( 'FR-044: the script loads in parts', () => {
+	it( 'starts alone on a page that needs no part', () => {
+		setMegaDom();
+
+		expect( () => load( [] ).destroy() ).not.toThrow();
+	} );
+
+	it( 'starts a part that arrives after it has started, and stops it on destroy', () => {
+		const nav = load( [] );
+		const part = { init: jest.fn(), destroy: jest.fn() };
+
+		nav.extend( part );
+		expect( part.init ).toHaveBeenCalledTimes( 1 );
+		expect( part.init ).toHaveBeenCalledWith( document );
+
+		nav.destroy();
+		expect( part.destroy ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	it( 'starts a part with itself when the page is still loading', () => {
+		const state = jest
+			.spyOn( document, 'readyState', 'get' )
+			.mockReturnValue( 'loading' );
+		const nav = load( [] );
+		const part = { init: jest.fn(), destroy: jest.fn() };
+
+		nav.extend( part );
+		expect( part.init ).not.toHaveBeenCalled();
+
+		nav.init( document );
+		expect( part.init ).toHaveBeenCalledTimes( 1 );
+
+		nav.destroy();
+		state.mockRestore();
+	} );
+
+	it( 'leaves what a part does to the part', async () => {
+		document.body.innerHTML =
+			'<header class="corex-header corex-header--sticky"></header>';
+		const header = document.querySelector( 'header' );
+
+		load( [] );
+		expect( header.hasAttribute( 'data-corex-header-state' ) ).toBe(
+			false
+		);
+
+		load( [ 'sticky' ] );
+		expect( header.getAttribute( 'data-corex-header-state' ) ).toBe(
+			'top'
+		);
 	} );
 } );
