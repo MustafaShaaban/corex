@@ -1,135 +1,238 @@
 /**
- * The mode form's disclosure, as the operator meets it (2026-10-07).
+ * The mode panel's form, as the operator meets it (spec 124, User Stories 2 to 4).
  *
  * `operations-mode.js` is a build-free IIFE, so it is loaded by evaluating the file against a real
- * DOM — the pattern `corex-runtime-forms.test.js` uses. The markup below is what
- * `OperationsSecurityScreen::modeCard()` renders for a site in Coming soon.
+ * DOM, the pattern `corex-runtime-forms.test.js` uses. The markup below is the shape `ModePanel`
+ * renders: every mode's part in the page, the active one marked.
  */
 const fs = require( 'fs' );
 const path = require( 'path' );
 
 const SCRIPT = path.join( __dirname, '..', 'operations-mode.js' );
+const MODES = [ 'staging', 'production', 'coming-soon', 'maintenance' ];
+
+const CONFIRMATIONS = {
+	production:
+		'<input type="text" name="corex_confirm_phrase" data-phrase="GO LIVE ANYWAY" data-reason="Type GO LIVE ANYWAY to continue." /><input type="hidden" name="corex_seen_blockers" value="ssl" />',
+	'coming-soon':
+		'<input type="checkbox" name="corex_confirm" value="coming-soon" data-reason="Tick the box to continue." />',
+	maintenance:
+		'<input type="checkbox" name="corex_confirm" value="maintenance" data-reason="Tick the box to continue." />',
+};
 
 /**
- * The form as the server renders it while the selection is the current mode: every block hidden
- * and inert, the "nothing to change" line shown.
+ * The form as the server renders it, with the script bound.
  *
- * @param {string}  current         The mode the site is in.
- * @param {boolean} [declared=true] Whether the site declared that mode, or only inherits it.
- * @return {HTMLFormElement} The form, in the document, with the script bound.
+ * @param {Object}  options
+ * @param {string}  options.current    The mode the site is in.
+ * @param {string}  [options.proposed] The mode the server proposes, the current one by default.
+ * @param {boolean} [options.declared] Whether the site declared its mode, or only inherits it.
+ * @param {string}  [options.toast]    A toast above the form.
+ * @return {HTMLFormElement} The form.
  */
-function modeForm( current, declared = true ) {
-	document.body.innerHTML = `
+function modeForm( {
+	current,
+	proposed = current,
+	declared = true,
+	toast = '',
+} ) {
+	document.body.innerHTML = `${ toast }
 		<form data-corex-mode-form data-current-mode="${ current }" data-mode-declared="${
 			declared ? '1' : '0'
-		}">
-			<select data-corex-mode-select>
-				<option value="development">Development</option>
-				<option value="coming-soon">Coming soon</option>
-			</select>
-			<p data-corex-mode-same>This is the mode the site is in.</p>
-			<div data-mode="development" hidden></div>
-			<div data-mode="coming-soon" hidden>
-				<input type="checkbox" name="corex_confirm" value="1" disabled />
-			</div>
+		}" data-reason-current="This is the mode the site is in." data-label-busy="Applying…">
+			${ MODES.map(
+				( mode ) =>
+					`<label class="corex-mode__card${
+						mode === proposed ? ' is-selected' : ''
+					}"><input type="radio" name="corex_mode" value="${ mode }" ${
+						mode === proposed ? 'checked' : ''
+					} /></label>`
+			).join( '' ) }
+			${ MODES.map(
+				( mode ) =>
+					`<div class="corex-mode__plan${
+						mode === proposed ? ' is-active' : ''
+					}" data-mode="${ mode }">${
+						mode === current && declared
+							? ''
+							: CONFIRMATIONS[ mode ] || ''
+					}</div>`
+			).join( '' ) }
 			<button type="submit" data-corex-mode-apply>Apply mode</button>
+			<p data-corex-mode-reason></p>
 		</form>`;
-
-	const form = document.querySelector( 'form' );
-	form.querySelector( 'select' ).value = current;
 
 	// eslint-disable-next-line no-eval
 	window.eval( fs.readFileSync( SCRIPT, 'utf8' ) );
 
-	return form;
+	return document.querySelector( 'form' );
 }
 
-/**
- * Choose a mode the way the upgraded control does: set the native select and announce it.
- *
- * @param {HTMLFormElement} form The mode form.
- * @param {string}          mode The mode to select.
- */
 function choose( form, mode ) {
-	const select = form.querySelector( 'select' );
-	select.value = mode;
-	select.dispatchEvent( new window.Event( 'change' ) );
+	form.querySelector( `[value="${ mode }"][type="radio"]` ).click();
+}
+
+function type( form, text ) {
+	const field = form.querySelector( '[data-phrase]' );
+	field.value = text;
+	field.dispatchEvent( new window.Event( 'input', { bubbles: true } ) );
 }
 
 /**
- * What the form is asking of the operator right now.
+ * Submit the form as its button would.
  *
- * @param {HTMLFormElement} form The mode form.
- * @return {Object} The visible blocks, the submittable inputs, and the two controls' states.
+ * @param {HTMLFormElement} form The form.
+ * @return {boolean} Whether the submission was let through.
  */
-function asked( form ) {
-	const blocks = [ ...form.querySelectorAll( '[data-mode]' ) ];
+function submit( form ) {
+	return form.dispatchEvent(
+		new window.Event( 'submit', { bubbles: true, cancelable: true } )
+	);
+}
+
+function state( form ) {
+	const apply = form.querySelector( '[data-corex-mode-apply]' );
 
 	return {
-		described: blocks
-			.filter( ( block ) => ! block.hidden )
-			.map( ( block ) => block.getAttribute( 'data-mode' ) ),
+		active: [ ...form.querySelectorAll( '.is-active' ) ].map(
+			( plan ) => plan.dataset.mode
+		),
+		selected: [ ...form.querySelectorAll( '.is-selected input' ) ].map(
+			( radio ) => radio.value
+		),
 		submittable: [
-			...form.querySelectorAll( 'input:not([disabled])' ),
+			...form.querySelectorAll( '[data-mode] input:not([disabled])' ),
 		].map( ( input ) => input.name ),
-		saysNothingToChange: ! form.querySelector( '[data-corex-mode-same]' )
-			.hidden,
-		canApply: ! form.querySelector( '[data-corex-mode-apply]' ).disabled,
+		canApply: apply.getAttribute( 'aria-disabled' ) !== 'true',
+		reason: form.querySelector( '[data-corex-mode-reason]' ).textContent,
 	};
 }
 
-describe( 'the operations mode form', () => {
-	it( 'asks for nothing while the selection is the mode the site is in', () => {
-		const form = modeForm( 'coming-soon' );
+describe( 'the mode panel', () => {
+	it( 'asks for nothing and says why nothing can be applied on the current mode (US-OPS-01)', () => {
+		const form = modeForm( { current: 'coming-soon' } );
 
-		// It used to describe Coming soon and offer its acknowledgement beside a disabled button.
-		expect( asked( form ) ).toEqual( {
-			described: [],
+		expect( state( form ) ).toEqual( {
+			active: [ 'coming-soon' ],
+			selected: [ 'coming-soon' ],
 			submittable: [],
-			saysNothingToChange: true,
 			canApply: false,
+			reason: 'This is the mode the site is in.',
 		} );
+		expect( submit( form ) ).toBe( false );
 	} );
 
-	it( 'offers the mode a site only inherits, because declaring it is a change', () => {
-		// The screen tells such a site to "declare a mode". The button used to be disabled for the
-		// one mode it was most likely to declare.
-		const form = modeForm( 'coming-soon', false );
+	it( 'keeps the button reachable by keyboard while it cannot be used', () => {
+		const form = modeForm( { current: 'staging' } );
 
-		choose( form, 'coming-soon' );
+		expect( form.querySelector( 'button' ).disabled ).toBe( false );
+	} );
 
-		expect( asked( form ) ).toEqual( {
-			described: [ 'coming-soon' ],
+	it( 'shows the chosen mode and sends only its confirmation (FR-003)', () => {
+		const form = modeForm( { current: 'staging' } );
+
+		choose( form, 'maintenance' );
+
+		expect( state( form ) ).toEqual( {
+			active: [ 'maintenance' ],
+			selected: [ 'maintenance' ],
 			submittable: [ 'corex_confirm' ],
-			saysNothingToChange: false,
-			canApply: true,
-		} );
-	} );
-
-	it( 'describes a different mode once it is chosen, and only that one', () => {
-		const form = modeForm( 'development' );
-
-		choose( form, 'coming-soon' );
-
-		expect( asked( form ) ).toEqual( {
-			described: [ 'coming-soon' ],
-			submittable: [ 'corex_confirm' ],
-			saysNothingToChange: false,
-			canApply: true,
-		} );
-	} );
-
-	it( 'goes back to asking nothing when the current mode is chosen again', () => {
-		const form = modeForm( 'development' );
-
-		choose( form, 'coming-soon' );
-		choose( form, 'development' );
-
-		expect( asked( form ) ).toEqual( {
-			described: [],
-			submittable: [],
-			saysNothingToChange: true,
 			canApply: false,
+			reason: 'Tick the box to continue.',
 		} );
+
+		form.querySelector( '[data-mode="maintenance"] input' ).click();
+
+		expect( state( form ) ).toMatchObject( { canApply: true, reason: '' } );
+		expect( submit( form ) ).toBe( true );
+	} );
+
+	it( 'waits for the exact phrase before a launch can be applied (FR-005)', () => {
+		const form = modeForm( { current: 'staging' } );
+		choose( form, 'production' );
+
+		type( form, 'PRODUCTION' );
+		expect( state( form ) ).toMatchObject( {
+			canApply: false,
+			reason: 'Type GO LIVE ANYWAY to continue.',
+		} );
+
+		type( form, 'GO LIVE ANYWAY' );
+		expect( state( form ).canApply ).toBe( true );
+	} );
+
+	it( 'keeps the mode the server proposes after a refusal (US-OPS-04)', () => {
+		const form = modeForm( { current: 'staging', proposed: 'production' } );
+
+		expect( state( form ).active ).toEqual( [ 'production' ] );
+		expect( state( form ).submittable ).toEqual( [
+			'corex_confirm_phrase',
+			'corex_seen_blockers',
+		] );
+	} );
+
+	it( 'lets an inherited mode be declared (US-OPS-01)', () => {
+		const form = modeForm( { current: 'staging', declared: false } );
+
+		expect( state( form ).canApply ).toBe( true );
+	} );
+
+	it( 'says it is applying and refuses a second press (US-OPS-04)', () => {
+		const form = modeForm( { current: 'coming-soon' } );
+		const apply = form.querySelector( 'button' );
+		choose( form, 'staging' );
+
+		expect( submit( form ) ).toBe( true );
+		expect( apply.textContent ).toBe( 'Applying…' );
+		expect( apply.getAttribute( 'aria-busy' ) ).toBe( 'true' );
+		expect( submit( form ) ).toBe( false );
+	} );
+
+	it( 'is usable again when the browser brings the page back from its cache', () => {
+		const form = modeForm( { current: 'coming-soon' } );
+		choose( form, 'staging' );
+		submit( form );
+
+		window.dispatchEvent( new window.Event( 'pageshow' ) );
+
+		expect( form.querySelector( 'button' ).textContent ).toBe(
+			'Apply mode'
+		);
+		expect( state( form ).canApply ).toBe( true );
+	} );
+} );
+
+describe( 'the toast above the panel', () => {
+	const toast = ( attributes = '' ) =>
+		`<div data-corex-toast ${ attributes }><button type="button" data-corex-toast-dismiss>x</button></div>`;
+
+	beforeEach( () => {
+		jest.useFakeTimers();
+		window.matchMedia = () => ( { matches: false } );
+	} );
+	afterEach( () => jest.useRealTimers() );
+
+	const isShown = () =>
+		document.querySelector( '[data-corex-toast]' ) !== null;
+
+	it( 'leaves by itself, or when it is dismissed', () => {
+		modeForm( { current: 'staging', toast: toast() } );
+		expect( isShown() ).toBe( true );
+		jest.advanceTimersByTime( 5000 );
+		expect( isShown() ).toBe( false );
+
+		modeForm( { current: 'staging', toast: toast() } );
+		document.querySelector( '[data-corex-toast-dismiss]' ).click();
+		expect( isShown() ).toBe( false );
+	} );
+
+	it( 'stays when it carries something to act on (FR-004b)', () => {
+		modeForm( {
+			current: 'staging',
+			toast: toast( 'data-corex-toast-stays' ),
+		} );
+		jest.advanceTimersByTime( 60000 );
+
+		expect( isShown() ).toBe( true );
 	} );
 } );

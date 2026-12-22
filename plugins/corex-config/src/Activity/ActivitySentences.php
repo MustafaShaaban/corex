@@ -81,6 +81,10 @@ final class ActivitySentences
                 $this->modeChanged($event, $who),
                 'admin.php?page=corex-operations-security&tab=environment',
             ),
+            SecurityActivityRecorder::LAUNCH_OVERRIDDEN => $this->said(
+                $this->launchOverridden($event, $who),
+                'admin.php?page=corex-operations-security&tab=environment',
+            ),
             SecurityActivityRecorder::ACCESS_DENIED => $this->said(
                 ($event->context['refusal'] ?? '') === 'data'
                     ? $this->refusedRecords($who, $event->targetId)
@@ -316,6 +320,26 @@ final class ActivitySentences
                 $mode,
             ),
         };
+    }
+
+    /** A launch over checks that block it, naming them (spec 124, FR-006). */
+    private function launchOverridden(ActivityEvent $event, string $who): string
+    {
+        $checks = is_array($event->context['overridden'] ?? null) ? $event->context['overridden'] : [];
+        $names  = array_column($checks, 'label');
+
+        return sprintf(
+            /* translators: 1: who, 2: how many checks, 3: their names. */
+            _n(
+                '%1$s went live with %2$s blocker overridden: %3$s',
+                '%1$s went live with %2$s blockers overridden: %3$s',
+                count($names),
+                'corex',
+            ),
+            $who,
+            number_format_i18n(count($names)),
+            wp_sprintf_l('%l', $names),
+        );
     }
 
     /** Cache plugins by their product names, as a list in the reader's language; empty for none. */

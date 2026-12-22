@@ -22,6 +22,12 @@
 	/* eslint-disable @wordpress/i18n-no-variables, @wordpress/i18n-text-domain */
 	const __ = ( text, domain ) =>
 		wp.i18n ? wp.i18n.__( text, domain ) : text;
+	const _n = ( one, many, count, domain ) => {
+		if ( wp.i18n ) {
+			return wp.i18n._n( one, many, count, domain );
+		}
+		return count === 1 ? one : many;
+	};
 	/* eslint-enable @wordpress/i18n-no-variables, @wordpress/i18n-text-domain */
 
 	const STEPS = [
@@ -54,6 +60,10 @@
 		readiness: null,
 		// What the mode form answered, when the launch step's Go live came back here.
 		launchStatus: '',
+		// The checks that began to block between the page being read and Go live being pressed.
+		launchStarted: [],
+		// Kept here because the step is drawn again under the person who is typing it.
+		launchPhrase: '',
 	};
 
 	function escape( s ) {
@@ -123,9 +133,7 @@
 				( lvl ) =>
 					`<label class="corex-setup__option"><input type="radio" name="corex-level" value="${ escape(
 						lvl.id
-					) }"${
-						state.level === lvl.id ? ' checked' : ''
-					} /> <strong>${ escape(
+					) }"${ state.level === lvl.id ? ' checked' : '' } /> <strong>${ escape(
 						lvl.label
 					) }</strong><span class="corex-setup__muted">${ escape(
 						lvl.description
@@ -324,32 +332,76 @@
 	}
 
 	/**
-	 * What the mode form answered, said on the step it came back to.
+	 * Why the launch just asked for did not happen (spec 124, FR-005). That one did happen is never
+	 * read from the address: the step says it from the mode the site is in.
 	 *
-	 * @return {string} The notice's HTML, or ''.
+	 * @return {string} The alert's HTML, or '' when nothing was refused.
 	 */
-	function launchNotice() {
-		const messages = {
-			saved: __( 'The site is now in Production.', 'corex' ),
-			unchanged: __( 'The site was already in Production.', 'corex' ),
-			production_confirm: __(
-				'Going live needs the confirmation phrase. Type it and try again.',
-				'corex'
-			),
-			blocked: __(
-				'Going live was refused: checks still block it. Resolve them, or confirm the override.',
-				'corex'
-			),
-		};
-		const message = messages[ state.launchStatus ];
-		if ( ! message ) {
+	function launchRefusal() {
+		const { mode, goLive: form } = state.readiness;
+		if ( mode.production ) {
 			return '';
 		}
-		return [ 'saved', 'unchanged' ].includes( state.launchStatus )
-			? `<p class="corex-setup__ok" role="status">${ escape(
-					message
-				) }</p>`
-			: failure( message );
+		if ( state.launchStatus === 'failed' ) {
+			return failure(
+				/* translators: %s: the name of the operations mode the site is in. */
+				__(
+					'The mode was not changed: the site is still in %s. Try again.',
+					'corex'
+				).replace( '%s', () => mode.label )
+			);
+		}
+		if (
+			! [ 'blocked', 'production_confirm' ].includes( state.launchStatus )
+		) {
+			return '';
+		}
+		const started = form.blockers
+			.filter( ( { key } ) => state.launchStarted.includes( key ) )
+			.map( ( { label } ) => label );
+		if ( started.length > 0 ) {
+			return failure(
+				/* translators: %s: the names of the checks. */
+				__(
+					'The site did not go live, and the mode has not changed. A check started to block it since you opened this page: %s.',
+					'corex'
+				).replace( '%s', () => started.join( ', ' ) )
+			);
+		}
+		if ( form.blockers.length > 0 ) {
+			return failure(
+				/* translators: %s: the phrase PRODUCTION, in English. */
+				__(
+					'The site did not go live, and the mode has not changed. %s is enough only when nothing blocks.',
+					'corex'
+				).replace( '%s', 'PRODUCTION' )
+			);
+		}
+		return failure(
+			/* translators: %s: the phrase to type, in English. */
+			__(
+				'The site did not go live, and the mode has not changed. Type %s to continue.',
+				'corex'
+			).replace( '%s', form.phrase )
+		);
+	}
+
+	/**
+	 * That the site is live, and what the launch went ahead over.
+	 *
+	 * @return {string} The sentence.
+	 */
+	function liveSentence() {
+		const { overridden } = state.readiness.goLive;
+		return overridden > 0
+			? /* translators: %d: how many blocking checks were skipped. */
+				_n(
+					'The site is live. %d blocker was overridden.',
+					'The site is live. %d blockers were overridden.',
+					overridden,
+					'corex'
+				).replace( '%d', overridden )
+			: __( 'The site is live.', 'corex' );
 	}
 
 	/**
@@ -392,10 +444,10 @@
 			.join( '' );
 
 		return (
-			launchNotice() +
-			`<p class="corex-setup__summary"><strong>${ escape(
-				list.count
-			) }</strong> · ${ escape( list.blockingText ) }</p>` +
+			launchRefusal() +
+			`<p class="corex-setup__summary"><strong>${ escape( list.count ) }</strong>${
+				list.blocking > 0 ? '' : ` · ${ escape( list.blockingText ) }`
+			}</p>` +
 			groups +
 			goLive()
 		);
@@ -421,48 +473,156 @@
 			) }"><span class="corex-state-chip__icon" aria-hidden="true"></span>${ escape(
 				row.word
 			) }</span>` +
-			`<span class="corex-checklist__note">${ escape(
-				row.note
-			) }</span></li>`
+			`<span class="corex-checklist__note">${ escape( row.note ) }</span></li>`
 		);
 	}
 
 	/**
-	 * Go live: the Operations screen's mode form, proposing Production with its phrase field.
+	 * What still blocks going live, each linked to where it is fixed.
 	 *
-	 * @return {string} The form's HTML, or '' once the site is live.
+	 * @param {Object[]} blockers The checks that block.
+	 * @return {string} The HTML, or '' when nothing blocks.
+	 */
+	function blockerList( blockers ) {
+		const count = blockers.length;
+		if ( count === 0 ) {
+			return '';
+		}
+		const items = blockers
+			.map(
+				( { label, url } ) =>
+					`<li>${
+						url
+							? `<a href="${ escape( url ) }">${ escape( label ) }</a>`
+							: escape( label )
+					}</li>`
+			)
+			.join( '' );
+		return `<p><strong>${ escape(
+			/* translators: %d: how many checks block going live. */
+			_n(
+				'%d check still blocks going live',
+				'%d checks still block going live',
+				count,
+				'corex'
+			).replace( '%d', count )
+		) }</strong></p><ul>${ items }</ul><p>${ escape(
+			_n(
+				'Fix it first, or go live anyway. Going live anyway is recorded in the history and the activity log with your name and what was skipped.',
+				'Fix them first, or go live anyway. Going live anyway is recorded in the history and the activity log with your name and what was skipped.',
+				count,
+				'corex'
+			)
+		) }</p>`;
+	}
+
+	/**
+	 * Go live: the Operations screen's mode form, proposing Production with the phrase that applies.
+	 *
+	 * @return {string} The form's HTML, a sentence once the site is live, or why it cannot go live.
 	 */
 	function goLive() {
 		const { mode, goLive: form } = state.readiness;
 		if ( mode.production ) {
-			return `<p class="corex-setup__ok">${ escape(
-				__( 'The site is live.', 'corex' )
-			) }</p>`;
+			return `<p class="corex-setup__ok">${ escape( liveSentence() ) }</p>`;
+		}
+		const hidden = {
+			action: form.action,
+			[ form.nonceField ]: form.nonce,
+			corex_mode: form.mode,
+			corex_return: form.return,
+			[ form.seenField ]: form.blockers
+				.map( ( { key } ) => key )
+				.join( ',' ),
+		};
+		const prompt =
+			form.blockers.length > 0
+				? /* translators: %s: the phrase to type, in English. */
+					__( 'To go live anyway, type %s', 'corex' )
+				: /* translators: %s: the phrase to type, in English. */
+					__( 'To go live, type %s', 'corex' );
+		if ( form.unavailable ) {
+			return `<div class="corex-setup__golive"><div class="corex-setup__launch-box">${ blockerList(
+				form.blockers
+			) }<p>${ escape( form.unavailable ) }</p></div></div>`;
 		}
 		return (
 			`<form class="corex-setup__golive" method="post" action="${ escape(
 				form.url
 			) }">` +
-			`<input type="hidden" name="action" value="${ escape(
-				form.action
-			) }" />` +
-			`<input type="hidden" name="${ escape(
-				form.nonceField
-			) }" value="${ escape( form.nonce ) }" />` +
-			`<input type="hidden" name="corex_mode" value="${ escape(
-				form.mode
-			) }" />` +
-			`<input type="hidden" name="corex_return" value="${ escape(
-				form.return
-			) }" />` +
-			`<label for="corex-setup-golive-phrase">${ escape(
-				__( 'To go live, type the confirmation phrase', 'corex' )
-			) } <code>${ escape( form.phrase ) }</code></label>` +
-			`<input type="text" id="corex-setup-golive-phrase" name="corex_confirm_phrase" autocomplete="off" />` +
-			`<p><button type="submit" class="button button-primary">${ escape(
+			Object.keys( hidden )
+				.map(
+					( name ) =>
+						`<input type="hidden" name="${ escape(
+							name
+						) }" value="${ escape( hidden[ name ] ) }" />`
+				)
+				.join( '' ) +
+			`<div class="corex-setup__launch-box">${ blockerList(
+				form.blockers
+			) }<div class="corex-setup__phrase">` +
+			`<label for="corex-setup-golive-phrase">${ escape( prompt ).replace(
+				'%s',
+				`<strong dir="ltr" translate="no">${ escape( form.phrase ) }</strong>`
+			) }</label>` +
+			`<input type="text" id="corex-setup-golive-phrase" name="corex_confirm_phrase" dir="ltr" autocomplete="off" spellcheck="false" value="${ escape(
+				state.launchPhrase
+			) }" /></div></div>` +
+			`<div class="corex-setup__apply"><button type="submit" class="button button-primary" id="corex-setup-golive" aria-describedby="corex-setup-golive-reason">${ escape(
 				__( 'Go live', 'corex' )
-			) }</button></p></form>`
+			) }</button><p class="corex-setup__muted" id="corex-setup-golive-reason"></p></div></form>`
 		);
+	}
+
+	/**
+	 * Go live waits for the phrase and says so, stays reachable (`aria-disabled`, not `disabled`),
+	 * and is sent once.
+	 *
+	 * @param {HTMLFormElement} form The Go live form.
+	 */
+	function wireGoLive( form ) {
+		const button = form.querySelector( '#corex-setup-golive' );
+		const field = form.querySelector( '#corex-setup-golive-phrase' );
+		const reason = form.querySelector( '#corex-setup-golive-reason' );
+		const { phrase } = state.readiness.goLive;
+		let isSending = false;
+		const isTyped = () => field.value.trim() === phrase;
+		const sync = () => {
+			reason.textContent = isTyped()
+				? ''
+				: /* translators: %s: the phrase to type, in English. */
+					__( 'Type %s to continue.', 'corex' ).replace(
+						'%s',
+						phrase
+					);
+			button.textContent = isSending
+				? __( 'Going live…', 'corex' )
+				: __( 'Go live', 'corex' );
+			button.setAttribute(
+				'aria-disabled',
+				String( isSending || ! isTyped() )
+			);
+			button.setAttribute( 'aria-busy', String( isSending ) );
+		};
+
+		field.addEventListener( 'input', () => {
+			state.launchPhrase = field.value;
+			sync();
+		} );
+		form.addEventListener( 'submit', ( event ) => {
+			if ( isSending || ! isTyped() ) {
+				event.preventDefault();
+				return;
+			}
+			isSending = true;
+			sync();
+		} );
+		// Back from the browser's own cache: nothing is on its way any more.
+		window.addEventListener( 'pageshow', () => {
+			isSending = false;
+			sync();
+		} );
+		sync();
 	}
 
 	/**
@@ -473,26 +633,21 @@
 	 */
 	function doneStep() {
 		if ( ! state.readiness ) {
-			return (
-				launchNotice() +
-				`<p class="corex-setup__muted">${ escape(
-					__(
-						'Setup is done. Open the launch checklist to see what is left before going live.',
-						'corex'
-					)
-				) }</p>`
-			);
+			return `<p class="corex-setup__muted" role="status">${ escape(
+				state.readiness === null
+					? __( 'Reading the launch checklist…', 'corex' )
+					: __(
+							'Setup is done. Open the launch checklist to see what is left before going live.',
+							'corex'
+						)
+			) }</p>`;
 		}
 		const { checklist, mode } = state.readiness;
-		let text = checklist.blockingText;
-		if ( mode.production ) {
-			text = __( 'Setup is done and the site is live.', 'corex' );
-		}
+		const isDone = mode.production || checklist.blocking === 0;
 		return (
-			launchNotice() +
-			`<p class="${
-				checklist.blocking > 0 ? 'corex-setup__warn' : 'corex-setup__ok'
-			}">${ escape( text ) }</p>` +
+			`<p class="${ isDone ? 'corex-setup__ok' : 'corex-setup__warn' }">${ escape(
+				mode.production ? liveSentence() : checklist.blockingText
+			) }</p>` +
 			`<p><a class="button" href="${ escape(
 				sectionUrl( 'corex-operations-security' )
 			) }&amp;tab=environment">${ escape(
@@ -570,6 +725,10 @@
 		const apply = root.querySelector( '#corex-setup-apply' );
 		if ( apply ) {
 			apply.addEventListener( 'click', doApply );
+		}
+		const launch = root.querySelector( 'form.corex-setup__golive' );
+		if ( launch ) {
+			wireGoLive( launch );
 		}
 		const retry = root.querySelector( '#corex-setup-readiness-retry' );
 		if ( retry ) {
@@ -702,6 +861,9 @@
 		if ( step >= 0 ) {
 			state.index = step;
 			state.launchStatus = back.get( 'corex_status' ) || '';
+			state.launchStarted = ( back.get( 'corex_started' ) || '' ).split(
+				','
+			);
 		}
 		render();
 		if ( needsReadiness() ) {

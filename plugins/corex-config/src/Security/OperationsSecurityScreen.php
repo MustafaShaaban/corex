@@ -11,10 +11,12 @@ namespace Corex\Config\Security;
 use Corex\Admin\AdminPage;
 use Corex\Config\Access\ScreenAccess;
 use Corex\Config\AdminUi\ScreenAsset;
-use Corex\Config\Operations\ModeDisclosure;
+use Corex\Config\Operations\ModeChangeResult;
+use Corex\Config\Operations\ModeHistory;
+use Corex\Config\Operations\ModePanel;
 use Corex\Config\Operations\OperationsMode;
-use Corex\Config\Operations\OperationsModeController;
 use Corex\Config\Operations\OperationsModeStore;
+use Corex\Config\Operations\PageCachePurge;
 use Corex\Config\Operations\PreviewAccess;
 use Corex\Config\Operations\PreviewLinkController;
 use Corex\Config\Operations\PreviewLinkResult;
@@ -57,7 +59,8 @@ final class OperationsSecurityScreen
         private readonly LoginSettingsPayload $loginPayload,
         private readonly LockoutRows $lockoutRows,
         private readonly AdminDateTime $dateTime,
-        private readonly ModeDisclosure $disclosure,
+        private readonly ModePanel $modePanel,
+        private readonly ModeHistory $modeHistory,
         private readonly CacheStatusReport $cacheStatus,
         private readonly PreviewAccess $preview,
         private readonly LoginRecovery $recovery,
@@ -212,8 +215,8 @@ final class OperationsSecurityScreen
     private function section(string $active, ReadinessSnapshot $snapshot): string
     {
         return match ($active) {
-            'environment' => $this->securityApp('environment') . $this->modeCard($snapshot)
-                . $this->previewLinkCard() . $this->auditCard(),
+            'environment' => $this->modePanelCard($snapshot) . $this->previewLinkCard()
+                . $this->securityApp('environment') . $this->modeHistory->render(),
             'login'       => $this->securityApp('login'),
             'hardening'   => $this->checksCard($snapshot),
             'activity'    => $this->securityApp('activity'),
@@ -380,16 +383,16 @@ final class OperationsSecurityScreen
     /**
      * What a visitor is getting right now, in one line.
      *
-     * This row used to be "Maintenance: Off", which answered a question about one mode. With two
-     * modes that close the site (spec 101) the question an operator is actually asking here is
-     * whether the public can see it, and that has three answers.
+     * The question an operator is asking here is whether the public can see the site and write to
+     * it, so the answer is about visitors and not about the name of a mode.
      */
     private function publicSiteSummary(string $mode): string
     {
         return match ($mode) {
-            OperationsMode::MAINTENANCE => __('Visitors see the maintenance page', 'corex'),
-            OperationsMode::COMING_SOON => __('Visitors see the coming-soon page', 'corex'),
-            default                     => __('Open to visitors', 'corex'),
+            OperationsMode::MAINTENANCE  => __('Visitors see the maintenance page', 'corex'),
+            OperationsMode::COMING_SOON  => __('Visitors see the coming-soon page', 'corex'),
+            OperationsMode::FORMS_PAUSED => __('Open to visitors, forms closed', 'corex'),
+            default                      => __('Open to visitors', 'corex'),
         };
     }
 
@@ -470,15 +473,22 @@ final class OperationsSecurityScreen
             return $this->previewLinkNotice(substr($status, strlen('preview_')));
         }
 
+        if ($status === ModeChangeResult::SAVED) {
+            return $this->savedToast();
+        }
+
+        // A confirmation still owed and a blocked launch are said inside the mode panel, beside
+        // what they ask for.
         [$tone, $message] = match ($status) {
-            'saved'   => ['success', __('Operations mode updated.', 'corex')],
             // Distinct from 'saved' on purpose: nothing was written and nothing was logged, and a
             // success message over a change that did not happen teaches the operator that this
-            // notice means nothing — on the screen where it has to mean something.
-            'unchanged' => ['info', __('No change — the site was already in that mode.', 'corex')],
-            'blocked' => ['error', __('Production launch is blocked by readiness checks. Resolve them, or type PRODUCTION to override intentionally.', 'corex')],
-            'production_confirm' => ['warning', __('Production mode needs typed confirmation. Type PRODUCTION and try again.', 'corex')],
-            'confirm' => ['warning', __('That mode needs confirmation — tick the confirmation box and try again.', 'corex')],
+            // notice means nothing, on the screen where it has to mean something.
+            'unchanged' => ['info', __('No change: the site was already in that mode.', 'corex')],
+            'failed'  => ['error', sprintf(
+                /* translators: %s: the operations mode the site is still in. */
+                __('The mode was not changed: the site is still in %s. Try again.', 'corex'),
+                $this->currentModeLabel(),
+            )],
             'invalid' => ['error', __('That is not a valid operations mode.', 'corex')],
             'locked'  => ['error', $this->lockedNotice()],
             default   => ['', ''],
@@ -568,299 +578,75 @@ final class OperationsSecurityScreen
             . '</form>';
     }
 
-    /**
-     * The real operations-mode control: current mode + a capability + nonce-gated selector with a
-     * confirmation box for production/maintenance, plus the mode-specific warnings. Persisted by
-     * {@see OperationsModeStore}; applied by {@see OperationsModeController}. Never a fake switch.
-     */
-    private function modeCard(ReadinessSnapshot $snapshot): string
+    /** The mode panel, saying first when the environment and the declared mode are not the same. */
+    private function modePanelCard(ReadinessSnapshot $snapshot): string
     {
-        $current  = $this->store->current();
-        $env      = $this->modes->describe($current);
-        $declared = $this->store->isDeclared();
-        $blockers = $snapshot->blockingKeys();
-
-        // The mode the form is offering is the one selected, not the one the site is in. They
-        // differ when a submission came back for a missing confirmation: the block and the
-        // confirmation on screen are the proposed mode's, and the value submitted has to be too.
-        // A script used to move the select on load, which left a window — and the whole of the
-        // no-script path — in which ticking the box and submitting applied the wrong mode.
-        $proposed = $this->proposedMode($current);
-
-        $options = '';
-        foreach ($this->modes->offered($current) as $mode) {
-            $meta = $this->modes->describe($mode);
-            $options .= sprintf(
-                '<option value="%1$s"%2$s%3$s>%4$s</option>',
-                esc_attr($mode),
-                selected($mode, $proposed, false),
-                disabled(! $this->store->allows($mode), true, false),
-                esc_html($meta['label']),
-            );
-        }
-
-        $lock = $this->store->lock();
-        $inherited = match (true) {
-            $lock !== null => '<p class="corex-opsec__detail corex-opsec__mode-lock" data-corex-mode-lock>'
-                . esc_html(sprintf(
-                    /* translators: 1: where the environment is set, 2: environment name. */
-                    __('Locked: %1$s sets this site\'s environment to %2$s. Only the modes of that environment can be chosen here; change it where it is set.', 'corex'),
-                    $lock->source(),
-                    $lock->label(),
-                )) . '</p>',
-            ! $declared => '<p class="corex-opsec__detail">' . esc_html__('Inherited from the WordPress environment type — declare a mode to override it.', 'corex') . '</p>',
-            default => '',
-        };
-
-        // Nothing is being proposed while the selection is the mode the site has declared. The
-        // panel says so in one line and asks for nothing: it used to draw that mode's consequences
-        // and its confirmation beside a disabled button, a confirmation of a change that is not one.
-        //
-        // Declared, not merely current. A site that inherits its mode from the WordPress
-        // environment type has not stated one, and choosing that same mode states it — a change
-        // the store records (see OperationsModeStore::set()), so the form has to offer it.
-        $unchanged = $declared && $proposed === $current;
-
-        return '<section class="corex-surface corex-opsec__env is-' . esc_attr($env['tone']) . '">'
-            . '<p class="corex-admin__eyebrow">' . esc_html__('OPERATIONS MODE', 'corex') . '</p>'
-            . '<div class="corex-opsec__mode-now"><h2>' . esc_html($env['label']) . '</h2>'
-            . '<span class="corex-opsec__mode-pill">' . esc_html__('Current mode', 'corex') . '</span></div>'
-            // The one sentence about what this mode does. The summary and consequences below
-            // belong to a mode being proposed, and are never drawn for this one as well.
-            . '<p class="corex-opsec__detail">' . esc_html($env['detail']) . '</p>' . $inherited
-            . $this->cautions($current)
-            . '<form class="corex-opsec__mode-form" method="post" action="' . esc_url(admin_url('admin-post.php')) . '"'
-            . ' data-corex-mode-form data-current-mode="' . esc_attr($current) . '"'
-            . ' data-mode-declared="' . ($declared ? '1' : '0') . '">'
-            . '<input type="hidden" name="action" value="' . esc_attr(OperationsModeController::ACTION) . '" />'
-            . wp_nonce_field(OperationsModeController::ACTION, OperationsModeController::NONCE, true, false)
-            . '<div class="corex-opsec__mode-field">'
-            . '<label class="corex-opsec__mode-label" for="corex-mode-select">' . esc_html__('Change mode', 'corex') . '</label>'
-            // Both hooks: `data-corex-select` keeps the approved CoreX control (DECISIONS #141),
-            // and `data-corex-mode-select` is what the disclosure binds to. They compose because
-            // the upgrade keeps the native <select> as the submitted value and dispatches `change`
-            // on it — so a listener bound here still hears the custom control's selections.
-            . '<select id="corex-mode-select" name="corex_mode" data-corex-select data-corex-mode-select>'
-            . $options . '</select></div>'
-            . '<p class="corex-opsec__detail corex-opsec__mode-same" data-corex-mode-same' . ($unchanged ? '' : ' hidden') . '>'
-            . esc_html__('This is the mode the site is in. Choose another to see what changing to it would do.', 'corex') . '</p>'
-            . $this->modeBlocks($proposed, $current, $declared, $blockers)
-            // Enabled as rendered: without the script this button is the only way to propose a
-            // mode at all. The script disables it while the selection is the current mode.
-            . '<button type="submit" class="button button-primary" data-corex-mode-apply>'
-            . esc_html__('Apply mode', 'corex') . '</button>'
-            . '</form></section>';
+        return $this->environmentConflictNotice() . $this->modePanel->render(
+            $snapshot,
+            $this->asked('mode'),
+            $this->asked('corex_status'),
+            $this->askedList('corex_started'),
+        );
     }
 
     /**
-     * What the current mode leaves exposed or still asks of the operator — the warnings its one
-     * sentence does not already make. Drawn as cautions, apart from the informational lines.
+     * What a change of mode did: the mode the site is in now, read from the store and never from the
+     * address, and what became of its page cache (FR-004b). CoreX asks the cache plugin; it cannot
+     * see whether every page went. One that could not be asked stays on screen until dismissed.
      */
-    private function cautions(string $mode): string
+    private function savedToast(): string
     {
-        $items = '';
-        foreach ($this->modes->cautions($mode) as $caution) {
-            // The icon and the tone say "caution" to somebody looking. The hidden word says it to
-            // somebody listening, who would otherwise hear one more sentence in a list.
-            $items .= '<li><span class="dashicons dashicons-warning" aria-hidden="true"></span>'
-                . '<span><span class="screen-reader-text">' . esc_html__('Caution:', 'corex') . ' </span>'
-                . esc_html($caution) . '</span></li>';
+        /* translators: %s: operations mode. */
+        $sentence = sprintf(__('The site is now in %s.', 'corex'), $this->currentModeLabel());
+        $asked    = $this->cacheNames('corex_cache');
+        $failed   = $this->cacheNames('corex_cache_failed');
+
+        if ($asked !== '') {
+            /* translators: %s: the name of a page cache plugin. */
+            $sentence .= ' ' . sprintf(__('%s was asked to clear its page cache.', 'corex'), $asked);
+        }
+        if ($failed !== '') {
+            /* translators: %s: the name of a page cache plugin. */
+            $sentence .= ' ' . sprintf(__('The page cache of %s could not be cleared. Clear it there, or visitors may keep seeing the site as it was.', 'corex'), $failed);
         }
 
-        return $items === '' ? '' : '<ul class="corex-opsec__cautions">' . $items . '</ul>';
+        return '<div class="corex-toast corex-toast--' . ($failed === '' ? 'success" role="status"' : 'warning" role="alert" tabindex="-1" data-corex-toast-stays')
+            . ' data-corex-toast><p class="corex-toast__message">' . esc_html($sentence) . '</p>'
+            . '<button type="button" class="corex-toast__dismiss" data-corex-toast-dismiss aria-label="'
+            . esc_attr__('Dismiss', 'corex') . '">&times;</button></div>';
     }
 
-    /**
-     * The mode the form is currently offering to apply.
-     *
-     * `?mode=` when it names a real mode, otherwise whatever the site is in. The query argument is
-     * what makes the form work without JavaScript: a submission that fails for a missing
-     * confirmation redirects back proposing the same mode, and the confirmation it needs is then on
-     * screen. Read-only, so no nonce — it selects which description is visible and nothing else.
-     */
-    private function proposedMode(string $current): string
+    /** The product names of the page cache plugins an argument lists: only the ones CoreX knows. */
+    private function cacheNames(string $argument): string
     {
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only view state.
-        $requested = isset($_GET['mode']) ? sanitize_key(wp_unslash($_GET['mode'])) : '';
+        $known = array_filter($this->askedList($argument), static fn (string $key): bool => PageCachePurge::label($key) !== $key);
 
-        return in_array($requested, $this->modes->offered($current), true) ? $requested : $current;
+        return $known === [] ? '' : wp_sprintf_l('%l', array_map(PageCachePurge::label(...), array_values($known)));
     }
 
-    /**
-     * One block per mode: what it means, what follows from it, and the confirmation it needs.
-     *
-     * All of them are rendered and all but one hidden, rather than fetching the right one over REST when
-     * the selection changes. A fetch would add a route, a spinner and a failure mode to a form that
-     * has none of those, to save markup nobody is paying for.
-     *
-     * The inputs in hidden blocks are `disabled`, which is the part that matters: a disabled control
-     * is not submitted, so the server can never receive a confirmation belonging to a mode the
-     * operator did not choose. Hiding alone would still post the field.
-     *
-     * A block is a proposal, so a declared mode's own block is never the visible one: selecting the
-     * mode the site has declared proposes nothing, and there is nothing to describe or confirm. An
-     * inherited mode's block is offered, as the declaration it would be.
-     *
-     * No `<div>` inside a block. The form is one column, and the tests that read a block out of the
-     * page stop at the first closing one.
-     *
-     * @param list<string> $blockers Readiness blockers, for the production block.
-     */
-    private function modeBlocks(string $proposed, string $current, bool $declared, array $blockers): string
+    private function currentModeLabel(): string
     {
-        $blocks = '';
-
-        foreach ($this->disclosure->describeAll() as $described) {
-            $mode     = $described['mode'];
-            $isCurrent = $mode === $current;
-            $isActive  = $mode === $proposed && ! ($declared && $isCurrent);
-            $inert    = $isActive ? '' : ' disabled';
-
-            $label   = $this->modes->describe($mode)['label'];
-            $heading = $isCurrent
-                /* translators: %s: the name of the operations mode the site already follows, e.g. "Production". */
-                ? sprintf(__('Declaring %s', 'corex'), $label)
-                /* translators: %s: the name of an operations mode, e.g. "Coming soon". */
-                : sprintf(__('Switching to %s', 'corex'), $label);
-
-            $blocks .= '<div class="corex-opsec__mode-block" data-mode="' . esc_attr($mode) . '"'
-                . ($isActive ? '' : ' hidden') . '>'
-                . '<h3 class="corex-opsec__mode-heading">' . esc_html($heading) . '</h3>'
-                . '<p class="corex-opsec__detail">' . esc_html($described['summary']) . '</p>'
-                . $this->bulletList($described['consequences'])
-                . $this->moreAboutMode($described['reference'])
-                . $this->confirmationControl($described['confirmation'], $mode, $blockers, $inert)
-                . '</div>';
-        }
-
-        return $blocks;
+        return $this->modes->describe($this->store->current())['label'];
     }
 
-    /**
-     * How the mode works and how to leave it: true and worth having, and not what has to be read
-     * before every change. Closed until asked for.
-     *
-     * @param list<string> $reference
-     */
-    private function moreAboutMode(array $reference): string
+    /** A read-only argument of this address, set by a redirect to say what to show. */
+    private function asked(string $argument): string
     {
-        if ($reference === []) {
-            return '';
-        }
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display after a PRG redirect; it changes nothing.
+        $value = $_GET[$argument] ?? '';
 
-        return '<details class="corex-opsec__mode-more"><summary>'
-            . esc_html__('More about this mode', 'corex') . '</summary>'
-            . $this->bulletList($reference) . '</details>';
+        return is_string($value) ? sanitize_key(wp_unslash($value)) : '';
     }
 
-    /**
-     * @param list<string> $lines
-     */
-    private function bulletList(array $lines): string
+    /** @return list<string> */
+    private function askedList(string $argument): array
     {
-        $items = '';
-        foreach ($lines as $line) {
-            $items .= '<li>' . esc_html($line) . '</li>';
-        }
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only display after a PRG redirect; it changes nothing.
+        $value = $_GET[$argument] ?? '';
 
-        return $items === '' ? '' : '<ul class="corex-opsec__mode-consequences">' . $items . '</ul>';
-    }
-
-    /**
-     * The one confirmation this mode asks for — and nothing belonging to any other mode.
-     */
-    private function confirmationControl(
-        string $confirmation,
-        string $mode,
-        array $blockers,
-        string $inert,
-    ): string {
-        if ($confirmation === ModeDisclosure::CONFIRM_PHRASE) {
-            $gate = $blockers === []
-                ? esc_html__('Production launch is ready. Type PRODUCTION to confirm the live-mode change.', 'corex')
-                : sprintf(
-                    /* translators: %d: number of blocking readiness checks */
-                    esc_html(_n('%d blocking readiness check must be resolved or intentionally overridden by typing PRODUCTION.', '%d blocking readiness checks must be resolved or intentionally overridden by typing PRODUCTION.', count($blockers), 'corex')),
-                    count($blockers),
-                );
-
-            return '<label class="corex-opsec__mode-label" for="corex-production-confirm">'
-                . esc_html__('Production confirmation', 'corex') . '</label>'
-                . '<input id="corex-production-confirm" type="text" name="corex_confirm_phrase" value=""'
-                . ' autocomplete="off" placeholder="' . esc_attr__('Type PRODUCTION', 'corex') . '"' . $inert . ' />'
-                . '<p class="corex-opsec__detail">' . $gate . '</p>';
-        }
-
-        if ($confirmation === ModeDisclosure::CONFIRM_ACKNOWLEDGEMENT) {
-            // One field name for both modes that ask for it: only the proposed mode's block is
-            // enabled, so only its checkbox is ever submitted. The sentence is the mode's own —
-            // an acknowledgement that names the wrong consequence acknowledges nothing.
-            $sentence = $mode === OperationsMode::COMING_SOON
-                ? __('I understand visitors will see the coming-soon page instead of the site.', 'corex')
-                : __('I understand maintenance affects real visitors.', 'corex');
-
-            return '<label class="corex-opsec__mode-confirm">'
-                . '<input type="checkbox" name="corex_confirm" value="1"' . $inert . ' /> '
-                . esc_html($sentence) . '</label>';
-        }
-
-        return '';
-    }
-
-    /**
-     * The mode-change audit log (spec 065): the real recent history from {@see OperationsModeStore},
-     * or an honest empty state. No fabricated activity.
-     *
-     * Since spec 101 it also lists what was done to the preview link, as rows of their own: who
-     * created, regenerated or revoked it, and when. Never the link.
-     */
-    private function auditCard(): string
-    {
-        $history = $this->store->timeline(8);
-
-        if ($history === []) {
-            return '<section class="corex-surface corex-opsec__audit">'
-                . '<header class="corex-opsec__checks-head"><h2>' . esc_html__('Mode and preview link history', 'corex') . '</h2></header>'
-                . '<p class="corex-opsec__detail">' . esc_html__('No operations-mode changes recorded yet.', 'corex')
-                . '</p></section>';
-        }
-
-        $rows = '';
-        foreach ($history as $entry) {
-            $user = $entry['user'] > 0 ? get_userdata($entry['user']) : false;
-            $who  = $user ? $user->display_name : __('system', 'corex');
-            // The `> 0` guard is gone because `Instant` now owns that rule: a non-positive
-            // timestamp is an absence everywhere, not a check each call site remembers to make.
-            $when = $this->dateTime->format(
-                $entry['time'],
-                AdminDateTime::FULL,
-                __('Time not recorded', 'corex'),
-            );
-
-            $what = $entry['event'] !== ''
-                ? esc_html($this->eventLabel($entry['event']))
-                : '<code>' . esc_html($entry['from']) . '</code> &rarr; <code>' . esc_html($entry['to']) . '</code>';
-
-            $rows .= '<li class="corex-opsec__audit-row">'
-                . '<span class="corex-opsec__audit-change">' . $what . '</span>'
-                . '<span class="corex-opsec__audit-meta">' . esc_html($who) . ' · '
-                . $when->toHtml() . '</span></li>';
-        }
-
-        return '<section class="corex-surface corex-opsec__audit">'
-            . '<header class="corex-opsec__checks-head"><h2>' . esc_html__('Mode and preview link history', 'corex') . '</h2></header>'
-            . '<ul class="corex-opsec__audit-list">' . $rows . '</ul></section>';
-    }
-
-    /** The operator's words for an event the store records under a fixed name. */
-    private function eventLabel(string $event): string
-    {
-        return match ($event) {
-            OperationsModeStore::EVENT_PREVIEW_CREATED     => __('Preview link created', 'corex'),
-            OperationsModeStore::EVENT_PREVIEW_REGENERATED => __('Preview link regenerated', 'corex'),
-            OperationsModeStore::EVENT_PREVIEW_REVOKED     => __('Preview link revoked', 'corex'),
-            default                                        => $event,
-        };
+        return is_string($value)
+            ? array_values(array_filter(array_map(sanitize_key(...), explode(',', (string) wp_unslash($value)))))
+            : [];
     }
 
     /**

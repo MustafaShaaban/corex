@@ -49,7 +49,7 @@ it('renders a distinct notice for a change that did not happen', function () {
         ->and($unchanged)->not->toBe($saved)
         // It must not claim an update, and it must not read as an error either — nothing went
         // wrong, nothing happened.
-        ->and($unchanged)->not->toContain('updated')
+        ->and($unchanged)->not->toContain('The site is now in')
         ->and($unchanged)->toContain('already in that mode');
 });
 
@@ -60,7 +60,7 @@ it('still reports a real change as saved', function () {
     $saved = renderNotice($screen);
     unset($_GET['corex_status']);
 
-    expect($saved)->toContain('updated');
+    expect($saved)->toContain('The site is now in')->toContain('role="status"');
 });
 
 /**

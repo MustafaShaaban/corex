@@ -36,7 +36,7 @@ final class OperationsModeStore
 {
     public const OPTION = 'corex_operations_mode';
     private const LOG    = 'corex_operations_mode_log';
-    private const MAX_LOG = 20;
+    public const MAX_LOG = 20;
 
     public const EVENT_PREVIEW_CREATED     = 'preview_link_created';
     public const EVENT_PREVIEW_REGENERATED = 'preview_link_regenerated';
@@ -124,8 +124,11 @@ final class OperationsModeStore
      * it moves the site from following `wp_get_environment_type()` to stating its own position,
      * which is exactly the transition an operator later wants to find in this log. Hence the
      * `isDeclared()` term rather than a bare `$from === $to`.
+     *
+     * @param list<array{key:string,label:string}> $overridden The checks a launch went ahead over
+     *                                                         (spec 124, FR-006).
      */
-    public function set(string $mode, int $userId): string
+    public function set(string $mode, int $userId, array $overridden = []): string
     {
         $from = $this->current();
         $to   = $this->modes->normalize($mode);
@@ -135,9 +138,15 @@ final class OperationsModeStore
         }
 
         LoadedOptions::store(self::OPTION, $to);
-        $this->appendLog($from, $to, $userId);
+        if (! $this->isDeclared() || $this->current() !== $to) {
+            // WordPress did not keep it: no history row and no announcement for a change that did not happen.
+            return $this->current();
+        }
+
+        $overridden = self::namedChecks($overridden);
+        $this->appendLog($from, $to, $userId, $overridden);
         // For the activity log, which the Insights security card reads (spec 114, US-SAFE-13).
-        do_action('corex_operations_mode_changed', $from, $to, $userId);
+        do_action('corex_operations_mode_changed', $from, $to, $userId, $overridden);
 
         return $to;
     }
@@ -158,9 +167,10 @@ final class OperationsModeStore
 
     /**
      * Everything in the log, newest first: mode changes and events together. A mode change has an
-     * empty `event`; an event has empty `from` and `to`.
+     * empty `event`; an event has empty `from` and `to`. `overridden` names the checks a launch
+     * went ahead over, and is empty for everything else.
      *
-     * @return list<array{time:int,user:int,from:string,to:string,event:string}>
+     * @return list<array{time:int,user:int,from:string,to:string,event:string,overridden:list<array{key:string,label:string}>}>
      */
     public function timeline(int $limit = self::MAX_LOG): array
     {
@@ -180,6 +190,7 @@ final class OperationsModeStore
                 'from'  => (string) ($entry['from'] ?? ''),
                 'to'    => (string) ($entry['to'] ?? ''),
                 'event' => (string) ($entry['event'] ?? ''),
+                'overridden' => self::namedChecks($entry['overridden'] ?? []),
             ];
         }
 
@@ -215,13 +226,33 @@ final class OperationsModeStore
         return array_slice(array_reverse($entries), 0, max(1, $limit));
     }
 
-    private function appendLog(string $from, string $to, int $userId): void
+    /** @param list<array{key:string,label:string}> $overridden */
+    private function appendLog(string $from, string $to, int $userId, array $overridden): void
     {
-        $this->append(['time' => time(), 'user' => $userId, 'from' => $from, 'to' => $to]);
+        $row = ['time' => time(), 'user' => $userId, 'from' => $from, 'to' => $to];
+
+        $this->append($overridden === [] ? $row : [...$row, 'overridden' => $overridden]);
     }
 
     /**
-     * @param array<string,int|string> $row
+     * The key and name of each check, dropping whatever a stored row holds that is not one.
+     *
+     * @return list<array{key:string,label:string}>
+     */
+    private static function namedChecks(mixed $checks): array
+    {
+        $named = [];
+        foreach (is_array($checks) ? $checks : [] as $check) {
+            if (is_array($check) && is_string($check['key'] ?? null) && $check['key'] !== '') {
+                $named[] = ['key' => $check['key'], 'label' => (string) ($check['label'] ?? $check['key'])];
+            }
+        }
+
+        return $named;
+    }
+
+    /**
+     * @param array<string,mixed> $row
      */
     private function append(array $row): void
     {

@@ -12,12 +12,12 @@ defined('ABSPATH') || exit;
 
 /**
  * Pure model for the CoreX Operations Mode (spec 065). The operations mode is a real, operator-declared
- * state (persisted by {@see OperationsModeStore}) — distinct from `wp_get_environment_type()`, which is
+ * state (persisted by {@see OperationsModeStore}), distinct from `wp_get_environment_type()`, which is
  * the default when no mode has been declared. This model owns the truthful metadata for each mode:
  * label, tone, description, the warnings the mode implies, whether changing to it needs confirmation
  * (production, maintenance and coming soon do), and whether it changes public behaviour (maintenance
  * and coming soon do). WordPress-free, so it is unit-testable. It NEVER changes site behaviour itself
- * — the boundary does, safely and reversibly.
+ * (the boundary does, safely and reversibly).
  *
  * Forms paused (spec 124) is the sixth: the site stays open and every public submission is refused,
  * by the same gate that refuses them in Maintenance ({@see PublicSubmissionGuard}).
@@ -51,20 +51,14 @@ final class OperationsMode
     }
 
     /**
-     * The modes the mode chooser offers, in the order it has offered them since spec 101.
-     *
-     * Forms paused is held back until spec 124's slice 8 draws the mode cards, so the screen does not
-     * change before its design is approved; it can be chosen from the command line meanwhile. A site
-     * already in it is offered it, so the chooser shows the mode in force and never proposes another
-     * in its place.
+     * The modes the mode chooser offers: every mode since spec 124 drew the mode cards. The current
+     * mode is still accepted, for a caller written when one mode was offered only to a site in it.
      *
      * @return list<string>
      */
     public function offered(string $current = ''): array
     {
-        $offered = [self::DEVELOPMENT, self::STAGING, self::PRODUCTION, self::MAINTENANCE, self::COMING_SOON];
-
-        return $current === self::FORMS_PAUSED ? [...$offered, self::FORMS_PAUSED] : $offered;
+        return $this->all();
     }
 
     public function isValid(string $mode): bool
@@ -96,6 +90,19 @@ final class OperationsMode
         return in_array($mode, [self::MAINTENANCE, self::COMING_SOON, self::FORMS_PAUSED], true);
     }
 
+    /** What a mode means for the public in two or three words, for its card. */
+    public function standing(string $mode): string
+    {
+        return match ($this->normalize($mode)) {
+            self::DEVELOPMENT  => __('Being built', 'corex'),
+            self::STAGING      => __('For review', 'corex'),
+            self::COMING_SOON  => __('Not open yet', 'corex'),
+            self::FORMS_PAUSED => __('Open, forms closed', 'corex'),
+            self::MAINTENANCE  => __('Closed to visitors', 'corex'),
+            default            => _x('Live', 'the standing of a site open to everyone', 'corex'),
+        };
+    }
+
     /**
      * @return array{mode:string,label:string,tone:string,detail:string}
      */
@@ -106,44 +113,43 @@ final class OperationsMode
                 'mode'   => self::DEVELOPMENT,
                 'label'  => __('Development', 'corex'),
                 'tone'   => self::TONE_INFO,
-                // Said as it is since spec 113: a development site keeps its email (spec 118).
-                'detail' => __('Not a live site. Email is kept in Email Studio instead of being sent.', 'corex'),
+                'detail' => __('For building the site. The public can still open it; search engines are kept out.', 'corex'),
             ],
             self::STAGING => [
                 'mode'   => self::STAGING,
                 'label'  => __('Staging', 'corex'),
                 'tone'   => self::TONE_WARNING,
-                'detail' => __('Pre-production. Email is kept in Email Studio unless a mail provider and live delivery are set.', 'corex'),
+                'detail' => __('For reviewing changes before they go live. The public can still open it; search engines are kept out.', 'corex'),
             ],
             self::FORMS_PAUSED => [
                 'mode'   => self::FORMS_PAUSED,
                 'label'  => __('Forms paused', 'corex'),
                 'tone'   => self::TONE_WARNING,
-                'detail' => __('The site stays open; every form refuses new submissions until you switch back. Signed-in administrators can still submit.', 'corex'),
+                'detail' => __('The site stays open, but every form refuses visitors until you switch back.', 'corex'),
             ],
             self::MAINTENANCE => [
                 'mode'   => self::MAINTENANCE,
                 'label'  => __('Maintenance', 'corex'),
                 'tone'   => self::TONE_DANGER,
-                'detail' => __('Visitors see a maintenance notice; signed-in administrators keep full access.', 'corex'),
+                'detail' => __('Visitors see the maintenance page. Administrators keep using the site.', 'corex'),
             ],
             self::COMING_SOON => [
                 'mode'   => self::COMING_SOON,
                 'label'  => __('Coming soon', 'corex'),
                 'tone'   => self::TONE_WARNING,
-                'detail' => __('Visitors see the coming-soon page; anyone signed in who can edit posts sees the real site.', 'corex'),
+                'detail' => __('Visitors see the coming-soon page. People who can edit posts see the real site.', 'corex'),
             ],
             default => [
                 'mode'   => self::PRODUCTION,
                 'label'  => __('Production', 'corex'),
                 'tone'   => self::TONE_SUCCESS,
-                'detail' => __('Live environment — changes affect real visitors.', 'corex'),
+                'detail' => __('The real site, open to everyone. Every change reaches your visitors.', 'corex'),
             ],
         };
     }
 
     /**
-     * The mode-specific warnings an operator should see. Real, advisory guidance — not a fabricated
+     * The mode-specific warnings an operator should see. Real, advisory guidance, not a fabricated
      * status.
      *
      * @return list<string>
@@ -152,15 +158,14 @@ final class OperationsMode
     {
         return match ($this->normalize($mode)) {
             self::DEVELOPMENT => [
-                __('Transactional email and analytics should be suppressed or pointed at test accounts.', 'corex'),
+                __('The public can still open this site. Search engines are kept out.', 'corex'),
             ],
             self::STAGING => [
-                __('Double-check email recipients and third-party integrations before any test send.', 'corex'),
                 ...$this->cautions(self::STAGING),
             ],
             self::MAINTENANCE => [
                 __('The public site shows a maintenance notice. Switch back to production to restore it.', 'corex'),
-                __('You keep full admin access while signed in — you cannot lock yourself out.', 'corex'),
+                __('You keep full admin access while signed in, so you cannot lock yourself out.', 'corex'),
             ],
             self::COMING_SOON => [
                 __('The public site shows the coming-soon page, and every other address is redirected to it. Switch to production to open the site.', 'corex'),
@@ -177,8 +182,7 @@ final class OperationsMode
 
     /**
      * The warnings that say something {@see describe()}'s detail does not: what the mode leaves
-     * exposed, or what the operator still has to do. Shown under the current mode, where a warning
-     * that restates the detail is the same sentence twice.
+     * exposed, or what the operator still has to do.
      *
      * @return list<string>
      */
@@ -186,10 +190,10 @@ final class OperationsMode
     {
         return match ($this->normalize($mode)) {
             self::STAGING => [
-                __('Search engines should be discouraged from indexing this environment.', 'corex'),
+                __('External services still receive real requests unless you have pointed them elsewhere.', 'corex'),
             ],
             self::COMING_SOON => [
-                __('Published content can still be read through the REST API. Keep anything that must stay private in draft.', 'corex'),
+                __('Published content can still be read through the REST API. Keep anything private in draft.', 'corex'),
             ],
             default => [],
         };

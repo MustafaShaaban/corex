@@ -9,7 +9,8 @@ slices, and there is no separate plan or task file.
 
 **Status**: Slices 1 to 7 merged (#463, #465 to #469, #482). The designs of slices 8 to 11 were approved by the owner on
 2026-12-22 (DECISIONS #772). Slice 10 is merged with pull request #569
-(`design/handoffs/spec-124-slice-10-login-protection.md`).
+(`design/handoffs/spec-124-slice-10-login-protection.md`). Slice 8 is built and waits for its reviews
+(`design/handoffs/spec-124-slice-8-modes.md`).
 
 **Input**: Release R3.8 of the CoreX revamp, eleven stories approved under the owner's 2026-10-21 mandate:
 US-OPS-01, US-OPS-02, US-OPS-05, US-OPS-06, US-OPS-07, US-SEC-01, US-SEC-02, US-SEC-03, US-SEC-07, US-SEC-10 and
@@ -107,8 +108,8 @@ Production: gone, and Settings > Reading unchanged.
 **Acceptance Scenarios**:
 
 1. **Given** Production, **When** the owner opens Environment & Maintenance, **Then** "What this mode does" lists
-   Email Delivered, Form submissions Accepted, Search engines Allowed (unless Settings > Reading discourages them),
-   Analytics "None collected by CoreX".
+   Email "Sent", Form submissions "Accepted", Search engines "Allowed" (unless Settings > Reading asks them to stay
+   away), Analytics "CoreX collects none".
 2. **Given** Production, **When** Staging is selected and not applied, **Then** Staging's four rows are shown and
    nothing is applied.
 3. **Given** Development, **When** a signed-out visitor opens any public page, **Then** it carries a robots `noindex`
@@ -472,4 +473,4 @@ Slices 7 to 11: their screens measured at 1280px and 375px, light and dark, both
 `PublicSubmissionPause`, `PublicSubmissionGuard`, `ModeRobots` and the two visitor-message value classes read right
 and port into slices 1, 2 and 9 with tests written first. Its `MailGate::decideIn()` extraction is behaviour-neutral
 and may be used for the notice of slice 7 as a display query only. Its launch path (`ProductionLaunchService`,
-`ModeChangeService`) is broken and is rewritten in slice 8.
+`ModeChangeService`) was broken and was not ported: slice 8 wrote it again.

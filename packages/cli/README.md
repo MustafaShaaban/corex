@@ -262,11 +262,14 @@ The same change the Operations & Security screen makes, by the same rules: both 
 |---|---|---|
 | `development`, `staging` | nothing | — |
 | `coming-soon`, `forms-paused`, `maintenance` | `--acknowledge` | nothing changes, exit 1 |
-| `production` | `--phrase=PRODUCTION` and `--user=<login>` | nothing changes, exit 1 |
+| `production`, nothing blocks going live | `--phrase=PRODUCTION` and `--user=<login>` | nothing changes, exit 1 |
+| `production`, a check blocks going live | `--phrase="GO LIVE ANYWAY"` and `--user=<login>` | nothing changes, exit 1, and the checks are named |
 
 - **Exit codes.** 0 when the site is in the mode asked for afterwards, including when it already
   was — a deploy script that sets the mode on every run does not fail on its second. 1 for
   everything else: a confirmation not given, a mode that does not exist, a launch that was blocked.
+- **Going live over a blocker** is recorded in the history and the activity log with the checks that were
+  skipped. `GO LIVE ANYWAY` is refused while nothing blocks: it then asks for `PRODUCTION`.
 - **`--user`.** The change is recorded in the mode history against the user WP-CLI runs as. Without
   `--user` that is nobody, and the history shows "system". Going live refuses to be recorded
   against nobody.

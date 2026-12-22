@@ -21,12 +21,13 @@ use Corex\Operations\OperationResult;
  * being enforced. So the controller and the command both hand a {@see ModeChangeRequest} to this
  * service and report what comes back; neither decides anything.
  *
- * The rules are the ones the controller already had, moved here unaltered:
+ * The rules:
  *
  * - an unknown mode is refused;
  * - a mode a lock does not allow is refused (spec 113);
- * - production is a launch — it needs its typed phrase and goes through
- *   {@see ProductionLaunchService}, which evaluates readiness and records the override;
+ * - production is a launch: readiness is evaluated at submit, a clean site needs one typed phrase
+ *   and a blocked one another, and {@see ProductionLaunchService} records what was overridden
+ *   (spec 124, FR-005 and FR-006);
  * - a mode that needs an acknowledgement is not applied without one;
  * - applying the mode already declared changes nothing and is reported as such;
  * - leaving Coming soon, by any route, removes the preview link (spec 101, FR-012a).
@@ -86,32 +87,77 @@ final class ModeChangeService
 
         $applied = $this->store->set($request->mode, $request->actorId);
 
-        return $wasAlreadyInForce
-            ? ModeChangeResult::unchanged($applied)
-            : ModeChangeResult::saved($applied);
+        if ($wasAlreadyInForce) {
+            return ModeChangeResult::unchanged($applied);
+        }
+
+        return $this->kept($request->mode) ? ModeChangeResult::saved($applied) : ModeChangeResult::failed($request->mode);
     }
 
     private function launchProduction(ModeChangeRequest $request): ModeChangeResult
     {
-        // Readiness is evaluated before the phrase is checked, as the controller did it. The
-        // evaluation announces itself, which is what lets the Notification Center reconcile
-        // readiness warnings — so a submit that still owes the phrase refreshes them too.
-        $snapshot = $this->readiness->fromCurrentSite($request->now);
-        $preview  = $this->productionLaunch->preview($snapshot, $request->actorId, $request->now);
+        // A live site told to go live has nothing to launch, whatever its checks say today: a deploy
+        // script that sets the mode on every run must not start failing when a check does.
+        if ($this->store->current() === OperationsMode::PRODUCTION && $this->store->isDeclared()) {
+            return ModeChangeResult::unchanged(OperationsMode::PRODUCTION);
+        }
 
-        if ($request->phrase !== ProductionLaunchService::REQUIRED_PHRASE) {
+        // Evaluated at submit, and before the phrase is checked: the evaluation announces itself,
+        // which is what lets the Notification Center reconcile readiness warnings, so a submit that
+        // still owes the phrase refreshes them too.
+        $snapshot = $this->readiness->fromCurrentSite($request->now);
+        $blockers = $snapshot->blockers();
+        $started  = self::unseen($blockers, $request->seenBlockers);
+
+        if ($started !== [] || ($blockers !== [] && $request->phrase !== ProductionLaunchService::OVERRIDE_PHRASE)) {
+            return ModeChangeResult::blocked(OperationsMode::PRODUCTION, $blockers, $started);
+        }
+
+        if ($request->phrase !== ProductionLaunchService::phraseFor($snapshot)) {
             return ModeChangeResult::needsPhrase(OperationsMode::PRODUCTION);
         }
 
-        $result = $this->productionLaunch->apply(new ProductionLaunchRequest(
+        $preview = $this->productionLaunch->preview($snapshot, $request->actorId, $request->now);
+        $result  = $this->productionLaunch->apply(new ProductionLaunchRequest(
             snapshot: $snapshot,
             actorId: $request->actorId,
             now: $request->now,
             override: new ProductionLaunchOverride($preview->confirmation, $request->phrase),
         ));
 
-        return $result->state === OperationResult::STATE_COMPLETED
-            ? ModeChangeResult::saved(OperationsMode::PRODUCTION)
-            : ModeChangeResult::blocked(OperationsMode::PRODUCTION);
+        if ($result->state !== OperationResult::STATE_COMPLETED) {
+            return ModeChangeResult::blocked(OperationsMode::PRODUCTION, $blockers);
+        }
+
+        return $this->kept(OperationsMode::PRODUCTION)
+            ? ModeChangeResult::saved(OperationsMode::PRODUCTION, $blockers)
+            : ModeChangeResult::failed(OperationsMode::PRODUCTION);
+    }
+
+    /** Whether the site is now in the mode, asked of the store: a write WordPress refused changed nothing. */
+    private function kept(string $mode): bool
+    {
+        return $this->store->isDeclared() && $this->store->current() === $mode;
+    }
+
+    /**
+     * The blockers the person was not shown. Agreeing to skip one check is not agreeing to skip
+     * another that started to fail while they were typing.
+     *
+     * @param list<array{key:string,label:string,url:string}> $blockers
+     * @param list<string>|null                               $seen
+     *
+     * @return list<array{key:string,label:string,url:string}>
+     */
+    private static function unseen(array $blockers, ?array $seen): array
+    {
+        if ($seen === null) {
+            return [];
+        }
+
+        return array_values(array_filter(
+            $blockers,
+            static fn (array $blocker): bool => ! in_array($blocker['key'], $seen, true),
+        ));
     }
 }

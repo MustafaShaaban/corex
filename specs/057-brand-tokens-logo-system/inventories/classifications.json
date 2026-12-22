@@ -3,7 +3,7 @@
   "authority": "theme/theme.json",
   "summary": {
     "definitions": 110,
-    "consumer_records": 1564,
+    "consumer_records": 1573,
     "retained": 89,
     "added": 10,
     "aliased": 11,
@@ -705,6 +705,7 @@
       ],
       "properties": [
         "--corex-admin-action",
+        "--corex-admin-action-hover",
         "--corex-admin-action-subtle",
         "--corex-admin-border",
         "--corex-admin-border-soft",
@@ -723,6 +724,7 @@
         "--corex-admin-font-sm",
         "--corex-admin-font-xs",
         "--corex-admin-letter-wide",
+        "--corex-admin-link",
         "--corex-admin-measure",
         "--corex-admin-radius-md",
         "--corex-admin-radius-pill",
@@ -743,7 +745,9 @@
         "--corex-admin-text",
         "--corex-admin-text-muted",
         "--corex-admin-text-subtle",
+        "--corex-admin-touch-target",
         "--corex-admin-warning",
+        "--corex-admin-warning-soft",
         "--wp--preset--font-size--small"
       ]
     },

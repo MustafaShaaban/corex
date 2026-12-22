@@ -31,7 +31,8 @@ The home path with nothing on it that WordPress acts on. `/?utm_source=launch` i
 ## Turn it on and off
 
 Open **CoreX → Operations & Security → Environment & Maintenance**, choose **Coming soon**, tick
-the acknowledgement, and apply. To launch, choose **Production** and type `PRODUCTION`.
+the acknowledgement, and apply. To launch, choose **Production** and type `PRODUCTION`, or
+`GO LIVE ANYWAY` when a launch check still blocks it.
 
 From the command line:
 

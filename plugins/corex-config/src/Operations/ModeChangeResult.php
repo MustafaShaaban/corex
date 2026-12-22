@@ -31,11 +31,14 @@ final readonly class ModeChangeResult
     /** Production needs its typed phrase, which was absent or wrong. Nothing was written. */
     public const NEEDS_PHRASE = 'production_confirm';
 
-    /** The production launch was refused by the launch service. */
+    /** Checks block the launch and its override phrase was not typed. Nothing was written. */
     public const BLOCKED = 'blocked';
 
     /** A lock (`.env`, the network or the `corex_app_env` option) does not allow the mode. Nothing was written. */
     public const LOCKED = 'locked';
+
+    /** WordPress did not keep the change: the site is still in the mode it was in. */
+    public const FAILED = 'failed';
 
     /** The mode is not one the framework knows. Nothing was written. */
     public const INVALID = 'invalid';
@@ -44,12 +47,21 @@ final readonly class ModeChangeResult
         public string $status,
         public string $applied = '',
         public string $proposed = '',
+        /** The phrase a refused launch still needs, or '' when no phrase is owed. */
+        public string $phrase = '',
+        /** @var list<array{key:string,label:string,url:string}> The checks that blocked a refused launch. */
+        public array $blockers = [],
+        /** @var list<array{key:string,label:string,url:string}> The blockers the person had not been shown. */
+        public array $startedBlocking = [],
+        /** @var list<array{key:string,label:string,url:string}> The blockers a launch went ahead over. */
+        public array $overridden = [],
     ) {
     }
 
-    public static function saved(string $mode): self
+    /** @param list<array{key:string,label:string,url:string}> $overridden */
+    public static function saved(string $mode, array $overridden = []): self
     {
-        return new self(self::SAVED, applied: $mode);
+        return new self(self::SAVED, applied: $mode, overridden: $overridden);
     }
 
     public static function unchanged(string $mode): self
@@ -64,17 +76,32 @@ final readonly class ModeChangeResult
 
     public static function needsPhrase(string $mode): self
     {
-        return new self(self::NEEDS_PHRASE, proposed: $mode);
+        return new self(self::NEEDS_PHRASE, proposed: $mode, phrase: ProductionLaunchService::REQUIRED_PHRASE);
     }
 
-    public static function blocked(string $mode): self
+    /**
+     * @param list<array{key:string,label:string,url:string}> $blockers
+     * @param list<array{key:string,label:string,url:string}> $startedBlocking
+     */
+    public static function blocked(string $mode, array $blockers = [], array $startedBlocking = []): self
     {
-        return new self(self::BLOCKED, applied: $mode);
+        return new self(
+            self::BLOCKED,
+            proposed: $mode,
+            phrase: ProductionLaunchService::OVERRIDE_PHRASE,
+            blockers: $blockers,
+            startedBlocking: $startedBlocking,
+        );
     }
 
     public static function locked(string $mode): self
     {
         return new self(self::LOCKED, proposed: $mode);
+    }
+
+    public static function failed(string $mode): self
+    {
+        return new self(self::FAILED, proposed: $mode);
     }
 
     public static function invalid(): self

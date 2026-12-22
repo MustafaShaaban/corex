@@ -49,6 +49,12 @@ description, which now names a guide.
 Lockouts panel and the Overview's words for login protection, about 110 strings. Recovery is الاسترداد. Off is معطّل,
 as on every other CoreX screen (the drawing had متوقف).
 
+**Added 2026-12-22 (spec 124 slice 8).** `# Drafted 2026-12-22 (spec 124 slice 8)`: the mode panel, the mode history,
+the Setup Wizard's launch step and the activity entry for an override, 77 strings. The two phrases `PRODUCTION` and
+`GO LIVE ANYWAY` stay in English, since they are typed. Two words keep the rendering other screens already have, not
+the drawing's: Analytics is الإحصاءات (the drawing had التحليلات) and "Not open yet" is لم يُفتح بعد (the drawing had
+لم يُفتتح بعد).
+
 <details>
 <summary>The 825 originals, by the plug-in or add-on that asks for them</summary>
 

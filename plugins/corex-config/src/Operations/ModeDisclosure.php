@@ -15,7 +15,7 @@ defined('ABSPATH') || exit;
  *
  * One answer, three consumers: the server renders the block this describes, the client swaps
  * between blocks using the same description, and the controller validates against it. Before this,
- * the form rendered *every* confirmation for *every* mode — a site in Development still showed the
+ * the form rendered *every* confirmation for *every* mode: a site in Development still showed the
  * "Type PRODUCTION" field and the "I understand maintenance affects real visitors" checkbox. Being
  * asked to acknowledge consequences that cannot occur teaches an operator that confirmations are
  * noise, which is the lesson that makes them dangerous when they are real.
@@ -26,7 +26,7 @@ defined('ABSPATH') || exit;
  * the services that own them; this only says which questions belong to which mode.
  *
  * `OperationsMode::requiresConfirmation()` already knew that production and maintenance need a
- * confirmation. What it could not say is **which** confirmation — and that distinction is the whole
+ * confirmation. What it could not say is **which** confirmation, and that distinction is the whole
  * defect: two different questions had collapsed into one boolean, so both fields were rendered
  * whenever either applied.
  */
@@ -46,7 +46,7 @@ final class ModeDisclosure
     }
 
     /**
-     * Which confirmation this mode requires — the question, not merely whether there is one.
+     * Which confirmation this mode requires: the question, not merely whether there is one.
      */
     public function confirmationFor(string $mode): string
     {
@@ -77,16 +77,14 @@ final class ModeDisclosure
      * `Retry-After`, and admin, cron, AJAX and REST contexts are never intercepted. The coming-soon
      * lines are the rows of {@see ComingSoonDecision}, in the operator's words.
      *
-     * `consequences` is what a switch changes for visitors and for people signed in — what the
-     * operator is agreeing to. `reference` is how the mode works and how to leave it: true, worth
-     * having, and not something to read before every change.
+     * `summary` is the sentence of the mode's card ({@see OperationsMode::describe()}), and
+     * `consequences` what a switch means beyond it: what the operator is agreeing to.
      *
      * @return array{
      *     mode: string,
      *     confirmation: string,
      *     summary: string,
-     *     consequences: list<string>,
-     *     reference: list<string>
+     *     consequences: list<string>
      * }
      */
     public function describe(string $mode): array
@@ -96,9 +94,8 @@ final class ModeDisclosure
         return [
             'mode'         => $mode,
             'confirmation' => $this->confirmationFor($mode),
-            'summary'      => $this->summary($mode),
+            'summary'      => $this->modes->describe($mode)['detail'],
             'consequences' => $this->consequences($mode),
-            'reference'    => $this->reference($mode),
         ];
     }
 
@@ -106,7 +103,7 @@ final class ModeDisclosure
      * The description of every mode the chooser offers ({@see OperationsMode::offered()}), for the
      * renderer that draws all of them and hides the inactive ones.
      *
-     * @return list<array{mode:string,confirmation:string,summary:string,consequences:list<string>,reference:list<string>}>
+     * @return list<array{mode:string,confirmation:string,summary:string,consequences:list<string>}>
      */
     public function describeAll(): array
     {
@@ -116,30 +113,17 @@ final class ModeDisclosure
         );
     }
 
-    private function summary(string $mode): string
+    /**
+     * The sentence the operator ticks: what will happen to visitors, in the operator's own voice.
+     * '' for a mode that asks for no tick.
+     */
+    public function acknowledgement(string $mode): string
     {
         return match ($mode) {
-            OperationsMode::DEVELOPMENT => __(
-                'For building. Debugging aids may be visible, and the site is not presented as finished.',
-                'corex',
-            ),
-            OperationsMode::STAGING => __(
-                'For review. The site behaves like production but is not the live one.',
-                'corex',
-            ),
-            OperationsMode::PRODUCTION => __(
-                'Live. Real visitors, real data, and real consequences for mistakes.',
-                'corex',
-            ),
-            OperationsMode::MAINTENANCE => __(
-                'Closed to visitors while you work. Administrators keep working normally.',
-                'corex',
-            ),
-            OperationsMode::COMING_SOON => __(
-                'Not open yet. Visitors see the coming-soon page while the site is built behind it.',
-                'corex',
-            ),
-            default => '',
+            OperationsMode::COMING_SOON  => __('I understand visitors will see the coming-soon page instead of the site.', 'corex'),
+            OperationsMode::FORMS_PAUSED => __('I understand every form will refuse visitors.', 'corex'),
+            OperationsMode::MAINTENANCE  => __('I understand visitors will see the maintenance page instead of the site.', 'corex'),
+            default                      => '',
         };
     }
 
@@ -148,49 +132,24 @@ final class ModeDisclosure
      */
     private function consequences(string $mode): array
     {
-        return match ($mode) {
-            OperationsMode::DEVELOPMENT => [
-                __('The site remains publicly reachable — this mode does not hide it.', 'corex'),
-                __('Readiness blockers are reported but not enforced.', 'corex'),
-            ],
-            OperationsMode::STAGING => [
-                __('Search engines should be discouraged from indexing this site.', 'corex'),
-                __('External services still receive real requests unless you have pointed them elsewhere.', 'corex'),
-            ],
-            OperationsMode::PRODUCTION => [
-                __('Readiness blockers must be resolved, or overridden deliberately by typing the confirmation phrase.', 'corex'),
-            ],
-            OperationsMode::MAINTENANCE => [
-                __('Visitors who are not signed in receive a maintenance page with a 503 status.', 'corex'),
-                __('Public form submissions are closed: forms, flows, newsletter sign-ups, booking requests, job applications and account registration are refused, and nothing is stored or mailed.', 'corex'),
-                __('The admin, sign-in and password reset stay open. Signed-in administrators continue to use the site normally and can still submit a form to test it.', 'corex'),
-                __('WordPress’s own comment form is not closed: it follows the site’s discussion settings.', 'corex'),
-            ],
-            OperationsMode::COMING_SOON => [
-                __('Visitors receive the coming-soon page at the home address with a 200 status. Every other address answers with a temporary redirect to it.', 'corex'),
-                __('Anyone signed in who can edit posts is served the real site. Signed-in users who cannot are treated as visitors.', 'corex'),
-            ],
-            default => [],
-        };
-    }
+        $refused = __('Forms, newsletter sign-ups, booking requests, job applications and registration are refused. Nothing is stored or emailed.', 'corex');
 
-    /**
-     * @return list<string>
-     */
-    private function reference(string $mode): array
-    {
         return match ($mode) {
+            OperationsMode::STAGING => $this->modes->cautions($mode),
             OperationsMode::PRODUCTION => [
-                __('The change is recorded in the mode history with your name against it.', 'corex'),
-            ],
-            OperationsMode::MAINTENANCE => [
-                __('Apart from public submissions, the REST API, AJAX, cron, and wp-admin are never intercepted.', 'corex'),
-                __('Recovery: change the mode back here, or run the recovery command if you cannot reach this screen.', 'corex'),
+                __('The change is recorded in the history with your name.', 'corex'),
             ],
             OperationsMode::COMING_SOON => [
-                __('The admin, the login page, the REST API, AJAX and cron are never intercepted, and robots.txt is served normally.', 'corex'),
-                __('A preview link, if you create one, shows the real site to whoever opens it, with no access to the admin. It is removed when the site leaves this mode.', 'corex'),
-                __('To leave: change the mode here, or run wp corex mode set if you cannot reach this screen. Opening the site to the public is the Production switch, with its own confirmation.', 'corex'),
+                __('Every other address sends visitors to the coming-soon page.', 'corex'),
+                ...$this->modes->cautions($mode),
+            ],
+            OperationsMode::FORMS_PAUSED => [
+                $refused,
+                __('Sign-in, password reset and WordPress comments keep working. A signed-in administrator can still submit.', 'corex'),
+            ],
+            OperationsMode::MAINTENANCE => [
+                $refused,
+                __('The admin, sign-in and password reset stay open.', 'corex'),
             ],
             default => [],
         };

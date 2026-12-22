@@ -12,6 +12,7 @@ defined('ABSPATH') || exit;
 
 use Corex\Access\AbilityCheck;
 use Corex\Access\CorexAbility;
+use Corex\Config\Operations\ModePanel;
 use Corex\Config\Operations\OperationsMode;
 use Corex\Config\Operations\OperationsModeController;
 use Corex\Config\Operations\OperationsModeStore;
@@ -36,6 +37,7 @@ final class ReadinessController
         private readonly LaunchChecklist $checklist,
         private readonly OperationsMode $modes,
         private readonly OperationsModeStore $store,
+        private readonly ModePanel $panel,
         private readonly AbilityCheck $abilities = new AbilityCheck(),
     ) {
     }
@@ -56,13 +58,11 @@ final class ReadinessController
 
     public function show(): WP_REST_Response
     {
-        $mode = $this->store->current();
+        $mode     = $this->store->current();
+        $snapshot = $this->readiness->fromCurrentSite(new DateTimeImmutable('now'));
 
         return new WP_REST_Response(ResponseEnvelope::success([
-            'checklist' => $this->checklist->build(
-                $this->readiness->fromCurrentSite(new DateTimeImmutable('now')),
-                ReadinessWords::GATE,
-            ),
+            'checklist' => $this->checklist->build($snapshot, ReadinessWords::GATE),
             'mode'      => [
                 'key'        => $mode,
                 'label'      => $this->modes->describe($mode)['label'],
@@ -74,9 +74,27 @@ final class ReadinessController
                 'nonceField' => OperationsModeController::NONCE,
                 'nonce'      => wp_create_nonce(OperationsModeController::ACTION),
                 'mode'       => OperationsMode::PRODUCTION,
-                'phrase'     => ProductionLaunchService::REQUIRED_PHRASE,
+                // GO LIVE ANYWAY while a check blocks, PRODUCTION when none does (spec 124, FR-005).
+                'phrase'     => ProductionLaunchService::phraseFor($snapshot),
+                'blockers'   => $snapshot->blockers(),
+                // Why this person cannot go live here, in the mode panel's words, or ''.
+                'unavailable' => $this->panel->reasonNotOffered(OperationsMode::PRODUCTION),
+                'seenField'  => ModePanel::SEEN_FIELD,
+                'overridden' => $mode === OperationsMode::PRODUCTION ? $this->overriddenAtLaunch() : 0,
                 'return'     => OperationsModeController::RETURN_SETUP,
             ],
         ])->toArray());
+    }
+
+    /** How many blockers the launch this site is live by went ahead over, from its history row. */
+    private function overriddenAtLaunch(): int
+    {
+        foreach ($this->store->timeline(OperationsModeStore::MAX_LOG) as $entry) {
+            if ($entry['event'] === '') {
+                return $entry['to'] === OperationsMode::PRODUCTION ? count($entry['overridden']) : 0;
+            }
+        }
+
+        return 0;
     }
 }

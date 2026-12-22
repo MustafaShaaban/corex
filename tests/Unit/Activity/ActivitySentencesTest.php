@@ -216,3 +216,14 @@ it('FR-017, User Story 8 scenario 4: says who released every active lockout, and
         ->and(sentences()->of($all(1))['text'])->toBe('Mustafa released the 1 active sign-in lockout')
         ->and(sentences()->of($all(3))['href'])->toBe(AdminUrlStubs::BASE . 'admin.php?page=corex-operations-security&tab=login');
 });
+
+it('FR-006: says who went live over which blocking checks, and links to the environment tab', function () {
+    Functions\when('wp_sprintf_l')->alias(static fn (string $pattern, array $names): string => implode(' and ', $names));
+    $said = sentences()->of(activityEvent('security.launch.overridden', [
+        'context' => ['overridden' => [['key' => 'ssl', 'label' => 'HTTPS'], ['key' => 'file_edit', 'label' => 'File editing']]],
+    ]));
+
+    expect($said['text'])->toContain('went live with 2 blockers overridden: HTTPS')
+        ->and($said['text'])->toContain('File editing')
+        ->and($said['href'])->toContain('tab=environment');
+});

@@ -1,27 +1,25 @@
 /**
- * The operations-mode form's progressive disclosure (spec 077, FR-006/FR-008).
+ * The mode panel's form (spec 124, User Stories 2 to 4).
  *
- * The server renders every mode's block with all but one hidden and their inputs disabled. This makes
- * the swap immediate when the operator changes the selection, so choosing Production reveals the
- * typed confirmation without a round trip.
+ * The server renders every mode's part of the panel, with the one it proposes marked. This shows the
+ * part of the mode being considered, sends only that mode's confirmation, and says why Apply cannot
+ * be used yet.
  *
- * It is an enhancement, not the mechanism. With this file absent or broken the form still works:
- * the server rendered the block for the proposed mode, and submitting a mode whose confirmation was
- * not on screen comes back — through the normal redirect — proposing that mode with its
- * confirmation shown. Two steps instead of one, and the second one is correct.
+ * It is an enhancement, not the mechanism. With this file absent or broken every part stays in
+ * view and the server refuses a change whose confirmation did not arrive with it.
  *
  * Buildless and jQuery-free, like the other admin enhancements loaded beside the shell.
  */
 ( function () {
 	'use strict';
 
+	const TOAST_TIME = 5000;
+
 	/**
 	 * Whether the selection is the mode the site has already declared.
 	 *
 	 * Declared, not merely current. A site that inherits its mode from the WordPress environment
 	 * type has stated none, and choosing that same mode states it: a change the server records.
-	 * Treating it as a non-change left the button disabled on exactly the sites the screen tells to
-	 * "declare a mode".
 	 *
 	 * @param {HTMLFormElement} form     The mode form.
 	 * @param {string}          selected The mode now chosen.
@@ -35,107 +33,141 @@
 	}
 
 	/**
-	 * Reveal the block for a proposed mode and retire the rest.
+	 * The mode chosen in the form.
 	 *
-	 * A block describes a change, so none is shown while the selection is the mode the site is in:
-	 * there is nothing to describe and nothing to confirm, and a line says so instead.
+	 * @param {HTMLFormElement} form The mode form.
+	 * @return {string} The mode, or '' when no card is chosen.
+	 */
+	function chosen( form ) {
+		const radio = form.querySelector( '[name="corex_mode"]:checked' );
+
+		return radio ? radio.value : '';
+	}
+
+	/**
+	 * Show one mode's part and retire the rest.
 	 *
-	 * `disabled` matters as much as `hidden`: a hidden input is still submitted, so without it the
-	 * server could receive a confirmation belonging to a mode the operator did not choose. The
-	 * server would reject it, but the operator would have to work out why.
+	 * Their inputs are disabled as well as hidden: a hidden input is still submitted, so the server
+	 * could otherwise receive a confirmation of a mode the operator did not choose.
 	 *
 	 * @param {HTMLFormElement} form     The mode form.
 	 * @param {string}          selected The mode now chosen.
 	 */
 	function show( form, selected ) {
-		const unchanged = proposesNothing( form, selected );
-		const same = form.querySelector( '[data-corex-mode-same]' );
+		form.querySelectorAll( '[data-mode]' ).forEach( function ( plan ) {
+			const isActive = plan.getAttribute( 'data-mode' ) === selected;
 
-		if ( same ) {
-			same.hidden = ! unchanged;
-		}
-
-		form.querySelectorAll( '[data-mode]' ).forEach( function ( block ) {
-			const isActive =
-				! unchanged && block.getAttribute( 'data-mode' ) === selected;
-
-			block.hidden = ! isActive;
-			block
-				.querySelectorAll( 'input, textarea, select' )
-				.forEach( function ( field ) {
-					field.disabled = ! isActive;
-				} );
+			plan.classList.toggle( 'is-active', isActive );
+			plan.querySelectorAll( 'input' ).forEach( function ( field ) {
+				field.disabled = ! isActive;
+			} );
 		} );
+		form.querySelectorAll( '[name="corex_mode"]' ).forEach(
+			function ( radio ) {
+				radio
+					.closest( 'label' )
+					.classList.toggle( 'is-selected', radio.checked );
+			}
+		);
 	}
 
 	/**
-	 * Applying the mode you are already in does nothing, so the control says so.
-	 *
-	 * A courtesy, not a guarantee — `OperationsModeStore` refuses to record a non-change whatever
-	 * arrives, which is where the actual promise lives.
-	 *
-	 * @param {HTMLFormElement} form     The mode form.
-	 * @param {string}          selected The mode now chosen.
-	 */
-	function reflectNoOp( form, selected ) {
-		const apply = form.querySelector( '[data-corex-mode-apply]' );
-
-		if ( ! apply ) {
-			return;
-		}
-
-		const unchanged = proposesNothing( form, selected );
-
-		apply.disabled = unchanged;
-		apply.setAttribute( 'aria-disabled', String( unchanged ) );
-	}
-
-	/**
-	 * The mode the server is already proposing, if it is not the one the select starts on.
-	 *
-	 * This exists because of a bug worth remembering. The first version synced from `select.value`
-	 * on load, which is the mode the site is IN — so arriving at `?mode=production`, where the
-	 * server had deliberately rendered the production block, the script immediately hid it again
-	 * and showed the current mode instead. That silently undid the whole no-JavaScript path: submit
-	 * Production, get redirected to the form that asks for the phrase, and watch the phrase field
-	 * vanish before you can type in it. A loop with no way out.
-	 *
-	 * The server's rendering is the instruction, so the selection follows it rather than the other
-	 * way round.
+	 * Why the change cannot be applied yet.
 	 *
 	 * @param {HTMLFormElement} form The mode form.
-	 * @return {string} The proposed mode, or '' when the server proposed nothing in particular.
+	 * @return {string} The reason, or '' when it can.
 	 */
-	function serverProposed( form ) {
-		const visible = form.querySelector( '[data-mode]:not([hidden])' );
+	function reasonNotReady( form ) {
+		if ( proposesNothing( form, chosen( form ) ) ) {
+			return form.getAttribute( 'data-reason-current' ) || '';
+		}
 
-		return visible ? visible.getAttribute( 'data-mode' ) : '';
+		const open = Array.from(
+			form.querySelectorAll( '.is-active [data-reason]' )
+		).find( function ( field ) {
+			return field.type === 'checkbox'
+				? ! field.checked
+				: field.value.trim() !== field.getAttribute( 'data-phrase' );
+		} );
+
+		return open ? open.getAttribute( 'data-reason' ) : '';
 	}
 
 	function bind( form ) {
-		const select = form.querySelector( '[data-corex-mode-select]' );
+		const apply = form.querySelector( '[data-corex-mode-apply]' );
+		const reason = form.querySelector( '[data-corex-mode-reason]' );
 
-		if ( ! select ) {
+		if ( ! apply || ! reason ) {
 			return;
 		}
 
+		const label = apply.textContent;
+		let isSending = false;
+
 		const sync = function () {
-			show( form, select.value );
-			reflectNoOp( form, select.value );
+			const why = reasonNotReady( form );
+
+			reason.textContent = why;
+			apply.textContent = isSending
+				? form.getAttribute( 'data-label-busy' )
+				: label;
+			// `aria-disabled`, not `disabled`: the button stays reachable, with its reason.
+			apply.setAttribute(
+				'aria-disabled',
+				String( isSending || why !== '' )
+			);
+			apply.setAttribute( 'aria-busy', String( isSending ) );
 		};
 
-		const proposed = serverProposed( form );
+		form.addEventListener( 'change', function () {
+			show( form, chosen( form ) );
+			sync();
+		} );
+		form.addEventListener( 'input', sync );
+		form.addEventListener( 'submit', function ( event ) {
+			if ( isSending || reasonNotReady( form ) !== '' ) {
+				event.preventDefault();
+				return;
+			}
+			isSending = true;
+			sync();
+		} );
+		// Back from the browser's own cache: nothing is on its way any more.
+		window.addEventListener( 'pageshow', function () {
+			isSending = false;
+			show( form, chosen( form ) );
+			sync();
+		} );
 
-		if ( proposed && proposed !== select.value ) {
-			select.value = proposed;
+		show( form, chosen( form ) );
+		sync();
+	}
+
+	function bindToast( toast ) {
+		const dismiss = toast.querySelector( '[data-corex-toast-dismiss]' );
+		const remove = function () {
+			toast.remove();
+		};
+
+		if ( dismiss ) {
+			dismiss.addEventListener( 'click', remove );
 		}
 
-		select.addEventListener( 'change', sync );
-		sync();
+		const wantsStill =
+			typeof window.matchMedia === 'function' &&
+			window.matchMedia( '(prefers-reduced-motion: reduce)' ).matches;
+
+		if (
+			! toast.hasAttribute( 'data-corex-toast-stays' ) &&
+			! wantsStill
+		) {
+			window.setTimeout( remove, TOAST_TIME );
+		}
 	}
 
 	function init() {
 		document.querySelectorAll( '[data-corex-mode-form]' ).forEach( bind );
+		document.querySelectorAll( '[data-corex-toast]' ).forEach( bindToast );
 	}
 
 	if ( document.readyState === 'loading' ) {
