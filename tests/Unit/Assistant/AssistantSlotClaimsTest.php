@@ -149,7 +149,7 @@ it('claims the time and writes the team’s line itself, over what the browser w
     ],
     'from a zone the browser gives its older name' => [
         ['slot' => (string) assistantCairo('10:00'), 'zone' => 'Asia/Calcutta'],
-        ['time' => 'Mon 9 Nov, 1:30 pm Calcutta = Mon 9 Nov, 10:00 am Cairo', 'slot' => '2026-11-09T08:00:00Z', 'zone' => 'Asia/Calcutta'],
+        ['time' => 'Mon 9 Nov, 1:30 pm Kolkata = Mon 9 Nov, 10:00 am Cairo', 'slot' => '2026-11-09T08:00:00Z', 'zone' => 'Asia/Kolkata'],
     ],
     'from a zone this site does not know' => [
         ['slot' => '2026-11-09T08:00:00.000Z', 'zone' => 'Mars/Olympus'],

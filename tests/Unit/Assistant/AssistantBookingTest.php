@@ -114,7 +114,7 @@ it('writes a requested time for the team in the visitor’s zone, then the busin
     'the same zone' => ['Africa/Cairo', 'Africa/Cairo', 'Mon 6:00 am Cairo'],
     'a zone nobody knows' => ['Africa/Cairo', 'Mars/Olympus', 'Mon 6:00 am Cairo'],
     'the visitor in the business’s zone, by its older name' => ['Asia/Kolkata', 'Asia/Calcutta', 'Mon 9:30 am Kolkata'],
-    'the business’s zone saved by its older name' => ['Asia/Calcutta', 'Asia/Kolkata', 'Mon 9:30 am Calcutta'],
+    'the business’s zone saved by its older name' => ['Asia/Calcutta', 'Asia/Kolkata', 'Mon 9:30 am Kolkata'],
     'two places on one clock' => ['Asia/Riyadh', 'Asia/Kuwait', 'Mon 7:00 am Kuwait = Mon 7:00 am Riyadh'],
     'a name that is an offset, its sign reversed' => ['Africa/Cairo', 'Etc/GMT+2', 'Mon 6:00 am Cairo'],
 ]);
@@ -124,14 +124,23 @@ it('reads a zone with no offset from UTC as UTC, as a new WordPress site gives i
         ->and(BookingHours::fromArray(['timezone' => $siteZone])->timezone)->toBe('UTC');
 })->with(['+00:00', '-00:00']);
 
-it('keeps a site’s zone under its older name, and lists it for the owner once', function (string $zone, int $added) {
-    $hours = BookingHours::fromArray(['timezone' => $zone]);
+it('keeps a site’s zone, by its current name, and lists it for the owner once', function (string $saved, string $kept, int $added) {
+    $hours = BookingHours::fromArray(['timezone' => $saved]);
 
-    expect($hours->timezone)->toBe($zone)
-        ->and(array_count_values($hours->zoneChoices())[$zone])->toBe(1)
+    expect($hours->timezone)->toBe($kept)
+        ->and(array_count_values($hours->zoneChoices())[$kept])->toBe(1)
         ->and(count($hours->zoneChoices()) - count(DateTimeZone::listIdentifiers()))->toBe($added);
 })->with([
-    'an older name goes first' => ['Asia/Calcutta', 1],
-    'an offset goes first' => ['+02:00', 1],
-    'a listed place stays where it is' => ['Africa/Cairo', 0],
+    'an older name' => ['Asia/Calcutta', 'Asia/Kolkata', 0],
+    'an offset goes first' => ['+02:00', '+02:00', 1],
+    'a listed place' => ['Africa/Cairo', 'Africa/Cairo', 0],
+]);
+
+it('reads every older name a browser reports as a zone this server knows', function (string $older) {
+    expect(BookingHours::knownZone(BookingHours::named($older)))->toBeTrue();
+})->with([
+    'Africa/Asmera', 'America/Buenos_Aires', 'America/Catamarca', 'America/Coral_Harbour', 'America/Cordoba',
+    'America/Godthab', 'America/Indianapolis', 'America/Jujuy', 'America/Louisville', 'America/Mendoza',
+    'Asia/Calcutta', 'Asia/Katmandu', 'Asia/Rangoon', 'Asia/Saigon', 'Atlantic/Faeroe', 'Europe/Kiev',
+    'Pacific/Enderbury', 'Pacific/Ponape', 'Pacific/Truk',
 ]);

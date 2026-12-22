@@ -95,39 +95,15 @@ final class BookingHours
         );
     }
 
-    /**
-     * A zone name PHP knows (`Africa/Cairo`, `UTC`), or an offset (`+02:00`). A place's older name counts
-     * (`Asia/Calcutta`, `Europe/Kiev`): browsers and sites set up years ago still give it. `Etc/GMT+2` does not:
-     * it means two hours behind UTC, and would be read as two ahead.
-     */
+    /** A zone PHP lists (`Africa/Cairo`, `UTC`), or an offset (`+02:00`). Give it the name {@see named()} returns. */
     public static function knownZone(string $zone): bool
     {
-        return self::isListed($zone) || self::isOlderName($zone) || self::isOffset($zone);
-    }
-
-    private static function isListed(string $zone): bool
-    {
-        return in_array($zone, \DateTimeZone::listIdentifiers(), true);
-    }
-
-    /** A region and a place PHP still reads but no longer lists. */
-    private static function isOlderName(string $zone): bool
-    {
-        return str_contains($zone, '/') && ! str_starts_with($zone, 'Etc/') && ! self::isListed($zone)
-            && in_array($zone, \DateTimeZone::listIdentifiers(\DateTimeZone::ALL_WITH_BC), true);
-    }
-
-    /** The same zone, or one place under its older and its current name, which keep one clock through their whole history. */
-    private static function isSamePlace(string $one, string $other): bool
-    {
-        return $one === $other
-            || ((self::isOlderName($one) || self::isOlderName($other))
-                && (new \DateTimeZone($one))->getTransitions() === (new \DateTimeZone($other))->getTransitions());
+        return in_array($zone, \DateTimeZone::listIdentifiers(), true) || self::isOffset($zone);
     }
 
     /**
      * The zones an owner may choose from. The one these hours are kept in goes first when PHP's list leaves it
-     * out (an offset, or a place's older name), so saving the hours does not change it.
+     * out (an offset), so saving the hours does not change it.
      *
      * @return list<string>
      */
@@ -135,7 +111,7 @@ final class BookingHours
     {
         $listed = \DateTimeZone::listIdentifiers();
 
-        return self::isListed($this->timezone) ? $listed : [$this->timezone, ...$listed];
+        return in_array($this->timezone, $listed, true) ? $listed : [$this->timezone, ...$listed];
     }
 
     /** A zone written as an offset: `+02:00`, as WordPress gives a site set to "UTC+2". */
@@ -144,10 +120,13 @@ final class BookingHours
         return preg_match(self::OFFSET, $zone) === 1;
     }
 
-    /** The zone, with no offset from UTC written as UTC: a new WordPress site is `+00:00`. */
-    private static function named(string $zone): string
+    /**
+     * The zone under the one name CoreX keeps it by: a place's older name as its current one, and no offset from
+     * UTC as UTC (a new WordPress site is `+00:00`).
+     */
+    public static function named(string $zone): string
     {
-        return in_array($zone, ['+00:00', '-00:00'], true) ? 'UTC' : $zone;
+        return in_array($zone, ['+00:00', '-00:00'], true) ? 'UTC' : OlderZones::current($zone);
     }
 
     /** The place a zone is named for: `Asia/Riyadh` is Riyadh, `America/Argentina/Buenos_Aires` Buenos Aires, `+02:00` UTC+02:00. */
@@ -172,7 +151,8 @@ final class BookingHours
     public function describe(int $at, string $visitorZone, \Closure $format): string
     {
         $ours = $format($at, $this->timezone) . ' ' . self::city($this->timezone);
-        if (! self::knownZone($visitorZone) || self::isSamePlace($visitorZone, $this->timezone)) {
+        $visitorZone = self::named($visitorZone);
+        if ($visitorZone === $this->timezone || ! self::knownZone($visitorZone)) {
             return $ours;
         }
 

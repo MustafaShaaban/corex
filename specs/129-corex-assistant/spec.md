@@ -358,8 +358,9 @@ the field only while `channel` is one of those answers.
   the form left out too. The followed field may be written as the form declares it (`reach-by`): the engine reads
   it under its canonical name. The add-on's `required_for` is removed.
 - **FR-024** The booking hours MUST accept the site's time zone written as an offset (`+02:00`), which is what
-  WordPress gives a site set to "UTC+2", and a place's older name (`Asia/Calcutta`, `Europe/Kiev`), which some
-  browsers and older sites still give. A place's older and current names are one zone in the team's line. The screen MUST list the saved zone, so saving the hours keeps it.
+  WordPress gives a site set to "UTC+2", and the older place names browsers still
+  report (`Asia/Calcutta`, `Europe/Kiev`), read as their current names whatever zone names the server knows. The
+  screen MUST list the saved zone, so saving the hours keeps it.
 
 ## Out of scope
 

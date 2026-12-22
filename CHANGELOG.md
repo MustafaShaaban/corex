@@ -1039,7 +1039,8 @@ client site's own code hands to the shared mailer are sent exactly as before.
   a time whose request died before it was stored is offered again after 15 minutes.
 - **Booking hours on a site set to an offset** (#617): a WordPress time zone such as "UTC+2" (`+02:00`) is kept
   and listed as `UTC+02:00` on CoreX → Assistant. Slice 2 read such a site's hours in UTC. A place's older name
-  (`Asia/Calcutta`, `Europe/Kiev`) is kept too, for the site and for the visitor.
+  (`Asia/Calcutta`, `Europe/Kiev`), which some browsers still report, is read as its current one, for the site and
+  for the visitor.
 - **The team's time line is written by the site** (#618): the inbox and the team's email read "Thu 12 Nov,
   7:00 pm Riyadh = Thu 12 Nov, 6:00 pm Cairo" in the site's language and time format, from the moment and the
   visitor's zone. The visitor's browser no longer writes it, so a request written by hand cannot put a made-up

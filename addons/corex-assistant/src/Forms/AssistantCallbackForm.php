@@ -95,7 +95,7 @@ final class AssistantCallbackForm extends Form
      */
     public function prepare(array $values): array
     {
-        $zone = is_string($values['zone'] ?? null) ? trim($values['zone']) : '';
+        $zone = is_string($values['zone'] ?? null) ? BookingHours::named(trim($values['zone'])) : '';
         $zone = BookingHours::knownZone($zone) ? $zone : '';
         $slot = SlotMoment::read($values['slot'] ?? null);
         if ($slot === null) {
