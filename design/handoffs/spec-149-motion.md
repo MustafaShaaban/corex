@@ -50,7 +50,7 @@ Named as the tokens of FR-084:
 
 | Token | Default |
 |---|---|
-| `reveal.opacityStart` | 0.9 (never under 0.3, FR-053) |
+| `reveal.opacityStart` | 0.9 (a client theme may set 0 to 1, FR-053a) |
 | `reveal.distance` | spacing 40 (24px) |
 | `reveal.duration` | 500ms |
 | `reveal.easing` | cubic-bezier(0.2, 0, 0, 1) |
@@ -66,8 +66,8 @@ Named as the tokens of FR-084:
 
 Reveal's start state has the lowest contrast, and a person can rest on it: a block's top may show at the foot of
 the screen before it has come up by 15%. So the start state holds 4.5:1 for the kit's soft text, label and full
-ink. The lowest are the soft text on the quiet band in the light theme (4.54:1; 4.92:1 on white) and the soft text on a card in the dark
-(5.34:1). At 60% the soft text on white would be 2.62:1 until it moves. Computed from the token values.
+ink. The lowest are the soft text on the quiet band in the light theme (4.54:1; 4.92:1 on white) and the soft text on
+a card in the dark (5.34:1). At 60% the soft text on white would be 2.62:1 until it moves. Computed from the token values.
 
 ## Right to left and dark theme
 
@@ -84,6 +84,15 @@ What is approved, then the other way he was offered:
 3. 1.2 seconds for a count; or 2, more of a show.
 4. The wait between blocks stops growing at 0.4 of a second; or has no limit, so the twelfth block waits almost a
    second.
+
+## Added to the spec after the approval
+
+Two choices a site can make, both off in CoreX, so nothing drawn above changes (DECISIONS #768). They were not part of
+what the owner approved on 2026-12-22:
+
+- A client theme may start the reveal anywhere from 0 to full strength (FR-053a). CoreX's own start stays 90%.
+- A block has a setting, "Also when the page opens" (FR-052a). It uses the values above and starts at 30% strength or
+  more. Without it, a block already in view stays still, as drawn.
 
 ## Open questions
 
