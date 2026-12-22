@@ -270,6 +270,12 @@ to the wave's own entry when it is tagged from `release/gap-line`.
 
 ### Fixed
 
+- **Activity entries and blog reading events are deleted when their time is up** (DECISIONS #793). CoreX says both are
+  kept 180 days, and each is stored with the date it is kept until, but nothing removed either, so they stayed for
+  good. The daily retention run now deletes the ones whose date has passed. An entry kept for another period goes on
+  its own date: a refused email's after 30 days, a template fallback's after 90, a data export's after a year. The
+  Security events card in Insights no longer says it has records from before the 180 days they are kept.
+
 - **Social share's copy and device-share buttons stay hidden until its script shows them.** Their sheet's
   `display: inline-flex` beat the `hidden` they are printed with, so both showed from the first paint: without
   scripts, and the device-share button on browsers that cannot share, where it did nothing. A `[hidden]` rule hides
@@ -347,6 +353,11 @@ to the wave's own entry when it is tagged from `release/gap-line`.
     `assets/js/corex-navigation.js` keeps exactly that file, and the parent's parts of that kind are not added to it. If
     that file imports the parent's, import the parts too. A child that adds CSS to the `corex-navigation` handle, or
     prints the header's wrapper from PHP, reads "Conditional loading" in the navigation docs first.
+  - **Old activity and reading events are deleted (DECISIONS #793).** Every site: the first daily run after the update
+    permanently deletes activity entries and blog reading events whose time is up, and each daily run after it does
+    the same. Most are kept 180 days. Two kinds of activity go sooner: an email held back on a development or staging
+    site with CoreX Mail off (30 days), and an email sent without its template (90 days). Deleted entries cannot be
+    brought back, so take a copy of the database before the update if you need them. There is no upgrade step.
   - **Social share's hidden buttons.** Muva and Perego, where a page shows social share: a visitor without
     scripts, or on a browser that cannot share, no longer sees a button that does nothing. Nothing else changes
     and there is no upgrade step. Mizzey is not on this line.
