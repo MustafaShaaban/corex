@@ -24220,6 +24220,49 @@ to the wave's session. It replaces the go he gave earlier that day for publishin
 **Why:** a release would make the whole revamp public as the latest version before those four are answered, and the
 Blackstone site does not need them answered: it starts in English and holds no records yet.
 
+## #763 -- G-058 and G-060: a short breadcrumb name goes to spec 150, and the signup's heading and placeholder to spec 140
+
+**Date:** 2026-12-22. **Spec:** 150 (`v0.51.0`) and 140 (`v0.52.0`), neither written yet; this entry is what they take
+in. **Decided:** by the waves 2 and 3 planning session, on two gaps a client site found that day.
+
+- **G-058, spec 150, in the slice that builds G-014's trail.** A page, and an entry of any public post type, gets an
+  optional "Breadcrumb name", plain text, in the editor's document settings.
+  - The trail uses it wherever that page is a step, as the current page or as a parent. Empty means the title, as today.
+    It changes no title, menu item or address. A translation has its own, since it is its own entry.
+  - One service builds the steps. Spec 144's `BreadcrumbList` data reads the same steps, so the visible trail and the data
+    cannot differ. Until spec 144 ships there is no such data.
+- **G-060, spec 140, in the slice that gives the signup its topic (G-034).** Two settings on `corex/newsletter-signup`:
+  - "Show the heading", on by default. Off prints no heading element. An empty heading keeps today's meaning, the default
+    words, so no saved block changes.
+  - "Placeholder", empty by default, which prints today's `you@example.com`. It is a hint: the field keeps its own label.
+  - The same slice gives each printed form its own field id. Today every signup prints `corex-newsletter-email`, so a page
+    with one in a section and one in the footer has the id twice, and the second label points at the first field.
+- **The waves are #701's.** Each gap joins the spec that already changes that block, so neither block is opened twice.
+
+*Not chosen.* An empty heading that means none: every saved signup with an empty heading would lose the one it shows.
+Hiding the heading by a theme's style: a screen reader would lose or keep it by accident. A breadcrumb name typed on the
+breadcrumbs block: the block often sits in a template, and a page's name is needed on its children too.
+
+## #764 -- G-059: a tab that opens when the page loads, and tabs that stay tabs on a phone, as spec 136 slice 11
+
+**Date:** 2026-12-22. **Spec:** 136, slices 11a and 11b (FR-045 to FR-047). **Decided:** by the waves 2 and 3 planning
+session, on a gap a client design showed that day.
+
+- **Spec 136, wave `v0.50.0`,** for the reason #769 gives for the accordion: two settings on blocks that spec already owns.
+- **Two slices that do not wait on each other.** 11a (open when the page loads) shows nothing new and can be built now.
+  11b (stay tabs on a phone) is a new look, so it waits for the owner's approval of design D-5.
+- **Measured with the shipped script and styles** held as tabs at 375px and 320px, in Chromium 153, Firefox 155 and
+  WebKit 26.6: the keys, the right to left order and the scroll to the chosen tab already work, and the page does not
+  move sideways. Four things needed an answer, and D-5 draws them: a line of 327px shows four of seven short labels with
+  nothing to say there are more; a label of 60 letters is 491px wide; a Pause button beside the tabs leaves room for two
+  of the seven; and a label can be 20px wide.
+- **Tabs that advance stand still on a phone, either way.** D-1 was approved so, and a finger has no hover to hold them.
+- **The address wins over the set tab,** because a link to a tab is a person's own choice.
+- Both settings start at today's behaviour, and tabs without them print the same bytes.
+
+*Not chosen.* Tabs on a phone for every site: the accordion shows every label at once, so it stays the default. A second
+width of its own for the change: the navigation breakpoint is the one width a theme sets (#699, #748).
+
 ## #765 -- The second set of 2026-12-22 dependency advisories: `domutils` and `postcss-selector-parser`, closed by overrides
 
 **Date:** 2026-12-22. **Policy:** `SECURITY.md`, "Dependency advisories"; spec 056's order (fix what is compatible,

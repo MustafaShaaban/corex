@@ -265,7 +265,14 @@ And, from G-004 and DECISIONS #652:
    with scripts off there is none. Advancing does not run while the tabs are shown as an accordion on a phone,
    and it does not change the address.
 
-**Independent Test**: The story's test cases, then criterion 9 with a clock the test controls.
+And, from G-059 and DECISIONS #764:
+
+10. One tab can be set to open when the page loads, in place of the first. An address that names another tab still wins.
+11. An editor can keep the tabs as tabs on a phone, in place of the accordion: one line a person swipes, with the same
+    keys, in both reading directions. The page itself never moves sideways, and a long label is never cut.
+
+**Independent Test**: The story's test cases, then criterion 9 with a clock the test controls, then criteria 10 and 11
+at 375px and 320px.
 
 ### User Story 6 - A slide, a modal and a drawer hold any content (Priority: P2)
 
@@ -473,6 +480,30 @@ network log shows no request for the video; the LCP entry is the poster.
     Hiding a picture that has a description takes those words out of the question's name while the item is open.
 - **FR-044**: With the three settings off, an accordion MUST print the same bytes as before them, in both its shapes.
   A test compares them.
+- **FR-045**: A tab MUST offer "Open when the page loads", off by default, in the words the accordion item uses (FR-041).
+  - Without it the first tab opens, as today. Turning it on for one tab turns it off for the others of the same block; if
+    saved content has several, the first that prints opens. A tab with no label prints nothing, so it opens nothing.
+  - An address that names a tab, or something inside one, wins over it. Opening the set tab changes no address, moves no
+    focus and does not scroll the page.
+  - Below the breakpoint the same tab is the open section of the accordion. Tabs that advance start from it.
+  - With scripts off every panel is shown in order, as today. The canvas shows every panel too, so the setting's help
+    says it is seen on the page.
+- **FR-046**: The tabs MUST offer "On a phone": "Accordion", the default and today's behaviour, or "Tabs". A phone is any
+  width below the theme's navigation breakpoint, and the setting's help says so. With "Tabs", below the breakpoint:
+  - The tab list, its roles and its keys are those of the wide page (User Story 5, criteria 2 to 4): Left and Right,
+    reversed right to left, Home and End, and Tab into the panel. No heading or button of the accordion is announced.
+  - The tabs stand on one line that scrolls sideways by touch. The page MUST NOT scroll sideways. The chosen tab is
+    brought into view with a part of the tab beside it, on load, by a key and by a press.
+  - The line fades at an end while more tabs are that way, and only then. The fade covers neither the chosen tab, its
+    focus ring nor the hairline, and is not drawn in forced colours.
+  - A label takes at most three quarters of the line and then wraps, so no word is cut.
+  - A tab is at least 48px tall, and a press between two labels chooses the nearer one: a three-letter Arabic label
+    is 20px wide.
+  - "Advance by itself" does not run there and shows no Pause button, as design D-1 has it.
+  - The width of the fade and the most a label takes are the tokens `settings.custom.tabs.phoneFade` and
+    `phoneLabelMax`, with the drawing's defaults and a literal fallback, as spec 149 FR-080 has it.
+- **FR-047**: With both settings at their defaults, tabs MUST print the same bytes as before them, and tabs in the old
+  shape MUST offer neither until they are converted. A test compares the markup.
 
 ### The hero (G-011)
 
@@ -524,8 +555,8 @@ network log shows no request for the video; the LCP entry is the poster.
 
 Parity draws nothing new: the editor shows what the page already shows. The accordion, the tabs and the carousel
 are built on the components of the approved visitor kit (`design/handoffs/visitor-kit.md`, DECISIONS #639) and
-are reviewed against it. The phone state of the tabs is the kit's Accordion as drawn. Four things are seen for the
-first time and are drawn on the CoreX design system and
+are reviewed against it. The phone state of the tabs is the kit's Accordion as drawn, unless an editor keeps them as tabs
+(D-5). What the table lists is seen for the first time and is drawn on the CoreX design system and
 approved by the owner before they are built. Each approval is recorded in `design/handoffs/spec-136-<name>.md`.
 
 | Design | What is drawn | Slice that waits |
@@ -534,6 +565,7 @@ approved by the owner before they are built. Each approval is recorded in `desig
 | D-2 | A modal and a drawer holding a heading, a list, an image and a form; the drawer itself, which the kit does not have; phone width | 8 |
 | D-3a | The hero holding a child block in its slot: where the slot sits, the scrim and the Pause button's clearance over it, phone width | 9 (FR-057 only) |
 | D-4 | An accordion item with a picture beside its question: closed and open, a question of two lines, items with and without a picture in one accordion, keyboard focus, phone width, Arabic, the dark theme. Approved 2026-12-22, as drawn (`design/handoffs/spec-136-accordion.md`, DECISIONS #766) | 10b |
+| D-5 | Tabs kept as tabs on a phone: the line at its start and further along, its fade, a long label, keyboard focus, Arabic, the dark theme. Drawn 2026-12-22, waiting for the owner (`design/handoffs/spec-136-tabs-phone.md`) | 11b |
 | D-3 | The hero: Centred and Split, text at the start, media behind with each scrim strength, the second action as outline and as link, the video's Pause button, phone width, Arabic | 9 |
 
 The kit's rule stands in all of them: nothing opens, moves or plays by itself unless a site turns it on, never under
@@ -570,6 +602,7 @@ reduced motion, always with a control a person can see (DECISIONS #652).
   becomes scripted tabs only when an editor presses its "Convert" button. Its form markup and messages do not change. No
   step is needed.
 - **Slice 10** changes no accordion already on a page: its three settings are off by default (FR-044).
+- **Slice 11** changes no tabs already on a page: both settings start at today's behaviour (FR-047).
 - **Mizzey** is not on this line.
 
 ## Assumptions
@@ -614,9 +647,14 @@ One pull request each, test first, merged into `main` on green. "Rests on" names
 | 9 | The hero | FR-050 to FR-057 | 3, D-3 approved (approved 2026-11-23), D-3a approved for FR-057 (approved 2026-11-23, DECISIONS #681) | V, VI, VIII | nothing |
 | 10a | An accordion item open when the page loads, and an accordion that always keeps one open (G-056, `v0.50.0`) | FR-041, FR-042, FR-044 | 5 | VI, VIII | slice 5 |
 | 10b | A picture beside an accordion item's question (G-056, `v0.50.0`) | FR-043, FR-044 | 10a, D-4 approved (approved 2026-12-22, DECISIONS #766) | V, VI, VIII | slice 5 |
+| 11a | A tab that opens when the page loads (G-059, `v0.50.0`) | FR-045, FR-047 | 6b | VI, VIII | slices 6a and 6b |
+| 11b | Tabs that stay tabs on a phone (G-059, `v0.50.0`) | FR-046, FR-047 | 6b, D-5 approved | V, VI, VIII | slices 6a and 6b |
 
 Slice 10 was added on 2026-12-22 for the client site's G-056 (DECISIONS #769). 10a shows nothing new: its open item is
 the kit's, as drawn. 10b waits on no drawing: the owner approved D-4 the same day (DECISIONS #766).
+
+Slice 11 was added the same day for G-059 (DECISIONS #764). 11a shows nothing new and can be built now; 11b waits for the
+owner's approval of D-5. Neither waits on the other.
 
 **A follow-up for the accordion, in no slice:** on an open item the focus ring comes within a pixel or two of the answer's
 first line, with or without a picture (seen while drawing D-4).
