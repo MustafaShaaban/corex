@@ -24882,3 +24882,80 @@ phone's sheet to its top, use a word for the way out, show the choices inside it
 *Not chosen.* Clearing everything on each save: a busy editor would leave the site without a cache. Searching the content of all
 pages for a list on each save: it misses lists in templates and patterns, and costs most on the largest sites. A script that
 corrects the dates in the browser: the page would still be wrong with scripts off and for a search engine.
+
+## #800 -- A stale nonce is replaced once by the runtime, and a public write route needs a rate limit, not a nonce
+
+**Date:** 2026-12-23. **Spec:** 138 (G-027, G-030). **Decided:** by the waves 2 and 3 planning session.
+
+- **WordPress itself refuses the old nonce of a cached page,** with 403, before CoreX sees the request and before anything is counted or
+  stored. So the runtime fetches a fresh one and sends the same request again, once. The newsletter, account and
+  assistant scripts, which send by themselves today, move to the same helper. This keeps #659: a form never depends on the printed nonce.
+- **A small route that nothing may keep decides by the sign-in cookie,** not by how the page was printed: a visitor gets a nonce, a signed-in person is
+  sent to WordPress's own `rest-nonce`.
+- **The routes without a rate limit get one,** by visitor, and by address where an email is sent. They do not begin to ask for a nonce: for a
+  signed-out visitor it proves nothing, and clients' own scripts would stop working.
+
+*Not chosen.* Fetching a nonce before every form: a request more for each visitor, for a page that is seldom stale. Taking the nonce
+away from the form routes: it guards signed-in people. Telling sites to cache for eight hours: that is today's workaround.
+
+## #801 -- The form's look is asked for by the active theme itself, and every new part is absent until it is used
+
+**Date:** 2026-12-23. **Spec:** 138 (G-028, G-064 to G-066). **Decided:** by the waves 2 and 3 planning session, within the owner's
+VIS-D1 (only where the theme opts in; CoreX's theme does). The drawing 138-D1 is approved (#806).
+
+- **`add_theme_support('corex-form-look')`, said by the active theme.** CoreX's theme does not say it for its children: a client site
+  on a child theme would change without anyone asking.
+- **Without it a form is today's, byte for byte,** and a test holds the copy.
+- **The sign on a right answer can be turned off** by the theme or by one form.
+- **A new setting is not written into a flow until it is used,** because a flow's checksum covers its whole configuration.
+- **A list gets a first line that is no answer.** New fields have it; saved ones are not touched, since their first option may be meant.
+
+## #802 -- Conditions and steps: judged on both sides, by one table of cases, and steps are a setting
+
+**Date:** 2026-12-23. **Spec:** 138 (G-028). **Decided:** by the waves 2 and 3 planning session, from US-FLW-09 and US-FLW-10.
+
+- **The server judges the conditions again** and drops an answer for a hidden field before any rule runs. A browser's word is never enough.
+- **A flow with step fields keeps its headings, all open,** until an editor chooses numbers or one step at a time: such flows exist, and today they
+  are one page.
+- **An answer can change another field's label,** by the same conditions. The inbox and the emails show the words that the visitor read.
+- **The steps leave nothing in the address or the browser.** Answers are personal.
+- **With scripts off every question shows,** and the form can still be sent.
+
+## #803 -- A first value from the address is a choice the form already offers, never text
+
+**Date:** 2026-12-23. **Spec:** 138 (G-067). **Decided:** by the waves 2 and 3 planning session.
+
+- **Read in the browser,** so one cached page serves every address.
+- **Only a choice field, only a value it offers.** Free text from a link would let anyone put words into a form in the site's name.
+- **Never over an answer** that the visitor gave.
+
+## #804 -- A mailbox is a place to send to, and what leaves the site is off until someone turns it on
+
+**Date:** 2026-12-23. **Spec:** 138 (G-029, G-068, G-025). **Decided:** by the waves 2 and 3 planning session, within the owner's D3 and D12 for the
+gap programme.
+
+- **A route may lead to an address with a name.** It gives no access and is no person: the inbox goes on along the chain of spec 122 to the fallback or
+  the owner, and the history shows where the email went. It is a new kind of target; the retired kind `email` stays without effect, so no saved flow
+  begins to mail anyone.
+- **A flow takes files at its storage stage only,** when nothing can refuse any more, so a bot leaves none behind (G-024).
+- **Campaign facts were accepted but never sent.** The runtime will send them where a form asks for it, from its own page only: keeping them from page
+  to page needs consent (spec 145).
+- **`dataLayer` says that a form was sent, never what was in it.**
+- **The webhook sends only ticked fields, signed, to a public `https` address, after the visitor was answered.** Its key and its address stand with the other
+  keys, not in the flow, and the scheduled event holds the submission's number and no answer.
+- **reCAPTCHA loads at the first touch of a form** (the owner's D3). Code forms still ask for protection themselves, and the settings list those that do
+  not: turning it on for them would refuse the forms of a theme that prints its own markup.
+
+## #806 -- The forms are approved as drawn
+
+**Date:** 2026-12-23. **Spec:** 138 (G-028, G-066, G-067). **Decided:** by the owner, in the session that coordinates the gap programme: shown
+the table of choices and the boards, and asked "Do you approve the forms drawing as drawn, or which of its four numbers should
+change?", the owner answered "Yes, as drawn". **Record:** `design/handoffs/spec-138-forms.md`.
+
+All four choices of design 138-D1 are the left column of its table: a chosen card has a brass edge and a quiet ground; a right answer gets a
+mark and "Looks good."; a form in steps says "Step 2 of 3" over a thin bar; a panel takes the place of a form that was sent.
+
+Three things that a client theme needs stand beside it and change none of the drawing: all steps open, with a number before each heading; no mark
+on a right answer, by the theme or by one form; a label that follows an answer (spec 138 FR-043, FR-051, FR-041a).
+
+Slices 6, 7b and 9b wait on no drawing, only on the slices before them.
