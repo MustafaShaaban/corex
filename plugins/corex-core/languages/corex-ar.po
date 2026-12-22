@@ -21420,6 +21420,11 @@ msgstr "لم يُعثر على ذلك الحظر. ربما أُزيل عند م�
 msgid "Sign-in records"
 msgstr "سجلات تسجيل الدخول"
 
+# Drafted 2026-12-22 (DECISIONS #793); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Activity/ActivityRetention.php
+msgid "Activity entries"
+msgstr "سجلات النشاط"
+
 # Drafted 2026-11-15 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Security/LoginSettingsMessages.php:64
 msgid "This setting must be on or off."

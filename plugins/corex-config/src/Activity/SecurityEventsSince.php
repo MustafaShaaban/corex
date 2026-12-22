@@ -10,6 +10,8 @@ namespace Corex\Config\Activity;
 
 defined('ABSPATH') || exit;
 
+use Corex\Config\Access\AccessHistory;
+
 /**
  * From when the activity log has security events (spec 114, US-SAFE-13, FR-016).
  *
@@ -27,9 +29,15 @@ final class SecurityEventsSince
         add_option(self::OPTION, (string) $at, '', true);
     }
 
-    /** The stored start as a Unix time, or now when nothing has been marked yet. */
+    /**
+     * From when the log is whole, as a Unix time: the stored start (now, when nothing has been marked
+     * yet), or the start of the period entries are kept when that is later. What happened before it
+     * may have been deleted, so the card cannot say that nothing did (DECISIONS #793).
+     */
     public function since(): int
     {
-        return (int) get_option(self::OPTION, (string) time());
+        $marked = (int) get_option(self::OPTION, (string) time());
+
+        return max($marked, time() - AccessHistory::ACTIVITY_DAYS * DAY_IN_SECONDS);
     }
 }
