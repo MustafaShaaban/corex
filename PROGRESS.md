@@ -87,7 +87,7 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
   - Spec 136 slice 5 (the accordion holds blocks, G-004, DECISIONS #683): merged by #534 after the
     UI review of the chevron (Arabic heading line height fixed), the Codex round ("ship", one P2 fixed) and the
     Guard Gate (two docs sentences fixed). Its non-blocking leftovers are listed in #534. Since then
-    slice 6a merged (#550) and slice 7 is in its pull request; next: slices 6b, 8 and 9. Slices 6b and 8 are not
+    slice 6a merged (#550) and slice 7 merged (#557); next: slices 6b, 8 and 9. Slices 6b and 8 are not
     blocked: the owner approved D-1 and D-2 on 2026-12-07 (DECISIONS #737).
   - Spec 137 (the header system, G-013 and G-054) is complete on `main`: slices 1 to 6, the last (4c, the phone
     action bar) by #544 on 2026-12-13. #548 (5b) was closed as landed: #549 carried its commits. Each slice's
