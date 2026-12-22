@@ -45,8 +45,9 @@ final class DialogMarkup
      * @param array<string,mixed> $attributes the block's attributes: `title`, `triggerLabel` and the old `content`
      * @param string              $content    what its inner blocks drew
      * @param object              $block      the block being drawn (`WP_Block`)
+     * @param string              $variant    a class the panel carries beside `$name` (`corex-drawer--start`)
      */
-    public function render(string $name, array $attributes, string $content, object $block): string
+    public function render(string $name, array $attributes, string $content, object $block, string $variant = ''): string
     {
         $title = trim((string) ($attributes['title'] ?? ''));
         $body  = $this->body($attributes, $content, $block);
@@ -61,13 +62,14 @@ final class DialogMarkup
         return sprintf(
             '<div class="%1$s-wrap">'
             . '<button type="button" class="%1$s__trigger" aria-haspopup="dialog" aria-controls="%2$s">%3$s</button>'
-            . '<dialog id="%2$s" class="%1$s"%4$s>%5$s<div class="%1$s__body">%6$s</div></dialog></div>',
+            . '<dialog id="%2$s" class="%7$s"%4$s>%5$s<div class="%1$s__body">%6$s</div></dialog></div>',
             esc_attr($name),
             esc_attr($id),
             esc_html($label),
             $title !== '' ? $this->attribute('aria-labelledby', $this->titleId($id)) : $this->attribute('aria-label', $label),
             $this->header($name, $id, $title),
             $body,
+            esc_attr(trim($name . ' ' . $variant)),
         );
     }
 

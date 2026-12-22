@@ -126,6 +126,7 @@ category — all server-rendered, token-only, and RTL-correct:
 | `corex/tabs` | Tabs that each hold any blocks: a tab list on wide screens, an accordion on phones, every panel in order without JavaScript |
 | `corex/carousel` | A row of slides that each hold any blocks, one to six in view, moved by swipe, keyboard, arrows and dots; every slide in reach without JavaScript |
 | `corex/modal` | A button that opens a dialog holding any blocks; without JavaScript the content is in the page |
+| `corex/drawer` | A button that opens a panel on one side of the window, holding any blocks; without JavaScript the content is in the page |
 
 Together these are enough to build a full landing page — **hero → stats → team → gallery → cta** —
 entirely from Corex blocks, with no theme code. (A "stats grid" is just several `corex/stat` blocks
@@ -203,6 +204,11 @@ they stand. On the page the panel opens from the button and closes on its close 
 press outside it, and the focus goes back to the button. When there is more in it than fits the window, the
 content scrolls and the title and the close button stay in view.
 
+The drawer is the same block in another place (spec 136 slice 8b): a panel as tall as the window, on one side of
+it, with a strip of the page beside it on a phone. **Slide from**, in the side panel, chooses the side. The end,
+the default, is the right of a page in English and the left of a page in Arabic; the start is the other. What
+follows here of a modal holds for a drawer too.
+
 Closing a modal stops what plays in it. A video or a sound is paused; an embedded player starts from its
 beginning the next time the modal opens. CoreX knows a player by WordPress embedding it as a video, by a
 permission only a player asks for (`encrypted-media` or `picture-in-picture` in the frame's `allow`), or by
@@ -211,7 +217,7 @@ its address (YouTube, Vimeo, Spotify, SoundCloud and others). A frame that asks 
 payment or a booking, is left as it is, so nothing a person did in it is lost. If a player of another kind
 keeps playing, add `picture-in-picture` to its frame's `allow`.
 
-A modal inside a modal opens over it, and closing the outer one closes both. A modal saved before it held
+A modal or a drawer inside another opens over it, and closing the outer one closes both. A modal saved before it held
 blocks shows its text as before, and the text becomes blocks the first time the page is opened in the
 editor. What a visitor never saw of it, such as a script, is not brought over, and in a text of
 paragraphs or lists the ids and the inline styles are not kept.

@@ -24166,6 +24166,21 @@ the builder's proposals. Built and reviewed by Claude agents; Codex is paused.
 - **In a parity fixture any root may carry the block's class**, not only the first: a dialog's button comes before it.
 - **Left as it was, with no design:** the look of the button that opens the dialog, and of a form's fields in it.
 
+## #755 -- Spec 136 slice 8b: the drawer holds blocks, and gap G-004 closes
+
+**Date:** 2026-12-22. **Spec:** 136 slice 8b (FR-037 to FR-039), design D-2 (#737). **Decided:** by the wave 1 session on
+the builder's proposals. Built and reviewed by Claude agents; Codex is paused.
+
+- **The drawer is the modal's parts in another place** (#754). Its side is a class on the panel; a side it does not know is
+  the end.
+- **Its edge and its round corners are on the inner side only**, as the board draws them.
+- **A panel watches what is put in it after the page loads.** A drawer is as tall as the window, so its own box never
+  changes, and the keyboard could not reach what a script added.
+- **A form in a panel is one column at every width**, as the form itself is on a phone, in the modal too. The gaps of its
+  twelve-column grid alone are wider than a drawer, so the form ran 28px past it, and its button stood in the first
+  column, its label broken over three lines.
+- **The two blocks share one set of tests**, run for each, so neither can drift from the other.
+
 ## #770 -- CoreX's agents run on Opus 5.6 and Sonnet 5.6, pinned by full id
 
 **Date:** 2026-12-22. **Decided:** by the owner, in session, that CoreX takes the two models Anthropic released on

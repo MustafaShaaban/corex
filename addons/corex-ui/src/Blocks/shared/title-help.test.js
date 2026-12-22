@@ -1,5 +1,5 @@
 /**
- * Jest — what the editor is told under the Title field of a `corex/modal` or `corex/drawer`: nothing
+ * Jest: what the editor is told in the side panel of a `corex/modal` or `corex/drawer`: nothing
  * while the block has a title, and otherwise what a screen reader will be told in its place.
  */
 import { titleHelp } from './title-help';
@@ -8,7 +8,7 @@ jest.mock( '@wordpress/i18n', () => ( { __: ( text ) => text } ), {
 	virtual: true,
 } );
 
-describe( 'the help under a dialog block’s Title field', () => {
+describe( 'the help for a dialog block with no title', () => {
 	it( 'says nothing while the block has a title', () => {
 		expect(
 			titleHelp( { title: 'Terms', triggerLabel: '' } )

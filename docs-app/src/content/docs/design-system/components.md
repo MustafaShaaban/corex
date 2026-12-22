@@ -27,6 +27,12 @@ with a close button. It holds any blocks; its header stays while they scroll. **
 `triggerLabel`. Without JS the panel is in the page. **Use** for a focused, interruptive task or confirmation. **Don't use** for content that should be
 on the page, or for non-essential interruptions.
 
+### Drawer: `corex/drawer`
+The modal's parts in a panel as tall as the window, on one side of it. It holds any blocks. **Attributes:** `title`,
+`triggerLabel`, `side` (`end` or `start`, which follow the direction of the page). **Use** for something a visitor
+opens beside the page: filters, contact details, a short form. **Don't use** for a confirmation (a modal) or for
+the site's menu (the header has its own).
+
 ## Navigation
 
 ### Breadcrumbs — `corex/breadcrumbs`
@@ -94,5 +100,5 @@ screen still shows the `@wordpress/components` Spinner until it is moved to it.
 
 ## Deferred (not yet built)
 
-Drawer, popover, JS tooltip, stepper, and a forms validation-summary are **deferred** with reasons — see the
+Popover, JS tooltip, stepper, and a forms validation-summary are **deferred** with reasons: see the
 [gap analysis](./gap-analysis).

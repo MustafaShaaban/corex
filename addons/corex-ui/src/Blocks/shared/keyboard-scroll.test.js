@@ -42,6 +42,9 @@ function stop() {
 	};
 }
 
+/** Resolves once the browser has told of what changed in the page. */
+const observed = () => new Promise( ( told ) => setTimeout( told ) );
+
 const NOT_A_STOP = {
 	tabindex: null,
 	role: null,
@@ -153,6 +156,32 @@ describe( 'the body of a dialog block', () => {
 
 		measureAs( OVERFLOWS );
 		contentChanged();
+
+		expect( stop().tabindex ).toBe( '0' );
+	} );
+
+	it( 'becomes a stop when something is put in it after the page loaded, and when that grows (a drawer, whose box is the window’s)', async () => {
+		measureAs( FITS );
+		keepInReachOfTheKeyboard( dialog, body )();
+
+		measureAs( OVERFLOWS );
+		body.replaceChildren( document.createElement( 'details' ) );
+		await observed();
+		expect( stop().tabindex ).toBe( '0' );
+
+		measureAs( FITS );
+		contentChanged();
+		expect( stop() ).toEqual( NOT_A_STOP );
+	} );
+
+	it( 'becomes a stop when something is put in it, where the browser cannot watch a box', async () => {
+		delete window.ResizeObserver;
+		measureAs( FITS );
+		keepInReachOfTheKeyboard( dialog, body )();
+
+		measureAs( OVERFLOWS );
+		body.append( ' More of it.' );
+		await observed();
 
 		expect( stop().tabindex ).toBe( '0' );
 	} );

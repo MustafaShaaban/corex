@@ -2498,8 +2498,6 @@ msgid "Before you do this:"
 msgstr "قبل أن تفعل ذلك:"
 
 #: addons/corex-guides/src/GuidesScreen.php
-#: addons/corex-ui/src/Blocks/drawer/index.js
-#: addons/corex-ui/src/Blocks/modal/index.js
 msgid "Content"
 msgstr "المحتوى"
 
@@ -3679,15 +3677,13 @@ msgstr "اختيار الشريحة"
 msgid "© %1$s %2$s. All rights reserved."
 msgstr "© %1$s %2$s. جميع الحقوق محفوظة."
 
-#: addons/corex-ui/src/Blocks/DrawerRenderer.php
-#: addons/corex-ui/src/Blocks/ModalRenderer.php
+#: addons/corex-ui/src/Blocks/DialogMarkup.php
 #: plugins/corex-config/src/Security/OperationsSecurityScreen.php
 #: plugins/corex-config/src/admin/notifications/NotificationItem.js
 msgid "Open"
 msgstr "فتح"
 
-#: addons/corex-ui/src/Blocks/DrawerRenderer.php
-#: addons/corex-ui/src/Blocks/ModalRenderer.php
+#: addons/corex-ui/src/Blocks/DialogMarkup.php
 #: plugins/corex-config/src/admin/components/CorexDialog.js
 #: plugins/corex-config/src/admin/components/export/ExportParts.js
 #: plugins/corex-config/src/admin/data/RecordDetail.js
@@ -9863,29 +9859,30 @@ msgstr "نص الزر"
 
 #: addons/corex-ui/src/Blocks/drawer/index.js
 msgid "Drawer"
-msgstr "الدرج الجانبي"
+msgstr "لوحة جانبية"
 
-#: addons/corex-ui/src/Blocks/drawer/index.js
-#: addons/corex-ui/src/Blocks/modal/index.js
+#: addons/corex-ui/src/Blocks/shared/dialog-edit.js
 msgid "Title"
 msgstr "العنوان"
-
-#: addons/corex-ui/src/Blocks/drawer/index.js
-#: addons/corex-ui/src/Blocks/modal/index.js
-msgid "Trigger label"
-msgstr "نص زر الفتح"
 
 #: addons/corex-ui/src/Blocks/drawer/index.js
 msgid "Slide from"
 msgstr "الانزلاق من"
 
+# Drafted 2026-12-22 (spec 136 slice 8b); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/drawer/index.js
-msgid "End (right in LTR)"
-msgstr "النهاية (اليمين في الاتجاه من اليسار إلى اليمين)"
+msgid "The end is the right of a page read left to right, and the left of one read right to left. The start is the other side."
+msgstr "النهاية هي يمين الصفحة التي تُقرأ من اليسار إلى اليمين، ويسار الصفحة التي تُقرأ من اليمين إلى اليسار. والبداية هي الجانب الآخر."
 
+# Drafted 2026-12-22 (spec 136 slice 8b); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/drawer/index.js
-msgid "Start (left in LTR)"
-msgstr "البداية (اليسار في الاتجاه من اليسار إلى اليمين)"
+msgid "End"
+msgstr "النهاية"
+
+# Drafted 2026-12-22 (spec 136 slice 8b); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/drawer/index.js
+msgid "Start"
+msgstr "البداية"
 
 #: addons/corex-ui/src/Blocks/gallery/index.js
 msgid "Gallery"
@@ -14997,10 +14994,11 @@ msgctxt "block title"
 msgid "Corex Drawer"
 msgstr "لوحة جانبية Corex"
 
+# Drafted 2026-12-22 (spec 136 slice 8b); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/drawer/block.json
 msgctxt "block description"
-msgid "An accessible slide-in panel opened by a trigger button — native <dialog>, focus-trapped, ESC and backdrop to close, slides from the start or end edge, degrades without JS (dynamic)."
-msgstr "لوحة جانبية منزلقة سهلة الوصول يفتحها زر: عنصر <dialog> أصلي، مع حصر التركيز داخلها، والإغلاق بمفتاح ESC أو بالنقر على الخلفية، وتنزلق من حافة البداية أو النهاية، وتبقى قابلة للاستخدام دون JS (ديناميكي)."
+msgid "A button that opens a panel on one side of the window, holding any blocks: text, an image, a form, a video."
+msgstr "زر يفتح لوحة على أحد جانبي النافذة تحتوي على أي مكوّنات: نص أو صورة أو نموذج أو فيديو."
 
 #: addons/corex-ui/src/Blocks/gallery/block.json
 msgctxt "block title"
