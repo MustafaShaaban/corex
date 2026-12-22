@@ -25,9 +25,8 @@ const ROOT = path.resolve( __dirname, '..' );
  * the list holds the 13 of spec 150 (SC-003).
  */
 const WAITING = {
-	// Spec 136 slice 8: blocks that hold blocks.
-	'corex/modal': 'spec 136 slice 8',
-	'corex/drawer': 'spec 136 slice 8',
+	// Spec 136 slice 8b: the last of the blocks that hold blocks.
+	'corex/drawer': 'spec 136 slice 8b',
 	// Spec 150: the other blocks' editors.
 	'corex/alert': 'spec 150',
 	'corex/badge': 'spec 150',

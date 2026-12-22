@@ -1,43 +1,29 @@
-@use "../shared/dialog-parts" as *;
-
 /* stylelint-disable @stylistic/max-line-length -- existing module documentation */
 
 /**
- * corex/modal — token-only, logical properties (RTL-correct). Consumes the 054 foundation
- * tokens: z-index (overlay stacking), radius, shadow, and the focus ring. No hardcoded values.
+ * corex/modal: a button and a centred dialog that holds any blocks (spec 136, design D-2). Token-only, logical
+ * properties (RTL-correct). The panel's parts are shared (`shared/_dialog-panel.scss`): here are its place, its edge,
+ * its corners and how it comes in.
  *
- * The limits on the panel are on all of it, border included (`border-box`): the one below, and the
- * height the browser gives a modal dialog (the window less `6px + 2em`). Counted on top of them,
- * what is round the content made a modal as wide as a phone's window.
- *
- * The panel is a column of a header and a body (shared/_dialog-parts.scss) and does not scroll:
- * its body does. It clips, so the body's scrollbar keeps to the rounded corners.
+ * 512px wide, or the window less 24px on every side; as tall as what it holds, up to the same 24px. It comes in 8px up
+ * and from clear, over the kit's slow step; its scrim is there at once, and it closes at once.
  */
 /* stylelint-enable @stylistic/max-line-length */
+@use "../shared/dialog-panel" as *;
+
+$clear: calc(2 * var(--wp--preset--spacing--40));
+
 .corex-modal {
-	box-sizing: border-box;
 	margin: auto;
-	max-inline-size: min(32rem, 92vw);
-	padding: 0;
-	overflow: hidden;
+	max-block-size: calc(100% - #{$clear});
 	border: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--border);
 	border-radius: var(--wp--custom--radius--lg);
-	box-shadow: var(--wp--preset--shadow--lg);
-	background: var(--wp--preset--color--surface);
-	color: var(--wp--preset--color--ink);
-	z-index: var(--wp--custom--z--modal);
 }
-
-.corex-modal::backdrop {
-	background: var(--wp--preset--color--overlay);
-}
-
-@include dialog-parts("corex-modal");
 
 @media (prefers-reduced-motion: no-preference) {
 
 	.corex-modal[open] {
-		animation: corex-modal-in var(--wp--custom--motion--duration--base) var(--wp--custom--motion--easing--standard);
+		animation: corex-modal-in var(--wp--custom--motion--duration--slow) var(--wp--custom--motion--easing--standard);
 	}
 }
 
@@ -47,9 +33,6 @@
 		opacity: 0;
 		transform: translateY(var(--wp--preset--spacing--20));
 	}
-
-	to {
-		opacity: 1;
-		transform: translateY(0);
-	}
 }
+
+@include dialog-panel("corex-modal", $inline-size: 32rem, $clear: $clear);

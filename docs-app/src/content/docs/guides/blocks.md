@@ -125,6 +125,7 @@ category — all server-rendered, token-only, and RTL-correct:
 | `corex/gallery` | A responsive image gallery from the media library, with captions |
 | `corex/tabs` | Tabs that each hold any blocks: a tab list on wide screens, an accordion on phones, every panel in order without JavaScript |
 | `corex/carousel` | A row of slides that each hold any blocks, one to six in view, moved by swipe, keyboard, arrows and dots; every slide in reach without JavaScript |
+| `corex/modal` | A button that opens a dialog holding any blocks; without JavaScript the content is in the page |
 
 Together these are enough to build a full landing page — **hero → stats → team → gallery → cta** —
 entirely from Corex blocks, with no theme code. (A "stats grid" is just several `corex/stat` blocks
@@ -195,6 +196,23 @@ inside a slide has its own slides, arrows, dots and **Autoplay**: each moves its
 around it or the page. The marked dot is the first slide in view. A carousel saved before slides held
 blocks prints its slides as before, and each becomes a Corex Slide holding its text as a paragraph the
 first time the page is opened in the editor.
+
+The modal holds blocks too (spec 136 slice 8a): text, an image, a list, a form, a video. The editor draws
+the button and, under it, the open panel, and you type the button's label, the title and the content where
+they stand. On the page the panel opens from the button and closes on its close button, on Escape and on a
+press outside it, and the focus goes back to the button. When there is more in it than fits the window, the
+content scrolls and the title and the close button stay in view.
+
+Closing a modal stops what plays in it. A video or a sound is paused; an embedded player starts from its
+beginning the next time the modal opens. CoreX knows a player by WordPress embedding it as a video, by a
+permission only a player asks for (`encrypted-media` or `picture-in-picture` in the frame's `allow`), or by
+its address (YouTube, Vimeo, Spotify, SoundCloud and others). Any other frame, such as a map, a captcha, a
+payment or a booking, is left as it is, so nothing a person did in it is lost. If a player of another kind
+keeps playing, add `picture-in-picture` to its frame's `allow`.
+
+A modal inside a modal opens over it, and closing the outer one closes both. A modal saved before it held
+blocks shows its text as before, and the text becomes blocks the first time the page is opened in the
+editor.
 
 Image blocks (`hero`/`team`/`gallery`) pick from the **media library** (no pasted
 URLs), storing `{id, url, alt}` and rendering real `<img>` with alt text + lazy loading.

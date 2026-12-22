@@ -1,97 +1,290 @@
 /**
- * Jest test for corex/modal's EDITOR registration (spec 054 US3) — guards the contract every
- * corex/* dynamic block follows: registers under its block.json name, previews the server
- * render via <ServerSideRender>, and saves nothing (server-rendered). The @wordpress/* editor
- * packages and the SCSS import are virtual-mocked so the module loads headlessly.
+ * Jest: the modal's editor (spec 136 slice 8a, User Story 6 criteria 5 and 7; FR-037, FR-039), and through
+ * it the parts every dialog block's editor shares (`shared/dialog-edit.js`, `shared/dialog-content.js`).
+ *
+ * In place: the button and the open panel are drawn as on the page, the title, the button's label and the
+ * blocks are edited where they stand, and the close button closes nothing. A modal saved before it held
+ * blocks (its text in `content`, no inner blocks) migrates when it is opened.
  */
-import { registerBlockType } from '@wordpress/blocks';
 import metadata from './block.json';
 import { titleHelp } from '../shared/title-help';
 
-const ServerSideRenderMock = () => null;
-const TextControlMock = () => null;
+const RichTextMock = () => null;
+const InnerBlocksContent = () => null;
+const DefaultBlockAppender = () => null;
+const innerBlocksOptions = [];
+let mockBlockCount = 0;
 
 jest.mock( './style.scss', () => ( {} ), { virtual: true } );
-jest.mock( '@wordpress/blocks', () => ( { registerBlockType: jest.fn() } ), {
-	virtual: true,
-} );
+jest.mock(
+	'@wordpress/blocks',
+	() => ( {
+		registerBlockType: jest.fn(),
+		createBlock: ( name, attributes = {}, innerBlocks = [] ) => ( {
+			name,
+			attributes,
+			innerBlocks,
+		} ),
+		rawHandler: ( { HTML } ) => [ { name: 'raw', HTML } ],
+	} ),
+	{ virtual: true }
+);
 jest.mock(
 	'@wordpress/block-editor',
-	() => ( {
-		useBlockProps: () => ( {} ),
-		InspectorControls: ( { children } ) => children,
-	} ),
+	() => {
+		const InnerBlocks = () => null;
+		InnerBlocks.Content = InnerBlocksContent;
+		InnerBlocks.DefaultBlockAppender = DefaultBlockAppender;
+
+		return {
+			useBlockProps: ( props ) => props || {},
+			useInnerBlocksProps: ( props, options ) => {
+				innerBlocksOptions.push( options );
+
+				return { ...props, 'data-holds': 'blocks' };
+			},
+			InnerBlocks,
+			RichText: RichTextMock,
+			InspectorControls: ( { children } ) => children,
+			store: 'core/block-editor',
+		};
+	},
 	{ virtual: true }
 );
 jest.mock(
 	'@wordpress/components',
+	() => ( { PanelBody: ( { children } ) => children } ),
+	{ virtual: true }
+);
+jest.mock(
+	'@wordpress/data',
 	() => ( {
-		PanelBody: ( { children } ) => children,
-		TextControl: TextControlMock,
-		TextareaControl: () => null,
+		useSelect: ( read ) =>
+			read( () => ( { getBlockCount: () => mockBlockCount } ) ),
 	} ),
 	{ virtual: true }
 );
-jest.mock( '@wordpress/i18n', () => ( { __: ( s ) => s } ), { virtual: true } );
-jest.mock( '@wordpress/server-side-render', () => ServerSideRenderMock, {
+jest.mock( '@wordpress/i18n', () => ( { __: ( s ) => s } ), {
 	virtual: true,
 } );
 
-import './index.js';
+const { registerBlockType } = require( '@wordpress/blocks' );
+require( './index.js' );
 
-function findByType( node, type ) {
+const [ name, config ] = registerBlockType.mock.calls[ 0 ];
+
+function collect( node, test, out = [] ) {
+	if ( Array.isArray( node ) ) {
+		node.forEach( ( one ) => collect( one, test, out ) );
+		return out;
+	}
 	if ( ! node || typeof node !== 'object' ) {
-		return null;
+		return out;
 	}
-	if ( node.type === type ) {
-		return node;
+	if ( test( node ) ) {
+		out.push( node );
 	}
-	const children = node.props && node.props.children;
-	const list = Array.isArray( children ) ? children : [ children ];
-	for ( const child of list ) {
-		const found = findByType( child, type );
-		if ( found ) {
-			return found;
-		}
-	}
-	return null;
+	collect( node.props && node.props.children, test, out );
+	return out;
 }
 
-describe( 'corex/modal block registration', () => {
-	it( 'registers under the block.json name', () => {
-		expect( registerBlockType ).toHaveBeenCalledWith(
-			metadata.name,
-			expect.any( Object )
+const byClass = ( className ) => ( node ) =>
+	( node.props?.className ?? '' ).split( ' ' ).includes( className );
+
+/**
+ * What the editor draws, down to its elements: the block's edit is one shared component.
+ *
+ * @param {Object}   attributes    The block's attributes.
+ * @param {Function} setAttributes Called with what is typed.
+ * @return {Object} The element tree.
+ */
+function draw( attributes = {}, setAttributes = jest.fn() ) {
+	let element = config.edit( {
+		attributes: { title: '', triggerLabel: '', content: '', ...attributes },
+		setAttributes,
+		clientId: 'm1',
+	} );
+	while ( typeof element.type === 'function' ) {
+		element = element.type( element.props );
+	}
+
+	return element;
+}
+
+const richText = ( tree, holder ) =>
+	collect(
+		collect( tree, byClass( holder ) ),
+		( node ) => node.type === RichTextMock
+	)[ 0 ];
+
+describe( 'FR-037: the modal holds blocks', () => {
+	test( 'registers by its block.json, is edited in place and saves only its inner blocks', () => {
+		expect( name ).toBe( metadata.name );
+		expect( metadata.corex.editor ).toBe( 'in-place' );
+		expect( config.save().type ).toBe( InnerBlocksContent );
+	} );
+
+	test( 'the body of the panel is the element that holds the blocks, any of them', () => {
+		innerBlocksOptions.length = 0;
+		const [ body ] = collect( draw(), byClass( 'corex-modal__body' ) );
+
+		expect( body.props[ 'data-holds' ] ).toBe( 'blocks' );
+		expect( innerBlocksOptions[ 0 ].allowedBlocks ).toBeUndefined();
+		// A template would put a paragraph in an old modal with a title alone, and leave its page to save.
+		expect( innerBlocksOptions[ 0 ].template ).toBeUndefined();
+	} );
+
+	test( 'an empty body always shows where to write; one with blocks shows WordPress’s own appender', () => {
+		innerBlocksOptions.length = 0;
+		draw();
+		mockBlockCount = 2;
+		draw();
+		mockBlockCount = 0;
+
+		expect(
+			innerBlocksOptions.map( ( options ) => options.renderAppender )
+		).toEqual( [ DefaultBlockAppender, undefined ] );
+	} );
+} );
+
+describe( 'US6 criterion 5: the button and the panel are drawn in place', () => {
+	test( 'the panel is an open dialog, named as the page names it', () => {
+		const panel = ( attributes ) =>
+			collect(
+				draw( attributes ),
+				( node ) => node.type === 'dialog'
+			)[ 0 ].props;
+
+		expect( panel( { title: 'Terms' } ) ).toMatchObject( {
+			open: true,
+			'aria-label': 'Terms',
+		} );
+		expect( panel( { triggerLabel: 'Read' } )[ 'aria-label' ] ).toBe(
+			'Read'
+		);
+		expect( panel( {} )[ 'aria-label' ] ).toBe( 'Open' );
+	} );
+
+	test.each( [
+		[ 'title', 'corex-modal__header', 'Terms' ],
+		[ 'triggerLabel', 'corex-modal__trigger', 'Read' ],
+	] )(
+		'the %s is typed where it stands, as plain text',
+		( attribute, holder, text ) => {
+			const setAttributes = jest.fn();
+			const field = richText(
+				draw( { [ attribute ]: `${ text } & <b>` }, setAttributes ),
+				holder
+			);
+
+			// RichText holds HTML, the attribute holds the text: it is shown as it prints, never as markup.
+			expect( field.props.value ).toBe( `${ text } &amp; &lt;b>` );
+			expect( field.props.allowedFormats ).toEqual( [] );
+			field.props.onChange( 'Q &amp; A<br>for <strong>you</strong>' );
+			expect( setAttributes ).toHaveBeenCalledWith( {
+				[ attribute ]: 'Q & A for you',
+			} );
+		}
+	);
+
+	test( 'the buttons are drawn and do nothing, and the keyboard passes them by', () => {
+		const buttons = collect( draw(), ( node ) => node.type === 'button' );
+
+		expect( buttons ).toHaveLength( 2 );
+		buttons.forEach( ( { props } ) => {
+			expect( props.type ).toBe( 'button' );
+			expect( props.tabIndex ).toBe( -1 );
+			expect( props.onClick ).toBeUndefined();
+		} );
+	} );
+
+	test( 'with no title the sidebar says what a screen reader will announce; with one it says nothing (DECISIONS #316)', () => {
+		const words = ( attributes ) =>
+			collect( draw( attributes ), ( node ) => node.type === 'p' ).map(
+				( node ) => node.props.children
+			);
+
+		expect( words( { title: '', triggerLabel: 'Read' } ) ).toEqual( [
+			titleHelp( { title: '', triggerLabel: 'Read' } ),
+		] );
+		expect( words( { title: 'Terms' } ) ).toEqual( [] );
+	} );
+} );
+
+describe( 'FR-039: a modal saved in the old shape migrates when opened', () => {
+	const [ legacy ] = config.deprecated;
+	const migrated = ( content, more = {} ) =>
+		legacy.migrate( {
+			title: 'Terms',
+			triggerLabel: 'Read',
+			content,
+			...more,
+		} );
+
+	test( 'is eligible with an old text and no inner blocks, and only then', () => {
+		expect( legacy.isEligible( { content: 'Read this.' }, [] ) ).toBe(
+			true
+		);
+		expect(
+			legacy.isEligible( { content: 'Read this.' }, undefined )
+		).toBe( true );
+		expect(
+			legacy.isEligible( { content: 'Read this.' }, [
+				{ name: 'core/paragraph' },
+			] )
+		).toBe( false );
+		// The page prints none of these, so there is nothing to bring over.
+		[ '', '  \n ', undefined ].forEach( ( content ) =>
+			expect( legacy.isEligible( { content }, [] ) ).toBe( false )
 		);
 	} );
 
-	it( 'saves nothing (server-rendered)', () => {
-		const settings = registerBlockType.mock.calls[ 0 ][ 1 ];
-		expect( settings.save() ).toBeNull();
+	test( 'saved nothing, as the old block did, and says itself what the old block.json said', () => {
+		expect( legacy.save() ).toBeNull();
+		expect( legacy.attributes ).toEqual( {
+			title: { type: 'string', default: '' },
+			triggerLabel: { type: 'string', default: '' },
+			content: { type: 'string', default: '' },
+		} );
+		expect( legacy.supports ).toEqual( {
+			html: false,
+			anchor: true,
+			spacing: { margin: [ 'top', 'bottom' ] },
+		} );
 	} );
 
-	it( 'previews the server render via <ServerSideRender>', () => {
-		const settings = registerBlockType.mock.calls[ 0 ][ 1 ];
-		const tree = settings.edit( {
-			attributes: { title: '', triggerLabel: '', content: '' },
-			setAttributes: () => {},
-		} );
-		expect( findByType( tree, ServerSideRenderMock ) ).not.toBeNull();
+	test( 'its text becomes a paragraph, and the title, the label and what else was set are kept', () => {
+		expect(
+			migrated( ' Read <strong>this</strong> <a href="/x">page</a>. ', {
+				anchor: 'terms',
+				className: 'wide',
+			} )
+		).toEqual( [
+			{
+				title: 'Terms',
+				triggerLabel: 'Read',
+				content: '',
+				anchor: 'terms',
+				className: 'wide',
+			},
+			[
+				{
+					name: 'core/paragraph',
+					attributes: {
+						content:
+							'Read <strong>this</strong> <a href="/x">page</a>.',
+					},
+					innerBlocks: [],
+				},
+			],
+		] );
 	} );
 
-	it( 'asks for a title, under the Title field, while the block has none', () => {
-		const settings = registerBlockType.mock.calls[ 0 ][ 1 ];
-		const tree = settings.edit( {
-			attributes: { title: '', triggerLabel: '', content: 'Hello' },
-			setAttributes: () => {},
-		} );
+	test( 'a text of paragraphs or lists, which one paragraph cannot hold, becomes the blocks WordPress makes of it', () => {
+		const html = 'Before you agree:<ul><li>Read</li></ul>';
 
-		// The Title field is the first of the block's text fields.
-		const titleField = findByType( tree, TextControlMock );
-
-		expect( titleField.props.label ).toBe( 'Title' );
-		expect( titleField.props.help ).toBe(
-			titleHelp( { title: '', triggerLabel: '' } )
-		);
+		expect( migrated( html )[ 1 ] ).toEqual( [
+			{ name: 'raw', HTML: html },
+		] );
 	} );
 } );

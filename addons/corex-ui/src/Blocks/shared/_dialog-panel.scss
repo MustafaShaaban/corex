@@ -1,0 +1,205 @@
+// In the page and not over it: where the block is, at the start of the line and
+// as tall as what it holds. A closed dialog is `display: none` by the browser's
+// own rule and, shown by force, absolute; both are undone.
+@mixin in-the-page($inline-size) {
+	display: flex;
+	flex-direction: column;
+	position: static;
+	inline-size: min(#{$inline-size}, 100%);
+	block-size: auto;
+	max-block-size: none;
+	margin-inline: 0;
+}
+
+/* stylelint-disable @stylistic/max-line-length -- module documentation */
+
+/**
+ * The panel of a dialog block that holds blocks (spec 136, FR-037; design D-2): `corex/modal`, and the drawer in slice
+ * 8b. A header that stays, holding the title and the close button over a hairline, and under it a body that scrolls,
+ * its blocks 16px apart and 24px from the panel's edges. Token-only, logical properties. Raw lengths are the kit's
+ * own: 2.75rem a target, 1.25rem an icon.
+ *
+ * The header is outside what scrolls, so a link never hides under it (DECISIONS #315). The padding is the header's and
+ * the body's, not the dialog's, so the body's scrollbar is at the panel's edge.
+ *
+ * The body is a plain block and not a column of flex items: a text saved before the body held blocks is words and
+ * inline elements, which a flex container would each put on a line; and a margin an editor chose on a block takes the
+ * place of the gap beside it, as it does on the page. A token the CoreX theme gained after v0.48.1 falls back to one
+ * that release has.
+ *
+ * @param {string} $block The block's class: `corex-modal` or `corex-drawer`.
+ * @param {length} $inline-size How wide the panel is, where the window has room.
+ * @param {length} $clear What the window keeps clear beside it, both sides together.
+ */
+/* stylelint-enable @stylistic/max-line-length */
+@mixin dialog-panel($block, $inline-size, $clear) {
+
+	// A dialog opened by the script is over the page: a percentage is the
+	// window's, less its scrollbar. The browser's own limits are undone.
+	.#{$block} {
+		box-sizing: border-box;
+		inline-size: min(#{$inline-size}, 100% - #{$clear});
+		max-inline-size: none;
+		padding: 0;
+		overflow: hidden;
+		background-color: var(--wp--preset--color--surface-raised, var(--wp--preset--color--surface));
+		box-shadow: var(--wp--preset--shadow--lg);
+		color: var(--wp--preset--color--ink);
+
+		// Not the size, nor the side, of the text the block stands in.
+		font-size: var(--wp--preset--font-size--base);
+		text-align: start;
+		z-index: var(--wp--custom--z--modal);
+	}
+
+	.#{$block}::backdrop {
+		background-color: var(--wp--preset--color--overlay);
+	}
+
+	// Only while it is open: closed, a dialog is `display: none` by the
+	// browser's own rule, and a `display` set on the class would be stronger
+	// than that rule and show it.
+	.#{$block}[open] {
+		display: flex;
+		flex-direction: column;
+	}
+
+	.#{$block}__header {
+		display: flex;
+		flex: none;
+		align-items: center;
+		gap: var(--wp--preset--spacing--30);
+		padding-block: var(--wp--preset--spacing--30);
+		padding-inline: var(--wp--preset--spacing--40) var(--wp--preset--spacing--25, var(--wp--preset--spacing--20));
+		border-block-end: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--surface-strong, var(--wp--preset--color--border));
+	}
+
+	.#{$block}__title {
+		flex: 1 1 auto;
+		min-inline-size: 0;
+		margin: 0;
+		font-size: var(--wp--preset--font-size--xl);
+		line-height: 1.3;
+		letter-spacing: normal;
+		overflow-wrap: anywhere;
+	}
+
+	// The kit's icon button. Its target is 44px and its mark 20px, so the mark
+	// stands 24px from the edge, as the text does.
+	.#{$block}__close {
+		display: grid;
+		flex: none;
+		place-content: center;
+		inline-size: 2.75rem;
+		block-size: 2.75rem;
+		margin: 0;
+		margin-inline-start: auto;
+		padding: 0;
+		border: 0;
+		border-radius: var(--wp--custom--radius--md);
+		background-color: transparent;
+		color: var(--wp--preset--color--ink-soft);
+		cursor: pointer;
+
+		&:hover {
+			background-color: var(--wp--preset--color--surface-alt);
+			color: var(--wp--preset--color--ink);
+		}
+	}
+
+	.#{$block}__cross {
+		inline-size: 1.25rem;
+		block-size: 1.25rem;
+	}
+
+	.#{$block}__body {
+		flex: 1 1 auto;
+		min-block-size: 0;
+		overflow: auto;
+		padding: var(--wp--preset--spacing--40);
+		overflow-wrap: break-word;
+	}
+
+	// The gap, over the margins WordPress gives its blocks. A margin an editor
+	// chose is on the block's own `style`, which wins.
+	.#{$block} > .#{$block}__body > * {
+		margin-block: 0;
+	}
+
+	.#{$block} > .#{$block}__body > * + * {
+		margin-block-start: var(--wp--preset--spacing--30);
+	}
+
+	// A picture has 24px above and below it, and a form 24px above it.
+	.#{$block} > .#{$block}__body > .wp-block-image:not(:first-child),
+	.#{$block} > .#{$block}__body > .wp-block-image + *,
+	.#{$block} > .#{$block}__body > :is(.corex-form, .corex-flow):not(:first-child) {
+		margin-block-start: var(--wp--preset--spacing--40);
+	}
+
+	// No weight: corners an editor chose, or the round style, win.
+	:where(.#{$block}__body > .wp-block-image) img {
+		border-radius: var(--wp--custom--radius--lg);
+	}
+
+	// A heading in the body is under the title, so it is smaller than it.
+	.#{$block}__body > :is(h1, h2, h3, h4) {
+		font-size: var(--wp--preset--font-size--lg);
+		line-height: 1.3;
+		letter-spacing: normal;
+	}
+
+	// A form in a panel is one column, its fields 24px apart.
+	.#{$block}__body .corex-form {
+		gap: var(--wp--preset--spacing--40);
+	}
+
+	.#{$block}__body .corex-form__field {
+		grid-column: 1 / -1;
+	}
+
+	.#{$block}__trigger:focus-visible,
+	.#{$block}__close:focus-visible {
+		outline: var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);
+		outline-offset: var(--wp--custom--focus--offset);
+	}
+
+	// The body takes focus while it holds more than fits
+	// (shared/keyboard-scroll.js). Its ring is drawn inside it: outside, the
+	// dialog clips it.
+	.#{$block}__body:focus-visible {
+		outline: var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);
+		outline-offset: calc(-1 * var(--wp--custom--focus--width));
+	}
+
+	// With scripting off nothing answers the trigger or the close button, so
+	// neither is shown, nor a header left with nothing in it. A script that
+	// was to run and did not is not this case (DECISIONS #316).
+	@media (scripting: none) {
+
+		.#{$block}:not([open]) {
+
+			@include in-the-page($inline-size);
+		}
+
+		.#{$block}__trigger,
+		.#{$block}__close,
+		.#{$block}__header:not(:has(.#{$block}__title)) {
+			display: none;
+		}
+	}
+
+	// In the editor, under its button. Nothing scrolls or is clipped there.
+	.#{$block}.is-editing[open] {
+
+		@include in-the-page($inline-size);
+
+		margin-block: var(--wp--preset--spacing--30) 0;
+		overflow: visible;
+		animation: none;
+
+		> .#{$block}__body {
+			overflow: visible;
+		}
+	}
+}

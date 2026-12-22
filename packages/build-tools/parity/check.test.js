@@ -1,6 +1,6 @@
 /**
  * A `parity.json` that could not fail is itself a failure (spec 136, "The parity contract",
- * FR-012): an empty tree, a first root that does not carry the prefix, or a `pageOnly` class
+ * FR-012): an empty tree, no root that carries the prefix, or a `pageOnly` class
  * that is a class of the block, which could hide a whole subtree.
  */
 const { fixtureProblems, isKnownNeed } = require( './check' );
@@ -31,14 +31,14 @@ describe( 'FR-012: a fixture that proves something', () => {
 		] );
 	} );
 
-	test( 'a first root that does not carry the prefix fails, naming the block', () => {
+	test( 'no root that carries the prefix fails, naming the block; a later root may carry it', () => {
 		expect(
 			fixtureProblems( 'corex/hero', {
 				prefix: 'corex-heros',
 				tree: [ node( [ 'corex-hero' ] ) ],
 			} )
 		).toEqual( [
-			'corex/hero: the first root of parity.json does not carry the prefix class corex-heros',
+			'corex/hero: no root of parity.json carries the prefix class corex-heros',
 		] );
 		expect(
 			fixtureProblems( 'corex/hero', {
@@ -46,8 +46,18 @@ describe( 'FR-012: a fixture that proves something', () => {
 				tree: [ node( [ 'corex-hero__inner' ] ) ],
 			} )
 		).toEqual( [
-			'corex/hero: the first root of parity.json does not carry the prefix class corex-hero',
+			'corex/hero: no root of parity.json carries the prefix class corex-hero',
 		] );
+		// A dialog's button stands before the dialog.
+		expect(
+			fixtureProblems( 'corex/modal', {
+				prefix: 'corex-modal',
+				tree: [
+					node( [ 'corex-modal__trigger' ] ),
+					node( [ 'corex-modal' ] ),
+				],
+			} )
+		).toEqual( [] );
 	} );
 
 	test( "a child block's first root carries a class of its parent's prefix, not the prefix itself", () => {
@@ -207,9 +217,9 @@ describe( 'FR-012: a block that holds blocks, drawn by the editor', () => {
 				fixture
 			)
 		).toBe( '' );
-		// Without the parent named, the first root must carry the prefix itself.
+		// Without the parent named, a root must carry the prefix itself.
 		expect( probe( { name: 'corex/probe-orphan' }, edit, fixture ) ).toBe(
-			'corex/probe-orphan: the first root of parity.json does not carry the prefix class corex-probe'
+			'corex/probe-orphan: no root of parity.json carries the prefix class corex-probe'
 		);
 	} );
 

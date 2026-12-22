@@ -577,7 +577,11 @@ for ( const block of BLOCKS ) {
 				await expect(
 					page.getByText( block.attributes.triggerLabel )
 				).toBeHidden();
-				await expect( dialog.getByText( '×' ) ).toBeHidden();
+				await expect(
+					dialog.locator(
+						'[data-corex-modal-close], [data-corex-drawer-close]'
+					)
+				).toBeHidden();
 			} );
 		} );
 
