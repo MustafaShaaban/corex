@@ -46,7 +46,7 @@ slice of both merges into `main` first, and each lane merges `origin/main` befor
 | Lane | Works in | DECISIONS | Now |
 |---|---|---|---|
 | Blackstone gaps (first) | `addons/corex-ui/`, `theme/`, `plugins/corex-blocks/`, specs 136 and 149, the gap table below, `release/gap-line` | #749 to #769 | spec 136 slices 8 and 9, then `v0.49.0` |
-| Revamp | `plugins/corex-config/`, the login and modes code of `plugins/corex-core/`, spec 124 | #771 to #789 | the design of spec 124 slice 10, which blocks a tag from `main` (#628) |
+| Revamp | `plugins/corex-config/`, the login and modes code of `plugins/corex-core/`, spec 124 | #771 to #789 | building spec 124 slice 10, which blocks a tag from `main` (#628) |
 | Public hosts | specs 130 to 132 (ROADMAP section 13) | numbers already in their pull requests | the docs host |
 
 The lanes meet at a `main` that can be tagged: then a wave ships from `main` and the line closes (#651, point 4). To
@@ -272,7 +272,7 @@ and approved first, a spec ends in slices, and nothing merges without the review
   notice from the mail gate, the paused panel with the owner's message and back-by line, drawn after load from the
   503 too; DECISIONS #650; design approved 2026-11-15, `design/handoffs/spec-124-slice-7-flow-notices.md`) is
   merged (#482, `6207ba64`); the owner's recorded rounds for it and for spec 134's look and logo are in the review
-  library (`.agent-review/`). Slices 8 to 11 each wait for an approved design. Held: `OperationsMode.php:189`
+  library (`.agent-review/`). The designs of slices 8 to 11 are approved. Held: `OperationsMode.php:189`
   and `ModeDisclosure.php:157` still tell a Staging owner that search engines "should be discouraged", which is no
   longer true once slice 2 ships; the wording is held for slice 8's screen copy, but a release cut before slice 8
   would ship it.
@@ -280,10 +280,10 @@ and approved first, a spec ends in slices, and nothing merges without the review
   #456, DECISIONS #617 to #619: merged into `main` 2026-12-22 (`be500a50`), unreleased. Reviewed again 2026-12-22 and its findings fixed (a listener that fails no
   longer leaves the claim unsettled; older zone names; a `required_if` field written with a hyphen or a capital;
   the order of the answers).
-- **Three drawings wait for the owner (2026-12-22), and nothing of them is built:** spec 124 slice 10 (login
-  protection; it blocks a tag from `main`, #628), spec 124 slices 8, 9 and 11 (modes, messages for visitors,
-  hardening), and **spec 154**, the landing page of `corex.mustafashaaban.com` (`specs/154-product-site/spec.md`,
-  draft). Measured for 154: the site cannot be committed here, because `sites/**` belongs to clients and no release
+- **Three drawings approved by the owner (2026-12-22, DECISIONS #772):** spec 124 slice 10 (login protection; it
+  blocks a tag from `main`, #628) is being built on `spec/124-slice-10-login-screens`; then spec 124 slices 8, 9 and
+  11 (modes, messages for visitors, hardening); then **spec 154**, the landing page of `corex.mustafashaaban.com`
+  (`specs/154-product-site/spec.md`). Measured for 154: the site cannot be committed here, because `sites/**` belongs to clients and no release
   may carry a file there, so it gets its own repository.
 - **Spec 130, the docs on their own host** (DECISIONS #620, #622, ROADMAP §13 "Public hosts"). Slice 1 is
   branch `spec/130-docs-own-host` (2026-11-12): the docs build reads its address from GitHub Pages and the

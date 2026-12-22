@@ -24151,6 +24151,18 @@ the project's settings: it would also hold every client site and every later rel
 - **Not here:** the drawer's Anonymize button, "File removed" in the drawer, and the list of files left behind by
   earlier runs. They have screens, which need an approved drawing.
 
+## #772 -- The owner approves the drawings of spec 124's last four slices and of the product site
+
+**Date:** 2026-12-22. **Specs:** 124 (slices 8 to 11), 154.
+
+- Approved as drawn: login protection (slice 10), modes, messages and hardening (slices 8, 9 and 11), and the product
+  site's landing page. Each gets a hand-off file in `design/handoffs/` before its build.
+- Slice 10 is built first: #628 holds any release until the login screens say what the switches do.
+- They are drawn on today's admin look. The new look (spec 133) restyles them with every other screen when its turn comes.
+- Choices the drawing settles: the tab opens with what is saved and in use, never the unsaved form; one Save for the
+  switches and the limits; one lockout is released at once and only "Release all" asks; the Overview says "On" only when
+  failed sign-ins are limited, because hiding an address does not stop guessing.
+
 ## #790 -- The motion check leaves out the colour fade of WordPress 7.2's own toolbar icons
 
 **Date:** 2026-12-22. **Spec:** 116 (US-NFR-03, the Definition of Done's reduced motion). **Decided:** by the session that
