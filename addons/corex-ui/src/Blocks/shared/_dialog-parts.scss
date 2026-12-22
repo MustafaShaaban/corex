@@ -1,9 +1,9 @@
 /* stylelint-disable @stylistic/max-line-length -- module documentation */
 
 /**
- * The parts of a dialog block, the same in `corex/modal` and `corex/drawer`: a header holding the
- * title and the close button, and under it a body holding the content. Token-only, logical
- * properties.
+ * The parts of `corex/drawer`: a header holding the title and the close button, and under it a body
+ * holding the content. Token-only, logical properties. The modal takes design D-2's
+ * (`_dialog-panel.scss`), and the drawer does in spec 136 slice 8b, which removes this file.
  *
  * The header stays and the body scrolls. Until 2026-10-11 the `<dialog>` itself scrolled, so the
  * title and the close button went up out of view with the first lines, and on a phone a visitor at
@@ -15,7 +15,7 @@
  * The padding is the header's and the body's, not the dialog's, so the body's scrollbar is at the
  * panel's edge and the last line has the panel's padding under it.
  *
- * @param {string} $block The block's class: `corex-modal` or `corex-drawer`.
+ * @param {string} $block The block's class: `corex-drawer`.
  */
 /* stylelint-enable @stylistic/max-line-length */
 @mixin dialog-parts($block) {

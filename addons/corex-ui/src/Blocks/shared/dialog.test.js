@@ -86,6 +86,27 @@ describe( 'a dialog block on the page', () => {
 		expect( document.activeElement ).toBe( at( 'outer-trigger' ) );
 	} );
 
+	it( 'FR-038: opened by something else than its trigger, it has its players back and its body in reach', async () => {
+		const outer = at( 'outer' );
+		const body = outer.querySelector( '.corex-modal__body' );
+		body.insertAdjacentHTML(
+			'beforeend',
+			'<iframe src="https://www.youtube.com/embed/x"></iframe>'
+		);
+		outer.showModal();
+		outer.close();
+		await closed();
+		expect( outer.querySelector( 'iframe' ) ).toBeNull();
+
+		// Laid out now, and taller than it was.
+		Object.defineProperty( body, 'scrollHeight', { value: 9 } );
+		outer.showModal();
+		await closed();
+
+		expect( outer.querySelector( 'iframe' ) ).not.toBeNull();
+		expect( body.getAttribute( 'tabindex' ) ).toBe( '0' );
+	} );
+
 	it( 'closed with one still open inside it, closes that one too, so the page is not held inert by it', async () => {
 		at( 'outer-trigger' ).click();
 		at( 'inner-trigger' ).click();

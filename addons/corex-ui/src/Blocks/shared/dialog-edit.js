@@ -2,7 +2,7 @@
  * The editor of a dialog block that holds blocks (spec 136, User Story 6 criterion 5; FR-037).
  *
  * In place: the button and, under it, the open panel, with the elements `DialogMarkup` prints. The title,
- * the button's label and the blocks are edited where they stand; the two buttons are drawn and do nothing.
+ * the button's label and the blocks are edited where they stand; the two buttons are drawn and open and close nothing.
  * The class `is-editing` puts the panel in the canvas and not over it (`_dialog-panel.scss`).
  */
 import {
@@ -20,20 +20,32 @@ import { plainText } from './plain-text';
 import { titleHelp } from './title-help';
 
 /**
+ * A press on the opening button types its label, at its end. The button is wider than its words, and right to
+ * left the browser puts a press on an empty one in the button and not in them.
+ *
+ * @param {Object}      press               A click.
+ * @param {Element}     press.target        What was pressed.
+ * @param {HTMLElement} press.currentTarget The button.
+ */
+function typeLabel( { target, currentTarget } ) {
+	const label = currentTarget.querySelector( '[contenteditable]' );
+	if ( label.contains( target ) ) {
+		return;
+	}
+	label.focus();
+	const caret = label.ownerDocument.defaultView.getSelection();
+	caret.selectAllChildren( label );
+	caret.collapseToEnd();
+}
+
+/**
  * @param {Object}   props
  * @param {string}   props.name          The class every class of the block starts with (`corex-modal`).
- * @param {string}   [props.modifier]    A class of the panel's own beside it.
  * @param {Object}   props.attributes    The block's attributes.
  * @param {Function} props.setAttributes Sets them.
  * @param {string}   props.clientId      The block.
  */
-export function DialogEdit( {
-	name,
-	modifier = '',
-	attributes,
-	setAttributes,
-	clientId,
-} ) {
+export function DialogEdit( { name, attributes, setAttributes, clientId } ) {
 	const { title, triggerLabel } = attributes;
 	const isEmpty = useSelect(
 		( select ) => ! select( blockEditorStore ).getBlockCount( clientId ),
@@ -66,6 +78,7 @@ export function DialogEdit( {
 					type="button"
 					className={ `${ name }__trigger` }
 					tabIndex={ -1 }
+					onClick={ typeLabel }
 				>
 					{ /* A browser types into no button that is itself editable. */ }
 					<RichText
@@ -80,7 +93,7 @@ export function DialogEdit( {
 				</button>
 				<dialog
 					open
-					className={ `${ name } ${ modifier } is-editing` }
+					className={ `${ name } is-editing` }
 					aria-label={
 						title || triggerLabel || __( 'Open', 'corex' )
 					}

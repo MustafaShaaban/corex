@@ -24075,6 +24075,11 @@ the builder's proposals. Built and reviewed by Claude agents; Codex is paused.
 - **Silent videos that play by themselves play again on opening**, not under reduced motion.
 - **Closing an outer dialog closes the ones inside it**: one left open is not drawn and keeps the page from answering.
 - **An old text becomes one paragraph**, or the blocks WordPress makes of it when it holds lists or paragraphs.
+- **An old text is cleaned as it migrates**, in the accordion, the carousel and the modal (`shared/old-text.js`): the page
+  always printed it through `wp_kses_post`, so what that left out (a script, an event handler, a `javascript:` address, a
+  frame) must not come alive when an administrator saves. Its line breaks printed as spaces and become spaces.
+- **A theme without CoreX's tokens gets the browser's own ground, text and sizes** in a dialog, so it is readable and in
+  reach; its look stays the theme's to give.
 - **The editor puts no starter paragraph in a dialog**, so opening an old one with a title alone leaves nothing to save.
 - **In a parity fixture any root may carry the block's class**, not only the first: a dialog's button comes before it.
 - **Left as it was, with no design:** the look of the button that opens the dialog, and of a form's fields in it.

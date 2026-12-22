@@ -45,9 +45,8 @@ final class DialogMarkup
      * @param array<string,mixed> $attributes the block's attributes: `title`, `triggerLabel` and the old `content`
      * @param string              $content    what its inner blocks drew
      * @param object              $block      the block being drawn (`WP_Block`)
-     * @param string              $modifier   a class of the panel's own beside `$name`, '' for none
      */
-    public function render(string $name, array $attributes, string $content, object $block, string $modifier = ''): string
+    public function render(string $name, array $attributes, string $content, object $block): string
     {
         $title = trim((string) ($attributes['title'] ?? ''));
         $body  = $this->body($attributes, $content, $block);
@@ -56,40 +55,57 @@ final class DialogMarkup
             return '';
         }
 
-        $triggerLabel = trim((string) ($attributes['triggerLabel'] ?? ''));
-        if ($triggerLabel === '') {
-            $triggerLabel = __('Open', 'corex');
-        }
-
-        $id      = uniqid($name . '-');
-        $titleId = $id . '-title';
-
-        $heading = $title !== ''
-            ? sprintf('<h2 id="%s" class="%s__title">%s</h2>', esc_attr($titleId), esc_attr($name), esc_html($title))
-            : '';
-        $label = $title !== ''
-            ? sprintf(' aria-labelledby="%s"', esc_attr($titleId))
-            : sprintf(' aria-label="%s"', esc_attr($triggerLabel));
+        $id    = uniqid($name . '-');
+        $label = $this->triggerLabel($attributes);
 
         return sprintf(
             '<div class="%1$s-wrap">'
             . '<button type="button" class="%1$s__trigger" aria-haspopup="dialog" aria-controls="%2$s">%3$s</button>'
-            . '<dialog id="%2$s" class="%4$s"%5$s>'
-            . '<div class="%1$s__header">%6$s'
-            . '<button type="button" class="%1$s__close" data-%1$s-close aria-label="%7$s">%8$s</button>'
-            . '</div>'
-            . '<div class="%1$s__body">%9$s</div>'
-            . '</dialog></div>',
+            . '<dialog id="%2$s" class="%1$s"%4$s>%5$s<div class="%1$s__body">%6$s</div></dialog></div>',
             esc_attr($name),
             esc_attr($id),
-            esc_html($triggerLabel),
-            esc_attr(trim($name . ' ' . $modifier)),
-            $label,
-            $heading,
-            esc_attr__('Close', 'corex'),
-            sprintf(self::CROSS, esc_attr($name)),
+            esc_html($label),
+            $title !== '' ? $this->attribute('aria-labelledby', $this->titleId($id)) : $this->attribute('aria-label', $label),
+            $this->header($name, $id, $title),
             $body,
         );
+    }
+
+    /**
+     * The words on the button that opens the dialog, never empty.
+     *
+     * @param array<string,mixed> $attributes
+     */
+    private function triggerLabel(array $attributes): string
+    {
+        $label = trim((string) ($attributes['triggerLabel'] ?? ''));
+
+        return $label === '' ? __('Open', 'corex') : $label;
+    }
+
+    /** The title, where there is one, and the close button. */
+    private function header(string $name, string $id, string $title): string
+    {
+        return sprintf(
+            '<div class="%1$s__header">%2$s'
+            . '<button type="button" class="%1$s__close" data-%1$s-close aria-label="%3$s">%4$s</button></div>',
+            esc_attr($name),
+            $title === ''
+                ? ''
+                : sprintf('<h2 id="%s" class="%s__title">%s</h2>', esc_attr($this->titleId($id)), esc_attr($name), esc_html($title)),
+            esc_attr__('Close', 'corex'),
+            sprintf(self::CROSS, esc_attr($name)),
+        );
+    }
+
+    private function titleId(string $id): string
+    {
+        return $id . '-title';
+    }
+
+    private function attribute(string $name, string $value): string
+    {
+        return sprintf(' %s="%s"', $name, esc_attr($value));
     }
 
     /**

@@ -10,7 +10,8 @@
  *
  * Only a frame known for a player is reset. A captcha, a payment, a booking or a call holds what a person
  * did in it, and a reset would lose that; a map or a page plays nothing. So the question is "is it a
- * player", and a frame nothing is known of is left alone. It is a player when one of these says so:
+ * player", and a frame nothing is known of is left alone. One that asks for the camera or the microphone is a
+ * call, whatever else it asks for and wherever it is. Any other is a player when one of these says so:
  *
  * - WordPress embedded it as a video (`is-type-video`, from the provider's own answer);
  * - it asks for protected media or picture in picture, which only what plays asks for. Asking for
@@ -40,6 +41,7 @@ const HOSTS = [
 ];
 
 const PLAYER_PERMISSIONS = [ 'encrypted-media', 'picture-in-picture' ];
+const CALL_PERMISSIONS = [ 'camera', 'microphone' ];
 
 /** Where a player's frame was: it holds the frame, which loads nothing in it, until the dialog opens. */
 const PLACE = 'template[data-corex-player]';
@@ -72,6 +74,10 @@ function isPlayer( frame ) {
 	const permissions = ( frame.getAttribute( 'allow' ) ?? '' )
 		.split( ';' )
 		.map( ( permission ) => permission.trim().split( /\s/ )[ 0 ] );
+
+	if ( permissions.some( ( one ) => CALL_PERMISSIONS.includes( one ) ) ) {
+		return false;
+	}
 
 	return (
 		frame.closest( '.wp-block-embed.is-type-video' ) !== null ||

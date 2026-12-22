@@ -187,15 +187,36 @@ describe( 'US6 criterion 5: the button and the panel are drawn in place', () => 
 		}
 	);
 
-	test( 'the buttons are drawn and do nothing, and the keyboard passes them by', () => {
+	test( 'the buttons are drawn, the keyboard passes them by, and the close button does nothing', () => {
 		const buttons = collect( draw(), ( node ) => node.type === 'button' );
 
 		expect( buttons ).toHaveLength( 2 );
 		buttons.forEach( ( { props } ) => {
 			expect( props.type ).toBe( 'button' );
 			expect( props.tabIndex ).toBe( -1 );
-			expect( props.onClick ).toBeUndefined();
 		} );
+		expect( buttons[ 1 ].props.onClick ).toBeUndefined();
+	} );
+
+	test( 'a press anywhere on the opening button goes to the end of its label', () => {
+		const [ { props } ] = collect(
+			draw(),
+			byClass( 'corex-modal__trigger' )
+		);
+		document.body.innerHTML =
+			// The canvas around the block carries the attribute too.
+			'<div contenteditable="false"><button><span contenteditable="true" tabindex="0">Read</span></button></div>';
+		const button = document.querySelector( 'button' );
+		const label = button.querySelector( 'span' );
+
+		props.onClick( { target: button, currentTarget: button } );
+		expect( document.activeElement ).toBe( label );
+		expect( document.getSelection().focusOffset ).toBe( 1 );
+
+		// A press on the words is the browser's: it knows which letter.
+		label.blur();
+		props.onClick( { target: label, currentTarget: button } );
+		expect( document.activeElement ).not.toBe( label );
 	} );
 
 	test( 'with no title the sidebar says what a screen reader will announce; with one it says nothing (DECISIONS #316)', () => {
@@ -274,6 +295,23 @@ describe( 'FR-039: a modal saved in the old shape migrates when opened', () => {
 						content:
 							'Read <strong>this</strong> <a href="/x">page</a>.',
 					},
+					innerBlocks: [],
+				},
+			],
+		] );
+	} );
+
+	test( 'brings nothing alive that the page left out', () => {
+		expect(
+			migrated(
+				'Hi <b onclick="alert(1)">you</b><script>alert(1)</script>'
+			)
+		).toEqual( [
+			expect.objectContaining( { content: '' } ),
+			[
+				{
+					name: 'core/paragraph',
+					attributes: { content: 'Hi <b>you</b>' },
 					innerBlocks: [],
 				},
 			],

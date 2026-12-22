@@ -162,7 +162,77 @@ const OLD = [
 	)
 	.join( '' );
 
-const made = { page: null, old: null, migrated: null, draft: null };
+// A dark group that chose white, or a colour of another slug, for its headings and its links.
+const coloured = ( inner, slug = 'white' ) => {
+	const color = { text: `var:preset|color|${ slug }` };
+
+	return block(
+		'group',
+		{
+			backgroundColor: 'ink',
+			style: { elements: { heading: { color }, link: { color } } },
+		},
+		`<div class="wp-block-group has-ink-background-color has-background has-link-color">${ inner }</div>`
+	);
+};
+const heading = ( level, text, attributes = {}, className = '' ) =>
+	block(
+		'heading',
+		{ level, ...attributes },
+		`<h${ level } class="wp-block-heading${ className }">${ text }</h${ level }>`
+	);
+const LINK = paragraph( '<a href="/">A link</a>' );
+
+const COLOURED = coloured(
+	modal(
+		'dx136-coloured',
+		'On its own ground',
+		'Open the coloured',
+		heading( 2, 'A heading' ) +
+			LINK +
+			coloured( heading( 2, 'Chosen' ) + LINK, 'accent' ) +
+			block(
+				'columns',
+				null,
+				`<div class="wp-block-columns">${ block(
+					'column',
+					null,
+					`<div class="wp-block-column">${
+						heading( 2, 'In a column' ) +
+						heading(
+							2,
+							'Set large',
+							{ fontSize: '2xl' },
+							' has-2-xl-font-size'
+						)
+					}</div>`
+				) }</div>`
+			) +
+			modal(
+				'dx136-coloured-inner',
+				'Its own title',
+				'Open the coloured inner',
+				heading( 2, 'Its own heading' )
+			)
+	)
+);
+
+/** A modal nobody has typed in, and one with a label. */
+const NEW = `<!-- ${ comment( 'corex/modal' ) } /-->${ modal(
+	'dx136-labelled',
+	'Terms',
+	'اقرأ',
+	paragraph( 'Small print.' )
+) }`;
+
+const made = {
+	page: null,
+	old: null,
+	migrated: null,
+	draft: null,
+	coloured: null,
+	fresh: null,
+};
 
 async function adminSession( browser ) {
 	// The test beside it may run with scripts off; this session reads the REST nonce, so it keeps them.
@@ -181,6 +251,8 @@ async function adminSession( browser ) {
 }
 
 test.beforeAll( async ( { browser } ) => {
+	// Six pages, on a site that may answer slowly.
+	test.setTimeout( 180_000 );
 	const { context, page, nonce, route } = await adminSession( browser );
 	const create = async ( title, status, content ) =>
 		(
@@ -193,6 +265,8 @@ test.beforeAll( async ( { browser } ) => {
 	made.old = await create( 'dx136-dialogs-old', 'publish', OLD );
 	made.migrated = await create( 'dx136-dialogs-migrated', 'publish', OLD );
 	made.draft = await create( 'dx136 dialogs in the editor', 'draft', PAGE );
+	made.coloured = await create( 'dx136-coloured', 'publish', COLOURED );
+	made.fresh = await create( 'dx136 new dialogs', 'draft', NEW );
 	await context.close();
 } );
 
@@ -575,8 +649,10 @@ test( 'D-2: it comes in over 320ms, 8px up and from clear, and does neither unde
 			context: { reducedMotion },
 		} );
 		const { trigger, dialog } = partsOf( page, 'dx136-studio' );
-		await trigger.click();
+		await expect( trigger ).toBeVisible();
+		// Pressed and read in one go: on a slow machine the entrance is over before a second call.
 		const read = await dialog.evaluate( ( element ) => {
+			element.previousElementSibling.click();
 			const [ animation ] = element.getAnimations();
 			if ( ! animation ) {
 				return null;
@@ -643,6 +719,234 @@ for ( const [ mode, colours ] of Object.entries( MODES ) ) {
 		await context.close();
 	} );
 }
+
+/**
+ * How far a text's colour stands from the ground of the nearest panel or group around it (WCAG 2.2, 1.4.3).
+ *
+ * @param {import('@playwright/test').Locator} locator The text.
+ * @return {Promise<number>} The contrast ratio.
+ */
+const contrast = ( locator ) =>
+	locator.evaluate( ( element ) => {
+		const luminance = ( colour ) => {
+			const [ red, green, blue ] = colour
+				.match( /[\d.]+/g )
+				.slice( 0, 3 )
+				.map( ( channel ) => channel / 255 )
+				.map( ( channel ) =>
+					channel <= 0.04045
+						? channel / 12.92
+						: ( ( channel + 0.055 ) / 1.055 ) ** 2.4
+				);
+
+			return 0.2126 * red + 0.7152 * green + 0.0722 * blue;
+		};
+		const [ darker, lighter ] = [
+			window.getComputedStyle( element ).color,
+			window.getComputedStyle(
+				element.closest( 'dialog, .has-background' )
+			).backgroundColor,
+		]
+			.map( luminance )
+			.sort( ( one, other ) => one - other );
+
+		return ( lighter + 0.05 ) / ( darker + 0.05 );
+	} );
+
+test( 'D-2: in a group that chose colours for its headings and links, the panel keeps its own; a block in it that chose keeps the chosen', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.coloured.link,
+	} );
+	const outer = partsOf( page, 'dx136-coloured' );
+	const inner = partsOf( page, 'dx136-coloured-inner' );
+	await outer.trigger.click();
+	await inner.trigger.click();
+	const chosen = outer.body.locator( ':scope > .wp-block-group' );
+
+	for ( const text of [
+		outer.title,
+		outer.body.locator( ':scope > h2' ),
+		outer.body.locator( ':scope > p a' ),
+		outer.body.locator( '.wp-block-column h2' ).first(),
+		inner.title,
+		inner.body.locator( 'h2' ),
+	] ) {
+		expect( await contrast( text ) ).toBeGreaterThanOrEqual( 4.5 );
+	}
+	const accent = MODES.default.preset.accent;
+	await expect( chosen.locator( 'h2' ) ).toHaveCSS( 'color', accent );
+	await expect( chosen.locator( 'a' ) ).toHaveCSS( 'color', accent );
+	await context.close();
+} );
+
+test( 'D-2: a heading is smaller than the title wherever in the body it is, but one an editor sized; a dialog inside has its own', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.coloured.link,
+	} );
+	const outer = partsOf( page, 'dx136-coloured' );
+	const inner = partsOf( page, 'dx136-coloured-inner' );
+	await outer.trigger.click();
+	await inner.trigger.click();
+	const size = ( locator ) =>
+		locator.evaluate( ( element ) =>
+			parseFloat( window.getComputedStyle( element ).fontSize )
+		);
+	const column = outer.body.locator( '.wp-block-column h2' );
+
+	expect( await size( outer.title ) ).toBe( 28 );
+	for ( const text of [
+		outer.body.locator( ':scope > h2' ),
+		outer.body.locator( ':scope > .wp-block-group h2' ),
+		column.first(),
+		inner.body.locator( 'h2' ),
+	] ) {
+		expect( await size( text ) ).toBe( 22 );
+	}
+	expect( await size( column.last() ) ).toBe( 36 );
+	expect( await size( inner.title ) ).toBe( 28 );
+	await context.close();
+} );
+
+for ( const { width, height, text } of [
+	{ width: 375, height: 667, text: 200 },
+	{ width: 320, height: 667, text: 200 },
+	{ width: 320, height: 256, text: 100 },
+] ) {
+	test( `with text at ${ text }% in a ${ width }x${ height } window the title wraps by words and what the modal holds is in reach`, async ( {
+		browser,
+	} ) => {
+		const { context, page } = await visit( browser, {
+			context: { viewport: { width, height } },
+		} );
+		await page.addStyleTag( {
+			content: `html { font-size: ${ text }%; }`,
+		} );
+		const { trigger, dialog, title, body, close } = partsOf(
+			page,
+			'dx136-long'
+		);
+		await trigger.click();
+		await expect( close ).toBeInViewport( { ratio: 1 } );
+
+		// Every word is on one line, whole.
+		expect(
+			await title.evaluate( ( element ) => {
+				const words = element.firstChild;
+
+				return [ ...words.data.matchAll( /\S+/g ) ]
+					.filter( ( word ) => {
+						const range = document.createRange();
+						range.setStart( words, word.index );
+						range.setEnd( words, word.index + word[ 0 ].length );
+
+						return range.getClientRects().length > 1;
+					} )
+					.map( String );
+			} )
+		).toEqual( [] );
+		// One line of the body at the least, inside its padding.
+		expect(
+			await body.evaluate( ( element ) => {
+				const { paddingTop, paddingBottom, lineHeight } =
+					window.getComputedStyle( element );
+
+				return (
+					element.clientHeight -
+					parseFloat( paddingTop ) -
+					parseFloat( paddingBottom ) -
+					parseFloat( lineHeight )
+				);
+			} )
+		).toBeGreaterThan( -10 );
+		expect(
+			await dialog.evaluate(
+				( element ) => element.scrollWidth - element.clientWidth
+			)
+		).toBe( 0 );
+
+		await page.keyboard.press( 'Tab' );
+		await expect( body ).toBeFocused();
+		await page.keyboard.press( 'End' );
+		await expect( body.getByText( 'Paragraph 40.' ) ).toBeInViewport();
+		await context.close();
+	} );
+}
+
+test( 'a control that takes focus in a body that scrolls is in view with its ring', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, {
+		context: { viewport: { width: 375, height: 480 } },
+	} );
+	const { trigger, body } = partsOf( page, 'dx136-holds' );
+	await trigger.click();
+	const controls = body.locator(
+		'form :is(input:not([tabindex]), textarea, button)'
+	);
+	expect( await controls.count() ).toBe( 4 );
+
+	for ( const control of await controls.all() ) {
+		for ( const from of [ 'the top', 'the end' ] ) {
+			const room = await control.evaluate( ( element, start ) => {
+				const holder = element.closest( '.corex-modal__body' );
+				holder.scrollTop = start === 'the top' ? 0 : 1e6;
+				element.blur();
+				element.focus( { focusVisible: true } );
+				const ring = window.getComputedStyle( element );
+				const reach =
+					parseFloat( ring.outlineWidth ) +
+					parseFloat( ring.outlineOffset );
+				const [ box, frame ] = [ element, holder ].map( ( one ) =>
+					one.getBoundingClientRect()
+				);
+
+				return Math.min(
+					box.top - reach - frame.top,
+					frame.bottom - box.bottom - reach
+				);
+			}, from );
+			expect( room ).toBeGreaterThanOrEqual( 0 );
+		}
+	}
+	await context.close();
+} );
+
+test( 'on a theme with none of CoreX’s tokens the panel has a ground, its text is read on it, and it stays inside the window', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser );
+	await page.evaluate( () => {
+		const names = [ ...document.styleSheets ]
+			.flatMap( ( sheet ) => [ ...sheet.cssRules ] )
+			.flatMap( ( rule ) => [ ...( rule.style ?? [] ) ] )
+			.filter( ( name ) => /^--wp--(preset|custom)--/.test( name ) );
+		const none = document.createElement( 'style' );
+		none.textContent = `* { ${ [ ...new Set( names ) ]
+			.map( ( name ) => `${ name }: initial !important;` )
+			.join( '' ) } }`;
+		document.head.append( none );
+	} );
+	const { trigger, dialog, title, body } = partsOf( page, 'dx136-long' );
+	await trigger.click();
+
+	await expect( dialog ).not.toHaveCSS(
+		'background-color',
+		'rgba(0, 0, 0, 0)'
+	);
+	expect( await contrast( title ) ).toBeGreaterThanOrEqual( 4.5 );
+	await expect( title ).toHaveCSS( 'font-size', '24px' );
+	expect( ( await dialog.boundingBox() ).height ).toBeCloseTo(
+		DESKTOP.height - 2 * D2.clear,
+		0
+	);
+	await page.keyboard.press( 'Tab' );
+	await expect( body ).toBeFocused();
+	await context.close();
+} );
 
 test( 'D-2: with scripts off the panel is in the page, where the block is, with no trigger and no close button', async ( {
 	browser,
@@ -820,3 +1124,68 @@ test( 'US6 criterion 5: in the editor the button and the open panel stand in pla
 		)
 	).toBe( 0 );
 } );
+
+for ( const arabic of [ false, true ] ) {
+	test( `US6 criterion 5: the button's label is typed by the pointer, wherever on the button, and by the keyboard, empty or not, ${
+		arabic ? 'in Arabic, right to left' : 'in English'
+	}`, async ( { page, baseURL } ) => {
+		if ( arabic ) {
+			await page
+				.context()
+				.addCookies( [
+					{ name: 'corex_e2e_locale', value: 'ar', url: baseURL },
+				] );
+		}
+		const canvas = await openInEditor( page, made.fresh.id );
+		const triggers = canvas.locator( '.corex-modal__trigger' );
+		const label = ( index ) =>
+			page.evaluate(
+				( at ) =>
+					window.wp.data.select( 'core/block-editor' ).getBlocks()[
+						at
+					].attributes.triggerLabel,
+				index
+			);
+		const pressAt = async ( index, share ) => {
+			const box = await triggers.nth( index ).boundingBox();
+			await page.mouse.click(
+				box.x + box.width * share,
+				box.y + box.height / 2
+			);
+		};
+		const titleOfPage = canvas.locator( '.wp-block-post-title' );
+
+		// Empty: a press in the middle, on the words that stand in.
+		await pressAt( 0, 0.5 );
+		await page.keyboard.type( 'a' );
+		await expect.poll( () => label( 0 ) ).toBe( 'a' );
+
+		// Not empty: a press on either edge, outside the words, types at their end.
+		await titleOfPage.click();
+		await pressAt( 1, 0.04 );
+		await page.keyboard.type( 'b' );
+		await expect.poll( () => label( 1 ) ).toBe( 'اقرأb' );
+		await titleOfPage.click();
+		await pressAt( 1, 0.96 );
+		await page.keyboard.type( 'c' );
+		await expect.poll( () => label( 1 ) ).toBe( 'اقرأbc' );
+
+		// By the keyboard: down from the page's title to the block and into the label, which is then
+		// emptied and typed again.
+		await titleOfPage.click();
+		await page.keyboard.press( 'End' );
+		await page.keyboard.press( 'ArrowDown' );
+		await page.keyboard.press( 'ArrowDown' );
+		await expect(
+			triggers.first().locator( '[role="textbox"]' )
+		).toBeFocused();
+		await page.keyboard.press( 'End' );
+		await page.keyboard.type( 'd' );
+		await expect.poll( () => label( 0 ) ).toBe( 'ad' );
+		await page.keyboard.press( 'Backspace' );
+		await page.keyboard.press( 'Backspace' );
+		await expect.poll( () => label( 0 ) ).toBe( '' );
+		await page.keyboard.type( 'e' );
+		await expect.poll( () => label( 0 ) ).toBe( 'e' );
+	} );
+}

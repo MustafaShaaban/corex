@@ -11,7 +11,7 @@
 /* stylelint-enable @stylistic/max-line-length */
 @use "../shared/dialog-panel" as *;
 
-$clear: calc(2 * var(--wp--preset--spacing--40));
+$clear: calc(2 * #{$space-40});
 
 .corex-modal {
 	margin: auto;

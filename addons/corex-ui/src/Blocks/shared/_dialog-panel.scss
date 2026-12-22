@@ -1,3 +1,12 @@
+// The CoreX theme's lengths, for a theme that has none of them.
+$space-20: var(--wp--preset--spacing--20, 0.5rem); // corex-token-allow: fallback only
+$space-25: var(--wp--preset--spacing--25, 0.75rem); // corex-token-allow: fallback only
+$space-30: var(--wp--preset--spacing--30, 1rem); // corex-token-allow: fallback only
+$space-40: var(--wp--preset--spacing--40, 1.5rem); // corex-token-allow: fallback only
+$focus-width: var(--wp--custom--focus--width, 2px); // corex-token-allow: fallback only
+$focus-color: var(--wp--custom--focus--color, currentcolor);
+$focus-ring: $focus-width solid $focus-color;
+
 // In the page and not over it: where the block is, at the start of the line and
 // as tall as what it holds. A closed dialog is `display: none` by the browser's
 // own rule and, shown by force, absolute; both are undone.
@@ -9,6 +18,25 @@
 	block-size: auto;
 	max-block-size: none;
 	margin-inline: 0;
+}
+
+// The class of a block an editor chose heading or link colours for.
+$elements: "[class*='wp-elements-']";
+
+// A link that is not a button. A button's text goes with its own ground.
+$button: ".wp-element-button, .wp-block-button__link, [class*='corex-']";
+$link: "a:where(:not(#{$button}))";
+
+// What stands in a dialog's body and not inside `$edge` there. A dialog can
+// hold another of its kind: what stands in that one is read from its own body.
+// The exclusion adds no weight.
+@mixin in-the-body($block, $what, $edge) {
+	$body: ".#{$block}__body";
+
+	#{$body} #{$what}:where(:not(#{$body} #{$edge} *)),
+	#{$body} #{$body} #{$what}:where(:not(#{$body} #{$body} #{$edge} *)) {
+		@content;
+	}
 }
 
 /* stylelint-disable @stylistic/max-line-length -- module documentation */
@@ -24,8 +52,11 @@
  *
  * The body is a plain block and not a column of flex items: a text saved before the body held blocks is words and
  * inline elements, which a flex container would each put on a line; and a margin an editor chose on a block takes the
- * place of the gap beside it, as it does on the page. A token the CoreX theme gained after v0.48.1 falls back to one
- * that release has.
+ * place of the gap beside it, as it does on the page.
+ *
+ * A site's theme can lack CoreX's tokens, and a rule with a missing one is no rule: the ground would be clear, and the
+ * panel longer than the window with no way to scroll it. So what keeps it readable and in reach falls back: to a token
+ * v0.48.1 has where there is one, then to the browser's own pair of ground and text, sizes and lengths.
  *
  * @param {string} $block The block's class: `corex-modal` or `corex-drawer`.
  * @param {length} $inline-size How wide the panel is, where the window has room.
@@ -41,13 +72,16 @@
 		inline-size: min(#{$inline-size}, 100% - #{$clear});
 		max-inline-size: none;
 		padding: 0;
-		overflow: hidden;
-		background-color: var(--wp--preset--color--surface-raised, var(--wp--preset--color--surface));
+
+		// With large text the header can leave the body no room (its least
+		// height is below): the panel then scrolls as a whole.
+		overflow: auto;
+		background-color: var(--wp--preset--color--surface-raised, var(--wp--preset--color--surface, canvas));
 		box-shadow: var(--wp--preset--shadow--lg);
-		color: var(--wp--preset--color--ink);
+		color: var(--wp--preset--color--ink, canvastext);
 
 		// Not the size, nor the side, of the text the block stands in.
-		font-size: var(--wp--preset--font-size--base);
+		font-size: var(--wp--preset--font-size--base, medium);
 		text-align: start;
 		z-index: var(--wp--custom--z--modal);
 	}
@@ -67,21 +101,30 @@
 	.#{$block}__header {
 		display: flex;
 		flex: none;
+
+		// With large text the title takes the width, under the close button.
+		flex-wrap: wrap-reverse;
 		align-items: center;
-		gap: var(--wp--preset--spacing--30);
-		padding-block: var(--wp--preset--spacing--30);
-		padding-inline: var(--wp--preset--spacing--40) var(--wp--preset--spacing--25, var(--wp--preset--spacing--20));
+		column-gap: $space-30;
+		padding-block: $space-30;
+		padding-inline: $space-40 $space-25;
 		border-block-end: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--surface-strong, var(--wp--preset--color--border));
 	}
 
 	.#{$block}__title {
-		flex: 1 1 auto;
-		min-inline-size: 0;
+		flex: 1 1 0;
+		min-inline-size: min(9rem, 100%);
 		margin: 0;
-		font-size: var(--wp--preset--font-size--xl);
+		font-size: var(--wp--preset--font-size--xl, x-large);
 		line-height: 1.3;
 		letter-spacing: normal;
 		overflow-wrap: anywhere;
+	}
+
+	// The panel has a ground of its own, so the colour a group around the block
+	// gives its headings is not for the title.
+	.#{$block} > .#{$block}__header > .#{$block}__title {
+		color: inherit;
 	}
 
 	// The kit's icon button. Its target is 44px and its mark 20px, so the mark
@@ -113,11 +156,21 @@
 	}
 
 	.#{$block}__body {
+		box-sizing: border-box;
 		flex: 1 1 auto;
 		min-block-size: 0;
 		overflow: auto;
-		padding: var(--wp--preset--spacing--40);
+		padding: $space-40;
 		overflow-wrap: break-word;
+
+		// What takes focus is brought in view with its ring.
+		scroll-padding-block: $space-20;
+
+		// One line of text and its padding, which no header takes from it: the
+		// height of the shortest body, so it changes nothing else.
+		&:not(:empty) {
+			min-block-size: 4.5rem;
+		}
 	}
 
 	// The gap, over the margins WordPress gives its blocks. A margin an editor
@@ -127,14 +180,14 @@
 	}
 
 	.#{$block} > .#{$block}__body > * + * {
-		margin-block-start: var(--wp--preset--spacing--30);
+		margin-block-start: $space-30;
 	}
 
 	// A picture has 24px above and below it, and a form 24px above it.
 	.#{$block} > .#{$block}__body > .wp-block-image:not(:first-child),
 	.#{$block} > .#{$block}__body > .wp-block-image + *,
 	.#{$block} > .#{$block}__body > :is(.corex-form, .corex-flow):not(:first-child) {
-		margin-block-start: var(--wp--preset--spacing--40);
+		margin-block-start: $space-40;
 	}
 
 	// No weight: corners an editor chose, or the round style, win.
@@ -142,16 +195,39 @@
 		border-radius: var(--wp--custom--radius--lg);
 	}
 
-	// A heading in the body is under the title, so it is smaller than it.
-	.#{$block}__body > :is(h1, h2, h3, h4) {
-		font-size: var(--wp--preset--font-size--lg);
+	// A heading in the body, in columns or a group too, is under the title, so
+	// it is smaller than it. A size an editor chose wins.
+	@include in-the-body($block, ":is(h1, h2, h3, h4)", "dialog") {
+		font-size: var(--wp--preset--font-size--lg, large);
 		line-height: 1.3;
 		letter-spacing: normal;
 	}
 
+	// Nor are a surrounding group's colours for the headings and the links in the
+	// body. A colour chosen on a block in the body wins: WordPress gives that
+	// block, too, a class that starts with `wp-elements-`.
+	.#{$block}__body :where(.wp-block-heading, .#{$block}__body > :is(h1, h2, h3, h4, h5, h6)) {
+		color: inherit;
+	}
+
+	.#{$block}__body :where(a:not([class])) {
+		color: var(--wp--preset--color--accent-dark, linktext);
+	}
+
+	[class*="wp-elements-"] {
+
+		@include in-the-body($block, ":is(h1, h2, h3, h4, h5, h6)", $elements) {
+			color: inherit;
+		}
+
+		@include in-the-body($block, $link, $elements) {
+			color: var(--wp--preset--color--accent-dark, linktext);
+		}
+	}
+
 	// A form in a panel is one column, its fields 24px apart.
 	.#{$block}__body .corex-form {
-		gap: var(--wp--preset--spacing--40);
+		gap: $space-40;
 	}
 
 	.#{$block}__body .corex-form__field {
@@ -160,7 +236,7 @@
 
 	.#{$block}__trigger:focus-visible,
 	.#{$block}__close:focus-visible {
-		outline: var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);
+		outline: $focus-ring;
 		outline-offset: var(--wp--custom--focus--offset);
 	}
 
@@ -168,8 +244,8 @@
 	// (shared/keyboard-scroll.js). Its ring is drawn inside it: outside, the
 	// dialog clips it.
 	.#{$block}__body:focus-visible {
-		outline: var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);
-		outline-offset: calc(-1 * var(--wp--custom--focus--width));
+		outline: $focus-ring;
+		outline-offset: calc(-1 * #{$focus-width});
 	}
 
 	// With scripting off nothing answers the trigger or the close button, so
@@ -194,7 +270,7 @@
 
 		@include in-the-page($inline-size);
 
-		margin-block: var(--wp--preset--spacing--30) 0;
+		margin-block: $space-30 0;
 		overflow: visible;
 		animation: none;
 

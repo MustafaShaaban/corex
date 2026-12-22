@@ -9952,11 +9952,11 @@ msgid "CTA label"
 msgstr "نص زر الإجراء"
 
 #: addons/corex-ui/src/Blocks/shared/title-help.js
-msgid "Without a title, a screen reader names this dialog by its trigger label."
+msgid "Without a title, a screen reader names this dialog by its button label."
 msgstr "دون عنوان، يسمّي قارئ الشاشة هذه النافذة بنص زر فتحها."
 
 #: addons/corex-ui/src/Blocks/shared/title-help.js
-msgid "Without a title or a trigger label, a screen reader names this dialog “Open”, which says nothing of what it holds. Give it a title."
+msgid "Without a title or a button label, a screen reader names this dialog “Open”, which says nothing of what it holds. Give it a title."
 msgstr "دون عنوان أو نص لزر الفتح، يسمّي قارئ الشاشة هذه النافذة «فتح»، وهذا لا يقول شيئًا عمّا تحتويه. أعطها عنوانًا."
 
 #: addons/corex-ui/src/Blocks/stat/index.js

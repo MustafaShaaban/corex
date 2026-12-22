@@ -206,13 +206,15 @@ content scrolls and the title and the close button stay in view.
 Closing a modal stops what plays in it. A video or a sound is paused; an embedded player starts from its
 beginning the next time the modal opens. CoreX knows a player by WordPress embedding it as a video, by a
 permission only a player asks for (`encrypted-media` or `picture-in-picture` in the frame's `allow`), or by
-its address (YouTube, Vimeo, Spotify, SoundCloud and others). Any other frame, such as a map, a captcha, a
+its address (YouTube, Vimeo, Spotify, SoundCloud and others). A frame that asks for the `camera` or the
+`microphone` is a call and never a player. Any other frame, such as a map, a captcha, a
 payment or a booking, is left as it is, so nothing a person did in it is lost. If a player of another kind
 keeps playing, add `picture-in-picture` to its frame's `allow`.
 
 A modal inside a modal opens over it, and closing the outer one closes both. A modal saved before it held
 blocks shows its text as before, and the text becomes blocks the first time the page is opened in the
-editor.
+editor. What a visitor never saw of it, such as a script, is not brought over, and in a text of
+paragraphs or lists the ids and the inline styles are not kept.
 
 Image blocks (`hero`/`team`/`gallery`) pick from the **media library** (no pasted
 URLs), storing `{id, url, alt}` and rendering real `<img>` with alt text + lazy loading.

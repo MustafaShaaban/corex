@@ -4,9 +4,10 @@
  * this opens it from its trigger, closes it on its close button and on a press on the backdrop, and keeps
  * what it holds in reach of the keyboard while that is more than fits.
  *
- * However it closes (those two, Escape, a form with `method="dialog"`, a site's own script), what plays in
- * it stops and the focus goes back to its trigger. What a dialog holds can hold another: each answers its
- * own buttons only.
+ * However it opens (its trigger, a site's own script), what was stopped in it is put back. However it closes
+ * (its button, the backdrop, Escape, a form with `method="dialog"`, a site's own script), what plays in it
+ * stops and the focus goes back to its trigger. What a dialog holds can hold another: each answers its own
+ * buttons only.
  *
  * With scripting off this does not run and nothing answers the buttons: the style sheet then shows the
  * dialog in the page and hides both (`_dialog-panel.scss`).
@@ -55,11 +56,14 @@ function wire( wrap, name ) {
 
 	const readBody = keepInReachOfTheKeyboard( dialog, body );
 
-	trigger.addEventListener( 'click', () => {
-		open( dialog );
-		startPlayers( dialog );
-		readBody();
-	} );
+	trigger.addEventListener( 'click', () => open( dialog ) );
+	// Whatever opened it: the trigger, or a site's own script.
+	new window.MutationObserver( () => {
+		if ( dialog.hasAttribute( 'open' ) ) {
+			startPlayers( dialog );
+			readBody();
+		}
+	} ).observe( dialog, { attributeFilter: [ 'open' ] } );
 	onBackdropPress( dialog, () => close( dialog ) );
 	dialog
 		.querySelector( `:scope > .${ name }__header > [data-${ name }-close]` )

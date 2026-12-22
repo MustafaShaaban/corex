@@ -371,4 +371,13 @@ describe( 'FR-039: a carousel saved in the old shape migrates when opened', () =
 			slide( [ paragraph( 'الشريحة الثالثة' ) ] ),
 		] );
 	} );
+
+	test( 'brings nothing alive that the page left out, and keeps a line break the space it printed as', () => {
+		const OLD_TEXT = 'Hi\n<b onclick="alert(1)">you</b><script>x</script>';
+		const [ text ] = legacy.migrate( {
+			slides: [ { content: OLD_TEXT } ],
+		} )[ 1 ][ 0 ].innerBlocks;
+
+		expect( text.attributes.content ).toBe( 'Hi <b>you</b>' );
+	} );
 } );

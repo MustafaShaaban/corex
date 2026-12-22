@@ -38,6 +38,14 @@ const OTHERS = {
 	'a booking': '<iframe src="https://calendly.com/x"></iframe>',
 	'a call':
 		'<iframe src="https://meet.example.test/x" allow="camera; microphone; autoplay"></iframe>',
+	'a call that asks for what a player asks for':
+		'<iframe src="https://meet.example.test/x" allow="camera; encrypted-media; picture-in-picture"></iframe>',
+	'a call on a player’s host':
+		'<iframe src="https://www.twitch.tv/x" allow="microphone *; autoplay"></iframe>',
+	'a call WordPress embedded as a video': EMBED(
+		'is-type-video',
+		'https://meet.example.test/x" allow="microphone'
+	),
 	'a host whose name only ends like a player’s':
 		'<iframe src="https://notyoutube.com/embed/x"></iframe>',
 	'a post embedded by WordPress': EMBED(
