@@ -147,6 +147,10 @@ it('claims the time and writes the team’s line itself, over what the browser w
         ['slot' => (string) assistantCairo('10:00'), 'zone' => 'Africa/Cairo'],
         ['time' => 'Mon 9 Nov, 10:00 am Cairo', 'slot' => '2026-11-09T08:00:00Z', 'zone' => 'Africa/Cairo'],
     ],
+    'from a zone the browser gives its older name' => [
+        ['slot' => (string) assistantCairo('10:00'), 'zone' => 'Asia/Calcutta'],
+        ['time' => 'Mon 9 Nov, 1:30 pm Calcutta = Mon 9 Nov, 10:00 am Cairo', 'slot' => '2026-11-09T08:00:00Z', 'zone' => 'Asia/Calcutta'],
+    ],
     'from a zone this site does not know' => [
         ['slot' => '2026-11-09T08:00:00.000Z', 'zone' => 'Mars/Olympus'],
         ['time' => 'Mon 9 Nov, 10:00 am Cairo', 'slot' => '2026-11-09T08:00:00Z', 'zone' => ''],
@@ -160,6 +164,15 @@ it('keeps the time a visitor typed when they picked none, and claims nothing', f
     expect($prepared)->toEqual(['name' => 'Sara', 'time' => 'after work', 'slot' => '', 'zone' => 'Asia/Riyadh'])
         ->and($claims->rows)->toBe([]);
 });
+
+it('keeps the answers in the order the form asks them, as the inbox and the team’s email list them', function (string $slot) {
+    $sent = ['name' => 'Sara', 'channel' => 'call', 'time' => '', 'slot' => $slot, 'zone' => 'Asia/Riyadh'];
+
+    expect(array_keys(assistantSlotCallbackForm(new MemorySlotClaims())->prepare($sent)))->toBe(array_keys($sent));
+})->with([
+    'a time picked' => fn () => (string) assistantCairo('10:00'),
+    'any time' => '',
+]);
 
 it('refuses the second of two visitors who were both offered a time and sent it together', function () {
     $claims = new MemorySlotClaims();
@@ -244,13 +257,13 @@ it('leaves the claims alone for another form, or a request with no time', functi
     'no time' => [AssistantCallbackForm::SLUG, ['slot' => '']],
 ]);
 
-it('settles the claim last, whatever a site puts in the callback’s listeners', function (array $filtered, array $listeners) {
+it('settles the claim straight after storage and again last, whatever a site puts in the callback’s listeners', function (array $filtered, array $listeners) {
     Filters\expectApplied('corex_assistant_callback_listeners')->andReturn($filtered);
 
     expect(assistantSlotCallbackForm(new MemorySlotClaims())->listeners())->toBe($listeners);
 })->with([
-    'the engine’s own' => [[StoreSubmissionListener::class, SendEmailListener::class], [StoreSubmissionListener::class, SendEmailListener::class, SlotClaimListener::class]],
-    'the claim put first' => [[SlotClaimListener::class, StoreSubmissionListener::class], [StoreSubmissionListener::class, SlotClaimListener::class]],
+    'the engine’s own' => [[StoreSubmissionListener::class, SendEmailListener::class], [StoreSubmissionListener::class, SlotClaimListener::class, SendEmailListener::class, SlotClaimListener::class]],
+    'the claim put first' => [[SlotClaimListener::class, StoreSubmissionListener::class], [StoreSubmissionListener::class, SlotClaimListener::class, SlotClaimListener::class]],
     'nothing stored' => [['Acme\\CallbackMail'], ['Acme\\CallbackMail', SlotClaimListener::class]],
 ]);
 

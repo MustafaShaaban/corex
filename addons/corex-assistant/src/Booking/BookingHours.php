@@ -95,10 +95,26 @@ final class BookingHours
         );
     }
 
-    /** A zone name PHP knows (`Africa/Cairo`, `UTC`), or an offset (`+02:00`). */
+    /**
+     * A zone name PHP knows (`Africa/Cairo`, `UTC`), or an offset (`+02:00`). A place's older name counts
+     * (`Asia/Calcutta`, `Europe/Kiev`): browsers and sites set up years ago still give it.
+     */
     public static function knownZone(string $zone): bool
     {
-        return $zone !== '' && (in_array($zone, \DateTimeZone::listIdentifiers(), true) || self::isOffset($zone));
+        return $zone !== '' && (in_array($zone, \DateTimeZone::listIdentifiers(\DateTimeZone::ALL_WITH_BC), true) || self::isOffset($zone));
+    }
+
+    /**
+     * The zones an owner may choose from. The one these hours are kept in goes first when PHP's list leaves it
+     * out (an offset, or a place's older name), so saving the hours does not change it.
+     *
+     * @return list<string>
+     */
+    public function zoneChoices(): array
+    {
+        $listed = \DateTimeZone::listIdentifiers();
+
+        return in_array($this->timezone, $listed, true) ? $listed : [$this->timezone, ...$listed];
     }
 
     /** A zone written as an offset: `+02:00`, as WordPress gives a site set to "UTC+2". */

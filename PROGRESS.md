@@ -254,7 +254,9 @@ and approved first, a spec ends in slices, and nothing merges without the review
   longer true once slice 2 ships; the wording is held for slice 8's screen copy, but a release cut before slice 8
   would ship it.
 - **Spec 129 slice 3** (CoreX Assistant: a time asked for once, a line the server writes, `required_if`), PR
-  #456, DECISIONS #617 to #619: open, not reviewed in this pass.
+  #456, DECISIONS #617 to #619: open. Reviewed again 2026-12-22 and its findings fixed (a listener that fails no
+  longer leaves the claim unsettled; older zone names; a `required_if` field written with a hyphen or a capital;
+  the order of the answers).
 - **Spec 130, the docs on their own host**, draft (DECISIONS #620, ROADMAP §13 "Public hosts"). Waits on three
   steps outside the repository: verify the domain on GitHub, point `corex-docs` at `mustafashaaban.github.io`
   as DNS only, then set the custom domain.

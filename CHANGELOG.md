@@ -1038,7 +1038,8 @@ client site's own code hands to the shared mailer are sent exactly as before.
   again when its request is moved to the trash or deleted in Submissions, and taken again on restore while free;
   a time whose request died before it was stored is offered again after 15 minutes.
 - **Booking hours on a site set to an offset** (#617): a WordPress time zone such as "UTC+2" (`+02:00`) is kept
-  and listed as `UTC+02:00` on CoreX → Assistant. Slice 2 read such a site's hours in UTC.
+  and listed as `UTC+02:00` on CoreX → Assistant. Slice 2 read such a site's hours in UTC. A place's older name
+  (`Asia/Calcutta`, `Europe/Kiev`) is kept too, for the site and for the visitor.
 - **The team's time line is written by the site** (#618): the inbox and the team's email read "Thu 12 Nov,
   7:00 pm Riyadh = Thu 12 Nov, 6:00 pm Cairo" in the site's language and time format, from the moment and the
   visitor's zone. The visitor's browser no longer writes it, so a request written by hand cannot put a made-up
@@ -1048,6 +1049,9 @@ client site's own code hands to the shared mailer are sent exactly as before.
   `Corex\Forms\Validation\AnswersRefused`, answered 422 like a rule's refusal, with the request's files removed.
 - **Forms: `required_if:FIELD,VALUE,...`** (#619), a built-in rule, applied the same way in the browser and asked
   of a field the request left out too.
+- **Forms: one listener that fails no longer stops the form's others** (#617). A form defined in code ran its
+  listeners as one, so an email that threw skipped every listener after it. Each failure is now logged
+  and the form's next listener runs.
 - **The knowledge refreshes as soon as it changes** (#616): a page saved, published, unpublished, binned or
   deleted, the site's name or tagline, a finished update. A site's own knowledge provider hears
   `corex_assistant_knowledge_forgotten` and asks for a refresh with `corex_assistant_forget_knowledge`.
@@ -1540,13 +1544,14 @@ the shell's rule and needs a more specific selector to keep its own look.
   from other visitors until its request is binned or deleted. The rows are `corex_assistant_slot_<seconds>` in
   the options table, never autoloaded.
 - **A site with its own callback listeners** (`corex_assistant_callback_listeners`): CoreX now adds
-  `Corex\Assistant\Forms\SlotClaimListener` last, whatever the filter returns; nothing to change. A listener
-  that reads `time` gets the site's line; one that read `slot` as `2026-11-12T16:00:00.000Z` now gets
+  `Corex\Assistant\Forms\SlotClaimListener` after its storage listener and again last, whatever the filter
+  returns; nothing to change. A listener that reads `time` gets the site's line; one that read `slot` as `2026-11-12T16:00:00.000Z` now gets
   `2026-11-12T16:00:00Z` (`Corex\Assistant\Booking\SlotMoment::read()` reads both).
 - **A site that words the chat with `corex_assistant_strings`**: a new key, `slotTaken`, is said when a time
   was just taken; add it in each language the site words.
-- **A form defined in code**: nothing changes. `prepare()` returns the answers unchanged unless the form
-  overrides it. A site that registered a rule of its own named `required_if` must rename it: the name is now
+- **A form defined in code**: nothing to change. `prepare()` returns the answers unchanged unless the form
+  overrides it. A listener that threw to stop the ones after it no longer stops them: refuse in `prepare()`, or
+  leave those listeners out of `listeners()`. A site that registered a rule of its own named `required_if` must rename it: the name is now
   taken, and registering it again throws.
 - **Perego**: when it moves to the add-on, its `perego_slot_free` rule (`Forms/Rules/SlotFree.php`), its
   `Assistant/BookedSlots` option and the `slot_taken` branch of its own hand-off go with the rest of its copy;

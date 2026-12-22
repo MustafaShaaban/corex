@@ -22,10 +22,12 @@ declare(strict_types=1);
 
 use Corex\Assistant\AssistantSettings;
 use Corex\Assistant\Booking\SlotClaims;
+use Corex\Assistant\Booking\SlotMoment;
 use Corex\Assistant\Forms\AssistantCallbackForm;
 use Corex\Boot;
 use Corex\Config\Submissions\WpSubmissionTrashStore;
 use Corex\Forms\Listeners\StoreSubmissionListener;
+use Corex\Forms\Submission\FormSubmittedEvent;
 use Corex\Forms\Submission\SubmitController;
 use Corex\Tests\Support\CreatedPosts;
 use Corex\Tests\Support\NotificationRows;
@@ -69,6 +71,20 @@ function assistantSlotPutBack(array $rows): void
     assistantSlotTakeRows();
     foreach ($rows as $row) {
         $wpdb->insert($wpdb->options, $row + ['autoload' => 'off']);
+    }
+}
+
+/** What a site's own callback listener finds of the claim while it runs, before it fails as a mailer can. */
+final class AssistantFailingMail
+{
+    public static ?string $heldWhileSending = null;
+
+    public function __invoke(FormSubmittedEvent $event): void
+    {
+        $slot = SlotMoment::read($event->values['slot']);
+        self::$heldWhileSending = $slot === null ? null : assistantSlotHolder($slot);
+
+        throw new RuntimeException('The mail server hung up.');
     }
 }
 
@@ -275,4 +291,30 @@ it('hides no time when nothing stores the request', function () {
         ->and($this->stored->ids())->toBe([])
         ->and(assistantSlotRows())->toBe([])
         ->and(assistantOffered())->toContain($slot);
+});
+
+it('keeps a stored request’s time its own when the email after it fails, settled before the email is sent (PR #456)', function () {
+    $slot = assistantNextSlot();
+    $failingMail = static fn (): array => [StoreSubmissionListener::class, AssistantFailingMail::class];
+    add_filter('corex_assistant_callback_listeners', $failingMail, 20);
+
+    $response = assistantCallback(['slot' => (string) $slot]);
+    remove_filter('corex_assistant_callback_listeners', $failingMail, 20);
+    $id = (string) ($this->stored->ids()[0] ?? 0);
+
+    expect($response->get_status())->toBe(200)
+        ->and(AssistantFailingMail::$heldWhileSending)->toBe($id)
+        ->and(assistantSlotHolder($slot))->toBe($id);
+});
+
+it('hides no time when storing the request fails (PR #456)', function () {
+    $slot = assistantNextSlot();
+    $refuse = static fn (bool $empty, array $post): bool => $post['post_type'] === 'corex_submission' ? true : $empty;
+    add_filter('wp_insert_post_empty_content', $refuse, 10, 2);
+
+    assistantCallback(['slot' => (string) $slot]);
+    remove_filter('wp_insert_post_empty_content', $refuse);
+
+    expect($this->stored->ids())->toBe([])
+        ->and(assistantSlotRows())->toBe([]);
 });

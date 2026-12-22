@@ -20666,17 +20666,23 @@ browser after they leave, which the owner has not asked for.
   field refuses never holds a time. The `assistant_slot` rule refuses a time already claimed, past the notice,
   outside the hours or not a time at all, so the usual case is answered with the other errors and claims
   nothing. Both answer `slot_taken`, and the chat fetches the times again and asks the visitor to choose.
-- The callback's last listener, `SlotClaimListener`, is added whatever `corex_assistant_callback_listeners`
-  returns: it names the submission in its claim, or releases a claim nothing stored, so a time nobody can find
-  in the inbox is never hidden. A request whose PHP process dies between the claim and the listener leaves a
+- `SlotClaimListener` is added whatever `corex_assistant_callback_listeners` returns, straight after CoreX's
+  storage and again last (for a site whose own listener stores the request; the second run finds nothing to do
+  once the first settled the claim). It names the submission in its claim, or releases a claim nothing stored,
+  so a time nobody can find in the inbox is never hidden. Until 2026-12-22 this branch ran it last only, and the
+  engine ran a form's listeners as one: a failed email skipped it, so a stored request's time was offered again
+  after 15 minutes, and a request that failed to store hid its time as long. The engine now logs a listener that
+  throws and runs the form's next one. A request whose PHP process dies between the claim and the listener leaves a
   pending row; after 15 minutes it counts as free, and the next claim takes it over with an `UPDATE` naming the
   old value, as the visitor lock takes over a stale lock. A request confirms or releases only the pending value
   it wrote. Claims of past times are removed on the next claim.
 - `transition_post_status` and `deleted_post` on `corex_submission` follow the request: to the trash or deleted
   (by hand, in bulk or by retention) frees the time; restored claims it again while it is free and to come. A
-  request restored after another visitor took its time is restored anyway, and the team sees both.
+  request restored after another visitor took its time is restored anyway, and the team sees both; binning the
+  other one later does not give the time back to the restored request.
 - Booking hours accept a site zone written as an offset (`+02:00`), which is what `wp_timezone_string()` gives
-  a site set to "UTC+2"; slice 2 read such a site's hours in UTC.
+  a site set to "UTC+2"; slice 2 read such a site's hours in UTC. A place's older name (`Asia/Calcutta`) is
+  accepted too, for the site and the visitor.
 
 **Not chosen.** *Perego's one option holding the list of booked times*: read, changed and written back, so two
 visitors sending at once can both be given a time, and a binned request keeps it. *A table of the add-on's
@@ -20716,7 +20722,8 @@ method keeps the form the one place its rules live. *A rule with side effects*: 
 **Decided.** `required_if:<field>,<value>,...` is built in: required while another field's answer is one of the
 values, a `RuleForAbsentValue` so a request that leaves the field out is still asked, answering `required`. The
 runtime script applies it the same way, to a field the form left out too, so a CoreX form block never sends what
-the server refuses. With no field to follow or no values it asks for nothing. The callback form uses
+the server refuses. With no field to follow or no values it asks for nothing. The followed field's key is made
+canonical as every field's is, so `required_if:reach-by,call` reads `reach_by`. The callback form uses
 `required_if:channel,call,whatsapp` and `required_if:channel,email`; `Forms\RequiredForChannel` (#613) is
 removed, unreleased. Lifted from the unmerged parallel slice 2 build (`spec/129-assistant-slice-2`, `c8054cd4`),
 with its tests.

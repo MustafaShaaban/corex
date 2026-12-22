@@ -119,3 +119,15 @@ it('reads a zone with no offset from UTC as UTC, as a new WordPress site gives i
     expect(BookingHours::fromArray([], $siteZone)->timezone)->toBe('UTC')
         ->and(BookingHours::fromArray(['timezone' => $siteZone])->timezone)->toBe('UTC');
 })->with(['+00:00', '-00:00']);
+
+it('keeps a site’s zone under its older name, and lists it for the owner once', function (string $zone, int $added) {
+    $hours = BookingHours::fromArray(['timezone' => $zone]);
+
+    expect($hours->timezone)->toBe($zone)
+        ->and(array_count_values($hours->zoneChoices())[$zone])->toBe(1)
+        ->and(count($hours->zoneChoices()) - count(DateTimeZone::listIdentifiers()))->toBe($added);
+})->with([
+    'an older name goes first' => ['Asia/Calcutta', 1],
+    'an offset goes first' => ['+02:00', 1],
+    'a listed place stays where it is' => ['Africa/Cairo', 0],
+]);

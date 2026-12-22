@@ -214,7 +214,7 @@ it('asks the hand-off’s questions as a CoreX form, with the engine’s own lis
         ->and($fields['email']['rules'])->toBe(['required_if:channel,email', 'email', 'max:160'])
         ->and($fields['slot']['rules'])->toBe(['max:40', 'assistant_slot'])
         ->and(array_keys($fields['channel']['options']))->toBe(['call', 'whatsapp', 'email'])
-        ->and($form->listeners())->toBe([StoreSubmissionListener::class, SendEmailListener::class, SlotClaimListener::class]);
+        ->and($form->listeners())->toBe([StoreSubmissionListener::class, SlotClaimListener::class, SendEmailListener::class, SlotClaimListener::class]);
 });
 
 it('lets a site send its own email for a callback in place of CoreX’s, keeping storage', function () {
@@ -222,7 +222,7 @@ it('lets a site send its own email for a callback in place of CoreX’s, keeping
         static fn (array $listeners): array => [StoreSubmissionListener::class, 'Acme\\BrandedCallbackMail', 42],
     );
 
-    expect(assistantPlainCallbackForm()->listeners())->toBe([StoreSubmissionListener::class, 'Acme\\BrandedCallbackMail', SlotClaimListener::class]);
+    expect(assistantPlainCallbackForm()->listeners())->toBe([StoreSubmissionListener::class, SlotClaimListener::class, 'Acme\\BrandedCallbackMail', SlotClaimListener::class]);
 });
 
 /**

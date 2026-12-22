@@ -197,9 +197,7 @@ final class AssistantScreenView
     {
         $hours = $this->settings->booking();
         $zones = '';
-        // A site set to an offset ("UTC+2") keeps it until the owner picks a place: it is not in PHP's list.
-        $listed = BookingHours::isOffset($hours->timezone) ? [$hours->timezone, ...\DateTimeZone::listIdentifiers()] : \DateTimeZone::listIdentifiers();
-        foreach ($listed as $zone) {
+        foreach ($hours->zoneChoices() as $zone) {
             $zones .= sprintf('<option value="%1$s"%2$s>%3$s</option>', esc_attr($zone), selected($zone, $hours->timezone, false), esc_html(self::zoneName($zone)));
         }
         $days = '';

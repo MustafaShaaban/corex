@@ -340,7 +340,9 @@ the field only while `channel` is one of those answers.
 - **FR-021** Every time requested through `corex-assistant-callback` MUST be claimed once, in the site's
   database, by a write only one request can win (a row with a unique name, `INSERT IGNORE`), during the forms
   engine's prepare step (FR-022), after every other answer has passed. A claim is pending until the submission
-  is stored, then names the submission; a request nothing stored releases its claim. Claims of past times are
+  is stored, then names the submission; a request nothing stored releases its claim. Both MUST happen straight
+  after storage, before any email is sent, and whether or not another listener fails: the forms engine runs a
+  form's next listener after one that throws, and logs the failure. Claims of past times are
   removed when a new claim is made. `GET corex/v1/assistant/slots` and the `assistant_slot` rule MUST leave out
   claimed times. Moving a submission to the trash or deleting it MUST release its claim; restoring it MUST claim
   its time again when the time is still free and in the future.
@@ -352,9 +354,11 @@ the field only while `channel` is one of those answers.
   `slot` and `zone` there (User Story 8) with `wp_date()` in the site's language.
 - **FR-023** `required_if:<field>,<value>,...` MUST be a built-in rule of the forms engine, a
   `RuleForAbsentValue`, answering the `required` key; the runtime script MUST apply it the same way, to a field
-  the form left out too. The add-on's `required_for` is removed.
+  the form left out too. The followed field may be written as the form declares it (`reach-by`): the engine reads
+  it under its canonical name. The add-on's `required_for` is removed.
 - **FR-024** The booking hours MUST accept the site's time zone written as an offset (`+02:00`), which is what
-  WordPress gives a site set to "UTC+2".
+  WordPress gives a site set to "UTC+2", and a place's older name (`Asia/Calcutta`, `Europe/Kiev`), which some
+  browsers and older sites still give. The screen MUST list the saved zone, so saving the hours keeps it.
 
 ## Out of scope
 

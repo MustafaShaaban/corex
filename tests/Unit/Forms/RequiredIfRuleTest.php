@@ -59,3 +59,16 @@ it('asks for nothing without a field to follow or an answer to match', function 
     'a field and no answers' => [['channel']],
     'a field nobody answered' => [['topic', 'sales']],
 ]);
+
+it('follows a field however the form writes its key, as the engine files its answer', function (string $key, string $filedAs) {
+    $registry = new RuleRegistry();
+    $schema = (new SchemaResolver($registry))->resolve([
+        $key => ['type' => 'text'],
+        'phone' => ['type' => 'text', 'rules' => ["required_if:{$key},call"]],
+    ]);
+
+    expect((new Validator($registry))->validate($schema, [$filedAs => 'call'])->errors)->toBe(['phone' => 'required']);
+})->with([
+    'a hyphen' => ['reach-by', 'reach_by'],
+    'a capital' => ['reachBy', 'reachby'],
+]);

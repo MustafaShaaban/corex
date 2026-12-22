@@ -14,6 +14,7 @@ use Corex\Assistant\Booking\BookingHours;
 use Corex\Assistant\Booking\OpenSlots;
 use Corex\Assistant\Booking\SlotMoment;
 use Corex\Forms\Form;
+use Corex\Forms\Listeners\StoreSubmissionListener;
 use Corex\Forms\Validation\AnswersRefused;
 
 /**
@@ -56,8 +57,11 @@ final class AssistantCallbackForm extends Form
     /**
      * Storage and the team's notification, unless a site sends its own: the
      * `corex_assistant_callback_listeners` filter takes and returns the listeners' container ids, so a
-     * site with branded emails puts its own listener in place of the notification. The claim of the
-     * requested time is settled last, whatever the filter returns ({@see SlotClaimListener}).
+     * site with branded emails puts its own listener in place of the notification.
+     *
+     * The claim of the requested time is settled twice, whatever the filter returns ({@see SlotClaimListener}):
+     * straight after CoreX's storage, so an email that is slow or dies cannot leave it open, and again last,
+     * for a site whose own listener stores the request. The second finds nothing to do once the first settled it.
      *
      * @return list<class-string>
      */
@@ -66,13 +70,22 @@ final class AssistantCallbackForm extends Form
         $listeners = apply_filters('corex_assistant_callback_listeners', parent::listeners());
         $listeners = is_array($listeners) ? array_values(array_filter($listeners, 'is_string')) : parent::listeners();
 
-        return [...array_diff($listeners, [SlotClaimListener::class]), SlotClaimListener::class];
+        $settled = [];
+        foreach (array_diff($listeners, [SlotClaimListener::class]) as $listener) {
+            $settled[] = $listener;
+            if ($listener === StoreSubmissionListener::class) {
+                $settled[] = SlotClaimListener::class;
+            }
+        }
+
+        return [...$settled, SlotClaimListener::class];
     }
 
     /**
      * The time asked for, made the team's (spec 129, FR-021, FR-022): claimed, so the next visitor is not
      * offered it, and written on the server in both zones. With no time picked, `time` is what the visitor
-     * typed. A zone this site does not know is dropped.
+     * typed. A zone this site does not know is dropped. The answers keep their order: the inbox and the team's
+     * email list them in it.
      *
      * @param array<string, mixed> $values
      *
@@ -86,13 +99,13 @@ final class AssistantCallbackForm extends Form
         $zone = BookingHours::knownZone($zone) ? $zone : '';
         $slot = SlotMoment::read($values['slot'] ?? null);
         if ($slot === null) {
-            return ['slot' => '', 'zone' => $zone] + $values;
+            return array_replace($values, ['slot' => '', 'zone' => $zone]);
         }
         if (! $this->slots->claim($slot)) {
             throw new AnswersRefused(['slot' => AssistantSlotRule::TAKEN]);
         }
 
-        return ['time' => ($this->describe)($slot, $zone), 'slot' => SlotMoment::write($slot), 'zone' => $zone] + $values;
+        return array_replace($values, ['time' => ($this->describe)($slot, $zone), 'slot' => SlotMoment::write($slot), 'zone' => $zone]);
     }
 
     /**

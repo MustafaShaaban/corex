@@ -67,6 +67,26 @@ final class QuietForm extends Form
     }
 }
 
+/** Fails as a site's mailer can. */
+final class ThrowingListener
+{
+    public function __invoke(FormSubmittedEvent $event): void
+    {
+        throw new RuntimeException('The mail server hung up.');
+    }
+}
+
+/** Declares two listeners that fail, one by throwing and one by not existing, ahead of one that works. */
+final class FailingForm extends Form
+{
+    public string $slug = 'corex-test-failing';
+
+    public function listeners(): array
+    {
+        return [ThrowingListener::class, 'Acme\\NoSuchListener', LoudListener::class];
+    }
+}
+
 /** Declares none at all, which the old wiring made impossible to express. */
 final class SilentForm extends Form
 {
@@ -84,7 +104,7 @@ beforeEach(function () {
     $this->container = Boot::app()->container();
     $this->registry  = $this->container->make(FormRegistry::class);
 
-    foreach ([LoudForm::class, QuietForm::class, SilentForm::class] as $form) {
+    foreach ([LoudForm::class, QuietForm::class, SilentForm::class, FailingForm::class] as $form) {
         $this->registry->register($this->container->make($form));
     }
 
@@ -122,4 +142,10 @@ it('ignores a slug no registered form answers to', function () {
     ($this->submit)('corex-test-not-a-form');
 
     expect(RecordingListener::$calls)->toBe([]);
+});
+
+it('runs the listeners after one that fails (PR #456)', function () {
+    ($this->submit)('corex-test-failing');
+
+    expect(RecordingListener::$calls)->toBe([LoudListener::class . '@corex-test-failing']);
 });
