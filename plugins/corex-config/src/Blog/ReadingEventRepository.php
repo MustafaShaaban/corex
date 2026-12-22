@@ -20,7 +20,9 @@ use RuntimeException;
  */
 final class ReadingEventRepository implements ReadingEventStore
 {
-    private const RETENTION_DAYS = 180;
+    public const RETENTION_DAYS = 180;
+
+    private const MAX_PRUNE_SIZE = 5000;
 
     public function __construct(private readonly Migrator $migrator)
     {
@@ -61,6 +63,35 @@ final class ReadingEventRepository implements ReadingEventStore
         ), ARRAY_A);
 
         return array_map($this->hydrate(...), is_array($rows) ? $rows : []);
+    }
+
+    /** @return int How many events whose retention date has passed were deleted, at most $limit. */
+    public function pruneExpired(DateTimeImmutable $now, int $limit = 500): int
+    {
+        global $wpdb;
+
+        $ids = $wpdb->get_col($wpdb->prepare(
+            'SELECT id FROM ' . $this->table() . ' WHERE retention_until <= %s ORDER BY retention_until ASC, id ASC LIMIT %d',
+            $this->date($now),
+            min(self::MAX_PRUNE_SIZE, max(1, $limit)),
+        ));
+        $ids = array_map('intval', is_array($ids) ? $ids : []);
+
+        if ($ids === []) {
+            return 0;
+        }
+
+        $placeholders = implode(', ', array_fill(0, count($ids), '%d'));
+        $deleted      = $wpdb->query($wpdb->prepare(
+            'DELETE FROM ' . $this->table() . ' WHERE id IN (' . $placeholders . ')',
+            $ids,
+        ));
+
+        if ($deleted === false) {
+            throw new RuntimeException('CoreX could not prune expired Blog reading events.');
+        }
+
+        return (int) $deleted;
     }
 
     /** @param array<string,mixed> $row */
