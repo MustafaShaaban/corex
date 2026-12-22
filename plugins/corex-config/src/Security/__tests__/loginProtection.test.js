@@ -392,6 +392,26 @@ describe( 'saving (FR-013)', () => {
 		expect( alertText() ).toBeUndefined();
 	} );
 
+	it( 'takes a refusal back as each refused field is edited', async () => {
+		post.mockResolvedValue(
+			refused( {
+				max_attempts: 'Too many.',
+				retention_days: 'Too long.',
+			} )
+		);
+		render();
+		type( control( 'Failed attempts' ), '99' );
+		type( control( 'Keep records, days' ), '999' );
+		await save();
+
+		type( control( 'Failed attempts' ), '5' );
+		expect( container.textContent ).not.toContain( 'Too many.' );
+		expect( container.textContent ).toContain( 'Too long.' );
+
+		type( control( 'Keep records, days' ), '30' );
+		expect( container.querySelector( '[role="alert"]' ) ).toBeNull();
+	} );
+
 	it( 'names each refused field, links to it and keeps what was typed', async () => {
 		post.mockResolvedValue(
 			refused( {
@@ -677,6 +697,18 @@ describe( 'the toast (FR-013)', () => {
 		expect( document.activeElement ).toBe(
 			button( 'Save login protection' )
 		);
+	} );
+
+	it( 'moves no focus when it is dismissed without having it', async () => {
+		render();
+		await save();
+		const field = container.querySelector( 'input[type="number"]' );
+		act( () => field.focus() );
+		// Safari does not give a button the focus when a mouse presses it.
+		act( () => dismissButton().click() );
+
+		expect( toast() ).toBeNull();
+		expect( document.activeElement ).toBe( field );
 	} );
 
 	it( 'gives the focus to a heading when what had it is gone', async () => {

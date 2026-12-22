@@ -41,7 +41,8 @@ after a save, a release or a reload.
 
 Below: "Sign in at:" and the real address as a link, the site's own address while any switch is on, otherwise
 `wp-login.php`. With `COREX_LOGIN_UNGUARD` set, one warning: "Recovery is on: `wp-login.php` is open to everyone. Remove
-`COREX_LOGIN_UNGUARD` from `wp-config.php` to hide it again."
+`COREX_LOGIN_UNGUARD` from `wp-config.php` to hide it again." When `wp-login.php` is not one of the hidden addresses:
+"Recovery is on: nothing is hidden while it is. Remove `COREX_LOGIN_UNGUARD` from `wp-config.php` when you no longer need it."
 
 Three columns, one on a phone.
 
@@ -92,6 +93,7 @@ One button for sections 2 and 3, "Save login protection", at the end edge, full 
 - Refused: an alert above the button, "Nothing was saved. Correct the settings named below and save again.", with a link to
   each field named. The field has `aria-invalid`, an error-coloured edge and the route's own sentence beside it. What was
   typed stays.
+- A refused field that is edited loses its message and its link; the alert goes with the last of them.
 - Somebody else is saving: a warning in the same place, "The login settings are being saved by another request. Nothing
   was saved; try again in a moment."
 - Only fields that changed are sent.

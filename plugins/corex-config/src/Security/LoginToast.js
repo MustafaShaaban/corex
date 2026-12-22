@@ -62,6 +62,9 @@ function Toast( { toast, fallbackFocus, onDismiss } ) {
 
 	const dismiss = () => {
 		onDismiss();
+		if ( ! isFocused ) {
+			return;
+		}
 		if ( focusedBefore.current?.isConnected ) {
 			focusedBefore.current.focus();
 			return;

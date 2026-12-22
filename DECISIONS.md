@@ -24248,6 +24248,8 @@ the project's settings: it would also hold every client site and every later rel
 - The Lockouts panel lists at most 20 rows, active ones first. The count of active lockouts is exact: the
   database counts them. While failed sign-ins are not limited, no lockout blocks anyone, so the count is 0 and those that
   have not ended read "Not applied".
+- A saved login address the site cannot use is replaced by the address in force on the next save that writes. It is the one
+  value a save rewrites without being sent (FR-015, amended); the screen never sends an address nobody typed.
 
 ## #790 -- The motion check leaves out the colour fade of WordPress 7.2's own toolbar icons
 

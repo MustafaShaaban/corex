@@ -146,6 +146,27 @@ export function formAfterSave( current, submitted, saved ) {
 }
 
 /**
+ * What is left of a refusal once some of its fields are edited: the route judged what was sent, not
+ * what is there now. One that names no field stays until the next save.
+ *
+ * @param {Object|null} refusal The refusal on screen.
+ * @param {string[]}    edited  The form fields that changed.
+ * @return {Object|null} The refusal without them, or null when it named nothing else.
+ */
+export function refusalAfterEdit( refusal, edited ) {
+	const named = Object.entries( refusal?.errors || {} );
+	const left = named.filter( ( [ field ] ) => ! edited.includes( field ) );
+
+	if ( left.length === named.length ) {
+		return refusal;
+	}
+
+	return left.length > 0
+		? { ...refusal, errors: Object.fromEntries( left ) }
+		: null;
+}
+
+/**
  * The route's refusals by form field, in the order of the page.
  *
  * @param {Object} errors The route's sentences by its own keys.

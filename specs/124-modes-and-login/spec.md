@@ -8,7 +8,7 @@ since: specs 117 (abilities), 122 (live flows) and 129 (the Assistant). This fil
 slices, and there is no separate plan or task file.
 
 **Status**: Slices 1 to 7 merged (#463, #465 to #469, #482). The designs of slices 8 to 11 were approved by the owner on
-2026-12-22 (DECISIONS #772). Slice 10 is built, not merged, on `spec/124-slice-10-login-screens`
+2026-12-22 (DECISIONS #772). Slice 10 is merged with pull request #569
 (`design/handoffs/spec-124-slice-10-login-protection.md`).
 
 **Input**: Release R3.8 of the CoreX revamp, eleven stories approved under the owner's 2026-10-21 mandate:

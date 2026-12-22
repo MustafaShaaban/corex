@@ -22571,6 +22571,11 @@ msgstr "وضع الاسترداد مفعّل: صفحة <code>wp-login.php</code>
 
 # Drafted 2026-12-22 (spec 124 slice 10); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Security/LoginStatusCard.js
+msgid "Recovery is on: nothing is hidden while it is. Remove <code>COREX_LOGIN_UNGUARD</code> from <code>wp-config.php</code> when you no longer need it."
+msgstr "وضع الاسترداد مفعّل: لا يُخفى شيء ما دام مفعّلًا. احذف <code>COREX_LOGIN_UNGUARD</code> من <code>wp-config.php</code> عندما لا تعود بحاجة إليه."
+
+# Drafted 2026-12-22 (spec 124 slice 10); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/LoginStatusCard.js
 msgid "Open to everyone"
 msgstr "مفتوحة للجميع"
 

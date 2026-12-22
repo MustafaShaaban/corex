@@ -299,7 +299,7 @@ it('FR-015: takes a whole-minute window posted back beside its seconds', functio
         ->and(get_option(LoginProtectionSettingsStore::OPTION)['threshold'])->toBe(4);
 });
 
-it('FR-011a, FR-015: a save of another field stores the address in force over one that cannot be used', function () {
+it('FR-015: a save of another field stores the address in force over one that cannot be used', function () {
     LoadedOptions::store(LoginProtectionSettingsStore::OPTION, ['custom_slug' => 'wp-admin'] + LOGIN_SETTINGS_SET_FROM_THE_COMMAND_LINE);
     $inForce = loginSettingsRoute('GET')->get_data()['login_protection'];
     expect($inForce['slug_substituted'])->toBeTrue();
@@ -311,7 +311,7 @@ it('FR-011a, FR-015: a save of another field stores the address in force over on
         ->and($saved['custom_slug'])->toBe($inForce['custom_slug']);
 });
 
-it('FR-011a, FR-015: a request that changes nothing does not rewrite an address that cannot be used', function () {
+it('FR-015: a request that changes nothing does not rewrite an address that cannot be used', function () {
     LoadedOptions::store(LoginProtectionSettingsStore::OPTION, ['custom_slug' => 'wp-admin'] + LOGIN_SETTINGS_SET_FROM_THE_COMMAND_LINE);
     $before = loginSettingsRow();
 

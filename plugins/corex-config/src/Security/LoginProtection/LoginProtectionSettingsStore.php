@@ -189,7 +189,7 @@ final class LoginProtectionSettingsStore
     /**
      * The address in force, for a save that writes while the stored one cannot be used. The site
      * already answers there, so the save makes the setting say so; a save that sends an address of
-     * its own wins over it (spec 124, FR-011a).
+     * its own wins over it (spec 124, FR-015).
      *
      * @param array<string,mixed> $stored
      *

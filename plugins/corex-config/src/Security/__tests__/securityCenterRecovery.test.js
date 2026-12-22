@@ -98,6 +98,18 @@ it( 'says recovery is on while the constant is set', () => {
 	expect( container.textContent ).toContain( NOTICE );
 } );
 
+it( 'does not offer to hide wp-login.php again when it was never hidden', () => {
+	render( {
+		recoveryActive: true,
+		loginPolicy: { hide_wp_login: false, hide_admin: true },
+	} );
+
+	expect( container.textContent ).toContain(
+		'Recovery is on: nothing is hidden while it is. Remove COREX_LOGIN_UNGUARD from wp-config.php when you no longer need it.'
+	);
+	expect( container.textContent ).not.toContain( NOTICE );
+} );
+
 it( 'says nothing about recovery while the constant is not set', () => {
 	render( { recoveryActive: false } );
 

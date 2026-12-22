@@ -59,10 +59,15 @@ export default function LoginStatusCard( {
 			{ isRecoveryActive && (
 				<p className="corex-security__warning">
 					{ withCode(
-						__(
-							'Recovery is on: <code>wp-login.php</code> is open to everyone. Remove <code>COREX_LOGIN_UNGUARD</code> from <code>wp-config.php</code> to hide it again.',
-							'corex'
-						)
+						stored.hideWpLogin
+							? __(
+									'Recovery is on: <code>wp-login.php</code> is open to everyone. Remove <code>COREX_LOGIN_UNGUARD</code> from <code>wp-config.php</code> to hide it again.',
+									'corex'
+								)
+							: __(
+									'Recovery is on: nothing is hidden while it is. Remove <code>COREX_LOGIN_UNGUARD</code> from <code>wp-config.php</code> when you no longer need it.',
+									'corex'
+								)
 					) }
 				</p>
 			) }

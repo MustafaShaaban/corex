@@ -13,6 +13,7 @@ import {
 	isChanged,
 	lockoutList,
 	loginForm,
+	refusalAfterEdit,
 	refusedFields,
 	storedLogin,
 } from './loginProtectionState.js';
@@ -55,8 +56,12 @@ export default function LoginProtection( { config } ) {
 		);
 	};
 
-	const edit = ( patch ) =>
+	const edit = ( patch ) => {
 		setForm( ( current ) => ( { ...current, ...patch } ) );
+		setRefusal( ( current ) =>
+			refusalAfterEdit( current, Object.keys( patch ) )
+		);
+	};
 
 	const save = async () => {
 		if ( isPressed.current ) {
