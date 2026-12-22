@@ -24857,3 +24857,28 @@ on "Load more" is off; the year's number stands beside it. Each stays a setting 
 
 The filters, the year groups, the section navigation, the contents list and the author box wait on no drawing. A client theme can move the actions of the
 phone's sheet to its top, use a word for the way out, show the choices inside it and let it float (spec 149 FR-072a to FR-072c, slice 8).
+
+## #799 -- The page cache follows the records: CoreX remembers which pages list them and clears only those
+
+**Date:** 2026-12-23. **Spec:** 156 (new; G-063). **Decided:** by the waves 2 and 3 planning session.
+
+- **The cache plugins do not cover it.** Read in the source of all six on 2026-12-23: each clears a record's own page and most
+  its archives; four do next to nothing for a type that is not public; none knows that a page holds a list, except LiteSpeed for
+  records with a page; none knows a date.
+- **CoreX remembers which addresses show which post types,** written when a page is drawn, and only while a cache plugin or a
+  listener is there. A record that changes clears those addresses, once per request.
+- **More than 100 addresses means the whole cache, once.** A list in a footer is on every page, and asking page by page is slower
+  and no more exact. The pages of single records are left out of the record: CoreX's own theme has a list under each article,
+  so every article would count, and each save would clear everything. So are the archives of a public type's terms, dates and
+  authors, which the plugins clear themselves.
+- **A clearing never removes an address from the record.** CoreX knows what it asked for, not what a plugin did.
+- **A filtered or paged list address is not kept by a page cache at all.** It is seldom asked for twice, is not indexed, and is the one
+  address that no plugin can be asked to clear by its page.
+- **The address on record comes from what WordPress found, never from what was asked,** so nobody can fill the table.
+- **A daily run after midnight, in the site's time zone,** clears date lists only when a record's first day has come or its last day has ended.
+- **A spec of its own, 156, in `v0.51.0`.** Spec 149 has ten slices already, and this serves every list, old and new. Its second
+  slice waits for spec 149's status filter.
+
+*Not chosen.* Clearing everything on each save: a busy editor would leave the site without a cache. Searching the content of all
+pages for a list on each save: it misses lists in templates and patterns, and costs most on the largest sites. A script that
+corrects the dates in the browser: the page would still be wrong with scripts off and for a search engine.

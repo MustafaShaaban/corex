@@ -230,6 +230,7 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
 | G-060 | Medium | The newsletter signup always prints a heading, and its placeholder is fixed | `v0.52.0` | 140 | with G-034 | | | open, decided (DECISIONS #763): "Show the heading", on by default, and a placeholder text; each printed form also gets its own field id |
 | G-061 | Medium | A list cannot be grouped under year headings with a count | with G-009 | 149 | 9 | | | specced (DECISIONS #798): a setting of the Query Loop. Waits on slices 7b and 8; drawing approved (#805) |
 | G-062 | Medium | The numbers around a filtered list, and fewer items at first on a phone | with G-009 | 149 | 7a, 7b, 8 | | | specced (DECISIONS #797). Drawing approved (#805); ready with slices 7a, 7b and 8 |
+| G-063 | Medium | A page cache keeps a list as it was when its records change, or when a date passes | `v0.51.0` | 156 | 1, 2 | | | specced (DECISIONS #799). Waits on no drawing; slice 2 waits on spec 149 slice 7b |
 
 State is one of: open, specced (the spec is on `main`), built (every slice on `main`), released (in the tag
 named), not fixed (with the reason beside it). A row with two specs is released when both are.
