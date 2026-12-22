@@ -24831,3 +24831,83 @@ emails already sent would break.
 
 *Not chosen.* New property names for the redesigned colours: a client's CSS that reads today's names would keep the old
 look. Styling the parts per screen: that is what FR-002 removes.
+
+## #797 -- The numbers around a list: which are built in, which are settings, and what each costs
+
+**Date:** 2026-12-23. **Spec:** 149 (G-062), slices 7a, 7b and 8. **Decided:** by the waves 2 and 3 planning session; the
+defaults a visitor sees wait for the owner (149-D4).
+
+| Number | Answer | Cost |
+|---|---|---|
+| The number of results | built in | none: the list's own query gives it |
+| "Showing 6 of 14" under the list | setting of "Load more" | none |
+| "8 remaining" on the button | setting of "Load more" | none |
+| "Show 7 articles" in the phone's sheet | built in if the owner approves it | one page view after each pause; the answer is then used |
+| A number beside each option | setting | one grouped query per filter, cached |
+| Fewer items at first on a small screen | setting | none: the items are in the page and hidden by a media rule |
+| Chips on small screens only | setting; shown everywhere by default (US-BLK-07) | none |
+
+- **In the sheet nothing changes until the button is pressed.** A number that says what a press will do only makes sense
+  then, and a list that changes behind a sheet cannot be seen.
+- **One live region, one sentence per change.** Six numbers that each speak would drown the list.
+- **Words with a number are never one typed sentence only.** The default words have plural forms in every language; a site
+  gives its own noun through a filter with `_n()`.
+
+*Not chosen.* Counts that follow the other filters: #728 still holds. A route that only counts: it would repeat the query the
+page runs a moment later. Choosing the first amount on the server from the browser's name: a page cache would serve one
+visitor's answer to another. Fetching a smaller first page on phones: a second request before the first paint.
+
+## #798 -- A list grouped by year is a setting of the Query Loop, and its number is the year's
+
+**Date:** 2026-12-23. **Spec:** 149 (G-061), slice 9, after the year filter and "Load more". **Decided:** by the waves 2 and 3
+planning session; the heading's look waits for the owner (149-D4).
+
+- **Its home is spec 149.** It shares the year, the count, the cache and "Load more" with slices 7b and 8.
+- **The number is the whole year in the filtered list,** on every page. The number of items on this page would be wrong as soon
+  as "Load more" is pressed, and would tell a visitor less than they ask.
+- **A year that runs over a page has its heading again,** because the second page is a page of its own; "Load more" adds to the
+  year that is already there.
+- **Level 2 by default, 2 to 4 by setting,** and the number is outside the heading.
+- **The finished list is divided on the server.** No second query draws the items and no script moves them.
+
+*Not chosen.* A year block inside each item: it would stand in a column of the grid and repeat in the list's semantics. One
+Query Loop per year: a new year would need an editor, and paging would break.
+
+## #805 -- The filters, the section navigation and the article parts are approved as drawn
+
+**Date:** 2026-12-23. **Specs:** 149 (G-009, G-061, G-062) and 150 (G-015, G-017). **Decided:** by the owner, in the session that coordinates the
+gap programme: shown the three tables of choices and the boards, and asked "Do you approve the three CoreX drawings as drawn (filters, floating
+bar, contents list and author), or which numbers should change?", the owner answered "Yes, all as drawn". **Records:**
+`design/handoffs/spec-149-filters.md`, `spec-150-section-navigation.md`, `spec-150-article-parts.md`.
+
+All eleven choices of designs 149-D4, 150-D1 and 150-D2 are the left column of each handoff's table. For spec 149 this settles what a visitor sees
+by default: the sheet rises from the foot and its button says how many items wait; counts beside the options are off; the line under a list is on and the number
+on "Load more" is off; the year's number stands beside it. Each stays a setting where the spec says so.
+
+The filters, the year groups, the section navigation, the contents list and the author box wait on no drawing. A client theme can move the actions of the
+phone's sheet to its top, use a word for the way out, show the choices inside it and let it float (spec 149 FR-072a to FR-072c, slice 8).
+
+## #799 -- The page cache follows the records: CoreX remembers which pages list them and clears only those
+
+**Date:** 2026-12-23. **Spec:** 156 (new; G-063). **Decided:** by the waves 2 and 3 planning session.
+
+- **The cache plugins do not cover it.** Read in the source of all six on 2026-12-23: each clears a record's own page and most
+  its archives; four do next to nothing for a type that is not public; none knows that a page holds a list, except LiteSpeed for
+  records with a page; none knows a date.
+- **CoreX remembers which addresses show which post types,** written when a page is drawn, and only while a cache plugin or a
+  listener is there. A record that changes clears those addresses, once per request.
+- **More than 100 addresses means the whole cache, once.** A list in a footer is on every page, and asking page by page is slower
+  and no more exact. The pages of single records are left out of the record: CoreX's own theme has a list under each article,
+  so every article would count, and each save would clear everything. So are the archives of a public type's terms, dates and
+  authors, which the plugins clear themselves.
+- **A clearing never removes an address from the record.** CoreX knows what it asked for, not what a plugin did.
+- **A filtered or paged list address is not kept by a page cache at all.** It is seldom asked for twice, is not indexed, and is the one
+  address that no plugin can be asked to clear by its page.
+- **The address on record comes from what WordPress found, never from what was asked,** so nobody can fill the table.
+- **A daily run after midnight, in the site's time zone,** clears date lists only when a record's first day has come or its last day has ended.
+- **A spec of its own, 156, in `v0.51.0`.** Spec 149 has ten slices already, and this serves every list, old and new. Its second
+  slice waits for spec 149's status filter.
+
+*Not chosen.* Clearing everything on each save: a busy editor would leave the site without a cache. Searching the content of all
+pages for a list on each save: it misses lists in templates and patterns, and costs most on the largest sites. A script that
+corrects the dates in the browser: the page would still be wrong with scripts off and for a search engine.

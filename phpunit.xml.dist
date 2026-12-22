@@ -14,6 +14,10 @@
             <directory>tests/Unit</directory>
         </testsuite>
     </testsuites>
+    <!-- PHP on the command line allows 128M by default, and the suite needs more. -->
+    <php>
+        <ini name="memory_limit" value="2G"/>
+    </php>
     <source>
         <include>
             <directory>plugins/corex-core/src</directory>

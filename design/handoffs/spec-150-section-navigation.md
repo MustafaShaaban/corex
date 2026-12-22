@@ -1,6 +1,10 @@
 # Section Navigation Handoff (spec 150, design 150-D1)
 
-**Status:** Waiting for the owner's approval
+**Status:** Approved
+
+**Approved:** 2026-12-23, by the owner, as drawn: shown the choices and the boards of designs 149-D4, 150-D1 and 150-D2, and asked "Do
+you approve the three CoreX drawings as drawn (filters, floating bar, contents list and author), or which numbers should
+change?", the owner answered "Yes, all as drawn" (DECISIONS #805).
 
 **Drawn:** 2026-12-22
 
@@ -22,7 +26,7 @@ phone's button closed and open, Arabic, and the choices drawn both ways.
 - **Names that do not fit** turn the bar into one button with the current part's name. Its list opens above it.
 - **The other place** is a row under the header, 52px tall, with a 3px brass line under the current part (`rowHeight`, `rowMark`).
 
-## What the owner chooses
+## What the owner chose: as drawn
 
 | | As drawn | The other way |
 |---|---|---|
