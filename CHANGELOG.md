@@ -220,6 +220,10 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   CoreX header every top-level item of the menu, WordPress's links and sub-menu toggles and the mega trigger, is 40px
   tall with 12px on each side, weight 500, ink-soft at rest and ink on the quiet ground on hover, 4px apart, so the
   row has one rhythm. A menu given a text colour keeps it. The opened phone menu is unchanged.
+- **Three scrim tokens in the CoreX theme** (spec 136, for its slice 9; DECISIONS #751).
+  `settings.custom.scrim` holds `light` (`0.75`), `medium` (`0.82`) and `strong` (`0.9`), the opacity of a layer in
+  the band colour between a picture and the text over it. A test holds the band's text and links at 4.5:1 and its
+  brass edge at 3:1 over a white picture. No block uses them yet, so no page changes and there is no upgrade step.
 
 ### Fixed
 

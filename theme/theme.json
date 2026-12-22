@@ -207,6 +207,11 @@
             "control": {
                 "height": "3rem"
             },
+            "scrim": {
+                "light": "0.75",
+                "medium": "0.82",
+                "strong": "0.9"
+            },
             "header": {
                 "height": "4rem",
                 "heightCompact": "3.25rem",
