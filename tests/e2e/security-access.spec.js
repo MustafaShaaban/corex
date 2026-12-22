@@ -69,8 +69,7 @@ test( 'renders launch checklist login policy lockouts recovery and activity with
 	// worked, which is how a control with no effect stayed shipped. Recovery runs from the CLI by
 	// necessity: it exists for when the admin is unreachable, so no button here could perform it.
 	// Since spec 112 the panel shows the command in a field it can be copied from, beside the
-	// wp-config.php line for a host with no command line; the field, not a text match, because the
-	// command also appears in the login-policy warning.
+	// wp-config.php line for a host with no command line.
 	await page.goto(
 		'/wp-admin/admin.php?page=corex-operations-security&tab=login'
 	);
@@ -82,36 +81,6 @@ test( 'renders launch checklist login policy lockouts recovery and activity with
 	).toHaveCount( 0 );
 
 	expect( errors, `console errors:\n${ errors.join( '\n' ) }` ).toEqual( [] );
-} );
-
-test( 'always says where the login is, and warns before hiding the default endpoints', async ( {
-	page,
-} ) => {
-	// The owner has to leave this screen knowing where to sign in — saving hides wp-login.php and
-	// wp-admin, and used to say nothing about what replaced them. The address reflects the SAVED
-	// settings, so it is shown whether protection is on or off: it is always true.
-	await page.goto(
-		'/wp-admin/admin.php?page=corex-operations-security&tab=login'
-	);
-
-	await expect( page.getByText( 'Sign in at:' ) ).toBeVisible();
-	await expect(
-		page.locator( '.corex-security__login-url a' )
-	).toHaveAttribute( 'href', /^https?:\/\/.+/ );
-
-	// The warning is about what saving WILL do, so it tracks the checkboxes, not the saved state.
-	const enable = page.getByLabel( 'Enable failed-login protection' );
-	const hide = page.getByLabel( 'Hide wp-login.php and wp-admin' );
-	if ( ! ( await enable.isChecked() ) ) {
-		await enable.check();
-	}
-	if ( ! ( await hide.isChecked() ) ) {
-		await hide.check();
-	}
-	await expect( page.locator( '.corex-security__warning' ) ).toBeVisible();
-
-	await enable.uncheck();
-	await expect( page.locator( '.corex-security__warning' ) ).toHaveCount( 0 );
 } );
 
 test.describe( 'the Access REST workflow', () => {

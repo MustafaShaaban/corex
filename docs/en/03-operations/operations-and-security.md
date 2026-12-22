@@ -153,7 +153,45 @@ confirmation and writes the same history row.
 
 ## Login Protection
 
-CoreX can move the login away from `wp-login.php` and shut out repeated failed attempts.
+The **Login Protection** tab has three switches. Each acts on its own:
+
+- **Hide `wp-login.php`**: people sign in only at your own address.
+- **Hide the admin from visitors who are not signed in**: a signed-out visit to `wp-admin` answers "not found". The
+  addresses that forms and plugins use keep working.
+- **Limit failed sign-ins**: too many wrong passwords lock that username from that network for a while. This is what
+  stops guessing; hiding an address only makes it harder to find.
+
+With `wp-login.php` hidden and the admin not, a signed-out visit to `wp-admin` is sent to your login address, so the
+address is not private. Hide the admin as well to keep it private.
+
+The card at the top, "How sign-in is protected now", reads what is saved, never what is typed in the form. The page
+says "You have unsaved changes." until you save, and warns you to bookmark the address before a save hides
+`wp-login.php`.
+
+The overview's "Login protection" row says the same in one word:
+
+| Word | When |
+|---|---|
+| On | Failed sign-ins are limited, whether or not an address is hidden. |
+| Partly on | An address is hidden and failed sign-ins are not limited. |
+| Off | All three switches are off. |
+| Recovery on | The recovery line is in `wp-config.php`. |
+| Could not check | The settings could not be read. |
+
+### Sign-in limits
+
+| Setting | Range |
+|---|---|
+| Failed attempts | 1 to 50 |
+| Counted within, minutes | 1 to 1,440 |
+| Locked for, minutes | 1 to 10,080 |
+| Keep records, days | 1 to 365 |
+
+A length set from the command line that is not a whole number of minutes, such as 30 seconds, is shown under an empty
+field. Leave the field empty to keep it. A save sends only what you changed; when a value is refused, nothing is saved
+and each problem is listed with a link to its field.
+
+### The login address
 
 **The address shown is the address in force**, read from what is saved — not from what is currently
 typed into the form. Those differ while you are editing, and showing the unsaved one is how somebody
@@ -171,21 +209,29 @@ common page slugs there is. Without the check, the login and that page would com
 URL, and you would not find out until somebody tried to sign in.
 
 If a value has to be adjusted before it can be used, CoreX tells you the address that is actually
-in force and explains the change. It never shows you what you typed as though it were live.
+in force and explains the change. It never shows you what you typed as though it were live. Type another
+address, or save any change: a save stores the address in force in place of the one that cannot be used.
 
 ### Recovery
 
-If you are locked out or cannot reach the login, the recovery command in this section resets login
-protection from the command line. It is documentation, not a button — it necessarily runs outside
-the admin, because the case it exists for is the one where you cannot get to the admin.
+The Recovery panel gives two ways back in: a line to add to `wp-config.php`, and a command to run on the server. Both
+are instructions with a Copy button. They run outside the admin, because they are for when you cannot get to it. Write
+them down before you hide an address.
 
 ## Lockouts
 
-Lockouts show whether they are **active** or **expired**, what caused them, and when they end. Where
-CoreX stores a hashed identity rather than an address, the hash is not shown dressed up as one.
+Each lockout is **Locked out**, **Ended** or **Released**, with the account it stopped, or "Unknown username" when what
+was typed belongs to no account, and when it ends. The codes beside them are fingerprints: they tell usernames and
+networks apart and cannot be read back.
 
-There is no unlock button, because there is no unlock operation behind it. A control that looks like
-it would do something and does not is worse than no control; use the recovery command.
+**Release** ends one lockout at once. **Release all active lockouts** asks first, then ends every one; it changes no
+setting. A lockout that ended while the page was open is reported as already ended, and the table is redrawn.
+
+While failed sign-ins are not limited, nobody is blocked. A lockout that has not ended then reads **Not applied**,
+the count reads "None applied", and **Release all active lockouts** is not shown. Each such lockout keeps its own
+**Release**, because it applies again if the limit is turned on before it ends.
+
+[Security](security.md#releasing-a-lockout) has the routes behind the two buttons.
 
 ## Dates
 

@@ -16,7 +16,7 @@ defined('ABSPATH') || exit;
  *
  * The guard hid it only with protection on, hiding on and recovery off, while the Security
  * Center printed the hiding setting alone: every fresh install read "Hidden" with the login form
- * one request away. The guard, the Security Center and the Overview now all ask this.
+ * one request away. The guard and the Operations summary both ask this now.
  *
  * Since spec 124 (FR-013) it follows the "hide wp-login.php" switch; hiding the admin is a switch
  * of its own, which {@see LoginProtectionSettings::$hideAdmin} and the Overview's facts report.

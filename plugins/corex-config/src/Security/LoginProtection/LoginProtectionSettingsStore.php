@@ -183,7 +183,25 @@ final class LoginProtectionSettingsStore
             ];
         }
 
-        return array_replace($stored, $changes);
+        return $changes === [] ? $stored : array_replace($stored, $changes + $this->repairedSlug($stored));
+    }
+
+    /**
+     * The address in force, for a save that writes while the stored one cannot be used. The site
+     * already answers there, so the save makes the setting say so; a save that sends an address of
+     * its own wins over it (spec 124, FR-015).
+     *
+     * @param array<string,mixed> $stored
+     *
+     * @return array{custom_slug?: string}
+     */
+    private function repairedSlug(array $stored): array
+    {
+        $slug = sanitize_title((string) ($stored['custom_slug'] ?? ''));
+
+        return $slug === $this->slug($slug) || ! array_key_exists('custom_slug', $stored)
+            ? []
+            : ['custom_slug' => $this->slug($slug)];
     }
 
     /**

@@ -12,11 +12,9 @@ defined('ABSPATH') || exit;
 
 use Corex\Access\AbilityCheck;
 use Corex\Access\CorexAbility;
-use Corex\Config\Security\LoginProtection\LoginProtectionSettings;
 use Corex\Config\Security\LoginProtection\LoginProtectionSettingsStore;
 use Corex\Config\Security\LoginProtection\LoginSettingsInput;
 use Corex\Config\Security\LoginProtection\LoginSettingsSaver;
-use Corex\Config\Security\LoginProtection\LoginUrl;
 use Corex\Http\ResponseEnvelope;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -39,6 +37,7 @@ final class SecuritySettingsController
         private readonly LoginProtectionSettingsStore $store,
         private readonly LoginSettingsSaver $saver,
         private readonly LoginSettingsMessages $messages,
+        private readonly LoginSettingsPayload $payload,
         private readonly AbilityCheck $abilities = new AbilityCheck(),
     ) {
     }
@@ -118,7 +117,7 @@ final class SecuritySettingsController
 
     public function show(WP_REST_Request $request): WP_REST_Response
     {
-        return new WP_REST_Response(['login_protection' => $this->payload($this->store->current())], 200);
+        return new WP_REST_Response(['login_protection' => $this->payload->of($this->store->current())], 200);
     }
 
     public function save(WP_REST_Request $request): WP_REST_Response
@@ -145,49 +144,9 @@ final class SecuritySettingsController
         }
 
         return new WP_REST_Response([
-            'login_protection' => $this->payload($outcome->settings),
+            'login_protection' => $this->payload->of($outcome->settings),
             'message'          => __('Login protection settings saved.', 'corex'),
         ], 200);
-    }
-
-    /**
-     * The settings as stored, in the route's shape: the switches, the previous release's two keys
-     * (which the current screen still reads until slice 10), the lengths in whole minutes and in
-     * seconds, and the trusted proxies with the switch that trusts them, which is what a warning
-     * beside that field is about.
-     *
-     * A length that is not a whole minute (set from the command line) has no minutes: `null`, with
-     * its seconds beside it, so nothing rounds it to a value the owner did not choose.
-     *
-     * @return array<string,mixed>
-     */
-    private function payload(LoginProtectionSettings $settings): array
-    {
-        return [
-            'hide_wp_login'            => $settings->hideWpLogin,
-            'hide_admin'               => $settings->hideAdmin,
-            'limit_attempts'           => $settings->limitAttempts,
-            'enabled'                  => $settings->enabled,
-            'block_default_endpoints'  => $settings->blockDefaultEndpoints,
-            'custom_slug'              => $settings->customSlug,
-            // Without this the screen keeps showing the address from before the save, so an owner
-            // who just moved their login is told the old one.
-            'login_url'                => esc_url_raw(LoginUrl::forSettings($settings)),
-            'max_attempts'             => $settings->threshold,
-            'window_minutes'           => $this->wholeMinutes($settings->windowSeconds),
-            'window_seconds'           => $settings->windowSeconds,
-            'lockout_minutes'          => $this->wholeMinutes($settings->lockoutSeconds),
-            'lockout_seconds'          => $settings->lockoutSeconds,
-            'trusted_proxy_mode'       => $settings->trustedProxyMode,
-            'trusted_proxies'          => $settings->trustedProxyRanges,
-            'retention_days'           => $settings->retainDays,
-            'successful_login_logging' => $settings->successfulLoginLogging,
-        ];
-    }
-
-    private function wholeMinutes(int $seconds): ?int
-    {
-        return $seconds % 60 === 0 ? intdiv($seconds, 60) : null;
     }
 
     private function hasNonce(WP_REST_Request $request): bool
