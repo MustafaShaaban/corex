@@ -69,7 +69,8 @@ a question only when it applies.
 1. **Given** a page older than its nonce, **When** a signed-out visitor sends the form, **Then** the submission is stored once and the
    visitor sees the usual answer.
 2. **Given** a signed-in person on a tab open since yesterday, or on a cached page printed for a visitor, **Then** the same.
-3. **Given** the fresh nonce is refused too, **Then** the visitor reads what to do, and every answer stays.
+3. **Given** a person whose session was ended elsewhere while the browser kept its cookie, **Then** the same as in 1.
+4. **Given** the fresh nonce is refused too, **Then** the visitor reads what to do, and every answer stays.
 
 ### User Story 2 - The visitor is asked only what applies, in parts (Priority: P1)
 
@@ -128,18 +129,25 @@ a question only when it applies.
 
 - **FR-003**: When a request of the CoreX runtime is answered 403 because of its nonce, by WordPress (`rest_cookie_invalid_nonce`) or by
   `NonceMiddleware`, the runtime MUST fetch a fresh one and send the request again, once. The newsletter signup (`view.js`), the account
-  block (`account.js`) and the assistant (`chat.js`) post with their own `fetch` today: they MUST use the same helper of `Corex.api`. `NonceMiddleware`'s refusal gets
-  a reason of its own inside the answer, so it is not mistaken for another 403; the codes of today (`forbidden`, `flow_submission_failed`) stay.
+  block (`account.js`) and the assistant (`chat.js`, and `handoff.js`, which posts to the form route) use their own `fetch` today: they MUST use the same helper. The helper
+  is one small file that the runtime and the assistant both load, so no page loads the runtime only because the assistant is on. `NonceMiddleware`'s refusal gets
+  a reason of its own, `reason: "stale_nonce"` beside the answer's code, never inside `details`, which holds field errors. The codes of today (`forbidden`,
+  `flow_submission_failed`, the assistant's `expired`) stay. The fresh nonce is kept for the page's later requests.
 - **FR-003a**: The runtime MUST ask a new route, `POST corex/v1/nonce`, when it retries, never by how the page was printed: a signed-in
   person can read a cached page that was printed for a visitor. The route checks the sign-in cookie. Without a valid one it answers with a visitor's nonce;
-  with one it answers only "signed in", and the runtime asks WordPress's own `admin-ajax.php?action=rest-nonce`. The answer has no-store headers and
-  no header that lets another site read it. A test MUST show that the route never gives a nonce that a signed-in request would accept.
+  with one it answers only "signed in" and the address of WordPress's own `admin-ajax.php?action=rest-nonce`, which the helper asks next. A visitor's nonce is made in
+  that request with the current user 0 and the cookie left as it is, so it also holds for a person whose session ended while the cookie stayed. A test MUST show
+  that the route never gives a nonce that a signed-in request would accept.
+- **FR-003e**: That request MUST go by plain `fetch` with same-origin credentials and no `X-WP-Nonce`: with the old one on it WordPress refuses this route too. The
+  helper takes the address from the request it repeats, up to `corex/v1/`, so nothing new is printed on a page (SC-004) and plain permalinks work.
+- **FR-003f**: The answer has no-store headers, and no other site may read it. WordPress adds `Access-Control-Allow-Origin` with credentials to every REST answer
+  (`rest_send_cors_headers`): the route MUST take both off its own. A test over HTTP with another site's `Origin` shows neither.
 - **FR-003c**: The retry MUST work on both ways the runtime sends: its own `fetch`, and `wp.apiFetch` where that is loaded, whose middleware puts the old
   nonce back unless it is given the new one. A test covers each.
 - **FR-003b**: When the second request is refused too, the visitor reads "This page has been open for a long time. Copy your
   message, reload the page and send it again." and every answer stays.
 - **FR-003d**: A page older than the 24 hours in which an earlier version of a flow still counts (DECISIONS #470) is judged by the live version. When
-  that refuses a field, or a protection, that the sent version did not have, the answer MUST say so with a reason of its own, and the visitor reads "This form has changed. Copy
+  that refuses a field, or a protection, that the sent version did not have, and at any age when the live version asks for a protection that the page's version lacked, the answer MUST say so with a reason of its own, and the visitor reads "This form has changed. Copy
   your message and reload the page.", never an error on a field that is not there.
 - **FR-004**: The routes, the parameters and the answers of today stay as they are, so a client's own script is not touched. A new reason is an
   extra field of an answer, never a changed one.
@@ -255,15 +263,20 @@ a question only when it applies.
 
 ### Protection (G-025, G-030, what is left of G-026)
 
-- **FR-070**: Every public write route MUST pass a limit by route and visitor, by the declared `throttle` middleware. Newsletter, bookings, careers and the four account
-  routes have none today; their hand-written checks move into the pipeline and are not copied. The assistant's route has its own limiter and keeps it.
+- **FR-070**: Every route that a signed-out visitor can write through MUST pass a limit by route and visitor, by the declared `throttle` middleware. Newsletter, bookings, careers and the four
+  account routes have none today (login has its lockout, when login protection is on); their hand-written checks move into the pipeline and are not copied. The assistant's route has its own limiter
+  and keeps it. The limit by default: sign-in 20 in ten minutes, the other six 10 in ten minutes, forms and flows 60 a minute as today; a filter changes each. Today `throttle:<name>` ignores its
+  name, so the declaration learns to carry the two numbers.
 - **FR-070a**: A route that sends an email to a typed address MUST also be limited by that address (three an hour by
-  default): newsletter, the account's reset, and a flow or a code form with a confirmation to the submitter, by the field that the confirmation goes to. Over the limit the
-  submission is stored and only the confirmation is left out. No answer tells which limit was met.
-- **FR-070b**: A test MUST list every route of CoreX that writes without a capability, and fail on one without a limit, `throttle` or a named one of its own.
+  default): newsletter, the account's reset, a booking request, a job application, and a flow or a code form with a confirmation to the submitter, by the field that the confirmation goes to. Over the limit the
+  submission is stored and only the confirmation is left out. No answer tells which limit was met. The count is taken in one step, not read and then written: a test sends several requests at once and no
+  more than the limit pass.
+- **FR-070b**: A test MUST list every CoreX route with a method other than GET that a signed-out request passes, and fail on one without a limit, `throttle` or a named one of its own. Two are
+  exempt by name, because they store and send nothing: `corex/v1/nonce` and `blog/share-click`. The routes for any signed-in person (profile, sessions, access requests, notifications)
+  are listed in the same test and are outside FR-070.
 - **FR-071**: The newsletter, bookings, careers and account routes MUST NOT begin to ask for a nonce. For a signed-out visitor it proves nothing, and a client's own script that posts without
   one would stop working. WordPress already treats a signed-in request without a nonce as signed out. The routes that ask for one today go on asking (#659 holds: a form never depends on the
-  nonce that was printed).
+  nonce that was printed). Principle VII's "nonces enforced" is read here as: a route declares what it needs, and what a signed-out visitor's route needs is a limit.
 - **FR-072**: reCAPTCHA MUST load when a visitor first touches a protected form (focus, press or key), and at the latest when it is sent, never with the page. The
   scripts of Turnstile and hCaptcha load without blocking the page. An event before loading can hold it back; spec 145 uses it. Slice 12 compares the scores of both ways on the test site before
   it is merged, since a script that loads late has seen less; the threshold does not change by itself.
@@ -297,12 +310,12 @@ a question only when it applies.
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: A form on a page older than its nonce is stored on the first press, in Chromium, Firefox and WebKit.
-- **SC-002**: With a fresh nonce a form makes one request, as today.
+- **SC-002**: With a nonce that WordPress accepts a form makes one request, as today.
 - **SC-003**: The table of conditions gives the same answer in PHP and in JavaScript for every case.
 - **SC-004**: With no theme support and no new setting, a page with one form is byte for byte today's, except `dir="ltr"` on an email, the signed time, the field that
   FR-080 needs, and the captcha's script tags. A second copy of a form also has ids of its own (FR-013).
 - **SC-005**: A page with a protected form asks Google for nothing before the form is touched.
-- **SC-006**: No public write route of CoreX is without a rate limit.
+- **SC-006**: No route of CoreX that a signed-out visitor can write through is without a rate limit, but for the two that FR-070b names.
 - **SC-007**: 138-D1 holds at 320, 375 and 1280px, light and dark, left to right and right to left: no sideways scroll, text at 4.5 to 1,
   targets of 44px.
 
@@ -339,7 +352,7 @@ One pull request each, test first, merged into `main` on green. All for `v0.52.0
 |---|---|---|---|---|---|
 | 0 | This spec, DECISIONS #800 to #804 and #806, the gap rows, the handoff | | | X | nothing |
 | 1 | The two small bugs | FR-001, FR-002 | 0 | VIII | nothing |
-| 2 | A fresh nonce on a cached page, and a form that changed | FR-003 to FR-004 with FR-003a to FR-003d | 0 | VII | nothing |
+| 2 | A fresh nonce on a cached page, and a form that changed | FR-003 to FR-004 with FR-003a to FR-003f | 0 | VII | nothing |
 | 3 | Rate limits on public routes, the time check | FR-070 to FR-071 with FR-070a and FR-070b, FR-074 | 0 | VII | nothing |
 | 4 | What a field can say | FR-010 to FR-015 with FR-014a, FR-090 | 1 | VIII | nothing |
 | 5 | Files in a flow, and a refused captcha in words | FR-020 to FR-023 | 2 | III, VII | nothing |
