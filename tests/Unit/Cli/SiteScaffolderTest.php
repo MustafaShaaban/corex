@@ -288,12 +288,12 @@ it('FR-005: carries the model routing table, its seven rows, and who commits', f
     $site   = 'sites/' . basename($files['base']);
 
     $rows = [
-        ['the main session', 'Fable', 'high'],
+        ['the main session', 'Opus', 'high'],
         ['`corex-builder`', 'Opus', 'medium (high for a UI slice or a bug)'],
         ['`corex-tester`', 'Sonnet', 'medium'],
         ['`corex-scout`', 'Haiku', 'low'],
-        ['`corex-reviewer`', 'Fable', 'high'],
-        ['`corex-ui-reviewer`', 'Fable', 'high'],
+        ['`corex-reviewer`', 'Opus', 'xhigh'],
+        ['`corex-ui-reviewer`', 'Opus', 'high'],
         ['the `debate-review` lane', 'Codex', 'high'],
     ];
 
@@ -379,8 +379,11 @@ it('FR-005: names every agent in `.claude/agents/` with the model and effort its
         preg_match('/^model:\s*(\S+)/m', $contents, $model);
         preg_match('/^effort:\s*(\S+)/m', $contents, $effort);
 
+        // The table names the family; a definition may pin a version of it (`claude-opus-5-6` is Opus, #770).
+        $family = preg_replace('/^claude-([a-z]+)-\d+(?:-\d+)*$/', '$1', $model[1]);
+
         // One table row: | work | `name` | Model | effort ... |
-        $row = sprintf('/\| `%s` \| %s \| %s[ |]/i', preg_quote($name[1], '/'), preg_quote($model[1], '/'), preg_quote($effort[1], '/'));
+        $row = sprintf('/\| `%s` \| %s \| %s[ |]/i', preg_quote($name[1], '/'), preg_quote((string) $family, '/'), preg_quote($effort[1], '/'));
 
         if (preg_match($row, $agents) !== 1) {
             $missing[] = basename($definition);

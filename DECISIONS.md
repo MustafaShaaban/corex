@@ -22327,6 +22327,33 @@ The two header patterns that hold a raw HTML search get WordPress's Search block
 The one search overlay with its keyboard shortcut is US-NAV-09 (R4.1) and is not built here. Headers saved earlier
 keep the raw search and the script that opens it. Blackstone's header has no search (its decision 6).
 
+## #700 -- The model table runs without Fable: Opus for judgment, specs and both reviews
+
+**Date:** 2026-11-23. **Decided:** by the owner, in session (in Arabic): each kind of work runs on the Claude model and
+effort that fits it, Opus where Opus is needed and Haiku or another model elsewhere, after his Fable allowance ran
+out and the four gap programme sessions, all set to Fable, stopped. Changes the model column of #621's table only; the loop,
+the agents and the gates are unchanged.
+
+- **Opus, high** for what Fable did in the main session: grilling, specs, architecture, final judgment on a diff,
+  Claude Design work. **xhigh** for a security fix, a release or a data migration. A new row gives routine steps
+  (merging `main` into a branch, re-running CI, PROGRESS and handoff lines) **Opus, low**, medium when a merge
+  conflicts.
+- `corex-reviewer` runs on **Opus, xhigh**; `corex-ui-reviewer` on **Opus, high** (their agent files say so, so
+  a spawn no longer names a model that cannot run). Builder Opus medium, tester Sonnet medium, scout Haiku low and
+  Codex as the second reviewer stay.
+- The review's independence now rests on the reviewer being its own agent given the code and the spec (never the
+  builder's conclusion), on the other vendor's review, and on the reviewer running at a higher effort than the
+  builder (xhigh against medium or high); no longer on a different model.
+- `make:site`'s `AGENTS.md` stub (`packages/cli/stubs/site/AGENTS.md.stub`) gives client sites the same models,
+  and its test follows: `SiteScaffolderTest.php` holds the stub to the agent files, so they change together. Only
+  the model cells change; spec 135's open slice 3 edits other lines of both files.
+- **Numbers:** #700 sits just past spec 137's range (#690 to #699, #652); wave 2's ranges start at #701.
+
+*Not chosen.* Keeping Fable in the table for when it returns: a row that cannot run stops every session that
+follows it, which is what happened on 2026-11-22. Max effort for the reviewer to make up for the shared model: the
+owner keeps max for one task he names. Sonnet for the reviewer: the review is the gate the owner relies on most,
+and it stays on the strongest model that runs.
+
 ## #696 -- The header system's drawings are approved (spec 137)
 
 **Date:** 2026-11-22. **Spec:** 137, slices 2, 4 and 5. **Decided:** by the owner, in session, in three steps, each
@@ -23854,3 +23881,29 @@ bound the rest). **Decided:** by the wave 1 session.
   called the exception stale. The policy file now holds none.
 - **Not done:** the built files were not compared byte for byte with `main`'s, as #734 did. No package that a build of
   the blocks runs through changed its major.
+
+## #770 -- CoreX's agents run on Opus 5.6 and Sonnet 5.6, pinned by full id
+
+**Date:** 2026-12-22. **Decided:** by the owner, in session, that CoreX takes the two models Anthropic released on
+2026-12-21 (`claude-opus-5-6`, `claude-sonnet-5-6`, at the 5.5 pair's prices); how is the orchestrator's choice. Builds on
+#700: its roles, efforts and "no Fable" are unchanged.
+
+- **The agent files name versions, the tables name families.** `corex-builder`, `corex-reviewer` and
+  `corex-ui-reviewer` say `claude-opus-5-6`, `corex-tester` says `claude-sonnet-5-6`, `corex-scout` keeps the `haiku`
+  alias (Haiku has no newer model). `CLAUDE.md` and `make:site`'s stub keep "Opus" and "Sonnet".
+  `SiteScaffolderTest` reads the family out of a pinned id, so it still fails when an agent moves to another family.
+- **Why pinned:** Claude Code maps `opus` and `sonnet` to 5.6 only from 2.1.354. The desktop app here runs 2.1.353, where
+  an agent asked for `opus` ran on 5.5 and a `corex-tester` ran on Sonnet 5.5 (read from their transcripts, 2026-12-22).
+- **A call's `model` wins over the agent file**, and it takes an alias only, so a `corex-*` agent is spawned without one.
+  A session that is already open can keep the agent files it started with: this one did, so the pin counts from the next
+  session, and the transcript's `model` is the proof of what ran.
+- **The trial behind it:** one blind review of #456 at `216539c9`, already reviewed on 2026-11-22. Opus 5.6 at xhigh found
+  that review's blocking defect and proved it by running the classes, and found three defects it had not listed
+  (`required_if` with a key the resolver renames, a binned request's claim confirmed after the bin, a restored
+  request's time offered again). It did not list two of that review's nits. One diff is a sign, not a measurement.
+- **Efforts stay as #700 set them.** Anthropic says a level is not the same amount of thinking on 5.6 as on 5.5 and to
+  start at medium; the builder is there already, and the reviewer's xhigh is what the trial ran.
+- **Numbers:** #770 leaves #749 onwards to the session building spec 136's last slices.
+
+*Not chosen.* Waiting for the app to update: the work until then runs on 5.5 unnoticed. `ANTHROPIC_DEFAULT_OPUS_MODEL` in
+the project's settings: it would also hold every client site and every later release of the alias to 5.6, out of sight.

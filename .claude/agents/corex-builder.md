@@ -1,7 +1,7 @@
 ---
 name: corex-builder
 description: Builds one slice of a CoreX spec, test first, in the root checkout, and leaves the diff uncommitted for the orchestrator to review. Use for a slice of `specs/NNN-name/spec.md`, a slice of a client site's spec (`sites/<client>/specs/NNN-name/spec.md`) when the brief says Client Site Mode, or a bug whose cause is already proven.
-model: opus
+model: claude-opus-5-6
 effort: medium
 maxTurns: 120
 autoCompactWindow: 150000
