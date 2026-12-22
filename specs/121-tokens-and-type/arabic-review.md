@@ -46,8 +46,8 @@ slice 3, UI review)`: the product panel's side card (its eyebrow "Guide", title,
 description, which now names a guide.
 
 **Added 2026-12-22 (spec 124 slice 10).** `# Drafted 2026-12-22 (spec 124 slice 10)`: the Login Protection tab, the
-Lockouts panel and the Overview's words for login protection, about 110 strings. Recovery is الاسترداد. A switch of this tab
-that is off reads متوقف, as the approved drawing has it, while other screens keep معطّل: the reviewer settles one word.
+Lockouts panel and the Overview's words for login protection, about 110 strings. Recovery is الاسترداد. Off is معطّل,
+as on every other CoreX screen (the drawing had متوقف).
 
 <details>
 <summary>The 825 originals, by the plug-in or add-on that asks for them</summary>

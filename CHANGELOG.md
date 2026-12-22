@@ -270,6 +270,11 @@ to the wave's own entry when it is tagged from `release/gap-line`.
 
 ### Fixed
 
+- **A WordPress installed under a path can hide its login** (spec 124). On a site such as `example.com/blog/`, and on
+  every site of a subdirectory network, the login guard compared the whole path with the login address and never
+  recognised its own: with `wp-login.php` hidden, both addresses answered "not found" and nobody could sign in without
+  the recovery line or the command line. The guard now reads the path from the site's home. A site at the root of its
+  domain behaves as before, and no setting changes.
 - **Activity entries and blog reading events are deleted when their time is up** (DECISIONS #793). CoreX says both are
   kept 180 days, and each is stored with the date it is kept until, but nothing removed either, so they stayed for
   good. The daily retention run now deletes the ones whose date has passed. An entry kept for another period goes on
