@@ -36,6 +36,8 @@ panel, a regeneration command, and an optimized `<picture>` helper.
   `fetchpriority="high"` + eager for the LCP/hero image; responsive `srcset`/`sizes`. No WebP → plain `<img>`.
   For raw URLs (block attributes), `$media->pictureForUrl($url, $alt, $lcp)` does the same; any block can opt in
   without depending on this add-on via `apply_filters('corex_media_optimize_image', $fallbackImgHtml, ['url'=>…, 'alt'=>…])`.
+  For an `<img>` printed from an attachment, add its id (`'attachment'=>$id`): that `<img>` is kept as it is, with its
+  sizes and its priority, and the activation gate decides about its WebP.
 - **Why `.webp` siblings aren't separate Media Library items** — the WebP is written next to the original on disk,
   not registered as its own WordPress attachment, so it won't appear as a distinct library item. Delivery happens
   through the `<picture>` helper / the optimize filter, which serve WebP to supporting browsers and the original

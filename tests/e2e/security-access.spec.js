@@ -59,7 +59,7 @@ test( 'renders launch checklist login policy lockouts recovery and activity with
 	await expect(
 		page.getByRole( 'combobox', { name: 'Target mode' } )
 	).toHaveCount( 0 );
-	await expect( page.locator( '.corex-opsec__mode-form' ) ).toBeVisible();
+	await expect( page.locator( '[data-corex-mode-form]' ) ).toBeVisible();
 	await expect(
 		page.getByRole( 'button', { name: 'Apply mode' } )
 	).toBeVisible();

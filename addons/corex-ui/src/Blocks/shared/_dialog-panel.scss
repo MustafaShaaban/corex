@@ -1,11 +1,5 @@
-// The CoreX theme's lengths, for a theme that has none of them.
-$space-20: var(--wp--preset--spacing--20, 0.5rem); // corex-token-allow: fallback only
-$space-25: var(--wp--preset--spacing--25, 0.75rem); // corex-token-allow: fallback only
-$space-30: var(--wp--preset--spacing--30, 1rem); // corex-token-allow: fallback only
-$space-40: var(--wp--preset--spacing--40, 1.5rem); // corex-token-allow: fallback only
-$focus-width: var(--wp--custom--focus--width, 2px); // corex-token-allow: fallback only
-$focus-color: var(--wp--custom--focus--color, currentcolor);
-$focus-ring: $focus-width solid $focus-color;
+@use "own-ground" as *;
+@forward "own-ground";
 
 // In the page and not over it: where the block is, at the start of the line and
 // as tall as what it holds. A closed dialog is `display: none` by the browser's
@@ -19,13 +13,6 @@ $focus-ring: $focus-width solid $focus-color;
 	max-block-size: none;
 	margin-inline: 0;
 }
-
-// The class of a block an editor chose heading or link colours for.
-$elements: "[class*='wp-elements-']";
-
-// A link that is not a button. A button's text goes with its own ground.
-$button: ".wp-element-button, .wp-block-button__link, [class*='corex-']";
-$link: "a:where(:not(#{$button}))";
 
 // What stands in a dialog's body and not inside `$edge` there. A dialog can
 // hold another of its kind: what stands in that one is read from its own body.
@@ -42,10 +29,10 @@ $link: "a:where(:not(#{$button}))";
 /* stylelint-disable @stylistic/max-line-length -- module documentation */
 
 /**
- * The panel of a dialog block that holds blocks (spec 136, FR-037; design D-2): `corex/modal`, and the drawer in slice
- * 8b. A header that stays, holding the title and the close button over a hairline, and under it a body that scrolls,
- * its blocks 16px apart and 24px from the panel's edges. Token-only, logical properties. Raw lengths are the kit's
- * own: 2.75rem a target, 1.25rem an icon.
+ * The panel of a dialog block that holds blocks (spec 136, FR-037; design D-2): `corex/modal` and `corex/drawer`. A
+ * header that stays, holding the title and the close button over a hairline, and under it a body that scrolls, its
+ * blocks 16px apart and 24px from the panel's edges. Token-only, logical properties. Raw lengths are the kit's own:
+ * 2.75rem a target, 1.25rem an icon.
  *
  * The header is outside what scrolls, so a link never hides under it (DECISIONS #315). The padding is the header's and
  * the body's, not the dialog's, so the body's scrollbar is at the panel's edge.
@@ -225,13 +212,20 @@ $link: "a:where(:not(#{$button}))";
 		}
 	}
 
-	// A form in a panel is one column, its fields 24px apart.
+	// A form in a panel is one column, its fields 24px apart, as the form
+	// itself is on a phone. The gaps of its twelve columns alone can be wider
+	// than a panel, and its button would stand in the first of them.
 	.#{$block}__body .corex-form {
+		grid-template-columns: minmax(0, 1fr);
 		gap: $space-40;
 	}
 
 	.#{$block}__body .corex-form__field {
 		grid-column: 1 / -1;
+	}
+
+	.#{$block}__body .corex-form__submit {
+		justify-self: start;
 	}
 
 	.#{$block}__trigger:focus-visible,

@@ -39,16 +39,6 @@ final class ProductionReadinessSnapshotFactory
         'auth_salts'      => 'admin.php?page=corex-operations-security&tab=hardening',
     ];
 
-    /** The hardening facts all set, which only names the checks when the real facts cannot be read. */
-    private const NAMING_FACTS = [
-        'ssl'                 => true,
-        'fileEditDisabled'    => true,
-        'debugDisplayOff'     => true,
-        'defaultAdminAbsent'  => true,
-        'indexingAllowed'     => true,
-        'authSaltsConfigured' => true,
-    ];
-
     public function __construct(
         private readonly HardeningChecks $hardening,
         private readonly ?EventDispatcher $events = null,
@@ -93,7 +83,7 @@ final class ProductionReadinessSnapshotFactory
             $facts    = $this->hardeningFacts->gather();
             $readable = true;
         } catch (\Throwable) {
-            $facts    = self::NAMING_FACTS;
+            $facts    = HardeningChecks::NAMING_FACTS;
             $readable = false;
         }
 

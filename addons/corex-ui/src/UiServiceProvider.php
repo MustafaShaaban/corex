@@ -17,6 +17,8 @@ use Corex\Foundation\ServiceProvider;
 use Corex\Support\Config\ConfigInterface;
 use Corex\Ui\Blocks\AccordionGroups;
 use Corex\Ui\Blocks\BlockStyles;
+use Corex\Ui\Blocks\HeroImage;
+use Corex\Ui\Blocks\HeroPriority;
 use Corex\Ui\Blocks\MegaMenuArea;
 use Corex\Ui\Blocks\MegaMenuPanels;
 use Corex\Ui\Blocks\PostsProvider;
@@ -46,6 +48,9 @@ final class UiServiceProvider extends ServiceProvider
         // One record per request of the tab fragments printed, so each panel's id is unique (spec 136, FR-033).
         $this->container->singleton(TabFragments::class);
         $this->container->singleton(TabsViewScript::class);
+
+        // One turn per page: the first hero with a picture loads it with the page (spec 136, FR-053).
+        $this->container->singleton(HeroPriority::class);
 
         $this->container->singleton(
             UiManifest::class,
@@ -89,6 +94,10 @@ final class UiServiceProvider extends ServiceProvider
 
         // Tabs saved in the old shape load no script, as before (spec 136, FR-039).
         $this->container->make(TabsViewScript::class)->register();
+
+        // Every page, and every entry of a REST answer, has a first hero (spec 136, FR-053).
+        $this->container->make(HeroPriority::class)->register();
+        $this->container->make(HeroImage::class)->register();
     }
 
     /**

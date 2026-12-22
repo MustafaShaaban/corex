@@ -470,6 +470,10 @@ final class ConfigServiceProvider extends ServiceProvider
         $this->container->singleton(\Corex\Config\Operations\ProductionLaunchService::class);
         // spec 101: one holder of the mode-change rules, for the screen and the command line alike.
         $this->container->singleton(\Corex\Config\Operations\ModeChangeService::class);
+        // Spec 124, slice 8: the Environment tab's mode panel, what each mode does, and the history.
+        $this->container->singleton(\Corex\Config\Operations\ModeGuardrails::class);
+        $this->container->singleton(\Corex\Config\Operations\ModePanel::class);
+        $this->container->singleton(\Corex\Config\Operations\ModeHistory::class);
         // Spec 124 (FR-002, FR-004b). Singletons: each holds a hook, and the purge keeps what the
         // last mode change cleared for the activity record of that change to read.
         $this->container->singleton(\Corex\Config\Operations\ModeRobots::class);

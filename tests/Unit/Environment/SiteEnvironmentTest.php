@@ -146,3 +146,24 @@ it('names a lock refusal as its own result', function () {
     expect(ModeChangeResult::locked(OperationsMode::STAGING)->status)->toBe(ModeChangeResult::LOCKED)
         ->and(ModeChangeResult::locked(OperationsMode::STAGING)->proposed)->toBe(OperationsMode::STAGING);
 });
+
+/* Spec 124, FR-001: the environment a mode would give the site, for the mode panel. */
+
+it('answers for a mode the site is not in, and a lock keeps deciding whatever the mode', function () {
+    $GLOBALS['corex_test_options'][SiteEnvironment::MODE_OPTION] = 'production';
+
+    $open   = siteEnvironment();
+    $locked = siteEnvironment(['dotenv' => 'staging']);
+
+    expect($open->answerForMode('staging')->environment)->toBe('staging')
+        ->and($open->answerForMode('maintenance')->environment)->toBe('production')
+        ->and($open->answerForMode('staging')->isLocked())->toBeFalse()
+        ->and($locked->answerForMode('development')->environment)->toBe('staging')
+        ->and($locked->answerForMode('development')->lockName())->toBe('APP_ENV');
+});
+
+it('names each lock in the words a person finds it under, and none when the mode decides', function () {
+    expect(siteEnvironment(['network' => 'staging'])->current()->lockName())->toBe('the network\'s settings')
+        ->and(siteEnvironment(['option' => 'staging'])->current()->lockName())->toBe('corex_app_env')
+        ->and(siteEnvironment()->current()->lockName())->toBe('');
+});

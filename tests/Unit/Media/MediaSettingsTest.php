@@ -128,6 +128,31 @@ it('emits a <picture> for a URL with a WebP sibling, and a plain <img> without o
     @rmdir($dir);
 });
 
+it('spec 136, FR-052, FR-053: puts the WebP source around an <img> printed from an attachment, which it keeps as it is', function (mixed $record, bool $hasFile, bool $isServed) {
+    Functions\when('esc_attr')->returnArg(1);
+    Functions\when('get_post_meta')->justReturn($record);
+    $dir = sys_get_temp_dir() . '/corex-media-' . uniqid();
+    mkdir($dir, 0777, true);
+    Functions\when('wp_get_upload_dir')->justReturn(['basedir' => $dir, 'baseurl' => 'http://acme.local/uploads']);
+    if ($hasFile) {
+        file_put_contents($dir . '/hero.webp', 'x');
+    }
+    $img = '<img width="2400" height="1350" src="http://acme.local/uploads/hero.jpg" srcset="http://acme.local/uploads/hero-300x169.jpg 300w" fetchpriority="high">';
+
+    $html = (new MediaImage(new PictureRenderer()))->around($img, 7, 'http://acme.local/uploads/hero.jpg');
+    array_map('unlink', glob($dir . '/*') ?: []);
+    rmdir($dir);
+
+    expect($html)->toBe($isServed
+        ? '<picture><source type="image/webp" srcset="http://acme.local/uploads/hero.webp" />' . $img . '</picture>'
+        : $img);
+})->with([
+    'a WebP that passed the gate' => [['active_for_delivery' => true], true, true],
+    'a WebP with no record' => ['', true, true],
+    'a WebP the gate refused' => [['active_for_delivery' => false], true, false],
+    'no WebP' => ['', false, false],
+]);
+
 it('summarises server support including uploads writability', function () {
     $cap = new ImageCapability(true, false, true, false);
 

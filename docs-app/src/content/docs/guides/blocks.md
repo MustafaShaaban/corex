@@ -119,13 +119,14 @@ category — all server-rendered, token-only, and RTL-correct:
 | `corex/testimonial` | A quote with attribution (`<figure>`/`<blockquote>`/`<figcaption>`) |
 | `corex/pricing` | A pricing card — plan, price, features, optional CTA |
 | `corex/accordion` | Questions that open to show their answers, each an accordion item whose answer holds any blocks; native `<details>`, no JavaScript |
-| `corex/hero` | A page hero — eyebrow, heading, subheadline, button, optional background image |
+| `corex/hero` | A page hero: eyebrow, heading, subheadline, one or two actions, and a picture behind the text or beside it |
 | `corex/cta` | A call-to-action banner — heading, supporting line, button |
 | `corex/team` | A responsive grid of team members — photo, name, role, bio |
 | `corex/gallery` | A responsive image gallery from the media library, with captions |
 | `corex/tabs` | Tabs that each hold any blocks: a tab list on wide screens, an accordion on phones, every panel in order without JavaScript |
 | `corex/carousel` | A row of slides that each hold any blocks, one to six in view, moved by swipe, keyboard, arrows and dots; every slide in reach without JavaScript |
 | `corex/modal` | A button that opens a dialog holding any blocks; without JavaScript the content is in the page |
+| `corex/drawer` | A button that opens a panel on one side of the window, holding any blocks; without JavaScript the content is in the page |
 
 Together these are enough to build a full landing page — **hero → stats → team → gallery → cta** —
 entirely from Corex blocks, with no theme code. (A "stats grid" is just several `corex/stat` blocks
@@ -139,6 +140,42 @@ directly into the block like a modern page builder (not only in the right sideba
 produces the markup from those attributes (so the editor and the front end share one source of
 truth). Rich text (bold, italic, links) is preserved safely with `wp_kses_post`. Repeatable lists
 (pricing features, team members, gallery images) are added and removed as inline rows.
+
+The hero has more to set in the side panel (spec 136):
+
+- **Layout.** Centered puts the picture behind the text. **Split** puts it beside the text, in a 4 by 3 frame, and
+  under it where two columns do not fit (under 928px). Give a Split hero the wide or full width.
+- **Text position**, Center or Start, when the layout is Centered.
+- **Second action**: an outline button or a text link. Each action is drawn only when its words and its address are
+  both set.
+- **Scrim**: a dark layer between the picture and the text, Light (75%), Medium (82%) or Strong (90%). Under one
+  the hero takes the colours of the dark band. With CoreX's own colours the text, the button's edge and the focus ring
+  then hold WCAG AA contrast whatever the picture is. A brand with band colours of its own checks them over a white
+  picture, Light first: a link colour that passes under Medium can fail under Light. With no scrim the editor warns that the text may not be readable.
+
+With none of these set a hero is drawn as it always was.
+
+A picture chosen from the media library is printed with its width, its height and its sizes, so a phone can be
+sent a smaller file. Where Corex Media serves a WebP, every screen is sent that file, which is made in the full size
+only. The page's first hero with a picture loads it at once with a high priority; later ones are lazy. One set by its
+address alone, as in a pattern, still works.
+
+The hero has a **slot** for a site's own block, such as a rotating headline: what it holds stands in place of the
+headline and the text, between the eyebrow and the actions, in every layout and under the scrim. No block can go there
+until the site names it:
+
+```php
+add_filter( 'register_block_type_args', function ( array $args, string $name ): array {
+	if ( 'corex/hero' === $name ) {
+		$args['allowed_blocks'] = [ 'acme/scenes' ];
+	}
+
+	return $args;
+}, 10, 2 );
+```
+
+The filter runs when the block is registered, so add it before `init`. The block takes the scrim's colours through the
+theme's own tokens; one that sets colours of its own is the site's to check.
 
 The accordion holds blocks instead (spec 136). Each question is a **Corex Accordion item** inside
 it: you type the question where it stands, and its answer holds any blocks, such as paragraphs,
@@ -203,6 +240,11 @@ they stand. On the page the panel opens from the button and closes on its close 
 press outside it, and the focus goes back to the button. When there is more in it than fits the window, the
 content scrolls and the title and the close button stay in view.
 
+The drawer is the same block in another place (spec 136 slice 8b): a panel as tall as the window, on one side of
+it, with a strip of the page beside it on a phone. **Slide from**, in the side panel, chooses the side. The end,
+the default, is the right of a page in English and the left of a page in Arabic; the start is the other. What
+follows here of a modal holds for a drawer too.
+
 Closing a modal stops what plays in it. A video or a sound is paused; an embedded player starts from its
 beginning the next time the modal opens. CoreX knows a player by WordPress embedding it as a video, by a
 permission only a player asks for (`encrypted-media` or `picture-in-picture` in the frame's `allow`), or by
@@ -211,7 +253,7 @@ its address (YouTube, Vimeo, Spotify, SoundCloud and others). A frame that asks 
 payment or a booking, is left as it is, so nothing a person did in it is lost. If a player of another kind
 keeps playing, add `picture-in-picture` to its frame's `allow`.
 
-A modal inside a modal opens over it, and closing the outer one closes both. A modal saved before it held
+A modal or a drawer inside another opens over it, and closing the outer one closes both. A modal saved before it held
 blocks shows its text as before, and the text becomes blocks the first time the page is opened in the
 editor. What a visitor never saw of it, such as a script, is not brought over, and in a text of
 paragraphs or lists the ids and the inline styles are not kept.

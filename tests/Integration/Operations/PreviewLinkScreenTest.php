@@ -190,7 +190,7 @@ it('lists link events in the history beside mode changes, with the operator and 
     $regenerated = corexPreviewLinkService()->perform(PreviewLinkService::REGENERATE, $this->adminId, $this->now)->token;
     corexPreviewLinkService()->perform(PreviewLinkService::REVOKE, $this->adminId, $this->now);
 
-    $history = corexPreviewScreen('auditCard');
+    $history = Boot::app()->container()->make(\Corex\Config\Operations\ModeHistory::class)->render();
 
     expect($history)->toContain('Preview link created')
         ->and($history)->toContain('Preview link regenerated')
@@ -203,9 +203,9 @@ it('lists link events in the history beside mode changes, with the operator and 
 it('still lists mode changes in the history as it did', function () {
     Boot::app()->container()->make(\Corex\Config\Operations\OperationsModeStore::class)->set(OperationsMode::STAGING, $this->adminId);
 
-    $history = corexPreviewScreen('auditCard');
+    $history = Boot::app()->container()->make(\Corex\Config\Operations\ModeHistory::class)->render();
 
-    expect($history)->toContain('<code>coming-soon</code> &rarr; <code>staging</code>');
+    expect($history)->toContain('Coming soon → Staging');
 });
 
 it('tells the operator what happened after an action that made no link', function (string $status, string $expected) {

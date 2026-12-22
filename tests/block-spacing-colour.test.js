@@ -67,7 +67,20 @@ const PHYSICAL = [ 'top', 'right', 'bottom', 'left' ];
  */
 const KEEPS = {
 	'corex/hero': {
-		rules: [ '.corex-hero__cta' ],
+		rules: [
+			'.corex-hero__cta',
+			'.corex-hero--kit .corex-hero__cta',
+			'.corex-hero--kit .corex-hero__cta:hover',
+			'.corex-hero--kit .corex-hero__second',
+			'.corex-hero--kit .corex-hero__second:hover',
+			'.corex-hero--scrim:not(.is-style-corex-band-dark) .corex-hero__cta',
+			'.corex-hero--scrim:not(.is-style-corex-band-dark) .corex-hero__second',
+			// The arrow is painted in the link's own colour.
+			'.corex-hero--kit .corex-hero__link::after',
+			// The layer under the text, and the frame under a picture.
+			'.corex-hero__scrim',
+			'.corex-hero__media',
+		],
 		links: [ '.corex-hero__cta' ],
 	},
 	'corex/cta': {

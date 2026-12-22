@@ -178,7 +178,7 @@ function admin_chips(): array
         '.corex-access__chip', '.corex-access__window', '.corex-access__origin', '.corex-email-app__badge',
         '.corex-flow-list__state', '.corex-flow-list__source', '.corex-data-models__access',
         '.corex-data-models__capabilities span', '.corex-data__qb', '.corex-overview__env-version', '.corex-overview__count',
-        '.corex-overview__pill', '.corex-opsec__mode-pill', '.corex-security__count', '.corex-blog-pro__flag',
+        '.corex-overview__pill', '.corex-opsec__mode-pill', '.corex-mode__now', '.corex-security__count', '.corex-blog-pro__flag',
     ];
 }
 
@@ -213,6 +213,16 @@ it('leaves a chip\'s look to the shared stylesheet (FR-002)', function () {
     expect(admin_rules_where(
         static fn (string $selector, string $body): bool => preg_match('/(' . $chips . ')(?![\w-])(\.[\w-]+|:[\w-]+)*(,|$)/', $selector) === 1
             && preg_match('/(?<![a-z-])(color|background|background-color|border|border-color|border-radius|min-block-size|padding|padding-block|padding-inline|font|font-family|font-size|font-weight|text-transform|letter-spacing):/', $body) === 1,
+        array_values(array_filter(
+            admin_stylesheets(),
+            static fn (string $path): bool => ! str_ends_with($path, 'corex-admin-shell.css'),
+        )),
+    ))->toBe([]);
+});
+
+it('says a notice\'s state by its bar and never by a toned ground, on every screen (FR-002)', function () {
+    expect(admin_rules_where(
+        static fn (string $selector, string $body): bool => preg_match('/background[a-z-]*: [^;]*--corex-admin-(success|info|warning|error)-soft/', $body) === 1,
         array_values(array_filter(
             admin_stylesheets(),
             static fn (string $path): bool => ! str_ends_with($path, 'corex-admin-shell.css'),

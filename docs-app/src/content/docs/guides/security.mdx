@@ -8,8 +8,11 @@ and security activity. Open **CoreX → Access & Abilities** for CoreX-owned abi
 
 ## Launch checklist
 
-Production mode uses the same readiness snapshot shown on screen. Review the checklist before switching modes. Blocking
-checks stop Production unless an owner intentionally types `PRODUCTION`.
+Going live uses the same readiness snapshot shown on screen. Review the checklist before switching modes. When nothing
+blocks, the owner types `PRODUCTION`. While a check blocks, `PRODUCTION` is refused: fix the check, or type
+`GO LIVE ANYWAY`, which is recorded in the mode history and the activity log with the checks that were skipped.
+
+The mode a site is already in never asks for a confirmation.
 
 Maintenance mode has its own confirmation because it affects real visitors. Administrators remain able to access
 wp-admin, and the recovery path does not rename WordPress core files.

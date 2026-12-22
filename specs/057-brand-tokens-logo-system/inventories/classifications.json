@@ -3,7 +3,7 @@
   "authority": "theme/theme.json",
   "summary": {
     "definitions": 110,
-    "consumer_records": 1531,
+    "consumer_records": 1560,
     "retained": 89,
     "added": 10,
     "aliased": 11,
@@ -722,6 +722,7 @@
         "--corex-admin-font-sm",
         "--corex-admin-font-xs",
         "--corex-admin-letter-wide",
+        "--corex-admin-link",
         "--corex-admin-measure",
         "--corex-admin-radius-md",
         "--corex-admin-radius-pill",

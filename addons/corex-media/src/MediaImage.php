@@ -51,6 +51,16 @@ final class MediaImage
         return $this->renderer->render($image);
     }
 
+    /**
+     * An `<img>` a block printed from an attachment, in a `<picture>` with its WebP when the activation gate
+     * allows it (spec 136, FR-052, FR-053). The `<img>` is kept as it is: its sizes, its width and height and its
+     * priority are the block's to say.
+     */
+    public function around(string $img, int $attachmentId, string $url): string
+    {
+        return $this->renderer->around($img, $this->gatedWebp($attachmentId, $url));
+    }
+
     public function render(int $attachmentId, string $size = 'large', bool $lcp = false): string
     {
         $src = wp_get_attachment_image_url($attachmentId, $size);

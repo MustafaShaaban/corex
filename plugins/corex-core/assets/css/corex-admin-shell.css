@@ -3763,7 +3763,8 @@ body.corex-admin-screen .corex-admin__shell {
 	.corex-flow-list__source, .corex-data-models__access,
 	.corex-data-models__capabilities span, .corex-data__qb,
 	.corex-overview__env-version, .corex-overview__count, .corex-overview__pill,
-	.corex-opsec__mode-pill, .corex-security__count, .corex-blog-pro__flag
+	.corex-opsec__mode-pill, .corex-mode__now, .corex-security__count,
+	.corex-blog-pro__flag
 ) {
 	display: inline-flex;
 	align-items: center;

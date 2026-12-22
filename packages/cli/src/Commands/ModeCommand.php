@@ -79,16 +79,16 @@ final class ModeCommand
     private function get(): ModeCommandResult
     {
         $mode = $this->store->current();
+        $lock = $this->store->decidingLock();
 
-        return new ModeCommandResult(
-            true,
-            $mode,
-            $this->store->isDeclared()
-                /* translators: %s: operations mode. */
-                ? sprintf(__('Operations mode: %s (declared).', 'corex'), $mode)
-                /* translators: %s: operations mode. */
-                : sprintf(__('Operations mode: %s (inherited from the WordPress environment type; no mode has been declared).', 'corex'), $mode),
-        );
+        return new ModeCommandResult(true, $mode, match (true) {
+            /* translators: 1: operations mode. 2: what fixes it, such as APP_ENV. */
+            $lock !== null => sprintf(__('Operations mode: %1$s (set by %2$s).', 'corex'), $mode, $lock->lockName()),
+            /* translators: %s: operations mode. */
+            $this->store->isDeclared() => sprintf(__('Operations mode: %s (declared).', 'corex'), $mode),
+            /* translators: %s: operations mode. */
+            default => sprintf(__('Operations mode: %s (inherited from the WordPress environment type; no mode has been declared).', 'corex'), $mode),
+        });
     }
 
     /**
@@ -103,8 +103,9 @@ final class ModeCommand
         }
 
         // A launch is recorded against a person, and the launch service refuses to record one
-        // against nobody. WP-CLI is nobody unless told otherwise, so say what to pass.
-        if ($mode === OperationsMode::PRODUCTION && $actorId < 1) {
+        // against nobody. WP-CLI is nobody unless told otherwise, so say what to pass. A site already
+        // in Production has nothing to launch.
+        if ($mode === OperationsMode::PRODUCTION && $actorId < 1 && $this->store->current() !== $mode) {
             return $this->failure(__('Going live is recorded against a user. Re-run with --user=<login>.', 'corex'));
         }
 
@@ -117,35 +118,31 @@ final class ModeCommand
         ));
 
         return match ($result->status) {
-            ModeChangeResult::SAVED => new ModeCommandResult(
-                true,
-                $result->applied,
-                /* translators: %s: operations mode. */
-                sprintf(__('Operations mode is now %s.', 'corex'), $result->applied),
-            ),
+            ModeChangeResult::SAVED => new ModeCommandResult(true, $result->applied, $this->changed($result)),
             // The state asked for is the state found. That is a success: a deploy script that
             // sets the mode on every run must not fail on its second.
             ModeChangeResult::UNCHANGED => new ModeCommandResult(
                 true,
                 $result->applied,
                 /* translators: %s: operations mode. */
-                sprintf(__('No change: the site was already in %s.', 'corex'), $result->applied),
+                sprintf(__('No change: the site was already in %s.', 'corex'), $this->label($result->applied)),
             ),
-            ModeChangeResult::NEEDS_ACKNOWLEDGEMENT => $this->failure(sprintf(
-                /* translators: %s: operations mode. */
-                __('%s changes what visitors get. Nothing was changed. Re-run with --acknowledge if that is what you intend.', 'corex'),
-                $mode,
+            ModeChangeResult::NEEDS_ACKNOWLEDGEMENT => $this->failure($this->acknowledgementOwed($mode)),
+            ModeChangeResult::NEEDS_PHRASE => $this->failure(sprintf(
+                /* translators: %s: a command-line flag, --phrase=PRODUCTION. */
+                __('Going live needs the typed confirmation. Nothing was changed. Run it again with %s.', 'corex'),
+                '--phrase=' . $result->phrase,
             )),
-            ModeChangeResult::NEEDS_PHRASE => $this->failure(
-                __('Going live needs the typed confirmation. Nothing was changed. Re-run with --phrase=PRODUCTION.', 'corex'),
-            ),
-            ModeChangeResult::BLOCKED => $this->failure(
-                __('The production launch was blocked by readiness checks. Nothing was changed.', 'corex'),
-            ),
+            ModeChangeResult::BLOCKED => $this->failure($this->blocked($result)),
             ModeChangeResult::LOCKED => $this->failure(sprintf(
                 /* translators: %s: operations mode. */
                 __('%s cannot be chosen: APP_ENV, the network or the corex_app_env option sets this site\'s environment. Nothing was changed.', 'corex'),
                 $mode,
+            )),
+            ModeChangeResult::FAILED => $this->failure(sprintf(
+                /* translators: %s: the operations mode the site is still in. */
+                __('The mode was not changed: the site is still in %s. Try again.', 'corex'),
+                $this->label($this->store->current()),
             )),
             default => $this->failure(sprintf(
                 /* translators: 1: the value given, 2: the list of valid modes. */
@@ -154,6 +151,78 @@ final class ModeCommand
                 implode(', ', $this->modes->all()),
             )),
         };
+    }
+
+    private function changed(ModeChangeResult $result): string
+    {
+        if ($result->wasInherited) {
+            return sprintf(
+                /* translators: %s: operations mode. */
+                __('The site stays in %s. That is now chosen here, so it no longer follows WordPress\'s environment type.', 'corex'),
+                $this->label($result->applied),
+            );
+        }
+
+        if ($result->applied !== OperationsMode::PRODUCTION) {
+            /* translators: %s: operations mode, e.g. Forms paused. */
+            return sprintf(__('The site is now in %s.', 'corex'), $this->label($result->applied));
+        }
+
+        if ($result->overridden === []) {
+            return __('The site is live.', 'corex');
+        }
+
+        $count = count($result->overridden);
+
+        return sprintf(
+            /* translators: 1: how many checks, 2: their names. */
+            _n('The site is live. %1$s blocker was overridden: %2$s.', 'The site is live. %1$s blockers were overridden: %2$s.', $count, 'corex'),
+            number_format_i18n($count),
+            $this->names($result->overridden),
+        );
+    }
+
+    private function acknowledgementOwed(string $mode): string
+    {
+        $format = match ($mode) {
+            /* translators: %s: a command-line flag, --acknowledge. */
+            OperationsMode::FORMS_PAUSED => __('Forms paused makes every form refuse visitors. Nothing was changed. Run it again with %s if that is what you intend.', 'corex'),
+            /* translators: %s: a command-line flag, --acknowledge. */
+            OperationsMode::MAINTENANCE => __('Maintenance shows visitors the maintenance page instead of the site. Nothing was changed. Run it again with %s if that is what you intend.', 'corex'),
+            /* translators: %s: a command-line flag, --acknowledge. */
+            default => __('Coming soon shows visitors the coming-soon page instead of the site. Nothing was changed. Run it again with %s if that is what you intend.', 'corex'),
+        };
+
+        return sprintf($format, '--acknowledge');
+    }
+
+    private function blocked(ModeChangeResult $result): string
+    {
+        $count = count($result->blockers);
+
+        return sprintf(
+            /* translators: 1: how many checks, 2: their names, 3: a command-line flag, --phrase="GO LIVE ANYWAY". */
+            _n(
+                '%1$s check still blocks going live: %2$s. Nothing was changed. Fix it, or run it again with %3$s.',
+                '%1$s checks still block going live: %2$s. Nothing was changed. Fix them, or run it again with %3$s.',
+                $count,
+                'corex',
+            ),
+            number_format_i18n($count),
+            $this->names($result->blockers),
+            '--phrase="' . $result->phrase . '"',
+        );
+    }
+
+    /** @param list<array{key:string,label:string,url:string}> $checks */
+    private function names(array $checks): string
+    {
+        return implode(_x(', ', 'between the names in a list', 'corex'), array_column($checks, 'label'));
+    }
+
+    private function label(string $mode): string
+    {
+        return $this->modes->describe($mode)['label'];
     }
 
     private function failure(string $message): ModeCommandResult

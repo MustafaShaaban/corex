@@ -1,73 +1,59 @@
 /**
- * Editor registration for corex/drawer (server-rendered). Sidebar controls drive the
- * title / trigger label / slide-from side / content attributes; the preview is the live
- * server render.
+ * Corex Drawer: a button that opens a panel on one side of the window, holding any blocks (spec 068, US9; spec
+ * 136 slice 8b, User Story 6; FR-037 to FR-039; design D-2).
+ *
+ * In place: `shared/dialog-edit.js` draws the button and the panel, and everything in them is edited where it
+ * stands; the side is a setting. The block saves its inner blocks only; `DrawerRenderer` prints the page. A
+ * drawer saved before it held blocks migrates when it is opened (`./deprecated`).
  */
-import { registerBlockType } from '@wordpress/blocks';
-import { useBlockProps, InspectorControls } from '@wordpress/block-editor';
-import {
-	PanelBody,
-	TextControl,
-	TextareaControl,
-	SelectControl,
-} from '@wordpress/components';
-import { __ } from '@wordpress/i18n';
-import ServerSideRender from '@wordpress/server-side-render';
-import metadata from './block.json';
-import { titleHelp } from '../shared/title-help';
 import './style.scss';
 
-function Edit( { attributes, setAttributes } ) {
-	const blockProps = useBlockProps();
+import { registerBlockType } from '@wordpress/blocks';
+import { InnerBlocks, InspectorControls } from '@wordpress/block-editor';
+import { PanelBody, SelectControl } from '@wordpress/components';
+import { __ } from '@wordpress/i18n';
+import metadata from './block.json';
+import { savedAsText } from './deprecated';
+import { DialogEdit } from '../shared/dialog-edit';
+
+function Edit( props ) {
+	// What the page makes of a side it does not know (`DrawerRenderer`).
+	const side = props.attributes.side === 'start' ? 'start' : 'end';
 
 	return (
-		<div { ...blockProps }>
+		<>
 			<InspectorControls>
 				<PanelBody title={ __( 'Drawer', 'corex' ) }>
-					<TextControl
-						label={ __( 'Title', 'corex' ) }
-						help={ titleHelp( attributes ) }
-						value={ attributes.title }
-						onChange={ ( title ) => setAttributes( { title } ) }
-					/>
-					<TextControl
-						label={ __( 'Trigger label', 'corex' ) }
-						value={ attributes.triggerLabel }
-						onChange={ ( triggerLabel ) =>
-							setAttributes( { triggerLabel } )
-						}
-					/>
 					<SelectControl
+						__nextHasNoMarginBottom
+						__next40pxDefaultSize
 						label={ __( 'Slide from', 'corex' ) }
-						value={ attributes.side }
+						help={ __(
+							'The end is the right of a page read left to right, and the left of one read right to left. The start is the other side.',
+							'corex'
+						) }
+						value={ side }
 						options={ [
-							{
-								label: __( 'End (right in LTR)', 'corex' ),
-								value: 'end',
-							},
-							{
-								label: __( 'Start (left in LTR)', 'corex' ),
-								value: 'start',
-							},
+							{ label: __( 'End', 'corex' ), value: 'end' },
+							{ label: __( 'Start', 'corex' ), value: 'start' },
 						] }
-						onChange={ ( side ) => setAttributes( { side } ) }
-					/>
-					<TextareaControl
-						label={ __( 'Content', 'corex' ) }
-						value={ attributes.content }
-						onChange={ ( content ) => setAttributes( { content } ) }
+						onChange={ ( value ) =>
+							props.setAttributes( { side: value } )
+						}
 					/>
 				</PanelBody>
 			</InspectorControls>
-			<ServerSideRender
-				block={ metadata.name }
-				attributes={ attributes }
+			<DialogEdit
+				{ ...props }
+				name="corex-drawer"
+				variant={ `corex-drawer--${ side }` }
 			/>
-		</div>
+		</>
 	);
 }
 
 registerBlockType( metadata.name, {
 	edit: Edit,
-	save: () => null,
+	save: () => <InnerBlocks.Content />,
+	deprecated: [ savedAsText ],
 } );

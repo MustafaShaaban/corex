@@ -2498,8 +2498,6 @@ msgid "Before you do this:"
 msgstr "قبل أن تفعل ذلك:"
 
 #: addons/corex-guides/src/GuidesScreen.php
-#: addons/corex-ui/src/Blocks/drawer/index.js
-#: addons/corex-ui/src/Blocks/modal/index.js
 msgid "Content"
 msgstr "المحتوى"
 
@@ -3679,15 +3677,13 @@ msgstr "اختيار الشريحة"
 msgid "© %1$s %2$s. All rights reserved."
 msgstr "© %1$s %2$s. جميع الحقوق محفوظة."
 
-#: addons/corex-ui/src/Blocks/DrawerRenderer.php
-#: addons/corex-ui/src/Blocks/ModalRenderer.php
+#: addons/corex-ui/src/Blocks/DialogMarkup.php
 #: plugins/corex-config/src/Security/OperationsSecurityScreen.php
 #: plugins/corex-config/src/admin/notifications/NotificationItem.js
 msgid "Open"
 msgstr "فتح"
 
-#: addons/corex-ui/src/Blocks/DrawerRenderer.php
-#: addons/corex-ui/src/Blocks/ModalRenderer.php
+#: addons/corex-ui/src/Blocks/DialogMarkup.php
 #: plugins/corex-config/src/admin/components/CorexDialog.js
 #: plugins/corex-config/src/admin/components/export/ExportParts.js
 #: plugins/corex-config/src/admin/data/RecordDetail.js
@@ -9863,29 +9859,30 @@ msgstr "نص الزر"
 
 #: addons/corex-ui/src/Blocks/drawer/index.js
 msgid "Drawer"
-msgstr "الدرج الجانبي"
+msgstr "لوحة جانبية"
 
-#: addons/corex-ui/src/Blocks/drawer/index.js
-#: addons/corex-ui/src/Blocks/modal/index.js
+#: addons/corex-ui/src/Blocks/shared/dialog-edit.js
 msgid "Title"
 msgstr "العنوان"
-
-#: addons/corex-ui/src/Blocks/drawer/index.js
-#: addons/corex-ui/src/Blocks/modal/index.js
-msgid "Trigger label"
-msgstr "نص زر الفتح"
 
 #: addons/corex-ui/src/Blocks/drawer/index.js
 msgid "Slide from"
 msgstr "الانزلاق من"
 
+# Drafted 2026-12-22 (spec 136 slice 8b); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/drawer/index.js
-msgid "End (right in LTR)"
-msgstr "النهاية (اليمين في الاتجاه من اليسار إلى اليمين)"
+msgid "The end is the right of a page read left to right, and the left of one read right to left. The start is the other side."
+msgstr "النهاية هي يمين الصفحة التي تُقرأ من اليسار إلى اليمين، ويسار الصفحة التي تُقرأ من اليمين إلى اليسار. والبداية هي الجانب الآخر."
 
+# Drafted 2026-12-22 (spec 136 slice 8b); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/drawer/index.js
-msgid "Start (left in LTR)"
-msgstr "البداية (اليسار في الاتجاه من اليسار إلى اليمين)"
+msgid "End"
+msgstr "النهاية"
+
+# Drafted 2026-12-22 (spec 136 slice 8b); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/drawer/index.js
+msgid "Start"
+msgstr "البداية"
 
 #: addons/corex-ui/src/Blocks/gallery/index.js
 msgid "Gallery"
@@ -9904,16 +9901,101 @@ msgid "Heading level"
 msgstr "مستوى العنوان"
 
 #: addons/corex-ui/src/Blocks/hero/index.js
-msgid "Replace background"
-msgstr "استبدال الخلفية"
+msgid "Replace picture"
+msgstr "استبدال الصورة"
 
 #: addons/corex-ui/src/Blocks/hero/index.js
-msgid "Add background image"
-msgstr "إضافة صورة خلفية"
+msgid "Add a picture"
+msgstr "إضافة صورة"
 
 #: addons/corex-ui/src/Blocks/hero/index.js
-msgid "Remove background"
-msgstr "إزالة الخلفية"
+msgid "Remove picture"
+msgstr "إزالة الصورة"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Layout"
+msgstr "التخطيط"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Split puts the picture beside the text where there is room, and under it where there is not."
+msgstr "يضع التخطيط المقسوم الصورة بجانب النص حيث يتسع المكان، وتحته حيث لا يتسع."
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Centered"
+msgstr "في الوسط"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Split"
+msgstr "مقسوم"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Text position"
+msgstr "موضع النص"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Center"
+msgstr "الوسط"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Second action"
+msgstr "الإجراء الثاني"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Outline button"
+msgstr "زر بإطار"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Text link"
+msgstr "رابط نصي"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Picture"
+msgstr "الصورة"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Scrim"
+msgstr "طبقة التعتيم"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "A dark layer between the picture and the text."
+msgstr "طبقة داكنة بين الصورة والنص."
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgctxt "scrim strength"
+msgid "Light"
+msgstr "خفيفة"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgctxt "scrim strength"
+msgid "Medium"
+msgstr "متوسطة"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgctxt "scrim strength"
+msgid "Strong"
+msgstr "قوية"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "The text may not be readable over this picture. Add a scrim."
+msgstr "قد لا يكون النص مقروءًا فوق هذه الصورة. أضف طبقة تعتيم."
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Button link"
+msgstr "رابط الزر"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Second action label"
+msgstr "تسمية الإجراء الثاني"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Second action link"
+msgstr "رابط الإجراء الثاني"
+
+#. translators: %s: the titles of the blocks, separated by commas.
+#: addons/corex-ui/src/Blocks/hero/slot.js
+#, js-format
+msgid "You can put a block here in place of the headline and the text: %s."
+msgstr "يمكنك وضع مكوّن هنا مكان العنوان الرئيسي والنص: %s."
 
 #: addons/corex-ui/src/Blocks/hero/index.js
 msgid "Eyebrow (optional)"
@@ -14997,10 +15079,11 @@ msgctxt "block title"
 msgid "Corex Drawer"
 msgstr "لوحة جانبية Corex"
 
+# Drafted 2026-12-22 (spec 136 slice 8b); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/drawer/block.json
 msgctxt "block description"
-msgid "An accessible slide-in panel opened by a trigger button — native <dialog>, focus-trapped, ESC and backdrop to close, slides from the start or end edge, degrades without JS (dynamic)."
-msgstr "لوحة جانبية منزلقة سهلة الوصول يفتحها زر: عنصر <dialog> أصلي، مع حصر التركيز داخلها، والإغلاق بمفتاح ESC أو بالنقر على الخلفية، وتنزلق من حافة البداية أو النهاية، وتبقى قابلة للاستخدام دون JS (ديناميكي)."
+msgid "A button that opens a panel on one side of the window, holding any blocks: text, an image, a form, a video."
+msgstr "زر يفتح لوحة على أحد جانبي النافذة تحتوي على أي مكوّنات: نص أو صورة أو نموذج أو فيديو."
 
 #: addons/corex-ui/src/Blocks/gallery/block.json
 msgctxt "block title"
@@ -15019,8 +15102,8 @@ msgstr "قسم الواجهة Corex"
 
 #: addons/corex-ui/src/Blocks/hero/block.json
 msgctxt "block description"
-msgid "A page hero — eyebrow, heading, subheadline, a button, and an optional background image (dynamic, edited inline)."
-msgstr "قسم واجهة للصفحة: عنوان تمهيدي وعنوان رئيسي وعنوان فرعي وزر وصورة خلفية اختيارية (ديناميكي، يُحرَّر في مكانه)."
+msgid "A page hero: eyebrow, heading, subheadline, one or two actions, and an optional picture behind the text or beside it."
+msgstr "قسم واجهة للصفحة: عنوان تمهيدي وعنوان رئيسي وعنوان فرعي وإجراء أو إجراءان، وصورة اختيارية خلف النص أو بجانبه."
 
 #: addons/corex-ui/src/Blocks/modal/block.json
 msgctxt "block title"
@@ -16474,6 +16557,23 @@ msgstr "أي وقت يناسب الفريق"
 #: addons/corex-assistant/src/Front/AssistantStrings.php:131
 msgid "Times are in your time zone (%s). The team confirms the time with you."
 msgstr "الأوقات بمنطقتك الزمنية (%s). يؤكد الفريق الوقت معك."
+
+# Drafted 2026-12-22 (release 0.49.0 readiness); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-assistant/src/Front/AssistantStrings.php:130
+msgid "Someone has just asked for that time. Please choose another."
+msgstr "طلب شخص آخر هذا الوقت للتو. يُرجى اختيار وقت آخر."
+
+# Drafted 2026-12-22 (release 0.49.0 readiness); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: a requested call time for the team. 1: its day, such as "Thu 12 Nov"; 2: its time, such as "7:00 pm".
+#: addons/corex-assistant/src/Booking/TeamClock.php:37
+msgid "%1$s, %2$s"
+msgstr "%1$s، %2$s"
+
+# Drafted 2026-12-22 (release 0.49.0 readiness); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: the day of a requested call time, as PHP's date() writes it: "Thu 12 Nov".
+#: addons/corex-assistant/src/Booking/TeamClock.php:39
+msgid "D j M"
+msgstr "D j M"
 
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
@@ -20251,7 +20351,7 @@ msgstr "تعذّرت قراءة قائمة الإطلاق."
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-kit-company/assets/setup-wizard.js:439
 msgid "The site is live."
-msgstr "الموقع منشور."
+msgstr "أُطلق الموقع."
 
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
@@ -21277,7 +21377,7 @@ msgstr "بصمة اسم المستخدم %1$s، من الشبكة ذات الب�
 # Drafted 2026-11-15 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Operations/OperationsMode.php:120
 msgid "Forms paused"
-msgstr "النماذج متوقفة مؤقتًا"
+msgstr "إيقاف النماذج مؤقتًا"
 
 # Drafted 2026-11-15 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Operations/OperationsMode.php:122
@@ -22690,3 +22790,490 @@ msgstr "من 3 إلى 81 حرفًا: أحرف إنجليزية صغيرة وأر
 msgctxt "copy to the clipboard"
 msgid "Copy"
 msgstr "نسخ"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %s: the operations mode the site is still in.
+#. translators: %s: the name of the operations mode the site is in.
+#: packages/cli/src/Commands/ModeCommand.php
+#: plugins/corex-config/src/Security/OperationsSecurityScreen.php
+#: addons/corex-kit-company/assets/setup-wizard.js
+msgid "The mode was not changed: the site is still in %s. Try again."
+msgstr "لم يتغير الوضع: ما زال الموقع في وضع %s. حاول مجددًا."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %s: operations mode, e.g. Forms paused.
+#. translators: %s: operations mode.
+#: packages/cli/src/Commands/ModeCommand.php
+#: plugins/corex-config/src/Security/OperationsSecurityScreen.php
+msgid "The site is now in %s."
+msgstr "الموقع الآن في وضع %s."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: 1: who, 2: how many checks, 3: their names.
+#: plugins/corex-config/src/Activity/ActivitySentences.php
+msgid "%1$s went live with %2$s blocker overridden: %3$s"
+msgid_plural "%1$s went live with %2$s blockers overridden: %3$s"
+msgstr[0] "أطلق %1$s الموقع مع تجاوز %2$s عائقًا: %3$s"
+msgstr[1] "أطلق %1$s الموقع مع تجاوز عائق واحد: %3$s"
+msgstr[2] "أطلق %1$s الموقع مع تجاوز عائقين: %3$s"
+msgstr[3] "أطلق %1$s الموقع مع تجاوز %2$s عوائق: %3$s"
+msgstr[4] "أطلق %1$s الموقع مع تجاوز %2$s عائقًا: %3$s"
+msgstr[5] "أطلق %1$s الموقع مع تجاوز %2$s عائق: %3$s"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeDisclosure.php
+msgid "I understand every form will refuse visitors."
+msgstr "أدرك أن كل النماذج سترفض إرسالات الزوار."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeDisclosure.php
+msgid "I understand visitors will see the maintenance page instead of the site."
+msgstr "أدرك أن الزوار سيرون صفحة الصيانة بدلًا من الموقع."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeDisclosure.php
+msgid "Forms, newsletter sign-ups, booking requests, job applications and registration are refused. Nothing is stored or emailed."
+msgstr "تُرفض النماذج واشتراكات النشرة وطلبات الحجز وطلبات التوظيف والتسجيل، ولا يُحفظ شيء ولا يُرسَل."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeDisclosure.php
+msgid "The change is recorded in the history with your name."
+msgstr "يُسجَّل التغيير في السجل مقرونًا باسمك."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeDisclosure.php
+msgid "Every other address sends visitors to the coming-soon page."
+msgstr "كل عنوان آخر يحوّل الزوار إلى صفحة «قريبًا»."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeDisclosure.php
+msgid "Sign-in, password reset and WordPress comments keep working. A signed-in administrator can still submit."
+msgstr "يستمر عمل تسجيل الدخول وإعادة تعيين كلمة المرور وتعليقات WordPress، ويستطيع المسؤول بعد تسجيل دخوله أن يُرسل."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeDisclosure.php
+msgid "The admin, sign-in and password reset stay open."
+msgstr "تبقى لوحة الإدارة وتسجيل الدخول وإعادة تعيين كلمة المرور متاحة."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeGuardrails.php
+msgid "Search engines"
+msgstr "محركات البحث"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeGuardrails.php
+msgid "CoreX collects none"
+msgstr "لا يجمع CoreX أيًّا منها"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeGuardrails.php
+msgid "A mail provider and live delivery are set."
+msgstr "مزوّد البريد والتسليم الفعلي مضبوطان."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeGuardrails.php
+msgctxt "email"
+msgid "Sent"
+msgstr "يُرسَل"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeGuardrails.php
+msgid "Email from other plugins is still sent."
+msgstr "يستمر إرسال بريد الإضافات الأخرى."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeGuardrails.php
+msgid "CoreX's own email is not sent"
+msgstr "لا يُرسَل بريد CoreX نفسه"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeGuardrails.php
+msgid "Refused, nothing is sent"
+msgstr "يُرفض ولا يُرسَل شيء"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeGuardrails.php
+msgid "Kept in Email Studio, nothing is sent"
+msgstr "يُحفظ في استوديو البريد ولا يُرسَل شيء"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeGuardrails.php
+msgctxt "form submissions"
+msgid "Closed to visitors"
+msgstr "مغلقة أمام الزوار"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeGuardrails.php
+msgctxt "form submissions"
+msgid "Accepted"
+msgstr "مقبولة"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeGuardrails.php
+msgid "Told to come back later"
+msgstr "يُطلب منها العودة لاحقًا"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeGuardrails.php
+msgctxt "search engines"
+msgid "Kept out"
+msgstr "مُبعدة"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeGuardrails.php
+msgid "Settings > Reading asks them to stay away."
+msgstr "يطلب منها «الإعدادات > القراءة» الابتعاد."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeGuardrails.php
+msgid "Only the coming-soon page"
+msgstr "صفحة «قريبًا» وحدها"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeGuardrails.php
+msgctxt "search engines"
+msgid "Allowed"
+msgstr "مسموح لها"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %s: the name of what sets the site's environment, such as APP_ENV.
+#: plugins/corex-config/src/Operations/ModeGuardrails.php
+msgid "Locked by %s"
+msgstr "مقفل بواسطة %s"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeHistory.php
+msgid "No mode change is recorded yet."
+msgstr "لم يُسجَّل أي تغيير للوضع بعد."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %s: the names of the checks a launch went ahead over.
+#: plugins/corex-config/src/Operations/ModeHistory.php
+msgid "Overridden: %s"
+msgstr "ما جرى تجاوزه: %s"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeHistory.php
+msgid "Went live"
+msgstr "أُطلق الموقع"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %d: how many checks still blocked going live and were skipped.
+#: plugins/corex-config/src/Operations/ModeHistory.php
+msgid "Went live with %d blocker overridden"
+msgid_plural "Went live with %d blockers overridden"
+msgstr[0] "أُطلق الموقع مع تجاوز %d عائقًا"
+msgstr[1] "أُطلق الموقع مع تجاوز عائق واحد"
+msgstr[2] "أُطلق الموقع مع تجاوز عائقين"
+msgstr[3] "أُطلق الموقع مع تجاوز %d عوائق"
+msgstr[4] "أُطلق الموقع مع تجاوز %d عائقًا"
+msgstr[5] "أُطلق الموقع مع تجاوز %d عائق"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeHistory.php
+msgid "Somebody whose account was deleted"
+msgstr "شخص حُذف حسابه"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeHistory.php
+msgid "System, from the command line"
+msgstr "النظام، من سطر الأوامر"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModePanel.php
+msgid "Inherited from WordPress's environment type. Applying a mode here replaces it."
+msgstr "موروث من نوع بيئة WordPress. تطبيق وضع من هنا يحل محله."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModePanel.php
+msgid "This is the mode the site is in. Choose another to see what it would change."
+msgstr "هذا هو وضع الموقع الآن. اختر وضعًا آخر لترى ما سيغيّره."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModePanel.php
+msgid "Applying…"
+msgstr "جارٍ التطبيق…"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: 1: what sets the environment, such as APP_ENV, 2: the environment, such as Staging.
+#: plugins/corex-config/src/Operations/ModePanel.php
+msgid "Not available: %1$s sets this site to %2$s."
+msgstr "غير متاح: %1$s يضبط هذا الموقع على %2$s."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModePanel.php
+msgid "Needs the ability “%s”."
+msgstr "يحتاج إلى صلاحية «%s»."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModePanel.php
+msgid "What this mode does"
+msgstr "ما يفعله هذا الوضع"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModePanel.php
+msgctxt "the mode the site is in"
+msgid "Now"
+msgstr "الآن"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModePanel.php
+msgctxt "the mode being considered"
+msgid "After"
+msgstr "بعد التغيير"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModePanel.php
+msgid "No change"
+msgstr "لا تغيير"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %s: operations mode.
+#: plugins/corex-config/src/Operations/ModePanel.php
+msgid "Switching to %s: what would change"
+msgstr "الانتقال إلى وضع «%s»: ما الذي سيتغيّر"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %s: operations mode.
+#: plugins/corex-config/src/Operations/ModePanel.php
+msgid "Now: %s"
+msgstr "الآن: %s"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %s: operations mode.
+#: plugins/corex-config/src/Operations/ModePanel.php
+msgid "After: %s"
+msgstr "بعد التغيير: %s"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %s: the operations mode the site is still in.
+#: plugins/corex-config/src/Operations/ModePanel.php
+msgid "The mode was not changed: the site is still in %s. Tick the box to continue."
+msgstr "لم يتغير الوضع: ما زال الموقع في وضع %s. ضع علامة في المربع للمتابعة."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModePanel.php
+msgid "Tick the box to continue."
+msgstr "ضع علامة في المربع للمتابعة."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %s: the phrase to type, in English.
+#: plugins/corex-config/src/Operations/ModePanel.php
+msgid "Nothing blocks going live. To go live, type %s"
+msgstr "لا شيء يمنع الإطلاق. لإطلاق الموقع، اكتب %s"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %s: the phrase to type, in English.
+#: plugins/corex-config/src/Operations/ModePanel.php
+#: addons/corex-kit-company/assets/setup-wizard.js
+msgid "To go live anyway, type %s"
+msgstr "لإطلاق الموقع رغم ذلك، اكتب %s"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %s: the phrase to type, in English.
+#: plugins/corex-config/src/Operations/ModePanel.php
+#: addons/corex-kit-company/assets/setup-wizard.js
+msgid "Type %s to continue."
+msgstr "اكتب %s للمتابعة."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %d: how many launch checks block going live.
+#: plugins/corex-config/src/Operations/ModePanel.php
+#: addons/corex-kit-company/assets/setup-wizard.js
+msgid "%d check still blocks going live"
+msgid_plural "%d checks still block going live"
+msgstr[0] "ما زال %d فحصًا يمنع الإطلاق"
+msgstr[1] "ما زال فحص واحد يمنع الإطلاق"
+msgstr[2] "ما زال فحصان يمنعان الإطلاق"
+msgstr[3] "ما زالت %d فحوص تمنع الإطلاق"
+msgstr[4] "ما زال %d فحصًا يمنع الإطلاق"
+msgstr[5] "ما زال %d فحص يمنع الإطلاق"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModePanel.php
+#: addons/corex-kit-company/assets/setup-wizard.js
+msgid "Fix it first, or go live anyway. Going live anyway is recorded in the history and the activity log with your name and what was skipped."
+msgid_plural "Fix them first, or go live anyway. Going live anyway is recorded in the history and the activity log with your name and what was skipped."
+msgstr[0] "عالجها أولًا، أو أطلق الموقع رغم ذلك. ويُسجَّل ذلك في السجل وفي سجل النشاط مع اسمك وما جرى تجاوزه."
+msgstr[1] "عالجه أولًا، أو أطلق الموقع رغم ذلك. ويُسجَّل ذلك في السجل وفي سجل النشاط مع اسمك وما جرى تجاوزه."
+msgstr[2] "عالجهما أولًا، أو أطلق الموقع رغم ذلك. ويُسجَّل ذلك في السجل وفي سجل النشاط مع اسمك وما جرى تجاوزه."
+msgstr[3] "عالجها أولًا، أو أطلق الموقع رغم ذلك. ويُسجَّل ذلك في السجل وفي سجل النشاط مع اسمك وما جرى تجاوزه."
+msgstr[4] "عالجها أولًا، أو أطلق الموقع رغم ذلك. ويُسجَّل ذلك في السجل وفي سجل النشاط مع اسمك وما جرى تجاوزه."
+msgstr[5] "عالجها أولًا، أو أطلق الموقع رغم ذلك. ويُسجَّل ذلك في السجل وفي سجل النشاط مع اسمك وما جرى تجاوزه."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %s: the names of the checks.
+#: plugins/corex-config/src/Operations/ModePanel.php
+#: addons/corex-kit-company/assets/setup-wizard.js
+msgid "The site did not go live, and the mode has not changed. A check started to block it since you opened this page: %s."
+msgstr "لم يُطلق الموقع ولم يتغير الوضع. بدأ فحص يمنع الإطلاق منذ فتحت هذه الصفحة: %s."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %s: the phrase to type, in English.
+#: plugins/corex-config/src/Operations/ModePanel.php
+#: addons/corex-kit-company/assets/setup-wizard.js
+msgid "The site did not go live, and the mode has not changed. Type %s to continue."
+msgstr "لم يُطلق الموقع ولم يتغير الوضع. اكتب %s للمتابعة."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %s: the phrase PRODUCTION, in English.
+#: plugins/corex-config/src/Operations/ModePanel.php
+#: addons/corex-kit-company/assets/setup-wizard.js
+msgid "The site did not go live, and the mode has not changed. %s is enough only when nothing blocks."
+msgstr "لم يُطلق الموقع ولم يتغير الوضع. عبارة %s تكفي فقط حين لا يمنع شيء الإطلاق."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/OperationsMode.php
+msgid "Being built"
+msgstr "قيد البناء"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/OperationsMode.php
+msgid "For review"
+msgstr "للمراجعة"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/OperationsMode.php
+msgid "Open, forms closed"
+msgstr "مفتوح والنماذج مغلقة"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/OperationsMode.php
+msgid "Closed to visitors"
+msgstr "مغلق أمام الزوار"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/OperationsMode.php
+msgctxt "the standing of a site open to everyone"
+msgid "Live"
+msgstr "مباشر"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/OperationsMode.php
+msgid "For building the site. The public can still open it; search engines are kept out."
+msgstr "لبناء الموقع. يستطيع الجمهور فتحه، وتُبعد عنه محركات البحث."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/OperationsMode.php
+msgid "For reviewing changes before they go live. The public can still open it; search engines are kept out."
+msgstr "لمراجعة التغييرات قبل نشرها. يستطيع الجمهور فتحه، وتُبعد عنه محركات البحث."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/OperationsMode.php
+msgid "The site stays open, but every form refuses visitors until you switch back."
+msgstr "يبقى الموقع مفتوحًا، لكن كل النماذج ترفض إرسالات الزوار حتى تعيد الوضع."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/OperationsMode.php
+msgid "Visitors see the maintenance page. Administrators keep using the site."
+msgstr "يرى الزوار صفحة الصيانة، ويواصل المسؤولون استخدام الموقع."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/OperationsMode.php
+msgid "Visitors see the coming-soon page. People who can edit posts see the real site."
+msgstr "يرى الزوار صفحة «قريبًا»، ويرى من يستطيع تحرير المقالات الموقع الحقيقي."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/OperationsMode.php
+msgid "The real site, open to everyone. Every change reaches your visitors."
+msgstr "الموقع الحقيقي المفتوح للجميع. كل تغيير يصل إلى زوارك."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/OperationsMode.php
+msgid "The public can still open this site. Search engines are kept out."
+msgstr "ما زال الجمهور يستطيع فتح هذا الموقع. وتُبعد عنه محركات البحث."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/OperationsMode.php
+msgid "You keep full admin access while signed in, so you cannot lock yourself out."
+msgstr "تحتفظ بالوصول الكامل إلى لوحة الإدارة ما دمت مسجّل الدخول، فلا يمكنك أن تغلق الموقع على نفسك."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/OperationsMode.php
+msgid "Published content can still be read through the REST API. Keep anything private in draft."
+msgstr "يمكن قراءة المحتوى المنشور عبر واجهة REST. أبقِ ما يجب أن يظل خاصًا في المسودات."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ProductionLaunchService.php
+msgid "Fix the checks that block going live, or type GO LIVE ANYWAY."
+msgstr "عالج الفحوص التي تمنع الإطلاق، أو اكتب GO LIVE ANYWAY."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/OperationsSecurityScreen.php
+msgid "Open to visitors, forms closed"
+msgstr "مفتوح أمام الزوار والنماذج مغلقة"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/OperationsSecurityScreen.php
+msgid "No change: the site was already in that mode."
+msgstr "لا تغيير: كان الموقع في هذا الوضع أصلًا."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %s: the name of a page cache plugin.
+#: plugins/corex-config/src/Security/OperationsSecurityScreen.php
+msgid "%s was asked to clear its page cache."
+msgstr "طُلب من %s مسح ذاكرة الصفحات المؤقتة لديه."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %s: the name of a page cache plugin.
+#: plugins/corex-config/src/Security/OperationsSecurityScreen.php
+msgid "The page cache of %s could not be cleared. Clear it there, or visitors may keep seeing the site as it was."
+msgstr "تعذّر مسح ذاكرة الصفحات المؤقتة في %s. امسحها من هناك، وإلا فقد يستمر الزوار في رؤية الموقع كما كان."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-kit-company/assets/setup-wizard.js
+msgid "The site is live. %d blocker was overridden."
+msgid_plural "The site is live. %d blockers were overridden."
+msgstr[0] "أُطلق الموقع. جرى تجاوز %d عائقًا."
+msgstr[1] "أُطلق الموقع. جرى تجاوز عائق واحد."
+msgstr[2] "أُطلق الموقع. جرى تجاوز عائقين."
+msgstr[3] "أُطلق الموقع. جرى تجاوز %d عوائق."
+msgstr[4] "أُطلق الموقع. جرى تجاوز %d عائقًا."
+msgstr[5] "أُطلق الموقع. جرى تجاوز %d عائق."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %s: the phrase to type, in English.
+#: addons/corex-kit-company/assets/setup-wizard.js
+msgid "To go live, type %s"
+msgstr "لإطلاق الموقع، اكتب %s"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-kit-company/assets/setup-wizard.js
+msgid "Going live…"
+msgstr "جارٍ الإطلاق…"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-kit-company/src/Setup/SetupProgress.php
+msgid "Launch"
+msgstr "الإطلاق"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: packages/cli/src/Commands/ModeCommand.php
+msgid "The site stays in %s. That is now chosen here, so it no longer follows WordPress's environment type."
+msgstr "يبقى الموقع في وضع %s. صار هذا الوضع مختارًا هنا، فلم يعد يتبع نوع بيئة WordPress."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Activity/ActivitySentences.php
+msgid "%1$s chose %2$s as the mode, which the site had only inherited"
+msgstr "اختار %1$s وضع %2$s، وكان الموقع يرثه فقط"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModeHistory.php
+msgid "%s chosen here (inherited until then)"
+msgstr "اختير وضع %s هنا (وكان موروثًا حتى ذلك الحين)"
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModePanel.php
+msgid "Applying keeps this mode even if WordPress's environment type changes."
+msgstr "التطبيق يُبقي هذا الوضع حتى لو تغيّر نوع بيئة WordPress."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Operations/ModePanel.php
+msgid "This site is set to %2$s by %1$s."
+msgstr "هذا الموقع مضبوط على %2$s من خلال %1$s."
+
+# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-kit-company/assets/setup-wizard.js
+msgctxt "names in a list"
+msgid "%1$s, %2$s"
+msgstr "%1$s، %2$s"

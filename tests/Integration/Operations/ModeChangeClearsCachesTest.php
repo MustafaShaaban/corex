@@ -52,7 +52,12 @@ beforeEach(function () {
     $this->mode = OperationsMode::DEVELOPMENT;
     $this->answerMode = fn (): string => $this->mode;
     add_filter('pre_option_' . OperationsModeStore::OPTION, $this->answerMode);
-    $this->keepStored = static fn ($value, $old) => $old;
+    // What the store writes is what it then reads, and the stored row is never touched.
+    $this->keepStored = function ($value, $old) {
+        $this->mode = (string) $value;
+
+        return $old;
+    };
     add_filter('pre_update_option_' . OperationsModeStore::OPTION, $this->keepStored, 10, 2);
 
     $this->purges = [];
@@ -76,8 +81,9 @@ afterEach(function () {
         $value === null ? delete_option($option) : update_option($option, $value, false);
     }
     $wpdb->query($wpdb->prepare(
-        "DELETE FROM {$wpdb->prefix}corex_activity_events WHERE kind = %s AND id > %d",
+        "DELETE FROM {$wpdb->prefix}corex_activity_events WHERE kind IN (%s, %s) AND id > %d",
         SecurityActivityRecorder::MODE_CHANGED,
+        SecurityActivityRecorder::LAUNCH_OVERRIDDEN,
         $this->newestWas,
     ));
 
@@ -130,4 +136,17 @@ it('FR-004b: clears nothing when the mode asked for is already in force', functi
 
     expect($result->status)->toBe(ModeChangeResult::UNCHANGED)
         ->and($this->purges)->toBe([]);
+});
+
+it('FR-006: a launch over blocking checks is also a security event that names them', function () {
+    $store = Boot::app()->container()->make(OperationsModeStore::class);
+    $store->set(OperationsMode::PRODUCTION, $this->admin, [['key' => 'ssl', 'label' => 'HTTPS', 'url' => 'https://example.test']]);
+
+    $event = Boot::app()->container()->make(ActivityService::class)
+        ->query(['kind' => SecurityActivityRecorder::LAUNCH_OVERRIDDEN], 1, 1)[0] ?? null;
+
+    expect(corexNewestModeChange()?->id)->toBeGreaterThan($this->newestWas)
+        ->and($event?->id)->toBeGreaterThan($this->newestWas)
+        ->and($event->area)->toBe(ActivityEvent::AREA_SECURITY)
+        ->and($event->context['overridden'])->toBe([['key' => 'ssl', 'label' => 'HTTPS']]);
 });

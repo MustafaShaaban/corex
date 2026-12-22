@@ -36,6 +36,8 @@ so plainly — because reading one and assuming the other is how someone ends up
 
 If you have never declared a mode, CoreX follows the WordPress environment type and says it is doing
 so. That is not a conflict, and it is not warned about. WordPress's `local` counts as Development.
+Applying the mode the site already follows needs no confirmation: visitors see no difference, and the
+site then keeps that mode even if WordPress's environment type changes.
 
 ## The mode decides where mail goes
 
@@ -44,8 +46,9 @@ screen and every email follows it. In this order:
 
 1. `APP_ENV` in the site's `.env` file, a value the network locks, or the `corex_app_env` option.
    Each of these **locks** the mode: the mode card says what locks it, and only that environment's
-   mode, Coming soon and Maintenance can be chosen. Change it where it is set. Coming soon and
-   Maintenance stay in force under any lock: they change only what visitors see.
+   mode, Coming soon, Forms paused and Maintenance can be chosen. Change it where it is set. Coming
+   soon, Forms paused and Maintenance stay in force under any lock: they change only what visitors
+   see or can send.
 
 > **Before updating a live site**, check that its `.env`, if it has one, does not say
 > `APP_ENV=local`, `development` or `staging` (`.env.example` ships `APP_ENV=local`): a site set so
@@ -83,24 +86,40 @@ refused while form notifications and the rest are still sent.
 
 ## Changing the mode
 
-The form shows what the mode you have chosen actually means, and asks for the confirmation *that*
-mode needs — and no other.
+Each mode is a card with its name, what it means in a few words, and one sentence. The mode in force carries
+"Current mode". A card you cannot choose says why inside it: something locks the site's environment, or your
+account needs the ability "Run dangerous actions" (Production, Forms paused and Maintenance).
+
+Under the cards, a table says what the mode does to four things: email, form submissions, search engines and
+analytics. Choose another mode and the table compares now with after, and marks what would change. Nothing changes
+until you apply. The email row is the mail gate's own answer, and the search engines row follows
+**Settings > Reading** in Production and Forms paused. When an answer cannot be read, its row says
+"Could not check".
+
+Then the form asks for the confirmation *that* mode needs, and no other:
 
 | Mode | What it asks for |
 |---|---|
-| **Development** | Nothing. It tells you the site is still publicly reachable, and its mail is captured (above). |
-| **Staging** | Nothing. It reminds you about search indexing and external services. |
-| **Production** | The word `PRODUCTION`, typed. It shows the readiness result and any blockers first. |
-| **Maintenance** | A ticked acknowledgement that visitors are affected. |
-| **Coming soon** | A ticked acknowledgement that visitors will see the coming-soon page instead of the site. |
+| **Development**, **Staging** | Nothing. |
+| **Coming soon** | A tick: visitors will see the coming-soon page instead of the site. |
+| **Forms paused** | A tick: every form will refuse visitors. |
+| **Maintenance** | A tick: visitors will see the maintenance page instead of the site. |
+| **Production**, when nothing blocks going live | The word `PRODUCTION`, typed. |
+| **Production**, when a check blocks going live | The words `GO LIVE ANYWAY`, typed, under a list of the checks that block it, each with a link to its fix. |
 
-Choosing the mode the site is already in does nothing, and the form says so rather than offering an
-Apply button that would have no effect. Nothing is written and nothing is added to the history — the
-mode history is a record of *changes*, and it stays one.
+**Apply mode** waits for the confirmation and says beside it what is missing. The checks are read again when you
+apply: if one began to block after you opened the page, the site does not go live and the page names the new check.
 
-With JavaScript enabled, choosing a mode swaps the description immediately. Without it, submitting a
-mode that needs a confirmation brings you back to the form with that mode selected and its
-confirmation ready — one extra step, and the right question either way.
+When a change is saved, a message says the mode the site is now in. When a page-cache plugin CoreX knows is active,
+it also says whether that plugin was asked to clear its pages.
+
+Choosing the mode the site is already in does nothing, and the form says so. Nothing is written and nothing is added
+to the history: the mode history is a record of *changes*, and it stays one. The history says who made each change
+and when. A launch reads "Went live", or "Went live with 2 blockers overridden" with the names of the checks that
+were skipped, and an override is also written to the activity log.
+
+With JavaScript turned off every card can be chosen and every confirmation is on the page. Applying without the one
+the mode needs changes nothing: the form comes back with that mode selected and says what is missing.
 
 ### What maintenance mode actually does
 
@@ -116,9 +135,7 @@ confirmation ready — one extra step, and the right question either way.
 - A REST route of your own that takes public submissions closes with them when it declares
   `Corex\Http\PublicSubmission::MARKER => true` in its `register_rest_route()` arguments. It also
   closes in **Forms paused**, which keeps the site open and refuses every such route with **503**,
-  the code `forms_paused` and "Forms are paused for a short while. Please try again later." Until
-  the mode cards are on this screen, Forms paused is chosen with
-  `wp corex mode set forms-paused --acknowledge`.
+  the code `forms_paused` and "Forms are paused for a short while. Please try again later."
 - To come back: change the mode here. If you cannot reach this screen, the recovery command in the
   Login Protection section works from the command line.
 
@@ -153,10 +170,10 @@ read; that one is never counted as done and never blocks. Without Corex Mail, th
 says **Needs Corex Mail** and is left out of the count. Every check that is not ready links to where it
 is fixed.
 
-You can go live with blockers outstanding by typing the confirmation phrase — that is an override,
-it is deliberate, and it is recorded in the history with your name against it. The Setup Wizard's
-launch step offers the same **Go live**, through this screen's own mode form, so it asks the same
-confirmation and writes the same history row.
+You can go live while a check still blocks it by typing `GO LIVE ANYWAY`. That is an override: it is
+recorded in the history and the activity log with your name and the checks that were skipped. `PRODUCTION`
+is enough only when nothing blocks. The Setup Wizard's launch step offers the same **Go live**, through
+this screen's own mode form, so it asks for the same phrase and writes the same history row.
 
 ## Login Protection
 

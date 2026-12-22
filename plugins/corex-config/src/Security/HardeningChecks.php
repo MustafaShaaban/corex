@@ -22,6 +22,34 @@ final class HardeningChecks
     public const PASS = 'pass';
     public const WARN = 'warn';
 
+    /** The facts all set, which only name the checks: when the real ones cannot be read, or are not wanted. */
+    public const NAMING_FACTS = [
+        'ssl'                 => true,
+        'fileEditDisabled'    => true,
+        'debugDisplayOff'     => true,
+        'defaultAdminAbsent'  => true,
+        'indexingAllowed'     => true,
+        'authSaltsConfigured' => true,
+    ];
+
+    /**
+     * The names of recorded checks in the reader's language, each found by its key. A record keeps
+     * the name its writer saw, which is what a check CoreX no longer has is called by.
+     *
+     * @param list<array{key:string,label:string}> $recorded
+     *
+     * @return list<string>
+     */
+    public function names(array $recorded): array
+    {
+        $labels = array_column($this->checks(self::NAMING_FACTS), 'label', 'key');
+
+        return array_map(
+            static fn (array $check): string => $labels[$check['key'] ?? ''] ?? (string) ($check['label'] ?? ''),
+            array_values($recorded),
+        );
+    }
+
     /**
      * @param array{
      *   ssl:bool,

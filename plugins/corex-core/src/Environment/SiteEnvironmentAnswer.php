@@ -65,6 +65,20 @@ final readonly class SiteEnvironmentAnswer
         };
     }
 
+    /**
+     * The lock's own name, for a short note ("Locked by APP_ENV"): the name a person finds it under,
+     * and '' when no lock decides.
+     */
+    public function lockName(): string
+    {
+        return match ($this->decidedBy) {
+            SiteEnvironment::BY_DOTENV  => 'APP_ENV',
+            SiteEnvironment::BY_NETWORK => __('the network\'s settings', 'corex'),
+            SiteEnvironment::BY_OPTION  => 'corex_app_env',
+            default                     => '',
+        };
+    }
+
     /** The environment and where it is set, in one line: "Development (set by the operations mode)". */
     public function summary(): string
     {

@@ -24166,6 +24166,60 @@ the builder's proposals. Built and reviewed by Claude agents; Codex is paused.
 - **In a parity fixture any root may carry the block's class**, not only the first: a dialog's button comes before it.
 - **Left as it was, with no design:** the look of the button that opens the dialog, and of a form's fields in it.
 
+## #755 -- Spec 136 slice 8b: the drawer holds blocks, and gap G-004 closes
+
+**Date:** 2026-12-22. **Spec:** 136 slice 8b (FR-037 to FR-039), design D-2 (#737). **Decided:** by the wave 1 session on
+the builder's proposals. Built and reviewed by Claude agents; Codex is paused.
+
+- **The drawer is the modal's parts in another place** (#754). Its side is a class on the panel; a side it does not know is
+  the end.
+- **Its edge and its round corners are on the inner side only**, as the board draws them.
+- **A panel watches what is put in it after the page loads.** A drawer is as tall as the window, so its own box never
+  changes, and the keyboard could not reach what a script added.
+- **A form in a panel is one column at every width**, as the form itself is on a phone, in the modal too. The gaps of its
+  twelve-column grid alone are wider than a drawer, so the form ran 28px past it, and its button stood in the first
+  column, its label broken over three lines.
+- **The two blocks share one set of tests**, run for each, so neither can drift from the other.
+
+## #756 -- Spec 136 slice 9a: the hero's layouts, second action, image delivery, scrim and slot
+
+**Date:** 2026-12-22. **Spec:** 136 slice 9a (FR-050 to FR-054, FR-057), designs D-3 and D-3a (#677, #681). **Decided:** by
+the wave 1 session on the builder's proposals. Built by a Claude agent; Codex is paused.
+
+- **A hero that uses a new setting takes the kit's look, by one class** (`corex-hero--kit`). One that uses none prints the
+  markup it always did, but for its picture's attributes.
+- **Under a scrim the hero is the dark band**, by the band's own class and sheet, so nothing lists the band's colours twice.
+  A theme that cannot draw the bands gets the browser's own light on dark.
+- **The page's first hero with a picture takes the loading priority.** Each page, and each entry of a REST answer, starts
+  again.
+- **An attachment is printed only when its file matches the saved address**: an import from another site can leave an id
+  that is another picture here.
+- **WordPress's `auto` is taken out of a later picture's `sizes`.** The picture is drawn wider than its box, and `auto` sent
+  a phone a 768px file where 1536px was needed.
+- **The slot allows no block until a site names one**, through `register_block_type_args`.
+- **Corex Media keeps an `<img>` a block printed from an attachment**, with its sizes and its priority. Its WebP is still the
+  full-size file: smaller WebP files are a slice of their own.
+
+## #758 -- v0.49.0 waits, and Blackstone takes one fixed commit of `main`
+
+**Date:** 2026-12-22. **Decided:** the owner, "blackstone only", given to the Blackstone planning session and passed on
+to the wave's session. It replaces the go he gave earlier that day for publishing v0.49.0.
+
+1. **No v0.49.0 for now:** no tag (not a pre-release either), no release pull request, no GitHub release. A later
+   release needs a new go from him.
+2. **Blackstone takes one commit of `main` instead of a tag,** as an exception for this client. It is chosen after spec
+   136 slice 9b merges, with every check green on that exact commit, the optional Quality check read by hand. Its full
+   SHA is recorded in PROGRESS and in the Blackstone repository. Other clients stay on tagged releases.
+3. **The next release is cut from `main`, not from a line.** This part is the wave session's finding, for that release:
+   of the wave's 28 pull requests tried on `v0.48.1`, 24 conflicted, and the hero rests on spec 134's bands. It changes
+   #651 points 1 and 2; `release/gap-line` was never created.
+4. **Open for that release:** the native review of the Arabic (`specs/121-tokens-and-type/arabic-review.md`, no
+   reviewer named), his acceptance of what a person sees, whether it is public at all (his direction of 2026-11-15 is a
+   private, paid version), and how Muva and Perego resolve what `scripts/client-merge-check.mjs` reports.
+
+**Why:** a release would make the whole revamp public as the latest version before those four are answered, and the
+Blackstone site does not need them answered: it starts in English and holds no records yet.
+
 ## #770 -- CoreX's agents run on Opus 5.6 and Sonnet 5.6, pinned by full id
 
 **Date:** 2026-12-22. **Decided:** by the owner, in session, that CoreX takes the two models Anthropic released on
@@ -24250,6 +24304,52 @@ the project's settings: it would also hold every client site and every later rel
   have not ended read "Not applied".
 - A saved login address the site cannot use is replaced by the address in force on the next save that writes. It is the one
   value a save rewrites without being sent (FR-015, amended); the screen never sends an address nobody typed.
+
+## #774 -- Going live is agreed to by what the person was shown, and a mode is said only from what WordPress kept
+
+**Date:** 2026-12-22. **Spec:** 124 (slice 8, FR-001 to FR-006, FR-011, FR-012). Follows #520 and #772.
+
+- **Two phrases, one per situation.** `PRODUCTION` when nothing blocks the launch, `GO LIVE ANYWAY` when a check does.
+  Neither is accepted in the other's place, on the screen, in the Setup Wizard or on the command line, so nobody skips a
+  check by typing the word they always type. Client impact: `wp corex mode set production --phrase=PRODUCTION` exits 1
+  while a check blocks.
+- **A check that starts to block after the page was opened refuses the launch,** even with `GO LIVE ANYWAY`: agreeing to
+  skip one check is not agreeing to skip another. The form carries the blockers it showed. The command line shows none, so
+  there the phrase alone decides.
+- **The mode in force never asks for a confirmation**, on the screen, in the wizard or on the command line. Declared, or
+  fixed by a lock, it answers "unchanged" and exits 0: a deploy script that sets the mode on every run must not fail when a
+  check does. Only inherited from WordPress's environment type, it is stored as chosen here, with no tick, phrase or
+  `--user`, and the history says so, never "Went live". No page changes for a visitor, so no page cache is cleared. On the
+  screen, choosing an inherited Production, Forms paused or Maintenance still needs "Run dangerous actions". (Added after
+  slice 8's review: the panel asked an already live site to "go live anyway".)
+- **A mode WordPress did not keep is a failure**, with no history row and no announcement. The toast and the wizard read the
+  mode from the store, never from the address.
+- The history keeps the key and the name of each check that was overridden. `corex_operations_mode_changed` passes them as a
+  fourth argument, and the activity log records a security event beside the mode change.
+- A tick confirms only the mode it names. The older form value `1` is still accepted.
+- **A change that did not happen leads to its reason**: the address ends at the sentence, and with scripts it takes the
+  focus. The names of overridden checks are said in the reader's language, from their keys.
+- **Buttons and fields keep the shared shell's look.** The primary button is 3.35:1 in light and about 42px high, as on
+  every CoreX screen today. Spec 133 gives the shell its new colours; this slice does not repaint one button.
+
+## #775 -- A site updates with one button, from a signed channel of its own
+
+**Date:** 2026-12-22. **Spec:** 155. **Decided:** the owner asked for an update button like any WordPress plugin's, and
+approved the plan with its three recommended answers: "yes i approve".
+
+- **A site is told of a release, and installs it when a person presses.** Nothing updates by itself.
+- **The owner approves each release before it is signed.** The release workflow signs it with a key it is given only then.
+- **Whoever may install a release today sees the button**, administrators at first.
+- **Each site has one channel.** A site with no client code reads CoreX's. A client's site reads its own, filled by its own
+  repository once it has taken the CoreX release and passed its tests. A framework-only package is refused on a client's
+  site, and stays refused: its shared autoloader does not know that client's code.
+- **The Releases screen's installer does the installing**, with its checks, confirmation, record and way back.
+- **Amended when it is built:** spec 107's FR-060 (a site may fetch from its own signed channel, and from nowhere else) and
+  spec 132's FR-005 and FR-007 (a client's package may be on the updates host, never public; packages are signed).
+
+*Not chosen.* WordPress's own updater for `corex-core`, as spec 034 built it: it replaces one plugin of a release whose
+parts move together. Updates with nobody watching: a client's site would change while no one could go back. A key on the
+owner's own computer: safer, and no release could be made without that computer.
 
 ## #790 -- The motion check leaves out the colour fade of WordPress 7.2's own toolbar icons
 

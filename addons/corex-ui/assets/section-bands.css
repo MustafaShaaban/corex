@@ -14,6 +14,10 @@
  * only on its children (`> *`): no property refers to itself, and a band
  * placed directly inside the other keeps its own colours. Every value is a
  * token.
+ *
+ * A hero under its scrim is the dark band too (spec 136, FR-054): its
+ * renderer gives it the band's class and loads this sheet. Its headings and
+ * its actions are its own sheet's.
  */
 
 /* Quiet band: the quiet grey ground. Its text and headings are the page's. */
@@ -22,7 +26,8 @@
 }
 
 /* Dark band: dark in both themes. */
-.wp-block-group.is-style-corex-band-dark {
+.wp-block-group.is-style-corex-band-dark,
+.corex-hero.is-style-corex-band-dark {
 	--corex-dark-ground: var(--wp--custom--color--band, var(--wp--preset--color--primary));
 	--corex-dark-raised: var(--wp--custom--color--band-raised, var(--wp--preset--color--primary));
 	--corex-dark-line: var(--wp--custom--color--band-line, var(--wp--preset--color--primary));
@@ -43,7 +48,8 @@
  * draw it right. Text on brass is the band's own graphite, not a brand's
  * `on-accent`: a brand with a dark accent sets that light.
  */
-.wp-block-group.is-style-corex-band-dark > * {
+.wp-block-group.is-style-corex-band-dark > *,
+.corex-hero.is-style-corex-band-dark > * {
 	--wp--preset--color--surface: var(--corex-dark-ground);
 	--wp--preset--color--background: var(--corex-dark-ground);
 	--wp--preset--color--surface-alt: var(--corex-dark-raised);

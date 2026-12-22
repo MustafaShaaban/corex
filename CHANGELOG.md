@@ -8,7 +8,7 @@ All notable changes to Corex are documented here. The format follows
 
 Gap programme, wave 1 (the Blackstone gap programme, DECISIONS #651 and #652): fixes to what a client site is
 generated with and checked by, and to what an editor can do with a CoreX block (DECISIONS #656). These lines move
-to the wave's own entry when it is tagged from `release/gap-line`.
+to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758).
 
 ### Added
 
@@ -170,9 +170,32 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   label and its text on the page, and opening it in the editor turns the text into blocks, less what the page always left out, such as a script (the
   accordion's and the carousel's old texts take the same care). The block is `in-place` with
   a `parity.json`, whose rule now lets any root carry the block's class, since a dialog's button comes before the
-  dialog. The markup, the view script, the styles and the editor are shared parts, which the drawer takes in slice 8b;
-  until then it is as it was, except that its body also becomes a stop for the keyboard when an answer opened in it
-  makes it taller than the window. The new words have a first Arabic draft, waiting for review.
+  dialog. The markup, the view script, the styles and the editor are shared parts, which the drawer takes too. The new words
+  have a first Arabic draft, waiting for review.
+- **A drawer holds any blocks** (spec 136 slice 8b, gap G-004; FR-037 to FR-039; design D-2; DECISIONS #675, #755).
+  `corex/drawer` is the modal's parts on one side of the window: it holds whatever an editor puts in it, everything in
+  it is typed where it stands, closing it stops what plays in it, and one saved before keeps its title, its label, its
+  side and its text and becomes blocks when it is opened in the editor. The side stays a setting, "Slide from". The panel
+  takes the approved design: up to 384px wide and 48px short of the window, as tall as the window, its edge and its
+  round corners on its inner side, and an entrance of 320ms from its own edge. A modal in a drawer and a drawer in a modal
+  each open over the other in their own place. In both blocks, what a script puts in the panel after the page loaded is
+  in reach of the keyboard when it is more than fits. The block is `in-place` with a `parity.json`, so no block that
+  holds blocks is left on the gate's waiting list. The new words have a first Arabic draft, waiting for review.
+- **The hero has layouts, a second action, a scrim and a slot, and its picture is delivered as it should be** (spec 136
+  slice 9a, gaps G-011 and G-051; FR-050 to FR-054, FR-057; US-BLK-14, US-BLK-06; designs D-3 and D-3a; DECISIONS #677,
+  #679, #681, #756). In the side panel: **Split**, the picture beside the text in a 4 by 3 frame; the text at the start;
+  a **second action**, an outline button or a text link, each action drawn only with its words and its address; and a
+  **scrim** over the picture, Light, Medium or Strong, under which the hero is the dark band and its text, its buttons'
+  edge and its focus ring hold WCAG AA contrast over any picture with CoreX's own colours. A picture with no scrim warns in the editor. A
+  picture of the media library is printed from its attachment, with its width, height, `srcset` and `sizes`; the page's
+  first hero picture has `fetchpriority="high"` and is not lazy, later ones are lazy. A slot holds the blocks a site
+  names (`allowed_blocks`, through `register_block_type_args`) in place of the title and the text; none can go there by
+  default. A hero with none of these set prints the markup it did, but for its picture's attributes. The background
+  video and its Pause button are slice 9b.
+- **The editor shows a section band's colours on a page saved with one**: the band sheet was lost when the editor
+  preloaded the page, so its canvas drew the band with no ground (spec 136 slice 9a; `BlockStyles`).
+- **Corex Media keeps an image a block printed from an attachment**: `corex_media_optimize_image` takes the attachment's
+  id (`attachment`), wraps the `<img>` it was given in a `<picture>` and leaves its sizes and priority as they are.
 - **`npm run verify:client-theme`** checks every client theme that is a child: a preset list it declares names
   every entry of the CoreX theme's (WordPress replaces the parent's whole list with a child's), in its
   `theme.json` and its style variations, and every font file it lists exists. The generated site workflow, the
@@ -286,8 +309,24 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   the screen, and an iPhone zoomed into every field. The buttons that move or remove a flow's fields, and Blog Pro's
   Refresh, looked like the browser's own.
 
+- **`build:dist` builds the same package wherever the checkout is.** In a checkout under a folder the package may never hold,
+  such as a worktree under `.claude`, it copied no plugin and no theme, and its own check then refused the package. It also
+  packed an empty plugin folder when only another version's build output was left there; that folder is now left out, with
+  a warning.
+
 - **The Inbox's count is marked as loading while it loads,** as its list already was, so a screen reader is told the same of
   both. It showed only on a slow server.
+
+- **A Settings save's result is no longer overwritten by a second save** (#474; DECISIONS #646). The result of a save
+  (its toast and the saved bar) was kept in one slot for each person, so two saves made before either page was drawn,
+  from two tabs or by two sessions of the same administrator, left the first page without its answer. Each save now
+  waits under its own id: the page's form posts to an address with `corex_saved=<id>`, the redirect carries the same
+  id, and only a version 4 UUID is read. WordPress drops the parameter from the address bar. No setting changes.
+
+- **The forms list says it is ready only once its flows are here** (#560). The catalogue on CoreX > Forms & Flows
+  carries `data-status`, and it said `ready` between the first draw and the first answer, while the list was still a
+  placeholder. It now says `loading` until the flows have been answered once or the first request has failed. Nothing a
+  person sees changes: only browser tests read the attribute.
 
 - **The records of sent email are deleted after 180 days** (DECISIONS #794). The mail log keeps the full address and
   the subject of each email it records, and Email Studio keeps a delivery record of each of its own, and nothing
@@ -382,7 +421,25 @@ to the wave's own entry when it is tagged from `release/gap-line`.
 - **New colours on every CoreX admin screen** (spec 133). Property names are the same and their values change. Client CSS
   that uses `--corex-admin-action` or `--corex-admin-action-hover` as a text colour should use `--corex-admin-link`: the
   action colour is a ground for buttons now, and is about 2:1 as text on a light card.
+**Copy the database before you update.** From the first daily run after the update, CoreX deletes old records for
+good, on every site that has them, by itself and with no setting to turn it off. Activity entries and blog reading
+events go when the date each was given has passed: most are kept 180 days, an email refused or held back with CoreX
+Mail off 30 days, an email sent without its template 90 days, a data export, import or migration a year. On a site with
+CoreX Mail on, the mail log's lines and Email Studio's delivery records go after 180 days. Deleted records cannot be
+brought back (DECISIONS #793 and #794).
+
+- **The CoreX loop (#458, DECISIONS #621).** Muva, Perego and Mizzey: nothing runs differently and there is no upgrade
+  step. The pull request rewrote the framework's `AGENTS.md`, `CLAUDE.md`, the agent files under `.claude/agents/`, the
+  pull request template and the team-workflow guides in `docs/en/04-team-workflow/` (and their Arabic index). A client
+  repository that carries its own edits of any of these files, or that records them in its baseline, meets a merge
+  conflict in each when it takes this line: keep the site's own text and take the loop's changes by hand. It is also
+  the reason the generated agent files of spec 135 slice 2 reach a client only with this release.
 - **Gap programme, wave 1.**
+  - **Spec 136 slice 9a, the hero (G-011, G-051).** Muva, Perego and Mizzey: no upgrade step, and no saved content
+    changes. Muva and Mizzey run no CoreX hero on this line. **Perego**, and any site that shows `corex/hero`: a hero with
+    no new setting looks as it did; its picture now prints its width, height and sizes when it is of the media library,
+    and the first of a page loads at once and not lazily. Code that matches the hero's `<img>` by exact strings must
+    allow for that. Code that makes a `HeroRenderer` itself takes it from the container: it has a constructor now.
   - **The header's files in parts (DECISIONS #792).** Muva and Perego (standalone themes) and Mizzey: nothing changes and
     there is no upgrade step. A child of the CoreX theme that ships its own `assets/css/corex-navigation.css` or
     `assets/js/corex-navigation.js` keeps exactly that file, and the parent's parts of that kind are not added to it. If
@@ -525,7 +582,20 @@ to the wave's own entry when it is tagged from `release/gap-line`.
       CoreX's tokens, so there the panel takes the browser's own ground and text colours (it had no ground at all),
       a 24px title and square corners, with no border, no shadow and no scrim, until the theme or a site style gives
       it the look. The × is now an SVG with the class `corex-modal__cross`; a site style on `.corex-modal` needs a look.
-      When an editor opens such a page the text becomes a paragraph, saved with the page. The drawer looks as before.
+      When an editor opens such a page the text becomes a paragraph, saved with the page.
+    - **Mizzey** is not on this line.
+  - **Spec 136 slice 8b (G-004).** No upgrade step, and no stored data changes until an editor opens a page. Clear the
+    page cache on a site that has drawers: a cached page holds the old close button.
+    - **Muva** runs no corex-ui block: nothing changes.
+    - **Perego** has corex-ui active, and a drawer saved on its pages keeps its title, its button's label, its side and its
+      text, and looks different. In the CoreX theme's sizes: the title goes from 48 to 28px, and from 34 to 22px on a
+      phone; the panel stays 384px wide, and is 327px at 375 where it was 337; it gains a 1px edge on its inner side; the
+      close button is 44px with a drawn cross; the text starts 24px under the header where it was 8px; the line under the
+      header is paler; in dark the panel's ground is lighter; the entrance takes 320ms. Perego's theme is its own and has none of CoreX's
+      tokens, so there the panel takes the browser's own ground and text colours (it had no ground at all), a 24px title
+      and square corners, with no edge, no shadow and no scrim, until the theme or a site style gives it the look. The ×
+      is now an SVG with the class `corex-drawer__cross`; a site style on `.corex-drawer` needs a look. When an editor
+      opens such a page the text becomes a paragraph, saved with the page.
     - **Mizzey** is not on this line.
   - **Spec 137 slice 1 (G-013).** No upgrade step, no stored data changed.
     - **Muva** runs its own theme, which ships no `corex-navigation-collapse.css`, so the breakpoint writer does
@@ -544,7 +614,7 @@ to the wave's own entry when it is tagged from `release/gap-line`.
     - **Perego**: the same. Its own language toggle is untouched: nothing of CoreX replaces it or reads it.
     - **Mizzey**: not on this line.
   - **Spec 137 slice 3 (G-013).** No upgrade step, no stored data changed. Slices 1 (#520, `fbe03540`) and 2
-    (#522, `78b00c0e`) are merged; slice 3 is built on its branch, `spec/137-slice-3-mega-menu`. It rests on slice 1,
+    (#522, `78b00c0e`) and slice 3 (#535) are merged. Slice 3 rests on slice 1,
     on spec 136's renderer base (#496, #506, #511) and on spec 121 (#470: the Arabic catalogue, its glossary and
     review, and the e2e Arabic fixture), all after v0.48.1; carried to `release/gap-line` only with slice 4.
     - **Muva** runs no CoreX UI block, and the spec's client notes record the add-on only on Perego: its pages
@@ -558,7 +628,8 @@ to the wave's own entry when it is tagged from `release/gap-line`.
       panel is made, no longer `<details>` blocks to place in a header; a header that already holds one keeps it
       and it keeps working. Their titles and descriptions change with them. Its header's menu is drawn as the kit's
       bar: its links gain padding, a hover ground and the ink-soft colour, and sit 4px apart instead of the block
-      gap, which `corex-navigation.css` sets (about 1 KB more on every page with a CoreX header). Muva and Perego run
+      gap, which `corex-navigation.css` sets (that file holds what every header needs and is 3,976 bytes since the header's
+      files were put in parts, DECISIONS #792). Muva and Perego run
       their own themes, which load no `corex-navigation.css`.
   - **Spec 137 slice 5a (G-013).** No stored data changes, and there is no upgrade step.
     - **Muva** and **Perego** run their own themes, so nothing changes.
@@ -599,7 +670,7 @@ Submissions: anonymizing takes the whole person out (spec 105 slice 5; DECISIONS
   data, consent and recipients. They count as due again, and the next "Anonymize personal data" run removes it.
 - **What Email Studio keeps of an email sent about a submission is forgotten whole** when the submission is anonymized or deleted for good: the
   record of every recipient, not only the first, and the captured copy of an email from a form defined in code. That
-  form's submissions now show in their history how each email went. The mail log's own line for such an email stays.
+  form's submissions now show in their history how each email went. The mail log's own line for such an email stays until its 180 days are up (DECISIONS #794).
 - **A file counts as removed when it is gone from the disk.** If the server refuses, the submission is left as it was
   and stays due, and the panel says how many were left. Deleting a submission for good from the trash checks the
   same way; before, it could report a file as removed that was still on the server. The trash's own clock no longer
@@ -785,7 +856,7 @@ CoreX now speaks Arabic wherever a site or a user runs WordPress in Arabic.
 - The CoreX theme's look changes on any site that runs it (the inactive CoreX theme card in Appearance does not
   change here). A client theme generated by `make:site` is standalone and is not changed.
 
-Modes that do what they say (spec 124, revamp release R3.8, slices 1 to 7 and 10; DECISIONS #520 to #526, #625 to #630, #650, #772, #773).
+Modes that do what they say (spec 124, revamp release R3.8, slices 1 to 8 and 10; DECISIONS #520 to #526, #625 to #630, #650, #772, #773).
 
 ### Added
 
@@ -856,6 +927,18 @@ Modes that do what they say (spec 124, revamp release R3.8, slices 1 to 7 and 10
   without limits) give no obscurity for the address. Only hiding the admin as well keeps it private. With
   `wp-login.php` hidden, `/login`, `/admin` and `/dashboard` are not found either (WordPress's shortcut redirects are
   taken off whole).
+- **The operations mode is chosen from cards that say what would change** (spec 124 slice 8, FR-001, FR-011; design
+  approved 2026-12-22). Forms paused can now be chosen on the screen. Each mode is a card with its tone in words and
+  one sentence; a card that cannot be chosen says why. A table compares email, form submissions, search engines and
+  analytics now and after, from the mail gate's and the environment's own answers. Apply waits for the confirmation
+  the chosen mode needs and says what is missing. The form still works with scripts off. The mode in force never
+  asks for a confirmation: applying a mode the site had only inherited from WordPress's environment type keeps it, and
+  the history says it was chosen here. A refused change takes the person to its reason.
+- **Going live over a blocking check needs its own phrase, and is recorded** (spec 124 slice 8, FR-005, FR-006).
+  `PRODUCTION` is enough only when nothing blocks; otherwise the owner types `GO LIVE ANYWAY`. The checks are read
+  again at submit, and a check that began to block since the page was opened refuses the launch and is named. The
+  mode history says "Went live with 2 blockers overridden" with their names, and the activity log gets a security
+  event. The Setup Wizard's launch step and `wp corex mode set production` follow the same rules.
 - **The Login Protection tab has its three switches, and Release buttons** (spec 124 slice 10, FR-013, FR-015, FR-016).
   A card says how sign-in is protected now, from what is saved; the form says when it has unsaved changes, warns
   before a save hides `wp-login.php`, says when a login address is public because the admin is not hidden, and lists a
@@ -1107,7 +1190,27 @@ Modes that do what they say (spec 124, revamp release R3.8, slices 1 to 7 and 10
   releasing all lockouts is now "%s lockouts were released.", with a translated singular and plural. A client
   repository that carries copies of CoreX's tests takes the updated `OverviewModelTest`, `OverviewTilesTest`,
   `OverviewTruthTest`, `RecoveryOnTest`, `SignInPrivacyTest`, `LoginSettingsRouteTest` and `LockoutReleaseRouteTest`.
-- **Mizzey** is pinned to v0.42.0 and is not affected until it moves. When it moves, its own listener
+- **Muva and Perego, the mode screen and going live (slice 8)**: a deploy script that runs
+  `wp corex mode set production --phrase=PRODUCTION` now exits 1 while a launch check blocks, and names the checks;
+  fix them, or pass `--phrase="GO LIVE ANYWAY"`. The mode a site is already in needs no flag and exits 0, whichever
+  mode it is (`mode set maintenance` on a site in Maintenance used to ask for `--acknowledge`). The command's answers
+  are reworded and name a mode by its label ("Coming soon"), not its slug: a script reads the exit code, not the
+  text. `ProductionLaunchService` refuses `PRODUCTION` while a check blocks, for a caller of the class too.
+  `ModeChangeResult::blocked()` now fills `proposed` with the mode asked for. `ModeDisclosure::describeAll()` is
+  removed. A site with no mode stored that follows WordPress into Production can apply Production without a phrase; it
+  is recorded as chosen, not as a launch, and `corex_operations_mode_changed` then fires with the same mode twice, so
+  a listener that acts on a change compares the two.
+  The mode form posts its ticks as `corex_confirm[]`; the single `corex_confirm` is still accepted. The mode screen's
+  markup is new: a client's browser test that used `.corex-opsec__env` or the disclosure blocks
+  reads `[data-corex-mode-form]` instead. The hook `corex_operations_mode_changed` passes a fourth argument, the
+  overridden checks; a listener that takes three is not affected. `ModeDisclosure::describe()` no longer returns
+  `reference`, and `OperationsSecurityScreen`, `ReadinessController`, `ActivitySentences` and `ModeHistory` take different constructor arguments; they
+  come from the container. A client repository that carries copies of CoreX's tests takes the updated
+  `OperationsModeTest`, `ModeChangeServiceTest`, `ProductionLaunchServiceTest`, `ModeDisclosureTest`,
+  `ModeCommandTest`, `ActivitySentencesTest`, `MailGateTest`, `SiteEnvironmentTest`, `ModeChangeClearsCachesTest`,
+  `OperationsModeControllerNoticeTest`, `PageCachePurgeTest`, `PreviewLinkScreenTest` and `OperationsSectionsTest`, and the new
+  `ModeGuardrailsTest`, `ModePanelTest` and `OperationsModeRedirectTest`.
+- **Mizzey** is pinned to v0.42.0 and is not affected until it moves; then slice 8's line above applies to it too. When it moves, its own listener
   `StaffActivityLog::lockedOut()` (`platform/mizzey-site/src/Security/StaffActivityLog.php`) stops recording who was
   locked out: it reads `$event->identity` and `$event->clientIp` behind `isset`, which are gone, so it silently writes
   a lockout of user 0 with no identity. It must read `$event->userId` (null for an unknown username) and the
