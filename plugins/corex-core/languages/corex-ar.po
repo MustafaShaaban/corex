@@ -23277,3 +23277,15 @@ msgstr "هذا الموقع مضبوط على %2$s من خلال %1$s."
 msgctxt "names in a list"
 msgid "%1$s, %2$s"
 msgstr "%1$s، %2$s"
+
+# Drafted 2026-12-22 (spec 133 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Email/components/TemplatePanel.js
+msgctxt "an email template"
+msgid "Active"
+msgstr "مفعّل"
+
+# Drafted 2026-12-22 (spec 133 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Email/components/TemplatePanel.js
+msgctxt "an email template"
+msgid "Inactive"
+msgstr "معطّل"

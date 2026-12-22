@@ -229,6 +229,8 @@ Found while slice 1 was reviewed, and not part of it.
   beside the CoreX rail is the first cause, and slice 2 changes it: measure again there, and give what remains to the
   screen's own slice.
 - **Each screen's own slice.** A table as cards on a phone, and four or more tabs as one select.
+- **Email Studio's slice.** In Arabic the HTML and plain-text fields of a template are laid out right to left, which
+  scrambles the code in them. They need `dir="ltr"`. Older than slice 1.
 
 ## Open questions
 

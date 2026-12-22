@@ -307,7 +307,8 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   under the sign-in form and the help text of a form flow had too little contrast. The focus ring was cut off on the
   Email Studio tabs, the access matrix and the Assistant's services on a phone. On a phone, "Mark all as read" was off
   the screen, and an iPhone zoomed into every field. The buttons that move or remove a flow's fields, and Blog Pro's
-  Refresh, looked like the browser's own.
+  Refresh, looked like the browser's own. An email template's status was the server's English key on every site, and is a
+  word in the site's language now.
 
 - **`build:dist` builds the same package wherever the checkout is.** In a checkout under a folder the package may never hold,
   such as a worktree under `.claude`, it copied no plugin and no theme, and its own check then refused the package. It also

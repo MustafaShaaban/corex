@@ -1186,10 +1186,11 @@ body.corex-admin-screen .corex-admin__shell {
 	opacity: 1;
 }
 
-/* An iPhone zooms the page into a field whose text is under 16px. */
+/* An iPhone zooms the page into a field whose text is under 16px. The class is
+   written twice to outweigh Gutenberg's fields, 13px from 600px up. */
 @media (max-width: 782px) {
 
-	.corex-admin :is(input, select, textarea) {
+	.corex-admin.corex-admin :is(input, select, textarea) {
 		font-size: 1rem;
 	}
 }
@@ -1252,6 +1253,14 @@ body.corex-admin-screen .corex-admin__shell {
 
 [dir="rtl"] .corex-admin select {
 	background-position: left 0.625rem center, left 0.9375rem center;
+}
+
+/* A forced-colours mode removes the drawn arrow; the system draws its own. */
+@media (forced-colors: active) {
+
+	.corex-admin select {
+		appearance: auto;
+	}
 }
 
 /* Readable native <select> options in dark/light on every admin page. Browsers
@@ -1846,6 +1855,13 @@ body.corex-admin-screen .corex-admin__shell {
 	border-color: var(--corex-admin-action) !important;
 }
 
+.corex-admin .button.corex-danger:is(:disabled, [aria-disabled="true"]),
+:is(.corex-admin, .corex-admin-screen) .button.corex-danger[data-corex-working] {
+	color: var(--corex-admin-error) !important;
+	background: transparent !important;
+	border-color: var(--corex-admin-error) !important;
+}
+
 @keyframes corex-loader-turn {
 
 	to {
@@ -2296,6 +2312,13 @@ body.corex-admin-screen .corex-admin__shell {
 	line-height: var(--corex-admin-line-tight);
 	white-space: nowrap;
 	cursor: pointer;
+}
+
+@media (max-width: 782px) {
+
+	.corex-admin :is(.corex-inbox__view, .corex-email-app__segmented button) {
+		min-block-size: var(--corex-admin-touch-target);
+	}
 }
 
 .corex-admin :is(.corex-inbox__view, .corex-email-app__segmented button):is(:hover, .is-active, [aria-pressed="true"]) {

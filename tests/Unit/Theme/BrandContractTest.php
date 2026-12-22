@@ -149,6 +149,16 @@ it('lists every colour the admin token stylesheet declares', function () {
         ->and(array_values(array_diff(array_keys(brand_contract_admin()['light']), $listed)))->toBe([]);
 });
 
+// Spec 133, FR-001: capitals in the mono label are spaced a little, a page is 1320px, an Arabic heading is not cramped.
+it('spaces capitals, holds the page at 1320px and gives an Arabic heading its height', function () {
+    $css = (string) file_get_contents(ThemeContract::root() . '/' . BRAND_CONTRACT_ADMIN_CSS);
+    $dark = brand_contract_admin()['dark'];
+
+    expect($dark['--corex-admin-letter-wide'])->toBe('0.06em')
+        ->and($dark['--corex-admin-content-max'])->toBe('82.5rem')
+        ->and($css)->toMatch('/\[dir="rtl"\][^{]*\{[^}]*--corex-admin-line-tight: 1\.4;/');
+});
+
 // Spec 133, FR-005: Maintenance and the plain Coming soon page are a visitor's, and stay as they were.
 it('holds the visitor pages at the brand\'s values, dark, light and by the system', function () {
     $sets = brand_contract_visitor();

@@ -377,6 +377,14 @@ body.login.corex-login #language-switcher-locales {
 	background-position: left 0.625rem center, left 0.9375rem center;
 }
 
+/* A forced-colours mode removes the drawn arrow; the system draws its own. */
+@media (forced-colors: active) {
+
+	body.login.corex-login #language-switcher-locales {
+		appearance: auto;
+	}
+}
+
 body.login.corex-login #language-switcher-locales:focus {
 	border-color: var(--corex-admin-field-edge);
 	box-shadow: none;

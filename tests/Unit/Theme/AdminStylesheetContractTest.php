@@ -288,8 +288,39 @@ it('writes a field at 16px on a phone, so an iPhone does not zoom into it (FR-00
 
     expect($fields)->toHaveCount(1)
         ->and($fields[0]['selector'])->toContain('input', 'select')
+        // Twice, or WordPress's own field class (two classes, 13px from 600px up) wins on a phone held sideways.
+        ->and($fields[0]['selector'])->toStartWith('.corex-admin.corex-admin ')
         ->and($css)->toMatch('/@media \(max-width: 782px\) \{[^@]*textarea[^{]*\{\s*font-size: 1rem;/');
 });
+
+it('gives a finger 44px on a choice of two or three views (FR-002)', function () {
+    $css = (string) file_get_contents(ThemeContract::root() . '/plugins/corex-core/assets/css/corex-admin-shell.css');
+
+    expect($css)->toMatch('/@media \(max-width: 782px\) \{\s*\.corex-admin :is\(\.corex-inbox__view, \.corex-email-app__segmented button\) \{\s*min-block-size: var\(--corex-admin-touch-target\);/');
+});
+
+it('keeps a removing button red while it waits (FR-002)', function () {
+    $waiting = array_values(array_filter(
+        admin_rules('plugins/corex-core/assets/css/corex-admin-shell.css'),
+        static fn (array $rule): bool => str_contains($rule['selector'], '.button.corex-danger:is(:disabled, [aria-disabled="true"])')
+            && str_contains($rule['selector'], '.button.corex-danger[data-corex-working]'),
+    ));
+
+    expect($waiting)->toHaveCount(1)
+        ->and($waiting[0]['body'])->toContain(
+            'color: var(--corex-admin-error) !important',
+            'border-color: var(--corex-admin-error) !important',
+        );
+});
+
+it('gives a select its own arrow back where the system takes the drawn one away (FR-002)', function (string $path, string $select) {
+    $css = (string) file_get_contents(ThemeContract::root() . '/plugins/corex-core/assets/css/' . $path);
+
+    expect($css)->toMatch('/@media \(forced-colors: active\) \{\s*' . preg_quote($select, '/') . ' \{\s*appearance: auto;/');
+})->with([
+    'the admin' => ['corex-admin-shell.css', '.corex-admin select'],
+    'the sign-in page' => ['corex-admin-login.css', 'body.login.corex-login #language-switcher-locales'],
+]);
 
 it('rounds nothing outside the shared radii and shadows only what floats (FR-002)', function () {
     // The cards of the page have a line. A menu, a dialog, a side panel and a bar above the page float.
