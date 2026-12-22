@@ -1,7 +1,7 @@
 ---
 name: corex-tester
 description: Writes and repairs CoreX tests and fixtures, and does mechanical chores (lockfile updates within range, docs wording, renames across files). Leaves the diff uncommitted. Use when the work is well defined and needs care more than judgment.
-model: sonnet
+model: claude-sonnet-5-6
 effort: medium
 tools: Read, Edit, Write, Grep, Glob, Bash
 ---
