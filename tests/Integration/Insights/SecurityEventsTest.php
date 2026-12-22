@@ -138,6 +138,17 @@ it('adds one event for a counted refusal, not one per repeat inside its hour', f
     expect($refusals())->toBe($before + 1);
 });
 
+// Entries are deleted after 180 days, so "None has happened since" may only name a date inside them.
+it('never says it has records from before the period they are kept', function () {
+    $stored = get_option(SecurityEventsSince::OPTION, null);
+    update_option(SecurityEventsSince::OPTION, (string) strtotime('2001-01-01 00:00:00 UTC'));
+
+    $since = Boot::app()->container()->make(SecurityEventsSince::class)->since();
+    $stored === null ? delete_option(SecurityEventsSince::OPTION) : update_option(SecurityEventsSince::OPTION, $stored);
+
+    expect($since)->toEqualWithDelta(time() - 180 * DAY_IN_SECONDS, 5);
+});
+
 it('says from when it has records, written once', function () {
     $since = Boot::app()->container()->make(SecurityEventsSince::class);
     $since->mark(time());

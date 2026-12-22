@@ -24304,3 +24304,22 @@ releasable, while bringing every page back under its byte budget. Follows #704, 
 
 *Not chosen.* Raising the budgets: the pages do not use the bytes. A minifier: a build step and a dependency for a theme
 that is read and copied as written; most of the weight was rules a page did not use.
+
+## #793 -- Activity entries and blog reading events are pruned by the date each was given
+
+**Date:** 2026-12-22. **Spec:** 117 (FR-022), 068 (FR-149). **Decided:** by the session that found the gap while checking
+what the daily retention run cleans.
+
+- **Promised.** The Access screen and the security guide say activity is kept 180 days, and the Blog Pro guide says the
+  same of reading events. Every row of both is stored with a `retention_until`.
+- **Missing.** Nothing deleted either. `ActivityService::pruneExpired()` had no caller, the reading events table had no
+  delete, and neither was one of the stores `RetentionSweep` runs.
+- **Both are stores of the daily run now**, in batches of 500 until none is left. They come last in its list, so a
+  delete that fails in one of them does not stop the stores that were there before.
+- **A row goes by its own `retention_until`**, not by its age. Activity is written with promises of 30, 90, 180 and 365
+  days, and one window for all would delete an export's record early and keep a refused email's late.
+- **The Security events card follows.** It said "None has happened since" the day recording began, which stops being
+  known once entries are deleted. It names that day or the start of the 180 days, whichever is later.
+
+*Not chosen.* A cutoff worked out from the row's date, for the reason above. A setting for the period: the screens state a
+fixed one. A clean-up schedule for each: the daily run exists for this.
