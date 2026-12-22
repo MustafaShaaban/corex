@@ -110,6 +110,16 @@ What is approved, then the other way he was offered:
 - **The start fade on a phone (FR-026).** Not drawn there, whatever the editor chose, because it would cover the
   current slide.
 
+## Added to the spec after the approval
+
+On 2026-12-22 (DECISIONS #767). The owner's approval did not cover these, and CoreX's own look does not change:
+
+- **"Opening slide"** (FR-022a): the first by default. No new part to draw.
+- **Beside the first and last slide of a centred row** the space stays empty (FR-022b). Board 5 draws only a slide that has
+  neighbours on both sides, so the row's two ends are not drawn.
+- **A client theme may lay the side arrows over the slides** with a negative `arrowInset` (FR-023a). CoreX keeps 16px and
+  a column for each.
+
 ## Open questions
 
 None for slice 3.

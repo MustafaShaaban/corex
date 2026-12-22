@@ -24220,6 +24220,39 @@ to the wave's session. It replaces the go he gave earlier that day for publishin
 **Why:** a release would make the whole revamp public as the latest version before those four are answered, and the
 Blackstone site does not need them answered: it starts in English and holds no records yet.
 
+## #767 -- A carousel may open on a chosen slide, and a client theme may lay its arrows over the slides
+
+**Date:** 2026-12-22. **Spec:** 149, slice 3 (G-010; FR-022a, FR-022b, FR-023a). **Decided:** by the waves 2 and 3
+planning session, on three points a client design raised. Adds to #724. The owner's approval of 149-D1 (#752) did not
+cover them. **CoreX's defaults do not change.**
+
+1. **"Opening slide" is a number, and the default is the first slide.** The style sheet opens the row on it with
+   `scroll-initial-target`, and a script does the same where the browser lacks that property.
+2. **A centred row leaves empty space beside its first and last slide,** so that each of them can be the current one in the
+   middle. Loop still wraps the movement only. A filled row (copies at both ends) can be added later as a setting of its
+   own without changing a saved carousel, because a slide's number is already its place among the items, not among the
+   elements of the row.
+3. **A client theme may lay the side arrows over the outer slides** by setting `arrowInset` to a negative length. No new
+   setting or token.
+
+Measured on 2026-12-22 on a bare page, five slides, three in view, centred, opening on the third, left to right and right to
+left. The page itself never scrolled:
+
+| Engine | Scripts off | With the script |
+|---|---|---|
+| Chromium 153 | slide 3 | slide 3 |
+| Firefox 155 | slide 1 | slide 3 |
+| WebKit 26.6 | slide 1 | slide 3 |
+
+In the same three engines an inset of minus the arrow's size and 16px more put the arrows at 0 and 16px from their edges
+when the first arrow was left at the start of its column, and at 16px both once it was aligned to the column's end. The
+default 16px inset drew the same either way. So the spec asks for equal distances and slice 3 tests them.
+
+*Not chosen.* Putting the opening slide first in the markup: screen readers and the keyboard would meet the slides in
+another order. A link to the slide in the address: it scrolls the page too. Letting the row end at its first and last slide
+when centred: with three in view, the first and the last could never be in the middle. An editor's setting for arrows over
+the slides: it is a look, and looks belong to the theme (#731).
+
 ## #768 -- A client theme may start a reveal from nothing, and a block may reveal as the page opens
 
 **Date:** 2026-12-22. **Spec:** 149, slice 6 (G-012; FR-052a, FR-053a). **Decided:** by the waves 2 and 3 planning
