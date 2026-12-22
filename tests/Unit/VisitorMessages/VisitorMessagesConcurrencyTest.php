@@ -113,16 +113,35 @@ it('FR-007: saving one variant of a language keeps the other', function () {
     expect(storedMaintenance()['messages'])->toBe(['pt-BR' => 'Até logo', 'pt-PT' => 'Voltamos em breve']);
 });
 
+it('FR-007: a field that showed the words of a variant with no field does not remove them', function (string $typed) {
+    storeMaintenance(['pt-PT' => 'Voltamos em breve']);
+    $opened = openedMaintenance('pt-BR');
+
+    saveMaintenance(typedOver($opened, ['pt-BR' => $typed]), 'pt-BR', 'en');
+
+    expect($opened->texts)->toBe(['pt-BR' => 'Voltamos em breve'])
+        ->and(storedMaintenance()['messages'])->toEqual(['pt-BR' => $typed, 'pt-PT' => 'Voltamos em breve'])
+        ->and(openedMaintenance('pt-BR')->texts)->toBe(['pt-BR' => $typed]);
+})->with(['other words' => ['Até logo'], 'emptied' => ['']]);
+
+it('FR-007: a variant with no words of its own shows the newest ones of its language', function () {
+    storeMaintenance(['en' => 'Old']);
+
+    saveMaintenance(typedOver(openedMaintenance('en-US'), ['en-US' => 'New']));
+
+    expect(openedMaintenance('en-GB')->texts)->toBe(['en-GB' => 'New']);
+});
+
 it('FR-007: changing one variant leaves the other showing what it showed', function () {
     storeMaintenance(['en' => 'Shared']);
     $both = openedMaintenance('en-US', 'en-GB');
 
     saveMaintenance(typedOver($both, ['en-US' => 'American']), 'en-US', 'en-GB');
-    $first = storedMaintenance()['messages'];
-    saveMaintenance(typedOver(openedMaintenance('en-US', 'en-GB'), ['en-GB' => 'British']), 'en-US', 'en-GB');
+    $first = openedMaintenance('en-US', 'en-GB');
+    saveMaintenance(typedOver($first, ['en-GB' => 'British']), 'en-US', 'en-GB');
 
-    expect($first)->toEqual(['en-US' => 'American', 'en-GB' => 'Shared'])
-        ->and(storedMaintenance()['messages'])->toEqual(['en-US' => 'American', 'en-GB' => 'British']);
+    expect($first->texts)->toBe(['en-US' => 'American', 'en-GB' => 'Shared'])
+        ->and(openedMaintenance('en-US', 'en-GB')->texts)->toBe(['en-US' => 'American', 'en-GB' => 'British']);
 });
 
 it('FR-007: two people who change different parts keep both changes', function () {
@@ -211,3 +230,12 @@ it('FR-008: a time that has passed is cleared when its mode is turned on, and no
     'another mode'    => ['forms-paused', '2026-12-22T08:00:00Z', '2026-12-22T08:00:00Z'],
     'an opening mode' => ['production', '2026-12-22T08:00:00Z', '2026-12-22T08:00:00Z'],
 ]);
+
+it('FR-009: turning Maintenance on leaves the hidden time alone while the site has its own page', function () {
+    storeMaintenance(['en-US' => 'Kept'], '2026-12-22T08:00:00Z');
+    $service = new VisitorMessagesService(new VisitorMessageStore(), Fixtures::languages(), new OwnMaintenancePage(__FILE__), Fixtures::modes(), new PageCachePurge([]));
+
+    $service->clearPassedTime('maintenance', 7, new DateTimeImmutable('2026-12-22T10:00:00Z'));
+
+    expect(storedMaintenance())->toBe(['messages' => ['en-US' => 'Kept'], 'back_by' => '2026-12-22T08:00:00Z']);
+});

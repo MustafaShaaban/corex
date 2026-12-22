@@ -96,7 +96,7 @@ it('FR-007: keeps the words of a language the site does not have now', function 
     $drawn = ['en-US' => MessageDraft::fingerprint('Old')];
     messagesService()->save(['maintenance' => new MessageDraft(['en-US' => 'New'], '', '', $drawn)], 7, new DateTimeImmutable(MESSAGES_NOW));
 
-    expect(savedMessage('maintenance')['messages'])->toEqual(['en-US' => 'New', 'ar' => 'قديم']);
+    expect(savedMessage('maintenance')['messages'])->toEqual(['en-US' => 'New', 'en' => 'Old', 'ar' => 'قديم']);
 });
 
 it('FR-009: a site with its own page keeps the Maintenance messages stored before', function () {

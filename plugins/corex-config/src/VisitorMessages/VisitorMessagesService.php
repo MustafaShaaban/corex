@@ -79,11 +79,12 @@ final class VisitorMessagesService
 
     /**
      * A time that passed while its mode was off says nothing about the closing that starts now, so
-     * turning the mode on clears it. The words stay, and so does a time still to come.
+     * turning the mode on clears it. The words stay, and so does a time still to come, or one the
+     * card hides because the site has its own page.
      */
     public function clearPassedTime(string $mode, int $actorId, DateTimeImmutable $now): void
     {
-        if (! in_array($mode, VisitorMessageStore::MODES, true)) {
+        if (! in_array($mode, $this->offeredModes(), true)) {
             return;
         }
 

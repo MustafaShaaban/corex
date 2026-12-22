@@ -24470,7 +24470,9 @@ owner's own computer: safer, and no release could be made without that computer.
   refusal the language of its request, which can differ on a site with several. The maintenance page shows every language.
 - **CoreX's own words are not announced as a language they are not in.** They need WordPress's language and a CoreX catalogue.
   Where it cannot, a second language shows the owner's message alone or is left out, and the main one shows English marked as English.
-- **A message for a language the site stopped offering is kept**, so a language plugin turned off for an hour loses nothing.
+- **A message for a language the site stopped offering is kept**, its other variants too (`pt-PT` while only `pt-BR` has a
+  field), so a language plugin turned off for an hour loses nothing. The words written last are stored first, and a variant
+  with none of its own shows those.
 - **A save is all or nothing**, as a plain form post that works with scripts off. A refusal is drawn by the same request
   with everything typed, so unsaved words are stored nowhere.
 - **A save writes only what the person changed.** Each field carries a fingerprint of the stored value it was drawn from.
@@ -24487,8 +24489,9 @@ owner's own computer: safer, and no release could be made without that computer.
   changes nothing, so it has an ability check and no nonce.
 - The activity log says which mode's message or time changed, never the words. Page caches are cleared only when the change
   is to the mode in force.
-- **Two limits are accepted:** a page cache may show "Back by" after the time has passed, and if a site's own
-  `maintenance.php` appears while the card is open, a changed Maintenance message is ignored without a refusal.
+- **Three limits are accepted:** a page cache may show "Back by" after the time has passed; if a site's own
+  `maintenance.php` appears while the card is open, a changed Maintenance message is ignored without a refusal; and two
+  saves within the same few milliseconds are not told apart, since the option is written with no lock.
 
 ## #790 -- The motion check leaves out the colour fade of WordPress 7.2's own toolbar icons
 

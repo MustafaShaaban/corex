@@ -46,7 +46,8 @@ final class VisitorMessagesCard
             . esc_html__('Messages for visitors', 'corex') . '</p><h2 id="' . esc_attr(self::HEADING_ID) . '">'
             . esc_html__('What visitors read while something is closed', 'corex') . '</h2></header><p class="corex-mode__help">'
             . esc_html__('Write them ahead of time. Saving a message does not change the mode.', 'corex') . '</p>'
-            . '<form method="post" action="' . esc_url($action) . '" novalidate data-corex-messages>'
+            // Without it a browser may put typed text back over fingerprints of newer words on a reload.
+            . '<form method="post" action="' . esc_url($action) . '" autocomplete="off" novalidate data-corex-messages>'
             . wp_nonce_field(VisitorMessagesController::ACTION, VisitorMessagesController::NONCE, true, false)
             . $this->maintenancePart($refusal, $now) . $this->formsPausedPart($refusal, $now)
             . $this->refusalBox($refusal) . $this->saveRow($refusal !== null) . '</form></section>';

@@ -76,20 +76,20 @@ final readonly class MessageEdit
     }
 
     /**
-     * What to store. Only a changed text is written, and it takes the place of the text its own field
-     * showed; every other field goes on showing what it showed, and a language with no field keeps
-     * its words, so a language plugin turned off for an hour loses nothing.
+     * What to store. Only a changed text is written, before the others, so a variant with no words of
+     * its own shows the newest ones of its language. Every other field goes on showing what it showed,
+     * and a language with no field keeps its words, so a language plugin turned off for an hour loses
+     * nothing.
      */
     public function result(?DateTimeImmutable $typedBackBy): VisitorMessage
     {
         $messages = $this->stored->messages;
         $changed  = $this->changedTags();
         foreach ($changed as $tag) {
-            $shown = $this->stored->tagFor($tag);
-            if ($shown !== null && ! in_array($shown, $this->tags, true)) {
-                unset($messages[$shown]);
+            if (($messages[$tag] ?? null) !== $this->draft->texts[$tag]) {
+                unset($messages[$tag]);
+                $messages = [$tag => $this->draft->texts[$tag]] + $messages;
             }
-            $messages[$tag] = $this->draft->texts[$tag];
         }
 
         $written = new VisitorMessage($messages);
