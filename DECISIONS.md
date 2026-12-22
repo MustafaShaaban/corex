@@ -24224,6 +24224,33 @@ the project's settings: it would also hold every client site and every later rel
 - **Not here:** the drawer's Anonymize button, "File removed" in the drawer, and the list of files left behind by
   earlier runs. They have screens, which need an approved drawing.
 
+## #772 -- The owner approves the drawings of spec 124's last four slices and of the product site
+
+**Date:** 2026-12-22. **Specs:** 124 (slices 8 to 11), 154.
+
+- Approved as drawn: login protection (slice 10), modes, messages and hardening (slices 8, 9 and 11), and the product
+  site's landing page. Each gets a hand-off file in `design/handoffs/` before its build.
+- Slice 10 is built first: #628 holds any release until the login screens say what the switches do.
+- They are drawn on today's admin look. The new look (spec 133) restyles them with every other screen when its turn comes.
+- Choices the drawing settles: the tab opens with what is saved and in use, never the unsaved form; one Save for the
+  switches and the limits; one lockout is released at once and only "Release all" asks; the Overview says "On" only when
+  failed sign-ins are limited, because hiding an address does not stop guessing.
+
+## #773 -- One place says how a site's sign-in is protected, and "On" means failed sign-ins are limited
+
+**Date:** 2026-12-22. **Spec:** 124 (slice 10, FR-013, FR-015 to FR-017). Follows #628 and #772.
+
+- `LoginProtectionSummary` alone decides the word, the tone and the sentence for the Overview's tile, its row and the
+  Operations summary. "On" needs the limits; hiding without them is "Partly on" and a warning; the recovery line in
+  `wp-config.php` overrides every other answer; settings nobody could read are a warning, never a success.
+- The settings route and the page load answer in one shape (`LoginSettingsPayload`, `LockoutRows::payload()`). The previous
+  release's two keys, `enabled` and `block_default_endpoints`, are still accepted (FR-014) and are no longer answered.
+- The Lockouts panel lists at most 20 rows, active ones first. The count of active lockouts is exact: the
+  database counts them. While failed sign-ins are not limited, no lockout blocks anyone, so the count is 0 and those that
+  have not ended read "Not applied".
+- A saved login address the site cannot use is replaced by the address in force on the next save that writes. It is the one
+  value a save rewrites without being sent (FR-015, amended); the screen never sends an address nobody typed.
+
 ## #790 -- The motion check leaves out the colour fade of WordPress 7.2's own toolbar icons
 
 **Date:** 2026-12-22. **Spec:** 116 (US-NFR-03, the Definition of Done's reduced motion). **Decided:** by the session that

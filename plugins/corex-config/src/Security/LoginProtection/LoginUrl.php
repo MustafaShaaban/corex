@@ -31,13 +31,20 @@ final class LoginUrl
 
         $slug = LoginSlug::orDefault($settings->customSlug);
 
-        // Plain permalinks cannot route a path, so the slug travels as a query flag instead — the
-        // same shape LoginRouteGuard matches on the way in.
-        if (! get_option('permalink_structure')) {
-            return home_url('/', $scheme) . '?' . $slug;
-        }
+        return get_option('permalink_structure')
+            ? user_trailingslashit(self::base($scheme) . $slug)
+            : self::base($scheme) . $slug;
+    }
 
-        return user_trailingslashit(home_url('/', $scheme) . $slug);
+    /**
+     * The part of the site's own login address before the slug.
+     *
+     * Plain permalinks cannot route a path, so there the slug travels as a query flag: the same shape
+     * LoginRouteGuard matches on the way in.
+     */
+    public static function base(?string $scheme = null): string
+    {
+        return home_url('/', $scheme) . (get_option('permalink_structure') ? '' : '?');
     }
 
     /**

@@ -10,7 +10,7 @@ namespace Corex\Config\Overview;
 
 defined('ABSPATH') || exit;
 
-use Corex\Config\Security\LoginProtection\LoginAddressState;
+use Corex\Config\Security\LoginProtection\LoginProtectionSummary;
 
 /**
  * The Overview's first row (spec 118, US-OVR-04, OVR-D2): four tiles that say the site's state
@@ -25,7 +25,7 @@ final class OverviewTiles
      * @param array{
      *   health: array{issues:list<string>,fatal:array{date:string,source:string}|null}|null,
      *   environment: array{label:string,detail:string,wpType:string,differs:bool}|null,
-     *   login: string|null,
+     *   login: LoginProtectionSummary,
      *   addons: array{active:int,total:int}|null
      * } $facts
      *
@@ -122,23 +122,20 @@ final class OverviewTiles
     /**
      * @return array<string,string>
      */
-    private function login(?string $state): array
+    private function login(LoginProtectionSummary $login): array
     {
-        $tile = $this->tile(
-            'login',
-            __('Login protection', 'corex'),
-            'security',
-            'admin.php?page=corex-operations-security&tab=login',
-            __('Open the Security Center', 'corex'),
-        );
-
-        return match ($state) {
-            null => $this->unchecked($tile),
-            LoginAddressState::OFF => [...$tile, 'value' => __('Off', 'corex'), 'tone' => 'warning', 'detail' => __('Sign-in attempts are not limited', 'corex')],
-            LoginAddressState::HIDDEN => [...$tile, 'value' => __('On', 'corex'), 'tone' => 'success', 'detail' => __('Login address hidden', 'corex')],
-            LoginAddressState::RECOVERY => [...$tile, 'value' => __('On', 'corex'), 'tone' => 'warning', 'detail' => __('Recovery active: login address reachable', 'corex')],
-            default => [...$tile, 'value' => __('On', 'corex'), 'tone' => 'info', 'detail' => __('Login address reachable', 'corex')],
-        };
+        return [
+            ...$this->tile(
+                'login',
+                __('Login protection', 'corex'),
+                'security',
+                'admin.php?page=corex-operations-security&tab=login',
+                __('Open the Security Center', 'corex'),
+            ),
+            'value'  => $login->word,
+            'tone'   => $login->tone,
+            'detail' => $login->detail,
+        ];
     }
 
     /**

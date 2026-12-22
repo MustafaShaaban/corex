@@ -58,10 +58,9 @@ test.describe( 'the Overview and the Security Center say what is so', () => {
 			.locator( '.corex-overview__integration' )
 			.filter( { hasText: 'Login protection' } )
 			.locator( '.corex-overview__integration-note' );
-		// "Off" on both, or "On, …" against "On".
-		await expect( login ).toHaveText(
-			protection === 'Off' ? 'Off' : /^On, /
-		);
+		// One word on both screens; the Overview says why after it: "Off: failed sign-ins not limited, ...".
+		const [ word ] = ( await login.innerText() ).split( ':' );
+		expect( protection.split( '\n' )[ 0 ] ).toBe( word );
 
 		// The states that were drawn whatever was set.
 		await expect( overview ).not.toContainText( 'Provider connected' );

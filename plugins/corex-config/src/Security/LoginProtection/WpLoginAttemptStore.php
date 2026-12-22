@@ -176,6 +176,15 @@ final class WpLoginAttemptStore implements LoginAttemptStore, LoginLockoutStore,
         );
     }
 
+    public function countActive(DateTimeImmutable $now): int
+    {
+        global $wpdb;
+
+        [$active, $values] = $this->activeClause($now);
+
+        return (int) $wpdb->get_var($wpdb->prepare('SELECT COUNT(*) FROM ' . $this->table() . ' WHERE ' . $active, $values));
+    }
+
     public function releaseAllActive(DateTimeImmutable $now): int
     {
         return $this->release(LoginAttemptRecord::RELEASED_BY_OWNER, $now);
@@ -191,18 +200,10 @@ final class WpLoginAttemptStore implements LoginAttemptStore, LoginLockoutStore,
     {
         global $wpdb;
 
-        $released = implode(', ', array_fill(0, count(LoginAttemptRecord::RELEASED), '%s'));
+        [$active, $activeValues] = $this->activeClause($now);
         $count = $wpdb->query($wpdb->prepare(
-            'UPDATE ' . $this->table() . ' SET locked_until = %s, reason_code = %s'
-            . ' WHERE outcome = %s AND locked_until > %s AND reason_code NOT IN (' . $released . ')' . $where,
-            [
-                $this->date($now),
-                $reason,
-                LoginAttemptRecord::LOCKED,
-                $this->date($now),
-                ...LoginAttemptRecord::RELEASED,
-                ...$values,
-            ],
+            'UPDATE ' . $this->table() . ' SET locked_until = %s, reason_code = %s WHERE ' . $active . $where,
+            [$this->date($now), $reason, ...$activeValues, ...$values],
         ));
 
         if ($count === false) {
@@ -210,6 +211,21 @@ final class WpLoginAttemptStore implements LoginAttemptStore, LoginLockoutStore,
         }
 
         return (int) $count;
+    }
+
+    /**
+     * "Still active at `$now` and not released", said once, so a count and a release never differ.
+     *
+     * @return array{0:string,1:list<string>}
+     */
+    private function activeClause(DateTimeImmutable $now): array
+    {
+        $released = implode(', ', array_fill(0, count(LoginAttemptRecord::RELEASED), '%s'));
+
+        return [
+            'outcome = %s AND locked_until > %s AND reason_code NOT IN (' . $released . ')',
+            [LoginAttemptRecord::LOCKED, $this->date($now), ...LoginAttemptRecord::RELEASED],
+        ];
     }
 
     /**

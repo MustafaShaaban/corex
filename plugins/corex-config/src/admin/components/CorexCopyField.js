@@ -13,7 +13,7 @@
  * fails too, the value is left selected and the field says to copy it from the keyboard.
  */
 import { useEffect, useId, useRef, useState } from '@wordpress/element';
-import { __ } from '@wordpress/i18n';
+import { __, _x } from '@wordpress/i18n';
 
 /** How long "copied" is said for, in milliseconds, before a second press can say it again. */
 const SAID_FOR = 4000;
@@ -114,7 +114,7 @@ export default function CorexCopyField( { label, value } ) {
 					autoComplete="off"
 				/>
 				<button type="button" className="button" onClick={ press }>
-					{ __( 'Copy', 'corex' ) }
+					{ _x( 'Copy', 'copy to the clipboard', 'corex' ) }
 				</button>
 			</div>
 		</div>
