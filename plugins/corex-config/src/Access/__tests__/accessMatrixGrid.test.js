@@ -136,6 +136,24 @@ it( 'explains a locked cell and an ignored Deny to whoever focuses or points at 
 	);
 } );
 
+it( 'brings the focused control whole into the scrolling frame, so its ring is not cut (spec 133, FR-004)', () => {
+	const why = rowOf( 'Access CoreX admin' ).querySelector(
+		'td:nth-of-type( 2 ) .corex-access__why'
+	);
+	why.scrollIntoView = jest.fn();
+	const frame = why.closest( '.corex-access__grid-frame' );
+	frame.scrollIntoView = jest.fn();
+
+	act( () => why.focus() );
+	expect( why.scrollIntoView ).toHaveBeenCalledWith( {
+		block: 'nearest',
+		inline: 'nearest',
+	} );
+
+	act( () => frame.focus() );
+	expect( frame.scrollIntoView ).not.toHaveBeenCalled();
+} );
+
 it( 'offers Edit on an ordinary role only, and opens its editor', async () => {
 	const edits = [ ...container.querySelectorAll( 'thead button' ) ];
 

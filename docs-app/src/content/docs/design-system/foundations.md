@@ -13,8 +13,9 @@ so this page cannot describe a token CoreX does not ship.
 
 ## One brand, several copies
 
-The brand's colours, shadows, radius and motion are written once, in `design/tokens/brand-contract.json`, with
-the values of the admin set as shipped. The admin token stylesheet, the email palette
+The brand's colours, shadows, radius and motion are written once, in `design/tokens/brand-contract.json`. The admin
+has colours of its own there, in the `admin` group (spec 133), so a change to the admin does not move an email or
+the site. The admin token stylesheet, the email palette
 (`Corex\Email\Design\EmailPalette`) and the theme's radius and motion each hold a copy, and
 `tests/Unit/Theme/BrandContractTest.php` fails, naming the token and the copy, when one of them holds another
 value. The theme's palette, its custom colours and its shadows are bound too, in the default style and in the
@@ -192,7 +193,8 @@ rule reads correctly right to left.
 On a page whose language is written in Arabic script (Arabic, Persian, Urdu and others), body text and
 headings use IBM Plex Sans Arabic, at line height 1.8 for body text and 1.3 for headings. The Arabic faces
 declare the Arabic character range, so a page downloads them only when it has Arabic text to draw, and the Latin
-words inside an Arabic sentence stay in the Latin face. The admin and the login do the same right to left.
+words inside an Arabic sentence stay in the Latin face. The admin and the login do
+the same right to left, with headings at 1.4.
 
 Four self-hosted WOFF2 files, OFL-licensed, with `font-display: swap` and no external font service. The theme and
 the core plug-in each keep a copy (the theme must work without the plug-in); the font test counts both and
@@ -210,37 +212,67 @@ CoreX's own admin screens, its login screen and the Coming soon bar read a scope
 - **Light.** Choosing Light (`[data-corex-theme="light"]` on the admin, `.corex-appearance-light` on the login and
   the full-width admin body) applies the light values. Choosing System applies the same light values when the
   computer is in light mode; the two are one list, checked by the brand contract test.
-- **Right to left.** Body and display text switch to IBM Plex Sans Arabic, at line heights 1.8 and 1.3.
+- **Right to left.** Body and display text switch to IBM Plex Sans Arabic, at line heights 1.8 and 1.4.
+- **Visitor pages keep the brand's values.** The Maintenance page and the plain Coming soon page load
+  `corex-visitor-page.css` after the set, so they do not change with the admin's colours. The bar over a site in preview
+  names its values in its own sheet.
+
+Which colour does which job, for an add-on that draws its own screen:
+
+| Job | Property |
+|---|---|
+| Ground of a main button or a switch that is on | `--corex-admin-action`, with `--corex-admin-action-ink` on it |
+| Text a person can follow | `--corex-admin-link` |
+| Line of the current tab or chosen item, a progress bar, an icon in brass | `--corex-admin-chart` |
+| Edge of a field or a checkbox | `--corex-admin-field-edge` |
+| Card padding | `--corex-admin-space-card` |
+| Anything on the CoreX rail, which is dark in both themes | `--corex-admin-rail` and the other `--corex-admin-rail-*` |
+
+`--corex-admin-action` is a ground and never a text colour: on a light card it is about 2:1. The shell already gives
+buttons, fields, checkboxes, tabs, notices and the focus ring their look, so an add-on's own sheet does not style them
+again.
 
 <!-- tokens:admin -->
 | Custom property | Dark (default) | Light |
 | --- | --- | --- |
-| `--corex-admin-shell` | `#0d0e11` | `#eceef1` |
-| `--corex-admin-canvas` | `#16181d` | `#f6f7f9` |
-| `--corex-admin-surface` | `#16181d` | `#f6f7f9` |
-| `--corex-admin-surface-alt` | `#1a1d23` | `#f3f4f6` |
-| `--corex-admin-surface-raised` | `#1c1f26` | `#fff` |
-| `--corex-admin-text` | `#f4f5f7` | `#14151a` |
-| `--corex-admin-text-muted` | `#9aa0ab` | `#5b616d` |
-| `--corex-admin-text-subtle` | `#646b78` | `#8b9099` |
-| `--corex-admin-border` | `#262a32` | `#e2e5ea` |
-| `--corex-admin-border-soft` | `#20242b` | `#eef0f3` |
-| `--corex-admin-border-strong` | `#343b47` | `#c2c8d1` |
-| `--corex-admin-action` | `#c9a25e` | `#ad8643` |
-| `--corex-admin-action-hover` | `#e6cf9f` | `#8b6427` |
-| `--corex-admin-action-ink` | `#14151a` | `#fff` |
-| `--corex-admin-action-subtle` | `rgb(201 162 94 / 14%)` | `rgb(173 134 67 / 12%)` |
-| `--corex-admin-link` | `#e2c188` | `#76521d` |
-| `--corex-admin-link-hover` | `#f0d4a4` | `#573a10` |
-| `--corex-admin-success` | `#5fb787` | `#2f8f5b` |
+| `--corex-admin-shell` | `#14161a` | `#f5f5f3` |
+| `--corex-admin-canvas` | `#14161a` | `#f5f5f3` |
+| `--corex-admin-surface` | `#14161a` | `#f5f5f3` |
+| `--corex-admin-surface-alt` | `#23272f` | `#f0f0ed` |
+| `--corex-admin-surface-raised` | `#1b1e24` | `#fff` |
+| `--corex-admin-text` | `#f3f4f6` | `#17181c` |
+| `--corex-admin-text-muted` | `#a7adb8` | `#565c66` |
+| `--corex-admin-text-subtle` | `#979eab` | `#62686f` |
+| `--corex-admin-border` | `#2a2f38` | `#dcddd9` |
+| `--corex-admin-border-soft` | `#2a2f38` | `#dcddd9` |
+| `--corex-admin-border-strong` | `#3a404b` | `#c4c6c1` |
+| `--corex-admin-field-edge` | `#737b89` | `#7f858f` |
+| `--corex-admin-action` | `#d4af6a` | `#d4af6a` |
+| `--corex-admin-action-hover` | `#e6cf9f` | `#c49c52` |
+| `--corex-admin-action-ink` | `#15130e` | `#15130e` |
+| `--corex-admin-action-subtle` | `rgb(212 175 106 / 14%)` | `rgb(212 175 106 / 12%)` |
+| `--corex-admin-link` | `#e6c88f` | `#7a5a1e` |
+| `--corex-admin-link-hover` | `#f3ddb0` | `#5c4213` |
+| `--corex-admin-chart` | `#d4af6a` | `#a17a33` |
+| `--corex-admin-track` | `#343a45` | `#e2e3df` |
+| `--corex-admin-success` | `#6cc495` | `#1f7a4a` |
 | `--corex-admin-warning` | `#e0a33a` | `#8a5b13` |
-| `--corex-admin-error` | `#e0645c` | `#b23530` |
-| `--corex-admin-info` | `#6e9be6` | `#176b96` |
-| `--corex-admin-focus` | `#f0c97d` | `#8b6427` |
-| `--corex-admin-success-soft` | `rgb(95 183 135 / 13%)` | `rgb(47 143 91 / 12%)` |
-| `--corex-admin-warning-soft` | `rgb(224 163 58 / 13%)` | `rgb(181 120 31 / 12%)` |
-| `--corex-admin-error-soft` | `rgb(224 100 92 / 13%)` | `rgb(194 67 59 / 12%)` |
-| `--corex-admin-info-soft` | `rgb(110 155 230 / 13%)` | `rgb(23 107 150 / 12%)` |
+| `--corex-admin-error` | `#f0857d` | `#b23530` |
+| `--corex-admin-info` | `#8ab0ee` | `#1f5f9b` |
+| `--corex-admin-focus` | `#f0c97d` | `#7a5a1e` |
+| `--corex-admin-success-soft` | `rgb(108 196 149 / 13%)` | `rgb(31 122 74 / 12%)` |
+| `--corex-admin-warning-soft` | `rgb(224 163 58 / 13%)` | `rgb(138 91 19 / 12%)` |
+| `--corex-admin-error-soft` | `rgb(240 133 125 / 13%)` | `rgb(178 53 48 / 12%)` |
+| `--corex-admin-info-soft` | `rgb(138 176 238 / 13%)` | `rgb(31 95 155 / 12%)` |
+| `--corex-admin-rail` | `#0e0f12` | `#17181c` |
+| `--corex-admin-rail-line` | `#23272f` | `#17181c` |
+| `--corex-admin-rail-text` | `#b1b7c1` | `#b9bec7` |
+| `--corex-admin-rail-label` | `#8c93a0` | `#8c93a0` |
+| `--corex-admin-rail-on` | `#23272f` | `#2a2d35` |
+| `--corex-admin-rail-strong` | `#f3f4f6` | `#fff` |
+| `--corex-admin-rail-link` | `#e6c88f` | `#e6c88f` |
+| `--corex-admin-rail-focus` | `#f0c97d` | `#f0c97d` |
+| `--corex-admin-rail-sub-line` | `#3a404b` | `#3a404b` |
 | `--corex-admin-overlay` | `rgb(7 9 12 / 72%)` | `rgb(15 17 22 / 54%)` |
 | `--corex-admin-login-backdrop` | `radial-gradient(circle at 20% 0%, rgb(201 162 94 / 18%), transparent 34%)` | `radial-gradient(circle at 20% 0%, rgb(139 100 39 / 15%), transparent 34%)` |
 | `--corex-admin-font-display` | `"CoreX Space Grotesk", "Segoe UI", sans-serif` | `"CoreX Space Grotesk", "Segoe UI", sans-serif` |
@@ -257,7 +289,7 @@ CoreX's own admin screens, its login screen and the Coming soon bar read a scope
 | `--corex-admin-line-tight` | `1.2` | `1.2` |
 | `--corex-admin-line-base` | `1.4` | `1.4` |
 | `--corex-admin-line-normal` | `1.6` | `1.6` |
-| `--corex-admin-letter-wide` | `0.12em` | `0.12em` |
+| `--corex-admin-letter-wide` | `0.06em` | `0.06em` |
 | `--corex-admin-space-2xs` | `0.25rem` | `0.25rem` |
 | `--corex-admin-space-xs` | `0.5rem` | `0.5rem` |
 | `--corex-admin-space-sm` | `0.75rem` | `0.75rem` |
@@ -275,14 +307,15 @@ CoreX's own admin screens, its login screen and the Coming soon bar read a scope
 | `--corex-admin-focus-width` | `3px` | `3px` |
 | `--corex-admin-focus-offset` | `2px` | `2px` |
 | `--corex-admin-control-height` | `2.5rem` | `2.5rem` |
+| `--corex-admin-space-card` | `1.25rem` | `1.25rem` |
 | `--corex-admin-touch-target` | `2.75rem` | `2.75rem` |
-| `--corex-admin-content-max` | `92rem` | `92rem` |
+| `--corex-admin-content-max` | `82.5rem` | `82.5rem` |
 | `--corex-admin-measure` | `68ch` | `68ch` |
 | `--corex-admin-page-min-height` | `calc(100vh - 7rem)` | `calc(100vh - 7rem)` |
 | `--corex-admin-login-inline-size` | `min(25rem, calc(100% - 2rem))` | `min(25rem, calc(100% - 2rem))` |
 | `--corex-admin-login-logo-height` | `3rem` | `3rem` |
-| `--corex-admin-login-card` | `var(--corex-admin-surface)` | `#fff` |
-| `--corex-admin-login-field` | `var(--corex-admin-surface-raised)` | `#f6f7f9` |
+| `--corex-admin-login-card` | `#1b1e24` | `#fff` |
+| `--corex-admin-login-field` | `#14161a` | `#f5f5f3` |
 | `--corex-admin-disabled-opacity` | `0.58` | `0.58` |
 | `--corex-admin-shadow-sm` | `0 1px 2px rgb(0 0 0 / 20%)` | `0 1px 2px rgb(20 21 26 / 8%)` |
 | `--corex-admin-shadow-md` | `0 8px 24px rgb(0 0 0 / 24%)` | `0 8px 24px rgb(20 21 26 / 10%)` |
@@ -295,8 +328,8 @@ CoreX's own admin screens, its login screen and the Coming soon bar read a scope
 | `--corex-admin-motion-spin` | `900ms` | `900ms` |
 | `--corex-admin-ease` | `cubic-bezier(0.2, 0, 0, 1)` | `cubic-bezier(0.2, 0, 0, 1)` |
 | `--corex-admin-ease-emphasized` | `cubic-bezier(0.3, 0, 0, 1)` | `cubic-bezier(0.3, 0, 0, 1)` |
-| `--corex-admin-skeleton` | `var(--corex-admin-border)` | `var(--corex-admin-border)` |
-| `--corex-admin-skeleton-shine` | `var(--corex-admin-border-strong)` | `var(--corex-admin-border-soft)` |
+| `--corex-admin-skeleton` | `#343a45` | `#e2e3df` |
+| `--corex-admin-skeleton-shine` | `#4a5160` | `#f5f5f3` |
 | `--corex-admin-motion-shimmer` | `1400ms` | `1400ms` |
 | `--corex-admin-loading-delay` | `160ms` | `160ms` |
 <!-- /tokens:admin -->

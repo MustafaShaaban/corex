@@ -31,7 +31,7 @@ const os = require( 'node:os' );
 const path = require( 'node:path' );
 const AdmZip = require( 'adm-zip' );
 const { test, expect } = require( '@playwright/test' );
-const { contrast, pinAppearance, wpEval } = require( './helpers' );
+const { cardSpaceAt, contrast, pinAppearance, wpEval } = require( './helpers' );
 
 test.use( { storageState: require( './global-setup' ).STORAGE_STATE } );
 
@@ -306,10 +306,10 @@ for ( const [ width, theme, direction ] of [
 			confirm.getByRole( 'button', { name: 'Save it as a file' } )
 		);
 		expect( Math.min( link.left, save.left ) ).toBeGreaterThanOrEqual(
-			panel.left + SPACE_LG
+			panel.left + cardSpaceAt( width )
 		);
 		expect( Math.max( link.right, save.right ) ).toBeLessThanOrEqual(
-			panel.right - SPACE_LG
+			panel.right - cardSpaceAt( width )
 		);
 
 		const overflow = await page

@@ -1,10 +1,12 @@
 import { __ } from '@wordpress/i18n';
+import { showWhole } from '../../admin/showWhole.js';
 
 export function StudioTabs( { tabs, active, onChange } ) {
 	return (
 		<nav
 			className="corex-email-app__tabs"
 			aria-label={ __( 'Email Studio sections', 'corex' ) }
+			onFocus={ showWhole }
 		>
 			{ tabs.map( ( tab ) => (
 				<button
