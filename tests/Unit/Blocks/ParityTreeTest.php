@@ -149,15 +149,23 @@ it('FR-012: a fixture with no tree fails, naming the block', function () {
         ->and(ParityTree::fixtureProblems('corex/hero', ['prefix' => 'corex-hero', 'tree' => []]))->toBe([$message]);
 });
 
-it('FR-012: a fixture whose first root does not carry the prefix fails, naming the block', function () {
+it('FR-012: a fixture with no root that carries the prefix fails, naming the block; a later root may carry it', function () {
     expect(ParityTree::fixtureProblems('corex/hero', [
         'prefix' => 'corex-heros',
         'tree' => [['tag' => 'div', 'classes' => ['corex-hero']]],
-    ]))->toBe(['corex/hero: the first root of parity.json does not carry the prefix class corex-heros'])
+    ]))->toBe(['corex/hero: no root of parity.json carries the prefix class corex-heros'])
         ->and(ParityTree::fixtureProblems('corex/hero', [
             'prefix' => 'corex-hero',
             'tree' => [['tag' => 'div', 'classes' => ['corex-hero__inner']]],
-        ]))->toBe(['corex/hero: the first root of parity.json does not carry the prefix class corex-hero']);
+        ]))->toBe(['corex/hero: no root of parity.json carries the prefix class corex-hero'])
+        // A dialog's button stands before the dialog.
+        ->and(ParityTree::fixtureProblems('corex/modal', [
+            'prefix' => 'corex-modal',
+            'tree' => [
+                ['tag' => 'button', 'classes' => ['corex-modal__trigger']],
+                ['tag' => 'dialog', 'classes' => ['corex-modal']],
+            ],
+        ]))->toBe([]);
 });
 
 it("FR-012: a child block's first root carries a class of its parent's prefix, not the prefix itself", function () {

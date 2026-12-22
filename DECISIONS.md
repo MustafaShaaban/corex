@@ -20876,6 +20876,53 @@ link test also read an empty base as "unset", so a build for a root could not ev
 does. *A `CNAME` file in the build*: Pages built by a workflow ignores it; the domain is a repository setting.
 *Checking only the build*: the build cannot know which address it is served from, which is the whole hazard.
 
+## #623 -- Staging is installed on every push to main through the Releases routes, and kept private in front of the server
+
+**Date:** 2026-11-12. **Branch:** `spec/131-staging-host`. **Mode:** Deployment. **Asked by:** the owner ("start
+using the new domains and deploy to it, auto deploy and handle these things").
+
+**Why.** `corex-staging.mustafashaaban.com` is step 2 of the public hosts (#620): a private install where spec
+107's owed watched installation from CoreX → Releases runs, and where every package is installed on a real host
+before a client's site gets it.
+
+**Decided** (spec 131, a draft until the owner answers its two questions).
+- **CI installs each push with `release:push`** (spec 123), which drives spec 107's routes with the screen's own
+  client, rather than copying files over SSH. The deploy is then the same path a client's administrator uses,
+  checked on every push, and a failed installation leaves the previous release running by spec 107's journaled
+  swap. SSH is used once, to set the host up.
+- **Staging tracks `main`, not tags**: a tag is a `main` commit staging has already run.
+- **The workflow is off until the watched installation has passed** (a repository variable turns it on), since
+  `release:push` needs a release on the site that the screen installed first.
+- **Privacy in front of the server, recommended as Cloudflare Access** (people by a one-time code to the owner's
+  email, CI by a service token). An Application Password travels in HTTP Basic `Authorization`, so a server
+  password (`.htpasswd`) would refuse CI's push; WordPress's own sign-in alone leaves the sign-in page public.
+  Plus `X-Robots-Tag: noindex, nofollow`, `blog_public` 0, and mail captured, not delivered.
+
+**Not chosen.** *rsync of the `dist/` tree over SSH on each push*: it skips the Releases code that staging
+exists to check, and a half-copied tree has no journal to return from. *Deploying tags only*: a release would
+meet a real host for the first time when it is already published.
+
+## #624 -- The update channel is static files published by a release tag; what the updater offers is the owner's call
+
+**Date:** 2026-11-12. **Branch:** `spec/132-updates-host`. **Mode:** Deployment. **Asked by:** the owner (deploy
+CoreX's hosts automatically), step 4 of the public hosts (#620).
+
+**Why.** `updates.endpoint` ships empty and no workflow publishes release packages, so a CoreX site has no way to
+learn of a newer framework. The in-admin updater (spec 034) hands WordPress a one-plugin package, while a CoreX
+release is several plugins, a theme and a CLI package that move together.
+
+**Decided** (spec 132, a draft).
+- `corex-updates.mustafashaaban.com` serves static files only: each framework release package, its SHA-256, and
+  the manifest in the updater's format. A release tag publishes them, package and hash first and the manifest
+  last, over SSH with a key that writes only there. Client packages are never published.
+- Built after staging (spec 131), so every published package has been installed on a real host first.
+- **The owner chooses what the updater offers.** Recommended: it tells the administrator a release exists and
+  links to its notes, and the release is installed from CoreX → Releases; nothing installs from a URL on its own
+  until packages are signed (#620's step 6).
+
+**Not chosen.** *GitHub release assets as the channel*: possible, but #620 puts machine-read files on the owner's
+host, and GitHub's asset addresses redirect to short-lived storage URLs that are harder to cache and to pin.
+
 ## #625 -- How Development and Staging say noindex, and which page caches a mode change clears
 
 **Date:** 2026-11-12. **Spec:** 124, slice 2 (FR-002, FR-004b). **Branch:** `spec/124-slice-2-noindex-and-caches`.
@@ -24093,6 +24140,32 @@ builder's proposals. Built and reviewed by Claude agents; Codex is paused.
   ("إيقاف التبويبات مؤقتًا") does not hold the visible words ("إيقاف مؤقت") as one phrase, for the native reviewer to judge
   against WCAG 2.5.3.
 
+## #754 -- Spec 136 slice 8a: the modal holds blocks, on parts the drawer shares
+
+**Date:** 2026-12-22. **Spec:** 136 slice 8a (FR-037 to FR-039), design D-2 (#737). **Decided:** by the wave 1 session on
+the builder's proposals. Built and reviewed by Claude agents; Codex is paused.
+
+- **Two pull requests, the modal and then the drawer** (8a, 8b). `DialogMarkup`, `shared/dialog.js`, `players.js`,
+  `dialog-edit.js`, `dialog-content.js` and the `dialog-panel` mixin are built once for both.
+- **Closing stops what plays, and only a player is reset.** Resetting a captcha, a payment, a booking or a call loses what
+  a person did in it. A frame is a player when WordPress embedded it as a video, when it asks for protected media or
+  picture in picture, or when its host is on a short list; one that asks for the camera or the microphone is a call and
+  is not. Asking for `autoplay` alone proves nothing: Turnstile does. A player nothing is known of plays on; the guide
+  says how to make it known.
+- **A reset takes the frame out of the page and puts it back on opening.** Giving it its address again adds a step to the
+  browser's history and can start it behind the closed dialog.
+- **Silent videos that play by themselves play again on opening**, not under reduced motion.
+- **Closing an outer dialog closes the ones inside it**: one left open is not drawn and keeps the page from answering.
+- **An old text becomes one paragraph**, or the blocks WordPress makes of it when it holds lists or paragraphs.
+- **An old text is cleaned as it migrates**, in the accordion, the carousel and the modal (`shared/old-text.js`): the page
+  always printed it through `wp_kses_post`, so what that left out (a script, an event handler, a `javascript:` address, a
+  frame) must not come alive when an administrator saves. Its line breaks printed as spaces and become spaces.
+- **A theme without CoreX's tokens gets the browser's own ground, text and sizes** in a dialog, so it is readable and in
+  reach; its look stays the theme's to give.
+- **The editor puts no starter paragraph in a dialog**, so opening an old one with a title alone leaves nothing to save.
+- **In a parity fixture any root may carry the block's class**, not only the first: a dialog's button comes before it.
+- **Left as it was, with no design:** the look of the button that opens the dialog, and of a form's fields in it.
+
 ## #770 -- CoreX's agents run on Opus 5.6 and Sonnet 5.6, pinned by full id
 
 **Date:** 2026-12-22. **Decided:** by the owner, in session, that CoreX takes the two models Anthropic released on
@@ -24164,6 +24237,25 @@ keeps `main` releasable, while clearing the Quality job.
 
 *Not chosen.* Entries in `known-failures.json`: each names the CoreX story that will fix it, and none will. A CoreX style that
 stops WordPress's transition: it would ship to every site to quiet a check, for a colour that changes in place.
+
+## #791 -- The update channel is fetched by the owner's server, not uploaded to it; staging needs no certificate or SSH from CI
+
+**Date:** 2026-12-22. **Specs:** 131, 132 (both drafts). **Decided:** by the session that moved the docs site, from a
+read-only look at the server (the owner's direction of 2026-11-12: SSH may be used for staging, updates and demo). Changes
+#623 and #624 where they assumed the server.
+
+- **The update channel is fetched.** A release tag attaches the package, its SHA-256 and the manifest to the GitHub
+  release; the server copies them, checks the hash and puts the manifest live last, as it already does for the owner's own
+  site. #624's SSH upload key and its secrets are not needed. The address a site reads stays
+  `corex-updates.mustafashaaban.com`, for #624's reasons.
+- **Staging lets CoreX's Releases screen install**, which is what it exists to run, kept apart from every other site and
+  behind Cloudflare Access (spec 131, FR-012).
+- **What the updater offers is #624's recommendation**: it tells and links, and installs nothing, until packages are signed.
+  The owner may still choose the other.
+- **How the server is set up is not written in this public repository.** It is in the owner's private hosting repository.
+
+*Not chosen.* Opening the server to GitHub, or a runner on it, so that CI can push: both widen what can reach it, for a file
+it can fetch by itself.
 
 ## #792 -- The header's stylesheet and script load in parts, by what the page's markup holds, and carry no comments
 

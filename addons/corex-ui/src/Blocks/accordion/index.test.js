@@ -302,4 +302,13 @@ describe( 'FR-039: an accordion saved in the old shape migrates when opened', ()
 			},
 		] );
 	} );
+
+	test( 'brings nothing alive that the page left out, and keeps a line break the space it printed as', () => {
+		const OLD_TEXT = 'Hi\n<b onclick="alert(1)">you</b><script>x</script>';
+		const [ text ] = legacy.migrate( {
+			items: [ { title: 'Q', content: OLD_TEXT } ],
+		} )[ 1 ][ 0 ].innerBlocks;
+
+		expect( text.attributes.content ).toBe( 'Hi <b>you</b>' );
+	} );
 } );

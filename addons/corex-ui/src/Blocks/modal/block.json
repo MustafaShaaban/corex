@@ -5,7 +5,7 @@
 	"title": "Corex Modal",
 	"category": "corex",
 	"icon": "external",
-	"description": "An accessible dialog opened by a trigger button — native <dialog>, focus-trapped, ESC and backdrop to close, degrades without JS (dynamic).",
+	"description": "A button that opens a dialog holding any blocks: text, an image, a form, a video.",
 	"textdomain": "corex",
 	"attributes": {
 		"title": { "type": "string", "default": "" },
@@ -16,5 +16,5 @@
 	"editorScript": "file:./index.js",
 	"viewScript": "file:./view.js",
 	"style": "file:./style-index.css",
-	"corex": { "renderer": "Corex\\Ui\\Blocks\\ModalRenderer", "editor": "pending" }
+	"corex": { "renderer": "Corex\\Ui\\Blocks\\ModalRenderer", "editor": "in-place" }
 }

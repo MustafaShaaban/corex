@@ -1,8 +1,10 @@
 <?php
 
 /**
- * Unit tests for the corex/modal renderer (spec 054, US3) — the one justified new DLS block.
- * Renders a trigger + native <dialog> with a labelled heading + close, escaped and token-only.
+ * Unit tests for the corex/modal renderer (spec 054, US3; spec 136 slice 8a, FR-037, FR-039) and, through it,
+ * for `DialogMarkup`, which draws the parts a modal and a drawer share: a trigger, a native `<dialog>` with a
+ * header (the title and the close button) and a body, which holds what the inner blocks drew, or, for a modal
+ * saved before it held blocks, its old text.
  *
  * @package Corex\Tests\Unit\Ui
  */
@@ -10,47 +12,80 @@
 declare(strict_types=1);
 
 use Brain\Monkey\Functions;
+use Corex\Ui\Blocks\DialogMarkup;
+use Corex\Ui\Blocks\InnerContent;
 use Corex\Ui\Blocks\ModalRenderer;
 
 beforeEach(function () {
     Functions\when('__')->returnArg();
     Functions\when('esc_attr__')->returnArg();
-    Functions\when('wp_kses_post')->returnArg();
+    // Marked, so a test sees what was scrubbed and what was not.
+    Functions\when('wp_kses_post')->alias(fn ($s) => '[scrubbed]' . $s);
     // Real escaping so the escaping test observes it (passthrough would hide it).
     Functions\when('esc_html')->alias(fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES));
     Functions\when('esc_attr')->alias(fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES));
-    $this->renderer = new ModalRenderer();
+    $this->renderer = new ModalRenderer(new DialogMarkup(new InnerContent()));
+    $this->old = fn (array $attributes): string => $this->renderer->render($attributes, '', (object) []);
+    // What WordPress passes for a block that holds blocks: what they drew, and the blocks themselves.
+    $this->holding = fn (array $attributes, string $drawn): string => $this->renderer->render(
+        $attributes,
+        $drawn,
+        (object) ['inner_blocks' => [(object) []]],
+    );
 });
 
-it('renders a trigger button and a dialog labelled by the title', function () {
-    $html = $this->renderer->render(
-        ['title' => 'Terms', 'triggerLabel' => 'Read terms', 'content' => 'Hello'],
-        '',
-        (object) [],
-    );
+it('FR-037: prints what its blocks drew, whole, between the header and the end of the dialog', function (string $drawn) {
+    $html = ($this->holding)(['title' => 'Visit us', 'triggerLabel' => 'See the place'], $drawn);
 
-    expect($html)->toContain('class="corex-modal__trigger"')
-        ->and($html)->toContain('aria-haspopup="dialog"')
-        ->and($html)->toContain('<dialog')
-        ->and($html)->toContain('aria-labelledby=')
-        ->and($html)->toContain('Read terms')
-        ->and($html)->toContain('Terms')
-        ->and($html)->toContain('corex-modal__close');
+    expect($html)->toEndWith('<div class="corex-modal__body">' . $drawn . '</div></dialog></div>')
+        ->and($html)->not->toContain('[scrubbed]');
+})->with([
+    'an image' => ['<figure class="wp-block-image"><img src="/a.jpg" alt="The office" srcset="/a.jpg 1x"/></figure>'],
+    'a form'   => ['<form class="corex-form" action="/x"><input type="email" name="email"><button>Send</button></form>'],
+    'a video'  => ['<figure class="wp-block-video"><video controls src="/a.mp4"></video></figure>'],
+    'an embed' => ['<figure class="wp-block-embed is-type-video"><iframe src="https://www.youtube.com/embed/x"></iframe></figure>'],
+]);
+
+it('FR-037: a blank paragraph left in the body is not printed', function () {
+    expect(($this->holding)(['title' => 'Visit us'], '<p></p>'))
+        ->toContain('<div class="corex-modal__body"></div>');
+});
+
+it('FR-037: prints nothing with no title and nothing in it', function (string $drawn) {
+    expect(($this->holding)(['title' => ' ', 'triggerLabel' => 'Open it'], $drawn))->toBe('');
+})->with(['nothing drawn' => [''], 'a blank paragraph' => ['<p class="x"> &nbsp;</p>']]);
+
+it('FR-039: a modal saved before it held blocks prints its text, scrubbed, in the same markup', function () {
+    $html = ($this->old)(['title' => 'Terms', 'triggerLabel' => 'Read terms', 'content' => ' Read <strong>this</strong>. ']);
+
+    expect($html)->toEndWith('<div class="corex-modal__body">[scrubbed]Read <strong>this</strong>.</div></dialog></div>');
+});
+
+it('FR-039: the old text is not printed beside the blocks', function () {
+    expect(($this->holding)(['title' => 'Terms', 'content' => 'Old text'], '<p>New</p>'))
+        ->toContain('<p>New</p>')
+        ->not->toContain('Old text');
+});
+
+it('renders a trigger button and a dialog it controls', function () {
+    $html = ($this->old)(['title' => 'Terms', 'triggerLabel' => 'Read terms', 'content' => 'Hello']);
+
+    expect($html)->toMatch(
+        '~^<div class="corex-modal-wrap"><button type="button" class="corex-modal__trigger" aria-haspopup="dialog" '
+        . 'aria-controls="([^"]+)">Read terms</button><dialog id="\1" class="corex-modal" ~',
+    );
 });
 
 it('puts the close button in the header and before the body, with a title and without one', function (string $title, string $heading) {
-    $html = $this->renderer->render(
-        ['title' => $title, 'content' => '<a href="#terms">The terms</a>'],
-        '',
-        (object) [],
-    );
+    $html = ($this->holding)(['title' => $title], '<a href="#terms">The terms</a>');
 
     // The first thing in the dialog to take focus is where a browser opens it: the close button,
-    // not the link in what it holds.
+    // not the link in what it holds. Its cross is a picture, so its name is its label's.
     expect($html)->toMatch(
         '~<dialog [^>]*><div class="corex-modal__header">' . $heading
-        . '<button type="button" class="corex-modal__close"[^>]*>&times;</button></div>'
-        . '<div class="corex-modal__body"><a href="#terms">The terms</a></div></dialog>~',
+        . '<button type="button" class="corex-modal__close" data-corex-modal-close aria-label="Close">'
+        . '<svg class="corex-modal__cross" viewBox="0 0 24 24" aria-hidden="true" focusable="false">.*</svg></button></div>'
+        . '<div class="corex-modal__body"><a href="\#terms">The terms</a></div></dialog>~',
     );
 })->with([
     'a title'  => ['Terms', '<h2 id="[^"]+" class="corex-modal__title">Terms</h2>'],
@@ -58,22 +93,14 @@ it('puts the close button in the header and before the body, with a title and wi
 ]);
 
 it('names a dialog that has a title by its heading, and by nothing else', function () {
-    $html = $this->renderer->render(
-        ['title' => 'Terms', 'triggerLabel' => 'Read terms', 'content' => 'Hello'],
-        '',
-        (object) [],
-    );
+    $html = ($this->old)(['title' => 'Terms', 'triggerLabel' => 'Read terms', 'content' => 'Hello']);
 
     expect($html)->toMatch('~<dialog [^>]*aria-labelledby="([^"]+)"[^>]*>.*<h2 id="\1"~s')
         ->and($html)->not->toMatch('~<dialog [^>]*aria-label=~');
 });
 
 it('names a dialog that has no title by the label of its trigger', function (string $triggerLabel, string $name) {
-    $html = $this->renderer->render(
-        ['triggerLabel' => $triggerLabel, 'content' => 'Hello'],
-        '',
-        (object) [],
-    );
+    $html = ($this->old)(['triggerLabel' => $triggerLabel, 'content' => 'Hello']);
 
     // No heading to point at, so the name is written on the dialog.
     expect($html)->toMatch('~<dialog [^>]*aria-label="' . $name . '"[^>]*>~')
@@ -84,38 +111,27 @@ it('names a dialog that has no title by the label of its trigger', function (str
 ]);
 
 it('escapes the trigger label where it names the dialog', function () {
-    $html = $this->renderer->render(
-        ['triggerLabel' => 'Terms" onclick="x', 'content' => 'ok'],
-        '',
-        (object) [],
-    );
-
-    expect($html)->toContain('aria-label="Terms&quot; onclick=&quot;x"');
+    expect(($this->old)(['triggerLabel' => 'Terms" onclick="x', 'content' => 'ok']))
+        ->toContain('aria-label="Terms&quot; onclick=&quot;x"');
 });
 
 it('escapes the title and trigger label', function () {
-    $html = $this->renderer->render(
-        ['title' => '<script>x</script>', 'triggerLabel' => '<b>y</b>', 'content' => 'ok'],
-        '',
-        (object) [],
-    );
+    $html = ($this->holding)(['title' => '<script>x</script>', 'triggerLabel' => '<b>y</b>'], '<p>ok</p>');
 
-    expect($html)->not->toContain('<script>x</script>')
+    expect($html)->toContain('&lt;script&gt;x&lt;/script&gt;</h2>')
+        ->and($html)->toContain('&lt;b&gt;y&lt;/b&gt;</button>')
+        ->and($html)->not->toContain('<script>x</script>')
         ->and($html)->not->toContain('<b>y</b>');
 });
 
 it('renders nothing when there is no title and no content', function () {
-    expect($this->renderer->render(['title' => '', 'content' => ''], '', (object) []))->toBe('');
+    expect(($this->old)(['title' => '', 'content' => '']))->toBe('');
 });
 
 it('defaults the trigger label when none is given', function () {
-    $html = $this->renderer->render(['title' => 'Hi', 'content' => 'x'], '', (object) []);
-
-    expect($html)->toContain('Open'); // the default trigger label
+    expect(($this->old)(['title' => 'Hi', 'content' => 'x']))->toContain('>Open</button>');
 });
 
-it('is token-only — no hardcoded hex colour in the markup', function () {
-    $html = $this->renderer->render(['title' => 'Hi', 'content' => 'x'], '', (object) []);
-
-    expect($html)->not->toMatch('/#[0-9a-fA-F]{3,6}\b/');
+it('is token-only: no hardcoded hex colour in the markup', function () {
+    expect(($this->old)(['title' => 'Hi', 'content' => 'x']))->not->toMatch('/#[0-9a-fA-F]{3,6}\b/');
 });
