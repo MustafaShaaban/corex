@@ -2498,8 +2498,6 @@ msgid "Before you do this:"
 msgstr "قبل أن تفعل ذلك:"
 
 #: addons/corex-guides/src/GuidesScreen.php
-#: addons/corex-ui/src/Blocks/drawer/index.js
-#: addons/corex-ui/src/Blocks/modal/index.js
 msgid "Content"
 msgstr "المحتوى"
 
@@ -3679,15 +3677,13 @@ msgstr "اختيار الشريحة"
 msgid "© %1$s %2$s. All rights reserved."
 msgstr "© %1$s %2$s. جميع الحقوق محفوظة."
 
-#: addons/corex-ui/src/Blocks/DrawerRenderer.php
-#: addons/corex-ui/src/Blocks/ModalRenderer.php
+#: addons/corex-ui/src/Blocks/DialogMarkup.php
 #: plugins/corex-config/src/Security/OperationsSecurityScreen.php
 #: plugins/corex-config/src/admin/notifications/NotificationItem.js
 msgid "Open"
 msgstr "فتح"
 
-#: addons/corex-ui/src/Blocks/DrawerRenderer.php
-#: addons/corex-ui/src/Blocks/ModalRenderer.php
+#: addons/corex-ui/src/Blocks/DialogMarkup.php
 #: plugins/corex-config/src/admin/components/CorexDialog.js
 #: plugins/corex-config/src/admin/components/export/ExportParts.js
 #: plugins/corex-config/src/admin/data/RecordDetail.js
@@ -7630,6 +7626,18 @@ msgstr "هذا الرد لا يخص هذا الإرسال."
 msgid "Somebody else is sending this reply again. Open the submission again to see what happened."
 msgstr "شخص آخر يعيد إرسال هذا الرد الآن. افتح الإرسال مرة أخرى لترى ما حدث."
 
+# Drafted 2026-12-22 (DECISIONS #794); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %d: number of days, 180.
+#: plugins/corex-config/src/Submissions/SubmissionEmailService.php
+msgid "There is no delivery record of this email, so it cannot be sent again. Records are deleted after %d day."
+msgid_plural "There is no delivery record of this email, so it cannot be sent again. Records are deleted after %d days."
+msgstr[0] "لا يوجد سجل تسليم لهذه الرسالة، لذا لا يمكن إرسالها مرة أخرى. تُحذف السجلات بعد %d يوم."
+msgstr[1] "لا يوجد سجل تسليم لهذه الرسالة، لذا لا يمكن إرسالها مرة أخرى. تُحذف السجلات بعد يوم واحد."
+msgstr[2] "لا يوجد سجل تسليم لهذه الرسالة، لذا لا يمكن إرسالها مرة أخرى. تُحذف السجلات بعد يومين."
+msgstr[3] "لا يوجد سجل تسليم لهذه الرسالة، لذا لا يمكن إرسالها مرة أخرى. تُحذف السجلات بعد %d أيام."
+msgstr[4] "لا يوجد سجل تسليم لهذه الرسالة، لذا لا يمكن إرسالها مرة أخرى. تُحذف السجلات بعد %d يومًا."
+msgstr[5] "لا يوجد سجل تسليم لهذه الرسالة، لذا لا يمكن إرسالها مرة أخرى. تُحذف السجلات بعد %d يوم."
+
 #: plugins/corex-config/src/Submissions/SubmissionEmailService.php
 msgid "Who this email was sent to is not known, so it is not sent again: the recipients were not recorded and cannot be confirmed."
 msgstr "لا يُعرف إلى من أُرسلت رسالة البريد هذه، لذا لن يُعاد إرسالها: لم يُسجَّل المستلمون ولا يمكن التأكد منهم."
@@ -9851,29 +9859,30 @@ msgstr "نص الزر"
 
 #: addons/corex-ui/src/Blocks/drawer/index.js
 msgid "Drawer"
-msgstr "الدرج الجانبي"
+msgstr "لوحة جانبية"
 
-#: addons/corex-ui/src/Blocks/drawer/index.js
-#: addons/corex-ui/src/Blocks/modal/index.js
+#: addons/corex-ui/src/Blocks/shared/dialog-edit.js
 msgid "Title"
 msgstr "العنوان"
-
-#: addons/corex-ui/src/Blocks/drawer/index.js
-#: addons/corex-ui/src/Blocks/modal/index.js
-msgid "Trigger label"
-msgstr "نص زر الفتح"
 
 #: addons/corex-ui/src/Blocks/drawer/index.js
 msgid "Slide from"
 msgstr "الانزلاق من"
 
+# Drafted 2026-12-22 (spec 136 slice 8b); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/drawer/index.js
-msgid "End (right in LTR)"
-msgstr "النهاية (اليمين في الاتجاه من اليسار إلى اليمين)"
+msgid "The end is the right of a page read left to right, and the left of one read right to left. The start is the other side."
+msgstr "النهاية هي يمين الصفحة التي تُقرأ من اليسار إلى اليمين، ويسار الصفحة التي تُقرأ من اليمين إلى اليسار. والبداية هي الجانب الآخر."
 
+# Drafted 2026-12-22 (spec 136 slice 8b); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/drawer/index.js
-msgid "Start (left in LTR)"
-msgstr "البداية (اليسار في الاتجاه من اليسار إلى اليمين)"
+msgid "End"
+msgstr "النهاية"
+
+# Drafted 2026-12-22 (spec 136 slice 8b); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/drawer/index.js
+msgid "Start"
+msgstr "البداية"
 
 #: addons/corex-ui/src/Blocks/gallery/index.js
 msgid "Gallery"
@@ -12141,9 +12150,15 @@ msgstr "إعادة الإرسال"
 msgid "Delivery attempts"
 msgstr "محاولات التسليم"
 
+# Drafted 2026-12-22 (DECISIONS #794); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Email/components/LogsPanel.js
-msgid "No attempts yet."
-msgstr "لا توجد محاولات بعد."
+msgid "Each is removed 180 days after the email was sent."
+msgstr "تُحذف كل محاولة بعد 180 يومًا من إرسال رسالة البريد."
+
+# Drafted 2026-12-22 (DECISIONS #794); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Email/components/LogsPanel.js
+msgid "No delivery attempts are kept."
+msgstr "لا توجد محاولات تسليم محفوظة."
 
 #: plugins/corex-config/src/Email/components/LogsPanel.js
 #: plugins/corex-config/src/Email/components/RoutingPanel.js
@@ -12223,9 +12238,10 @@ msgstr "عدد القوالب إجمالي؛ أما الأعداد الأخرى 
 msgid "Recent test sends"
 msgstr "عمليات الإرسال التجريبية الأخيرة"
 
+# Drafted 2026-12-22 (DECISIONS #794); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Email/components/OverviewPanel.js
-msgid "No test sends yet."
-msgstr "لا توجد عمليات إرسال تجريبية بعد."
+msgid "No recent test sends."
+msgstr "لا توجد عمليات إرسال تجريبية حديثة."
 
 #: plugins/corex-config/src/Email/components/OverviewPanel.js
 msgid "Health checks"
@@ -14232,6 +14248,11 @@ msgstr "إشعار بالإخفاق"
 msgid "Team notification"
 msgstr "إشعار الفريق"
 
+# Drafted 2026-12-22 (DECISIONS #794); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/replyState.js
+msgid "There is no delivery record of this email, so it cannot be sent again. Records are deleted after 180 days."
+msgstr "لا يوجد سجل تسليم لهذه الرسالة، لذا لا يمكن إرسالها مرة أخرى. تُحذف السجلات بعد 180 يومًا."
+
 #: plugins/corex-config/src/Submissions/detail/replyState.js
 msgid "Who it was sent to is not known, so it is not sent again."
 msgstr "لا يُعرف إلى من أُرسلت، لذلك لا يُعاد إرسالها."
@@ -14973,10 +14994,11 @@ msgctxt "block title"
 msgid "Corex Drawer"
 msgstr "لوحة جانبية Corex"
 
+# Drafted 2026-12-22 (spec 136 slice 8b); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/drawer/block.json
 msgctxt "block description"
-msgid "An accessible slide-in panel opened by a trigger button — native <dialog>, focus-trapped, ESC and backdrop to close, slides from the start or end edge, degrades without JS (dynamic)."
-msgstr "لوحة جانبية منزلقة سهلة الوصول يفتحها زر: عنصر <dialog> أصلي، مع حصر التركيز داخلها، والإغلاق بمفتاح ESC أو بالنقر على الخلفية، وتنزلق من حافة البداية أو النهاية، وتبقى قابلة للاستخدام دون JS (ديناميكي)."
+msgid "A button that opens a panel on one side of the window, holding any blocks: text, an image, a form, a video."
+msgstr "زر يفتح لوحة على أحد جانبي النافذة تحتوي على أي مكوّنات: نص أو صورة أو نموذج أو فيديو."
 
 #: addons/corex-ui/src/Blocks/gallery/block.json
 msgctxt "block title"

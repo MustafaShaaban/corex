@@ -170,9 +170,17 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   label and its text on the page, and opening it in the editor turns the text into blocks, less what the page always left out, such as a script (the
   accordion's and the carousel's old texts take the same care). The block is `in-place` with
   a `parity.json`, whose rule now lets any root carry the block's class, since a dialog's button comes before the
-  dialog. The markup, the view script, the styles and the editor are shared parts, which the drawer takes in slice 8b;
-  until then it is as it was, except that its body also becomes a stop for the keyboard when an answer opened in it
-  makes it taller than the window. The new words have a first Arabic draft, waiting for review.
+  dialog. The markup, the view script, the styles and the editor are shared parts, which the drawer takes too. The new words
+  have a first Arabic draft, waiting for review.
+- **A drawer holds any blocks** (spec 136 slice 8b, gap G-004; FR-037 to FR-039; design D-2; DECISIONS #675, #755).
+  `corex/drawer` is the modal's parts on one side of the window: it holds whatever an editor puts in it, everything in
+  it is typed where it stands, closing it stops what plays in it, and one saved before keeps its title, its label, its
+  side and its text and becomes blocks when it is opened in the editor. The side stays a setting, "Slide from". The panel
+  takes the approved design: up to 384px wide and 48px short of the window, as tall as the window, its edge and its
+  round corners on its inner side, and an entrance of 320ms from its own edge. A modal in a drawer and a drawer in a modal
+  each open over the other in their own place. In both blocks, what a script puts in the panel after the page loaded is
+  in reach of the keyboard when it is more than fits. The block is `in-place` with a `parity.json`, so no block that
+  holds blocks is left on the gate's waiting list. The new words have a first Arabic draft, waiting for review.
 - **`npm run verify:client-theme`** checks every client theme that is a child: a preset list it declares names
   every entry of the CoreX theme's (WordPress replaces the parent's whole list with a child's), in its
   `theme.json` and its style variations, and every font file it lists exists. The generated site workflow, the
@@ -270,11 +278,22 @@ to the wave's own entry when it is tagged from `release/gap-line`.
 
 ### Fixed
 
+- **The Inbox's count is marked as loading while it loads,** as its list already was, so a screen reader is told the same of
+  both. It showed only on a slow server.
+
+- **The records of sent email are deleted after 180 days** (DECISIONS #794). The mail log keeps the full address and
+  the subject of each email it records, and Email Studio keeps a delivery record of each of its own, and nothing
+  removed either. The daily clean-up that deletes captured emails after their 30 days now deletes these after 180.
+  The inbox says when there is no delivery record of a submission's email, and no longer offers a resend that could not
+  work or a log that opened empty. A reply still continues the conversation after the records of its earlier emails are
+  deleted, and deleting or anonymizing a submission still removes an email of it that was sent again later.
+
 - **A WordPress installed under a path can hide its login** (spec 124). On a site such as `example.com/blog/`, and on
   every site of a subdirectory network, the login guard compared the whole path with the login address and never
   recognised its own: with `wp-login.php` hidden, both addresses answered "not found" and nobody could sign in without
   the recovery line or the command line. The guard now reads the path from the site's home. A site at the root of its
   domain behaves as before, and no setting changes.
+
 - **Activity entries and blog reading events are deleted when their time is up** (DECISIONS #793). CoreX says both are
   kept 180 days, and each is stored with the date it is kept until, but nothing removed either, so they stayed for
   good. The daily retention run now deletes the ones whose date has passed. An entry kept for another period goes on
@@ -363,6 +382,11 @@ to the wave's own entry when it is tagged from `release/gap-line`.
     the same. Most are kept 180 days. Two kinds of activity go sooner: an email held back on a development or staging
     site with CoreX Mail off (30 days), and an email sent without its template (90 days). Deleted entries cannot be
     brought back, so take a copy of the database before the update if you need them. There is no upgrade step.
+  - **Old email records are deleted (DECISIONS #794).** Every site with CoreX Mail: the first daily run after the
+    update permanently deletes the lines of the mail log and Email Studio's delivery records older than 180 days, and
+    each daily run after it does the same. A large backlog takes several days. An email of a submission older than that
+    can no longer be sent again from the inbox. Deleted records cannot be brought back, so take a copy of the database
+    before the update if you need them. The clean-up runs only while CoreX Mail is on. There is no upgrade step.
   - **Social share's hidden buttons.** Muva and Perego, where a page shows social share: a visitor without
     scripts, or on a browser that cannot share, no longer sees a button that does nothing. Nothing else changes
     and there is no upgrade step. Mizzey is not on this line.
@@ -490,7 +514,20 @@ to the wave's own entry when it is tagged from `release/gap-line`.
       CoreX's tokens, so there the panel takes the browser's own ground and text colours (it had no ground at all),
       a 24px title and square corners, with no border, no shadow and no scrim, until the theme or a site style gives
       it the look. The × is now an SVG with the class `corex-modal__cross`; a site style on `.corex-modal` needs a look.
-      When an editor opens such a page the text becomes a paragraph, saved with the page. The drawer looks as before.
+      When an editor opens such a page the text becomes a paragraph, saved with the page.
+    - **Mizzey** is not on this line.
+  - **Spec 136 slice 8b (G-004).** No upgrade step, and no stored data changes until an editor opens a page. Clear the
+    page cache on a site that has drawers: a cached page holds the old close button.
+    - **Muva** runs no corex-ui block: nothing changes.
+    - **Perego** has corex-ui active, and a drawer saved on its pages keeps its title, its button's label, its side and its
+      text, and looks different. In the CoreX theme's sizes: the title goes from 48 to 28px, and from 34 to 22px on a
+      phone; the panel stays 384px wide, and is 327px at 375 where it was 337; it gains a 1px edge on its inner side; the
+      close button is 44px with a drawn cross; the text starts 24px under the header where it was 8px; the line under the
+      header is paler; in dark the panel's ground is lighter; the entrance takes 320ms. Perego's theme is its own and has none of CoreX's
+      tokens, so there the panel takes the browser's own ground and text colours (it had no ground at all), a 24px title
+      and square corners, with no edge, no shadow and no scrim, until the theme or a site style gives it the look. The ×
+      is now an SVG with the class `corex-drawer__cross`; a site style on `.corex-drawer` needs a look. When an editor
+      opens such a page the text becomes a paragraph, saved with the page.
     - **Mizzey** is not on this line.
   - **Spec 137 slice 1 (G-013).** No upgrade step, no stored data changed.
     - **Muva** runs its own theme, which ships no `corex-navigation-collapse.css`, so the breakpoint writer does

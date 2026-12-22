@@ -229,12 +229,29 @@ export function relatedEmailName( email ) {
 }
 
 /**
+ * Whether a related email has no delivery record, deleted by age or never made (DECISIONS #794):
+ * there is then nothing to send again and no log to open.
+ *
+ * @param {Object} email A related email, as the submission's detail describes it.
+ * @return {boolean} True when there is no record of it.
+ */
+export function hasNoRecord( email ) {
+	return email.not_resendable_reason === 'no_record';
+}
+
+/**
  * Why a related email is not offered to be sent again, or nothing when it is.
  *
  * @param {Object} email A related email, as the submission's detail describes it.
  * @return {string} The reason, or an empty string.
  */
 export function whyNotResent( email ) {
+	if ( hasNoRecord( email ) ) {
+		return __(
+			'There is no delivery record of this email, so it cannot be sent again. Records are deleted after 180 days.',
+			'corex'
+		);
+	}
 	if ( email.not_resendable_reason === 'recipients_unknown' ) {
 		return __(
 			'Who it was sent to is not known, so it is not sent again.',

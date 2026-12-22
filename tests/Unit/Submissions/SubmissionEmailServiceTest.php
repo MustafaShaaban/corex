@@ -21,6 +21,7 @@ use Corex\Config\Submissions\SubmissionReplyStore;
 use Corex\Mail\MailResult;
 use Corex\Mail\UnavailableSubmissionEmailGateway;
 use Corex\Mail\MailRequest;
+use Corex\Mail\RecordAwareSubmissionEmailGateway;
 use Corex\Mail\ReplyReadiness;
 use Corex\Mail\SubmissionEmailGateway;
 use Corex\Config\Submissions\ReplySubject;
@@ -401,6 +402,94 @@ it('reads a submission\'s conversation from what the site said it sent, the emai
         ->and($conversation->latest())->toBe('<' . EARLIER_REPLY . '@acme.test>')
         ->and($conversation->subject)->toBe('We received your enquiry');
 });
+
+// DECISIONS #794: the record of an email is deleted after 180 days, and the submission can be kept
+// longer. The email left under an id made of its attempt's own, which the submission keeps.
+const A_CONFIRMATION = '77777777-7777-4777-8777-777777777777';
+
+/** Email Studio's gateway where only the attempts named still have a record, all of them Sam's. */
+final class GatewayKeeping implements RecordAwareSubmissionEmailGateway
+{
+    /** @param list<string> $kept */
+    public function __construct(private readonly array $kept = [])
+    {
+    }
+
+    public function hasRecordOf(string $attemptId): bool
+    {
+        return in_array($attemptId, $this->kept, true);
+    }
+
+    public function conversation(string $recipient, array $attemptIds): ReplyConversation
+    {
+        $kept = array_values(array_intersect($attemptIds, $this->kept));
+
+        return new ReplyConversation(array_map(static fn (string $id): string => '<kept-' . substr($id, 0, 8) . '@acme.test>', $kept), 'The kept one');
+    }
+
+    public function readiness(): ReplyReadiness { throw new BadMethodCallException(); }
+    public function reply(string $recipient, string $subject, string $htmlBody, ?ReplyConversation $within = null): MailResult { throw new BadMethodCallException(); }
+    public function preview(string $recipient, string $subject, string $htmlBody): array { throw new BadMethodCallException(); }
+    public function resend(string $attemptId, string $recipient, array $context): MailResult { throw new BadMethodCallException(); }
+    public function log(string $attemptId): ?array { throw new BadMethodCallException(); }
+}
+
+/** Sam's submission with these emails of its flow. */
+function recordWithEmails(array $bindings): array
+{
+    return ['related_emails' => ['bindings' => $bindings]] + emailWorkflowRecord();
+}
+
+/** A reply as a site keeps it: `$more` over its fields. */
+function storedReply(string $attemptId, string $state = 'sent', array $more = ['thread' => 'new']): SubmissionReplyRecord
+{
+    return SubmissionReplyRecord::fromArray($more + [
+        'id' => 'reply-' . $attemptId, 'subject' => 'About your enquiry', 'body_html' => '<p>Hello</p>', 'actor_id' => 7,
+        'created_at' => '2026-10-12T12:00:00+00:00',
+        'attempts' => [['attempt_id' => $attemptId, 'state' => $state, 'message' => '', 'occurred_at' => '2026-10-12T12:00:00+00:00']],
+    ]);
+}
+
+it('keeps the conversation when the records of its emails are deleted (FR-038, DECISIONS #794)', function () {
+    $replies = submissionReplyStore();
+    $replies->add(31, storedReply(EARLIER_REPLY));
+    $record = recordWithEmails(['submitter_confirmation' => ['attempt_id' => A_CONFIRMATION, 'state' => 'sent', 'recipients' => ['Sam@Example.com']]]);
+
+    $conversation = conversationOn($replies, ownConversationStore(), new GatewayKeeping())->of($record);
+
+    expect($conversation->messageIds)->toBe([
+        \Corex\Mail\MessageId::of(A_CONFIRMATION, 'acme.test'),
+        \Corex\Mail\MessageId::of(EARLIER_REPLY, 'acme.test'),
+    ])->and($conversation->subject)->toBe('About your enquiry');
+});
+
+it('continues from a reply still on record, after the emails whose records are deleted', function () {
+    $replies = submissionReplyStore();
+    $replies->add(31, storedReply(EARLIER_REPLY));
+    $record = recordWithEmails(['submitter_confirmation' => ['attempt_id' => A_CONFIRMATION, 'state' => 'captured', 'recipients' => ['sam@example.com']]]);
+
+    $conversation = conversationOn($replies, ownConversationStore(), new GatewayKeeping([EARLIER_REPLY]))->of($record);
+
+    expect($conversation->messageIds)->toBe([\Corex\Mail\MessageId::of(A_CONFIRMATION, 'acme.test'), '<kept-66666666@acme.test>'])
+        ->and($conversation->subject)->toBe('The kept one');
+});
+
+it('never continues from an email without a record that is not known to have reached the person', function (array $bindings, ?array $reply) {
+    $replies = submissionReplyStore();
+    if ($reply !== null) {
+        $replies->add(31, storedReply(EARLIER_REPLY, ...$reply));
+    }
+
+    expect(conversationOn($replies, ownConversationStore(), new GatewayKeeping())->of(recordWithEmails($bindings))->isEmpty())->toBeTrue();
+})->with([
+    'a confirmation sent to someone else' => [['submitter_confirmation' => ['attempt_id' => A_CONFIRMATION, 'state' => 'sent', 'recipients' => ['someone@example.com']]], null],
+    'a confirmation whose recipients were not recorded' => [['submitter_confirmation' => ['attempt_id' => A_CONFIRMATION, 'state' => 'sent']], null],
+    'a confirmation that failed' => [['submitter_confirmation' => ['attempt_id' => A_CONFIRMATION, 'state' => 'failed', 'recipients' => ['sam@example.com']]], null],
+    // The team's email can go out through the site's own mailer, under an id made of another.
+    'a team notification' => [['team_notification' => ['attempt_id' => A_CONFIRMATION, 'state' => 'sent', 'recipients' => ['sam@example.com']]], null],
+    'a reply that failed' => [[], ['failed']],
+    'a reply from before CoreX chose the id an email leaves under' => [[], ['sent', []]],
+]);
 
 it('has no conversation for a submission with nobody to write to', function (array $record) {
     $gateway = submissionEmailGateway();

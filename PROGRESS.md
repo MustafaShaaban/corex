@@ -45,7 +45,7 @@ slice of both merges into `main` first, and each lane merges `origin/main` befor
 
 | Lane | Works in | DECISIONS | Now |
 |---|---|---|---|
-| Blackstone gaps (first) | `addons/corex-ui/`, `theme/`, `plugins/corex-blocks/`, specs 136 and 149, the gap table below, `release/gap-line` | #749 to #769 | spec 136 slices 8 and 9, then `v0.49.0` |
+| Blackstone gaps (first) | `addons/corex-ui/`, `theme/`, `plugins/corex-blocks/`, specs 136 and 149, the gap table below, `release/gap-line` | #749 to #769 | spec 136 slice 9 (the hero), then `v0.49.0` |
 | Revamp | `plugins/corex-config/`, the login and modes code of `plugins/corex-core/`, spec 124 | #771 to #789 | building spec 124 slice 10, which blocks a tag from `main` (#628) |
 | Public hosts | specs 130 to 132 (ROADMAP section 13) | numbers already in their pull requests | the docs host |
 
@@ -57,6 +57,11 @@ that needs a file of another lane agrees it with that lane first; the front-end 
 five parts, loaded by what the page's markup holds, so a plain page went from 39,267 to 14,745 bytes of CoreX CSS and
 JavaScript. A slice that adds header rules puts them in the part they belong to, or a new one, never in the main file
 unless every header needs them. It changes spec 137's files, so `release/gap-line` takes it with spec 137.
+
+**The records of sent email, 2026-12-22 (DECISIONS #794).** Lines of the mail log and Email Studio's delivery records are
+deleted for good after 180 days, by the daily run that deletes captured email. The inbox says when there is no delivery
+record of an email, a reply still joins its conversation, and forgetting a submission still finds its retried emails.
+Branch `fix/email-log-retention`; the Arabic of its new strings awaits native review.
 
 **The admin redesign, 2026-12-22 (spec 133, DECISIONS #795).** The owner approved the drawings of all sixteen CoreX screens.
 Spec 133 has 15 slices: colours and parts, then the frame, then the screens. Next: slice 1. Its screens are the revamp
@@ -164,8 +169,8 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
 |---|---|---|---|---|---|---|---|---|
 | G-001 | Low | A client fork with no `origin` is taken for the framework repository | 1 | 135 | 1 | #495 | | merged into `main` (`819f0be1`). Rests on nothing `main` gained after v0.48.1 (#661) |
 | G-002 | Low | `make:site` agent stubs still teach Spec Kit | 1 | 135 | 2 | #500 | | merged into `main` (`2e2a85ce`). Rests on #458 (the loop, constitution v2.0.0, `.claude/agents/`), which `main` gained after v0.48.1: carried to the line only with that commit, or it waits for `main` (#651 point 4) |
-| G-003 | High | Editor parity: 18 of 30 blocks preview by server render; the stub generates one | 1, rest after 3 | 136, 150 | 136: 3 (the standard, the stub, hero, cta, stat, team), 4 (copyright, newsletter, social share; posts, jobs, breadcrumbs and the form as records), and 5 to 9 for the five containers and the hero | #506 (slice 3), #523 (slice 4) | | slice 3 merged into `main` (`d4944df5`): block kinds, the parity tests and gate, `make:block` in place by default, hero, cta, stat and team edited like their page (DECISIONS #671, #678); slice 4 merged into `main` (#523, `2ded672a`: copyright, newsletter, social share in place; posts, jobs, breadcrumbs, the form as records; DECISIONS #682); the containers to come (G-004's slices) |
-| G-004 | High | Tabs, accordion, carousel, modal and drawer cannot hold blocks | 1 | 136 | 5 (accordion), 6a (tabs), 6b (tabs advance, design D-1 approved), 7 (carousel), 8a (modal), 8b (drawer), design D-2 approved | 5: #534; 6a: #550; 7: #557; 6b: #558 | | slice 5 merged into `main` by #534: the accordion holds items that hold blocks (DECISIONS #683); 6a merged into `main` by #550: tabs hold tab blocks, a tab list with keys, fragments and a phone accordion from one view script, old tabs unchanged until Convert (DECISIONS #748; follow-ups in #551); 7 merged into `main` by #557: a carousel holds slides that hold any blocks, old carousels print as before and migrate when opened; 6b merged into `main` by #558: tabs advance by themselves with a Pause button, off by default, and tabs that hold blocks take the kit's look (FR-035, design D-1; DECISIONS #753); 8a built, for its pull request: a modal holds any blocks in the look of design D-2, stops what plays in it when it closes, and an old one migrates when opened (DECISIONS #754); 8b, the drawer on the same shared parts, closes this row (spec: DECISIONS #672, #675) |
+| G-003 | High | Editor parity: 18 of 30 blocks preview by server render; the stub generates one | 1, rest after 3 | 136, 150 | 136: 3 (the standard, the stub, hero, cta, stat, team), 4 (copyright, newsletter, social share; posts, jobs, breadcrumbs and the form as records), and 5 to 9 for the five containers and the hero | #506 (slice 3), #523 (slice 4) | | slice 3 merged into `main` (`d4944df5`): block kinds, the parity tests and gate, `make:block` in place by default, hero, cta, stat and team edited like their page (DECISIONS #671, #678); slice 4 merged into `main` (#523, `2ded672a`: copyright, newsletter, social share in place; posts, jobs, breadcrumbs, the form as records; DECISIONS #682); the five containers are G-004's row; the hero, slice 9, is to come |
+| G-004 | High | Tabs, accordion, carousel, modal and drawer cannot hold blocks | 1 | 136 | 5 (accordion), 6a (tabs), 6b (tabs advance, design D-1 approved), 7 (carousel), 8a (modal), 8b (drawer), design D-2 approved | 5: #534; 6a: #550; 7: #557; 6b: #558; 8a: #566 | | slice 5 merged into `main` by #534: the accordion holds items that hold blocks (DECISIONS #683); 6a merged into `main` by #550: tabs hold tab blocks, a tab list with keys, fragments and a phone accordion from one view script, old tabs unchanged until Convert (DECISIONS #748; follow-ups in #551); 7 merged into `main` by #557: a carousel holds slides that hold any blocks, old carousels print as before and migrate when opened; 6b merged into `main` by #558: tabs advance by themselves with a Pause button, off by default, and tabs that hold blocks take the kit's look (FR-035, design D-1; DECISIONS #753); 8a merged into `main` by #566: a modal holds any blocks in the look of design D-2, stops what plays in it when it closes, and an old one migrates when opened (DECISIONS #754); 8b built, for its pull request: a drawer holds any blocks on the same shared parts, on the side chosen (DECISIONS #755), and closes this row with 8a (spec: DECISIONS #672, #675) |
 | G-005 | High | No renderer prints the block wrapper attributes (anchor, align, class) | 1 | 136 | 1 (anchor, alignment, class), 2a (margin, padding, colour), 2b (the bands on section blocks: rests on spec 134, which the line does not carry, so it lands on `main` and is not cherry-picked) | #496 (slice 1), #511 (slice 2a) | | slice 1 merged into `main` (`93bf6321`): anchor, alignment and class reach the page (DECISIONS #670, #676); 2a merged into `main` (#511, `be865838`: margin, padding, colour; DECISIONS #680); 2b to come |
 | G-006 | High | A generated client theme has no tokens, block styles or header system | 1 | 135 | 3, 4 | #504 (slice 3), #509 (slice 4) | | slice 3 merged into `main` (`1e6ca459`), rests on nothing the tag lacks; the child theme re-check passed (#660, #663). Slice 4 (the favicon under a child, FR-016) merged into `main` (#509, `9520ae1d`); rests on spec 134, on `main` only, not carried to the line |
 | G-007 | High | The generated site plugin boots nothing and cannot build a block | 1 | 135 | 5 | #512 | | slice 5 merged into `main` (#512, `c96f5ed8`; DECISIONS #662, #665, #666). Rests on nothing `main` gained after v0.48.1 that the tag lacks |
@@ -1345,9 +1350,11 @@ Each is stated with the file that records it in [`PROJECT-STATUS.md`](PROJECT-ST
 - **A captured email that went through the mail queue is not found from its submission** (the queue's
   attempt id is not the capture's). It goes with the 30-day limit on captured mail.
 - **The mail log keeps a line for each email a form defined in code sent**, with its address and
-  subject, after its submission is anonymized or deleted. Spec 105 slice 6 removes them by address.
+  subject, after its submission is anonymized or deleted, until it is 180 days old (DECISIONS #794).
+  Spec 105 slice 6 removes them by address.
 - **Forgetting a submission's emails slows as Email Studio's records grow**: about a second for each
-  email at 20,000 stored attempts, which nothing prunes. A run of 500 could outlast one request, and
+  email at 20,000 stored attempts. They are deleted after 180 days (DECISIONS #794), so only a site
+  that sends that many in the time reaches it. A run of 500 could outlast one request, and
   the activity entry is written at its end. Look attempts up by an indexed key, and record in batches.
 - **The WebP copy the media add-on makes of an uploaded picture is not checked.** The add-on deletes
   it with the picture; if the server refuses that one file, nothing says so.

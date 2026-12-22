@@ -51,7 +51,7 @@ const routeOf = ( url ) => {
 };
 
 const EMPTY_WORDS =
-	/\bno [a-z -]{0,30}(yet|here|found)\b|\bnothing (here|yet|to show|to review)\b|\bno (records|results|items|entries|submissions|forms|flows|notifications|templates|exports|releases|guides|posts|comments|requests|jobs|events|activity)\b|\bis empty\b/i;
+	/\bno [a-z -]{0,30}(yet|here|found|kept)\b|\bnothing (here|yet|to show|to review)\b|\bno (records|results|items|entries|submissions|forms|flows|notifications|templates|exports|releases|guides|posts|comments|requests|jobs|events|activity)\b|\bno recent [a-z]+|\bis empty\b/i;
 const FAILED_WORDS =
 	/could not|couldn[’']t|failed|did not load|didn[’']t load|went wrong|try again|unavailable|not available|error/i;
 const LOADING =

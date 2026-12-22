@@ -23,6 +23,8 @@ final class EmailDispatchMetadata
         public readonly ?EmailTemplateReference $template,
         public readonly ?string $parentAttemptId,
         public readonly string $source,
+        /** For an email sent again: the first attempt of the email it began with. */
+        public readonly ?string $originAttemptId = null,
     ) {
         if (! in_array($source, self::SOURCES, true)) {
             throw new InvalidArgumentException(__('Email dispatch source is invalid.', 'corex'));
