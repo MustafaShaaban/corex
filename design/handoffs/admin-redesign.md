@@ -6,7 +6,7 @@
 forms), then rounds two and three (every other screen). DECISIONS #795.
 
 **Design source:** a Design on the CoreX design system in Claude Design, private to the owner:
-https://claude.ai/artifact/Tji7CquZUbLbPzGtr9HEtz (295 boards on 19 pages, version `1797948720-b67c`). The repository keeps
+https://claude.ai/artifact/Tji7CquZUbLbPzGtr9HEtz (295 boards on 19 pages, version `1797954180-9804`). The repository keeps
 no design-tool export. The boards as plain HTML are in the owner's private planning workspace, under
 `design-source/admin-redesign-2026-12-22/boards/`; a builder reads a board there and measures against it.
 
@@ -20,7 +20,8 @@ dark and light, English and Arabic. Its other tabs and its loading, empty, faile
 states are drawn once, in dark English at 1280px, and follow the same rules in the rest.
 
 **Not in scope:** emails and anything a site's visitor sees keep today's look, the Maintenance page and the plain Coming
-soon page included, although both read the admin's colours today. The sign-in page and the access-denied page are not drawn:
+soon page included, although both read the admin's colours today. So does the bar over the site that says a preview is
+private: a client with a preview link sees it. The sign-in page and the access-denied page are not drawn:
 they take the new colours and nothing else about them changes.
 
 ## The map
@@ -99,11 +100,13 @@ The phone's top bar is on the rail's ground and uses the rail's rows. The proper
 `--corex-admin-letter-wide` is 0.06em, `--corex-admin-content-max` is 82.5rem (1320px), and Arabic headings have a line
 height of 1.4. Shadows are for what floats: a dialog, a menu, a side panel.
 
-The lowest contrast of text on its ground over all 295 boards is 5.16:1, measured by the drawing's own check. The rail is
-dark in both themes.
+The lowest contrast of text on its ground is 4.93:1: the label `#62686F` on the inset ground `#F0F0ED`, in light. The rail
+is dark in both themes. In light, a rail label (`#8C93A0`) on the current item's ground (`#2A2D35`) would be 4.46:1, so no
+label goes there.
 
 **Brass is a ground, not an ink.** On white it is 2.07:1. Text that is brass today becomes the link colour, the line of the
-current tab and of a selected item becomes the chart colour, and a focused field has the 3px ring.
+current tab and of a selected item becomes the chart colour, and a focused field has the 3px ring. The edge of a chosen
+choice card is such a line too: where a board draws it in brass, the board is not followed.
 
 ## Type
 
@@ -142,6 +145,10 @@ Body 14px/1.5. Card title 16px/1.2. Small text 12px, never smaller. Tile value 2
 | Tabs | 44px, a 2px line under the current one. Four or more on a phone become one select |
 | Table | on a phone each row is a card with the same facts in the same order |
 | Focus | 3px, 2px away |
+
+Three measures have a name in the design system: a card's padding is `--corex-admin-space-card` (1.25rem), the rail's width
+`--corex-admin-rail-size` (14.5rem) and the top bar's height `--corex-admin-bar-size` (3.75rem). The first is in the token
+file since slice 1; the other two come with the frame, in slice 2.
 
 A state is always an icon and a word. A removing action says what it removes ("Delete 2 records").
 
@@ -211,8 +218,21 @@ is a navigation landmark with named groups, and "Skip to content" comes first. N
 ## Not checked on the drawings
 
 Keyboard use, a screen reader and a real phone: the drawings cannot show them, so each slice checks them on the built
-screen. The Arabic wording has not been read by a native reader. The boards say "متوقف" for a switch that is off; the build
-says "معطّل", as the other screens do.
+screen. The Arabic wording has not been read by a native reader.
+
+## Left for a later slice
+
+Found while slice 1 was reviewed, and not part of it.
+
+- **Slice 2, the frame.** At 1280px the pages are 1560px wide when the text is at 200%, so words are cut on Overview,
+  Assistant, Updates, Notifications, Add-ons and Settings. At 375px they are 553px and 521px wide. WordPress's menu
+  beside the CoreX rail is the first cause, and slice 2 changes it: measure again there, and give what remains to the
+  screen's own slice.
+- **Each screen's own slice.** A table as cards on a phone, and four or more tabs as one select.
+- **The Inbox's slice.** The focus ring of a row is thinner around its checkbox, because that cell lies above the row's
+  edge. Older than slice 1.
+- **Email Studio's slice.** In Arabic the HTML and plain-text fields of a template are laid out right to left, which
+  scrambles the code in them. They need `dir="ltr"`. Older than slice 1.
 
 ## Open questions
 

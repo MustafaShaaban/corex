@@ -145,7 +145,7 @@ export function TeamsPanel( { client, people, onChange } ) {
 								</button>
 								<button
 									type="button"
-									className="button"
+									className="button corex-danger"
 									disabled={ working }
 									onClick={ () => setRemoving( team ) }
 								>

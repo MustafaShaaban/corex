@@ -13,7 +13,7 @@
 .corex-admin .corex-releases__panel {
 	display: grid;
 	gap: var(--corex-admin-space-sm);
-	padding: var(--corex-admin-space-lg);
+	padding: var(--corex-admin-space-card);
 	background: var(--corex-admin-surface-raised);
 	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
 	border-radius: var(--corex-admin-radius-md);
@@ -59,7 +59,7 @@
 	font-size: var(--corex-admin-font-sm);
 	line-height: var(--corex-admin-line-normal);
 	list-style: none;
-	background: var(--corex-admin-warning-soft);
+	background: var(--corex-admin-surface-raised);
 	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning);
 	border-radius: var(--corex-admin-radius-sm);
 }
@@ -130,7 +130,7 @@
 
 .corex-admin .corex-releases__progress progress {
 	inline-size: 100%;
-	accent-color: var(--corex-admin-action);
+	accent-color: var(--corex-admin-chart);
 }
 
 .corex-admin .corex-releases__packages {
@@ -305,7 +305,7 @@
 	color: var(--corex-admin-text);
 	font-weight: 600;
 	background: var(--corex-admin-action-subtle);
-	border-inline-start-color: var(--corex-admin-action);
+	border-inline-start-color: var(--corex-admin-chart);
 }
 
 .corex-admin .corex-releases__step-state {

@@ -52,9 +52,10 @@ async function openPreferences( page, theme, direction ) {
 		[ theme, direction ]
 	);
 
-	// A colour change runs a short transition; measure where it ends.
+	// A colour change runs a short transition; measure where it ends. One that a second change cuts
+	// off has ended too: its promise is refused, not kept.
 	await page.evaluate( () =>
-		Promise.all(
+		Promise.allSettled(
 			document.getAnimations().map( ( animation ) => animation.finished )
 		)
 	);
@@ -98,7 +99,7 @@ const drawn = ( input ) =>
 			width: parseFloat( box.width ),
 			action: token( '--corex-admin-action' ),
 			ink: token( '--corex-admin-action-ink' ),
-			edge: token( '--corex-admin-text-muted' ),
+			edge: token( '--corex-admin-field-edge' ),
 			surface: token( '--corex-admin-surface' ),
 			focus: token( '--corex-admin-focus' ),
 		};
@@ -163,6 +164,7 @@ for ( const theme of [ 'dark', 'light' ] ) {
 		const look = await drawn( box );
 		expect( look.background ).toBe( look.surface );
 		expect( look.border ).toBe( look.edge );
+		expect( look.width ).toBe( 18 );
 		// WCAG 1.4.11: the edge is all that says a box is there.
 		expect(
 			contrast( look.border, look.background )
@@ -272,12 +274,12 @@ for ( const theme of [ 'dark', 'light' ] ) {
 /*
  * In Arabic the shell's text reads at line height 1.8 (spec 121, FR-015), so a label's line is
  * taller than the box beside it. The box stays on its label's first line, at the start of the
- * line in either direction, and keeps the admin's 3px radius token (DECISIONS #462). Arabic is
+ * line in either direction, with the 4px corners its board draws (spec 133, FR-002). Arabic is
  * asked for per request by the `corex-e2e-arabic.php` fixture; without it the page is English
  * and the test says so.
  */
 for ( const arabic of [ false, true ] ) {
-	test( `a box sits on its label's first line, at the line's start, with the 3px radius (${
+	test( `a box sits on its label's first line, at the line's start, with the 4px corners (${
 		arabic ? 'Arabic, right to left' : 'English, left to right'
 	})`, async ( { page, context, baseURL } ) => {
 		if ( arabic ) {
@@ -297,13 +299,6 @@ for ( const arabic of [ false, true ] ) {
 		await expect( first ).toBeVisible();
 
 		const rows = await page.evaluate( () => {
-			const shell = document.querySelector( '.corex-admin' );
-			const probe = document.createElement( 'span' );
-			probe.style.borderRadius = 'var(--corex-admin-radius-xs)';
-			shell.append( probe );
-			const token = window.getComputedStyle( probe ).borderTopLeftRadius;
-			probe.remove();
-
 			return [
 				...document.querySelectorAll(
 					'.corex-notifications-prefs input[type="checkbox"]'
@@ -332,7 +327,6 @@ for ( const arabic of [ false, true ] ) {
 					ratio: lineHeight / parseFloat( style.fontSize ),
 					radius: window.getComputedStyle( input )
 						.borderTopLeftRadius,
-					token,
 					top: box.top - lineTop,
 					bottom: lineTop + lineHeight - box.bottom,
 					start:
@@ -347,8 +341,7 @@ for ( const arabic of [ false, true ] ) {
 		for ( const row of rows ) {
 			expect( row.direction ).toBe( arabic ? 'rtl' : 'ltr' );
 			expect( row.ratio ).toBeCloseTo( arabic ? 1.8 : 1.4, 1 );
-			expect( row.radius ).toBe( '3px' );
-			expect( row.radius ).toBe( row.token );
+			expect( row.radius ).toBe( '4px' );
 			// Inside its label's first line box, a pixel's rounding allowed.
 			expect( row.top ).toBeGreaterThanOrEqual( -1 );
 			expect( row.bottom ).toBeGreaterThanOrEqual( -1 );

@@ -10,29 +10,6 @@
 	gap: var(--corex-admin-space-lg);
 }
 
-.corex-admin .corex-email-app__tabs {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--corex-admin-space-2xs);
-	padding-block-end: var(--corex-admin-space-xs);
-	border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border);
-}
-
-.corex-admin .corex-email-app__tabs button,
-.corex-admin .corex-email-app__segmented button {
-	min-block-size: var(--corex-admin-control-height);
-	padding-inline: var(--corex-admin-space-md);
-	color: var(--corex-admin-text-muted);
-	background: transparent;
-	border: var(--corex-admin-border-width) solid transparent;
-	border-radius: var(--corex-admin-radius-sm);
-	font: inherit;
-	font-size: var(--corex-admin-font-sm);
-	font-weight: 600;
-	white-space: nowrap;
-	cursor: pointer;
-}
-
 .corex-admin .corex-email-app__stack {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr);
@@ -48,19 +25,20 @@
 	display: grid;
 	gap: var(--corex-admin-space-xs);
 	margin-block-end: var(--corex-admin-space-md);
-	padding: var(--corex-admin-space-lg);
-	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-info);
-	background: var(--corex-admin-info-soft);
+	padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);
+	background: var(--corex-admin-surface-raised);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
+	border-inline-start-width: var(--corex-admin-state-border);
+	border-inline-start-color: var(--corex-admin-info);
+	border-radius: var(--corex-admin-radius-md);
 }
 
 .corex-admin .corex-email-app__outcome.is-success {
 	border-inline-start-color: var(--corex-admin-success);
-	background: var(--corex-admin-success-soft);
 }
 
 .corex-admin .corex-email-app__outcome.is-warning {
 	border-inline-start-color: var(--corex-admin-warning);
-	background: var(--corex-admin-warning-soft);
 }
 
 .corex-admin .corex-email-app__outcome h2,
@@ -138,7 +116,7 @@
 .corex-admin .corex-email-app__metric {
 	display: grid;
 	gap: var(--corex-admin-space-sm);
-	padding: var(--corex-admin-space-lg);
+	padding: var(--corex-admin-space-card);
 }
 
 .corex-admin .corex-email-app__metric span {
@@ -153,20 +131,20 @@
 }
 
 .corex-admin .corex-email-app__notice {
-	padding: var(--corex-admin-space-md);
-	background: var(--corex-admin-info-soft);
-	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-info);
-	border-radius: var(--corex-admin-radius-sm);
+	padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);
+	background: var(--corex-admin-surface-raised);
+	border-radius: var(--corex-admin-radius-md);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
+	border-inline-start-width: var(--corex-admin-state-border);
+	border-inline-start-color: var(--corex-admin-info);
 }
 
 .corex-admin .corex-email-app__notice.is-success {
-	background: var(--corex-admin-success-soft);
-	border-color: var(--corex-admin-success);
+	border-inline-start-color: var(--corex-admin-success);
 }
 
 .corex-admin .corex-email-app__notice.is-error {
-	background: var(--corex-admin-error-soft);
-	border-color: var(--corex-admin-error);
+	border-inline-start-color: var(--corex-admin-error);
 }
 
 .corex-admin .corex-email-app__split {
@@ -180,7 +158,7 @@
 .corex-admin .corex-email-app__editor,
 .corex-admin .corex-email-app__preview-panel,
 .corex-admin .corex-email-app__table-card {
-	padding: var(--corex-admin-space-lg);
+	padding: var(--corex-admin-space-card);
 }
 
 .corex-admin .corex-email-app__compact-form,
@@ -213,22 +191,13 @@
 .corex-admin .corex-email-app input:not([type="checkbox"]),
 .corex-admin .corex-email-app textarea {
 	inline-size: 100%;
-	min-block-size: var(--corex-admin-control-height);
 	margin: 0;
-	padding: var(--corex-admin-space-sm);
-	color: var(--corex-admin-text);
-	background: var(--corex-admin-surface-raised);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
-	border-radius: var(--corex-admin-radius-sm);
-	font: inherit;
-	font-weight: 400;
 }
 
 .corex-admin .corex-email-app textarea {
 	min-block-size: calc(var(--corex-admin-control-height) * 4);
 	resize: vertical;
 	font-family: var(--corex-admin-font-mono);
-	font-size: var(--corex-admin-font-sm);
 }
 
 .corex-admin .corex-email-app__field-error {
@@ -259,7 +228,7 @@
 }
 
 .corex-admin .corex-email-app code {
-	color: var(--corex-admin-action-hover);
+	color: var(--corex-admin-link);
 	font-family: var(--corex-admin-font-mono);
 	font-size: var(--corex-admin-font-xs);
 }
@@ -289,14 +258,17 @@
 	border-radius: var(--corex-admin-radius-sm);
 }
 
+/* One fact under another: side by side, a long name runs into the next. */
 .corex-admin .corex-email-app__list > li > button {
+	grid-template-columns: minmax(0, 1fr);
+	justify-items: start;
 	cursor: pointer;
 }
 
 .corex-admin .corex-email-app__list > li > button:hover,
 .corex-admin .corex-email-app__list > li > button.is-active {
-	background: var(--corex-admin-surface-raised);
-	border-color: var(--corex-admin-action);
+	background: var(--corex-admin-surface-alt);
+	border-color: var(--corex-admin-chart);
 }
 
 .corex-admin .corex-email-app__asset-meta {
@@ -321,25 +293,6 @@
 
 .corex-admin .corex-email-app__badge {
 	align-self: start;
-	padding: var(--corex-admin-space-2xs) var(--corex-admin-space-xs);
-	color: var(--corex-admin-info);
-	background: var(--corex-admin-info-soft);
-	border-radius: var(--corex-admin-radius-pill);
-	font-family: var(--corex-admin-font-mono);
-	font-size: var(--corex-admin-font-xs);
-	text-transform: uppercase;
-}
-
-.corex-admin .corex-email-app__badge.is-sent,
-.corex-admin .corex-email-app__badge.is-captured {
-	color: var(--corex-admin-success);
-	background: var(--corex-admin-success-soft);
-}
-
-.corex-admin .corex-email-app__badge.is-failed,
-.corex-admin .corex-email-app__badge.is-rejected {
-	color: var(--corex-admin-error);
-	background: var(--corex-admin-error-soft);
 }
 
 .corex-admin .corex-email-app__preview-panel > header {
@@ -352,11 +305,6 @@
 
 .corex-admin .corex-email-app__preview-panel > header p {
 	color: var(--corex-admin-text-muted);
-}
-
-.corex-admin .corex-email-app__segmented {
-	display: flex;
-	gap: var(--corex-admin-space-2xs);
 }
 
 .corex-admin .corex-email-app__preview-frame {
@@ -380,7 +328,7 @@
 
 .corex-admin .corex-email-app__plain {
 	min-block-size: calc(var(--corex-admin-control-height) * 4);
-	padding: var(--corex-admin-space-lg);
+	padding: var(--corex-admin-space-card);
 	overflow: auto;
 	color: var(--corex-admin-text);
 	background: var(--corex-admin-surface-raised);
@@ -545,30 +493,6 @@
 	border-radius: var(--corex-admin-radius-md);
 }
 
-/* stylelint-disable no-descending-specificity --
- * Disjoint tab/list button states share the button terminal. */
-.corex-admin .corex-email-app__tabs button:hover,
-.corex-admin .corex-email-app__segmented button:hover {
-	color: var(--corex-admin-text);
-	background: var(--corex-admin-surface-raised);
-}
-
-.corex-admin .corex-email-app__tabs button.is-active,
-.corex-admin .corex-email-app__segmented button.is-active {
-	color: var(--corex-admin-action);
-	background: var(--corex-admin-action-subtle);
-	border-color: var(--corex-admin-action);
-}
-
-.corex-admin .corex-email-app button:focus-visible,
-.corex-admin .corex-email-app input:focus-visible,
-.corex-admin .corex-email-app textarea:focus-visible {
-	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
-	outline-offset: var(--corex-admin-focus-offset);
-	box-shadow: none;
-}
-/* stylelint-enable no-descending-specificity */
-
 @media (max-width: 960px) { /* corex-token-allow: responsive breakpoint */
 	.corex-admin .corex-email-app__metrics {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -583,6 +507,11 @@
 	.corex-admin .corex-email-app__tabs {
 		flex-wrap: nowrap;
 		overflow-x: auto;
+	}
+
+	/* A row that scrolls cuts what hangs over its edge, the focus ring too. */
+	.corex-admin .corex-email-app__tabs button {
+		margin-block-end: 0;
 	}
 
 	.corex-admin .corex-email-app__metrics,

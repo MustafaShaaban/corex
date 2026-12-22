@@ -704,7 +704,16 @@ function deleteAccessRequestsFiledSince( login, afterId ) {
 	);
 }
 
+/**
+ * A card's inner space: less on a phone (design/handoffs/admin-redesign.md, "Card").
+ *
+ * @param {number} width The window's width.
+ * @return {number} The space in pixels.
+ */
+const cardSpaceAt = ( width ) => ( width <= 782 ? 16 : 20 );
+
 module.exports = {
+	cardSpaceAt,
 	collectConsoleErrors,
 	contrast,
 	deleteAccessRequests,

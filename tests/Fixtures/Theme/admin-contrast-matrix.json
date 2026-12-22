@@ -1,5 +1,5 @@
 {
-    "description": "Contrast pairs of the CoreX admin tokens (plugins/corex-core/assets/css/corex-admin-tokens.css), dark and light (spec 116, US-NFR-01). A pair below its threshold fails unless it is a known failure; a known failure that passes fails too, so the list only shrinks.",
+    "description": "Contrast pairs of the CoreX admin tokens (plugins/corex-core/assets/css/corex-admin-tokens.css), dark and light (spec 116, US-NFR-01). A pair below its threshold fails unless it is a known failure; a known failure that passes fails too, so the list only shrinks. Brass is a ground and never an ink, so no pair has the action colour as its foreground (spec 133, FR-004).",
     "pairs": [
         {
             "id": "admin-dark-text-on-canvas",
@@ -608,86 +608,327 @@
             "background": "shell",
             "kind": "focus",
             "threshold": 3.0
+        },
+        {
+            "id": "admin-dark-link-hover-on-canvas",
+            "mode": "dark",
+            "foreground": "link-hover",
+            "background": "canvas",
+            "kind": "normal-text",
+            "threshold": 4.5
+        },
+        {
+            "id": "admin-dark-link-hover-on-surface-alt",
+            "mode": "dark",
+            "foreground": "link-hover",
+            "background": "surface-alt",
+            "kind": "normal-text",
+            "threshold": 4.5
+        },
+        {
+            "id": "admin-dark-link-hover-on-surface-raised",
+            "mode": "dark",
+            "foreground": "link-hover",
+            "background": "surface-raised",
+            "kind": "normal-text",
+            "threshold": 4.5
+        },
+        {
+            "id": "admin-dark-link-hover-on-shell",
+            "mode": "dark",
+            "foreground": "link-hover",
+            "background": "shell",
+            "kind": "normal-text",
+            "threshold": 4.5
+        },
+        {
+            "id": "admin-dark-field-edge-on-canvas",
+            "mode": "dark",
+            "foreground": "field-edge",
+            "background": "canvas",
+            "kind": "non-text",
+            "threshold": 3.0
+        },
+        {
+            "id": "admin-dark-field-edge-on-surface-alt",
+            "mode": "dark",
+            "foreground": "field-edge",
+            "background": "surface-alt",
+            "kind": "non-text",
+            "threshold": 3.0
+        },
+        {
+            "id": "admin-dark-field-edge-on-surface-raised",
+            "mode": "dark",
+            "foreground": "field-edge",
+            "background": "surface-raised",
+            "kind": "non-text",
+            "threshold": 3.0
+        },
+        {
+            "id": "admin-dark-chart-on-canvas",
+            "mode": "dark",
+            "foreground": "chart",
+            "background": "canvas",
+            "kind": "non-text",
+            "threshold": 3.0
+        },
+        {
+            "id": "admin-dark-chart-on-surface-alt",
+            "mode": "dark",
+            "foreground": "chart",
+            "background": "surface-alt",
+            "kind": "non-text",
+            "threshold": 3.0
+        },
+        {
+            "id": "admin-dark-chart-on-surface-raised",
+            "mode": "dark",
+            "foreground": "chart",
+            "background": "surface-raised",
+            "kind": "non-text",
+            "threshold": 3.0
+        },
+        {
+            "id": "admin-dark-chart-on-track",
+            "mode": "dark",
+            "foreground": "chart",
+            "background": "track",
+            "kind": "non-text",
+            "threshold": 3.0
+        },
+        {
+            "id": "admin-dark-rail-text-on-rail",
+            "mode": "dark",
+            "foreground": "rail-text",
+            "background": "rail",
+            "kind": "normal-text",
+            "threshold": 4.5
+        },
+        {
+            "id": "admin-dark-rail-text-on-rail-on",
+            "mode": "dark",
+            "foreground": "rail-text",
+            "background": "rail-on",
+            "kind": "normal-text",
+            "threshold": 4.5
+        },
+        {
+            "id": "admin-dark-rail-strong-on-rail",
+            "mode": "dark",
+            "foreground": "rail-strong",
+            "background": "rail",
+            "kind": "normal-text",
+            "threshold": 4.5
+        },
+        {
+            "id": "admin-dark-rail-strong-on-rail-on",
+            "mode": "dark",
+            "foreground": "rail-strong",
+            "background": "rail-on",
+            "kind": "normal-text",
+            "threshold": 4.5
+        },
+        {
+            "id": "admin-dark-rail-link-on-rail",
+            "mode": "dark",
+            "foreground": "rail-link",
+            "background": "rail",
+            "kind": "normal-text",
+            "threshold": 4.5
+        },
+        {
+            "id": "admin-dark-rail-link-on-rail-on",
+            "mode": "dark",
+            "foreground": "rail-link",
+            "background": "rail-on",
+            "kind": "normal-text",
+            "threshold": 4.5
+        },
+        {
+            "id": "admin-dark-rail-label-on-rail",
+            "mode": "dark",
+            "foreground": "rail-label",
+            "background": "rail",
+            "kind": "normal-text",
+            "threshold": 4.5
+        },
+        {
+            "id": "admin-dark-rail-focus-on-rail",
+            "mode": "dark",
+            "foreground": "rail-focus",
+            "background": "rail",
+            "kind": "focus",
+            "threshold": 3.0
+        },
+        {
+            "id": "admin-dark-rail-focus-on-rail-on",
+            "mode": "dark",
+            "foreground": "rail-focus",
+            "background": "rail-on",
+            "kind": "focus",
+            "threshold": 3.0
+        },
+        {
+            "id": "admin-light-link-hover-on-canvas",
+            "mode": "light",
+            "foreground": "link-hover",
+            "background": "canvas",
+            "kind": "normal-text",
+            "threshold": 4.5
+        },
+        {
+            "id": "admin-light-link-hover-on-surface-alt",
+            "mode": "light",
+            "foreground": "link-hover",
+            "background": "surface-alt",
+            "kind": "normal-text",
+            "threshold": 4.5
+        },
+        {
+            "id": "admin-light-link-hover-on-surface-raised",
+            "mode": "light",
+            "foreground": "link-hover",
+            "background": "surface-raised",
+            "kind": "normal-text",
+            "threshold": 4.5
+        },
+        {
+            "id": "admin-light-link-hover-on-shell",
+            "mode": "light",
+            "foreground": "link-hover",
+            "background": "shell",
+            "kind": "normal-text",
+            "threshold": 4.5
+        },
+        {
+            "id": "admin-light-field-edge-on-canvas",
+            "mode": "light",
+            "foreground": "field-edge",
+            "background": "canvas",
+            "kind": "non-text",
+            "threshold": 3.0
+        },
+        {
+            "id": "admin-light-field-edge-on-surface-alt",
+            "mode": "light",
+            "foreground": "field-edge",
+            "background": "surface-alt",
+            "kind": "non-text",
+            "threshold": 3.0
+        },
+        {
+            "id": "admin-light-field-edge-on-surface-raised",
+            "mode": "light",
+            "foreground": "field-edge",
+            "background": "surface-raised",
+            "kind": "non-text",
+            "threshold": 3.0
+        },
+        {
+            "id": "admin-light-chart-on-canvas",
+            "mode": "light",
+            "foreground": "chart",
+            "background": "canvas",
+            "kind": "non-text",
+            "threshold": 3.0
+        },
+        {
+            "id": "admin-light-chart-on-surface-alt",
+            "mode": "light",
+            "foreground": "chart",
+            "background": "surface-alt",
+            "kind": "non-text",
+            "threshold": 3.0
+        },
+        {
+            "id": "admin-light-chart-on-surface-raised",
+            "mode": "light",
+            "foreground": "chart",
+            "background": "surface-raised",
+            "kind": "non-text",
+            "threshold": 3.0
+        },
+        {
+            "id": "admin-light-chart-on-track",
+            "mode": "light",
+            "foreground": "chart",
+            "background": "track",
+            "kind": "non-text",
+            "threshold": 3.0
+        },
+        {
+            "id": "admin-light-rail-text-on-rail",
+            "mode": "light",
+            "foreground": "rail-text",
+            "background": "rail",
+            "kind": "normal-text",
+            "threshold": 4.5
+        },
+        {
+            "id": "admin-light-rail-text-on-rail-on",
+            "mode": "light",
+            "foreground": "rail-text",
+            "background": "rail-on",
+            "kind": "normal-text",
+            "threshold": 4.5
+        },
+        {
+            "id": "admin-light-rail-strong-on-rail",
+            "mode": "light",
+            "foreground": "rail-strong",
+            "background": "rail",
+            "kind": "normal-text",
+            "threshold": 4.5
+        },
+        {
+            "id": "admin-light-rail-strong-on-rail-on",
+            "mode": "light",
+            "foreground": "rail-strong",
+            "background": "rail-on",
+            "kind": "normal-text",
+            "threshold": 4.5
+        },
+        {
+            "id": "admin-light-rail-link-on-rail",
+            "mode": "light",
+            "foreground": "rail-link",
+            "background": "rail",
+            "kind": "normal-text",
+            "threshold": 4.5
+        },
+        {
+            "id": "admin-light-rail-link-on-rail-on",
+            "mode": "light",
+            "foreground": "rail-link",
+            "background": "rail-on",
+            "kind": "normal-text",
+            "threshold": 4.5
+        },
+        {
+            "id": "admin-light-rail-label-on-rail",
+            "mode": "light",
+            "foreground": "rail-label",
+            "background": "rail",
+            "kind": "normal-text",
+            "threshold": 4.5
+        },
+        {
+            "id": "admin-light-rail-focus-on-rail",
+            "mode": "light",
+            "foreground": "rail-focus",
+            "background": "rail",
+            "kind": "focus",
+            "threshold": 3.0
+        },
+        {
+            "id": "admin-light-rail-focus-on-rail-on",
+            "mode": "light",
+            "foreground": "rail-focus",
+            "background": "rail-on",
+            "kind": "focus",
+            "threshold": 3.0
         }
     ],
-    "knownFailures": [
-        {
-            "id": "admin-dark-text-subtle-on-canvas",
-            "since": "2026-10-21",
-            "story": "US-BRD-02",
-            "note": "text-subtle is used as a text colour (63 rules); it is below 4.5:1 on every admin surface."
-        },
-        {
-            "id": "admin-dark-text-subtle-on-surface-alt",
-            "since": "2026-10-21",
-            "story": "US-BRD-02",
-            "note": "text-subtle is used as a text colour (63 rules); it is below 4.5:1 on every admin surface."
-        },
-        {
-            "id": "admin-dark-text-subtle-on-surface-raised",
-            "since": "2026-10-21",
-            "story": "US-BRD-02",
-            "note": "text-subtle is used as a text colour (63 rules); it is below 4.5:1 on every admin surface."
-        },
-        {
-            "id": "admin-dark-text-subtle-on-shell",
-            "since": "2026-10-21",
-            "story": "US-BRD-02",
-            "note": "text-subtle is used as a text colour (63 rules); it is below 4.5:1 on every admin surface."
-        },
-        {
-            "id": "admin-light-text-subtle-on-canvas",
-            "since": "2026-10-21",
-            "story": "US-BRD-02",
-            "note": "text-subtle is used as a text colour (63 rules); it is below 4.5:1 on every admin surface."
-        },
-        {
-            "id": "admin-light-text-subtle-on-surface-alt",
-            "since": "2026-10-21",
-            "story": "US-BRD-02",
-            "note": "text-subtle is used as a text colour (63 rules); it is below 4.5:1 on every admin surface."
-        },
-        {
-            "id": "admin-light-text-subtle-on-surface-raised",
-            "since": "2026-10-21",
-            "story": "US-BRD-02",
-            "note": "text-subtle is used as a text colour (63 rules); it is below 4.5:1 on every admin surface."
-        },
-        {
-            "id": "admin-light-text-subtle-on-shell",
-            "since": "2026-10-21",
-            "story": "US-BRD-02",
-            "note": "text-subtle is used as a text colour (63 rules); it is below 4.5:1 on every admin surface."
-        },
-        {
-            "id": "admin-light-success-on-canvas",
-            "since": "2026-10-21",
-            "story": "US-BRD-02",
-            "note": "The light success colour is used for text and is below 4.5:1."
-        },
-        {
-            "id": "admin-light-success-on-surface-alt",
-            "since": "2026-10-21",
-            "story": "US-BRD-02",
-            "note": "The light success colour is used for text and is below 4.5:1."
-        },
-        {
-            "id": "admin-light-success-on-surface-raised",
-            "since": "2026-10-21",
-            "story": "US-BRD-02",
-            "note": "The light success colour is used for text and is below 4.5:1."
-        },
-        {
-            "id": "admin-light-success-on-shell",
-            "since": "2026-10-21",
-            "story": "US-BRD-02",
-            "note": "The light success colour is used for text and is below 4.5:1."
-        },
-        {
-            "id": "admin-light-action-ink-on-action",
-            "since": "2026-10-21",
-            "story": "US-BRD-02",
-            "note": "A primary button label in the light appearance: white on the light action colour is 3.35:1."
-        }
-    ]
+    "knownFailures": []
 }
