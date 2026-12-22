@@ -66,8 +66,8 @@ Named as the tokens of FR-084:
 ## Contrast
 
 Reveal's start state has the lowest contrast, and a person can rest on it: a block's top may show at the foot of
-the screen before it has come up by 15%. So the start state holds 4.5:1 for the kit's soft text, label and full ink. The lowest are
-the soft text on the quiet band in the light theme (4.54:1; 4.92:1 on white) and the soft text on a card in the dark
+the screen before it has come up by 15%. So the start state holds 4.5:1 for the kit's soft text, label and full
+ink. The lowest are the soft text on the quiet band in the light theme (4.54:1; 4.92:1 on white) and the soft text on a card in the dark
 (5.34:1). At 60% the soft text on white would be 2.62:1 until it moves. Computed from the token values.
 
 ## Right to left and dark theme
