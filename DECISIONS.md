@@ -24220,6 +24220,27 @@ to the wave's session. It replaces the go he gave earlier that day for publishin
 **Why:** a release would make the whole revamp public as the latest version before those four are answered, and the
 Blackstone site does not need them answered: it starts in English and holds no records yet.
 
+## #765 -- The second set of 2026-12-22 dependency advisories: `domutils` and `postcss-selector-parser`, closed by overrides
+
+**Date:** 2026-12-22. **Policy:** `SECURITY.md`, "Dependency advisories"; spec 056's order (fix what is compatible,
+bound the rest). **Decided:** by the waves 2 and 3 planning session, after the check went red on #579 and #580.
+
+- **What failed.** Six advisories published that evening. Five on `domutils`, fixed in 4.1.0: GHSA-42h4-gpjh-8xhf (high),
+  GHSA-qx47-vpjg-465w, GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj and GHSA-pvqx-4ghw-x6gp. One on
+  `postcss-selector-parser`, fixed in 7.1.8: GHSA-67xj-gfww-g738. All are slow or deep recursion on crafted input. Both
+  npm trees held both packages, which only the builds and the linter use.
+- **Fixed, not bounded.** `"domutils": "^4.1.0"` is a new override in both `package.json` files, beside #743's `css-what`.
+  The override that was there for `postcss-selector-parser` moves from `^7.1.6` to `^7.1.8`. The locks take 4.1.2 and 7.2.1,
+  with the newer `dom-serializer`, `domhandler`, `domelementtype` and `entities` that `domutils` 4 asks for.
+- **`domutils` 4 is an ES module** that `css-select` 5 loads with `require()`, which Node 22 (CI, and the root's `engines`)
+  allows, as #743 found for `css-what`. No `css-select` that `svgo` accepts asks for it yet.
+- **Measured** (Node 24) with the old and the new versions side by side, on this repository's 71 SVG and 42 CSS files: `svgo` 3.3.5
+  and 4.1.0, the CSS modules plugins of `css-loader`, `postcss-nested` and `stylelint` gave identical results. `cssnano` 6.1.2
+  differed in three rules of one file, `theme/assets/css/corex-navigation.css`: a line break between two parts of a
+  selector is now printed as a space, which means the same and is the same size.
+- **Not run locally: the full builds.** The disk had under 4 GB free; CI installs from the locks and builds.
+- **When to remove the `domutils` override:** once `svgo` takes a `css-select` that asks for `domutils` 4.1.0 or later.
+
 ## #766 -- Spec 136: the owner approves the accordion picture as drawn, and a client theme may hide it on an open item
 
 **Date:** 2026-12-22. **Decided:** the approval by the owner, in the coordinating session; the theme point by the waves 2 and
