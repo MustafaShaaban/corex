@@ -16,11 +16,11 @@ programme; DECISIONS #761.
 Seven boards: the bar over a light and a dark part, the row under the header, the dark theme with the keyboard focus, the
 phone's button closed and open, Arabic, and the choices drawn both ways.
 
-- **A bar 24px above the foot of the screen,** centred, 62px tall, its links 44px tall. Its ground is solid: graphite on a
+- **A bar 24px above the foot of the screen,** centred, 62px tall, its links 44px tall (`offset`, `itemHeight`, `padding`). Its ground is solid: graphite on a
   light page, light on a dark page. A thin line keeps its edge on a dark part.
 - **The part being read** has the opposite ground. Hover is a lighter ground; the focus is a ring inside the link.
 - **Names that do not fit** turn the bar into one button with the current part's name. Its list opens above it.
-- **The other place** is a row under the header, 52px tall, with a 3px brass line under the current part.
+- **The other place** is a row under the header, 52px tall, with a 3px brass line under the current part (`rowHeight`, `rowMark`).
 
 ## What the owner chooses
 

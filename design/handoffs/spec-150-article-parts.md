@@ -16,10 +16,10 @@ programme; DECISIONS #761 and #762.
 Five boards: the list beside the text with the author box after it, the phone with the list closed, open in the dark theme
 and open in Arabic, and the choices drawn both ways.
 
-- **The contents list** is made from the article's own headings. Beside the text it is a thin line with a 3px brass mark at
+- **The contents list** is made from the article's own headings. Beside the text it is a thin line with a 3px brass mark (`lineMark`) at
   the heading being read, which is also darker and bolder.
-- **On a phone** it is one closed line, 48px tall, above the text. It opens in place; its links are 44px tall.
-- **The author box** is a quiet grey box: a round 64px picture, the name, the job title, a short text and the links. What an
+- **On a phone** it is one closed line, 48px tall (`foldedHeight`), above the text. It opens in place; its links are 44px tall.
+- **The author box** is a quiet grey box: a round 64px picture (`pictureSize`), the name, the job title, a short text and the links. What an
   author does not have is left out.
 
 ## What the owner chooses

@@ -19,8 +19,8 @@ its headings and a word about who wrote it. CoreX's trail prints Home and the ti
 ### What was measured (`main` at `fd8ce54c`, WordPress 7.1.3, 2026-12-22)
 
 - `BreadcrumbsRenderer.php` prints Home and `get_the_title()`. It knows no parent, archive, search or missing page.
-- WordPress 7.0 has its own block, `core/breadcrumbs`. Its trail was run for a page, a post, three archives, a search
-  and a missing page. It gives the parent pages, the posts page, the category with its parents, the archive's plain
+- WordPress 7.0 has its own block, `core/breadcrumbs`. Its trail was run for a page, a post, an entry of another type,
+  three archives, a search and a missing page. It gives the parent pages, the posts page, the category with its parents, the archive's plain
   name, "Page not found" and a page number, and passes the steps through the filter `block_core_breadcrumbs_items`.
   Three things in it are wrong for us:
   - a parent that is a draft is listed, with a link;
@@ -151,11 +151,15 @@ a bar at the foot of the screen, with the part being read marked.
 - **FR-002**: The service MUST take its steps from WordPress: it renders `core/breadcrumbs` for the queried object and
   reads the steps from `block_core_breadcrumbs_items`. It MUST NOT change a `core/breadcrumbs` block that a site placed
   itself.
-- **FR-003**: It MUST then correct them, matching a step to its page or term by its address:
+- **FR-003**: It MUST then correct them. The service knows the request's own chain: the queried entry or term, its ancestors, the
+  posts page and the chosen term. It walks WordPress's steps beside that chain, the current step first, and uses the address
+  only to confirm a pair: the current step has none, and two steps may share one. A step it cannot pair is left as WordPress
+  gave it. The corrections:
   1. leave out a parent that is not publicly viewable;
   2. add the posts page, when one is set, before a category, tag, author or date archive, and a post type's archive before
      an archive of a taxonomy that belongs to that type alone;
-  3. put in each page's breadcrumb name (FR-010) and take away the address of a page set not to be linked (FR-011).
+  3. from slice 2, put in each page's breadcrumb name (FR-010) and take away the address of a page set not to be linked
+     (FR-011).
 - **FR-004**: `corex/breadcrumbs` MUST have one setting, "Show the category", on by default. Off leaves out the term steps
   of an entry. An archive of terms keeps its own.
 - **FR-005**: The filter `corex_breadcrumb_steps` MUST receive the finished steps, each with its label, its address or
@@ -168,10 +172,14 @@ a bar at the foot of the screen, with the part being read marked.
 - **FR-008**: With no SEO plugin active, the first trail on a page MUST be followed by one
   `<script type="application/ld+json">` holding a `BreadcrumbList`: the steps that have an address, with absolute
   addresses, then the current step, numbered from 1. A step with no address is left out, because a list item other than the
-  last needs one. There is none on the home page, search results, a missing page, in the editor or in a feed.
-- **FR-009**: CoreX MUST print no such data when Yoast SEO, Rank Math, All in One SEO or SEOPress is active (found by the
-  constant each one defines), or when the filter `corex_breadcrumb_data` returns false. Spec 144's add-on takes the steps
-  from FR-001 and uses that filter when it prints them in its own graph.
+  last needs one. There is none on the home page, search results, a missing page, in the editor or in a feed. A name is the
+  step's plain text: tags removed and entities decoded. The whole is encoded by `wp_json_encode()` with `JSON_HEX_TAG` and
+  `JSON_HEX_AMP` and without `JSON_UNESCAPED_SLASHES`, because a title or a site's own step may hold `</script>`. A test MUST
+  cover a title with `</script>`, an ampersand and a curly quote.
+- **FR-009**: CoreX MUST print no such data by default when Yoast SEO, Rank Math, All in One SEO or SEOPress is active (found by the
+  constant each one defines). The filter `corex_breadcrumb_data` receives that default and decides either way, because a site
+  may have such a plugin with its breadcrumbs off. Spec 144's add-on takes the steps from FR-001 and answers false when it
+  prints them in its own graph.
 
 ### The breadcrumb name (G-058, #763)
 
@@ -179,9 +187,11 @@ a bar at the foot of the screen, with the part being read marked.
   with "Breadcrumb name": plain text, optional, described as "Used in breadcrumbs. Leave it empty to use the title."
 - **FR-011**: The panel MUST have "Link this page in breadcrumbs", on by default, described as "Turn it off for a page that
   only groups other pages."
-- **FR-012**: Both MUST save on a post type without `custom-fields` support, be saved only by someone who may edit that
-  entry, be cleaned as plain text on the server, and be offered to translation plugins as fields to translate (the name)
-  and to copy (the link). They MUST be deleted with the entry.
+- **FR-012**: Both MUST be kept as post meta (`_corex_breadcrumb_name`, `_corex_breadcrumb_unlinked`) and reach the editor through one
+  REST field made with `register_rest_field()`, not through `custom-fields` support: adding that support to a type would show
+  its other REST meta too. The field is written only by someone who may edit that entry, and the name is cleaned as plain text
+  on the server. They MUST be deleted with the entry. A `wpml-config.xml` in the add-on, which Polylang also reads, says to
+  translate the name and copy the other.
 
 ### Section navigation (G-015, #761)
 
@@ -196,52 +206,73 @@ a bar at the foot of the screen, with the part being read marked.
   the default; Do not show).
 - **FR-023**: It MUST be a `nav` with a name an editor can change ("On this page" by default) and plain links. The part
   being read has `aria-current="location"` and nothing else has it.
-- **FR-024**: A part is being read while the reading line is inside it. The line stands at a share of the free height
-  between a sticky header and the bar (`readingLine`). Between two listed parts nothing is marked.
-- **FR-025**: With "While its parts are read", the bar MUST show from the moment the first listed part reaches the reading
-  line until the last listed part has passed it. While it is away it is not focusable. It MUST NOT go away while the focus
-  is inside it.
+- **FR-024**: A part is being read while the reading line is inside it. The line stands at a share (`readingLine`) of the free height
+  between what is fixed at the top of the window and the bar. What is fixed at the top is one property, the token `pageTop`,
+  0 by default: a theme with a sticky header sets it to the header's height, and CoreX's own theme does. Between two listed
+  parts nothing is marked.
+- **FR-025**: With "While its parts are read", the bar MUST show from the moment the first listed part reaches the reading line until
+  the last listed part has passed it. While it is away its links stay in the page for the keyboard and a screen reader, and it
+  shows as soon as the focus enters it, so nobody loses what a page without scripts gives them.
 - **FR-026**: When the names do not fit on one line in the space there is, whatever the screen, the bar MUST become one
   button with the current part's name (its own name when none is current), or not show, by the setting. The button has
   `aria-expanded`. Its list opens above it (below it under the header), closes on a choice, on Escape and on a press
   outside, and gives the focus back to the button on Escape.
 - **FR-027**: "Under the header" MUST be a row where the editor put the block, which then stays below a sticky header or at
   the top of the window.
-- **FR-028**: Choosing a link MUST use the browser's own move to the anchor, so the address changes and Back works. The part
-  lands clear of a sticky header and of a row under it. CoreX adds no gliding of its own under reduced motion.
-- **FR-029**: While the bar floats, the page MUST have `scroll-padding-block-end` of the bar's height, its offset and a
-  gap, so no focused control is hidden by it (WCAG 2.4.11).
+- **FR-028**: Choosing a link MUST use the browser's own move to the anchor, so the address changes and Back works. The part lands below
+  `pageTop` and below a row under the header (`scroll-margin-block-start` on the listed parts). The next press of Tab MUST go
+  on from that part in the three browsers; where a browser does not do so, the script moves the focus. CoreX adds no gliding
+  of its own under reduced motion.
+- **FR-029**: While the bar floats, the page MUST have `scroll-padding-block-end` of the bar's height, its offset and a gap, so no
+  focused control is hidden by it (WCAG 2.4.11). The height changes when a name takes two lines and when the bar turns into a
+  button, so the script writes the measured height to a property; the tokens' sum stands until then. A test MUST cover a name
+  on two lines.
 - **FR-030**: Text in the bar MUST be at least 4.5 to 1 and the current part's ground at least 3 to 1 against the bar. The
   default bar is opaque, so what is under it does not matter. The docs MUST give the rule for a client theme that makes the
   bar translucent: mix its ground over white and over black, and both results must pass. A blur does not count.
-- **FR-031**: A link whose anchor is not in the page's content MUST NOT show, with and without scripts. Fewer than two links
-  left means no `nav` at all.
-- **FR-032**: With scripts off the block MUST be a plain wrapping row of links in the flow of the page. With scripts on, the
-  floating place MUST take no room in the page from the first paint, so nothing jumps.
+- **FR-031**: A link whose anchor is not on the page MUST NOT show. The server looks in the parsed blocks of the entry, with synced
+  patterns resolved: the anchor setting and the id in a block's saved markup. It cannot see a part that comes from a template,
+  a template part or a block that prints its own anchors (a list grouped by year, spec 149). So when the section navigation
+  stands outside the entry, or the entry holds a block that declares anchors of its own, every link is printed, and the script
+  takes away the ones that lead nowhere. Fewer than two links left means no `nav` at all.
+- **FR-032**: With scripts off the block MUST be a plain wrapping row of links in the flow of the page. Where the browser says scripts
+  are on (`@media (scripting: enabled)`), CSS alone floats the bar from the first paint, so nothing jumps, and keeps it clear
+  until the script has said whether it shows. When the script has not said so within two seconds, the bar shows and stays: a
+  script that failed never takes the links away.
 - **FR-033**: It is not printed. It stands below dialogs and the phone menu.
 - **FR-034**: In the editor's canvas the floating bar is drawn in the flow, with a line that says where it will stand.
 - **FR-035**: The names in the button and in the list MUST go on to a second line rather than be cut.
 - **FR-036**: Moving in and out is a fade, with no movement, and none under reduced motion.
-- **FR-037**: At 320, 375 and 1280px the bar MUST NOT overlap the Assistant's button when both are on the page.
+- **FR-037**: At 320, 375 and 1280px the bar MUST NOT overlap the Assistant's button when both are on the page. The bar yields: it reads
+  one property, the room kept free at the end of the screen's foot (0 by default), stays centred while it fits beside that
+  room, and otherwise moves towards the start and turns into its button. The Assistant only sets the property. The rule
+  belongs to corex-ui, and another fixed button can set the same property.
 
 ### The contents list (G-017, #761)
 
-- **FR-040**: A block `corex/contents-list` MUST list the second-level headings of the entry it stands in, in order, each a
-  link to its heading. Its title is typed in place ("On this page" by default).
+- **FR-040**: A block `corex/contents-list` MUST list the second-level headings of the entry it stands in, in order, each a link to its
+  heading. They are the `core/heading` blocks of level 2 in the entry's parsed blocks, at any depth, with synced patterns
+  resolved; the entry is never rendered a second time to find them. A heading that a block prints itself, or that is typed in a
+  Classic or Custom HTML block, is not listed, and the block's help says so. The list's title is typed in place ("On this
+  page" by default).
 - **FR-041**: It MUST print nothing with fewer than three headings. The number is a setting ("At least").
-- **FR-042**: A heading keeps the anchor an editor gave it. One without gets an id made from its words, unique on the page
-  and the same on every view, added when the page is drawn and never written to the content. Ids are added only on a page
-  that has a contents list.
+- **FR-042**: A heading keeps the anchor an editor gave it. One without gets an id when the heading block is drawn, made from its
+  words with the prefix `section-`, so it cannot meet an id of the template, unique on the page and the same on every view. It
+  is never written to the content. Ids are added only on a page that has a contents list.
 - **FR-043**: The block MUST stand before the text in the page's order, which is also the order a screen reader and a phone
   need. A layout places it beside the text with a grid. In a template where it comes after the text, it lists only the
   headings that already have an anchor, and the editor says why.
-- **FR-044**: From `wideWidth` up it MUST show open and stay in view beside the text, scrolling inside itself when it is
-  taller than the window. Below, it MUST be one closed line that opens in place, with and without scripts.
+- **FR-044**: From `wideWidth` up it MUST show open and stay in view beside the text, scrolling inside itself when it is taller than the
+  window. Below, it MUST be one closed line that opens in place, with and without scripts. It is one `details` element. On a
+  wide screen CSS shows its content from the first paint, and the script sets it open and takes its title out of the keyboard's
+  path, so a screen reader does not hear "collapsed" over a list that shows. With scripts off on a wide screen that word is
+  heard and the title stays a stop that does nothing visible: accepted, because the list is there.
 - **FR-045**: The heading being read MUST be marked by the same script and rule as FR-023 and FR-024.
-- **FR-046**: "Show the minutes left", off by default, MUST show the minutes left under the title: the entry's words at the
-  speed `core/post-time-to-read` uses, for the share of the text still below the reading line, rounded up, never below 1.
-  The server prints the words for each number, with `_n()`, so plurals are right in every language. Changes are not
-  announced. With scripts off it does not show.
+- **FR-046**: "Show the minutes left", off by default, MUST show the minutes left under the title: the words of the entry still below
+  the reading line, worked out as `core/post-time-to-read` works out one number (the same speed, the same rounding, never below
+  1), so at the top of the text the two agree when that block shows one number and not a range. The server prints the words for
+  each number, with `_n()`, so plurals are right in every language. Changes are not announced. With scripts off it does not
+  show.
 - **FR-047**: It MUST NOT show in the content of a password-protected entry before the password is given, and MUST NOT
   list headings from outside the entry's own content.
 
@@ -269,11 +300,14 @@ a bar at the foot of the screen, with the part being read marked.
 ### Pictures and copyright (G-016, G-019)
 
 - **FR-070**: `corex/gallery` and `corex/team` MUST save a library picture's id with its address and print it with
-  `wp_get_attachment_image()`, keeping today's classes, alternative text and lazy loading, and still passing through the
-  filter `corex_media_optimize_image`. A picture saved without an id prints as today, until it is picked again.
-- **FR-071**: `corex/copyright` MUST have its sentence typed in place, with links and bold, and a button that inserts the
-  year. The year is worked out when the page is drawn, in the site's time zone. An empty sentence prints today's words, so
-  no saved footer changes.
+  `wp_get_attachment_image()`, with `sizes` worked out from the block's columns, keeping today's classes, alternative text and
+  lazy loading, and still passing through the filter `corex_media_optimize_image`. As the hero does (`HeroImage.php`), it MUST
+  first check with `wp_image_file_matches_image_meta()` that the id is that picture: an imported id may be another one. A
+  picture saved without an id, or with one that does not match, prints as today, until it is picked again. The gallery's editor
+  is still pending (G-003), so slice 7 brings it to the editor standard too.
+- **FR-071**: `corex/copyright` MUST have its sentence typed in place, with links, bold and italic only, and a button that inserts the
+  year as `{year}`. The year is worked out when the page is drawn, in the site's time zone. The sentence is cleaned to those
+  tags on the server. An empty one prints today's words, so no saved footer changes.
 
 ### Restyling and every slice
 
@@ -284,14 +318,14 @@ a bar at the foot of the screen, with the part being read marked.
 
 | Block | Tokens (`settings.custom.<block>.*`) and defaults |
 |---|---|
-| `sectionNav` | `background` primary, `color` surface, `backgroundCurrent` surface, `colorCurrent` primary, `border` 1px at 28% of the text colour, `radius` 999px, `listRadius` 1rem, `gap` 0.25rem, `padding` 0.5rem, `offset` 1.5rem, `itemHeight` 2.75rem, `shadow` the large preset, `fade` 150ms, `readingLine` 0.33; `rowBackground` surface, `rowLine` border, `rowLineCurrent` accent |
-| `contentsList` | `color` ink-soft, `colorCurrent` ink, `lineColor` border, `lineColorCurrent` accent, `background` none, `padding` 0, `radius` 0, `offset` 1.5rem, `readingLine` 0.33; `wideWidth` 1024px (`theme.json` only) |
+| `sectionNav` | `background` primary, `color` surface, `backgroundCurrent` surface, `colorCurrent` primary, `border` 1px at 28% of the text colour, `radius` 999px, `listRadius` 1rem, `gap` 0.25rem, `padding` 0.5rem, `offset` 1.5rem, `itemHeight` 2.75rem, `shadow` the large preset, `fade` 150ms, `readingLine` 0.33, `pageTop` 0px; `rowHeight` 3.25rem, `rowBackground` surface, `rowLine` border, `rowLineCurrent` accent, `rowMark` 3px |
+| `contentsList` | `color` ink-soft, `colorCurrent` ink, `lineColor` border, `lineColorCurrent` accent, `lineMark` 3px, `foldedHeight` 3rem, `background` none, `padding` 0, `radius` 0, `offset` 1.5rem, `readingLine` 0.33; `wideWidth` 1024px (`theme.json` only) |
 | `authorBox` | `background` surface-alt, `padding` 1.5rem, `radius` 1rem, `pictureSize` 4rem, `gap` 1.25rem |
 
 - **FR-082**: A fixture theme MUST override each token and a browser test MUST prove each one changes what renders (spec 149
   FR-085). One fixture MUST make the bar translucent and prove FR-030's rule on both grounds.
 - **FR-090**: Spec 149's FR-090 to FR-095 MUST hold for every slice: translation, tokens and logical properties only, the
-  editor standard of spec 136, what the slice rests on, the client impact lines and the docs. `corex/breadcrumbs` and
+  editor standard of spec 136, what the slice rests on, the client impact lines (listed for `v0.51.0`) and the docs. `corex/breadcrumbs` and
   `corex/author-box` are `records` blocks; the section navigation, the contents list's title and the copyright line are
   typed in place.
 - **FR-091**: Every visible slice MUST be measured at 320, 375, 782 and 1280px, light and dark, left to right and right to
@@ -309,7 +343,8 @@ line under an article's title and the related cards are in the approved visitor 
 
 ## Success Criteria *(mandatory)*
 
-- **SC-001**: On the nine kinds of page of User Story 1 the visible trail and its data hold the same linked steps.
+- **SC-001**: On each kind of page of User Story 1 the visible trail is as written there, and where FR-008 prints data it holds
+  the same linked steps.
 - **SC-002**: A saved breadcrumbs, gallery, team or copyright block shows the same or the new correct output with no edit.
 - **SC-003**: No press of Tab, forwards or backwards, leaves the focus under the bar in three browsers.
 - **SC-004**: The section navigation and the contents list cause no layout shift.
@@ -334,25 +369,25 @@ line under an article's title and the related cards are in the approved visitor 
   redesign.
 - A byline under the title: WordPress has the date, author and reading time blocks.
 - The SEO add-on (spec 144), the people record (spec 143), a list grouped by year (gap G-061, not planned yet).
-- The twelve blocks of G-003 whose editors are still pending, and the account block's editor. They are this spec's last
+- The eleven other blocks of G-003 whose editors are still pending, and the account block's editor. They are this spec's last
   slice by #701 and are written as an amendment before they are built (slice 9).
 
 ## Slices
 
 One pull request each, test first, merged into `main` on green.
 
-| Slice | What | Requirements | Waits on | Rests on |
-|---|---|---|---|---|
-| 0 | This spec, DECISIONS #760 to #762, the gap rows, the two drawings | | | nothing |
-| 1 | The trail and its data | FR-001 to FR-009 | 0 | spec 136 slice 4 (on `main`) |
-| 2 | The breadcrumb name and the unlinked page | FR-010 to FR-012 | 1 | slice 1 |
-| 3 | Section navigation | FR-020 to FR-037, FR-080 to FR-082 | 0, 150-D1 approved | spec 137's sticky header (on `main`) |
-| 4 | The contents list | FR-040 to FR-047, FR-080 to FR-082 | 3, 150-D2 approved | slice 3's script |
-| 5 | The author box | FR-050 to FR-053, FR-080 to FR-082 | 0, 150-D2 approved | nothing |
-| 6 | Related by topic | FR-060 to FR-063 | spec 149 slice 1 | spec 149 slice 1's Query Loop filter |
-| 7 | Pictures of the gallery and the team | FR-070 | 0 | nothing |
-| 8 | The copyright sentence | FR-071 | 0 | nothing |
-| 9 | The rest of G-003's editors | to be written | an amendment of this spec | spec 136 slice 1 |
+| Slice | What | Requirements | Waits on | Principles | Rests on |
+|---|---|---|---|---|---|
+| 0 | This spec, DECISIONS #760 to #762, the gap rows, the two drawings | | | X | nothing |
+| 1 | The trail and its data | FR-001 to FR-009, without FR-003 point 3 | 0 | III, IV, VII, IX | spec 136 slice 4 (on `main`) |
+| 2 | The breadcrumb name and the unlinked page | FR-010 to FR-012, FR-003 point 3 | 1 | III, VII, IX | slice 1 |
+| 3 | Section navigation | FR-020 to FR-037, FR-080 to FR-082 | 0, 150-D1 approved | V, VI, VIII, IX | spec 137's sticky header (on `main`) |
+| 4 | The contents list | FR-040 to FR-047, FR-080 to FR-082 | 3, 150-D2 approved | V, VI, VIII | slice 3's script |
+| 5 | The author box | FR-050 to FR-053, FR-080 to FR-082 | 0, 150-D2 approved | III, V, VII, VIII | nothing |
+| 6 | Related by topic | FR-060 to FR-063 | spec 149 slice 1 | III, VI | spec 149 slice 1's Query Loop filter |
+| 7 | Pictures of the gallery and the team, and the gallery's editor | FR-070 | 0 | VI, VII, IX | spec 136 slice 1 |
+| 8 | The copyright sentence | FR-071 | 0 | VII, VIII | nothing |
+| 9 | The rest of G-003's editors | to be written | an amendment of this spec | to be written | spec 136 slice 1 |
 
 FR-090 and FR-091 hold for every slice. Slices 1, 2, 7 and 8 draw nothing new and can be built while the drawings wait.
 Slice 1 first: every inner page waits for it.

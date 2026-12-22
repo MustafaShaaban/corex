@@ -122,8 +122,8 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
   - Then no release: the owner put `v0.49.0` on hold on 2026-12-22 (DECISIONS #758). Blackstone takes one fixed commit
     of `main`, chosen after spec 136 slice 9b with every check green on it. The next release is cut from `main`, not
     from `release/gap-line`, and needs his new go. Then spec 149 slices 1 to 6.
-  - Spec 135's G-055 slices 7 to 9 (#518) build only when the order above leaves a slot. The spec 149 design
-    session and the specs 150 and 153 session are briefed and not started.
+  - Spec 135's G-055 slices 7 to 9 (#518) build only when the order above leaves a slot. Specs 149
+    and 150 are written; their last drawings (149-D4, 150-D1, 150-D2) wait for the owner. Spec 153 is not written.
 - **G-048 joins wave 1 (spec 135 slice 6, after slice 5).** A child of the CoreX theme sees all of the parent's
   patterns and templates and cannot hide them. Correction to the gap as written: a child does not repeat the
   parent's custom templates unless it declares its own `customTemplates` list. The slice adds an opt-in setting

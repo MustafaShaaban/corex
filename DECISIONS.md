@@ -24237,7 +24237,7 @@ Blackstone site does not need them answered: it starts in English and holds no r
 - **`BreadcrumbList` is printed by spec 150 now,** from the same steps, and never beside an SEO plugin. This amends #701 and
   #763, which left the data to spec 144 (`v0.53.0`): the trail and its data are one feature, and two waves of inner pages
   without it would be a loss for nothing. Spec 144's add-on reads the same steps and turns this output off with
-  `corex_breadcrumb_data`.
+  `corex_breadcrumb_data`, which a site can also use to turn it on beside an SEO plugin that prints no trail.
 - **The search step keeps WordPress's words,** `Search results for: "hello"`. The story writes it without the colon; the
   words exist in every language and a string of our own would not.
 
@@ -24258,7 +24258,9 @@ look waits for the owner (150-D1, 150-D2).
 - **The bar is opaque.** Contrast over a light and a dark part is then one number. A client theme may make it translucent, by
   the rule in FR-030: its ground mixed over white and over black must both pass.
 - **The focus is kept clear of the bar by `scroll-padding`.** Measured in three browsers over 40 presses of Tab: 8, 6 and 28
-  hidden without it, none with it. No script is needed.
+  hidden without it, none with it. The script only writes the bar's measured height, because names may take two lines.
+- **What the server cannot see it does not remove.** It checks a link against the entry's own blocks; a part from a template, or
+  an anchor a block prints itself, is left to the script. A bar whose script fails shows and stays.
 - **The contents list stands before the text** in the page's order and is placed beside it by the layout. That is the right
   order for a screen reader and a phone, and it lets the ids be added to headings only on pages that have a list.
 
@@ -24271,7 +24273,7 @@ scrolls sideways on a phone: the names off the screen are the ones a visitor nee
 **Date:** 2026-12-22. **Spec:** 150 (G-016, G-017, G-019), slices 5 to 9. **Decided:** by the waves 2 and 3 planning session.
 
 - **Reading time is WordPress's** `core/post-time-to-read`, in WordPress since 6.9. CoreX adds none. The contents list's
-  "minutes left" counts at the same speed, so the two agree.
+  "minutes left" counts the same way, so the two agree at the top of the text.
 - **The author is a value, not a user.** `corex/author-box` prints a name, a job title, a text, a picture and links. CoreX
   fills them from the WordPress user; the filter `corex_article_author` lets a site give a person record today, and spec
   143's people record fills the same value later. The box does not wait for it.
