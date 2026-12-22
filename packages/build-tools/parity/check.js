@@ -36,9 +36,9 @@ function isKnownNeed( need ) {
 const json = ( tree ) => JSON.stringify( tree, null, 2 );
 
 /**
- * What makes a fixture unable to fail: no tree, a first root that does not carry the prefix
- * (a wrong prefix gives an empty tree on both sides), or a `pageOnly` class that is a class of
- * the block, which could hide a whole subtree from the page's side. A child block (its
+ * What makes a fixture unable to fail: no tree, no root that carries the prefix itself (a wrong
+ * prefix gives an empty tree on both sides; a dialog's button comes before the element that carries
+ * it, so any root may), or a `pageOnly` class that is a class of the block, which could hide a whole subtree from the page's side. A child block (its
  * `block.json` names a `parent`) prints its parent's prefix, so its first root carries a class of
  * the block (`corex-accordion__item`) rather than the prefix itself.
  *
@@ -68,9 +68,9 @@ function fixtureProblems( name, fixture, metadata = {} ) {
 				`${ name }: the first root of parity.json carries no class of the block ${ prefix } (a child block prints its parent's prefix)`
 			);
 		}
-	} else if ( ! tree[ 0 ].classes.includes( prefix ) ) {
+	} else if ( ! tree.some( ( { classes } ) => classes.includes( prefix ) ) ) {
 		problems.push(
-			`${ name }: the first root of parity.json does not carry the prefix class ${ prefix }`
+			`${ name }: no root of parity.json carries the prefix class ${ prefix }`
 		);
 	}
 

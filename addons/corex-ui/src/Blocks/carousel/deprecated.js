@@ -6,24 +6,21 @@
  * paragraph with the old text, and empties `slides`; the page draws it from `slides` until then.
  */
 import { createBlock } from '@wordpress/blocks';
+import { oldTextToBlocks } from '../shared/old-text';
 
 /**
  * @param {Array<{content?: string}>} slides The old slides.
- * @return {Array<Object>} One slide block per old slide, none left out: its text as a paragraph, or
- *                         nothing when it had none (the page skips such a slide, as it did).
+ * @return {Array<Object>} One slide block per old slide, none left out: its text as blocks
+ *                         (`shared/old-text.js`), or nothing when it had none (the page skips such a slide, as it did).
  */
 function slidesToBlocks( slides ) {
-	return slides.map( ( slide ) => {
-		const content = String( slide?.content ?? '' );
-
-		return createBlock(
+	return slides.map( ( slide ) =>
+		createBlock(
 			'corex/slide',
 			{},
-			content.trim() === ''
-				? []
-				: [ createBlock( 'core/paragraph', { content } ) ]
-		);
-	} );
+			oldTextToBlocks( String( slide?.content ?? '' ) )
+		)
+	);
 }
 
 export const savedAsText = {

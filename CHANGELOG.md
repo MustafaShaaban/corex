@@ -158,6 +158,21 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   browser test covers it at 1280px and 375px, in English and Arabic, with scripts on and off. The larger view of an
   image, the counts per screen, the Pause button and the control sizes stay with spec 149. The new words have a first
   Arabic draft, waiting for review.
+- **A modal holds any blocks** (spec 136 slice 8a, gap G-004; FR-037 to FR-039; design D-2; DECISIONS #675, #754).
+  `corex/modal` holds whatever an editor puts in it, an image, a form, a video, drawn as its own block draws it; it
+  used to take a text and remove the rest. In the editor the button and the open panel stand in place, and the title,
+  the button's label and the blocks are typed there. The panel takes the approved design: up to 512px wide and 24px
+  clear of the window on every side, a header that stays while the body scrolls, a 44px close button with the kit's
+  cross, blocks 16px apart, and an entrance of 320ms. However it closes, a video or a sound in it stops, and an
+  embedded player (YouTube, Vimeo, Spotify and the like) is taken out of the page and starts from its beginning when
+  the modal opens again; a call, a captcha, a map, a payment or a booking in a frame is left as it is. A modal inside a modal
+  works on its own, and closing the outer one closes and stops the inner. A modal saved before keeps its title, its
+  label and its text on the page, and opening it in the editor turns the text into blocks, less what the page always left out, such as a script (the
+  accordion's and the carousel's old texts take the same care). The block is `in-place` with
+  a `parity.json`, whose rule now lets any root carry the block's class, since a dialog's button comes before the
+  dialog. The markup, the view script, the styles and the editor are shared parts, which the drawer takes in slice 8b;
+  until then it is as it was, except that its body also becomes a stop for the keyboard when an answer opened in it
+  makes it taller than the window. The new words have a first Arabic draft, waiting for review.
 - **`npm run verify:client-theme`** checks every client theme that is a child: a preset list it declares names
   every entry of the CoreX theme's (WordPress replaces the parent's whole list with a child's), in its
   `theme.json` and its style variations, and every font file it lists exists. The generated site workflow, the
@@ -449,6 +464,17 @@ to the wave's own entry when it is tagged from `release/gap-line`.
       slide blocks; once the page is saved, each `<li class="corex-carousel__slide">` also carries
       `wp-block-corex-slide`, and its text is a paragraph (`<p>`) instead of bare text, flush with the slide. A
       style or a script that matched the bare text by exact strings needs a look then.
+    - **Mizzey** is not on this line.
+  - **Spec 136 slice 8a (G-004).** No upgrade step, and no stored data changes until an editor opens a page.
+    - **Muva** runs no corex-ui block: nothing changes.
+    - **Perego** has corex-ui active, and a modal saved on its pages keeps its title, its button's label and its
+      text, and looks different. In the CoreX theme's sizes: the title goes from 48 to 28px, and from 34 to 22px on a
+      phone; the panel is always 512px wide where the window has room, also around a title alone, and 327px at 375
+      where it could be 345; the close button is 44px with a drawn cross. Perego's theme is its own and has none of
+      CoreX's tokens, so there the panel takes the browser's own ground and text colours (it had no ground at all),
+      a 24px title and square corners, with no border, no shadow and no scrim, until the theme or a site style gives
+      it the look. The × is now an SVG with the class `corex-modal__cross`; a site style on `.corex-modal` needs a look.
+      When an editor opens such a page the text becomes a paragraph, saved with the page. The drawer looks as before.
     - **Mizzey** is not on this line.
   - **Spec 137 slice 1 (G-013).** No upgrade step, no stored data changed.
     - **Muva** runs its own theme, which ships no `corex-navigation-collapse.css`, so the breakpoint writer does
