@@ -24558,6 +24558,19 @@ owner's own computer: safer, and no release could be made without that computer.
   `maintenance.php` appears while the card is open, a changed Maintenance message is ignored without a refusal; and two
   saves within the same few milliseconds are not told apart, since the option is written with no lock.
 
+## #778 -- The owner approves the Updates screen with one button, and a site that cannot install has no button
+
+**Date:** 2026-12-23. **Spec:** 155 (FR-013). **Decided:** the drawing by the owner, "Approve it".
+
+- Approved as drawn: a release that is out, up to date, and fourteen other states, with where else a new release is seen:
+  `design/handoffs/spec-155-updates-screen.md`.
+- **A state that cannot install has no Update button,** and says who can or what stands in the way. A switched-off button
+  would not say why.
+- **Looking for releases has its own card, always there,** so what is asked, of whom and when is never hidden by a state.
+- **The menu tells two things apart:** "1 new" is a release that is out, "1 ready" is a package already on the site.
+
+*Not chosen.* The switch in Settings: the screen it concerns is where a person looks for it.
+
 ## #790 -- The motion check leaves out the colour fade of WordPress 7.2's own toolbar icons
 
 **Date:** 2026-12-22. **Spec:** 116 (US-NFR-03, the Definition of Done's reduced motion). **Decided:** by the session that

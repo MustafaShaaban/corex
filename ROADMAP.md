@@ -342,7 +342,7 @@ its own spec, in this order, and none is authorized by appearing here (§16):
 | 3 | `corex.mustafashaaban.com` | Product site built with CoreX, `sites/corex-site/` in its own repository, after the revamp's screens land | 154 (draft) |
 | 4 | `corex-updates.mustafashaaban.com` | Static manifest, packages and SHA-256 for the in-admin updater (`updates.endpoint`) | 132 (draft) |
 | 5 | `corex-demo.mustafashaaban.com` | The kits with demo content, reset on a schedule | Not written |
-| 6 | (the updates host) | Spec 123's "a site downloads its release", with signed packages | 155 (draft) |
+| 6 | (the updates host) | Spec 123's "a site downloads its release", with signed packages | 155 (approved, and its screen drawn; not built) |
 
 `mustafashaaban.com` itself is the owner's personal site, in its own repository, not part of this roadmap.
 
