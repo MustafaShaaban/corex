@@ -1,7 +1,10 @@
 # Reveal and Count-up Handoff (spec 149, design 149-D3)
 
-**Status:** Drawn 2026-12-22, waiting for the owner's approval. Nothing here is approved yet, and slices 5 and 6 are
-not built before it is.
+**Status:** Approved
+
+**Approved:** 2026-12-22, by the owner, in session, as drawn: asked whether he approves the three drawings
+(149-D1, 149-D2, 149-D3) as drawn or wants choices changed, he answered yes. The DECISIONS entry is owed; its number
+goes here.
 
 **Design source:** a Design on the CoreX design system in Claude Design, private to the owner:
 https://claude.ai/artifact/RQJQkLkUCw7wA6TS36tPeZ#page-d3. The boards stay on the owner's private canvas; the
@@ -10,7 +13,7 @@ repository keeps no design-tool export.
 **Engineering target:** `specs/149-lists-carousel-motion/spec.md`, slice 5 (count-up, FR-040 to FR-046) and slice 6
 (reveal, FR-050 to FR-055). Gap G-012 of the Blackstone gap programme; decisions #726 and #727.
 
-## Proposed scope
+## Approved scope
 
 Eleven boards. Three of them work (reveal, count-up and count-up in Arabic): press Play on the board, then its
 button.
@@ -58,8 +61,7 @@ Named as the tokens of FR-084:
 | `countUp.easing` | cubic-bezier(0.2, 0, 0, 1) |
 | `countUp.threshold` | 0.5 |
 
-**The drawing needs one value that FR-084 does not list:** `reveal.staggerMax` (400ms), the most a block waits. If
-the owner approves the drawing, the spec takes it.
+**One value the drawing added to FR-084:** `reveal.staggerMax` (400ms), the most a block waits.
 
 ## Contrast
 
@@ -73,9 +75,9 @@ the soft text on the quiet band in the light theme (4.54:1; 4.92:1 on white) and
 Reveal is drawn in Arabic and in the dark theme, both at the start state, and on a phone. Count-up is drawn in
 Arabic, on the dark band, and on a phone in the dark theme.
 
-## What the owner chooses
+## What the owner chose
 
-What is drawn, then the other way:
+What is approved, then the other way he was offered:
 
 1. Reveal starts at 90%, so all text holds 4.5:1; or at 60%, a fade a person notices more, which does not (WCAG 2.2 AA
    would need a recorded exception).

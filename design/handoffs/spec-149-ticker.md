@@ -1,7 +1,10 @@
 # Ticker Handoff (spec 149, design 149-D2)
 
-**Status:** Drawn 2026-12-22, waiting for the owner's approval. Nothing here is approved yet, and slice 4 is not
-built before it is.
+**Status:** Approved
+
+**Approved:** 2026-12-22, by the owner, in session, as drawn: asked whether he approves the three drawings
+(149-D1, 149-D2, 149-D3) as drawn or wants choices changed, he answered yes. The DECISIONS entry is owed; its number
+goes here.
 
 **Design source:** a Design on the CoreX design system in Claude Design, private to the owner:
 https://claude.ai/artifact/RQJQkLkUCw7wA6TS36tPeZ#page-d2. The boards stay on the owner's private canvas; the
@@ -10,7 +13,7 @@ repository keeps no design-tool export.
 **Engineering target:** `specs/149-lists-carousel-motion/spec.md`, slice 4 (FR-030 to FR-034). Gap G-010 of the
 Blackstone gap programme; decision #725.
 
-## Proposed scope
+## Approved scope
 
 The carousel's "Ticker" mode, drawn with the kit's logo cloud (`visitor-kit.md`). Nine boards; the first one works
 (press Play on the board, then Pause in it).
@@ -61,19 +64,22 @@ In Arabic the first item starts at the right and the strip moves to the right, s
 left; the button is at the left. Drawn in Arabic at 1280px, in Arabic in the dark theme at 375px, in the dark theme
 at 1280px, and on the dark band.
 
-## What the owner chooses
+## What the owner chose
 
-What is drawn, then the other way:
+What is approved, then the other way he was offered:
 
 1. Pause beside the strip on a desktop and under it on a phone; or under it at every width.
 2. Medium is 50 pixels a second; or 30, calmer.
 3. Still means rows; or one row that a person scrolls.
 
-## Open question
+## Settled with the drawing
 
-**What "on focus inside it" covers (FR-031).** Read to the letter, it takes in the Pause button too, and then a
-keyboard user who presses Play would see nothing move while the focus stays on the button. The drawing holds the
-strip only while the focus is on an item. The spec needs one line before slice 4.
+**What "on focus" covers (FR-031).** The focus on an item holds the strip; the focus on Pause or Play does not, or a
+keyboard user who presses Play would see nothing move.
+
+## Open questions
+
+None for slice 4.
 
 ## Not drawn
 

@@ -1,7 +1,10 @@
 # Carousel Handoff (spec 149, design 149-D1)
 
-**Status:** Drawn 2026-12-22, waiting for the owner's approval. Nothing here is approved yet, and slice 3 is not
-built before it is.
+**Status:** Approved
+
+**Approved:** 2026-12-22, by the owner, in session, as drawn: asked whether he approves the three drawings
+(149-D1, 149-D2, 149-D3) as drawn or wants choices changed, he answered yes. The DECISIONS entry is owed; its number
+goes here.
 
 **Design source:** a Design on the CoreX design system in Claude Design, private to the owner:
 https://claude.ai/artifact/RQJQkLkUCw7wA6TS36tPeZ#page-d1. The boards stay on the owner's private canvas; the
@@ -10,7 +13,7 @@ repository keeps no design-tool export.
 **Engineering target:** `specs/149-lists-carousel-motion/spec.md`, slice 3 (FR-020 to FR-029a). Gap G-010 of the
 Blackstone gap programme. The ticker mode is `spec-149-ticker.md`.
 
-## Proposed scope
+## Approved scope
 
 The carousel's controls, sizes and states on the approved visitor kit (`visitor-kit.md`): its cards, its secondary
 button and its focus ring. Fifteen boards; the first one works (press Play on the board).
@@ -75,9 +78,9 @@ Named as the tokens of FR-084, `settings.custom.carousel.*`. Presets are named b
 | `dotTarget` | 1.5rem | `dotGap` | 0 |
 | `dotColor` | border (ink-soft on the quiet band) | | |
 
-**The drawing needs four values that FR-084 does not list:** `dotSizeCurrent` (1.25rem), `arrowBackgroundActive`
-(surface-strong), `slideDuration` (320ms) and `slideEasing` (cubic-bezier(0.2, 0, 0, 1)). It also needs the editor's
-setting "Arrows: under the row, or at the sides". If the owner approves the drawing, the spec takes them.
+**Four values the drawing added to FR-084:** `dotSizeCurrent` (1.25rem), `arrowBackgroundActive`
+(surface-strong), `slideDuration` (320ms) and `slideEasing` (cubic-bezier(0.2, 0, 0, 1)). It also
+added the editor's setting "Arrows: under the row, or at the sides" (FR-023).
 
 ## Contrast
 
@@ -91,9 +94,9 @@ values.
 Drawn in Arabic at 1280 and 375px and in the dark theme at 1280 and 375px. In Arabic the row starts at the right and
 moves on to the left; the arrows and the play mark flip, the pause mark does not.
 
-## What the owner chooses
+## What the owner chose
 
-What is drawn, then the other way:
+What is approved, then the other way he was offered:
 
 1. Arrows under the row, with "at the sides" as a setting; or at the sides by default.
 2. One dot for each stop; or one for each record, where the last ones do nothing.
@@ -101,13 +104,16 @@ What is drawn, then the other way:
 4. A slide of 20rem; or 24rem, fewer in view.
 5. Few slides start at the start of the line; or are centred.
 
+## Settled with the drawing
+
+- **What "on focus" covers (FR-024).** The pointer or the focus on the slides holds them; the focus on Pause or Play
+  does not, or Play would look broken to a keyboard user.
+- **The start fade on a phone (FR-026).** Not drawn there, whatever the editor chose, because it would cover the
+  current slide.
+
 ## Open questions
 
-- **What "on focus" covers (FR-024).** The drawing holds the slides while the pointer or the focus is on them, and
-  not while it is on Pause or Play: after Play the focus is still on the button, so a hold there would make Play
-  look broken. FR-024 does not say which part counts. The spec needs one line before slice 3.
-- **The start fade on a phone.** FR-026 lets an editor choose it; the drawing leaves it out on a phone, where it
-  would cover the current slide.
+None for slice 3.
 
 ## Not drawn
 

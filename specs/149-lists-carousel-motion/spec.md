@@ -354,8 +354,10 @@ left, keyboard only, with a screen reader.
   as a coverflow) can draw them differently.
 - **FR-023**: Arrows and dots MUST each be shown or hidden by the editor. Dots MUST be at least 24 by 24px with
   their spacing and arrows at least 44px, sized from tokens. On touch screens arrows MUST be hidden and dots kept.
+  The editor MUST choose where the arrows stand: under the row (the default) or at the sides (149-D1).
 - **FR-024**: "Advance by itself" MUST take seconds with a floor of 4, MUST show a Pause button that becomes Play,
-  MUST stop on hover, on focus and when the tab is hidden, and MUST never run under reduced motion. After Pause
+  MUST stop on hover, on focus and when the tab is hidden, and MUST never run under reduced motion. Hover and focus
+  mean the slides: the focus on Pause or Play MUST NOT hold it (149-D1). After Pause
   only Play starts it again: hover out and focus out do not (today `view.js:121-124` restarts it on both, a WCAG
   2.2.2 defect).
 - **FR-025**: "Loop" is off by default, as today. Off: the arrows stop at the ends (the control at an end uses
@@ -364,7 +366,7 @@ left, keyboard only, with a screen reader.
 - **FR-026**: An edge fade MUST be offered at the start, the end, both or neither, drawn with a mask whose gradient
   direction is chosen from the page direction (a rule for `[dir="rtl"]`), since CSS gradients have no logical
   direction, and MUST never cover a control. When focus moves to an item under a fade,
-  the row MUST scroll it fully into view (WCAG 2.4.11).
+  the row MUST scroll it fully into view (WCAG 2.4.11). Below the tablet width no start fade is drawn (149-D1).
 - **FR-027**: With scripts off no arrow, dot or Pause MUST be shown, and the row MUST scroll by swipe and keyboard.
   The per-screen widths of FR-020 work without scripts.
 - **FR-028**: In right-to-left pages the slide order, the arrows and the direction of advance MUST follow the page.
@@ -387,7 +389,8 @@ left, keyboard only, with a screen reader.
 - **FR-030**: The carousel MUST offer the mode "Ticker": the items move in one continuous line at one of three named
   speeds (values set by the approved design), with no arrows or dots.
 - **FR-031**: A ticker MUST always show a Pause button that becomes Play (WCAG 2.2.2), MUST stop on hover, on focus
-  inside it and when the tab is hidden, and after Pause MUST move again only on Play.
+  inside it and when the tab is hidden, and after Pause MUST move again only on Play. Focus inside it means on an
+  item: the focus on Pause or Play MUST NOT hold it (149-D2).
 - **FR-032**: The copies that make the loop seamless MUST be hidden from screen readers and unable to take focus
   (`aria-hidden` and `inert`); the first copy is the one read.
 - **FR-033**: Under reduced motion and with scripts off, a ticker MUST show its items still, as the approved
@@ -533,9 +536,9 @@ CoreX's. So every visible value of every block this spec adds or changes is a to
 
 | Block | Tokens (`settings.custom.<block>.*`) |
 |---|---|
-| `carousel` | `gap`, `peek`, `fadeSize`; `arrowSize`, `arrowIconSize`, `arrowColor`, `arrowBackground`, `arrowBackgroundHover`, `arrowBorder`, `arrowRadius`, `arrowInset`; `dotSize`, `dotTarget`, `dotGap`, `dotColor`, `dotColorCurrent`, `dotRadius`; `controlsGap`, `controlsOffset`; `pauseSize`, `pauseColor`, `pauseBackground`, `pauseRadius`, `pauseInsetBlock`, `pauseInsetInline`; `tabletWidth`, `desktopWidth` (theme.json only) |
+| `carousel` | `gap`, `peek`, `fadeSize`; `arrowSize`, `arrowIconSize`, `arrowColor`, `arrowBackground`, `arrowBackgroundHover`, `arrowBackgroundActive`, `arrowBorder`, `arrowRadius`, `arrowInset`; `dotSize`, `dotSizeCurrent`, `dotTarget`, `dotGap`, `dotColor`, `dotColorCurrent`, `dotRadius`; `controlsGap`, `controlsOffset`; `pauseSize`, `pauseColor`, `pauseBackground`, `pauseRadius`, `pauseInsetBlock`, `pauseInsetInline`; `slideDuration`, `slideEasing`; `tabletWidth`, `desktopWidth` (theme.json only) |
 | `ticker` | `speedSlow`, `speedMedium`, `speedFast` (pixels per second), `gap`, `fadeSize`, `pauseSize`, `pauseColor`, `pauseBackground`, `pauseRadius`, `pauseInsetBlock`, `pauseInsetInline` |
-| `reveal` | `distance`, `opacityStart`, `duration`, `easing`, `stagger`, `threshold` |
+| `reveal` | `distance`, `opacityStart`, `duration`, `easing`, `stagger`, `staggerMax`, `threshold` |
 | `countUp` | `duration`, `easing`, `threshold` |
 | `filters` | `gap`; `controlHeight`, `controlPadding`, `controlRadius`, `controlBorder`, `controlBackground`, `controlColor`; `panelBackground`, `panelRadius`, `panelShadow`, `panelMaxHeight`; `chipBackground`, `chipColor`, `chipRadius`, `chipPadding`, `chipGap`, `chipRemoveSize`; `countColor`, `countSize`; `clearColor`; `moreGap`; `sheetBackground`, `sheetRadius`, `sheetPadding`, `sheetBackdrop`, `sheetMaxHeight`; `sheetWidth` (theme.json only) |
 
