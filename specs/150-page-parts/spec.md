@@ -200,7 +200,8 @@ a bar at the foot of the screen, with the part being read marked.
 - **FR-021**: The editor MUST offer the parts of the page by the words of their first heading: every block with an anchor,
   and every top-level block that can have one. Choosing a part without an anchor gives it one, made from its heading. An
   editor never has to know what an anchor is. Names are typed in place; links can be reordered and removed by keyboard. A
-  link whose part is gone says so.
+  link whose part is gone says so. An anchor can also be typed, for a part that no block makes, such as a year of a grouped
+  list (spec 149 FR-102); the editor says that it cannot check that one.
 - **FR-022**: Settings: "Place" (Floating at the foot of the screen, the default; Under the header), "Show" for the
   floating place (While its parts are read, the default; Always), and "On small screens" (A button that opens the list,
   the default; Do not show).

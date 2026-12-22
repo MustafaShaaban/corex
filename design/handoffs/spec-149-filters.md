@@ -52,11 +52,11 @@ preset, so the dark theme applies.
 | `controlBorder`, `controlBackground`, `controlColor` | `border`, `surface`, `ink` |
 | `panelBackground`, `panelRadius`, `panelShadow`, `panelMaxHeight` | `surface-raised`, `1rem`, shadow `lg`, `20rem` |
 | `optionHeight` | `2.75rem` |
-| `chipBackground`, `chipBorder`, `chipColor`, `chipRadius`, `chipPadding`, `chipGap`, `chipRemoveSize` | `surface`, `surface-strong`, `ink`, `9999px`, `0 0.25rem 0 0.75rem`, `0.5rem`, `1.5rem` |
+| `chipBackground`, `chipBorder`, `chipColor`, `chipRadius`, `chipPaddingStart`, `chipPaddingEnd`, `chipGap`, `chipRemoveSize` | `surface`, `surface-strong`, `ink`, `9999px`, `0.75rem`, `0.25rem`, `0.5rem`, `1.5rem` |
 | `countColor`, `countSize` | `ink`, font size `sm` |
 | `clearColor` | `primary` |
 | `moreGap`, `moreColor` | `0.75rem`, `ink-soft` |
-| `barBackground`, `barBorder`, `barPadding`, `barRadius` | `surface-raised`, `surface-strong`, spacing `40` (`0.75rem` on a phone), `1rem` |
+| `barBackground`, `barBorder`, `barPadding`, `barPaddingSmall`, `barRadius` | `surface-raised`, `surface-strong`, spacing `40`, `0.75rem` (on a phone), `1rem` |
 | `sheetBackground`, `sheetBackdrop`, `sheetPadding`, `sheetMaxHeight` | `surface-raised`, `overlay`, `1.25rem`, `calc(100% - 3rem)` |
 | `sheetRadius`, `sheetRadiusEnd`, `sheetInset` | `1.25rem`, `0`, `0` |
 | `sheetWidth` | `782px` |
