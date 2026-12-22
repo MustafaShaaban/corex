@@ -86,6 +86,12 @@ final class OperationsModeStore
         return $this->modes->normalize($env === 'local' ? OperationsMode::DEVELOPMENT : $env);
     }
 
+    /** Whether the mode in force comes before the site goes live: Development or Staging. */
+    public function comesBeforeLive(): bool
+    {
+        return $this->modes->comesBeforeLive($this->current());
+    }
+
     /** The setting that fixes the environment, when one does; null when the owner's choice decides. */
     public function lock(): ?SiteEnvironmentAnswer
     {

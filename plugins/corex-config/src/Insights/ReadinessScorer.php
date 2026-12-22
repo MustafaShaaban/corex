@@ -23,17 +23,31 @@ final class ReadinessScorer
 
     /**
      * @param array<string,bool> $signals
+     * @param list<string>       $notNeededYet Signals needed only once the site is live (spec 124,
+     *                                         FR-018): a missing one is said, not scored or advised.
      *
      * @return array{score:int,metrics:list<array{label:string,value:string}>,recommendations:list<string>}
      */
-    public function score(array $signals): array
+    public function score(array $signals, array $notNeededYet = []): array
     {
         $metrics         = [];
         $recommendations = [];
         $passed          = 0;
+        $counted         = 0;
 
         foreach (self::SIGNALS as $key) {
             $ok = ! empty($signals[$key]);
+
+            if (! $ok && in_array($key, $notNeededYet, true)) {
+                $metrics[] = [
+                    'label' => $this->label($key),
+                    'value' => __('Not yet, needed before going live', 'corex'),
+                ];
+
+                continue;
+            }
+
+            $counted++;
 
             if ($ok) {
                 $passed++;
@@ -47,7 +61,7 @@ final class ReadinessScorer
             ];
         }
 
-        $score = (int) round($passed / count(self::SIGNALS) * 100);
+        $score = $counted === 0 ? 0 : (int) round($passed / $counted * 100);
 
         return ['score' => $score, 'metrics' => $metrics, 'recommendations' => $recommendations];
     }

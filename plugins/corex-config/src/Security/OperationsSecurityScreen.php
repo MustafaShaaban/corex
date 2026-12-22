@@ -326,7 +326,9 @@ final class OperationsSecurityScreen
         $current  = $this->store->current();
         $env      = $this->modes->describe($current);
         $launch   = $this->checklist->build($snapshot, ReadinessWords::GATE);
-        $warnings = $this->hardeningOpen($launch);
+        // The warnings are the mode's; "Production readiness" stays the gate's own (spec 124, FR-018).
+        $standing = $this->checklist->forMode($snapshot, ReadinessWords::GATE, $current);
+        $later    = $this->blocking($standing, LaunchChecklist::GROUP_BEFORE_LIVE);
         $policy   = $this->loginSettings->current();
         $login    = LoginProtectionSummary::of($policy->switches(), $this->recovery->active());
         // With no limit nobody is turned away, whatever the evidence table still holds.
@@ -371,8 +373,18 @@ final class OperationsSecurityScreen
             ],
             [
                 __('Hardening warnings', 'corex'),
-                (string) $warnings,
+                (string) $this->open($standing, ReadinessSnapshot::GROUP_SECURITY),
                 'hardening',
+                $later === 0 ? '' : sprintf(
+                    /* translators: %s: number of checks that matter only on a live site and are not met yet. */
+                    _n(
+                        '%s more to settle before going live, not counted now',
+                        '%s more to settle before going live, not counted now',
+                        $later,
+                        'corex',
+                    ),
+                    number_format_i18n($later),
+                ),
             ],
         ];
 
@@ -691,18 +703,52 @@ final class OperationsSecurityScreen
 
     /**
      * The hardening checks: the "Security and hosting" group of the one launch checklist, in the
-     * same words as the Environment tab and the wizard's launch step (spec 118, US-SEC-09).
+     * same words as the Environment tab and the wizard's launch step (spec 118, US-SEC-09). In
+     * Development and Staging the ones that matter only on a live site have a card of their own,
+     * with no count (spec 124, FR-018).
      */
     private function checksCard(ReadinessSnapshot $snapshot): string
     {
-        $launch = $this->checklist->build($snapshot, ReadinessWords::GATE);
+        $mode   = $this->store->current();
+        $launch = $this->checklist->forMode($snapshot, ReadinessWords::GATE, $mode);
         $group  = $this->group($launch, ReadinessSnapshot::GROUP_SECURITY);
+        $later  = $this->group($launch, LaunchChecklist::GROUP_BEFORE_LIVE);
+        $split  = $later['rows'] !== [];
+        $label  = $this->modes->describe($mode)['label'];
 
         return '<section class="corex-surface corex-opsec__checks">'
             . '<header class="corex-opsec__checks-head"><h2>' . esc_html__('Hardening checks', 'corex') . '</h2>'
             . '<span class="corex-opsec__count">' . esc_html($group['count']) . '</span></header>'
             . $this->markup->progress(__('Hardening checks', 'corex'), $group['done'], $group['total'], $group['count'])
+            . ($split ? $this->checksIntro(sprintf(
+                /* translators: %s: the name of the site's mode, Development or Staging. */
+                __('These matter in every mode, %s included.', 'corex'),
+                $label,
+            )) : '')
+            . $this->markup->rows($group['rows']) . '</section>'
+            . ($split ? $this->beforeLiveCard($later, $label) : '');
+    }
+
+    /**
+     * The checks that matter only on a live site, while this one is not.
+     *
+     * @param array{title:string,rows:list<array<string,mixed>>} $group
+     */
+    private function beforeLiveCard(array $group, string $modeLabel): string
+    {
+        return '<section class="corex-surface corex-opsec__checks">'
+            . '<header class="corex-opsec__checks-head"><h2>' . esc_html($group['title']) . '</h2></header>'
+            . $this->checksIntro(sprintf(
+                /* translators: %s: the name of the site's mode, Development or Staging. */
+                __('These matter only on a live site, so they are not counted as warnings while the site is in %s. Going live checks them again.', 'corex'),
+                $modeLabel,
+            ))
             . $this->markup->rows($group['rows']) . '</section>';
+    }
+
+    private function checksIntro(string $text): string
+    {
+        return '<p class="corex-opsec__detail">' . esc_html($text) . '</p>';
     }
 
     /**
@@ -724,15 +770,25 @@ final class OperationsSecurityScreen
     }
 
     /**
-     * How many hardening checks are not ready, for the summary's own row.
+     * How many checks of one group are not ready, for the summary's own row.
      *
      * @param array{groups:list<array<string,mixed>>} $launch
      */
-    private function hardeningOpen(array $launch): int
+    private function open(array $launch, string $key): int
     {
-        $group = $this->group($launch, ReadinessSnapshot::GROUP_SECURITY);
+        $group = $this->group($launch, $key);
 
         return $group['total'] - $group['done'];
+    }
+
+    /**
+     * How many checks of one group are known not to be met: one that could not be read may well be.
+     *
+     * @param array{groups:list<array<string,mixed>>} $launch
+     */
+    private function blocking(array $launch, string $key): int
+    {
+        return count(array_filter(array_column($this->group($launch, $key)['rows'], 'blocks')));
     }
 
     /**
@@ -818,7 +874,7 @@ final class OperationsSecurityScreen
         return [
             'target_hash'   => $snapshot->targetHash(),
             'blocking_keys' => $snapshot->blockingKeys(),
-        ] + $this->checklist->build($snapshot, ReadinessWords::GATE);
+        ] + $this->checklist->build($snapshot, ReadinessWords::GATE, $this->store->current());
     }
 
     /**

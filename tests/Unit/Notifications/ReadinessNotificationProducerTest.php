@@ -17,6 +17,8 @@ use Corex\Tests\Support\AdminUrlStubs;
 use Corex\Access\CorexAbility;
 use Corex\Config\Notifications\Producers\ReadinessNotificationProducer;
 use Corex\Config\Operations\ReadinessEvaluatedEvent;
+use Corex\Config\Operations\OperationsMode;
+use Corex\Config\Operations\OperationsModeStore;
 use Corex\Config\Operations\ReadinessSnapshot;
 use Corex\Events\ListenerProvider;
 use Corex\Notifications\NotificationCategory;
@@ -172,4 +174,54 @@ it('rewords a raised blocker in the words of the request that evaluates it, with
     expect($service->published)->toHaveCount(1)
         ->and($service->reworded)->toHaveCount(1)
         ->and($service->reworded[0]->dedupKey)->toBe('readiness.blocker:ssl');
+});
+
+/** Evaluates readiness with the site in this mode. */
+function reconcileReadinessIn(string $mode, RecordingNotificationService $service, array $states): void
+{
+    $GLOBALS['corex_test_options'][OperationsModeStore::OPTION] = $mode;
+
+    $listeners = new ListenerProvider();
+    (new ReadinessNotificationProducer($service, $listeners, mode: new OperationsModeStore(new OperationsMode())))->register();
+    $event = new ReadinessEvaluatedEvent(readinessSnapshot($states));
+    foreach ($listeners->listenersFor($event) as $listener) {
+        $listener($event);
+    }
+}
+
+it('spec 124 FR-018: raises nothing for a live-only check before the site is live, and still raises the others', function (string $mode) {
+    $service = new RecordingNotificationService();
+
+    reconcileReadinessIn($mode, $service, [
+        'ssl' => 'blocking', 'debug_display' => 'blocking', 'search_indexing' => 'blocking', 'file_edit' => 'blocking',
+    ]);
+
+    expect(array_column($service->published, 'dedupKey'))->toBe(['readiness.blocker:file_edit']);
+})->with([OperationsMode::DEVELOPMENT, OperationsMode::STAGING]);
+
+it('spec 124 FR-018: resolves a raised live-only notice once on the way back to Staging, and raises it once when live again', function () {
+    $service = new RecordingNotificationService();
+    $unmet   = ['ssl' => 'blocking'];
+
+    reconcileReadinessIn(OperationsMode::PRODUCTION, $service, $unmet);
+    reconcileReadinessIn(OperationsMode::STAGING, $service, $unmet);
+    reconcileReadinessIn(OperationsMode::STAGING, $service, $unmet);
+
+    expect($service->resolved)->toBe(['readiness.blocker:ssl'])
+        ->and($service->reasons)->toBe(['This matters only once the site is live.'])
+        ->and($service->published)->toHaveCount(1);
+
+    reconcileReadinessIn(OperationsMode::PRODUCTION, $service, $unmet);
+    reconcileReadinessIn(OperationsMode::PRODUCTION, $service, $unmet);
+
+    expect($service->published)->toHaveCount(2)->and($service->resolved)->toHaveCount(1);
+});
+
+it('spec 124 FR-018: resolves a raised live-only notice in Staging even while the check cannot be read', function () {
+    $service = new RecordingNotificationService();
+
+    reconcileReadinessIn(OperationsMode::PRODUCTION, $service, ['ssl' => 'blocking', 'file_edit' => 'blocking']);
+    reconcileReadinessIn(OperationsMode::STAGING, $service, ['ssl' => 'unavailable', 'file_edit' => 'unavailable']);
+
+    expect($service->resolved)->toBe(['readiness.blocker:ssl']);
 });

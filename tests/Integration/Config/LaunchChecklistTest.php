@@ -15,6 +15,8 @@ declare(strict_types=1);
 
 use Corex\Boot;
 use Corex\Config\Notifications\Producers\RaisedReadinessChecks;
+use Corex\Config\Operations\OperationsMode;
+use Corex\Config\Operations\OperationsModeStore;
 use Corex\Config\Operations\ProductionReadinessSnapshotFactory;
 use Corex\Config\Operations\ReadinessSnapshot;
 use Corex\Config\Overview\Cards\ReadinessCard;
@@ -178,7 +180,9 @@ it('says "Could not check" when the hardening facts cannot be read, and does not
         ->and($snapshot->hasBlockingChecks())->toBeFalse();
 });
 
-it('shows the same count on the Overview and on Operations', function () {
+it('shows the same count on the Overview and on Operations of a live site', function () {
+    // Before going live the Overview leaves the live-only checks out (spec 124, FR-018): HardeningByModeTest.
+    ($this->answer)(OperationsModeStore::OPTION, OperationsMode::PRODUCTION);
     $launch = (new LaunchChecklist())->build(
         $this->container->make(ProductionReadinessSnapshotFactory::class)->fromCurrentSite(new DateTimeImmutable('now')),
         ReadinessWords::GATE,
@@ -196,6 +200,8 @@ it('shows the same count on the Overview and on Operations', function () {
 });
 
 it('keeps one notification for a blocked check however often readiness is evaluated', function () {
+    // Before going live a live-only check raises none (spec 124, FR-018).
+    ($this->answer)(OperationsModeStore::OPTION, OperationsMode::PRODUCTION);
     $factory = $this->container->make(ProductionReadinessSnapshotFactory::class);
     $blocked = $factory->fromCurrentSite(new DateTimeImmutable('now'))->blockingKeys();
     if ($blocked === []) {

@@ -62,7 +62,7 @@ final class ReadinessController
         $snapshot = $this->readiness->fromCurrentSite(new DateTimeImmutable('now'));
 
         return new WP_REST_Response(ResponseEnvelope::success([
-            'checklist' => $this->checklist->build($snapshot, ReadinessWords::GATE),
+            'checklist' => $this->checklist->build($snapshot, ReadinessWords::GATE, $mode),
             'mode'      => [
                 'key'        => $mode,
                 'label'      => $this->modes->describe($mode)['label'],

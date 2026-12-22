@@ -98,7 +98,7 @@ it('gives a warning check an actionable remediation detail', function () {
         ->and($fileEdit['detail'])->toContain('DISALLOW_FILE_EDIT');
 });
 
-it('checks production indexing and authentication salts as explicit launch hardening signals', function () {
+it('checks search indexing and authentication salts as explicit launch hardening signals', function () {
     $checks = (new HardeningChecks())->checks(hardeningFacts([
         'indexingAllowed' => false,
         'authSaltsConfigured' => false,
@@ -106,7 +106,35 @@ it('checks production indexing and authentication salts as explicit launch harde
     $byKey = array_column($checks, null, 'key');
 
     expect($byKey['search_indexing']['status'])->toBe(HardeningChecks::WARN)
-        ->and($byKey['search_indexing']['detail'])->toContain('Search Engine Visibility')
+        ->and($byKey['search_indexing']['detail'])->toContain('Settings › Reading')
         ->and($byKey['auth_salts']['status'])->toBe(HardeningChecks::WARN)
-        ->and($byKey['auth_salts']['detail'])->toContain('authentication unique keys and salts');
+        ->and($byKey['auth_salts']['detail'])->toContain('wp-config.php');
 });
+
+it('spec 124 FR-018: says each check in short words that name no production site and carry no em dash', function () {
+    $met   = (new HardeningChecks())->checks(hardeningFacts());
+    $unmet = (new HardeningChecks())->checks(array_fill_keys(array_keys(hardeningFacts()), false));
+
+    foreach ([...array_column($met, 'detail'), ...array_column($unmet, 'detail')] as $detail) {
+        expect($detail)->not->toMatch('/production/i')->not->toContain("\u{2014}");
+    }
+});
+
+it('spec 124 FR-018: names the three checks that matter only on a live site', function () {
+    $keys = array_column((new HardeningChecks())->checks(hardeningFacts()), 'key');
+
+    expect(array_values(array_filter($keys, HardeningChecks::isLiveOnly(...))))
+        ->toBe(['ssl', 'debug_display', 'search_indexing']);
+});
+
+it('spec 124 FR-018: words a live-only check for a mode that comes before going live', function (string $key, bool $passes, string $note) {
+    expect((new HardeningChecks())->beforeLiveNote($key, $passes, 'Staging'))->toBe($note);
+})->with([
+    'no HTTPS'          => ['ssl', false, 'This site is not served over HTTPS yet. The live site needs a certificate.'],
+    'errors shown'      => ['debug_display', false, 'Errors are shown on the page. Set WP_DEBUG_DISPLAY to false before going live.'],
+    'search allowed'    => ['search_indexing', true, 'Staging keeps search engines out for now. Settings › Reading will allow them once the site is live.'],
+    'HTTPS in place'    => ['ssl', true, ''],
+    'errors hidden'     => ['debug_display', true, ''],
+    'search refused'    => ['search_indexing', false, ''],
+    'a check for every mode' => ['file_edit', false, ''],
+]);

@@ -11,8 +11,10 @@ namespace Corex\Config\Notifications\Producers;
 defined('ABSPATH') || exit;
 
 use Corex\Access\CorexAbility;
+use Corex\Config\Operations\OperationsModeStore;
 use Corex\Config\Operations\ReadinessEvaluatedEvent;
 use Corex\Config\Operations\ReadinessSnapshot;
+use Corex\Config\Security\HardeningChecks;
 use Corex\Events\ListenerProvider;
 use Corex\Notifications\Notification;
 use Corex\Notifications\NotificationAction;
@@ -35,6 +37,10 @@ use DateTimeImmutable;
  * in the evaluating request's language, which writes nothing when the words are already the same. On the first evaluation after the upgrade nothing
  * is remembered yet, so blockers are raised once and every other check is resolved, as before.
  *
+ * In Development and Staging a check that matters only on a live site raises nothing, and one raised
+ * earlier is resolved and forgotten (spec 124, FR-018). The first evaluation in another mode finds it
+ * not raised, so it is raised once if it is still not met.
+ *
  * Dependency-aware via class_exists (FR-014). Notifications go to the operations managers.
  */
 final class ReadinessNotificationProducer implements NotificationProducer
@@ -43,6 +49,7 @@ final class ReadinessNotificationProducer implements NotificationProducer
         private readonly NotificationService $notifications,
         private readonly ListenerProvider $listeners,
         private readonly RaisedReadinessChecks $raised = new RaisedReadinessChecks(),
+        private readonly ?OperationsModeStore $mode = null,
     ) {
     }
 
@@ -70,12 +77,15 @@ final class ReadinessNotificationProducer implements NotificationProducer
         $known  = $this->raised->known();
         $before = $this->raised->keys();
         $raised = $before;
+        $beforeLive = $this->mode?->comesBeforeLive() ?? false;
 
         foreach ($event->snapshot->checks() as $check) {
             $dedupKey = 'readiness.blocker:' . $check['key'];
             $wasRaised = in_array($check['key'], $before, true);
+            // Not a warning in this mode, whatever its state, and even while it cannot be read.
+            $notYet = $beforeLive && HardeningChecks::isLiveOnly($check['key']);
 
-            if ($check['state'] === ReadinessSnapshot::BLOCKING) {
+            if ($check['state'] === ReadinessSnapshot::BLOCKING && ! $notYet) {
                 $wasRaised
                     ? $this->notifications->reword($this->blocker($check, $dedupKey))
                     : $this->notifications->publish($this->blocker($check, $dedupKey));
@@ -84,8 +94,10 @@ final class ReadinessNotificationProducer implements NotificationProducer
                 continue;
             }
 
-            if ($check['state'] !== ReadinessSnapshot::UNAVAILABLE && ($wasRaised || ! $known)) {
-                $this->notifications->resolve($dedupKey, __('This readiness check now passes.', 'corex'));
+            if (($notYet || $check['state'] !== ReadinessSnapshot::UNAVAILABLE) && ($wasRaised || ! $known)) {
+                $this->notifications->resolve($dedupKey, $check['state'] === ReadinessSnapshot::PASS || ! $notYet
+                    ? __('This readiness check now passes.', 'corex')
+                    : __('This matters only once the site is live.', 'corex'));
                 $raised = array_values(array_diff($raised, [$check['key']]));
             }
         }

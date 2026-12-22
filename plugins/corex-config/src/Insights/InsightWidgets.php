@@ -10,6 +10,8 @@ namespace Corex\Config\Insights;
 
 defined('ABSPATH') || exit;
 
+use Corex\Config\Operations\OperationsMode;
+
 /**
  * Pure model for the designed Insights widget set (spec 067, design: "Corex Insights"):
  * Performance · Cloudflare · Security events · SEO & indexing · AI and agent readiness ·
@@ -43,6 +45,10 @@ final class InsightWidgets
         'ops'         => 'settings',
         'forms'       => 'forms',
     ];
+
+    public function __construct(private readonly OperationsMode $modes = new OperationsMode())
+    {
+    }
 
     /**
      * @param array{
@@ -236,21 +242,19 @@ final class InsightWidgets
      */
     private function seo(array $facts): array
     {
+        $visibility = $this->searchVisibility((bool) $facts['searchVisible'], (string) $facts['operationsMode']);
+
         $widget = $this->base(
             'seo',
             __('SEO & indexing readiness', 'corex'),
             __('Visibility · permalinks · coverage', 'corex'),
             self::STATE_LIVE,
-            $facts['searchVisible'] ? null : 'warning',
+            $visibility['tone'] === 'warning' ? 'warning' : null,
         );
         $widget['rows'] = [
             [
                 'label' => __('Search engine visibility', 'corex'),
-                'value' => $facts['searchVisible']
-                    ? __('Visible to search engines', 'corex')
-                    : __('Discouraged (Settings → Reading)', 'corex'),
-                'tone'  => $facts['searchVisible'] ? 'success' : 'warning',
-            ],
+            ] + $visibility,
             [
                 'label' => __('Pretty permalinks', 'corex'),
                 'value' => $facts['prettyPermalinks'] ? __('Enabled', 'corex') : __('Plain (not SEO-friendly)', 'corex'),
@@ -266,6 +270,30 @@ final class InsightWidgets
         ];
 
         return $widget;
+    }
+
+    /**
+     * Whether search engines may show the site. Development and Staging keep them out themselves, so
+     * neither answer is a warning there (spec 124, FR-018).
+     *
+     * @return array{value:string,tone:string}
+     */
+    private function searchVisibility(bool $allowed, string $mode): array
+    {
+        $beforeLive = $this->modes->comesBeforeLive($mode);
+
+        return match (true) {
+            ! $allowed  => [
+                'value' => __('Discouraged (Settings › Reading)', 'corex'),
+                'tone'  => $beforeLive ? 'info' : 'warning',
+            ],
+            $beforeLive => [
+                /* translators: %s: the name of the site's mode, Development or Staging. */
+                'value' => sprintf(__('Kept out by %s for now', 'corex'), $this->modes->describe($mode)['label']),
+                'tone'  => 'info',
+            ],
+            default     => ['value' => __('Visible to search engines', 'corex'), 'tone' => 'success'],
+        };
     }
 
     /**

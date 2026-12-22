@@ -102,7 +102,13 @@ flood. Condition-based notifications — a readiness blocker, a lockout — clea
 
 A readiness blocker is raised once, when the check starts to fail, and resolved when it passes. Opening the screens
 that show the launch checklist does not raise it again or add to its count; it is raised again only if the check
-fails again later.
+fails again later. Any notification whose problem ended and came back is new again for everyone, also for a person who
+read or dismissed the earlier one; a snooze still holds until its time.
+
+In Development and Staging the checks that matter only on a live site (HTTPS, debug output hidden, search indexing
+allowed) raise no notification, and one raised earlier is resolved and moves to History.
+Leaving these modes raises it again if the check is still not met. The change is made the next time a screen that
+shows the checklist is opened, such as Operations & Security, which a mode change returns to.
 
 Unread **Export finished** and **Background job failed** notifications of the same kind of job are shown as one item,
 "3 exports finished", with the time of the latest and each member listed with its own link. The bell and the
