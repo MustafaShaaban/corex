@@ -90,6 +90,7 @@ final class DesignSystemCatalog
         'team'        => 'Team',
         'gallery'     => 'Gallery',
         'posts'       => 'Posts',
+        // Its child block, `corex/slide`, is part of this entry (spec 136, FR-036).
         'carousel'    => 'Carousel / slider',
     ];
 

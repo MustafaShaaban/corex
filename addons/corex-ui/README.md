@@ -25,14 +25,14 @@ are composed of these units. Optional add-on; requires `corex-core` and the `cor
 | `corex/gallery` | A responsive CSS grid of `images[]` from the media library, alt text + optional captions |
 | `corex/tabs` | Tabs that hold `corex/tab` blocks, each a label typed in place, an address fragment (made from the label while the tab is new, kept after, editable; the `id` of its panel, with a number added when another tab on the page already printed it) and a panel that holds any blocks. Every panel is printed under its label, so with scripts off all show in order; one view script makes them a WAI-ARIA tab list at and above the theme's `nav.breakpoint` token and an accordion, one section open, below it. Tabs saved with `tabs[]` (the spec-029 list) print exactly their old CSS-only radio markup and load no script until an editor presses "Convert" (spec 136 slice 6a, DECISIONS #748) |
 | `corex/modal` | An accessible dialog — a trigger + native `<dialog>` (focus-trap, ESC, backdrop), `title`/`triggerLabel`/`content`; degrades without JS (spec 054) |
-| `corex/carousel` | The one slider primitive — a scroll-snap row of `slides[]`, `perView` (1–6), opt-in `autoplay`. Swipeable and keyboard-scrollable with **no JS**; enhanced with prev/next/dot buttons. Autoplay pauses on hover/focus/tab-blur and never runs under reduced motion; RTL-correct (spec 068) |
+| `corex/carousel` | The one slider primitive: a scroll-snap row that holds `corex/slide` blocks, each holding any blocks (a slide whose blocks draw nothing is not printed). Settings: `perView` (1 to 6), opt-in `autoplay`, the accessible `label`. Swipeable and keyboard-scrollable with **no JS**; enhanced with prev/next/dot buttons. Autoplay pauses on hover/focus/tab-blur and never runs under reduced motion; RTL-correct; a carousel inside a slide has its own slides and controls. A carousel saved with its `slides` attribute prints the same markup from it until it is opened in the editor, which migrates it (spec 068; spec 136 slice 7) |
 
 Each is server-rendered, escaped, and token-styled; its CSS loads only where the block renders
 (declared in `block.json`). The component blocks (`stat`/`testimonial`/`pricing` plus the
 spec-035 set `hero`/`cta`/`team`/`gallery`) are **edited inline on the canvas** (RichText) while
 staying dynamic — the renderer reads the attributes and renders rich text safely with `wp_kses_post`;
-repeatable lists (pricing features, team members, gallery images) are inline rows. The accordion and the
-tabs hold blocks instead (spec 136).
+repeatable lists (pricing features, team members, gallery images) are inline rows. The accordion, the
+tabs and the carousel hold blocks instead (spec 136).
 Image blocks pick from the **media library** (storing `{id, url, alt}`, rendering real `<img>` with alt +
 lazy loading). The
 `corex/form` block **selects a form from a dropdown** (the cap-gated `corex/v1/forms` route), not a typed slug.

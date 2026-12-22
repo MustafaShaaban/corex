@@ -1,0 +1,19 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "corex/slide",
+	"title": "Corex Slide",
+	"category": "corex",
+	"icon": "cover-image",
+	"parent": [ "corex/carousel" ],
+	"description": "One slide of a carousel, which holds any blocks.",
+	"textdomain": "corex",
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"reusable": false,
+		"spacing": { "margin": ["top", "bottom"] }
+	},
+	"editorScript": "file:./index.js",
+	"corex": { "renderer": "Corex\\Ui\\Blocks\\SlideRenderer", "editor": "in-place" }
+}

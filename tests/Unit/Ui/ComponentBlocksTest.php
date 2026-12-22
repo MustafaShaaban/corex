@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 use Corex\Ui\Blocks\AccordionItemMarkup;
 use Corex\Ui\Blocks\AccordionRenderer;
+use Corex\Ui\Blocks\InnerContent;
 use Corex\Ui\Blocks\PricingRenderer;
 use Corex\Ui\Blocks\StatRenderer;
 use Corex\Ui\Blocks\TestimonialRenderer;
@@ -78,7 +79,7 @@ it('uses no hardcoded colors or pixel sizes in any rendered markup (token-only)'
     $markup = (new StatRenderer())->render(['value' => '1', 'label' => 'x'], '', $block)
         . (new TestimonialRenderer())->render(['quote' => 'q', 'author' => 'a'], '', $block)
         . (new PricingRenderer())->render(['plan' => 'P', 'price' => '$1', 'features' => "a\nb", 'ctaText' => 'Go', 'ctaUrl' => 'https://e.com'], '', $block)
-        . (new AccordionRenderer(new AccordionItemMarkup()))->render(['items' => [['title' => 'T', 'content' => 'C']]], '', $block);
+        . (new AccordionRenderer(new AccordionItemMarkup(new InnerContent()), new InnerContent()))->render(['items' => [['title' => 'T', 'content' => 'C']]], '', $block);
 
     expect($markup)->not->toMatch('/#[0-9a-fA-F]{3,6}\b/')   // no hex colors
         ->not->toMatch('/\b\d+px\b/')                          // no px sizes

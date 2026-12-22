@@ -8,14 +8,32 @@
  * buttons; under reduced motion scrolling jump-cuts. No hardcoded values.
  */
 /* stylelint-enable @stylistic/max-line-length */
+
+// What a focus ring takes outside its element, from the focus tokens.
+$ring: calc(var(--wp--custom--focus--width) + var(--wp--custom--focus--offset));
+
+// The same at the row's sides, or less where the space beside the carousel is
+// less, down to none: at the page's edge it would widen the page. Half of what
+// the window leaves is the space on each side; the token taken off first is
+// for a scrollbar, which `100vw` counts.
+$ring-inline: clamp(0%, (100vw - 100% - var(--wp--preset--spacing--40)) / 2, #{$ring});
+
 .corex-carousel {
 	display: flex;
 	flex-direction: column;
 	gap: var(--wp--preset--spacing--20);
 }
 
+// The row clips what reaches outside it, so it keeps room on every side for
+// the focus ring of a button or a link at a slide's edge (spec 136 slice 7).
+// An equal negative margin takes the room back: no slide moves.
 .corex-carousel__viewport {
 	display: block;
+	margin-block: calc(-1 * #{$ring});
+	margin-inline: calc(-1 * #{$ring-inline});
+	padding-block: #{$ring};
+	padding-inline: #{$ring-inline};
+	scroll-padding-inline: #{$ring-inline};
 	overflow-x: auto;
 	overflow-y: hidden;
 	scroll-snap-type: x mandatory;
@@ -25,7 +43,7 @@
 
 .corex-carousel__viewport:focus-visible {
 	outline: var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);
-	outline-offset: var(--wp--custom--focus--offset);
+	outline-offset: calc(-1 * var(--wp--custom--focus--width));
 }
 
 .corex-carousel__track {
@@ -34,33 +52,71 @@
 	margin: 0;
 	padding: 0;
 	list-style: none;
+
+	// The same room after the last slide, which the row's own padding does not
+	// give: without it the last slide would stop short of the start edge.
+	&::after {
+		content: "";
+		flex: none;
+		inline-size: #{$ring-inline};
+		margin-inline-start: calc(-1 * var(--wp--preset--spacing--30));
+	}
+}
+
+// In a full-width block with no side gutter a carousel can stand at the page's
+// edge with space on its other side only, in the last column for one: no room
+// at its sides there.
+.alignfull:not(.has-global-padding) .corex-carousel {
+
+	> .corex-carousel__viewport {
+		margin-inline: 0;
+		padding-inline: 0;
+		scroll-padding-inline: 0;
+	}
+
+	> .corex-carousel__viewport > .corex-carousel__track::after {
+		content: none;
+	}
 }
 
 /* Slides-per-view: each modifier sets the slide basis directly with the real
-   gap token, so one engine yields 1-up through 6-up with no local props. */
+   gap token, so one engine yields 1-up through 6-up with no local props. A
+   slide holds any blocks, a carousel among them, so a modifier reaches the
+   carousel's own slides only (spec 136, FR-036). `:where()` keeps the weight
+   these rules always had (0,2,0), so a site's own rule still beats them. */
 .corex-carousel__slide {
 	flex: 0 0 100%;
 	min-inline-size: 0;
 	scroll-snap-align: start;
+
+	// The first and the last block sit flush with the slide, as its text did
+	// before a slide held blocks.
+	> :first-child {
+		margin-block-start: 0;
+	}
+
+	> :last-child {
+		margin-block-end: 0;
+	}
 }
 
-.corex-carousel--per-2 .corex-carousel__slide {
+:where(.corex-carousel--per-2 > .corex-carousel__viewport) > .corex-carousel__track > .corex-carousel__slide {
 	flex-basis: calc((100% - 1 * var(--wp--preset--spacing--30)) / 2);
 }
 
-.corex-carousel--per-3 .corex-carousel__slide {
+:where(.corex-carousel--per-3 > .corex-carousel__viewport) > .corex-carousel__track > .corex-carousel__slide {
 	flex-basis: calc((100% - 2 * var(--wp--preset--spacing--30)) / 3);
 }
 
-.corex-carousel--per-4 .corex-carousel__slide {
+:where(.corex-carousel--per-4 > .corex-carousel__viewport) > .corex-carousel__track > .corex-carousel__slide {
 	flex-basis: calc((100% - 3 * var(--wp--preset--spacing--30)) / 4);
 }
 
-.corex-carousel--per-5 .corex-carousel__slide {
+:where(.corex-carousel--per-5 > .corex-carousel__viewport) > .corex-carousel__track > .corex-carousel__slide {
 	flex-basis: calc((100% - 4 * var(--wp--preset--spacing--30)) / 5);
 }
 
-.corex-carousel--per-6 .corex-carousel__slide {
+:where(.corex-carousel--per-6 > .corex-carousel__viewport) > .corex-carousel__track > .corex-carousel__slide {
 	flex-basis: calc((100% - 5 * var(--wp--preset--spacing--30)) / 6);
 }
 

@@ -3637,14 +3637,14 @@ msgstr "عارض الشرائح"
 msgid "carousel"
 msgstr "عارض شرائح"
 
-#: addons/corex-ui/src/Blocks/CarouselRenderer.php
+#: addons/corex-ui/src/Blocks/CarouselSlideMarkup.php
 msgid "slide"
 msgstr "شريحة"
 
 #. translators: 1: current slide number, 2: total slides.
 #. translators: 1: completed readiness items, 2: total readiness items
 #. translators: 1: active add-on count, 2: total installed
-#: addons/corex-ui/src/Blocks/CarouselRenderer.php
+#: addons/corex-ui/src/Blocks/CarouselSlideMarkup.php
 #: plugins/corex-config/src/Overview/OverviewRenderer.php
 #: plugins/corex-config/src/Settings/AdvancedSettingsService.php
 #, php-format
@@ -3653,19 +3653,23 @@ msgstr "%1$d من %2$d"
 
 #. translators: %d: slide number.
 #: addons/corex-ui/src/Blocks/CarouselRenderer.php
+#: addons/corex-ui/src/Blocks/carousel/controls.js
 #, php-format
 msgid "Go to slide %d"
 msgstr "الانتقال إلى الشريحة %d"
 
 #: addons/corex-ui/src/Blocks/CarouselRenderer.php
+#: addons/corex-ui/src/Blocks/carousel/controls.js
 msgid "Previous slide"
 msgstr "الشريحة السابقة"
 
 #: addons/corex-ui/src/Blocks/CarouselRenderer.php
+#: addons/corex-ui/src/Blocks/carousel/controls.js
 msgid "Next slide"
 msgstr "الشريحة التالية"
 
 #: addons/corex-ui/src/Blocks/CarouselRenderer.php
+#: addons/corex-ui/src/Blocks/carousel/controls.js
 msgid "Choose slide"
 msgstr "اختيار الشريحة"
 
@@ -9826,18 +9830,6 @@ msgid "Accessible label"
 msgstr "التسمية لقارئات الشاشة"
 
 #: addons/corex-ui/src/Blocks/carousel/index.js
-msgid "Slides"
-msgstr "الشرائح"
-
-#: addons/corex-ui/src/Blocks/carousel/index.js
-msgid "Slide content…"
-msgstr "محتوى الشريحة…"
-
-#: addons/corex-ui/src/Blocks/carousel/index.js
-msgid "Remove slide"
-msgstr "إزالة الشريحة"
-
-#: addons/corex-ui/src/Blocks/carousel/index.js
 msgid "Add slide"
 msgstr "إضافة شريحة"
 
@@ -14909,10 +14901,11 @@ msgctxt "block title"
 msgid "Corex Carousel"
 msgstr "عرض شرائح Corex"
 
+# Drafted 2026-12-22 (spec 136 slice 7); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/carousel/block.json
 msgctxt "block description"
-msgid "One scroll-snap slider primitive — swipeable and keyboard-scrollable with no JavaScript, enhanced with prev/next/dot controls and opt-in autoplay. Configurable slides-per-view (1–6), RTL-correct, reduced-motion safe (dynamic)."
-msgstr "مكوّن أساسي واحد لعرض الشرائح بالتمرير الملتقط، يمكن سحبه باللمس وتمريره بلوحة المفاتيح دون JavaScript، ويُحسَّن بأزرار السابق والتالي والنقاط وبتشغيل تلقائي اختياري. عدد الشرائح في العرض الواحد قابل للضبط (1–6)، ويعمل صحيحًا من اليمين إلى اليسار، وآمن مع خيار تقليل الحركة (ديناميكي)."
+msgid "A row of slides that each hold any blocks, one to six in view, moved by swipe, keyboard, arrows and dots. Every slide stays in reach without JavaScript."
+msgstr "صف من الشرائح تحتوي كلٌّ منها على أي مكوّنات، تُعرض منها شريحة واحدة إلى ست شرائح، وتتحرك بالسحب ولوحة المفاتيح والأسهم والنقاط. تبقى كل شريحة في المتناول دون JavaScript."
 
 #: addons/corex-ui/src/Blocks/copyright/block.json
 msgctxt "block title"
@@ -21950,3 +21943,15 @@ msgstr "تحويل"
 #: addons/corex-ui/src/Blocks/tabs/legacy.js
 msgid "These tabs were saved before a tab could hold blocks, and the page shows them as it always has. Converting makes each tab a tab block: its label stays, its text becomes a paragraph you can add any blocks to, and the page shows the tabs with keyboard keys, a link to each tab and an accordion on phones."
 msgstr "حُفظت علامات التبويب هذه قبل أن تتمكن علامة التبويب من احتواء المكوّنات، وتعرضها الصفحة كما كانت دائمًا. يجعل التحويل كل علامة تبويب مكوّن علامة تبويب: تبقى تسميتها، ويصبح نصها فقرة يمكنك إضافة أي مكوّنات إليها، وتعرض الصفحة علامات التبويب مع مفاتيح لوحة المفاتيح ورابط لكل علامة تبويب وأكورديون على الهواتف."
+
+# Drafted 2026-12-22 (spec 136 slice 7); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/slide/block.json
+msgctxt "block title"
+msgid "Corex Slide"
+msgstr "شريحة Corex"
+
+# Drafted 2026-12-22 (spec 136 slice 7); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/slide/block.json
+msgctxt "block description"
+msgid "One slide of a carousel, which holds any blocks."
+msgstr "شريحة واحدة من عارض الشرائح، تحتوي على أي مكوّنات."

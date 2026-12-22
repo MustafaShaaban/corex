@@ -11,7 +11,6 @@ namespace Corex\Ui\Blocks;
 defined('ABSPATH') || exit;
 
 use Corex\Blocks\BlockRenderer;
-use Countable;
 
 /**
  * Renders `corex/tabs` (spec 136, FR-033, FR-034, FR-039).
@@ -29,12 +28,16 @@ use Countable;
  */
 final class TabsRenderer implements BlockRenderer
 {
+    public function __construct(private readonly InnerContent $inner)
+    {
+    }
+
     /**
      * @param array<string,mixed> $attributes
      */
     public function render(array $attributes, string $content, object $block): string
     {
-        if ($this->holdsBlocks($block)) {
+        if ($this->inner->holdsBlocks($block)) {
             return trim($content) === '' ? '' : '<div class="corex-tabs">' . $content . '</div>';
         }
 
@@ -61,13 +64,6 @@ final class TabsRenderer implements BlockRenderer
         }
 
         return '<div class="corex-tabs">' . $html . '</div>';
-    }
-
-    private function holdsBlocks(object $block): bool
-    {
-        $inner = $block->inner_blocks ?? [];
-
-        return (is_array($inner) || $inner instanceof Countable) && count($inner) > 0;
     }
 
     private function tab(string $group, int $index, string $label, string $content, bool $checked): string

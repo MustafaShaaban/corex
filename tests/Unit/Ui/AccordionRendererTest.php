@@ -19,6 +19,7 @@ use Corex\Ui\Blocks\AccordionGroups;
 use Corex\Ui\Blocks\AccordionItemMarkup;
 use Corex\Ui\Blocks\AccordionItemRenderer;
 use Corex\Ui\Blocks\AccordionRenderer;
+use Corex\Ui\Blocks\InnerContent;
 
 beforeEach(function () {
     Functions\when('esc_attr')->returnArg();
@@ -52,14 +53,14 @@ it("FR-032: the kit's chevron is an icon hidden from assistive technology, paint
 });
 
 it('FR-030: an item draws its question in the summary and its answer after it', function () {
-    $html = (new AccordionItemRenderer(new AccordionItemMarkup()))
+    $html = (new AccordionItemRenderer(new AccordionItemMarkup(new InnerContent())))
         ->render(['question' => 'What is CoreX?'], '<p>A framework.</p>', accordionBlock());
 
     expect($html)->toBe(accordionItemHtml('What is CoreX?', '<p>A framework.</p>'));
 });
 
 it('FR-030: an item with no question prints nothing; one with no answer prints no answer', function () {
-    $renderer = new AccordionItemRenderer(new AccordionItemMarkup());
+    $renderer = new AccordionItemRenderer(new AccordionItemMarkup(new InnerContent()));
 
     expect($renderer->render(['question' => '  '], '<p>A</p>', accordionBlock()))->toBe('')
         ->and($renderer->render([], '<p>A</p>', accordionBlock()))->toBe('')
@@ -67,7 +68,7 @@ it('FR-030: an item with no question prints nothing; one with no answer prints n
 });
 
 it('FR-030: an answer made only of empty paragraphs is no answer, so the item opens to no empty strip', function (string $answer) {
-    $renderer = new AccordionItemRenderer(new AccordionItemMarkup());
+    $renderer = new AccordionItemRenderer(new AccordionItemMarkup(new InnerContent()));
 
     expect($renderer->render(['question' => 'Q'], $answer, accordionBlock()))->toBe(accordionItemHtml('Q'));
 })->with([
@@ -79,7 +80,7 @@ it('FR-030: an answer made only of empty paragraphs is no answer, so the item op
 ]);
 
 it('FR-030: an answer with text in any paragraph, or another block, is kept', function () {
-    $renderer = new AccordionItemRenderer(new AccordionItemMarkup());
+    $renderer = new AccordionItemRenderer(new AccordionItemMarkup(new InnerContent()));
 
     expect($renderer->render(['question' => 'Q'], '<p></p><p>Yes.</p>', accordionBlock()))
         ->toBe(accordionItemHtml('Q', '<p></p><p>Yes.</p>'))
@@ -88,7 +89,7 @@ it('FR-030: an answer with text in any paragraph, or another block, is kept', fu
 });
 
 it("FR-032: an item's question is a heading of the accordion's level, plain text by default or out of range", function () {
-    $renderer = new AccordionItemRenderer(new AccordionItemMarkup());
+    $renderer = new AccordionItemRenderer(new AccordionItemMarkup(new InnerContent()));
     $at = static fn (mixed $level): string => $renderer->render(
         ['question' => 'Q'],
         '',
@@ -103,14 +104,14 @@ it("FR-032: an item's question is a heading of the accordion's level, plain text
 });
 
 it('FR-031: an item takes the name its accordion gives it, so one opens at a time', function () {
-    $html = (new AccordionItemRenderer(new AccordionItemMarkup()))
+    $html = (new AccordionItemRenderer(new AccordionItemMarkup(new InnerContent())))
         ->render(['question' => 'Q'], '', accordionBlock([], ['corex/accordionName' => 'corex-accordion-4']));
 
     expect($html)->toBe(accordionItemHtml('Q', '', 'span', 'corex-accordion-4'));
 });
 
 it('FR-030: an accordion that holds items prints its root around what they drew', function () {
-    $renderer = new AccordionRenderer(new AccordionItemMarkup());
+    $renderer = new AccordionRenderer(new AccordionItemMarkup(new InnerContent()), new InnerContent());
     $items = accordionItemHtml('Q1', '<p>A1</p>') . "\n" . accordionItemHtml('Q2', '<p>A2</p>');
 
     expect($renderer->render([], $items, accordionBlock([(object) [], (object) []])))
@@ -120,7 +121,7 @@ it('FR-030: an accordion that holds items prints its root around what they drew'
 });
 
 it('FR-039: an accordion saved in the old shape is drawn from its items in the new markup, keeping every question and answer', function () {
-    $html = (new AccordionRenderer(new AccordionItemMarkup()))->render([
+    $html = (new AccordionRenderer(new AccordionItemMarkup(new InnerContent()), new InnerContent()))->render([
         'items' => [
             ['title' => 'What is Corex?', 'content' => 'A WordPress framework.'],
             ['title' => 'Title only', 'content' => ''],
@@ -137,20 +138,20 @@ it('FR-039: an accordion saved in the old shape is drawn from its items in the n
 });
 
 it('FR-039: an old accordion with nothing in it prints nothing', function () {
-    $renderer = new AccordionRenderer(new AccordionItemMarkup());
+    $renderer = new AccordionRenderer(new AccordionItemMarkup(new InnerContent()), new InnerContent());
 
     expect($renderer->render(['items' => []], '', accordionBlock()))->toBe('')
         ->and($renderer->render([], '', accordionBlock()))->toBe('');
 });
 
 it('FR-039: an old accordion saved as delimited text prints nothing; only the editor migrates it (DECISIONS #683)', function () {
-    $html = (new AccordionRenderer(new AccordionItemMarkup()))->render(['items' => "Q | A\nTitle only"], '', accordionBlock());
+    $html = (new AccordionRenderer(new AccordionItemMarkup(new InnerContent()), new InnerContent()))->render(['items' => "Q | A\nTitle only"], '', accordionBlock());
 
     expect($html)->toBe('');
 });
 
 it('FR-031, FR-032: an old accordion takes the heading level and one name for all its items', function () {
-    $html = (new AccordionRenderer(new AccordionItemMarkup()))->render([
+    $html = (new AccordionRenderer(new AccordionItemMarkup(new InnerContent()), new InnerContent()))->render([
         'items' => [['title' => 'Q1', 'content' => 'A1'], ['title' => 'Q2', 'content' => 'A2']],
         'oneOpen' => true,
         'headingLevel' => 4,

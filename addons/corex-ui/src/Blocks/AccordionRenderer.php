@@ -11,7 +11,6 @@ namespace Corex\Ui\Blocks;
 defined('ABSPATH') || exit;
 
 use Corex\Blocks\BlockRenderer;
-use Countable;
 
 /**
  * Renders `corex/accordion` (spec 136, FR-030 to FR-032, FR-039): questions that open to show their
@@ -27,8 +26,10 @@ use Countable;
  */
 final class AccordionRenderer implements BlockRenderer
 {
-    public function __construct(private readonly AccordionItemMarkup $markup)
-    {
+    public function __construct(
+        private readonly AccordionItemMarkup $markup,
+        private readonly InnerContent $inner,
+    ) {
     }
 
     /**
@@ -36,7 +37,7 @@ final class AccordionRenderer implements BlockRenderer
      */
     public function render(array $attributes, string $content, object $block): string
     {
-        if ($this->holdsBlocks($block)) {
+        if ($this->inner->holdsBlocks($block)) {
             return trim($content) === '' ? '' : '<div class="corex-accordion">' . $content . '</div>';
         }
 
@@ -56,13 +57,6 @@ final class AccordionRenderer implements BlockRenderer
         }
 
         return $html . '</div>';
-    }
-
-    private function holdsBlocks(object $block): bool
-    {
-        $inner = $block->inner_blocks ?? [];
-
-        return (is_array($inner) || $inner instanceof Countable) && count($inner) > 0;
     }
 
     /**
