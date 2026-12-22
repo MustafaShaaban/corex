@@ -19,6 +19,8 @@ use Corex\Config\Data\WpSubmissionsReader;
 use Corex\Config\Retention\RetentionSettings;
 use Corex\Config\Retention\SubmissionRetention;
 use Corex\Config\Submissions\SubmissionAccessScope;
+use Corex\Config\Submissions\SubmissionActivity;
+use Corex\Config\Submissions\SubmissionAnonymizer;
 use Corex\Config\Submissions\SubmissionTimelineStore;
 use Corex\Config\Submissions\SubmissionTrashService;
 use Corex\Config\Submissions\WpSubmissionTrashStore;
@@ -96,16 +98,20 @@ beforeEach(function () {
     // recorded, and the record should not be left on a developer's install.
     $reader = new WpSubmissionsReader();
     $this->activity = new RecordingActivityRepository();
+    $activity = new SubmissionActivity(new ActivityService($this->activity));
+    $this->emails = new RecordingSubmissionEmailRecords();
+    $trash = new SubmissionTrashService(
+        $reader,
+        new WpSubmissionTrashStore($reader),
+        Boot::app()->container()->make(SubmissionTimelineStore::class),
+        $activity,
+        $this->emails,
+    );
     $this->retention = new SubmissionRetention(
         new RetentionSettings(),
         $reader,
-        new SubmissionTrashService(
-            $reader,
-            new WpSubmissionTrashStore($reader),
-            Boot::app()->container()->make(SubmissionTimelineStore::class),
-            new ActivityService($this->activity),
-            new RecordingSubmissionEmailRecords(),
-        ),
+        $trash,
+        new SubmissionAnonymizer($reader, $trash, $reader, $activity),
     );
     $this->retention->setDays(30);
     $this->administrator = (int) get_users(['role' => 'administrator', 'number' => 1, 'fields' => 'ID'])[0];
@@ -133,8 +139,8 @@ it('does not anonymize a submission a second time', function () {
     $submissionId = ($this->aged)(120);
     expect($this->retention->preview()['count'])->toBe(1);
 
-    expect($this->retention->prune($this->everyone, 'anonymize'))->toBe(1)
-        ->and($this->retention->prune($this->everyone, 'anonymize'))->toBe(0)
+    expect($this->retention->prune($this->everyone, 'anonymize')->applied)->toBe(1)
+        ->and($this->retention->prune($this->everyone, 'anonymize')->applied)->toBe(0)
         ->and(retentionTimeline($submissionId))->toBe(['anonymized']);
 });
 
@@ -151,11 +157,11 @@ it('keeps an archived submission due, archives it once, and can still anonymize 
     $submissionId = ($this->aged)(120);
     expect($this->retention->preview()['count'])->toBe(1);
 
-    expect($this->retention->prune($this->everyone, 'archive'))->toBe(1)
-        ->and($this->retention->prune($this->everyone, 'archive'))->toBe(0)
+    expect($this->retention->prune($this->everyone, 'archive')->applied)->toBe(1)
+        ->and($this->retention->prune($this->everyone, 'archive')->applied)->toBe(0)
         // Archiving keeps the personal data, so the record is still past its window.
         ->and($this->retention->preview()['count'])->toBe(1)
-        ->and($this->retention->prune($this->everyone, 'anonymize'))->toBe(1)
+        ->and($this->retention->prune($this->everyone, 'anonymize')->applied)->toBe(1)
         ->and(retentionTimeline($submissionId))->toBe(['archived', 'anonymized'])
         ->and(get_post_meta($submissionId, 'corex_submitter_email', true))->toBe('');
 });
@@ -165,7 +171,7 @@ it('moves an archived submission to trash', function () {
     expect($this->retention->preview()['count'])->toBe(1);
     $this->retention->prune($this->everyone, 'archive');
 
-    expect($this->retention->prune($this->everyone, 'trash'))->toBe(1)
+    expect($this->retention->prune($this->everyone, 'trash')->applied)->toBe(1)
         ->and(get_post_status($submissionId))->toBe('trash');
 });
 
@@ -183,7 +189,7 @@ it('moves what is due to the inbox’s trash as the retention run, with history 
 
     $history = array_column((array) get_post_meta($first, 'corex_submission_timeline', true), 'summary', 'stage');
 
-    expect($moved)->toBe(2)
+    expect($moved->applied)->toBe(2)
         ->and(get_post_status($first))->toBe('trash')
         ->and(get_post_status($second))->toBe('trash')
         ->and(get_post_meta($first, 'corex_trashed_via', true))->toBe('retention')
@@ -206,7 +212,7 @@ it('leaves a due submission that is not the person’s to see', function () {
     $notTheirs = ($this->aged)(120, 'legal');
     $salesTeam = new SubmissionAccessScope($this->administrator, false, ['sales']);
 
-    expect($this->retention->prune($salesTeam, 'trash'))->toBe(1)
+    expect($this->retention->prune($salesTeam, 'trash')->applied)->toBe(1)
         ->and(get_post_status($theirs))->toBe('trash')
         ->and(get_post_status($notTheirs))->toBe('private')
         ->and($this->activity->events[0]->context)->toMatchArray(['count' => 1, 'submission_ids' => [$theirs]]);
@@ -217,8 +223,8 @@ it('neither archives nor trashes a submission that is already anonymized', funct
     expect($this->retention->preview()['count'])->toBe(1);
     $this->retention->prune($this->everyone, 'anonymize');
 
-    expect($this->retention->prune($this->everyone, 'archive'))->toBe(0)
-        ->and($this->retention->prune($this->everyone, 'trash'))->toBe(0)
+    expect($this->retention->prune($this->everyone, 'archive')->applied)->toBe(0)
+        ->and($this->retention->prune($this->everyone, 'trash')->applied)->toBe(0)
         ->and(get_post_meta($submissionId, 'corex_retention_state', true))->toBe('anonymized')
         ->and(get_post_status($submissionId))->toBe('private');
 });

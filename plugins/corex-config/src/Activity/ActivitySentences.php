@@ -67,6 +67,12 @@ final class ActivitySentences
                 $who,
                 number_format_i18n($count),
             )),
+            'submission.anonymized' => $this->said(sprintf(
+                /* translators: 1: who, 2: how many submissions. */
+                _n('%1$s anonymized %2$s submission', '%1$s anonymized %2$s submissions', $count, 'corex'),
+                $who,
+                number_format_i18n($count),
+            )),
             'submission.export.queued' => $this->said(
                 sprintf(
                     /* translators: 1: who, 2: how many submissions. */

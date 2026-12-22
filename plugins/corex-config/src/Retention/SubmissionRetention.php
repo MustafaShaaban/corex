@@ -24,8 +24,13 @@ defined('ABSPATH') || exit;
  * access rules, the same history on each submission and one entry in the activity stream for the
  * run (spec 105, US4). Nothing here trashes a submission itself.
  *
+ * "Anonymize" is asked for the same way, through {@see SubmissionRetentionAnonymizer}: files, the
+ * records of emails, then the submission (spec 105, US5). It can leave a submission as it was, so a
+ * run answers with both counts.
+ *
  * A submission is due while it is older than the window and still holds its personal data. Trashing
- * takes it out of the stored set and anonymizing finishes it; archiving does neither, so an archived
+ * takes it out of the stored set and anonymizing finishes it, unless a file of it could not be
+ * removed, which leaves it due; archiving does neither, so an archived
  * record stays due and can still be anonymized or trashed (DECISIONS #232).
  */
 final class SubmissionRetention
@@ -38,6 +43,7 @@ final class SubmissionRetention
         private readonly RetentionSettings $settings,
         private readonly SubmissionRetentionStore $reader,
         private readonly SubmissionRetentionTrash $trash,
+        private readonly SubmissionRetentionAnonymizer $anonymizer,
     ) {
     }
 
@@ -73,10 +79,10 @@ final class SubmissionRetention
 
     /**
      * Apply the action to the due submissions it still has something to do for, oldest first.
-     * Returns the number handled. The caller MUST have verified capability + nonce + confirmation
-     * before calling this.
+     * Returns how many were handled and how many were left. The caller MUST have verified
+     * capability + nonce + confirmation before calling this.
      */
-    public function prune(SubmissionAccessScope $scope, string $action = 'trash', bool $includeTest = false): int
+    public function prune(SubmissionAccessScope $scope, string $action = 'trash', bool $includeTest = false): SubmissionRetentionRun
     {
         $skip = $this->settings->statesToSkip($action);
 
@@ -84,32 +90,33 @@ final class SubmissionRetention
     }
 
     /**
-     * Apply the action to the given submission ids; returns how many it was applied to. Separated
-     * from the query so the loop is unit-testable with a stub reader.
+     * Apply the action to the given submission ids; returns how many it was applied to and how
+     * many were left. Separated from the query so it is unit-testable with a stub reader.
      *
-     * The trash is asked once for the whole run, as the person running it: it records a run, and
-     * a call for each submission would record one each.
+     * The trash and the anonymizer are asked once for the whole run, as the person running it: each
+     * records a run, and a call for each submission would record one each.
      *
      * @param list<int> $ids
      */
-    public function applyIds(SubmissionAccessScope $scope, string $action, array $ids): int
+    public function applyIds(SubmissionAccessScope $scope, string $action, array $ids): SubmissionRetentionRun
     {
         $this->settings->assertAction($action);
-        if ($action === 'trash') {
-            return $ids === [] ? 0 : $this->trash->trashForRetention($scope, array_map('intval', $ids));
+        $ids = array_map('intval', $ids);
+        if ($ids === []) {
+            return new SubmissionRetentionRun();
         }
 
-        $applied = 0;
-        foreach ($ids as $id) {
-            $done = $action === 'archive'
-                ? $this->reader->archiveForRetention((int) $id)
-                : $this->reader->anonymizeForRetention((int) $id);
-            if ($done) {
-                $applied++;
-            }
-        }
+        return match ($action) {
+            'trash'     => new SubmissionRetentionRun($this->trash->trashForRetention($scope, $ids)),
+            'anonymize' => $this->anonymizer->anonymizeForRetention($scope, $ids),
+            'archive'   => new SubmissionRetentionRun($this->archive($ids)),
+        };
+    }
 
-        return $applied;
+    /** @param list<int> $ids */
+    private function archive(array $ids): int
+    {
+        return count(array_filter($ids, $this->reader->archiveForRetention(...)));
     }
 
     /**

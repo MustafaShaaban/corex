@@ -14,6 +14,7 @@ declare(strict_types=1);
 
 use Corex\Activity\ActivityService;
 use Corex\Config\Submissions\SubmissionAccessScope;
+use Corex\Config\Submissions\SubmissionActivity;
 use Corex\Config\Submissions\SubmissionTimelineStore;
 use Corex\Config\Submissions\SubmissionTrashService;
 use Corex\Config\Submissions\SubmissionWorkflowStore;
@@ -74,7 +75,7 @@ function trashBench(): object
         'timeline' => $timeline,
         'activity' => $activity,
         'emails' => $emails,
-        'service' => new SubmissionTrashService($inbox, $trash, $timeline, new ActivityService($activity), $emails),
+        'service' => new SubmissionTrashService($inbox, $trash, $timeline, new SubmissionActivity(new ActivityService($activity)), $emails),
     ];
 }
 

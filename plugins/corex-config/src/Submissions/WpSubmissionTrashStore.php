@@ -11,6 +11,7 @@ namespace Corex\Config\Submissions;
 defined('ABSPATH') || exit;
 
 use Corex\Security\Upload\FormUploads;
+use Corex\Security\Upload\StoredUpload;
 use DomainException;
 use RuntimeException;
 
@@ -136,7 +137,7 @@ final readonly class WpSubmissionTrashStore implements SubmissionTrashStore
     {
         // Only what a visitor uploaded through a form: never an attachment an answer merely
         // happens to share a number with.
-        return FormUploads::holds($attachmentId) && wp_delete_attachment($attachmentId, true) instanceof \WP_Post;
+        return FormUploads::holds($attachmentId) && StoredUpload::remove($attachmentId);
     }
 
     public function emailAttemptsOf(int $id): array

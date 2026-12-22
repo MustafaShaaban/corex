@@ -108,4 +108,17 @@ Tests are written first and seen to fail. One slice per pull request.
 
 ## Slice 5: anonymize removes the files (US5; FR-024)
 
+- [x] T050 Pest unit and integration: a file the disk keeps is not reported as removed, for a deletion
+      from the trash too; its record stays, so a later run finds it
+- [x] T051 One way to remove a stored upload: the file first, then its record. The trash store and
+      `AttachmentStore::forget()` both use it
+- [x] T052 Pest integration: every stored copy is gone from an anonymized flow submission that has a
+      file, hidden fields, campaign data, consent, routing, replies, a draft, notes and emails, read
+      from the database for the sender's words and address, not key by key; a key nobody planned goes too
+- [x] T053 `SubmissionAnonymizer`: files, then the emails' records, then the submission; one activity
+      entry a run; only what the person may see; a refused file leaves that submission whole
+- [x] T054 The reader keeps a named list of meta, and a history of named summary keys
+- [x] T055 The panel: the confirmation says files go too; the notice says how many were left and why
+- [x] T056 Guards; the guide; CHANGELOG with Client impact; PROGRESS; DECISIONS
+
 ## Slice 6: WordPress's erasure and export (US6; FR-025)

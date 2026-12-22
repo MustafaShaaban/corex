@@ -119,6 +119,25 @@ it('asks the operator to confirm the action they selected, not a move to trash',
         ->and($form)->not->toContain('recoverable');
 });
 
-it('warns that anonymizing cannot be undone, beside the confirmation', function () {
-    expect(retentionPanelPart('pruneForm'))->toContain('Anonymizing cannot be undone.');
+it('FR-024: warns that anonymizing deletes uploaded files too and cannot be undone, beside the confirmation', function () {
+    expect(retentionPanelPart('pruneForm'))
+        ->toContain('Anonymizing also deletes the files people uploaded and cannot be undone.');
 });
+
+it('FR-024c: says how many submissions were left because of a file, as a warning', function (string $left, string $sentence) {
+    $notice = retentionResultNotice(['corex_action' => 'anonymize', 'corex_count' => '3', 'corex_left' => $left]);
+
+    expect($notice)->toContain('3 submissions anonymized. ' . $sentence)
+        ->and($notice)->toContain('corex-state--warning')
+        ->and($notice)->not->toContain('corex-state--success');
+})->with([
+    'one left'  => ['1', '1 submission was left as it was: a file could not be removed.'],
+    'many left' => ['2', '2 submissions were left as they were: a file could not be removed.'],
+]);
+
+it('FR-024c: says nothing of files when none was left', function (string $left) {
+    $notice = retentionResultNotice(['corex_action' => 'anonymize', 'corex_count' => '3', 'corex_left' => $left]);
+
+    expect($notice)->toContain('corex-state--success')
+        ->and($notice)->not->toContain('could not be removed');
+})->with(['none' => '0', 'not a number' => 'some']);

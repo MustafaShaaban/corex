@@ -10,12 +10,8 @@ namespace Corex\Config\Submissions;
 
 defined('ABSPATH') || exit;
 
-use Corex\Activity\ActivityEvent;
-use Corex\Activity\ActivityService;
 use Corex\Config\Retention\SubmissionRetentionTrash;
 use Corex\Mail\SubmissionEmailRecords;
-use DateInterval;
-use DateTimeImmutable;
 use DomainException;
 
 /**
@@ -38,7 +34,7 @@ final readonly class SubmissionTrashService implements SubmissionRetentionTrash
         private SubmissionWorkflowStore $submissions,
         private SubmissionTrashStore $trash,
         private SubmissionTimelineStore $timeline,
-        private ActivityService $activity,
+        private SubmissionActivity $activity,
         private SubmissionEmailRecords $emails,
     ) {
     }
@@ -58,7 +54,7 @@ final readonly class SubmissionTrashService implements SubmissionRetentionTrash
             $this->moveToTrash($scope, $id, $via);
         }
 
-        $this->record($scope, 'submission.trashed', array_keys($versions), ['via' => $via]);
+        $this->activity->byPerson($scope, 'submission.trashed', array_keys($versions), ['via' => $via]);
     }
 
     /**
@@ -81,7 +77,7 @@ final readonly class SubmissionTrashService implements SubmissionRetentionTrash
         }
 
         if ($moved !== []) {
-            $this->record($scope, 'submission.trashed', $moved, ['via' => SubmissionTrashStore::VIA_RETENTION]);
+            $this->activity->byPerson($scope, 'submission.trashed', $moved, ['via' => SubmissionTrashStore::VIA_RETENTION]);
         }
 
         return count($moved);
@@ -105,7 +101,7 @@ final readonly class SubmissionTrashService implements SubmissionRetentionTrash
             $this->timeline->append($id, 'restore', 'success', ['actor_id' => $scope->actorId]);
         }
 
-        $this->record($scope, 'submission.restored', $ids, []);
+        $this->activity->byPerson($scope, 'submission.restored', $ids);
     }
 
     /**
@@ -144,7 +140,7 @@ final readonly class SubmissionTrashService implements SubmissionRetentionTrash
         }
 
         if ($deleted !== []) {
-            $this->record($scope, 'submission.deleted', $deleted, [
+            $this->activity->byPerson($scope, 'submission.deleted', $deleted, [
                 'forms' => array_values(array_unique(array_filter($forms))),
                 'by' => 'person',
                 'not_deleted' => count($failed),
@@ -174,7 +170,7 @@ final readonly class SubmissionTrashService implements SubmissionRetentionTrash
             }
         }
         if ($deleted !== []) {
-            $this->recordAs(ActivityEvent::ACTOR_CRON, 0, 'CoreX retention', 'submission.deleted', $deleted, [
+            $this->activity->bySchedule('submission.deleted', $deleted, [
                 'forms' => array_values(array_unique(array_filter($forms))),
                 'by' => 'expiry',
                 'not_deleted' => count($ids) - count($deleted),
@@ -186,7 +182,8 @@ final readonly class SubmissionTrashService implements SubmissionRetentionTrash
 
     /**
      * Remove what is tied to a submission and stored apart from it: its uploaded files, and the
-     * copies of its emails. For a submission that something else is deleting (FR-020).
+     * copies of its emails. For a submission that something else is deleting (FR-020), or that is
+     * being anonymized (FR-024). A file that stays leaves the emails' copies too.
      *
      * @return bool False when a file could not be removed.
      */
@@ -242,41 +239,5 @@ final readonly class SubmissionTrashService implements SubmissionRetentionTrash
     {
         $this->trash->trash($id, $scope->actorId, $via);
         $this->timeline->append($id, 'trash', 'success', ['actor_id' => $scope->actorId, 'via' => $via]);
-    }
-
-    /**
-     * @param list<int>           $ids
-     * @param array<string,mixed> $context
-     */
-    private function record(SubmissionAccessScope $scope, string $kind, array $ids, array $context): void
-    {
-        $this->recordAs(ActivityEvent::ACTOR_USER, $scope->actorId, 'User #' . $scope->actorId, $kind, $ids, $context);
-    }
-
-    /**
-     * @param list<int>           $ids
-     * @param array<string,mixed> $context
-     */
-    private function recordAs(string $actorKind, int $actorId, string $actorLabel, string $kind, array $ids, array $context): void
-    {
-        $one = count($ids) === 1;
-        $now = new DateTimeImmutable('now');
-
-        $this->activity->record(
-            actorId: $actorId,
-            actorKind: $actorKind,
-            actorLabel: $actorLabel,
-            area: ActivityEvent::AREA_SUBMISSIONS,
-            kind: $kind,
-            targetType: 'submission',
-            targetId: $one ? (string) $ids[0] : '',
-            targetLabel: $one ? 'Submission #' . $ids[0] : count($ids) . ' submissions',
-            outcome: ActivityEvent::OUTCOME_SUCCESS,
-            summary: ['key' => $kind, 'args' => ['count' => count($ids)]],
-            context: ['count' => count($ids), 'submission_ids' => $ids] + $context,
-            sensitivity: ActivityEvent::SENSITIVITY_RESTRICTED,
-            retentionUntil: $now->add(new DateInterval('P1Y')),
-            occurredAt: $now,
-        );
     }
 }

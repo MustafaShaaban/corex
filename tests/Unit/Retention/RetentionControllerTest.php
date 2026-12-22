@@ -24,10 +24,12 @@ use Corex\Activity\ActivityService;
 use Corex\Config\Retention\RetentionController;
 use Corex\Config\Retention\RetentionSettings;
 use Corex\Config\Retention\SubmissionRetention;
+use Corex\Config\Retention\SubmissionRetentionAnonymizer;
 use Corex\Config\Retention\SubmissionRetentionStore;
 use Corex\Config\Retention\SubmissionRetentionTrash;
 use Corex\Config\Submissions\SubmissionAccessPolicy;
 use Corex\Config\Submissions\SubmissionAccessScope;
+use Corex\Config\Submissions\SubmissionActivity;
 use Corex\Config\Submissions\SubmissionTimelineStore;
 use Corex\Config\Submissions\SubmissionTrashRetention;
 use Corex\Config\Submissions\SubmissionTrashService;
@@ -73,6 +75,7 @@ function retentionController(): RetentionController
             $settings,
             Mockery::mock(SubmissionRetentionStore::class),
             Mockery::mock(SubmissionRetentionTrash::class),
+            Mockery::mock(SubmissionRetentionAnonymizer::class),
         ),
         $settings,
         // The trash's own window is saved by the same form. A prune does not touch it.
@@ -82,7 +85,7 @@ function retentionController(): RetentionController
                 Mockery::mock(SubmissionWorkflowStore::class),
                 $trash,
                 Mockery::mock(SubmissionTimelineStore::class),
-                new ActivityService(new RecordingActivityRepository()),
+                new SubmissionActivity(new ActivityService(new RecordingActivityRepository())),
                 new RecordingSubmissionEmailRecords(),
             ),
             $settings,
@@ -133,6 +136,14 @@ it('tells the screen which action ran', function (string $action) {
     expect($query['corex_status'])->toBe('retention-pruned')
         ->and($query['corex_action'] ?? null)->toBe($action);
 })->with(['archive', 'trash', 'anonymize']);
+
+it('FR-024c: tells the screen how many submissions were handled and how many were left', function () {
+    $query = pruneRedirectQuery(['corex_retention_action' => 'anonymize']);
+
+    // Retention is off here, so the run did nothing: the counts are there, and are zero.
+    expect($query['corex_count'] ?? null)->toBe('0')
+        ->and($query['corex_left'] ?? null)->toBe('0');
+});
 
 /**
  * A post without the field runs the handler's default, which is trash — so trash is what ran and

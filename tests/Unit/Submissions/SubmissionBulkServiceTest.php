@@ -11,6 +11,7 @@ declare(strict_types=1);
 use Corex\Activity\ActivityRepository;
 use Corex\Activity\ActivityService;
 use Corex\Config\Submissions\SubmissionAccessScope;
+use Corex\Config\Submissions\SubmissionActivity;
 use Corex\Config\Submissions\SubmissionBulkPreview;
 use Corex\Config\Submissions\SubmissionBulkPreviewStore;
 use Corex\Config\Submissions\SubmissionBulkService;
@@ -115,7 +116,7 @@ function bulkTrash(
         $records,
         $trash ?? new InMemorySubmissionTrash($records),
         $timeline ?? bulkTimeline(),
-        new ActivityService($activity ?? new RecordingActivityRepository()),
+        new SubmissionActivity(new ActivityService($activity ?? new RecordingActivityRepository())),
         new RecordingSubmissionEmailRecords(),
     );
 }

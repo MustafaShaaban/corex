@@ -88,6 +88,13 @@ it('says who moved how many submissions to the trash, and links to the trash', f
         ->and($said['href'])->toBe(AdminUrlStubs::BASE . 'admin.php?page=corex-submissions&view=trash');
 });
 
+it('spec 105 FR-024d: says who anonymized submissions, and how many', function (int $count, string $said) {
+    expect(sentences()->of(activityEvent('submission.anonymized', ['context' => ['count' => $count]]))['text'])->toBe($said);
+})->with([
+    'one'     => [1, 'Mustafa anonymized 1 submission'],
+    'several' => [25, 'Mustafa anonymized 25 submissions'],
+]);
+
 it('calls a person who no longer exists a deleted user', function () {
     expect(sentences()->of(activityEvent('submission.trashed', ['actorId' => 99]))['text'])
         ->toBe('A deleted user moved 25 submissions to the trash');
