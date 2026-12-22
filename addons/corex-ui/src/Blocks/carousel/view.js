@@ -55,22 +55,17 @@
 			} );
 		}
 
-		// How far the slide's start edge is from the row's, inside the room the row keeps for focus
-		// rings. Only the row scrolls: scrollIntoView would scroll the page and an outer carousel too.
+		// How far the slide's start edge is from the row's. Only the row scrolls: scrollIntoView would
+		// scroll the page and an outer carousel too.
 		function go( index ) {
 			held = true;
 			mark( Math.max( 0, Math.min( slides.length - 1, index ) ) );
-			const style = window.getComputedStyle( viewport );
 			const slide = slides[ current ].getBoundingClientRect();
 			const row = viewport.getBoundingClientRect();
 			const distance =
-				style.direction === 'rtl'
-					? slide.right -
-						row.right +
-						( parseFloat( style.paddingRight ) || 0 )
-					: slide.left -
-						row.left -
-						( parseFloat( style.paddingLeft ) || 0 );
+				window.getComputedStyle( viewport ).direction === 'rtl'
+					? slide.right - row.right
+					: slide.left - row.left;
 			viewport.scrollTo( {
 				left: viewport.scrollLeft + distance,
 				behavior: behavior(),
@@ -140,6 +135,10 @@
 			! reduceMotion.matches;
 
 		function tick() {
+			// Not drawn, in a tab not chosen for one: there is no row to scroll.
+			if ( ! viewport.getClientRects().length ) {
+				return;
+			}
 			const last = slides.length - 1;
 			go( current >= last || inView[ last ] ? 0 : current + 1 );
 		}

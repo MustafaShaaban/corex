@@ -16,20 +16,18 @@ defined('ABSPATH') || exit;
  *
  * Drawn for a slide block (`SlideRenderer`) and for each slide of a carousel saved in the old shape
  * (`CarouselRenderer`), so both print the same markup. A slide is drawn before its carousel, which
- * alone knows how many slides print, so it is drawn with its label and index empty and the carousel
- * fills them in with {@see number()}. A carousel inside a slide has numbered its own slides by the time
- * the outer one is drawn, so the slides with no number are always the carousel's own.
+ * alone knows how many slides print, so it is drawn with a marker where its label and index go, and the
+ * carousel fills them in with {@see number()}. A carousel inside a slide has numbered its own slides by
+ * the time the outer one is drawn, so the markers left are always the carousel's own.
  */
 final class CarouselSlideMarkup
 {
-    /** What `slide()` prints for a slide with no number yet. */
-    private const UNNUMBERED = ' aria-label="" data-corex-carousel-slide=""';
-
     /**
-     * A slide with no number, inside its opening tag only: WordPress may have added an anchor, a class
-     * or a style to it, and text that names the attributes has its angle brackets escaped.
+     * The end of the opening tag of a slide with no number yet. An author cannot write it:
+     * `wp_kses_post` drops the attribute and escapes a `>` in text. It is found as plain text, so no
+     * length of a tag or of a slide makes the search fail.
      */
-    private const UNNUMBERED_TAG = '~(<li\b[^>]*)' . self::UNNUMBERED . '~';
+    private const UNNUMBERED = ' corex-unnumbered-slide>';
 
     /**
      * A slide with no number.
@@ -40,7 +38,7 @@ final class CarouselSlideMarkup
     public function slide(string $contentHtml): string
     {
         return '<li class="corex-carousel__slide" role="group" aria-roledescription="' . esc_attr__('slide', 'corex') . '"'
-            . self::UNNUMBERED . '>' . $contentHtml . '</li>';
+            . self::UNNUMBERED . $contentHtml . '</li>';
     }
 
     /**
@@ -48,7 +46,7 @@ final class CarouselSlideMarkup
      */
     public function count(string $slidesHtml): int
     {
-        return (int) preg_match_all(self::UNNUMBERED_TAG, $slidesHtml);
+        return substr_count($slidesHtml, self::UNNUMBERED);
     }
 
     /**
@@ -56,18 +54,16 @@ final class CarouselSlideMarkup
      */
     public function number(string $slidesHtml): string
     {
-        $total = $this->count($slidesHtml);
-        $index = 0;
+        $parts = explode(self::UNNUMBERED, $slidesHtml);
+        $html = array_shift($parts);
+        $total = count($parts);
 
-        return (string) preg_replace_callback(
-            self::UNNUMBERED_TAG,
-            static function (array $slide) use (&$index, $total): string {
-                /* translators: 1: current slide number, 2: total slides. */
-                $label = sprintf(__('%1$d of %2$d', 'corex'), $index + 1, $total);
+        foreach ($parts as $index => $part) {
+            /* translators: 1: current slide number, 2: total slides. */
+            $label = sprintf(__('%1$d of %2$d', 'corex'), $index + 1, $total);
+            $html .= sprintf(' aria-label="%s" data-corex-carousel-slide="%d">', esc_attr($label), $index) . $part;
+        }
 
-                return $slide[1] . sprintf(' aria-label="%s" data-corex-carousel-slide="%d"', esc_attr($label), $index++);
-            },
-            $slidesHtml,
-        );
+        return $html;
     }
 }

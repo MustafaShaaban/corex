@@ -186,6 +186,8 @@ describe( 'FR-036: the carousel holds slides', () => {
 			template: [ [ 'corex/slide' ], [ 'corex/slide' ] ],
 			defaultBlock: { name: 'corex/slide' },
 			orientation: 'horizontal',
+			// The "+" would lie over a slide; "Add slide" is in the toolbar.
+			renderAppender: false,
 		} );
 		expect( metadata.allowedBlocks ).toEqual( [ 'corex/slide' ] );
 	} );
@@ -324,10 +326,26 @@ describe( 'FR-039: a carousel saved in the old shape migrates when opened', () =
 		expect( legacy.isEligible( {}, [] ) ).toBe( false );
 	} );
 
-	test( 'saved nothing, as the old block did, with the same attributes and supports', () => {
+	test( 'keeps its own record of what the old block saved, whatever block.json becomes', () => {
 		expect( legacy.save() ).toBeNull();
-		expect( legacy.attributes ).toEqual( metadata.attributes );
-		expect( legacy.supports ).toEqual( metadata.supports );
+		expect( legacy.attributes ).toEqual( {
+			slides: { type: 'array', default: [], items: { type: 'object' } },
+			perView: { type: 'number', default: 1 },
+			autoplay: { type: 'boolean', default: false },
+			label: { type: 'string', default: '' },
+		} );
+		expect( legacy.supports ).toEqual( {
+			html: false,
+			anchor: true,
+			align: [ 'wide', 'full' ],
+			spacing: {
+				margin: [ 'top', 'bottom' ],
+				padding: [ 'vertical', 'horizontal' ],
+			},
+			color: { background: true, text: true },
+		} );
+		expect( legacy.attributes ).not.toBe( metadata.attributes );
+		expect( legacy.supports ).not.toBe( metadata.supports );
 	} );
 
 	test( 'turns each old slide into a slide holding a paragraph with its text, and keeps the options', () => {

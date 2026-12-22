@@ -108,6 +108,15 @@ it('FR-036, edge case: a slide whose blocks draw nothing is skipped, and a carou
         ->and(do_blocks(carouselTestBlock(carouselTestSlide(carouselTestParagraph('')) . carouselTestSlide(''))))->toBe('');
 });
 
+it('FR-036: a list item an author pastes to look like a slide is not counted', function () {
+    $pasted = '<ul><li class="corex-carousel__slide" aria-label="" data-corex-carousel-slide="" corex-unnumbered-slide>A</li></ul>';
+    $html = do_blocks(carouselTestBlock(carouselTestSlide('<!-- wp:html -->' . wp_kses_post($pasted) . '<!-- /wp:html -->')));
+
+    expect(substr_count($html, 'data-corex-carousel-goto'))->toBe(1)
+        ->and($html)->toContain('aria-label="1 of 1"')
+        ->and($html)->not->toContain('corex-unnumbered-slide');
+});
+
 it('edge case: a carousel in a slide is counted on its own', function () {
     $inner = carouselTestBlock(carouselTestSlide(carouselTestParagraph('a')) . carouselTestSlide(carouselTestParagraph('b')), ['label' => 'Inner']);
     $html = do_blocks(carouselTestBlock(

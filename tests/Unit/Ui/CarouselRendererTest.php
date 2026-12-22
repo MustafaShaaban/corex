@@ -180,12 +180,27 @@ it('FR-036: numbers a slide whose element WordPress added an anchor, a class and
         ->toContain('<li style="margin-top:1rem" id="about" class="corex-carousel__slide wp-block-corex-slide" role="group" aria-roledescription="slide" aria-label="1 of 1" data-corex-carousel-slide="0"><p>One</p></li>');
 });
 
-it('FR-036: text in a slide that names the attributes is left as written, and not counted', function () {
-    $text = '<pre>&lt;li aria-label="" data-corex-carousel-slide=""&gt;</pre>';
-    $html = corexCarouselOfBlocks($this->renderer, corexSlide($text));
+it('FR-036: what an author writes in a slide is left as written, and not counted', function (string $written) {
+    $html = corexCarouselOfBlocks($this->renderer, corexSlide($written));
 
-    expect($html)->toContain($text)
-        ->and($html)->toContain('aria-label="1 of 1"');
+    expect($html)->toContain($written)
+        ->and($html)->toContain('aria-label="1 of 1"')
+        ->and(substr_count($html, 'data-corex-carousel-goto'))->toBe(1);
+})->with([
+    'text that names the attributes' => ['<pre>&lt;li corex-unnumbered-slide&gt;</pre>'],
+    'an attribute that names them'   => ['<ul><li title=" corex-unnumbered-slide">A</li></ul>'],
+    // `wp_kses_post` keeps both attributes; it drops the marker itself (`Integration/Blocks/CarouselTest`).
+    'a list item like a slide'       => ['<ul><li aria-label="" data-corex-carousel-slide="">A</li></ul>'],
+]);
+
+it('FR-036: a slide whose tag or content is very long still prints, numbered', function () {
+    $long = str_repeat('a', 3 * 1024 * 1024);
+    $styled = str_replace('<li ', '<li style="' . $long . '" ', corexSlide('<p>One</p>'));
+    $html = corexCarouselOfBlocks($this->renderer, $styled . corexSlide('<p>' . $long . '</p>'), [], 2);
+
+    expect(strlen($html))->toBeGreaterThan(2 * strlen($long))
+        ->and(str_contains($html, 'aria-label="1 of 2" data-corex-carousel-slide="0"><p>One</p></li>'))->toBeTrue()
+        ->and(str_contains($html, 'aria-label="2 of 2" data-corex-carousel-slide="1"><p>aaa'))->toBeTrue();
 });
 
 it('FR-036: escapes the slide words, which a translation gives', function () {

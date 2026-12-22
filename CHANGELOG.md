@@ -292,15 +292,16 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   taken (anything else is 782px) and a value below 600px is read as 600px. It loads where a Navigation block
   renders, and does nothing under a theme that is neither the CoreX theme nor its child. Spec 058's research note
   (R6) said WordPress folds at 782px; it now says 600px.
-- **A carousel moves its own row and nothing else, marks the slide it shows, and lets a focus ring show** (spec 136
-  slice 7; FR-036; DECISIONS #750). The arrows, the dots and Autoplay brought a slide into view by scrolling
-  everything around it: a carousel with Autoplay on, below the fold, pulled the page down to itself every five
-  seconds, and one inside another moved the outer one. They now scroll the carousel's own row only. With several
-  slides in view the marked dot was the last slide reported, so a carousel of three could open with its second or
-  third dot marked and skip slides on the first press of "next": it is now the first slide at least 60% in view, and
-  the arrows still go on to the last slide where the row cannot scroll further. The row cut the focus ring of a
-  button or a link at a slide's edge: it now keeps room for it, except at its sides where the carousel touches the
-  page's edge, and no slide, block or page changes place or size.
+- **A carousel moves its own row and nothing else, and marks the slide it shows** (spec 136 slice 7; FR-036;
+  DECISIONS #750). The arrows, the dots and Autoplay brought a slide into view by scrolling everything around it: a
+  carousel with Autoplay on, below the fold, pulled the page down to itself every five seconds, and one inside
+  another moved the outer one. They now scroll the carousel's own row only, and Autoplay waits while the carousel is
+  not drawn, in a tab not chosen for one. With several slides in view the marked dot was the last slide reported, so
+  a carousel of three could open with its second or third dot marked and skip slides on the first press of "next":
+  it is now the first slide at least 60% in view, and the arrows still go on to the last slide where the row cannot
+  scroll further. When the row itself has the focus its ring is whole on every side, at the page's edge too, and the
+  ring of a button or a link in a slide is no longer cut above and below; at the row's sides it still is (spec 149).
+  A long word or address in a slide wraps instead of being cut. No slide, block or page changes place for the rings.
 
 ### Client impact
 
@@ -411,12 +412,12 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   - **Spec 136 slice 7 (G-004).** No upgrade step, and no stored data changes until an editor opens a page.
     - **Muva** runs no corex-ui block: nothing changes.
     - **Perego** has corex-ui active, and a carousel saved on its pages keeps every slide and prints the markup it
-      printed before. Its arrows, dots and Autoplay no longer scroll the page, and its row has a few pixels of
-      padding with an equal negative margin; a site style that sets either on `.corex-carousel__viewport` needs
-      a look. When an editor opens such a page, the carousel becomes slide blocks; once the page is saved, each
-      `<li class="corex-carousel__slide">` also carries `wp-block-corex-slide`, and its text is a paragraph (`<p>`)
-      instead of bare text, flush with the slide. A style or a script that matched the bare text by exact strings
-      needs a look then.
+      printed before. Its arrows, dots and Autoplay no longer scroll the page, a long word in a slide wraps, and
+      its row has a few pixels of padding above and below with an equal negative margin; a site style that sets
+      either on `.corex-carousel__viewport` needs a look. When an editor opens such a page, the carousel becomes
+      slide blocks; once the page is saved, each `<li class="corex-carousel__slide">` also carries
+      `wp-block-corex-slide`, and its text is a paragraph (`<p>`) instead of bare text, flush with the slide. A
+      style or a script that matched the bare text by exact strings needs a look then.
     - **Mizzey** is not on this line.
   - **Spec 137 slice 1 (G-013).** No upgrade step, no stored data changed.
     - **Muva** runs its own theme, which ships no `corex-navigation-collapse.css`, so the breakpoint writer does

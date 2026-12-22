@@ -4,7 +4,7 @@
  * A slide of a carousel, drawn (spec 136 slice 7, User Story 6; FR-036).
  *
  * A slide prints the carousel's slide element around whatever its blocks drew. Its label ("1 of 3") and
- * its index are left empty: only its carousel knows how many slides print, and fills them in
+ * its index are missing: only its carousel knows how many slides print, and fills them in
  * (`CarouselRendererTest`). A slide whose blocks drew nothing prints nothing, as an empty slide did.
  *
  * @package Corex\Tests\Unit\Ui
@@ -24,7 +24,7 @@ beforeEach(function () {
 
 it('FR-036: a slide prints its element around what its blocks drew, for its carousel to number', function () {
     expect($this->renderer->render([], '<figure><img src="/a.jpg" alt="A"></figure>', (object) []))->toBe(
-        '<li class="corex-carousel__slide" role="group" aria-roledescription="slide" aria-label="" data-corex-carousel-slide="">'
+        '<li class="corex-carousel__slide" role="group" aria-roledescription="slide" corex-unnumbered-slide>'
         . '<figure><img src="/a.jpg" alt="A"></figure></li>',
     );
 });

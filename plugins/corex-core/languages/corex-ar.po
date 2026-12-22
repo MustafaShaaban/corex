@@ -3631,7 +3631,7 @@ msgstr "مسار التنقل"
 #: addons/corex-ui/src/Blocks/CarouselRenderer.php
 #: addons/corex-ui/src/Blocks/carousel/index.js
 msgid "Carousel"
-msgstr "عارض الشرائح"
+msgstr "عارض شرائح"
 
 #: addons/corex-ui/src/Blocks/CarouselRenderer.php
 msgid "carousel"
@@ -14899,7 +14899,7 @@ msgstr "شريط تنقل تسلسلي سهل الوصول من الصفحة ا�
 #: addons/corex-ui/src/Blocks/carousel/block.json
 msgctxt "block title"
 msgid "Corex Carousel"
-msgstr "عرض شرائح Corex"
+msgstr "عارض شرائح Corex"
 
 # Drafted 2026-12-22 (spec 136 slice 7); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/carousel/block.json
@@ -21954,4 +21954,4 @@ msgstr "شريحة Corex"
 #: addons/corex-ui/src/Blocks/slide/block.json
 msgctxt "block description"
 msgid "One slide of a carousel, which holds any blocks."
-msgstr "شريحة واحدة من عارض الشرائح، تحتوي على أي مكوّنات."
+msgstr "شريحة واحدة من عارض شرائح، تحتوي على أي مكوّنات."

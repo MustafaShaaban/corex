@@ -110,6 +110,8 @@ function Edit( { attributes, setAttributes, clientId } ) {
 			defaultBlock: { name: SLIDE },
 			directInsert: true,
 			orientation: 'horizontal',
+			// The "+" would lie over a slide's content; "Add slide" is in the toolbar.
+			renderAppender: false,
 		}
 	);
 

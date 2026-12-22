@@ -23888,7 +23888,9 @@ bound the rest). **Decided:** by the wave 1 session.
 builder's proposals. Built and reviewed by Claude agents; Codex is paused.
 
 - **A slide prints before its carousel**, which alone knows how many slides print. So a slide is drawn with its label
-  and index empty and the carousel fills them in. A carousel inside a slide has numbered its own by then.
+  and index missing and the carousel fills them in, at a marker (`corex-unnumbered-slide`, the end of the slide's
+  opening tag) that an author's Custom HTML cannot carry past `wp_kses_post`. It is found as plain text, not by a
+  pattern, so no length of markup can make a carousel print nothing. One inside a slide has numbered its own by then.
 - **A slide that draws nothing** (blank paragraphs included) is neither printed nor counted, as an empty old slide was.
 - **Old slides migrate one to one.** One with no text stays as an empty slide, as in the accordion: nothing is lost and
   the page still skips it. A new carousel starts with two slides, the fewest its arrows can move between.
@@ -23902,8 +23904,10 @@ builder's proposals. Built and reviewed by Claude agents; Codex is paused.
 - **The marked dot is the first slide at least 60% in view.** A slide gone to stays current until a person acts on the
   row, so the arrows reach the last slides where the row cannot scroll further. A scroll that comes from neither (find
   in page) leaves the old dot marked.
-- **The row keeps room for the focus ring**, taken back by an equal negative margin, and gives up the room at its sides
-  where the carousel touches the page's edge. Card shadows are still cut square: spec 149's drawing (149-D1) decides.
+- **The row keeps room above and below for a focus ring**, taken back by an equal negative margin, and draws its own
+  ring inside its box, whole at the page's edge too. At its sides the ring of a button flush with the row is still cut,
+  as before: room there moved slides at narrow gutters or widened the page. Side rings and card shadows, still cut
+  square, wait for spec 149's drawing (149-D1).
 - **`InnerContent`** holds the two rules that blocks that hold blocks share: does it hold blocks, is what it holds blank.
 
 ## #751 -- The design system gains the hero's scrims and the drawer before the code that uses them

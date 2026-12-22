@@ -14,7 +14,7 @@
  * - FR-036: the arrows and the dots move the slides, right to left in Arabic, with a pointer and with
  *   the keyboard; with scripts off every slide is present and the row scrolls;
  * - a carousel moves its own row only, never the page or a carousel around it; its marked dot is the
- *   first slide in view; a button at a slide's edge shows its whole focus ring, and no slide moved for it;
+ *   first slide in view; the row has room above and below for a focus ring, and no slide moved for it;
  * - the edge case "a container block inside itself": two carousels, and one inside another, work apart;
  * - criterion 2, FR-039: the old carousel keeps its slides; opened in the editor it becomes slide
  *   blocks, and the page saved from it keeps the text;
@@ -137,6 +137,11 @@ const MOVING = [
 			'cx136-flush',
 			{ perView: 3 }
 		) }</div>`
+	),
+	block(
+		'corex/carousel',
+		{ className: 'cx136-long' },
+		slidesOf( `https://example.test/${ 'address'.repeat( 12 ) }` )
 	),
 	block(
 		'corex/carousel',
@@ -294,6 +299,19 @@ function inView( carousel ) {
 	} );
 }
 
+/**
+ * How much wider than the window the page is.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ * @return {Promise<number>} Pixels, 0 when it does not scroll sideways.
+ */
+const pageOverflow = ( page ) =>
+	page.evaluate(
+		() =>
+			document.documentElement.scrollWidth -
+			document.documentElement.clientWidth
+	);
+
 const currentDots = ( dots ) =>
 	dots.evaluateAll( ( all ) =>
 		all.flatMap( ( dot, index ) =>
@@ -364,13 +382,7 @@ for ( const [ size, viewport ] of [
 			await expect.poll( () => inView( work ) ).toEqual( [ 1 ] );
 
 			// The row scrolls, the page does not.
-			expect(
-				await page.evaluate(
-					() =>
-						document.documentElement.scrollWidth -
-						document.documentElement.clientWidth
-				)
-			).toBeLessThanOrEqual( 0 );
+			expect( await pageOverflow( page ) ).toBe( 0 );
 			await context.close();
 		} );
 	}
@@ -563,7 +575,7 @@ test( 'FR-036: the marked dot is the first slide in view, and the arrows reach b
 } );
 
 for ( const viewport of [ DESKTOP, PHONE ] ) {
-	test( `a button at a slide's edge shows its whole focus ring and no slide moves for it, at ${ viewport.width }px`, async ( {
+	test( `the row has room above and below for a focus ring, its own is whole, and no slide moves for it, at ${ viewport.width }px`, async ( {
 		browser,
 	} ) => {
 		const { context, page } = await visit( browser, {
@@ -574,64 +586,81 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 		for ( const name of [ 'one', 'three', 'full', 'flush' ] ) {
 			const carousel = page.locator( `.cx136-${ name }` );
 			await partsOf( carousel ).viewport.focus();
-			await page.keyboard.press( 'Tab' );
-			const measured = await carousel.evaluate( ( root ) => {
+			const own = await carousel.evaluate( ( root ) => {
 				const row = root.querySelector( '.corex-carousel__viewport' );
-				const link = row.querySelector( 'a' );
-				const style = window.getComputedStyle( link );
-				const [ whole, frame, button, first, ...rest ] = [
+				const { outlineWidth, outlineOffset, outlineStyle } =
+					window.getComputedStyle( row );
+				const [ whole, frame, controls, first ] = [
 					root,
 					row,
-					link,
-					...row.firstElementChild.children,
+					row.nextElementSibling,
+					row.firstElementChild.firstElementChild,
 				].map( ( element ) => element.getBoundingClientRect() );
 
 				return {
-					focused: link.matches( ':focus-visible' ),
+					style: outlineStyle,
+					outside:
+						parseFloat( outlineWidth ) +
+						parseFloat( outlineOffset ),
+					aboveControls: controls.top - frame.bottom,
+					sides: [
+						frame.left - whole.left,
+						whole.right - frame.right,
+					],
+					moved: [ first.left - whole.left, first.top - whole.top ],
+				};
+			} );
+			expect( own, name ).toMatchObject( {
+				style: 'solid',
+				outside: 0,
+				sides: [ 0, 0 ],
+				moved: [ 0, 0 ],
+			} );
+			expect( own.aboveControls, name ).toBeGreaterThan( 0 );
+
+			await page.keyboard.press( 'Tab' );
+			const button = await carousel.evaluate( ( root ) => {
+				const row = root.querySelector( '.corex-carousel__viewport' );
+				const link = row.querySelector( 'a:focus-visible' );
+				const style = window.getComputedStyle( link );
+				const frame = row.getBoundingClientRect();
+				const box = link.getBoundingClientRect();
+
+				return {
 					ring:
 						parseFloat( style.outlineWidth ) +
 						parseFloat( style.outlineOffset ),
-					above: button.top - frame.top,
-					below: frame.bottom - button.bottom,
-					beside: button.left - frame.left,
-					moved: [ first.left - whole.left, first.top - whole.top ],
-					showing:
-						1 +
-						rest.filter( ( { left } ) => left < frame.right )
-							.length,
-					spare: Math.min(
-						whole.left,
-						document.documentElement.clientWidth - whole.right
-					),
+					above: box.top - frame.top,
+					below: frame.bottom - box.bottom,
 				};
 			} );
-
-			expect( measured.focused, name ).toBe( true );
-			expect( measured.ring, name ).toBeGreaterThan( 0 );
-			expect( measured.above, name ).toBeGreaterThanOrEqual(
-				measured.ring
-			);
-			expect( measured.below, name ).toBeGreaterThanOrEqual(
-				measured.ring
-			);
-			// At the page's edge there is no space beside the row to show it in.
-			expect( measured.beside, name ).toBeCloseTo(
-				Math.min( measured.ring, measured.spare ),
-				1
-			);
-			expect( measured.moved, name ).toEqual( [ 0, 0 ] );
-			expect( measured.showing, name ).toBe( name === 'one' ? 1 : 3 );
+			expect( button.ring, name ).toBeGreaterThan( 0 );
+			expect( button.above, name ).toBeGreaterThanOrEqual( button.ring );
+			expect( button.below, name ).toBeGreaterThanOrEqual( button.ring );
 		}
-		expect(
-			await page.evaluate(
-				() =>
-					document.documentElement.scrollWidth -
-					document.documentElement.clientWidth
-			)
-		).toBe( 0 );
+		expect( await pageOverflow( page ) ).toBe( 0 );
 		await context.close();
 	} );
 }
+
+test( 'a long word or address wraps in its slide at 375px', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.moving.link,
+		viewport: PHONE,
+	} );
+	const { slides } = partsOf( page.locator( '.cx136-long' ) );
+	const widths = await slides
+		.first()
+		.evaluate( ( element ) => [
+			element.scrollWidth,
+			element.clientWidth,
+		] );
+
+	expect( widths[ 0 ] ).toBe( widths[ 1 ] );
+	await context.close();
+} );
 
 test( 'US6 criterion 2, FR-039: a carousel saved before the change keeps its slides', async ( {
 	browser,
@@ -714,6 +743,9 @@ test( 'FR-039: opened in the editor an old carousel becomes slides, and the page
 		],
 	} );
 	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
+	// Opened and left alone, the page has nothing to save.
+	await page.waitForTimeout( 1000 );
+	expect( await isDirty( page ) ).toBe( false );
 
 	// The text is typed where it stands.
 	await partsOf( carousel ).slides.first().locator( 'p' ).click();
@@ -806,4 +838,25 @@ test( 'US6 criterion 3: in the editor each slide is edited where it stands, and 
 	await expect( slides ).toHaveCount( 4 );
 	await expect.poll( () => inView( work ) ).toEqual( [ 3 ] );
 	await expect( dots ).toHaveCount( 4 );
+
+	// Emptied, it starts again with two slides, so it never stands with none. Selected, it has no "+"
+	// of the editor's over a slide.
+	await page.evaluate( () => {
+		const [ first ] = window.wp.data
+			.select( 'core/block-editor' )
+			.getBlocks();
+		const { removeBlocks, selectBlock } =
+			window.wp.data.dispatch( 'core/block-editor' );
+		removeBlocks(
+			first.innerBlocks.map( ( { clientId } ) => clientId ),
+			false
+		);
+		selectBlock( first.clientId );
+	} );
+	await expect( slides ).toHaveCount( 2 );
+	await expect(
+		partsOf( work ).viewport.locator(
+			':scope > .corex-carousel__track > .block-list-appender'
+		)
+	).toHaveCount( 0 );
 } );

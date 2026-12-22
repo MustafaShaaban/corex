@@ -8,8 +8,6 @@
  */
 
 const SLIDE = 100;
-/** Room at the row's start edge, as the sheet gives it for the focus ring. */
-const ROOM = 4;
 
 let observers;
 
@@ -71,12 +69,11 @@ const marked = ( root ) =>
 function layOut( root, { perView = 1, rtl = false } = {} ) {
 	const row = rowOf( root );
 	const slides = slidesOf( root );
-	const width = perView * SLIDE + 2 * ROOM;
+	const width = perView * SLIDE;
 	const end = Math.max( 0, ( slides.length - perView ) * SLIDE );
 	let scrolled = 0;
 
 	row.style.direction = rtl ? 'rtl' : 'ltr';
-	row.style.padding = `0px ${ ROOM }px`;
 	Object.defineProperty( row, 'scrollLeft', {
 		configurable: true,
 		get: () => ( rtl ? -scrolled : scrolled ),
@@ -84,10 +81,12 @@ function layOut( root, { perView = 1, rtl = false } = {} ) {
 	row.scrollTo = jest.fn( ( { left } ) => {
 		scrolled = Math.max( 0, Math.min( end, rtl ? -left : left ) );
 	} );
+	// An element with a box has one client rect; `display: none` leaves it none.
+	row.getClientRects = () => [ {} ];
 	row.getBoundingClientRect = () => ( { left: 50, right: 50 + width } );
 	slides.forEach( ( slide, index ) => {
 		slide.getBoundingClientRect = () => {
-			const start = ROOM + index * SLIDE - scrolled;
+			const start = index * SLIDE - scrolled;
 			const left = rtl ? 50 + width - start - SLIDE : 50 + start;
 
 			return { left, right: left + SLIDE };
@@ -301,6 +300,20 @@ describe( 'carousel view: autoplay', () => {
 			seen.push( marked( root )[ 0 ] );
 		}
 		expect( seen ).toEqual( [ 1, 0, 1, 0 ] );
+	} );
+
+	test( 'it waits while the carousel is not drawn, in a tab not chosen', () => {
+		jest.useFakeTimers();
+		const root = setup( { autoplay: true } );
+		const drawn = rowOf( root ).getClientRects;
+		rowOf( root ).getClientRects = () => [];
+		jest.advanceTimersByTime( 15000 );
+		expect( rowOf( root ).scrollTo ).not.toHaveBeenCalled();
+		expect( marked( root ) ).toEqual( [ 0 ] );
+
+		rowOf( root ).getClientRects = drawn;
+		jest.advanceTimersByTime( 5000 );
+		expect( marked( root ) ).toEqual( [ 1 ] );
 	} );
 
 	test( 'no autoplay timer under reduced motion', () => {
