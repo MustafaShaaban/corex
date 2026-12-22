@@ -316,10 +316,20 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   scroll further. When the row itself has the focus its ring is whole on every side, at the page's edge too, and the
   ring of a button or a link in a slide is no longer cut above and below; at the row's sides it still is (spec 149).
   A long word or address in a slide wraps instead of being cut. No slide, block or page changes place for the rings.
+- **A page downloads only the header's styles and script it uses** (spec 137, FR-044; DECISIONS #792). The header's
+  stylesheet and script had grown with each header feature, and every page loaded all of it: 39,267 bytes of CoreX's
+  CSS and JavaScript on a page with nothing but a header, text and a footer, now 14,745. `corex-navigation.css` and
+  `.js` keep what every header and footer needs; the older saved headers, the sticky and transparent headers, the bar's
+  search, the utility row and the phone menu each have a file of their own, loaded where the page's markup holds what
+  it is for. No rule changed. The files are served without comments; the reasons are in
+  `specs/137-header-system/design/navigation-assets.md`.
 
 ### Client impact
 
 - **Gap programme, wave 1.**
+  - **The header's files in parts (DECISIONS #792).** Muva and Perego (standalone themes) and Mizzey: nothing changes and
+    there is no upgrade step. A child of the CoreX theme that ships its own `assets/css/corex-navigation.css` or
+    `assets/js/corex-navigation.js` keeps exactly that file, and the parent's parts of that kind are not added to it.
   - **Social share's hidden buttons.** Muva and Perego, where a page shows social share: a visitor without
     scripts, or on a browser that cannot share, no longer sees a button that does nothing. Nothing else changes
     and there is no upgrade step. Mizzey is not on this line.

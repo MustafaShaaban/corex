@@ -97,7 +97,7 @@ it('FR-037: the corporate header holds a utility row above its bar, with the par
 });
 
 it('FR-037: a utility row with no link and no button is hidden, and below the breakpoint it leaves the bar', function () {
-    $css = corexUtilityFile('theme/assets/css/corex-navigation.css');
+    $css = corexUtilityFile('theme/assets/css/corex-navigation-utility.css');
     $collapse = corexUtilityFile('theme/assets/css/corex-navigation-collapse.css');
 
     expect($css)->toMatch('/\.corex-header__utility:not\(:has\(a, button\)\)\s*\{\s*display: none;/')

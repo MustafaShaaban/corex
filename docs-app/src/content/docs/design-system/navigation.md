@@ -40,7 +40,7 @@ stays a presentation-only skin (constitution Principle I).
   its area. A child theme ships one as a file in its `parts/` and lists it in its `theme.json` `templateParts`
   with `"area": "mega-menu"`, after the CoreX theme's header and footer entries, which it repeats: WordPress
   merges that list with the parent's by position. A draft or an empty panel is not shown, nor is its item.
-- **Headers saved earlier** keep their native `<details>` panels: the buildless `theme/assets/js/corex-navigation.js`
+- **Headers saved earlier** keep their native `<details>` panels: the buildless `theme/assets/js/corex-navigation-saved.js`
   still opens one at a time and closes it on Escape or an outside click, returning focus to its summary.
 - **Sticky / transparent header**: `corex/header-transparent` is `position: sticky` and transparent over a hero; the
   script flips `data-corex-header-state` on a passive, `requestAnimationFrame`-throttled scroll listener so CSS can
@@ -72,10 +72,11 @@ changes between its phone form and its desktop form, `782px` in the CoreX theme.
 bare `1024`, is read as `782px`, and a value below `600px` is read as `600px`. WordPress's own Navigation block folds
 at 600px; inside a `.corex-header` it folds at the token instead (spec 137).
 
-There are no raw color or font literals in the patterns or in `theme/assets/css/corex-navigation.css`; the one size
-that file writes itself is the search toggle's, a `2.75rem` target holding a `1.25rem` icon. CSS `@media` cannot read
-custom properties, so every rule that depends on the width lives in `theme/assets/css/corex-navigation-collapse.css`,
-written at the default; when a theme sets another width, CoreX prints that file with the theme's width in its place.
+There are no raw color or font literals in the patterns or in the `theme/assets/css/corex-navigation*.css` files. The
+sizes those files write themselves are the controls', in `rem`: a `2.75rem` target holding a `1.25rem` icon, or a
+`3rem` row of the phone menu. CSS `@media` cannot read custom properties, so every rule that depends on the width
+lives in `theme/assets/css/corex-navigation-collapse.css`, written at the default; when a theme sets another width,
+CoreX prints that file with the theme's width in its place.
 
 ## Conditional loading
 
@@ -85,6 +86,21 @@ nothing loads on pages without a CoreX header/footer (constitution Principle VI)
 style are declared in its `block.json` and load only where a menu holds an item. `corex-navigation-collapse.css` is
 enqueued through `render_block` when a `core/navigation` block renders, and through `enqueue_block_assets` wherever
 WordPress loads every block's style instead, which includes the block editor's screens.
+
+What only some headers use is in parts beside the main files. `Corex\Theme\NavigationParts` loads each one after the
+main file, on a page whose rendered markup holds a class it is for:
+
+| Part | Files | For |
+|---|---|---|
+| `corex-navigation-saved` | css, js | Headers saved by an earlier version: the top bar, the search overlay, the `<details>` mega panels |
+| `corex-navigation-sticky` | css, js | `corex-header--sticky` and `corex-header--transparent` |
+| `corex-navigation-search` | css, js | The bar's button-only Search block |
+| `corex-navigation-utility` | css | The utility row and its links |
+| `corex-navigation-phone-menu` | css | The menu a phone opens |
+
+Where WordPress loads every block's style, every part's stylesheet loads too. A child theme replaces any of these files
+by shipping its own at the same path. One that ships its own `corex-navigation.css` or `corex-navigation.js` owns the
+whole of it, so the parent's parts are not added to it; a part the child ships itself still loads.
 
 ## RTL
 
