@@ -1375,6 +1375,22 @@ client site's own code hands to the shared mailer are sent exactly as before.
 
 ### Security
 
+- **Six dependency advisories are closed, and the `glob` 7 exception is deleted**
+  ("Validate dependency advisories" passes again). Two ship to sites, so a client that runs `composer update`
+  picks them up:
+  - `setasign/fpdi` 2.6.8 to 2.6.12 (PKSA-1fxj-39k4-szvc and PKSA-f9nt-2wxy-64rf; `mpdf/mpdf` asks for `^2.1`) and
+    `vlucas/phpdotenv` 5.7.0 to 5.8.1 (PKSA-z26z-pvg7-6wn1 and PKSA-w814-cy5q-nwjc; `^5.6` in the root and in
+    `plugins/corex-core`). Neither constraint changes.
+  - `semver` (GHSA-rfgr-cjwv-66j6, ReDoS in range parsing; build and test tooling only): each copy moves to the patched
+    release of its own major, 5.7.2 to 5.7.3, 6.3.1 to 6.3.2 and 7.8.5 to 7.8.6, in the root and in the docs site. No
+    parent's range changes.
+  - `parse5` (GHSA-wp8c-jm64-5g84, denial of service; build and test tooling only): the docs site takes
+    `hast-util-from-html` 2.1.0 and `hast-util-raw` 9.2.2, which ask for `parse5` 8, so `parse5` goes from 7.3.0 to
+    8.1.1 and `entities` from 6.0.1 to 9.0.0. In the root, `jsdom` 26 (under Jest's environment) asks for `parse5`
+    7 and no release of it does otherwise, so a root `package.json` override takes `parse5` `^8.1.1`; the whole
+    Jest suite passes on it (162 suites) and the docs site builds (59 pages).
+  - The `glob` 7 exception (GHSA-c6wh-w8c3-cv3g) is deleted: the advisory now covers only `glob` 14.0.0 to 14.0.5, so
+    7.2.3 is not affected. The policy file holds no exception.
 - **Three `css-what` advisories are closed with its patched release** (DECISIONS #743; GHSA-2xp8-p559-r942,
   GHSA-4x64-245j-54h4 and GHSA-9j36-46c5-8qff, moderate, published 2026-12-10). Both npm trees take `css-what`
   8.1.0 through an override, in place of 6.2.2 (root, under `svgo` 3 and `css-select` 5) and 7.0.0 (docs site, under

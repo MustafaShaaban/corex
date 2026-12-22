@@ -23941,6 +23941,27 @@ and one Opus review (Codex is paused until about 2026-12-16); the owner can over
   and covers both shapes. The tab list has no accessible name (the WAI-ARIA pattern suggests one, WCAG does not
   require it). The block registrar makes every view script depend on `wp-i18n`, so this string-free one loads it.
 
+## #749 -- The 2026-12-22 dependency advisories: six closed by patched releases, `glob` 7's exception deleted
+
+**Date:** 2026-12-22. **Policy:** `SECURITY.md`, "Dependency advisories"; spec 056's order (fix what is compatible,
+bound the rest). **Decided:** by the wave 1 session.
+
+- **Ship to sites:** `setasign/fpdi` 2.6.8 to 2.6.12 (PKSA-1fxj-39k4-szvc, PKSA-f9nt-2wxy-64rf: memory exhaustion and an
+  endless loop on a crafted PDF; `mpdf` asks for `^2.1`) and `vlucas/phpdotenv` 5.7.0 to 5.8.1 (PKSA-z26z-pvg7-6wn1,
+  PKSA-w814-cy5q-nwjc: excessive processor time on crafted `.env` values; `^5.6`). No constraint changed and nothing
+  else moved in the Composer lock.
+- **Build and test tooling only:** `semver` (GHSA-rfgr-cjwv-66j6, moderate), each copy to the patched release of its own
+  major (5.7.3, 6.3.2, 7.8.6); `parse5` (GHSA-wp8c-jm64-5g84, high; fixed in 8.1.1 only).
+- **`parse5` in the root is an override, `^8.1.1`.** Its one user there is `jsdom` 26, which Jest's environment pins and
+  which asks for `parse5` 7. `parse5` 8 is an ES module that `jsdom` loads with `require()`, which Node 22 (CI, and the
+  root's `engines`) allows. Tested, not assumed: the whole Jest suite runs on it. The docs site needed no override:
+  newer releases of `hast-util-from-html` and `hast-util-raw` ask for `parse5` 8 themselves. Remove the override when
+  Jest's environment takes a `jsdom` that asks for `parse5` 8.
+- **`glob` 7's exception (#732) is deleted, not renewed:** the advisory was narrowed to 14.0.0 to 14.0.5, so the gate
+  called the exception stale. The policy file now holds none.
+- **Not done:** the built files were not compared byte for byte with `main`'s, as #734 did. No package that a build of
+  the blocks runs through changed its major.
+
 ## #770 -- CoreX's agents run on Opus 5.6 and Sonnet 5.6, pinned by full id
 
 **Date:** 2026-12-22. **Decided:** by the owner, in session, that CoreX takes the two models Anthropic released on
