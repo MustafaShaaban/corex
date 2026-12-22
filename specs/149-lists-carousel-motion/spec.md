@@ -65,6 +65,8 @@ These are not Blackstone's alone: any product CoreX builds lists records, shows 
 - **#726 Reveal is a CoreX block setting** that never hides content from a reader without the script.
 - **#768 A client theme may start a reveal from nothing, and a block may reveal as the page opens.** Both are off
   until a site asks for them; it amends #726.
+- **#767 A carousel may open on a chosen slide, a centred row lets every slide reach the middle, and a client theme may
+  lay the side arrows over the slides.** All of it is off until chosen; it adds to #724.
 - **#727 Count-up is an option of `corex/stat`** and a documented attribute that any block may use.
 - **#728 Filters live inside the Query Loop they filter**, as a form that works without the script; the address
   carries term ids.
@@ -136,6 +138,13 @@ scripts, with reduced motion, with keyboard only.
 3. **Given** "Advance by itself" on, **When** the page loads, **Then** a Pause button is shown and the carousel
    advances at the seconds set, never below 4.
 4. **Given** an edge fade at the end, **When** the page is right to left, **Then** the fade is on the left.
+5. **Given** five slides, three in view, the current one in the centre and "Opening slide" 3, **When** the page loads,
+   **Then** slides 2, 3 and 4 are in view with 3 in the middle, its dot is the current one, nothing slides to get there and
+   the page itself does not scroll; the same holds right to left.
+6. **Given** the same carousel with scripts off, **When** the page loads, **Then** it opens on slide 3 where the browser
+   can do so without a script, and on slide 1 elsewhere, with every slide in reach.
+7. **Given** a theme that sets the arrows' inset to a negative length, **When** the arrows stand at the sides, **Then**
+   both lie over the outer slides at the same distance from the row's edges, left to right and right to left.
 
 **US-BLK-03 acceptance criteria (as written; the first criterion's image and the last were met by spec 136):**
 
@@ -361,9 +370,30 @@ left, keyboard only, with a screen reader.
 - **FR-022**: The gap between slides MUST be a spacing token, and the current slide MUST be alignable to the start
   or the centre. The slides in view MUST carry a class and the current one `aria-current`, so a site style (such
   as a coverflow) can draw them differently.
+- **FR-022a**: The carousel MUST offer "Opening slide", a number from 1 (`openingSlide`, default 1: the first slide, as
+  today). A number past the last item opens on the last. The page opens with that slide at the chosen alignment and
+  current (its dot, `aria-current` and the class); the order of the slides does not change. The renderer MUST mark it
+  `is-opening`. The style sheet opens the row on it with `scroll-initial-target: nearest`, which needs no script; where
+  the browser lacks that property the script MUST set the row's position once, without animation, and MUST NOT scroll the
+  page. With scripts off in such a browser the row opens on its first slide. FR-013 counts the visible and
+  neighbouring slides from the opening one. Advancing by itself starts from it and goes back to the first slide after the
+  last (FR-025). It changes nothing where the items stand still or stacked (FR-021a), and the ticker does not offer it.
+- **FR-022b**: With the current slide in the centre, every slide, the first and the last too, MUST be able to stand in the
+  middle, so the row keeps empty space before the first and after the last. With the current slide at the start, the first
+  slide stands at the start of the row and the last at its end, with no empty space. Loop wraps the movement, not the row:
+  no copy of a slide is shown. So that a filled row can be added later without a break, a slide's number MUST be its place
+  among the items and never among the elements of the row, for the dots, the arrows, the script and the opening slide, and
+  the README (FR-083) MUST tell a style to use the classes, never `:first-child` or `:nth-child()`.
 - **FR-023**: Arrows and dots MUST each be shown or hidden by the editor. Dots MUST be at least 24 by 24px with
   their spacing and arrows at least 44px, sized from tokens. On touch screens arrows MUST be hidden and dots kept.
   The editor MUST choose where the arrows stand: under the row (the default) or at the sides (149-D1).
+- **FR-023a**: At the sides, CoreX's own look keeps each arrow in a column of its own, 16px from the slides (149-D1). A
+  client theme MAY lay them over the outer slides by setting `arrowInset` (`--corex-carousel-arrow-inset`) to a negative
+  length: minus the arrow's size puts the arrow just inside the row's edge, and more moves it further in. So the inset
+  MUST be a margin and never a grid gap (a gap cannot be negative), both arrows MUST stand the same distance from their
+  edge at any inset, and an arrow MUST be drawn above the slides. When focus moves to something under an arrow, the row
+  MUST scroll it clear, as FR-026 does for a fade (WCAG 2.4.11). The theme that does this answers for the arrow's 3:1
+  contrast over its own pictures.
 - **FR-024**: "Advance by itself" MUST take seconds with a floor of 4, MUST show a Pause button that becomes Play,
   MUST stop on hover, on focus and when the tab is hidden, and MUST never run under reduced motion. Hover and focus
   mean the slides: the focus on Pause or Play MUST NOT hold it (149-D1). After Pause
@@ -562,10 +592,11 @@ CoreX's. So every visible value of every block this spec adds or changes is a to
   resolves them from the merged theme JSON into the rule it prints, and a block style cannot change them.
 - **FR-082**: Values a script needs (the ticker's speed, the reveal's and the count-up's duration, step and
   threshold) MUST be read by the script from the computed property when it starts, never written in the script.
-- **FR-083**: The markup MUST carry stable classes for every part a style may target (`corex-carousel__arrow`,
-  `__dot`, `__pause`, `__fade`, `__slide`, `is-current`, `is-in-view`; `corex-filters__control`, `__panel`,
-  `__chip`, `__count`, `__clear`, `__sheet`, `__more`; the reveal and count-up data attributes), and these MUST be
-  listed in `addons/corex-ui/README.md` and `plugins/corex-blocks/README.md` as a public contract.
+- **FR-083**: The markup MUST carry stable classes for every part a style may target (`corex-carousel__row`,
+  `__arrow`, `__arrow--prev`, `__arrow--next`, `__dot`, `__pause`, `__fade`, `__slide`, `is-current`, `is-in-view`,
+  `is-opening`; `corex-filters__control`, `__panel`, `__chip`, `__count`, `__clear`, `__sheet`, `__more`; the reveal
+  and count-up data attributes), and these MUST be listed in `addons/corex-ui/README.md` and
+  `plugins/corex-blocks/README.md` as a public contract.
 - **FR-084**: The tokens are at least:
 
 | Block | Tokens (`settings.custom.<block>.*`) |
@@ -676,6 +707,8 @@ by itself unless a site turns it on, never under reduced motion, always with a c
 
 ## Out of scope
 
+- A filled row: copies of the last slides before the first and of the first after the last (#767). It would be a setting of
+  its own, off by default.
 - Card patterns and the bento layout of the Blackstone site (its own patterns), the coverflow style (a site style
   on FR-022's classes), card hover effects.
 - `corex/jobs` and the jobs list (spec 141), the content model and generators (spec 151), the visible breadcrumb
@@ -694,7 +727,7 @@ One pull request each, test first, merged into `main` on green. "Rests on" names
 | 0 | This spec, DECISIONS #722 to #731, the gap table rows | | | X | nothing |
 | 1 | The record picker; `corex/posts` and `corex/projects` retired with their transform; the `corex/news` pattern | FR-001 to FR-008, FR-090 to FR-095 | 0, spec 136 slice 4 (it rewrites `posts/index.js`) | IV, VI, IX | spec 136 slices 1, 2a, 3 and 4, carried in wave 1 |
 | 2 | Carousel items from a Query Loop or a Gallery; lazy images; the larger view (the carousel's current styles, no new token) | FR-010 to FR-013 | 1, spec 136 slice 7 on `main` | VI, VIII | spec 136 slice 7 (`corex/slide`), carried in wave 1 |
-| 3 | Carousel sizes, controls, loop, timing, edge fade, scripts off, touch, right to left, saved carousels | FR-020 to FR-029a (with FR-021a), FR-080 to FR-085 and FR-087 for the carousel | 2, 149-D1 approved | V, VI, VIII | slice 2; the new tokens are new keys placed by hand in `theme/theme.json` on the line beside the tag's tokens (#701), with literal defaults or presets the tag has, ending in a literal, never references to `main`-only tokens (FR-087) |
+| 3 | Carousel sizes, controls, loop, timing, edge fade, scripts off, touch, right to left, saved carousels | FR-020 to FR-029a (with FR-021a, FR-022a, FR-022b and FR-023a), FR-080 to FR-085 and FR-087 for the carousel | 2, 149-D1 approved | V, VI, VIII | slice 2; the new tokens are new keys placed by hand in `theme/theme.json` on the line beside the tag's tokens (#701), with literal defaults or presets the tag has, ending in a literal, never references to `main`-only tokens (FR-087) |
 | 4 | The ticker | FR-030 to FR-034, FR-080 to FR-085 and FR-087 for the ticker | 3, 149-D2 approved | V, VI, VIII | slice 3; tokens as slice 3 (FR-087) |
 | 5 | Count-up on `corex/stat` and its documented attribute | FR-040 to FR-046, FR-080 to FR-085 and FR-087 for count-up | 149-D3 approved | V, VI | spec 136 slice 3 (stat's parity fixture); the motion tokens are new keys with literal defaults, not `main`'s spec 121 durations (FR-087) |
 | 6 | Reveal as a block setting | FR-050 to FR-055 (with FR-052a and FR-053a), FR-080 to FR-085 and FR-087 for reveal | 149-D3 approved | V, VI | nothing past wave 1; the motion tokens are new keys with literal defaults, not `main`'s spec 121 durations (FR-087) |
