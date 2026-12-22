@@ -24351,6 +24351,30 @@ approved the plan with its three recommended answers: "yes i approve".
 parts move together. Updates with nobody watching: a client's site would change while no one could go back. A key on the
 owner's own computer: safer, and no release could be made without that computer.
 
+## #776 -- Messages for visitors are kept per mode and language, and each mode says when it will be back
+
+**Date:** 2026-12-22. **Spec:** 124 (slice 9, FR-007 to FR-010). Reshapes `VisitorMessages` of #650.
+
+- **One option, `corex_visitor_messages`, not autoloaded:** for Maintenance and for Forms paused, the text by BCP 47
+  language tag and the back-by time in UTC. It is read only when a mode closes something or the card is drawn. A value
+  CoreX did not write reads as nothing set.
+- **`Retry-After` belongs to the mode.** `PublicSubmissionPause::retryAfter()` takes the mode and the moment: the seconds
+  left (at least 60), 600 once the time has passed, 3600 with none. The page, the paused panel and the refusal read one place.
+- **A visitor never gets another language's message.** A paused form and a refusal say the message of the exact tag, else
+  of the same language (`en-GB` for `en-US`), else CoreX's own words. The maintenance page cannot know its reader's
+  language, so it shows them all.
+- **CoreX's own words are not announced as a language they are not in.** WordPress says them only in an installed language.
+  Where it cannot, a second language shows the owner's message alone or is left out, and the main one shows English marked as English.
+- **A message for a language the site stopped offering is kept**, so a language plugin turned off for an hour loses nothing.
+- **A save is all or nothing**, as a plain form post that works with scripts off. A refusal is drawn by the same request
+  with everything typed, so unsaved words are stored nowhere. A saved time that has passed may stay.
+- **`wp-content/maintenance.php` is the site's own page**, WordPress's name for it, and CoreX never writes one. CoreX sends
+  the 503, `Retry-After` and no-cache headers first and then runs it. The stored messages stay for the day it goes.
+- **The preview is an address, `?corex_maintenance_preview`**, not a mode: the same code answers it, with the same 503. It
+  changes nothing, so it has an ability check and no nonce.
+- The activity log says which mode's message or time changed, never the words. Page caches are cleared only when the change
+  is to the mode in force.
+
 ## #790 -- The motion check leaves out the colour fade of WordPress 7.2's own toolbar icons
 
 **Date:** 2026-12-22. **Spec:** 116 (US-NFR-03, the Definition of Done's reduced motion). **Decided:** by the session that
