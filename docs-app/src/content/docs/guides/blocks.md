@@ -169,10 +169,14 @@ so it can be filled, and is not printed.
 Tabs that hold blocks can advance by themselves (spec 136 slice 6b): turn on **Advance by itself** in
 the tabs' side panel, and set the seconds each tab stays, from 4 to 60. It is off by default. A **Pause**
 button then stands in the row of tabs. Pause stops the tabs until **Play** is pressed, and so does a
-visitor who chooses a tab or follows a link to one; the pointer or the keyboard focus inside the block,
-or a hidden page, only holds them while it lasts. Advancing does not change the address. The tabs never
+visitor who chooses a tab or follows a link to one; the pointer or the keyboard focus inside the block
+(in an embedded player too), or a hidden page, only holds them while it lasts, and tabs in a closed
+accordion item wait until it opens. Advancing does not change the address. The tabs never
 advance, and show no button, for a visitor who asked for less motion, below the breakpoint, or with
 scripts off.
+
+When there are more tabs than fit, the row scrolls to the chosen one and shows a part of the next. Tabs
+set to full width, or on a background, keep 24px of room at their edges; a padding you set replaces it.
 
 Tabs saved before they held blocks keep printing exactly as
 before, a CSS-only radio/label pattern that loads no script, until an editor presses **Convert** in the

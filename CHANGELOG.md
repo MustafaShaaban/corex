@@ -135,12 +135,14 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   each tab stays: 5 unless an editor changes it, from 4 to 60. When it is on, the next tab is chosen after that time,
   the first after the last, and a Pause button stands at the end of the row of tabs, first for the keyboard. Pause
   stops the movement until Play; so does a person choosing a tab, by pointer, by keyboard or by a link to it. The
-  pointer or the focus inside the block, or a hidden page, holds it, and a full interval starts when they let go; the
-  focus on the button itself does not hold it. Advancing never changes the address, moves the focus or scrolls the
+  pointer or the focus inside the block (in an embedded player too), or a hidden page, holds it, and a full interval
+  starts when they let go; the focus on the button itself does not hold it, and tabs in a closed accordion item wait. Advancing never changes the address, moves the focus or scrolls the
   page. It never runs, and no button is drawn, under reduced motion, below the navigation breakpoint, with scripts
   off or with one tab. Tabs that hold blocks take the kit's look at and above the breakpoint, whether they advance or
   not: a hairline under the row, 24px between tabs, a 2px accent line under the chosen one, and a panel with no card;
-  when they do not fit, the row scrolls and the button stays. Their panel no longer reaches past the page on a phone.
+  when they do not fit, the row scrolls, with no scrollbar and a part of the next tab in view, and the button stays.
+  They keep 24px of room at the sides at full width, and all round on a background, unless an editor sets a padding; in
+  forced colours only the chosen tab has a line. Their panel no longer reaches past the page on a phone.
   Tabs in the old shape are as they were. The new words have a first Arabic draft, waiting for review.
 - **A carousel slide holds any blocks** (spec 136 slice 7, gap G-004, US-BLK-03; FR-036, FR-039; DECISIONS #675,
   #750). `corex/carousel` holds a new child block, `corex/slide` ("Corex Slide"), which holds any blocks: a

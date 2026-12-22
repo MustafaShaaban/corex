@@ -9975,24 +9975,24 @@ msgstr "الوصف (اختياري)"
 #: addons/corex-ui/src/Blocks/tabs/index.js
 #: addons/corex-ui/src/Blocks/tabs/legacy.js
 msgid "Tabs"
-msgstr "علامات التبويب"
+msgstr "التبويبات"
 
 #: addons/corex-ui/src/Blocks/tabs/legacy.js
 msgid "Add tab"
-msgstr "إضافة علامة تبويب"
+msgstr "إضافة تبويب"
 
 #: addons/corex-ui/src/Blocks/tab/index.js
 #: addons/corex-ui/src/Blocks/tabs/legacy.js
 msgid "Tab label"
-msgstr "تسمية علامة التبويب"
+msgstr "تسمية التبويب"
 
 #: addons/corex-ui/src/Blocks/tabs/legacy.js
 msgid "Tab content"
-msgstr "محتوى علامة التبويب"
+msgstr "محتوى التبويب"
 
 #: addons/corex-ui/src/Blocks/tabs/legacy.js
 msgid "Remove tab"
-msgstr "إزالة علامة التبويب"
+msgstr "إزالة التبويب"
 
 # Drafted 2026-12-22 (spec 136 slice 6b); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/tabs/index.js
@@ -10002,17 +10002,17 @@ msgstr "التقدّم تلقائيًا"
 # Drafted 2026-12-22 (spec 136 slice 6b); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/tabs/index.js
 msgid "Moves to the next tab after a few seconds, with a Pause button beside the tabs. It never moves on a phone, or for a visitor who asked for less motion."
-msgstr "ينتقل إلى علامة التبويب التالية بعد بضع ثوانٍ، مع زر إيقاف مؤقت بجوار علامات التبويب. لا يتحرك أبدًا على الهاتف، ولا لزائر طلب تقليل الحركة."
+msgstr "ينتقل إلى التبويب التالي بعد بضع ثوانٍ، مع زر إيقاف مؤقت بجوار التبويبات. لا يتحرك أبدًا على الهاتف، ولا لزائر طلب تقليل الحركة."
 
 # Drafted 2026-12-22 (spec 136 slice 6b); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/tabs/index.js
 msgid "Seconds for each tab"
-msgstr "عدد الثواني لكل علامة تبويب"
+msgstr "عدد الثواني لكل تبويب"
 
 # Drafted 2026-12-22 (spec 136 slice 6b); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/tabs/index.js
 msgid "Give a visitor time to read the longest tab."
-msgstr "امنح الزائر وقتًا كافيًا لقراءة أطول علامة تبويب."
+msgstr "امنح الزائر وقتًا كافيًا لقراءة أطول تبويب."
 
 # Drafted 2026-12-22 (spec 136 slice 6b); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/tabs/advance.js
@@ -15041,13 +15041,13 @@ msgstr "إحصائية واحدة: قيمة وتسمية ووصف اختياري
 #: addons/corex-ui/src/Blocks/tabs/block.json
 msgctxt "block title"
 msgid "Corex Tabs"
-msgstr "علامات تبويب Corex"
+msgstr "تبويبات Corex"
 
 # Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/tabs/block.json
 msgctxt "block description"
 msgid "Tabs that each hold any blocks: a tab list on wide screens, an accordion on phones, and every panel in order without JavaScript."
-msgstr "علامات تبويب تحتوي كلٌّ منها على أي مكوّنات: قائمة علامات تبويب على الشاشات العريضة، وأكورديون على الهواتف، وكل اللوحات بالترتيب دون JavaScript."
+msgstr "تبويبات يحتوي كلٌّ منها على أي مكوّنات: قائمة تبويبات على الشاشات العريضة، وأكورديون على الهواتف، وكل اللوحات بالترتيب دون JavaScript."
 
 #: addons/corex-ui/src/Blocks/team/block.json
 msgctxt "block title"
@@ -21945,35 +21945,35 @@ msgstr "صِف الخطوات التالية، ليعرف الزائر ما يت
 #: addons/corex-ui/src/Blocks/tab/block.json
 msgctxt "block title"
 msgid "Corex Tab"
-msgstr "علامة تبويب Corex"
+msgstr "تبويب Corex"
 
 # Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/tab/block.json
 msgctxt "block description"
 msgid "One tab: its label, and a panel that holds any blocks."
-msgstr "علامة تبويب واحدة: تسميتها، ولوحة تحتوي على أي مكوّنات."
+msgstr "تبويب واحد: تسميته، ولوحة تحتوي على أي مكوّنات."
 
 # Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/tab/index.js
 msgid "Tab settings"
-msgstr "إعدادات علامة التبويب"
+msgstr "إعدادات التبويب"
 
 # Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/tab/index.js
 msgid "Tab address"
-msgstr "عنوان علامة التبويب"
+msgstr "عنوان التبويب"
 
 # Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #. translators: %s: the tab's address fragment, such as "pricing".
 #: addons/corex-ui/src/Blocks/tab/index.js
 #, javascript-format
 msgid "A link to this page that ends in #%s opens this tab. It is made from the label when the tab is new, and kept when the label changes."
-msgstr "رابط إلى هذه الصفحة ينتهي بـ #%s يفتح علامة التبويب هذه. يُنشأ من التسمية عندما تكون علامة التبويب جديدة، ويبقى كما هو عند تغيير التسمية."
+msgstr "رابط إلى هذه الصفحة ينتهي بـ #%s يفتح هذا التبويب. يُنشأ من التسمية عندما يكون التبويب جديدًا، ويبقى كما هو عند تغيير التسمية."
 
 # Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/tab/index.js
 msgid "Made from the label when the tab is new, and kept when the label changes. A link to this page that ends in it opens this tab."
-msgstr "يُنشأ من التسمية عندما تكون علامة التبويب جديدة، ويبقى كما هو عند تغيير التسمية. رابط إلى هذه الصفحة ينتهي به يفتح علامة التبويب هذه."
+msgstr "يُنشأ من التسمية عندما يكون التبويب جديدًا، ويبقى كما هو عند تغيير التسمية. رابط إلى هذه الصفحة ينتهي به يفتح هذا التبويب."
 
 # Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/tabs/legacy.js
@@ -21983,7 +21983,7 @@ msgstr "تحويل"
 # Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/tabs/legacy.js
 msgid "These tabs were saved before a tab could hold blocks, and the page shows them as it always has. Converting makes each tab a tab block: its label stays, its text becomes a paragraph you can add any blocks to, and the page shows the tabs with keyboard keys, a link to each tab and an accordion on phones."
-msgstr "حُفظت علامات التبويب هذه قبل أن تتمكن علامة التبويب من احتواء المكوّنات، وتعرضها الصفحة كما كانت دائمًا. يجعل التحويل كل علامة تبويب مكوّن علامة تبويب: تبقى تسميتها، ويصبح نصها فقرة يمكنك إضافة أي مكوّنات إليها، وتعرض الصفحة علامات التبويب مع مفاتيح لوحة المفاتيح ورابط لكل علامة تبويب وأكورديون على الهواتف."
+msgstr "حُفظت هذه التبويبات قبل أن يتمكن التبويب من احتواء المكوّنات، وتعرضها الصفحة كما كانت دائمًا. يجعل التحويل كل تبويب مكوّنًا من نوع تبويب: تبقى تسميته، ويصبح نصه فقرة يمكنك إضافة أي مكوّنات إليها، وتعرض الصفحة التبويبات مع مفاتيح لوحة المفاتيح ورابط لكل تبويب وأكورديون على الهواتف."
 
 # Drafted 2026-12-22 (spec 136 slice 7); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/slide/block.json

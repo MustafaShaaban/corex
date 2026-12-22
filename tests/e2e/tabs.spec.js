@@ -164,6 +164,57 @@ const ADVANCE = [
 		).join( '' )
 	),
 	...onGrounds,
+	block(
+		'corex/tabs',
+		{ className: 'cx136-frame', advance: true, seconds: SECONDS },
+		tab(
+			'Video',
+			'video',
+			block(
+				'html',
+				null,
+				'<iframe class="cx136-player" title="A player" src="/?cx136-player" width="280" height="200"></iframe>'
+			)
+		) + tab( 'Notes', 'notes', paragraph( 'Text.' ) )
+	),
+	block(
+		'corex/tabs',
+		{
+			className: 'cx136-full',
+			align: 'full',
+			advance: true,
+			seconds: SECONDS,
+		},
+		PROJECT_TABS.replaceAll( '"fragment":"', '"fragment":"full-' )
+	),
+	block(
+		'corex/tabs',
+		{
+			className: 'cx136-own-padding',
+			align: 'full',
+			backgroundColor: 'surface-alt',
+			style: { spacing: { padding: { left: '7px', right: '7px' } } },
+		},
+		PROJECT_TABS.replaceAll( '"fragment":"', '"fragment":"own-' )
+	),
+	block(
+		'corex/tabs',
+		{ className: 'cx136-wide-tab', advance: true, seconds: SECONDS },
+		tab( 'Short', 'wide-short', paragraph( 'Text.' ) ) +
+			tab(
+				'A tab with a name longer than any row could show at once '.repeat(
+					4
+				),
+				'wide-long',
+				paragraph( 'Text.' )
+			) +
+			tab( 'After', 'wide-after', paragraph( 'Text.' ) )
+	),
+	`<!-- wp:html --><details class="cx136-details"><summary>Tabs in a closed answer</summary><!-- /wp:html -->${ block(
+		'corex/tabs',
+		{ className: 'cx136-closed', advance: true, seconds: SECONDS },
+		PROJECT_TABS.replaceAll( '"fragment":"', '"fragment":"closed-' )
+	) }<!-- wp:html --></details><!-- /wp:html -->`,
 ].join( '' );
 
 const made = { page: null, old: null, draft: null, saved: null, advance: null };
@@ -688,6 +739,70 @@ test( 'FR-035: the pointer and the focus inside hold them, the button still sayi
 	await context.close();
 } );
 
+test( 'FR-035: the focus in an embedded frame holds them, though the page hears nothing of it; a full interval starts after it leaves', async ( {
+	browser,
+} ) => {
+	const { context, page, pass } = await visitAdvancing( browser );
+	const frameTabs = page.locator( '.cx136-frame' );
+	const shown = () => shownPanels( frameTabs );
+	const player = frameTabs.locator( '.cx136-player' );
+	// A frame that holds the focus is the page's active element, and does not match `:focus`.
+	const focused = () =>
+		player.evaluate(
+			( frame ) => frame.ownerDocument.activeElement === frame
+		);
+
+	await player.scrollIntoViewIfNeeded();
+	for ( const leave of [
+		() => page.locator( '.cx136-link' ).focus(),
+		() => page.mouse.click( 2, 400 ),
+	] ) {
+		await player.contentFrame().locator( 'body a' ).first().focus();
+		await expect.poll( focused ).toBe( true );
+		await pass( 60 );
+		expect( await shown() ).toEqual( [ true, false ] );
+		await expect( frameTabs.locator( '.corex-play-pause' ) ).toHaveText(
+			'Pause'
+		);
+
+		await leave();
+		await expect.poll( focused ).toBe( false );
+		await pass( SECONDS - 0.5 );
+		expect( await shown() ).toEqual( [ true, false ] );
+		await pass( 1 );
+		expect( await shown() ).toEqual( [ false, true ] );
+		// Back to the first tab, for the other way out.
+		await pass( SECONDS );
+		expect( await shown() ).toEqual( [ true, false ] );
+	}
+	await context.close();
+} );
+
+test( 'FR-035: tabs in a closed <details> wait, and start a full interval when it opens', async ( {
+	browser,
+} ) => {
+	const { context, page, pass } = await visitAdvancing( browser );
+	const chosen = () =>
+		page
+			.locator( '.cx136-closed [role="tab"]' )
+			.evaluateAll( ( all ) =>
+				all.findIndex(
+					( one ) => one.getAttribute( 'aria-selected' ) === 'true'
+				)
+			);
+
+	await pass( 60 );
+	expect( await chosen() ).toBe( 0 );
+	await page.locator( '.cx136-details > summary' ).click();
+	await page.mouse.move( 0, 0 );
+	await expect( page.locator( '.cx136-closed' ) ).toBeVisible();
+	await pass( SECONDS - 1 );
+	expect( await chosen() ).toBe( 0 );
+	await pass( 1 );
+	expect( await chosen() ).toBe( 1 );
+	await context.close();
+} );
+
 test( 'FR-035: a person choosing a tab, or following a link to one, stops them; the button becomes Play', async ( {
 	browser,
 } ) => {
@@ -1056,6 +1171,153 @@ test( 'D-1: tabs that do not fit scroll inside the list, the button in its place
 		expect( room.ring ).toBe( 4 );
 		expect( room.least ).toBeGreaterThanOrEqual( room.ring - 0.5 );
 	}
+	await context.close();
+} );
+
+test( 'D-1: with scrollbars drawn, a crowded row has none: its line, the button and the panel stand as drawn', async ( {
+	browser,
+} ) => {
+	const drawn = await browser.browserType().launch( {
+		ignoreDefaultArgs: [ '--hide-scrollbars' ],
+	} );
+	const { context, page } = await visitAdvancing( drawn );
+	const many = page.locator( '.cx136-many' );
+	const { button, list, tabs, text, scrolls } = await measure( many );
+	const near = ( value, wanted ) =>
+		expect( Math.abs( value - wanted ) ).toBeLessThan( 0.6 );
+
+	expect(
+		await page.evaluate(
+			() => window.innerWidth - document.documentElement.clientWidth
+		)
+	).toBeGreaterThan( 0 );
+	expect( scrolls ).toEqual( [ true, false ] );
+	near( list.height, 48 + 8 );
+	near( tabs[ 0 ].bottom - button.bottom, 8 );
+	near( text.top - tabs[ 0 ].bottom, 24 );
+	await context.close();
+	await drawn.close();
+} );
+
+for ( const arabic of [ false, true ] ) {
+	test( `D-1: beside the chosen tab a part of the next one shows, both sides, and a tab wider than the row shows its start, ${
+		arabic ? 'in Arabic' : 'in English'
+	}`, async ( { browser, baseURL } ) => {
+		const { context, page, pass } = await visitAdvancing( browser, {
+			arabic,
+			baseURL,
+		} );
+		// How much of a tab the row shows, and how far its start is from the row's.
+		const seen = ( root, index ) =>
+			root.evaluate( ( element, at ) => {
+				const list = element.querySelector( '[role="tablist"]' );
+				const view = list.getBoundingClientRect();
+				const box = list.children[ at ].getBoundingClientRect();
+				const rtl =
+					element.ownerDocument.defaultView.getComputedStyle( list )
+						.direction === 'rtl';
+
+				return {
+					part:
+						Math.min( box.right, view.right ) -
+						Math.max( box.left, view.left ),
+					start: rtl ? view.right - box.right : box.left - view.left,
+				};
+			}, index );
+		const many = page.locator( '.cx136-many' );
+		for ( let index = 0; index < 14; index++ ) {
+			for ( const beside of [ index - 1, index + 1 ] ) {
+				if ( beside >= 0 && beside < 14 ) {
+					expect(
+						( await seen( many, beside ) ).part
+					).toBeGreaterThan( 30 );
+				}
+			}
+			await pass( SECONDS );
+		}
+
+		const wide = page.locator( '.cx136-wide-tab' );
+		await wide.getByRole( 'tab' ).nth( 1 ).click();
+		// 4px: the room of a focus ring.
+		expect( Math.abs( ( await seen( wide, 1 ) ).start - 4 ) ).toBeLessThan(
+			0.6
+		);
+		await context.close();
+	} );
+}
+
+test( "tabs at full width and on a background keep 24px from their edge; a padding an editor chose wins; the button's ring is whole", async ( {
+	browser,
+} ) => {
+	const { context, page } = await visitAdvancing( browser );
+	const paddingOf = ( name ) =>
+		page.locator( `.${ name }` ).evaluate( ( element ) => {
+			const style =
+				element.ownerDocument.defaultView.getComputedStyle( element );
+
+			return [ 'Top', 'Right', 'Bottom', 'Left' ].map(
+				( side ) => style[ `padding${ side }` ]
+			);
+		} );
+
+	expect( await paddingOf( 'cx136-advance' ) ).toEqual(
+		Array( 4 ).fill( '0px' )
+	);
+	expect( await paddingOf( 'cx136-full' ) ).toEqual( [
+		'0px',
+		'24px',
+		'0px',
+		'24px',
+	] );
+	expect( await paddingOf( 'cx136-colour' ) ).toEqual(
+		Array( 4 ).fill( '24px' )
+	);
+	expect( await paddingOf( 'cx136-own-padding' ) ).toEqual( [
+		'24px',
+		'7px',
+		'24px',
+		'7px',
+	] );
+	const full = page.locator( '.cx136-full' );
+	const box = await full.boundingBox();
+	const button = await full.locator( '.corex-play-pause' ).boundingBox();
+	expect( [ box.x, box.width ] ).toEqual( [ 0, DESKTOP.width ] );
+	expect( DESKTOP.width - button.x - button.width ).toBeGreaterThanOrEqual(
+		4
+	);
+	// The room is inside the width: a block on a background is as wide as its neighbours.
+	expect(
+		( await page.locator( '.cx136-colour' ).boundingBox() ).width
+	).toBe( ( await page.locator( '.cx136-dark' ).boundingBox() ).width );
+	await context.close();
+} );
+
+test( 'in forced colours only the chosen tab has a line, and the row keeps its hairline', async ( {
+	browser,
+} ) => {
+	const { context, page, tabs } = await visitAdvancing( browser );
+	await page.emulateMedia( { forcedColors: 'active' } );
+	const { list, tabs: all } = await measure( tabs );
+	const ground = await page.evaluate( () => {
+		const probe = document.createElement( 'i' );
+		probe.style.color = 'Canvas';
+		document.body.append( probe );
+		const { color } = window.getComputedStyle( probe );
+		probe.remove();
+
+		return color;
+	} );
+
+	expect( all.map( ( one ) => one.lineWidth ) ).toEqual( [
+		'2px',
+		'0px',
+		'0px',
+	] );
+	expect( all.map( ( one ) => Math.round( one.height ) ) ).toEqual( [
+		48, 48, 48,
+	] );
+	expect( contrast( all[ 0 ].line, ground ) ).toBeGreaterThanOrEqual( 3 );
+	expect( list.hairline ).toContain( 'linear-gradient' );
 	await context.close();
 } );
 

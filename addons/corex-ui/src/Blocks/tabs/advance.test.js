@@ -280,6 +280,53 @@ describe( 'it is held, and the button keeps saying Pause', () => {
 		expect( chosen() ).toBe( 1 );
 	} );
 
+	test( 'while the block is in a closed <details>, which keeps its box', () => {
+		let open = false;
+		window.Element.prototype.checkVisibility = () => open;
+		load( tabsHtml( THREE ) );
+		pass( 60 );
+		const closed = [ chosen(), jest.getTimerCount() ];
+		open = true;
+		document.body.dispatchEvent( new window.Event( 'toggle' ) );
+		pass( SECONDS );
+		delete window.Element.prototype.checkVisibility;
+
+		expect( closed ).toEqual( [ 0, 0 ] );
+		expect( chosen() ).toBe( 1 );
+	} );
+
+	test.each( [
+		[ 'the page takes the focus back', () => window ],
+		[ 'something outside takes it', () => document.body ],
+	] )(
+		'while the focus is in a frame, of which the block hears nothing; released when %s',
+		( _name, where ) => {
+			load( tabsHtml( THREE ) );
+			let focused = document.getElementById( 'plan' );
+			jest.spyOn( document, 'activeElement', 'get' ).mockImplementation(
+				() => focused
+			);
+			pass( 60 );
+			const held = [
+				chosen(),
+				button().textContent,
+				jest.getTimerCount(),
+			];
+			focused = document.body;
+			where().dispatchEvent(
+				new window.Event( where() === window ? 'focus' : 'focusin', {
+					bubbles: where() !== window,
+				} )
+			);
+			pass( SECONDS - 0.1 );
+			const before = chosen();
+			pass( 0.1 );
+
+			expect( held ).toEqual( [ 0, 'Pause', 0 ] );
+			expect( [ before, chosen() ] ).toEqual( [ 0, 1 ] );
+		}
+	);
+
 	test( 'by the pointer even when the focus has left', () => {
 		load( tabsHtml( THREE ) );
 		tabsOf( root() )[ 0 ].focus();
@@ -352,6 +399,53 @@ describe( 'a person who chooses a tab stops it for good, and the button becomes 
 		button().click();
 		pass( SECONDS );
 		expect( chosen() ).toBe( 2 );
+		document.getElementById( 'link' ).click();
+
+		expect( aMinuteLater() ).toEqual( [ 'Play', 1, 0 ] );
+	} );
+
+	test.each( [
+		[ 'with Ctrl, to a new tab', '', { ctrlKey: true } ],
+		[ 'with Command, to a new tab', '', { metaKey: true } ],
+		[ 'with Shift, to a new window', '', { shiftKey: true } ],
+		[ 'with Alt, to a download', '', { altKey: true } ],
+		[ 'that opens elsewhere', 'target="_blank"', {} ],
+		[ 'that is a download', 'download', {} ],
+		[ 'whose press the page has taken', 'data-taken', {} ],
+	] )( 'but not by a press on that link %s', ( _name, attributes, keys ) => {
+		load(
+			tabsHtml( THREE ) +
+				`<a id="link" href="#design" ${ attributes }>Design</a>`,
+			'#design'
+		);
+		button().click();
+		pass( SECONDS );
+		const link = document.getElementById( 'link' );
+		link.addEventListener( 'click', ( event ) => {
+			if ( link.hasAttribute( 'data-taken' ) ) {
+				event.preventDefault();
+			}
+		} );
+		link.dispatchEvent(
+			new window.MouseEvent( 'click', {
+				bubbles: true,
+				cancelable: true,
+				...keys,
+			} )
+		);
+
+		expect( chosen() ).toBe( 2 );
+		expect( button().textContent ).toBe( 'Pause' );
+	} );
+
+	test( 'and by the same link that names its own window', () => {
+		load(
+			tabsHtml( THREE ) +
+				'<a id="link" href="#design" target="_self">Design</a>',
+			'#design'
+		);
+		button().click();
+		pass( SECONDS );
 		document.getElementById( 'link' ).click();
 
 		expect( aMinuteLater() ).toEqual( [ 'Play', 1, 0 ] );
@@ -538,4 +632,25 @@ describe( 'the row of tabs', () => {
 
 		expect( list.scrollLeft ).toBe( 44 );
 	} );
+
+	test.each( [
+		[ 'left to right', 'ltr', 84 ],
+		[ 'right to left', 'rtl', -84 ],
+	] )(
+		'shows the start of a tab wider than itself, %s',
+		( _name, direction, scrolled ) => {
+			load( tabsHtml( THREE ) );
+			root().setAttribute( 'dir', direction );
+			const list = root().querySelector( '[role="tablist"]' );
+			const next =
+				direction === 'ltr'
+					? { left: 84, right: 384 }
+					: { left: -284, right: 16 };
+			list.getBoundingClientRect = () => ( { left: 0, right: 100 } );
+			tabsOf( root() )[ 1 ].getBoundingClientRect = () => next;
+			pass( SECONDS );
+
+			expect( list.scrollLeft ).toBe( scrolled );
+		}
+	);
 } );

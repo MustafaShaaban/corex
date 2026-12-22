@@ -86,6 +86,21 @@ $line: calc(2 * var(--wp--custom--border--width--thin));
 	}
 }
 
+// Tabs that hold blocks have room around them where their edge shows: at the
+// screen's edge, and on a background an editor chose. No weight, so a padding
+// an editor or a site sets wins. The room is inside the width they have.
+:where(.corex-tabs:has(> .corex-tabs__section)) {
+	box-sizing: border-box;
+}
+
+:where(.corex-tabs.alignfull:has(> .corex-tabs__section)) {
+	padding-inline: var(--wp--preset--spacing--40);
+}
+
+:where(.corex-tabs.has-background:has(> .corex-tabs__section)) {
+	padding: var(--wp--preset--spacing--40);
+}
+
 // Tabs that hold blocks (spec 136, FR-033, FR-034). One tab under another:
 // its title, then its panel, as the page is with scripts off.
 .corex-tabs:has(> .corex-tabs__section) {
@@ -164,7 +179,9 @@ $line: calc(2 * var(--wp--custom--border--width--thin));
 // takes the room back: no tab moves. At the end the room is the last tab's
 // margin, so the list never reaches past the block. The hairline is a
 // background, which stays while the tabs scroll, as wide as the block, under
-// the line of the chosen tab.
+// the line of the chosen tab. No scrollbar is drawn, as in the design: the
+// arrow keys walk along, and beside the tab scrolled to there is always room
+// for the gap and a part of the next one, to press.
 .corex-tabs__list {
 	display: flex;
 	box-sizing: border-box;
@@ -175,13 +192,17 @@ $line: calc(2 * var(--wp--custom--border--width--thin));
 	padding-block: #{$ring};
 	padding-inline-start: #{$ring};
 	overflow: auto hidden;
-	scroll-padding-inline: #{$ring};
-	scrollbar-width: thin;
+	scroll-padding-inline: var(--wp--preset--spacing--70);
+	scrollbar-width: none;
 	background-image: linear-gradient(var(--wp--preset--color--surface-strong, var(--wp--preset--color--border)) 0 0);
 	background-repeat: no-repeat;
 	background-position: center bottom;
 	background-origin: content-box;
 	background-size: 100% var(--wp--custom--border--width--thin);
+
+	&::-webkit-scrollbar {
+		display: none;
+	}
 
 	&[hidden] {
 		display: none;
@@ -326,4 +347,24 @@ $line: calc(2 * var(--wp--custom--border--width--thin));
 	background-color: transparent;
 	color: inherit;
 	border-block-end-color: currentcolor;
+}
+
+// Forced colours draw a transparent edge too, and drop a background's line.
+// So the tabs not chosen have no edge, its room kept as padding, and the list
+// draws its hairline in a colour of the system's; its tabs stay forced.
+@media (forced-colors: active) {
+
+	.corex-tabs .corex-tabs__list {
+		background-image: linear-gradient(GrayText 0 0);
+		forced-color-adjust: none;
+
+		> .corex-tabs__label {
+			forced-color-adjust: auto;
+
+			&:not([aria-selected="true"]) {
+				padding-block-end: $line;
+				border-block-end-width: 0;
+			}
+		}
+	}
 }

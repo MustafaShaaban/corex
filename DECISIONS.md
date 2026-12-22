@@ -24034,17 +24034,26 @@ builder's proposals. Built and reviewed by Claude agents; Codex is paused.
   timer from overflowing, which would fire at once.
 - **The focus on the Pause button holds nothing** (as #752 says for the carousel): the focus stays on it after Play, so a
   hold would mean Play never plays for a keyboard. The focus anywhere else in the block, and the pointer, hold.
-- **A block with no box waits** (tabs inside a tab not chosen); shown again, it starts a full interval.
+- **The focus inside an embedded frame holds too.** The page gets no focus event for it, so the timer asks again before
+  it moves, and the hold follows the window losing and taking back the focus.
+- **A block that is not drawn waits** (tabs inside a tab not chosen, or in a closed `<details>`); shown again, it starts a
+  full interval.
 - **Opening a section on a phone is choosing a tab**, so tabs widened afterwards say Play.
 - **A link to the fragment the address already has opens its tab.** Advancing leaves the address alone, so the browser
   reports no change; the script listens for the press.
 - **When the tabs do not fit, the list scrolls to the chosen one**, the list only, never the page. Without it the line
-  under the chosen tab would leave the list's window.
+  under the chosen tab would leave the list's window. A part of the tab beside it stays in view, to press; a tab wider
+  than the list shows its start. **The row draws no scrollbar**, as the drawing has none.
+- **Room around tabs that hold blocks:** 24px at the sides at full width, and 24px all round on a background, with no
+  weight, so a padding an editor sets wins.
+- **In forced colours** only the chosen tab has a line, and the hairline is drawn in a system colour.
 - **Inside a band the chosen line takes the band's ring colour**, because brass does not show on brass.
 - **Tabs that hold blocks take the kit's row** (hairline, brass line, no card), whether or not they advance, which closes
   the first point of #551 for them. Old tabs keep their look.
 - **The Pause button is one piece**, `shared/play-pause.js` and `_play-pause.scss`, for the tabs, the hero and spec 149's
   carousel and ticker.
+- **Known:** a screen reader's reading cursor in a panel sets no focus, so it holds nothing; Pause comes first in the page
+  for that reader.
 - **Known and left as drawn:** panels of different heights move what is below them; the Arabic accessible name
   ("إيقاف التبويبات مؤقتًا") does not hold the visible words ("إيقاف مؤقت") as one phrase, for the native reviewer to judge
   against WCAG 2.5.3.

@@ -241,15 +241,26 @@ import { advance } from './advance';
 
 		/**
 		 * When the list holds more tabs than fit, it scrolls to the chosen one, with the room its style
-		 * keeps for a focus ring. Only the list scrolls, never the page.
+		 * asks for (`scroll-padding`), so a part of the tab beside it shows and can be pressed. A tab
+		 * wider than the list shows its start. Only the list scrolls, never the page.
 		 */
 		function revealChosen() {
-			const room =
-				parseFloat(
-					window.getComputedStyle( list ).scrollPaddingInlineStart
-				) || 0;
+			const style = window.getComputedStyle( list );
 			const tab = parts[ state.selected ].tab.getBoundingClientRect();
 			const view = list.getBoundingClientRect();
+			const spare = view.right - view.left - ( tab.right - tab.left );
+			if ( spare < 0 ) {
+				const ring = parseFloat( style.paddingInlineStart ) || 0;
+				list.scrollLeft += isRtl( root )
+					? tab.right - view.right + ring
+					: tab.left - view.left - ring;
+				return;
+			}
+
+			const room = Math.min(
+				parseFloat( style.scrollPaddingInlineStart ) || 0,
+				spare / 2
+			);
 			const before = view.left + room - tab.left;
 			const after = tab.right - ( view.right - room );
 			if ( before > 0 ) {
@@ -306,17 +317,17 @@ import { advance } from './advance';
 		 */
 		function followSame( event ) {
 			const link = event.target.closest?.( 'a[href]' );
+			if ( ! link?.hash || link.href !== window.location.href ) {
+				return;
+			}
 			const elsewhere =
 				event.ctrlKey ||
 				event.metaKey ||
 				event.shiftKey ||
-				event.altKey;
-			if (
-				link?.hash &&
-				link.href === window.location.href &&
-				! elsewhere &&
-				! event.defaultPrevented
-			) {
+				event.altKey ||
+				! [ '', '_self' ].includes( link.target ) ||
+				link.hasAttribute( 'download' );
+			if ( ! elsewhere && ! event.defaultPrevented ) {
 				follow();
 			}
 		}
