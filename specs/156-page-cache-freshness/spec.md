@@ -17,7 +17,7 @@ A page that lists records is kept by a page cache as it was when it was drawn. A
 ### What was measured
 
 **CoreX** (`main` at `fd8ce54c`). `PageCachePurge` can ask six cache plugins to clear their pages, all pages at once. It
-listens to one thing, a change of the site's mode (#524, #625); the agent's "clear the page cache" is the other way in (#505).
+listens to one thing, a change of the site's mode (#524, #625). Spec 123 plans an agent's request beside it (#505); it is not built.
 Spec 078 FR-022 keeps CoreX from having a page cache of its own, and stands.
 
 **The cache plugins**, read in the current source of each on 2026-12-23:
@@ -51,46 +51,66 @@ records that have a page, and none knows a date.
 1. **Given** a cached page with "Upcoming" events, **When** an event's last day is over in the site's time zone, **Then** the page
    is cleared once, in the first run after midnight.
 2. **Given** a day on which nothing changes, **Then** nothing is cleared.
+3. **Given** a visitor who chose "Upcoming" yesterday, **When** they open the same address today, **Then** it is right: a filtered
+   address is never kept (FR-007).
 
 ### Edge Cases
 
-- **A list in a header, a footer or a template that every page uses**: every page holds it. FR-006 then clears the whole cache.
+- **A list in a header, a footer or a template that every page uses**: FR-006 clears the whole cache.
 - **A page whose list was removed**: its next draw takes it off the record.
+- **A page that was deleted**: its row goes at the first clearing.
+- **The list of related articles on an article**: it waits for the cache's own time (FR-001b).
 - **A record changed by WP-CLI, an import or the REST API**: the same, since the hooks are WordPress's.
 - **Clocks that change**: midnight is worked out for each day, never as 24 hours after the last.
 - **A CDN or a host's own cache**: CoreX cannot clear it. FR-008 gives it the addresses.
 
 ## Requirements *(mandatory)*
 
-- **FR-001**: CoreX MUST keep a record of which addresses show which post types, in a small table of its own: the address, the
-  post type, and the date field when the list follows a date. It is written while a page is drawn, only on a request whose
-  answer a cache may keep: GET, signed out, answered 200, and an address with no query. It replaces what that address had, and
-  writes nothing when nothing changed.
+- **FR-001**: CoreX MUST keep a record of which addresses show which post types, in a small table of its own. It is written while
+  a page is drawn, on a request that is GET, signed out and answered 200. The address is the page's own, made from what
+  WordPress found (the page's permalink, the archive's or the term's link, the home page, the posts page) under the site's
+  own address: never the address that was asked for, its host or its query. So a page first opened from a campaign link is on
+  record as itself, and a visitor cannot add rows by inventing addresses.
+- **FR-001a**: One row holds an address, a post type, and the start and end date fields when the list follows dates. The address and
+  type are unique by a hash. A row is written only when it is new or different, and an address that no longer shows a type
+  loses that row at its next draw. A row goes away when its address has been cleared, since the next draw writes it again; it
+  stays when a plugin failed to clear it.
+- **FR-001b**: The page of a single record MUST NOT be recorded, except of the type `page`: a "more like this" list under an article
+  is not worth clearing every article for each new one. CoreX's own theme has such a list in `single.html`. A site can add a
+  type by a filter.
 - **FR-002**: It MUST be kept only while someone can use it: one of the six plugins is active, or something listens to FR-008.
 - **FR-003**: What counts: every Query Loop and every CoreX block that prints records, by the post types of its query. A site
-  block or a value that shows a record says so with the action `corex_page_shows` and the post type.
+  block or a value that shows records says so with the action `corex_page_shows`, given the post type and, when the list follows
+  dates, its start and end fields.
 - **FR-004**: A change that a visitor can see MUST mark the post type: a record published, unpublished, deleted, or saved while
   published, its fields and terms included, and a term of the type renamed or deleted. A draft, a revision and an autosave
   mark nothing.
 - **FR-005**: At the end of the request CoreX MUST ask each active plugin to clear each marked address once, by the call in the
-  table above. SiteGround's call clears everything below an address, so for the home page slice 1 looks for the call that
-  SiteGround uses itself for one page, and says in the docs what it found. CoreX clears pages only, never an object cache, where rate limits and spent tokens can live (spec 078).
-- **FR-006**: When more than 100 addresses show the marked types, CoreX MUST ask for the whole page cache once instead. The
-  number is a filter.
-- **FR-007**: LiteSpeed Cache MUST be asked by tag: a page is tagged with the post types it shows and the tag is cleared. That
-  covers its addresses with a query, such as a filtered list, which it caches apart. For the other five, slice 1 measures
-  whether a filtered address is cached in the plugin's default settings, and its docs say what it finds.
+  table above, and, for an archive or the posts page, its pages 2 to 10 as far as they exist. SiteGround's call clears everything
+  below an address, so for the home page slice 1 finds the call that SiteGround uses itself for one page. CoreX clears pages
+  only, never an object cache, where rate limits and spent tokens can live (spec 078).
+- **FR-006**: A type MUST have 100 rows at most (a filter changes the number). When it would need more, its rows are replaced by one
+  that says "everywhere", and a change to that type clears the whole page cache once. After a whole clearing the table is
+  emptied and fills again as pages are drawn. This keeps the table small, and it is reached only when more than 100 pages or
+  archives list one type, as with a list in the footer.
+- **FR-007**: With LiteSpeed Cache a page MUST be tagged with the types it shows and the tag cleared, so FR-006's "everywhere" is not
+  needed there. With the other five, an address that carries a list's filter or page in its query (`filter-*`, `query-*-page`)
+  MUST NOT be kept by a page cache at all: CoreX defines `DONOTCACHEPAGE`, which WP Rocket, W3 Total Cache, WP Super Cache and
+  WP Fastest Cache obey, adds its parameters to SiteGround's `sgo_bypass_query_params`, and sends WordPress's no-cache headers for
+  a cache in front of the site. Most of the plugins already leave such an address alone. A parameter that no list on the
+  page knows changes nothing. A test for each plugin, or for its published rule, shows it.
 - **FR-008**: The action `corex_pages_stale` MUST pass the addresses (or that all are stale) to any other cache: a CDN, a host.
-- **FR-009**: When a list follows a date (spec 149's status filter, or a site's own list that says so through FR-003), a daily
-  event MUST run just after midnight in the site's time zone. It finds, with one query for each type and date field, whether a
-  record's last day has ended since the last run, and clears that field's addresses only then. A missed day is caught up by the
-  next run. The event exists only while such a list is on record.
+- **FR-009**: When a list on record follows dates (spec 149's status filter, or a site's own list), a daily event MUST run just after
+  midnight in the site's time zone. For each type and its fields one query finds whether a record's first day has come or its
+  last day has ended since the last run, and only then the addresses of that type with those fields are cleared. A missed day is
+  caught up by the next run. The event exists only while such a list is on record.
 - **FR-010**: A failure MUST never stop the save that caused it. What was asked and what failed is written to the log, not to
   the activity history: a save is not an event that a person looks up there.
 - **FR-011**: When the feature first comes with an update, the page cache MUST be cleared once, because pages kept from before
   are on no record.
-- **FR-012**: `PageCachePurge` stays the one place that knows the plugins. The mode change and the agent's request keep their
-  behaviour and tests. The table is in the uninstall list and in the retention rules of its add-on.
+- **FR-012**: `PageCachePurge` stays the one place that knows the plugins. The mode change keeps its behaviour
+  and tests. The table is in `corex-config`'s uninstall list. It holds addresses of the site and no personal data, and FR-006 keeps
+  it small, so it needs no retention rule.
 - **FR-013**: The docs MUST say that WordPress's own schedule runs only when a visit reaches PHP, which a full-page cache can
   prevent, so a site with date lists needs a real server cron; and that a CDN keeps its copy unless it listens to FR-008.
 
@@ -104,7 +124,8 @@ records that have a page, and none knows a date.
 
 ## Client impact
 
-Nothing on a page changes. A site with a cache plugin sees list pages follow their records. The changelog names the new table and
+Nothing on a page changes. A site with a cache plugin sees list pages follow their records. An address that carries a list's page or
+filter is drawn anew each time, where some plugins kept it before. The changelog names the new table and
 asks for a server cron on sites with date lists.
 
 ## Out of scope
@@ -119,8 +140,8 @@ One pull request each, test first, merged into `main` on green.
 | Slice | What | Requirements | Waits on | Principles | Rests on |
 |---|---|---|---|---|---|
 | 0 | This spec, DECISIONS #799, the gap row | | | X | nothing |
-| 1 | The record of list pages, and clearing them when a record changes | FR-001 to FR-008, FR-010 to FR-013 | 0 | III, IV, VII, IX | spec 124's `PageCachePurge` (on `main`) |
+| 1 | The record of list pages, and clearing them when a record changes | FR-001 to FR-008 with FR-001a and FR-001b, FR-010 to FR-013 | 0 | III, IV, VII, IX | spec 124's `PageCachePurge` (on `main`) |
 | 2 | Lists that follow a date | FR-009 | 1, spec 149 slice 7b | III, IV, IX | slice 1 |
 
-Both slices are for `v0.51.0`. Slice 2 joins the tag that carries spec 149's status filter when it is on `main` by then, because that
-filter is what goes stale.
+Both slices are for `v0.51.0`. The status filter itself never shows an old answer, because a filtered address is not kept; what waits
+for slice 2 is a page whose first view follows dates.

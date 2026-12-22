@@ -24776,10 +24776,14 @@ Query Loop per year: a new year would need an editor, and paging would break.
 - **CoreX remembers which addresses show which post types,** written when a page is drawn, and only while a cache plugin or a
   listener is there. A record that changes clears those addresses, once per request.
 - **More than 100 addresses means the whole cache, once.** A list in a footer is on every page, and asking page by page is slower
-  and no more exact.
+  and no more exact. The pages of single records are left out of the record: CoreX's own theme has a list under each article,
+  so every article would count, and each save would clear everything.
+- **A filtered or paged list address is not kept by a page cache at all.** It is seldom asked for twice, is not indexed, and is the one
+  address that no plugin can be asked to clear by its page.
+- **The address on record comes from what WordPress found, never from what was asked,** so nobody can fill the table.
 - **A daily run after midnight, in the site's time zone,** clears date lists only when a record's last day has ended.
 - **A spec of its own, 156, in `v0.51.0`.** Spec 149 has ten slices already, and this serves every list, old and new. Its second
-  slice goes with the tag that carries spec 149's status filter.
+  slice waits for spec 149's status filter.
 
 *Not chosen.* Clearing everything on each save: a busy editor would leave the site without a cache. Searching the content of all
 pages for a list on each save: it misses lists in templates and patterns, and costs most on the largest sites. A script that
