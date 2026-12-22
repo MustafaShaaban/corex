@@ -66,17 +66,32 @@ async function currentMode( page ) {
  */
 async function applyMode( page, mode ) {
 	await page.goto( SCREEN );
-	const nonce = await page
-		.locator( '[data-corex-mode-form] input[name="corex_ops_mode_nonce"]' )
+	const form = page.locator( '[data-corex-mode-form]' );
+	const nonce = await form
+		.locator( 'input[name="corex_ops_mode_nonce"]' )
 		.inputValue();
+	const isLaunch =
+		mode === 'production' &&
+		( await form.locator( '#corex-mode-phrase' ).count() ) > 0;
 
 	const response = await page.request.post( '/wp-admin/admin-post.php', {
 		form: {
 			action: 'corex_ops_mode',
 			corex_ops_mode_nonce: nonce,
 			corex_mode: mode,
-			corex_confirm: '1',
-			corex_confirm_phrase: mode === 'production' ? 'PRODUCTION' : '',
+			'corex_confirm[]': mode,
+			// The phrase depends on what blocks going live, and the page says which it wants
+			// (spec 124, FR-005).
+			corex_confirm_phrase: isLaunch
+				? await form
+						.locator( '#corex-mode-phrase' )
+						.getAttribute( 'data-phrase' )
+				: '',
+			corex_seen_blockers: isLaunch
+				? await form
+						.locator( 'input[name="corex_seen_blockers"]' )
+						.inputValue()
+				: '',
 		},
 	} );
 
@@ -239,32 +254,33 @@ test( 'an operator turns Coming soon on from the screen, with its own acknowledg
 	await page.goto( `${ SCREEN }&mode=coming-soon` );
 
 	const block = page.locator( '[data-mode="coming-soon"]' );
+	const form = page.locator( '[data-corex-mode-form]' );
+	const apply = page.locator( '[data-corex-mode-apply]' );
 	await expect( block ).toBeVisible();
-	await expect( block ).toContainText( '200 status' );
-	await expect( block ).toContainText( 'edit posts' );
+	await expect( block ).toContainText(
+		'Every other address sends visitors to the coming-soon page.'
+	);
 
-	// US1.2: without the acknowledgement nothing changes, and the form comes back asking for it.
-	await page.click( '[data-corex-mode-apply]' );
-	await expect( page ).toHaveURL( /corex_status=confirm/ );
-	await expect(
-		page.locator( '[data-corex-mode-form]' )
-	).not.toHaveAttribute( 'data-current-mode', 'coming-soon' );
+	// US1.2: without the acknowledgement the change is not offered, and the panel says why. That the
+	// server refuses it as well is operations-mode.spec.js.
+	await expect( apply ).toHaveAttribute( 'aria-disabled', 'true' );
+	await expect( page.locator( '[data-corex-mode-reason]' ) ).toHaveText(
+		'Tick the box to continue.'
+	);
 
-	// US1.1: with it, the mode is saved and the history says who did it.
-	await page
-		.locator( '[data-mode="coming-soon"] input[name="corex_confirm"]' )
-		.check();
-	await page.click( '[data-corex-mode-apply]' );
+	// US1.1: with it, the mode is saved, said once, and the history says who did it.
+	await block.locator( 'input[name="corex_confirm[]"]' ).check();
+	await apply.click();
 
 	await expect( page ).toHaveURL( /corex_status=saved/ );
-	await page.goto( SCREEN );
-	await expect( page.locator( '[data-corex-mode-form]' ) ).toHaveAttribute(
-		'data-current-mode',
-		'coming-soon'
+	await expect( page.locator( '[data-corex-toast]' ) ).toContainText(
+		'The site is now in Coming soon.'
 	);
-	await expect(
-		page.locator( '.corex-opsec__audit-row' ).first()
-	).toContainText( 'coming-soon' );
+	await page.goto( SCREEN );
+	await expect( form ).toHaveAttribute( 'data-current-mode', 'coming-soon' );
+	await expect( page.locator( '.corex-mode__log li' ).first() ).toContainText(
+		'Coming soon'
+	);
 	// No preview link exists until somebody creates one (US4.5).
 	await expect( page.locator( '.corex-opsec__preview' ) ).toContainText(
 		'No preview link exists'
@@ -552,7 +568,7 @@ test( 'a preview link shows a stakeholder the real site until it is regenerated,
 	);
 
 	// Each of those is in the history, with the operator and never the link.
-	const history = await page.locator( '.corex-opsec__audit' ).innerText();
+	const history = await page.locator( '.corex-mode__log' ).innerText();
 	expect( history ).toContain( 'Preview link created' );
 	expect( history ).toContain( 'Preview link regenerated' );
 	expect( history ).toContain( 'Preview link revoked' );

@@ -20,6 +20,7 @@ use Corex\Config\Operations\OperationsMode;
 
 beforeEach(function () {
     Functions\when('__')->returnArg();
+    Functions\when('_x')->returnArg();
 
     $this->disclosure = new ModeDisclosure(new OperationsMode());
 });
@@ -50,6 +51,7 @@ it('never asks for both confirmations at once', function (string $mode) {
     OperationsMode::PRODUCTION,
     OperationsMode::MAINTENANCE,
     OperationsMode::COMING_SOON,
+    OperationsMode::FORMS_PAUSED,
 ]);
 
 it('asks for the phrase only when going live', function () {
@@ -81,86 +83,46 @@ it('agrees with OperationsMode about which modes need confirming at all', functi
     OperationsMode::PRODUCTION,
     OperationsMode::MAINTENANCE,
     OperationsMode::COMING_SOON,
+    OperationsMode::FORMS_PAUSED,
 ]);
 
-it('describes every mode with a summary and real consequences', function () {
-    foreach ($this->disclosure->describeAll() as $described) {
-        expect($described['summary'])->not->toBe('', "{$described['mode']} has no summary")
-            ->and($described['consequences'])
-            ->not->toBeEmpty("{$described['mode']} lists no consequences");
+it('describes all six modes, each by the sentence of its card, in the order of the cards (spec 124, FR-001)', function () {
+    $modes = new OperationsMode();
+
+    expect($modes->offered())->toBe($modes->all());
+    foreach ($modes->offered() as $mode) {
+        expect($this->disclosure->describe($mode)['summary'])->toBe($modes->describe($mode)['detail']);
     }
 });
 
-it('describes maintenance with what the guard actually does', function () {
-    // Each line is checkable against MaintenanceGuard. A consequence list that describes behaviour
-    // the code does not have is the kind of confident documentation that outlives the code.
-    // What changes for people and the reference lines are drawn apart; together they are the account.
-    $described    = $this->disclosure->describe(OperationsMode::MAINTENANCE);
-    $consequences = implode(' ', [...$described['consequences'], ...$described['reference']]);
+it('says beside the table only what the table does not (spec 124, US-OPS-02)', function (string $mode, int $lines, array $contains) {
+    $consequences = $this->disclosure->describe($mode)['consequences'];
 
-    expect($consequences)->toContain('503')
-        ->and($consequences)->toContain('administrators')
-        ->and($consequences)->toContain('REST')
-        ->and($consequences)->toContain('cron')
-        ->and($consequences)->toContain('Recovery');
-});
+    expect($consequences)->toHaveCount($lines);
+    foreach ($contains as $text) {
+        expect(implode(' ', $consequences))->toContain($text);
+    }
+})->with([
+    'development'  => [OperationsMode::DEVELOPMENT, 0, []],
+    'staging'      => [OperationsMode::STAGING, 1, ['External services still receive real requests']],
+    'production'   => [OperationsMode::PRODUCTION, 1, ['recorded in the history with your name']],
+    'coming soon'  => [OperationsMode::COMING_SOON, 2, ['coming-soon page', 'REST API']],
+    'forms paused' => [OperationsMode::FORMS_PAUSED, 2, ['Nothing is stored or emailed', 'Sign-in, password reset and WordPress comments keep working']],
+    'maintenance'  => [OperationsMode::MAINTENANCE, 2, ['Nothing is stored or emailed', 'sign-in and password reset stay open']],
+]);
 
-it('says in the lines always shown what maintenance closes and what stays open', function () {
-    // Spec 112 FR-018: read without opening "More about this mode", so in consequences, not reference.
-    $shown = implode(' ', $this->disclosure->describe(OperationsMode::MAINTENANCE)['consequences']);
+it('asks for the acknowledgement in words that name what this mode does to visitors (spec 124, FR-003)', function (string $mode, string $names) {
+    expect($this->disclosure->acknowledgement($mode))->toContain('I understand')->toContain($names);
+})->with([
+    [OperationsMode::COMING_SOON, 'coming-soon page'],
+    [OperationsMode::FORMS_PAUSED, 'every form will refuse visitors'],
+    [OperationsMode::MAINTENANCE, 'maintenance page'],
+]);
 
-    expect($shown)->toContain('form submissions are closed')
-        ->and($shown)->toContain('account registration')
-        ->and($shown)->toContain('nothing is stored or mailed')
-        ->and($shown)->toContain('sign-in and password reset stay open')
-        ->and($shown)->toContain('discussion settings');
-});
-
-it('no longer claims the REST API is never intercepted in maintenance', function () {
-    $reference = implode(' ', $this->disclosure->describe(OperationsMode::MAINTENANCE)['reference']);
-
-    expect($reference)->not->toContain('The REST API, AJAX, cron, and wp-admin are never intercepted.');
-});
-
-it('describes all five modes, so the screen draws a block for each', function () {
-    expect(array_column($this->disclosure->describeAll(), 'mode'))->toBe([
-        OperationsMode::DEVELOPMENT,
-        OperationsMode::STAGING,
-        OperationsMode::PRODUCTION,
-        OperationsMode::MAINTENANCE,
-        OperationsMode::COMING_SOON,
-    ]);
-});
-
-it('describes coming soon with what the guard actually does', function () {
-    // Each line is checkable against ComingSoonGuard and ComingSoonDecision (FR-003): the status
-    // served, who passes, what is never intercepted, and how to leave.
-    $described    = $this->disclosure->describe(OperationsMode::COMING_SOON);
-    $consequences = implode(' ', [...$described['consequences'], ...$described['reference']]);
-
-    expect($described['summary'])->toContain('coming-soon page')
-        ->and($consequences)->toContain('200')
-        ->and($consequences)->toContain('temporary redirect')
-        ->and($consequences)->toContain('edit posts')
-        ->and($consequences)->toContain('REST')
-        ->and($consequences)->toContain('cron')
-        ->and($consequences)->toContain('login')
-        ->and($consequences)->toContain('To leave')
-        // The way back for an operator who cannot reach this screen (User Story 5).
-        ->and($consequences)->toContain('wp corex mode set')
-        // The preview link is part of what the mode does, and so is what ends it (FR-012a).
-        ->and($consequences)->toContain('preview link')
-        ->and($consequences)->toContain('removed when the site leaves');
-});
-
-it('does not describe coming soon in maintenance terms', function () {
-    // The two were treated as one thing in exactly one place before spec 101. A 503 is what
-    // maintenance answers and what coming soon must never claim.
-    $described = $this->disclosure->describe(OperationsMode::COMING_SOON);
-    $text      = $described['summary'] . ' ' . implode(' ', [...$described['consequences'], ...$described['reference']]);
-
-    expect($text)->not->toContain('503')
-        ->and($text)->not->toContain('maintenance');
+it('has an acknowledgement for exactly the modes that ask for one', function () {
+    foreach ((new OperationsMode())->all() as $mode) {
+        expect($this->disclosure->acknowledgement($mode) !== '')->toBe($this->disclosure->requiresAcknowledgement($mode));
+    }
 });
 
 it('normalises an unknown mode rather than describing nothing', function () {
@@ -170,23 +132,4 @@ it('normalises an unknown mode rather than describing nothing', function () {
 
     expect($described['mode'])->toBe(OperationsMode::PRODUCTION)
         ->and($described['confirmation'])->toBe(ModeDisclosure::CONFIRM_PHRASE);
-});
-
-/**
- * The panel drew every line of a mode as one flat list, about 150 characters wide, so what a
- * switch would change for visitors could not be told from how the mode works or how to leave it
- * (2026-10-07). The first kind is what the operator is agreeing to; the second is reference.
- */
-it('separates what a switch changes for people from how the mode works and how to leave it', function () {
-    $maintenance = $this->disclosure->describe(OperationsMode::MAINTENANCE);
-    $comingSoon  = $this->disclosure->describe(OperationsMode::COMING_SOON);
-
-    expect(implode(' ', $maintenance['consequences']))->toContain('503')
-        ->and(implode(' ', $maintenance['consequences']))->not->toContain('Recovery')
-        ->and(implode(' ', $maintenance['reference']))->toContain('Recovery')
-        ->and($comingSoon['consequences'])->toHaveCount(2)
-        ->and(implode(' ', $comingSoon['consequences']))->toContain('edit posts')
-        ->and(implode(' ', $comingSoon['consequences']))->not->toContain('To leave')
-        ->and(implode(' ', $comingSoon['reference']))->toContain('To leave')
-        ->and(implode(' ', $comingSoon['reference']))->toContain('preview link');
 });

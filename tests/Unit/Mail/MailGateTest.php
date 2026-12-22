@@ -183,3 +183,14 @@ it('names CoreX mail by the innermost name, and only while it sends', function (
     expect($inside)->toBe('Inner')
         ->and($paths->current())->toBeNull();
 });
+
+/* Spec 124, FR-001: the mode panel asks what a mode would do with email before anybody applies it. */
+
+it('answers for an environment the site is not in, without a passing hold deciding it', function () {
+    $gate = mailGate(['app.env' => 'production'], new RecordingCaptureStore());
+
+    expect($gate->decisionFor(new \Corex\Environment\SiteEnvironmentAnswer('development', SiteEnvironment::BY_MODE), true))->toBe(MailDecision::Capture)
+        ->and($gate->decisionFor(new \Corex\Environment\SiteEnvironmentAnswer('production', SiteEnvironment::BY_MODE), true))->toBe(MailDecision::Deliver)
+        // Asking about another environment changes nothing about this one.
+        ->and($gate->decide(true))->toBe(MailDecision::Deliver);
+});

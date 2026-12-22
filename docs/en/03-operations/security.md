@@ -10,7 +10,8 @@ Production mode is guarded by the same readiness snapshot shown on screen. Befor
 1. Review every launch checklist item: the "Security and hosting" checks can block going live, the
    "Site and content" checks advise.
 2. Resolve blocking checks when possible.
-3. If you intentionally override blockers, type `PRODUCTION` exactly in the confirmation field.
+3. Type `PRODUCTION` when nothing blocks. To go live while a check still blocks, type `GO LIVE ANYWAY`: the
+   history and the activity log record your name and the checks that were skipped.
 
 The Setup Wizard's launch step shows the same checklist and offers the same Go live.
 

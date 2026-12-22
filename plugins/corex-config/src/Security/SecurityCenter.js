@@ -39,7 +39,7 @@ export default function SecurityCenter( { config = {}, section = 'all' } ) {
  *
  * It used to carry a target-mode selector, a "Type PRODUCTION" box and a maintenance confirmation,
  * none of which applied anything: the real, nonce- and capability-gated mode form is rendered by
- * OperationsSecurityScreen::modeCard() further down the same page. Two identical sets of controls,
+ * ModePanel further down the same page. Two identical sets of controls,
  * one inert, sat one above the other.
  *
  * It is the one launch checklist (spec 118), in the words of the gate: each group with its own "N

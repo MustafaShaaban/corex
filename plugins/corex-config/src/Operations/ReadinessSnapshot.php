@@ -69,6 +69,23 @@ final readonly class ReadinessSnapshot
         );
     }
 
+    /**
+     * The blocking checks as a refusal or a history row names them.
+     *
+     * @return list<array{key:string,label:string,url:string}>
+     */
+    public function blockers(): array
+    {
+        return array_map(
+            static fn (array $check): array => [
+                'key'   => $check['key'],
+                'label' => $check['label'],
+                'url'   => $check['resolution_url'],
+            ],
+            $this->blockingChecks(),
+        );
+    }
+
     public function targetHash(): string
     {
         $checks = $this->checks;
@@ -78,7 +95,7 @@ final readonly class ReadinessSnapshot
     }
 
     /** @return list<array{key:string,group:string,label:string,state:string,summary:string,resolution_url:string,checked_at:string,evidence_hash:string}> */
-    private function blockingChecks(): array
+    public function blockingChecks(): array
     {
         return array_values(array_filter(
             $this->checks,

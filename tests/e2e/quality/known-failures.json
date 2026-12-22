@@ -2092,15 +2092,6 @@
 		{
 			"check": "accessibility",
 			"rule": "color-contrast",
-			"screen": "corex-operations-security&tab=environment",
-			"signature": "details.corex-opsec__mode-more > summary",
-			"since": "2026-10-22",
-			"story": "US-BRD-02",
-			"note": "Elements must meet minimum color contrast ratio thresholds: div[data-mode=\"production\"] > details > summary"
-		},
-		{
-			"check": "accessibility",
-			"rule": "color-contrast",
 			"screen": "corex-operations-security&tab=login",
 			"signature": "button[type=button].button.button-primary",
 			"since": "2026-10-22",

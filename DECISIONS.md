@@ -24239,6 +24239,90 @@ to the wave's session. It replaces the go he gave earlier that day for publishin
 **Why:** a release would make the whole revamp public as the latest version before those four are answered, and the
 Blackstone site does not need them answered: it starts in English and holds no records yet.
 
+## #767 -- A carousel may open on a chosen slide, and a client theme may lay its arrows over the slides
+
+**Date:** 2026-12-22. **Spec:** 149, slice 3 (G-010; FR-022a, FR-022b, FR-023a). **Decided:** by the waves 2 and 3
+planning session, on three points a client design raised. Adds to #724. The owner's approval of 149-D1 (#752) did not
+cover them. **CoreX's defaults do not change.**
+
+1. **"Opening slide" is a number, and the default is the first slide.** The style sheet opens the row on it with
+   `scroll-initial-target`, and a script does the same where the browser lacks that property.
+2. **A centred row leaves empty space beside its first and last slide,** so that each of them can be the current one in the
+   middle. Loop still wraps the movement only. A filled row (copies at both ends) can be added later as a setting of its
+   own without changing a saved carousel, because a slide's number is already its place among the items, not among the
+   elements of the row.
+3. **A client theme may lay the side arrows over the outer slides** by setting `arrowInset` to a negative length. No new
+   setting or token.
+
+Measured on 2026-12-22 on a bare page, five slides, three in view, centred, opening on the third, left to right and right to
+left. The page itself never scrolled:
+
+| Engine | Scripts off | With the script |
+|---|---|---|
+| Chromium 153 | slide 3 | slide 3 |
+| Firefox 155 | slide 1 | slide 3 |
+| WebKit 26.6 | slide 1 | slide 3 |
+
+In the same three engines an inset of minus the arrow's size and 16px more put the arrows at 0 and 16px from their edges
+when the first arrow was left at the start of its column, and at 16px both once it was aligned to the column's end. The
+default 16px inset drew the same either way. So the spec asks for equal distances and slice 3 tests them.
+
+*Not chosen.* Putting the opening slide first in the markup: screen readers and the keyboard would meet the slides in
+another order. A link to the slide in the address: it scrolls the page too. Letting the row end at its first and last slide
+when centred: with three in view, the first and the last could never be in the middle. An editor's setting for arrows over
+the slides: it is a look, and looks belong to the theme (#731).
+
+## #768 -- A client theme may start a reveal from nothing, and a block may reveal as the page opens
+
+**Date:** 2026-12-22. **Spec:** 149, slice 6 (G-012; FR-052a, FR-053a). **Decided:** by the waves 2 and 3 planning
+session, on two points a client design raised. Amends #726. The owner's approval of 149-D3 (#752) did not cover either.
+**CoreX's defaults do not change.**
+
+1. **`reveal.opacityStart` takes 0 to 1; the floor of 0.3 goes.** The default stays the approved 0.9. The floor was there
+   so a fault could not hide text for good. Other rules now do that at any start: the script hides a block only in the step
+   that begins to watch it, focus, a fragment, print and reduced motion show it at once, and a test scrolls a page at
+   start 0 to its end and finds every block shown, at 400% zoom too.
+2. **"Also when the page opens" is an opt-in on the block, off by default.** The style sheet does it, not the script, so
+   nothing is shown, hidden and shown again, and a late script leaves nothing hidden. Scripts off, reduced motion and
+   print show the block at once.
+3. **On opening, the start is never under 0.3, even when the theme sets 0.** Measured on 2026-12-22 in Chromium 153, five
+   loads each, on a bare page whose largest element is a headline, with a 500ms fade in CSS:
+
+   | Start strength | Largest paint |
+   |---|---|
+   | no reveal | 24 to 32ms (one cold first load at 236ms) |
+   | 0.9, 0.3 or 0.01 | 20 to 36ms, the first paint |
+   | 0 | 520 to 540ms |
+   | 0, after a wait of 400ms | 916 to 944ms |
+
+   A detailed picture in place of the headline did the same: 916 to 944ms from 0 with the wait, 44 to 52ms from 0.3. A
+   start of 0.01 would pass the measure while the reader still sees an empty screen, so the floor is a strength a person
+   can see. Layout shift was 0 in every headline case.
+
+*Not chosen.* Lowering CoreX's own default: the approved 0.9 is what holds 4.5:1 for text a reader stops on. Letting the
+script start the reveal on opening: the block is painted, hidden and painted again. Starting at 0 on opening for some
+texts only: nobody can tell from the settings which element will be the largest on every screen.
+
+## #769 -- G-056: an accordion item with a picture, open at first, and one item always open, as spec 136 slice 10
+
+**Date:** 2026-12-22. **Spec:** 136, slices 10a and 10b (FR-041 to FR-044). **Decided:** by the waves 2 and 3 planning
+session, on a gap a client design showed that day.
+
+- **Spec 136, wave `v0.50.0`.** The accordion's requirements and tests are there (slice 5, #683). It is three settings on
+  two blocks, so it needs neither a spec of its own nor the wait for spec 150 in `v0.51.0`.
+- **Two slices.** 10a (open when the page loads, always keep one open) shows nothing that is not drawn and can be built now.
+  10b (the picture) is a new look, so it waits for drawing D-4, which is not made yet and which the owner approves.
+- **The build order of #701 stands.** 10a goes in between spec 149's slices when the builder has a gap, and 10b after D-4.
+- **"Always keep one open" needs a script,** and only it does: `<details>` with a shared `name` keeps at most one open,
+  never at least one. In Chromium 153, refusing the click of the open question also refuses Enter and Space, and leaves another
+  question free to open. With scripts off, one item starts open and a visitor can close it.
+- **The picture is decoration unless an editor describes it,** because words in a `<summary>` join the question's name.
+- Every setting is off by default, and an accordion without them prints the same bytes.
+
+*Not chosen.* `core/accordion`: #672 stands. A slot for any block in the question: a link or a button inside a
+`<summary>` is a control inside a control. Panels side by side, or a title turned on its side: a client's own style over
+the same markup.
+
 ## #770 -- CoreX's agents run on Opus 5.6 and Sonnet 5.6, pinned by full id
 
 **Date:** 2026-12-22. **Decided:** by the owner, in session, that CoreX takes the two models Anthropic released on
@@ -24323,6 +24407,33 @@ the project's settings: it would also hold every client site and every later rel
   have not ended read "Not applied".
 - A saved login address the site cannot use is replaced by the address in force on the next save that writes. It is the one
   value a save rewrites without being sent (FR-015, amended); the screen never sends an address nobody typed.
+
+## #774 -- Going live is agreed to by what the person was shown, and a mode is said only from what WordPress kept
+
+**Date:** 2026-12-22. **Spec:** 124 (slice 8, FR-001 to FR-006, FR-011, FR-012). Follows #520 and #772.
+
+- **Two phrases, one per situation.** `PRODUCTION` when nothing blocks the launch, `GO LIVE ANYWAY` when a check does.
+  Neither is accepted in the other's place, on the screen, in the Setup Wizard or on the command line, so nobody skips a
+  check by typing the word they always type. Client impact: `wp corex mode set production --phrase=PRODUCTION` exits 1
+  while a check blocks.
+- **A check that starts to block after the page was opened refuses the launch,** even with `GO LIVE ANYWAY`: agreeing to
+  skip one check is not agreeing to skip another. The form carries the blockers it showed. The command line shows none, so
+  there the phrase alone decides.
+- **The mode in force never asks for a confirmation**, on the screen, in the wizard or on the command line. Declared, or
+  fixed by a lock, it answers "unchanged" and exits 0: a deploy script that sets the mode on every run must not fail when a
+  check does. Only inherited from WordPress's environment type, it is stored as chosen here, with no tick, phrase or
+  `--user`, and the history says so, never "Went live". No page changes for a visitor, so no page cache is cleared. On the
+  screen, choosing an inherited Production, Forms paused or Maintenance still needs "Run dangerous actions". (Added after
+  slice 8's review: the panel asked an already live site to "go live anyway".)
+- **A mode WordPress did not keep is a failure**, with no history row and no announcement. The toast and the wizard read the
+  mode from the store, never from the address.
+- The history keeps the key and the name of each check that was overridden. `corex_operations_mode_changed` passes them as a
+  fourth argument, and the activity log records a security event beside the mode change.
+- A tick confirms only the mode it names. The older form value `1` is still accepted.
+- **A change that did not happen leads to its reason**: the address ends at the sentence, and with scripts it takes the
+  focus. The names of overridden checks are said in the reader's language, from their keys.
+- **Buttons and fields keep the shared shell's look.** The primary button is 3.35:1 in light and about 42px high, as on
+  every CoreX screen today. Spec 133 gives the shell its new colours; this slice does not repaint one button.
 
 ## #775 -- A site updates with one button, from a signed channel of its own
 

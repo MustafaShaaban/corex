@@ -89,12 +89,13 @@ final class PageCachePurge
 
     public function register(): void
     {
-        add_action('corex_operations_mode_changed', [$this, 'onModeChanged'], self::PRIORITY, 0);
+        add_action('corex_operations_mode_changed', [$this, 'onModeChanged'], self::PRIORITY, 2);
     }
 
-    public function onModeChanged(): void
+    /** A mode chosen over the same one inherited changes no page, so no cache is cleared for it. */
+    public function onModeChanged(string $from = '', string $to = ''): void
     {
-        $this->last = $this->clear();
+        $this->last = $from !== '' && $from === $to ? null : $this->clear();
     }
 
     /**

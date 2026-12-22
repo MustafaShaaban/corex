@@ -118,7 +118,7 @@ final class SetupProgress
             'plan'    => __('Review plan', 'corex'),
             'backup'  => __('Backup', 'corex'),
             'apply'   => __('Apply', 'corex'),
-            'launch'  => __('Launch checklist', 'corex'),
+            'launch'  => __('Launch', 'corex'),
             'done'    => __('Done', 'corex'),
             default   => $id,
         };
