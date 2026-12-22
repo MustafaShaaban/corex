@@ -2,9 +2,9 @@
   "generated_at": "source-controlled",
   "authority": "theme/theme.json",
   "summary": {
-    "definitions": 107,
+    "definitions": 110,
     "consumer_records": 1473,
-    "retained": 86,
+    "retained": 89,
     "added": 10,
     "aliased": 11,
     "migration_batches": 4,
@@ -381,6 +381,24 @@
       "id": "radius.xs",
       "generated_property": "--wp--custom--radius--xs",
       "source_path": "theme/theme.json#settings.custom.radius.xs",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "scrim.light",
+      "generated_property": "--wp--custom--scrim--light",
+      "source_path": "theme/theme.json#settings.custom.scrim.light",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "scrim.medium",
+      "generated_property": "--wp--custom--scrim--medium",
+      "source_path": "theme/theme.json#settings.custom.scrim.medium",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "scrim.strong",
+      "generated_property": "--wp--custom--scrim--strong",
+      "source_path": "theme/theme.json#settings.custom.scrim.strong",
       "status": "retained-pending-contract-tests"
     },
     {

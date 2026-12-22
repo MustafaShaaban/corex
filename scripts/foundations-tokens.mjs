@@ -203,6 +203,7 @@ export function tablesFrom( { theme, dark, adminCss } ) {
 				[
 					...custom( 'radius', 'radius' ),
 					...custom( 'tracking', 'tracking' ),
+					...custom( 'scrim', 'scrim' ),
 					...Object.entries( settings.custom.motion.duration ).map(
 						( [ key, value ] ) => [
 							`motion--duration--${ key }`,

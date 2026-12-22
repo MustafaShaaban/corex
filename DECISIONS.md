@@ -23861,6 +23861,24 @@ and one Opus review (Codex is paused until about 2026-12-16); the owner can over
   and covers both shapes. The tab list has no accessible name (the WAI-ARIA pattern suggests one, WCAG does not
   require it). The block registrar makes every view script depend on `wp-i18n`, so this string-free one loads it.
 
+## #751 -- The design system gains the hero's scrims and the drawer before the code that uses them
+
+**Date:** 2026-12-22. **Rests on:** #677 and #681 (the hero's drawings), #737 (the drawer's), `AGENTS.md`, "UI, UX and
+front end", step 7: the design system is extended first, then the code. **Decided:** by the wave 1 session.
+
+- **Three theme tokens, `settings.custom.scrim`: `light` 0.75, `medium` 0.82, `strong` 0.9.** They are the opacity of a
+  layer in the `band` colour, not colours of their own, which is how the drawing uses them: a client that changes its
+  band changes its scrim with it, and the dark variation needs no second set.
+- **The approved contrast is held by a test**, over pure white, in both variations: text and links at 4.5:1, the brass
+  button's edge at 3:1. `light` over white is the tightest (7.44, 4.72, 3.40), so it is the floor. The test reads
+  CoreX's own values; a child theme that lowers one is on its own, and the docs page says so.
+- **Nothing on a page uses them yet.** Spec 136 slice 9 (the hero) does.
+- **In the design system artifact, not in this repository:** the three tokens, the pause and play icons, the `Drawer`
+  component and the 44px text link beside buttons. The drawer takes tokens the theme already has.
+
+*Not chosen.* Colours with the opacity baked in (`rgba(20, 21, 26, 0.75)`): two sets, light and dark, that drift from
+the band a client changes.
+
 ## #770 -- CoreX's agents run on Opus 5.6 and Sonnet 5.6, pinned by full id
 
 **Date:** 2026-12-22. **Decided:** by the owner, in session, that CoreX takes the two models Anthropic released on

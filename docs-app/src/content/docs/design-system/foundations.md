@@ -144,6 +144,9 @@ with the tracking tokens.
 | `--wp--custom--tracking--snug` | `-0.02em` |
 | `--wp--custom--tracking--close` | `-0.015em` |
 | `--wp--custom--tracking--slight` | `-0.01em` |
+| `--wp--custom--scrim--light` | `0.75` |
+| `--wp--custom--scrim--medium` | `0.82` |
+| `--wp--custom--scrim--strong` | `0.9` |
 | `--wp--custom--motion--duration--instant` | `80ms` |
 | `--wp--custom--motion--duration--fast` | `140ms` |
 | `--wp--custom--motion--duration--base` | `200ms` |
@@ -151,6 +154,11 @@ with the tracking tokens.
 | `--wp--custom--motion--easing--standard` | `cubic-bezier(0.2, 0, 0, 1)` |
 | `--wp--custom--motion--easing--emphasized` | `cubic-bezier(0.3, 0, 0, 1)` |
 <!-- /tokens:theme -->
+
+The three `scrim` tokens are opacities, not colours: a scrim is a layer in `--wp--custom--color--band` drawn at one of
+them between a picture and the text over it, and the text takes the band's own colours. Over a pure white picture
+`light` keeps text at 7.44:1, a link at 4.72:1 and a brass button's edge at 3.40:1. It is the floor: a theme that
+lowers it can no longer promise readable text over any picture.
 
 ### Consuming a token
 

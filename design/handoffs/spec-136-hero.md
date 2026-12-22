@@ -82,8 +82,9 @@ Added there before slice 9 is built, so the code takes them through `theme.json`
 end", step 7):
 
 - Three scrim tokens, `--wp--custom--scrim--light`, `--medium`, `--strong` (the `band` colour at 75, 82 and 90%).
-- A pause icon and a play icon in the kit's style (24 by 24, 1.75px stroke).
-- A 44px minimum height for the standalone link inside the hero's actions.
+  **Added on 2026-12-22** (DECISIONS #751), as opacities (`0.75`, `0.82`, `0.9`) of a layer in the `band` colour.
+- A pause icon and a play icon in the kit's style (24 by 24, 1.75px stroke). **Added on 2026-12-22.**
+- A 44px minimum height for the standalone link inside the hero's actions. **Added on 2026-12-22.**
 - Three Arabic fixes the drawing made to follow the kit's rules: the lead at line height 1.8, the standalone link
   in the Arabic face, no letter spacing on the grey tile's label.
 - The kit's title renders at line height 1.2 where its hero class states 1.05, because a broader heading rule
