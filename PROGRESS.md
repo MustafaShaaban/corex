@@ -40,6 +40,10 @@ additionally segfaults at shutdown on Windows/PHP 8.3 ZTS — it does so on an u
 
 ## In flight
 
+**Dependency advisories, 2026-12-22 (DECISIONS #749).** Six more turned "Validate dependency advisories" red: `fpdi` and
+`phpdotenv` (two each, both ship to sites), `semver` and `parse5` (build and test tooling). All closed with patched
+releases; the policy file holds no exception. Branch `fix/dependency-advisories-2026-12-22`.
+
 **Dependency advisories, 2026-12-10 (DECISIONS #743).** Three moderate `css-what` advisories published that morning
 turned "Validate dependency advisories" red on `main` and every PR. Both npm trees take the patched 8.1.0 through an
 override; the gate passes again. Branch `fix/css-what-advisories`.
@@ -145,7 +149,7 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
 | G-008 | High | List blocks read one post type, titles only, no picker | `v0.50.0` | 149 | 1 | | | specced: a record picker on core's Query Loop; `corex/posts` and `corex/projects` retire from the inserter, saved copies render (DECISIONS #722). Waits on spec 136 slice 4 (it rewrites `posts/index.js`); rests on spec 136 slices 1, 2a, 3 and 4. No drawing needed |
 | G-009 | High | No visitor-side filters for a list | `v0.50.0` if on `main` with slices 1 to 6, else the next tag | 149 | 7a, 7b, 8 | | | specced: a filter bar inside the Query Loop, a GET form first, term ids in the address, `noindex` (DECISIONS #728). Waits on drawing 149-D4. Slice 7 is split: 7a the bar and term filter, 7b year and status |
 | G-010 | High | Carousel: text slides, fixed timing, no ticker | `v0.50.0` | 149 | 2, 3, 4 | | | specced: items from slides, a Query Loop or a Gallery (#723); sizes, controls, loop, timing, edge fade (#724); a ticker mode with Pause always shown (#725). Slice 2 rests on spec 136 slice 7; 3 and 4 wait on drawings 149-D1, 149-D2; a saved carousel keeps its layout and gains only the Pause button and larger controls (#724) |
-| G-011 | Medium | Hero: one button, no media background, lazy image | 1 | 136 | 9 (waits on design D-3) | | | spec written; the hero drawing (D-3) approved 2026-11-23 (DECISIONS #677, `design/handoffs/spec-136-hero.md`); slice 9 waits on slice 3 and on the design system gaining its scrim tokens and icons |
+| G-011 | Medium | Hero: one button, no media background, lazy image | 1 | 136 | 9 | | | spec written; the hero drawing (D-3) approved 2026-11-23 (DECISIONS #677, `design/handoffs/spec-136-hero.md`); the design system gained its scrim tokens, icons, 44px link and the drawer on 2026-12-22 (DECISIONS #751), so nothing blocks slice 9 |
 | G-012 | Medium | No reveal on scroll, no count-up | `v0.50.0` | 149 | 5, 6 | | | specced: count-up on `corex/stat` and the attribute `data-corex-count-up` (#727); reveal as a block setting that never hides content without the script (#726). Both wait on drawing 149-D3. Their motion tokens are new keys with literal defaults, not `main`'s spec 121 durations |
 | G-013 | High | Header system: panels beside the menu, three breakpoints, no utility menu or language slot | 1 | 137 | all six: 1 one width, 2 language switcher, 3 mega menu item, 4 phone menu (4a, 4b, 4c), 5 utility menu, search and patterns (5a, 5b, 5c), 6 the header scroll distance (DECISIONS #698, from #701) | spec: #493; 1: #520; 2: #522; 3: #535; 4a: #542; 4b: #543; 4c: #544; 5a: #547; 5b and 5c: #549 (#548 closed, its commits carried by #549); 6: #546 | | merged into `main`, complete with #544 (2026-12-13). Spec `4d0a2b8d`; every drawing approved by the owner on 2026-11-22 (`design/handoffs/header-system.md`, DECISIONS #696). Slice 1 `fbe03540` (DECISIONS #692, #699, #704); 2 `78b00c0e` (#703); 3 by #535 (#705, #706, #738; follow-ups #536, #537); 4a `40b4119d` (#739); 4b `d28dbf95` (#740, #741); 4c #544 (#742); 5a `9101efb3` (#745); 5b and 5c `bbf9e0c9` (#746, #747: the search button keeps WordPress's names, decided 2026-12-10 on the owner's delegation); 6 `f7d82393` (#744). Rests on spec 136's base (#496, #506, #511) and spec 121 (#470). Polish left for later: the switcher keeps the kit's `ink` on a header an owner gives light text (#746); no search without script (#747) |
 | G-014 | Medium | Breadcrumbs print Home and the title only | `v0.51.0` | 150 | | | | open: the visible trail moved from spec 144 to 150; the `BreadcrumbList` data stays with 144 (DECISIONS #701) |
@@ -254,7 +258,9 @@ and approved first, a spec ends in slices, and nothing merges without the review
   longer true once slice 2 ships; the wording is held for slice 8's screen copy, but a release cut before slice 8
   would ship it.
 - **Spec 129 slice 3** (CoreX Assistant: a time asked for once, a line the server writes, `required_if`), PR
-  #456, DECISIONS #617 to #619: open, not reviewed in this pass.
+  #456, DECISIONS #617 to #619: open. Reviewed again 2026-12-22 and its findings fixed (a listener that fails no
+  longer leaves the claim unsettled; older zone names; a `required_if` field written with a hyphen or a capital;
+  the order of the answers).
 - **Spec 130, the docs on their own host**, draft (DECISIONS #620, ROADMAP §13 "Public hosts"). Waits on three
   steps outside the repository: verify the domain on GitHub, point `corex-docs` at `mustafashaaban.github.io`
   as DNS only, then set the custom domain.
@@ -399,7 +405,20 @@ withdrawn (#602): the Config engine reads only loaded options, so a saved secret
 - Slice 2 (same branch, same PR) built Perego's revision 2 and the owner's additions: paid fallbacks, the
   time picker, channel-led fields, the CoreX → Assistant screen (T014 to T019). Perego can switch once a
   release carries it.
-- Next: the owner's word on merging this slice.
+- Slices 1 and 2 merged as PR #449 (`7ef4d31c`, 2026-11-10). **Slice 3** (branch `spec/129-assistant-slice-3`,
+  DECISIONS #617 to #619, T020 to T025): a time one visitor asked for is hidden from the next, claimed with
+  `INSERT IGNORE` in the callback's new `prepare()` step and freed when its request is binned or deleted; the
+  team's time line written by the site with `wp_date()`; `required_if` in the forms engine and its runtime,
+  replacing `required_for`. Verified 2026-11-10 on a scratch WordPress (port 8957, database `corex_wslots`):
+  Pest unit 3,705 green; integration 1,538 green, 1 skipped (including the claim race on the real options
+  table and trash, restore and delete through the inbox's own trash store); Jest 1,580 green; Playwright
+  `assistant.spec.js` 5 green (a time hidden from the next visitor, a stale list refused and refreshed); the
+  quality suite's checks on CoreX → Assistant. Not done: two truly simultaneous HTTP requests (`php -S` serves
+  one at a time; the race is proven by a claim written the moment `prepare()`'s own claim reaches the
+  database); a German site by hand (the line is drawn through `Corex\Mail\SiteLanguage` as CoreX emails are).
+  Guards: clean-code, wp, test and docs run on the diff; their should-fix items are fixed (a pending claim of a
+  request that died goes stale after 15 minutes, `TeamClock` and `StoredCallbackSlot` out of the provider).
+- Next: the owner's word on merging slice 3's pull request. Not built: calendar sync, reminders.
 
 **Spec 122, flows that stay live and route to people** (2026-10-26, branch `spec/122-live-flows`, DECISIONS #470
 to #479): revamp release R3.9, six stories (US-FLW-01, 03, 04, 07, US-VIS-01, 02), built under the owner's
@@ -1338,8 +1357,8 @@ Each is stated with the file that records it in [`PROJECT-STATUS.md`](PROJECT-ST
   block styles for CoreX blocks that are not on the page; a real 404 does not. Structurally
   unreachable from here — `wp_should_load_separate_core_block_assets()` returns false on `is_admin()`
   before its own filter runs. Measured in DECISIONS #222.
-- One bounded dependency exception, with a named upstream trigger: `glob` 7.2.3 under `npm-packlist` 3
-  (GHSA-c6wh-w8c3-cv3g, moderate, not reached; DECISIONS #732), reviewed by 2027-02-28. The four on
+- No bounded dependency exception is left (2026-12-22, DECISIONS #749). The last, `glob` 7.2.3 (DECISIONS #732), was
+  deleted when its advisory was narrowed to `glob` 14.0.0 to 14.0.5. The four on
   `simple-git` and its argument parser, two of them rated critical, were deleted on 2026-12-06 when
   `@wordpress/env` 12 brought `simple-git` 4 (DECISIONS #734). The `sprintf-js`, `braces` and `deepmerge`
   exceptions were removed when GitHub withdrew their advisories (2026-10-22, 2026-10-23, 2026-11-16).

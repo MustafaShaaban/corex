@@ -20652,6 +20652,88 @@ the moment in UTC, is what the team can trust, and the form's docblock says so.
 as long as the tab is open (`sessionStorage`); keeping it beyond the tab would store a visitor's words in their
 browser after they leave, which the owner has not asked for.
 
+## #617 -- A requested time is claimed once, in a row only one request can write, and freed with its request
+
+**Date:** 2026-11-10. **Spec:** 129, slice 3, FR-021.
+
+**Decided.**
+- Each time asked for through `corex-assistant-callback` is claimed as a row of the options table,
+  `corex_assistant_slot_<seconds>`, written with `INSERT IGNORE`, as `Limits\VisitorLock` is: of two requests
+  for one time, the database lets one write it. The row holds `pending:<when>` while the request is being
+  taken and then the submission's id. `add_option()` would not do (it upserts, so both would be told they
+  added it).
+- The claim is made in the form's `prepare()` (#618), once every other answer has passed, so a request another
+  field refuses never holds a time. The `assistant_slot` rule refuses a time already claimed, past the notice,
+  outside the hours or not a time at all, so the usual case is answered with the other errors and claims
+  nothing. Both answer `slot_taken`, and the chat fetches the times again and asks the visitor to choose.
+- `SlotClaimListener` is added whatever `corex_assistant_callback_listeners` returns, straight after CoreX's
+  storage and again last (for a site whose own listener stores the request; the second run finds nothing to do
+  once the first settled the claim). It names the submission in its claim, or releases a claim nothing stored,
+  so a time nobody can find in the inbox is never hidden. Until 2026-12-22 this branch ran it last only, and the
+  engine ran a form's listeners as one: a failed email skipped it, so a stored request's time was offered again
+  after 15 minutes, and a request that failed to store hid its time as long. The engine now logs a listener that
+  throws and runs the form's next one. A request whose PHP process dies between the claim and the listener leaves a
+  pending row; after 15 minutes it counts as free, and the next claim takes it over with an `UPDATE` naming the
+  old value, as the visitor lock takes over a stale lock. A request confirms or releases only the pending value
+  it wrote. Claims of past times are removed on the next claim.
+- `transition_post_status` and `deleted_post` on `corex_submission` follow the request: to the trash or deleted
+  (by hand, in bulk or by retention) frees the time; restored claims it again while it is free and to come. A
+  request restored after another visitor took its time is restored anyway, and the team sees both; binning the
+  other one later does not give the time back to the restored request.
+- Booking hours accept a site zone written as an offset (`+02:00`), which is what `wp_timezone_string()` gives
+  a site set to "UTC+2"; slice 2 read such a site's hours in UTC. A place's older name (`Asia/Calcutta`),
+  which Chrome still reports, is read as its current one (`Asia/Kolkata`) for the site and the visitor, from a
+  table of the 19 such names ICU 78 reports (`Booking\OlderZones`). PHP is not asked: Debian and Ubuntu package
+  the older names apart (`tzdata-legacy`), and CI's PHP does not know them. Any other unlisted name (`US/Eastern`,
+  `Etc/GMT+2`) is not taken: a visitor's is dropped, a site's gives UTC until a zone is picked on the screen.
+
+**Not chosen.** *Perego's one option holding the list of booked times*: read, changed and written back, so two
+visitors sending at once can both be given a time, and a binned request keeps it. *A table of the add-on's
+own*: a schema, a migration and an uninstall step for a handful of short rows. *Claiming in the rule*: a rule
+runs beside the others, and a time claimed there would stay claimed by a request another field refused.
+*Holding a time while the form is open*: a visitor who reads the list and leaves would hide it from everyone.
+
+## #618 -- `Form::prepare()` is a form's last word, and may refuse; the assistant writes the team's line there
+
+**Date:** 2026-11-10. **Spec:** 129, slice 3, FR-022.
+
+**Decided.**
+- A code-defined form has `prepare(array $values): array`, run once per submission that passed every rule,
+  after its files are stored and before any listener. What it returns is stored and sent, less any field the
+  form does not declare. It may throw `Corex\Forms\Validation\AnswersRefused` with field errors: the engine
+  answers 422 in the shape of a validation failure (`code: validation_failed`, `errors`), and forgets any file
+  it stored for that request, so a refused submission still leaves no file behind (spec 081, FR-005).
+- The assistant's callback writes `time` there from `slot` and the visitor's `zone`, with `wp_date()` and the
+  site's time format, drawn through `Corex\Mail\SiteLanguage` as every CoreX email is (#356): "Thu 12 Nov, 7:00
+  pm Riyadh = Thu 12 Nov, 6:00 pm Cairo"; one time when the zones are the same or the visitor's is unknown.
+  The day and the time are joined by a translatable `%1$s, %2$s`. Like the emails, a request a multilingual
+  plugin answers in another language (it filters `locale`) gets that language, in the line and in the
+  notification around it alike; reading `WPLANG` here alone would split the two. `slot` is stored as
+  `2026-11-12T16:00:00Z`; a zone the server does not know is dropped. Without a slot, `time` is what the visitor
+  typed. The browser sends `slot` as the slots route gave it, UTC seconds, and no line; a page cached from
+  before still sends an ISO moment, and both are read (`SlotMoment`). This replaces #612's "the visitor's
+  browser writes the line" and #615's note that only `slot` could be trusted.
+
+**Not chosen.** *A listener that rewrites the stored values*: listeners run after the event is built, so the
+team's email and the inbox could disagree, and a listener cannot refuse. *A filter on the values*: a form's own
+method keeps the form the one place its rules live. *A rule with side effects*: see #617.
+
+## #619 -- `required_if` is a rule of the forms engine; the add-on's `required_for` goes
+
+**Date:** 2026-11-10. **Spec:** 129, slice 3, FR-023.
+
+**Decided.** `required_if:<field>,<value>,...` is built in: required while another field's answer is one of the
+values, a `RuleForAbsentValue` so a request that leaves the field out is still asked, answering `required`. The
+runtime script applies it the same way, to a field the form left out too, so a CoreX form block never sends what
+the server refuses. With no field to follow or no values it asks for nothing. The followed field's key is made
+canonical as every field's is, so `required_if:reach-by,call` reads `reach_by`. The callback form uses
+`required_if:channel,call,whatsapp` and `required_if:channel,email`; `Forms\RequiredForChannel` (#613) is
+removed, unreleased. Lifted from the unmerged parallel slice 2 build (`spec/129-assistant-slice-2`, `c8054cd4`),
+with its tests.
+
+**Not chosen.** *Keeping `required_for` in the add-on*: it knew one field name (`channel`), and every form that
+needs "required when" would write its own.
+
 ## #620 -- CoreX gets public hosts on the owner's domain, one host for each kind of thing that runs
 
 **Date:** 2026-11-11. **Branch:** `docs/public-hosts`. **Mode:** Docs/Planning. **Asked by:** the owner, who
@@ -23860,3 +23942,69 @@ and one Opus review (Codex is paused until about 2026-12-16); the owner can over
   2.9:1 between the two, as the old tabs always did; a marker (an underline in the primary colour) needs a design
   and covers both shapes. The tab list has no accessible name (the WAI-ARIA pattern suggests one, WCAG does not
   require it). The block registrar makes every view script depend on `wp-i18n`, so this string-free one loads it.
+
+## #749 -- The 2026-12-22 dependency advisories: six closed by patched releases, `glob` 7's exception deleted
+
+**Date:** 2026-12-22. **Policy:** `SECURITY.md`, "Dependency advisories"; spec 056's order (fix what is compatible,
+bound the rest). **Decided:** by the wave 1 session.
+
+- **Ship to sites:** `setasign/fpdi` 2.6.8 to 2.6.12 (PKSA-1fxj-39k4-szvc, PKSA-f9nt-2wxy-64rf: memory exhaustion and an
+  endless loop on a crafted PDF; `mpdf` asks for `^2.1`) and `vlucas/phpdotenv` 5.7.0 to 5.8.1 (PKSA-z26z-pvg7-6wn1,
+  PKSA-w814-cy5q-nwjc: excessive processor time on crafted `.env` values; `^5.6`). No constraint changed and nothing
+  else moved in the Composer lock.
+- **Build and test tooling only:** `semver` (GHSA-rfgr-cjwv-66j6, moderate), each copy to the patched release of its own
+  major (5.7.3, 6.3.2, 7.8.6); `parse5` (GHSA-wp8c-jm64-5g84, high; fixed in 8.1.1 only).
+- **`parse5` in the root is an override, `^8.1.1`.** Its one user there is `jsdom` 26, which Jest's environment pins and
+  which asks for `parse5` 7. `parse5` 8 is an ES module that `jsdom` loads with `require()`, which Node 22 (CI, and the
+  root's `engines`) allows. Tested, not assumed: the whole Jest suite runs on it. The docs site needed no override:
+  newer releases of `hast-util-from-html` and `hast-util-raw` ask for `parse5` 8 themselves. Remove the override when
+  Jest's environment takes a `jsdom` that asks for `parse5` 8.
+- **`glob` 7's exception (#732) is deleted, not renewed:** the advisory was narrowed to 14.0.0 to 14.0.5, so the gate
+  called the exception stale. The policy file now holds none.
+- **Not done:** the built files were not compared byte for byte with `main`'s, as #734 did. No package that a build of
+  the blocks runs through changed its major.
+
+## #751 -- The design system gains the hero's scrims and the drawer before the code that uses them
+
+**Date:** 2026-12-22. **Rests on:** #677 and #681 (the hero's drawings), #737 (the drawer's), `AGENTS.md`, "UI, UX and
+front end", step 7: the design system is extended first, then the code. **Decided:** by the wave 1 session.
+
+- **Three theme tokens, `settings.custom.scrim`: `light` 0.75, `medium` 0.82, `strong` 0.9.** They are the opacity of a
+  layer in the `band` colour, not colours of their own, which is how the drawing uses them: a client that changes its
+  band changes its scrim with it, and the dark variation needs no second set.
+- **The approved contrast is held by a test**, over pure white, in both variations: text and links at 4.5:1, the brass
+  button's edge at 3:1. `light` over white with the default colours is the tightest (7.44, 4.72, 3.40), so it is the
+  floor. The test reads CoreX's own values. `make:site` hands a client both the scrims and the band's colours, so a
+  client that changes either checks the three pairs again; the docs page says so.
+- **Nothing on a page uses them yet.** Spec 136 slice 9 (the hero) does.
+- **In the design system artifact, not in this repository:** the three tokens, the pause and play icons, the `Drawer`
+  component and the 44px text link beside buttons. The drawer takes tokens the theme already has.
+
+*Not chosen.* Colours with the opacity baked in (`rgba(20, 21, 26, 0.75)`): two sets, light and dark, that drift from
+the band a client changes.
+
+## #770 -- CoreX's agents run on Opus 5.6 and Sonnet 5.6, pinned by full id
+
+**Date:** 2026-12-22. **Decided:** by the owner, in session, that CoreX takes the two models Anthropic released on
+2026-12-21 (`claude-opus-5-6`, `claude-sonnet-5-6`, at the 5.5 pair's prices); how is the orchestrator's choice. Builds on
+#700: its roles, efforts and "no Fable" are unchanged.
+
+- **The agent files name versions, the tables name families.** `corex-builder`, `corex-reviewer` and
+  `corex-ui-reviewer` say `claude-opus-5-6`, `corex-tester` says `claude-sonnet-5-6`, `corex-scout` keeps the `haiku`
+  alias (Haiku has no newer model). `CLAUDE.md` and `make:site`'s stub keep "Opus" and "Sonnet".
+  `SiteScaffolderTest` reads the family out of a pinned id, so it still fails when an agent moves to another family.
+- **Why pinned:** Claude Code maps `opus` and `sonnet` to 5.6 only from 2.1.354. The desktop app here runs 2.1.353, where
+  an agent asked for `opus` ran on 5.5 and a `corex-tester` ran on Sonnet 5.5 (read from their transcripts, 2026-12-22).
+- **A call's `model` wins over the agent file**, and it takes an alias only, so a `corex-*` agent is spawned without one.
+  A session that is already open can keep the agent files it started with: this one did, so the pin counts from the next
+  session, and the transcript's `model` is the proof of what ran.
+- **The trial behind it:** one blind review of #456 at `216539c9`, already reviewed on 2026-11-22. Opus 5.6 at xhigh found
+  that review's blocking defect and proved it by running the classes, and found three defects it had not listed
+  (`required_if` with a key the resolver renames, a binned request's claim confirmed after the bin, a restored
+  request's time offered again). It did not list two of that review's nits. One diff is a sign, not a measurement.
+- **Efforts stay as #700 set them.** Anthropic says a level is not the same amount of thinking on 5.6 as on 5.5 and to
+  start at medium; the builder is there already, and the reviewer's xhigh is what the trial ran.
+- **Numbers:** #770 leaves #749 onwards to the session building spec 136's last slices.
+
+*Not chosen.* Waiting for the app to update: the work until then runs on 5.5 unnoticed. `ANTHROPIC_DEFAULT_OPUS_MODEL` in
+the project's settings: it would also hold every client site and every later release of the alias to 5.6, out of sight.

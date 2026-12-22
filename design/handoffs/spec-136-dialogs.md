@@ -45,7 +45,8 @@ Light: title and text 18.23:1, the cross 6.22:1, the ring 3.35:1, labels 18.23:1
 ## Owed to the design system
 
 The drawer, which the kit does not have, is added there before slice 8 is built, so the code takes its sizes,
-corners and motion through `theme.json` (AGENTS.md, "UI, UX and front end", step 7).
+corners and motion through `theme.json` (AGENTS.md, "UI, UX and front end", step 7). **Added on 2026-12-22**
+(DECISIONS #751): the component `Drawer`. It needs no new token in `theme.json`.
 
 ## Open questions
 

@@ -1,7 +1,7 @@
 {
   "generated_at": "source-controlled",
   "canonical_source": "theme/theme.json",
-  "count": 107,
+  "count": 110,
   "definitions": [
     {
       "id": "border.width.strong",
@@ -1158,6 +1158,48 @@
       "generated_property": "--wp--custom--radius--xs",
       "semantic_role": "radius-xs",
       "default_mapping": "0.1875rem",
+      "dark_mapping": null,
+      "classification": "retained",
+      "replacement_id": null,
+      "introduced_version": null,
+      "remove_after_version": null,
+      "evidence_status": "planned"
+    },
+    {
+      "id": "scrim.light",
+      "group": "layout",
+      "source_path": "theme/theme.json#settings.custom.scrim.light",
+      "generated_property": "--wp--custom--scrim--light",
+      "semantic_role": "scrim-light",
+      "default_mapping": "0.75",
+      "dark_mapping": null,
+      "classification": "retained",
+      "replacement_id": null,
+      "introduced_version": null,
+      "remove_after_version": null,
+      "evidence_status": "planned"
+    },
+    {
+      "id": "scrim.medium",
+      "group": "layout",
+      "source_path": "theme/theme.json#settings.custom.scrim.medium",
+      "generated_property": "--wp--custom--scrim--medium",
+      "semantic_role": "scrim-medium",
+      "default_mapping": "0.82",
+      "dark_mapping": null,
+      "classification": "retained",
+      "replacement_id": null,
+      "introduced_version": null,
+      "remove_after_version": null,
+      "evidence_status": "planned"
+    },
+    {
+      "id": "scrim.strong",
+      "group": "layout",
+      "source_path": "theme/theme.json#settings.custom.scrim.strong",
+      "generated_property": "--wp--custom--scrim--strong",
+      "semantic_role": "scrim-strong",
+      "default_mapping": "0.9",
       "dark_mapping": null,
       "classification": "retained",
       "replacement_id": null,
