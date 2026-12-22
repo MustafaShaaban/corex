@@ -4137,8 +4137,8 @@ body.corex-admin-screen .corex-admin__shell {
 }
 
 /* A name to type, not a chip: WordPress paints a ground behind every code
-   element. It is kept whole, or a hyphenated file name breaks in two, unless it is
-   wider than the row itself. */
+   element. It is kept whole, or a hyphenated file name breaks in two,
+   unless it is wider than the row itself. */
 .corex-admin .corex-checklist__note code {
 	padding: 0;
 	background: none;
