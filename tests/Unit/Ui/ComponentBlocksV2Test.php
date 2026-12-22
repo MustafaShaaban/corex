@@ -12,6 +12,7 @@ declare(strict_types=1);
 use Corex\Ui\Blocks\CtaRenderer;
 use Corex\Ui\Blocks\GalleryRenderer;
 use Corex\Ui\Blocks\HeroRenderer;
+use Corex\Ui\Blocks\InnerContent;
 use Corex\Ui\Blocks\TabsRenderer;
 use Corex\Ui\Blocks\TeamRenderer;
 use Brain\Monkey\Functions;
@@ -128,7 +129,7 @@ it('renders a gallery from images[], skips url-less, empty -> nothing', function
 
 // ── Tabs ───────────────────────────────────────────────────────────────────────
 it('renders CSS-only tabs from tabs[], first checked, skips label-less, empty -> nothing', function () use ($block) {
-    $html = (new TabsRenderer())->render([
+    $html = (new TabsRenderer(new InnerContent()))->render([
         'tabs' => [
             ['label' => 'Overview', 'content' => 'Intro text.'],
             ['label' => 'Details', 'content' => 'More text.'],
@@ -146,7 +147,7 @@ it('renders CSS-only tabs from tabs[], first checked, skips label-less, empty ->
         ->toContain('Intro text.')
         ->not->toContain('orphan');
 
-    expect((new TabsRenderer())->render(['tabs' => []], '', $block))->toBe('');
+    expect((new TabsRenderer(new InnerContent()))->render(['tabs' => []], '', $block))->toBe('');
 });
 
 it('uses no hardcoded colors, pixel sizes, or inline styles in any v2 markup (token-only)', function () use ($block) {
@@ -154,7 +155,7 @@ it('uses no hardcoded colors, pixel sizes, or inline styles in any v2 markup (to
         . (new CtaRenderer())->render(['title' => 'T', 'text' => 'x', 'ctaText' => 'C', 'ctaUrl' => 'https://e.com'], '', $block)
         . (new TeamRenderer())->render(['members' => [['name' => 'A', 'role' => 'r', 'image' => ['url' => 'https://cdn/a.jpg', 'alt' => 'a'], 'bio' => 'b']]], '', $block)
         . (new GalleryRenderer())->render(['images' => [['url' => 'https://cdn/1.jpg', 'alt' => 'o', 'caption' => 'c']]], '', $block)
-        . (new TabsRenderer())->render(['tabs' => [['label' => 'L', 'content' => 'c']]], '', $block);
+        . (new TabsRenderer(new InnerContent()))->render(['tabs' => [['label' => 'L', 'content' => 'c']]], '', $block);
 
     expect($markup)->not->toMatch('/#[0-9a-fA-F]{3,6}\b/')
         ->not->toMatch('/\b\d+px\b/')

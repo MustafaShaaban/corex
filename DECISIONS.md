@@ -23964,6 +23964,34 @@ bound the rest). **Decided:** by the wave 1 session.
 - **Not done:** the built files were not compared byte for byte with `main`'s, as #734 did. No package that a build of
   the blocks runs through changed its major.
 
+## #750 -- Spec 136 slice 7: carousel slides hold blocks, and a carousel moves only its own row
+
+**Date:** 2026-12-22. **Spec:** 136 slice 7 (FR-036, FR-039), on #672 and #675. **Decided:** by the wave 1 session on the
+builder's proposals. Built and reviewed by Claude agents; Codex is paused.
+
+- **A slide prints before its carousel**, which alone knows how many slides print. So a slide is drawn with its label
+  and index missing and the carousel fills them in, at a marker (`corex-unnumbered-slide`, the end of the slide's
+  opening tag) that an author's Custom HTML cannot carry past `wp_kses_post`. It is found as plain text, not by a
+  pattern, so no length of markup can make a carousel print nothing. One inside a slide has numbered its own by then.
+- **A slide that draws nothing** (blank paragraphs included) is neither printed nor counted, as an empty old slide was.
+- **Old slides migrate one to one.** One with no text stays as an empty slide, as in the accordion: nothing is lost and
+  the page still skips it. A new carousel starts with two slides, the fewest its arrows can move between.
+- **In the editor** arrows and dots go to a slide by selecting it, which scrolls it into view. `corex/slide` has no
+  attribute of its own; it supports an anchor and a block margin (FR-004, FR-007).
+- **Per-view rules reach a carousel's own slides only** and keep their old weight through `:where()`, so a site's own
+  rules still win.
+- **A carousel scrolls its own row by a measured distance, never `scrollIntoView`.** That call scrolls every ancestor:
+  measured, an Autoplay carousel below the fold took `scrollY` from 0 to 1993 in 6.5 seconds, and an inner carousel
+  moved the outer one. An old defect, fixed here because nesting rests on it.
+- **The marked dot is the first slide at least 60% in view.** A slide gone to stays current until a person acts on the
+  row, so the arrows reach the last slides where the row cannot scroll further. A scroll that comes from neither (find
+  in page) leaves the old dot marked.
+- **The row keeps room above and below for a focus ring**, taken back by an equal negative margin, and draws its own
+  ring inside its box, whole at the page's edge too. At its sides the ring of a button flush with the row is still cut,
+  as before: room there moved slides at narrow gutters or widened the page. Side rings and card shadows, still cut
+  square, wait for spec 149's drawing (149-D1).
+- **`InnerContent`** holds the two rules that blocks that hold blocks share: does it hold blocks, is what it holds blank.
+
 ## #751 -- The design system gains the hero's scrims and the drawer before the code that uses them
 
 **Date:** 2026-12-22. **Rests on:** #677 and #681 (the hero's drawings), #737 (the drawer's), `AGENTS.md`, "UI, UX and
@@ -23982,6 +24010,20 @@ front end", step 7: the design system is extended first, then the code. **Decide
 
 *Not chosen.* Colours with the opacity baked in (`rgba(20, 21, 26, 0.75)`): two sets, light and dark, that drift from
 the band a client changes.
+
+## #752 -- Spec 149: the owner approves the carousel's, the ticker's and the motion drawings as drawn
+
+**Date:** 2026-12-22. **Decided:** by the owner, in session (relayed by the planning session): designs 149-D1, 149-D2 and
+149-D3 as drawn. **Records:** `design/handoffs/spec-149-carousel.md`, `spec-149-ticker.md`, `spec-149-motion.md` (#554).
+
+Slices 3 to 6 of spec 149 no longer wait on a drawing. 149-D4 (the filters: slices 7a, 7b and 8) is not drawn. The
+approval changes spec 149 in four places:
+
+- FR-084 gains `carousel.dotSizeCurrent`, `carousel.arrowBackgroundActive`, `carousel.slideDuration`,
+  `carousel.slideEasing` and `reveal.staggerMax`.
+- FR-023: the editor chooses where the arrows stand, under the row (the default) or at the sides.
+- FR-024 and FR-031: the focus on Pause or Play does not hold the movement.
+- FR-026: no start fade below the tablet width.
 
 ## #770 -- CoreX's agents run on Opus 5.6 and Sonnet 5.6, pinned by full id
 

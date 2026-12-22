@@ -124,6 +124,7 @@ category — all server-rendered, token-only, and RTL-correct:
 | `corex/team` | A responsive grid of team members — photo, name, role, bio |
 | `corex/gallery` | A responsive image gallery from the media library, with captions |
 | `corex/tabs` | Tabs that each hold any blocks: a tab list on wide screens, an accordion on phones, every panel in order without JavaScript |
+| `corex/carousel` | A row of slides that each hold any blocks, one to six in view, moved by swipe, keyboard, arrows and dots; every slide in reach without JavaScript |
 
 Together these are enough to build a full landing page — **hero → stats → team → gallery → cta** —
 entirely from Corex blocks, with no theme code. (A "stats grid" is just several `corex/stat` blocks
@@ -167,6 +168,19 @@ so it can be filled, and is not printed. Tabs saved before they held blocks keep
 before, a CSS-only radio/label pattern that loads no script, until an editor presses **Convert** in the
 notice the editor shows above them: each tab then becomes a Corex Tab holding its text as a paragraph.
 Saving the page for another reason leaves them as they were.
+
+The carousel holds blocks as well (spec 136 slice 7). Each slide is a **Corex Slide** inside it, and
+holds any blocks, such as a testimonial, an image, a logo, columns or text. The editor draws the
+slides one after another in the same row as the page: the arrows and the dots under it go to a slide,
+and **Add slide** in the carousel's toolbar puts one at the end; move or remove a slide as any block.
+Nothing moves by itself in the editor. The carousel's settings, in the side panel: **Slides per view**
+(1 to 6), **Autoplay** (off by default; it stops under the pointer and the focus, and never runs under
+reduced motion) and **Accessible label**, the name a screen reader gives the carousel. A slide with
+nothing in it is shown in the editor so it can be filled, and is not printed or counted. A carousel
+inside a slide has its own slides, arrows, dots and **Autoplay**: each moves its own row, never the one
+around it or the page. The marked dot is the first slide in view. A carousel saved before slides held
+blocks prints its slides as before, and each becomes a Corex Slide holding its text as a paragraph the
+first time the page is opened in the editor.
 
 Image blocks (`hero`/`team`/`gallery`) pick from the **media library** (no pasted
 URLs), storing `{id, url, alt}` and rendering real `<img>` with alt text + lazy loading.

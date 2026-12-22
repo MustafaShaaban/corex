@@ -32,6 +32,10 @@ final class AccordionItemMarkup
     /** The heading levels a question may take; any other is plain text. */
     private const LEVELS = [2, 3, 4, 5, 6];
 
+    public function __construct(private readonly InnerContent $inner)
+    {
+    }
+
     /**
      * The heading level a question takes: 2 to 6, or 0 for plain text.
      */
@@ -59,23 +63,11 @@ final class AccordionItemMarkup
             . self::CHEVRON
             . '</summary>';
 
-        if (! $this->isEmpty($answerHtml)) {
+        // An item starts with an empty paragraph in the editor: left empty, it is no answer.
+        if (! $this->inner->isBlank($answerHtml)) {
             $html .= '<div class="corex-accordion__content">' . $answerHtml . '</div>';
         }
 
         return $html . '</details>';
-    }
-
-    /**
-     * Whether an answer says nothing: whitespace, or only paragraphs that hold nothing but spaces,
-     * no-break spaces and line breaks. An item starts with an empty paragraph in the editor, and one
-     * left empty is saved and drawn as `<p></p>`: that is no answer, and the item opens to nothing.
-     */
-    private function isEmpty(string $answerHtml): bool
-    {
-        $blank = '(?:\s|&nbsp;|&#160;|&#xa0;|\x{00A0}|<br\s*\/?>)*';
-        $rest = preg_replace('~<p\b[^>]*>' . $blank . '</p>~iu', '', $answerHtml);
-
-        return $rest !== null && preg_match('~^' . $blank . '$~iu', $rest) === 1;
     }
 }

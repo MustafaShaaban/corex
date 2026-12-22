@@ -32,6 +32,9 @@ const WRAPPER_TEST_NAMED_ROOTS = ['corex/form' => ['corex-flow', 'corex-form']];
 /** The blocks that declare no anchor: a tab, whose fragment is the `id` of its panel (FR-004, FR-033). */
 const WRAPPER_TEST_NO_ANCHOR = ['corex/tab'];
 
+/** What a block holds when it prints nothing without it: a slide prints only what its blocks draw (FR-036). */
+const WRAPPER_TEST_INNER_BLOCKS = ['corex/slide' => '<!-- wp:paragraph --><p>S</p><!-- /wp:paragraph -->'];
+
 /** The slug of the mega menu panel the mega menu item is printed with. */
 const WRAPPER_TEST_MEGA_MENU_PANEL = 'wrapper-mega-menu-panel';
 
@@ -117,6 +120,8 @@ function wrapperTestMinimalAttributes(int $flowId): array
         'corex/pricing'           => ['plan' => 'P'],
         'corex/project-meta'      => [],
         'corex/projects'          => [],
+        // A child block, drawn alone here, with WRAPPER_TEST_INNER_BLOCKS.
+        'corex/slide'             => [],
         'corex/social-share'      => [],
         'corex/stat'              => ['value' => '1'],
         // A child block, drawn alone here; it declares no anchor, its fragment is its panel's id (FR-004).
@@ -255,7 +260,12 @@ it('FR-001, FR-006: an anchor reaches the root of every CoreX block a person can
     $missed = [];
     try {
         foreach (array_diff(wrapperTestInsertableBlocks(), WRAPPER_TEST_NO_ANCHOR) as $name) {
-            $html = do_blocks(sprintf('<!-- wp:%s %s /-->', $name, wp_json_encode(['anchor' => 'about'] + $minimal[$name], JSON_UNESCAPED_SLASHES)));
+            $html = do_blocks(sprintf(
+                '<!-- wp:%1$s %2$s -->%3$s<!-- /wp:%1$s -->',
+                $name,
+                wp_json_encode(['anchor' => 'about'] + $minimal[$name], JSON_UNESCAPED_SLASHES),
+                WRAPPER_TEST_INNER_BLOCKS[$name] ?? '',
+            ));
             $root = wrapperTestRoot($html, WRAPPER_TEST_NAMED_ROOTS[$name] ?? []);
             // The id must sit on the block's own element: one that carries a class of CoreX's.
             $own = $root === null ? [] : array_filter(

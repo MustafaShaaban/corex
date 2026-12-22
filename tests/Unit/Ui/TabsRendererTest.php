@@ -16,6 +16,7 @@
 declare(strict_types=1);
 
 use Brain\Monkey\Functions;
+use Corex\Ui\Blocks\InnerContent;
 use Corex\Ui\Blocks\TabsRenderer;
 
 const TABS_OLD_SHAPE_FIXTURES = __DIR__ . '/../../Fixtures/Blocks/tabs-old-shape';
@@ -50,14 +51,14 @@ function tabsOldShapeAttributes(): array
 }
 
 it("FR-039: tabs saved in the old shape print today's markup, byte for byte", function () {
-    $html = (new TabsRenderer())->render(tabsOldShapeAttributes(), '', tabsBlock());
+    $html = (new TabsRenderer(new InnerContent()))->render(tabsOldShapeAttributes(), '', tabsBlock());
 
     expect($html)->toBe((string) file_get_contents(TABS_OLD_SHAPE_FIXTURES . '/renderer.html'))
         ->toContain('type="radio"');
 });
 
 it('FR-039: old tabs with nothing to show print nothing, as before', function () {
-    $renderer = new TabsRenderer();
+    $renderer = new TabsRenderer(new InnerContent());
 
     expect($renderer->render(['tabs' => []], '', tabsBlock()))->toBe('')
         ->and($renderer->render([], '', tabsBlock()))->toBe('')
@@ -67,7 +68,7 @@ it('FR-039: old tabs with nothing to show print nothing, as before', function ()
 it('FR-033: tabs that hold tabs print their root around what the tabs drew, and no radio input', function () {
     $tabs = tabHtml('Overview', 'overview', '<p>One</p>') . "\n" . tabHtml('Pricing', 'pricing', '<p>Two</p>');
 
-    $html = (new TabsRenderer())->render(['tabs' => [['label' => 'Old', 'content' => 'Ignored']]], $tabs, tabsBlock([(object) [], (object) []]));
+    $html = (new TabsRenderer(new InnerContent()))->render(['tabs' => [['label' => 'Old', 'content' => 'Ignored']]], $tabs, tabsBlock([(object) [], (object) []]));
 
     expect($html)->toBe('<div class="corex-tabs">' . $tabs . '</div>')
         ->not->toContain('radio')
@@ -75,5 +76,5 @@ it('FR-033: tabs that hold tabs print their root around what the tabs drew, and 
 });
 
 it('FR-033: tabs whose tabs all drew nothing print nothing', function () {
-    expect((new TabsRenderer())->render([], "\n\n", tabsBlock([(object) []])))->toBe('');
+    expect((new TabsRenderer(new InnerContent()))->render([], "\n\n", tabsBlock([(object) []])))->toBe('');
 });

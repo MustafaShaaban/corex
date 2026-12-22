@@ -130,6 +130,20 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   Both blocks are `in-place` with a `parity.json`, and the tabs leave the gate's waiting list. A browser test covers
   TC-BLK-01-01 to 07 on one site, in English and Arabic, with scripts on and off and at 375px. The new words have a
   first Arabic draft, waiting for review.
+- **A carousel slide holds any blocks** (spec 136 slice 7, gap G-004, US-BLK-03; FR-036, FR-039; DECISIONS #675,
+  #750). `corex/carousel` holds a new child block, `corex/slide` ("Corex Slide"), which holds any blocks: a
+  testimonial, an image, a logo, columns, text. The page's markup, the options (slides per view, autoplay, the
+  accessible label), the arrows and the dots are as they were; the "1 of 3" labels, the dots and the total count the
+  slides that print, and a slide whose blocks draw nothing is skipped. The editor draws the carousel as the page does,
+  slides one after another in the same row, each edited where it stands; its arrows and dots go to a slide by
+  selecting it, and "Add slide" is in the block's toolbar. A new carousel starts with two slides. A carousel saved
+  before keeps its slides and prints the markup it printed; opening it in the editor turns each slide into a slide
+  block holding a paragraph, and a slide with no text stays as an empty one. A carousel inside a slide works on its
+  own: the view script wires each carousel's own slides, arrows and dots, and slides per view reaches a carousel's own
+  slides only. Both blocks are `in-place` with a `parity.json`, and the carousel leaves the gate's waiting list. A
+  browser test covers it at 1280px and 375px, in English and Arabic, with scripts on and off. The larger view of an
+  image, the counts per screen, the Pause button and the control sizes stay with spec 149. The new words have a first
+  Arabic draft, waiting for review.
 - **`npm run verify:client-theme`** checks every client theme that is a child: a preset list it declares names
   every entry of the CoreX theme's (WordPress replaces the parent's whole list with a child's), in its
   `theme.json` and its style variations, and every font file it lists exists. The generated site workflow, the
@@ -278,6 +292,16 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   taken (anything else is 782px) and a value below 600px is read as 600px. It loads where a Navigation block
   renders, and does nothing under a theme that is neither the CoreX theme nor its child. Spec 058's research note
   (R6) said WordPress folds at 782px; it now says 600px.
+- **A carousel moves its own row and nothing else, and marks the slide it shows** (spec 136 slice 7; FR-036;
+  DECISIONS #750). The arrows, the dots and Autoplay brought a slide into view by scrolling everything around it: a
+  carousel with Autoplay on, below the fold, pulled the page down to itself every five seconds, and one inside
+  another moved the outer one. They now scroll the carousel's own row only, and Autoplay waits while the carousel is
+  not drawn, in a tab not chosen for one. With several slides in view the marked dot was the last slide reported, so
+  a carousel of three could open with its second or third dot marked and skip slides on the first press of "next":
+  it is now the first slide at least 60% in view, and the arrows still go on to the last slide where the row cannot
+  scroll further. When the row itself has the focus its ring is whole on every side, at the page's edge too, and the
+  ring of a button or a link in a slide is no longer cut above and below; at the row's sides it still is (spec 149).
+  A long word or address in a slide wraps instead of being cut. No slide, block or page changes place for the rings.
 
 ### Client impact
 
@@ -384,6 +408,16 @@ to the wave's own entry when it is tagged from `release/gap-line`.
       and panel, made tabs by a script) and loads the tabs' view script; a style or a script that matched the
       radio inputs by exact strings needs a look then. Editors gain a notice above old tabs, and the "Corex Tab"
       block inside new ones.
+    - **Mizzey** is not on this line.
+  - **Spec 136 slice 7 (G-004).** No upgrade step, and no stored data changes until an editor opens a page.
+    - **Muva** runs no corex-ui block: nothing changes.
+    - **Perego** has corex-ui active, and a carousel saved on its pages keeps every slide and prints the markup it
+      printed before. Its arrows, dots and Autoplay no longer scroll the page, a long word in a slide wraps, and
+      its row has a few pixels of padding above and below with an equal negative margin; a site style that sets
+      either on `.corex-carousel__viewport` needs a look. When an editor opens such a page, the carousel becomes
+      slide blocks; once the page is saved, each `<li class="corex-carousel__slide">` also carries
+      `wp-block-corex-slide`, and its text is a paragraph (`<p>`) instead of bare text, flush with the slide. A
+      style or a script that matched the bare text by exact strings needs a look then.
     - **Mizzey** is not on this line.
   - **Spec 137 slice 1 (G-013).** No upgrade step, no stored data changed.
     - **Muva** runs its own theme, which ships no `corex-navigation-collapse.css`, so the breakpoint writer does

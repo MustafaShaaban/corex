@@ -3,8 +3,7 @@
 **Status:** Approved
 
 **Approved:** 2026-12-22, by the owner, in session, as drawn: asked whether he approves the three drawings
-(149-D1, 149-D2, 149-D3) as drawn or wants choices changed, he answered yes. The DECISIONS entry is owed; its number
-goes here.
+(149-D1, 149-D2, 149-D3) as drawn or wants choices changed, he answered yes (DECISIONS #752).
 
 **Design source:** a Design on the CoreX design system in Claude Design, private to the owner:
 https://claude.ai/artifact/RQJQkLkUCw7wA6TS36tPeZ#page-d1. The boards stay on the owner's private canvas; the
