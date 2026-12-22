@@ -5,7 +5,7 @@
 	"title": "Corex Carousel",
 	"category": "corex",
 	"icon": "images-alt2",
-	"description": "One scroll-snap slider primitive — swipeable and keyboard-scrollable with no JavaScript, enhanced with prev/next/dot controls and opt-in autoplay. Configurable slides-per-view (1–6), RTL-correct, reduced-motion safe (dynamic).",
+	"description": "A row of slides that each hold any blocks, one to six in view, moved by swipe, keyboard, arrows and dots. Every slide stays in reach without JavaScript.",
 	"textdomain": "corex",
 	"attributes": {
 		"slides": { "type": "array", "default": [], "items": { "type": "object" } },
@@ -13,9 +13,16 @@
 		"autoplay": { "type": "boolean", "default": false },
 		"label": { "type": "string", "default": "" }
 	},
-	"supports": { "html": false, "anchor": true },
+	"allowedBlocks": [ "corex/slide" ],
+	"supports": {
+		"html": false,
+		"anchor": true,
+		"align": ["wide", "full"],
+		"spacing": { "margin": ["top", "bottom"], "padding": ["vertical", "horizontal"] },
+		"color": { "background": true, "text": true }
+	},
 	"editorScript": "file:./index.js",
 	"viewScript": "file:./view.js",
 	"style": "file:./style-index.css",
-	"corex": { "renderer": "Corex\\Ui\\Blocks\\CarouselRenderer" }
+	"corex": { "renderer": "Corex\\Ui\\Blocks\\CarouselRenderer", "editor": "in-place" }
 }

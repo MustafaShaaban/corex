@@ -13,20 +13,34 @@ defined('ABSPATH') || exit;
 use Corex\Blocks\BlockRenderer;
 
 /**
- * Renders tabbed content with NO view JavaScript (Principle VI). Each tab is a hidden radio
- * input + a `<label>` (the clickable tab) + a panel; a CSS `:checked` sibling rule reveals the
- * active panel, so tabs work with scripts disabled and stay keyboard-operable (radios are
- * focusable; arrow keys move between tabs in the group). Tabs are a repeatable array attribute
- * (spec 029); the label + content are inline RichText (wp_kses_post). A tab with no label is
- * skipped; the first kept tab is checked; an empty set renders nothing.
+ * Renders `corex/tabs` (spec 136, FR-033, FR-034, FR-039).
+ *
+ * Tabs hold `corex/tab` blocks, which draw themselves (`TabRenderer`): each its title, then its panel.
+ * This prints the root around what they drew; with scripts off every panel is shown under its title,
+ * and the block's view script (`tabs/view.js`, loaded only where the block is) turns them into tabs.
+ *
+ * Tabs saved in the old shape (no inner blocks, their labels and text in the spec-029 array `tabs`)
+ * print exactly the markup they printed before, with NO view JavaScript, until an editor presses the
+ * editor's "Convert" button (DECISIONS #675): each tab is a hidden radio input + a `<label>` (the
+ * clickable tab) + a panel, and a CSS `:checked` sibling rule reveals the active panel. The label and
+ * content are inline RichText (wp_kses_post). A tab with no label is skipped; the first kept tab is
+ * checked; an empty set renders nothing.
  */
 final class TabsRenderer implements BlockRenderer
 {
+    public function __construct(private readonly InnerContent $inner)
+    {
+    }
+
     /**
      * @param array<string,mixed> $attributes
      */
     public function render(array $attributes, string $content, object $block): string
     {
+        if ($this->inner->holdsBlocks($block)) {
+            return trim($content) === '' ? '' : '<div class="corex-tabs">' . $content . '</div>';
+        }
+
         $tabs  = is_array($attributes['tabs'] ?? null) ? $attributes['tabs'] : [];
         $group = wp_unique_id('corex-tabs-');
 

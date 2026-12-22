@@ -37,10 +37,10 @@ auto-mapped by Docker), and a boot verification (`wp theme list` shows `corex`).
 | [Windows + WAMP](./windows-wamp.md) | ✅ **2026-06-12** — run against the project's live WAMP environment (`wp theme list`/`wp plugin list` confirmed; `composer test` 295 green). |
 | [Windows + XAMPP](./windows-xampp.md) | ⏳ authored; not yet run on a clean XAMPP machine. |
 | [Linux](./linux.md) · [macOS](./macos.md) | ⏳ authored; not yet run on a clean Linux/macOS machine. |
-| [wp-env (Docker)](./wp-env.md) | ⏳ authored; needs a Docker daemon to run. |
+| [wp-env (Docker)](./wp-env.md) | ✅ **2026-12-06**: steps 2 to 5 run against Docker 28.0.1 on Windows 11, with Composer run in the container (`wp corex doctor` passes, CoreX's admin screens open). The Docker install and `git clone` were not repeated. |
 
-> The unverified guides reuse the **same** WP-CLI flow and the real `scripts/setup-wordpress.ps1` /
-> `wp-env.json`, so their commands are accurate; the ⏳ marks a clean-machine run, not a doubt about the steps.
+> The unverified guides reuse the **same** WP-CLI flow and the real `scripts/setup-wordpress.ps1`, so their
+> commands are accurate; the ⏳ marks a clean-machine run, not a doubt about the steps.
 
 ## After setup
 

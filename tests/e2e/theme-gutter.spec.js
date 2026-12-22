@@ -27,13 +27,13 @@ const { test, expect } = require( '@playwright/test' );
 const { STORAGE_STATE } = require( './global-setup' );
 
 /**
- * The theme's root padding in pixels: spacing preset 40 as a page has it, which is 1rem.
+ * The theme's root padding in pixels: spacing preset 40, which theme.json writes as 1.5rem.
  *
- * theme.json writes that preset as 1.5rem. WordPress keeps its own sizes for the slugs 20 to 80
- * until a theme sets `defaultSpacingSizes` to false, and this theme does not, so the number here
- * is the one measured and not the one written (DECISIONS #344).
+ * Until spec 121 WordPress kept its own sizes for the slugs 20 to 80 and the gutter measured 16px
+ * (DECISIONS #344). The theme now turns those sizes off, so the value written is the value drawn
+ * (DECISIONS #462).
  */
-const GUTTER = 16;
+const GUTTER = 24;
 
 /** `settings.layout` in theme.json: the content column and a wide block. */
 const CONTENT_SIZE = 768;
@@ -455,19 +455,36 @@ for ( const phone of PHONES ) {
 				await expectTextInsideTheGutter( page );
 			} );
 
-			test( `the docs header's search field and its button stay inside the gutter, ${ direction }`, async ( {
+			test( `the docs header's search is in its phone menu, not its bar, and stays inside the window, ${ direction }`, async ( {
 				page,
 			} ) => {
 				await visit( page, PATTERNS, direction );
 
-				const search = await boxEdges(
-					page.locator(
-						'.corex-header--docs .wp-block-search__inside-wrapper'
+				// Below the navigation breakpoint the bar of a header that holds its actions in its
+				// phone menu shows the logo and the menu button only (spec 137, FR-023), so the bar's
+				// search is hidden at these widths and the gutter is measured on the phone menu's.
+				const header = page.locator( '.corex-header--docs' ).first();
+				await expect(
+					header.locator(
+						'.corex-header__actions > .corex-header__search'
 					)
+				).toBeHidden();
+
+				await header
+					.locator(
+						'.wp-block-navigation__responsive-container-open'
+					)
+					.click();
+				const search = await boxEdges(
+					header
+						.locator(
+							'.is-menu-open .corex-mobile-menu .wp-block-search__inside-wrapper'
+						)
+						.first()
 				);
 
-				expect( search.left ).toBeGreaterThanOrEqual( GUTTER );
-				expect( search.right ).toBeGreaterThanOrEqual( GUTTER );
+				expect( search.left ).toBeGreaterThanOrEqual( 0 );
+				expect( search.right ).toBeGreaterThanOrEqual( 0 );
 			} );
 
 			test( `the header and the footer begin and end at the gutter, ${ direction }`, async ( {
