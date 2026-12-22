@@ -123,8 +123,9 @@ the mode needs changes nothing: the form comes back with that mode selected and 
 
 ### What maintenance mode actually does
 
-- Visitors who are not signed in get a maintenance page with a **503** status and a `Retry-After`
-  header, so search engines treat it as temporary.
+- Visitors who are not signed in get the maintenance page with a **503** status and a `Retry-After`
+  header, so search engines treat it as temporary. What it says is yours to write: see
+  [What visitors read while something is closed](#what-visitors-read-while-something-is-closed).
 - Public form submissions are closed: CoreX forms, flows, newsletter sign-ups, booking requests,
   job applications and account registration answer **503** with a `site_in_maintenance` message,
   before anything is stored or mailed. Sign-in and password reset through the account block stay
@@ -135,9 +136,54 @@ the mode needs changes nothing: the form comes back with that mode selected and 
 - A REST route of your own that takes public submissions closes with them when it declares
   `Corex\Http\PublicSubmission::MARKER => true` in its `register_rest_route()` arguments. It also
   closes in **Forms paused**, which keeps the site open and refuses every such route with **503**,
-  the code `forms_paused` and "Forms are paused for a short while. Please try again later."
+  the code `forms_paused` and the message visitors read in place of a form.
 - To come back: change the mode here. If you cannot reach this screen, the recovery command in the
   Login Protection section works from the command line.
+
+### What visitors read while something is closed
+
+Under the mode cards, **Messages for visitors** holds two texts: one for the maintenance page and one for the
+notice that stands in place of every form in **Forms paused**. Write them ahead of time: saving a message does not
+change the mode.
+
+- There is one field for each language of the site, the main one first. A message can have up to 300 characters
+  and shows as plain text with your line breaks. An empty field shows CoreX's own words.
+- **Back by** is a date and a time in the site's time zone. Visitors read "Back by" with that date and time. Once it
+  has passed they read that the work is taking longer than planned, and the card says so too. Leave both empty to
+  show no time. Turning a mode on clears its time when that time has already passed, on this screen, in the Setup
+  Wizard and with `wp corex mode set`.
+- A message that is too long, or a new time in the past, saves nothing. The form comes back with everything you
+  typed and says what to correct.
+- Saving writes only what you changed. If somebody else changed the same message or time while you had the page open,
+  nothing is saved: the form keeps your words and shows theirs, and saving again replaces theirs. If the site's
+  languages changed meanwhile, a message whose language is gone comes back as text to copy.
+- The browser asks before you leave the page with something unsaved, also when you apply a mode.
+- Saving clears the page caches CoreX knows when the message belongs to the mode in force, and the activity log
+  records which part changed, never the text.
+
+The maintenance page shows the site's name, every language's message and, when the brand has one, its email address.
+CoreX's own words appear in a language only when WordPress has that language installed and CoreX has a translation for
+it. Without both, a second language shows your message alone, or nothing when its field is empty.
+
+A paused form shows one message, in the language of the page it is on. A refused submission answers in the language of
+the request that sent it, which can differ on a site with several languages. When that language has no message, both
+show CoreX's own words, not another language's message.
+
+A page cache can keep a paused notice as it was, so it may still show **Back by** after the time has passed, until the
+cached page expires or is cleared.
+
+`Retry-After` follows the same time in both modes: the seconds left until **Back by** (at least 60), 600 once it has
+passed, and 3600 when there is none.
+
+**Preview the maintenance page** opens the page as a visitor would get it, in any mode, for people who can manage
+operations. It shows what is saved. Anybody else who opens that address gets the site as usual.
+
+#### A maintenance page of your own
+
+A readable `wp-content/maintenance.php` replaces CoreX's page. CoreX sends the **503**, the `Retry-After` and the
+no-cache headers, then runs that file, which can change them. The card then offers no message or time for the
+maintenance page. The ones saved before are kept for the day the file goes, and used nowhere until then: neither in
+`Retry-After` nor in the answer to a refused submission.
 
 ### What Coming soon mode does
 

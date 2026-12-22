@@ -245,3 +245,15 @@ it('says a mode the site had only inherited was chosen, not changed (spec 124, F
 
     expect($said['text'])->toContain('chose Production')->not->toContain('changed the mode');
 });
+
+it('spec 124 FR-007: says whose messages for visitors changed, by mode, and links to the Environment tab', function () {
+    Functions\when('wp_sprintf_l')->alias(static fn (string $pattern, array $names): string => implode(' and ', $names));
+    $said = sentences()->of(activityEvent('operations.messages.changed', [
+        'targetType'  => 'messages',
+        'targetLabel' => 'Messages for visitors',
+        'context'     => ['changed' => ['maintenance' => ['message'], 'forms-paused' => ['message', 'back_by']]],
+    ]));
+
+    expect($said['text'])->toBe('Mustafa changed what visitors read in: Maintenance and Forms paused')
+        ->and($said['href'])->toBe(AdminUrlStubs::BASE . 'admin.php?page=corex-operations-security&tab=environment');
+});

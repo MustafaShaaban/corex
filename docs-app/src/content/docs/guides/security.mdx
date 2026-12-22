@@ -17,6 +17,11 @@ The mode a site is already in never asks for a confirmation.
 Maintenance mode has its own confirmation because it affects real visitors. Administrators remain able to access
 wp-admin, and the recovery path does not rename WordPress core files.
 
+Under the mode cards, **Messages for visitors** holds what people read on the maintenance page and in place of a paused
+form, in each language of the site, with an optional time the site will be back. A time that has already passed is
+cleared when its mode is turned on. **Preview the maintenance page** shows
+it without changing the mode. A site can use its own page instead: `wp-content/maintenance.php`.
+
 ## Login protection
 
 The **Login Protection** tab has three switches. Each acts on its own:

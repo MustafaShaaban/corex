@@ -24521,6 +24521,43 @@ approved the plan with its three recommended answers: "yes i approve".
 parts move together. Updates with nobody watching: a client's site would change while no one could go back. A key on the
 owner's own computer: safer, and no release could be made without that computer.
 
+## #776 -- Messages for visitors are kept per mode and language, and each mode says when it will be back
+
+**Date:** 2026-12-22. **Spec:** 124 (slice 9, FR-007 to FR-010). Reshapes `VisitorMessages` of #650.
+
+- **One option, `corex_visitor_messages`, not autoloaded:** for Maintenance and for Forms paused, the text by BCP 47
+  language tag and the back-by time in UTC. It is read only when a mode closes something or the card is drawn. A value
+  CoreX did not write reads as nothing set.
+- **`Retry-After` belongs to the mode.** `PublicSubmissionPause::retryAfter()` takes the mode and the moment: the seconds
+  left (at least 60), 600 once the time has passed, 3600 with none. The page, the paused panel and the refusal read one place.
+- **A visitor never gets another language's message.** A paused form and a refusal say the message of the exact tag, else
+  of the same language (`en-GB` for `en-US`), else CoreX's own words. The paused form speaks its page's language and the
+  refusal the language of its request, which can differ on a site with several. The maintenance page shows every language.
+- **CoreX's own words are not announced as a language they are not in.** They need WordPress's language and a CoreX catalogue.
+  Where it cannot, a second language shows the owner's message alone or is left out, and the main one shows English marked as English.
+- **A message for a language the site stopped offering is kept**, its other variants too (`pt-PT` while only `pt-BR` has a
+  field), so a language plugin turned off for an hour loses nothing. The words written last are stored first, and a variant
+  with none of its own shows those.
+- **A save is all or nothing**, as a plain form post that works with scripts off. A refusal is drawn by the same request
+  with everything typed, so unsaved words are stored nowhere.
+- **A save writes only what the person changed.** Each field carries a fingerprint of the stored value it was drawn from.
+  What somebody else changed meanwhile is refused once, naming what is stored now, and a second save replaces it. Words
+  for a language that has no field any more are handed back to copy. (After review: a second person's save, or a language
+  added meanwhile, erased stored words and answered "saved".)
+- **A back-by time that has passed may stay until its mode is turned on, which clears it**, by the screen, the wizard or the
+  command line, with an activity entry. Otherwise the next maintenance would say "longer than planned" from its first minute.
+- **Leaving with an unsaved message asks first**, also when a mode is applied, which is another form.
+- **`wp-content/maintenance.php` is the site's own page**, WordPress's name for it, and CoreX never writes one. CoreX sends
+  the 503, `Retry-After` and no-cache headers first and then runs it. The stored Maintenance message and time stay for the
+  day it goes and are used nowhere until then, since the card hides them.
+- **The preview is an address, `?corex_maintenance_preview`**, not a mode: the same code answers it, with the same 503. It
+  changes nothing, so it has an ability check and no nonce.
+- The activity log says which mode's message or time changed, never the words. Page caches are cleared only when the change
+  is to the mode in force.
+- **Three limits are accepted:** a page cache may show "Back by" after the time has passed; if a site's own
+  `maintenance.php` appears while the card is open, a changed Maintenance message is ignored without a refusal; and two
+  saves within the same few milliseconds are not told apart, since the option is written with no lock.
+
 ## #790 -- The motion check leaves out the colour fade of WordPress 7.2's own toolbar icons
 
 **Date:** 2026-12-22. **Spec:** 116 (US-NFR-03, the Definition of Done's reduced motion). **Decided:** by the session that

@@ -23289,3 +23289,194 @@ msgstr "مفعّل"
 msgctxt "an email template"
 msgid "Inactive"
 msgstr "معطّل"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Activity/ActivitySentences.php
+msgid "%1$s changed what visitors read in: %2$s"
+msgstr "غيّر %1$s ما يقرؤه الزوار في: %2$s"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Activity/SecurityActivityRecorder.php
+msgid "Messages for visitors"
+msgstr "رسائل للزوار"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/OperationsSecurityScreen.php
+msgid "Messages saved."
+msgstr "حُفظت الرسائل."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/MaintenancePage.php
+msgid "Back by %1$s at %2$s"
+msgstr "نعود بحلول %1$s في %2$s"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "What visitors read while something is closed"
+msgstr "ما يقرؤه الزوار حين يكون شيء مغلقًا"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Write them ahead of time. Saving a message does not change the mode."
+msgstr "اكتبها مسبقًا. حفظ الرسالة لا يغيّر الوضع."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Preview the maintenance page"
+msgstr "معاينة صفحة الصيانة"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "This site has its own page, %s, and visitors get that page in Maintenance. The message and time here would not be shown, so they are not offered."
+msgstr "لهذا الموقع صفحته الخاصة %s، وهي ما يراه الزوار أثناء الصيانة. لن تظهر الرسالة والوقت المكتوبان هنا، ولذلك لا يُعرض حقلاهما."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Empty shows CoreX’s own words: “%s”"
+msgstr "عند تركها فارغة تظهر عبارة CoreX: «%s»"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Shown in place of every form. Empty shows CoreX’s own words: “%s”"
+msgstr "تظهر مكان كل نموذج. عند تركها فارغة تظهر عبارة CoreX: «%s»"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Maintenance page"
+msgstr "صفحة الصيانة"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Forms paused notice"
+msgstr "تنبيه إيقاف النماذج مؤقتًا"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Shown to visitors now"
+msgstr "معروضة للزوار الآن"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "This time has passed. Visitors now read that the work is taking longer than planned."
+msgstr "مضى هذا الوقت. يقرأ الزوار الآن أن العمل يستغرق وقتًا أطول مما خُطط له."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "%1$s of %2$s characters"
+msgstr "%1$s من %2$s حرف"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Site time zone: %s. Leave both empty to show no time."
+msgstr "المنطقة الزمنية للموقع: %s. اترك الحقلين فارغين كي لا يظهر وقت."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Back by, date"
+msgstr "العودة بحلول، التاريخ"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Nothing was saved: WordPress could not store the messages. Save again."
+msgstr "لم يُحفظ شيء: تعذّر على WordPress تخزين الرسائل. احفظ من جديد."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Nothing was saved. Correct these and save again."
+msgstr "لم يُحفظ شيء. صحّح ما يلي ثم احفظ من جديد."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "You have unsaved changes. The preview shows what is saved."
+msgstr "لديك تغييرات غير محفوظة. تعرض المعاينة ما حُفظ فقط."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Save messages"
+msgstr "حفظ الرسائل"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Back by"
+msgstr "العودة بحلول"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Message in %s"
+msgstr "الرسالة ب%s"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesController.php
+msgid "You are not allowed to change the messages for visitors, or your link expired."
+msgstr "ليس مسموحًا لك بتغيير رسائل الزوار، أو انتهت صلاحية رابطك."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesService.php
+msgid "Shorten this message to %1$s characters. It is %2$s."
+msgstr "اختصر هذه الرسالة إلى %1$s حرف. طولها الآن %2$s."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesService.php
+msgid "Choose a date too, or clear the time."
+msgstr "اختر تاريخًا أيضًا، أو امسح الوقت."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesService.php
+msgid "Choose a time too, or clear the date."
+msgstr "اختر وقتًا أيضًا، أو امسح التاريخ."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesService.php
+msgid "This is not a date and a time. Choose them again, or clear both."
+msgstr "هذا ليس تاريخًا ووقتًا. اخترهما من جديد، أو امسحهما."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesService.php
+msgid "This time is in the past. Choose a later one, or clear it."
+msgstr "هذا الوقت مضى. اختر وقتًا لاحقًا أو امسحه."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgctxt "button that empties the date and the time"
+msgid "Clear"
+msgstr "مسح"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "This time has passed. It is cleared when this mode is turned on."
+msgstr "مضى هذا الوقت. يُمسح عند تشغيل هذا الوضع."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Nothing was saved."
+msgstr "لم يُحفظ شيء."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "You had emptied this message."
+msgstr "كنت قد أفرغت هذه الرسالة."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "The site’s languages changed while you had the page open, so these messages have no field now. Copy what you want to keep, then save again."
+msgstr "تغيّرت لغات الموقع بينما كانت الصفحة مفتوحة لديك، فلم يعد لهذه الرسائل حقول. انسخ ما تريد الاحتفاظ به، ثم احفظ من جديد."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesService.php
+msgid "This was emptied while you had the page open. Save again to use your message."
+msgstr "أُفرغت هذه الرسالة بينما كانت الصفحة مفتوحة لديك. احفظ من جديد لاستخدام رسالتك."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesService.php
+msgid "This was changed while you had the page open. It now says: “%s”. Save again to replace it."
+msgstr "تغيّرت هذه الرسالة بينما كانت الصفحة مفتوحة لديك. نصها الآن: «%s». احفظ من جديد لاستبدالها."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesService.php
+msgid "This time was removed while you had the page open. Save again to use yours."
+msgstr "أُزيل هذا الوقت بينما كانت الصفحة مفتوحة لديك. احفظ من جديد لاستخدام الوقت الذي اخترته."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesService.php
+msgid "This time was changed while you had the page open. It is now %s. Save again to replace it."
+msgstr "تغيّر هذا الوقت بينما كانت الصفحة مفتوحة لديك. هو الآن %s. احفظ من جديد لاستبداله."
