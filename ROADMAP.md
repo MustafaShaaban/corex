@@ -338,7 +338,7 @@ its own spec, in this order, and none is authorized by appearing here (§16):
 | Order | Host | What it is | Spec |
 |---|---|---|---|
 | 1 | `corex-docs.mustafashaaban.com` | The docs site, moved from `mustafashaaban.github.io/corex/` on 2026-12-22, still on GitHub Pages | 130 |
-| 2 | `corex-staging.mustafashaaban.com` | Private install, password and `noindex`; the owed watched installation from CoreX → Releases (spec 107) runs here | 131 (draft) |
+| 2 | `corex-staging.mustafashaaban.com` | Private install behind Cloudflare Access, `noindex`, live since 2026-12-22; the owed watched installation from CoreX → Releases (spec 107) runs here next | 131 (slice 1 done) |
 | 3 | `corex.mustafashaaban.com` | Product site built with CoreX, `sites/corex-site/` in its own repository, after the revamp's screens land | 154 (draft) |
 | 4 | `corex-updates.mustafashaaban.com` | Static manifest, packages and SHA-256 for the in-admin updater (`updates.endpoint`) | 132 (draft) |
 | 5 | `corex-demo.mustafashaaban.com` | The kits with demo content, reset on a schedule | Not written |
