@@ -83,6 +83,10 @@ final class ActivitySentences
                 $this->modeChanged($event, $who),
                 'admin.php?page=corex-operations-security&tab=environment',
             ),
+            SecurityActivityRecorder::MESSAGES_CHANGED => $this->said(
+                $this->messagesChanged($event, $who),
+                'admin.php?page=corex-operations-security&tab=environment',
+            ),
             SecurityActivityRecorder::LAUNCH_OVERRIDDEN => $this->said(
                 $this->launchOverridden($event, $who),
                 'admin.php?page=corex-operations-security&tab=environment',
@@ -327,6 +331,23 @@ final class ActivitySentences
                 $mode,
             ),
         };
+    }
+
+    /** The messages for visitors changed (spec 124, FR-007): which modes, never what they say. */
+    private function messagesChanged(ActivityEvent $event, string $who): string
+    {
+        $changes = is_array($event->context['changed'] ?? null) ? $event->context['changed'] : [];
+        $modes   = array_map(
+            fn (string $mode): string => $this->modes->describe($mode)['label'],
+            array_filter(array_keys($changes), is_string(...)),
+        );
+
+        return sprintf(
+            /* translators: 1: who, 2: the modes whose messages changed, as a list. */
+            __('%1$s changed what visitors read in: %2$s', 'corex'),
+            $who,
+            wp_sprintf_l('%l', array_values($modes)),
+        );
     }
 
     /** A launch over checks that block it, naming them (spec 124, FR-006). */

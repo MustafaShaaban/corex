@@ -474,6 +474,23 @@ final class ConfigServiceProvider extends ServiceProvider
         $this->container->singleton(\Corex\Config\Operations\ModeGuardrails::class);
         $this->container->singleton(\Corex\Config\Operations\ModePanel::class);
         $this->container->singleton(\Corex\Config\Operations\ModeHistory::class);
+        // Spec 124, slice 9 (FR-007): what visitors read while a mode closes something. CoreX's core
+        // asks through a function, so making the guards at boot reads no option.
+        $this->container->singleton(\Corex\Config\VisitorMessages\VisitorMessageStore::class);
+        $this->container->singleton(\Corex\Config\VisitorMessages\OwnMaintenancePage::class);
+        $this->container->singleton(
+            \Corex\Config\VisitorMessages\MessageLanguages::class,
+            static fn (ContainerInterface $c): \Corex\Config\VisitorMessages\MessageLanguages =>
+                new \Corex\Config\VisitorMessages\MessageLanguages($c),
+        );
+        $this->container->singleton(
+            \Corex\Http\VisitorMessages::class,
+            static fn (ContainerInterface $c): \Corex\Http\VisitorMessages => new \Corex\Http\VisitorMessages(
+                static fn (string $mode): \Corex\Http\VisitorMessage =>
+                    $c->get(\Corex\Config\VisitorMessages\VisitorMessageStore::class)->for($mode),
+            ),
+        );
+        $this->container->singleton(\Corex\Config\VisitorMessages\VisitorMessagesController::class);
         // Spec 124 (FR-002, FR-004b). Singletons: each holds a hook, and the purge keeps what the
         // last mode change cleared for the activity record of that change to read.
         $this->container->singleton(\Corex\Config\Operations\ModeRobots::class);

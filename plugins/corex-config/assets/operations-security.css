@@ -1154,6 +1154,119 @@
 	grid-column: 1/-1;
 }
 
+/* The messages for visitors (spec 124, slice 9). */
+.corex-admin .corex-mode [data-corex-messages] {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--corex-admin-space-lg);
+}
+
+.corex-admin .corex-mode__part {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--corex-admin-space-md);
+	padding-block-start: var(--corex-admin-space-lg);
+	border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);
+}
+
+.corex-admin .corex-mode__parthead,
+.corex-admin .corex-mode__parthead > div {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--corex-admin-space-sm);
+}
+
+.corex-admin .corex-mode__parthead {
+	justify-content: space-between;
+}
+
+.corex-admin .corex-mode__msgs {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: var(--corex-admin-space-md);
+}
+
+.corex-admin .corex-mode__field {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-content: start;
+	gap: var(--corex-admin-space-2xs);
+	font-size: var(--corex-admin-font-sm);
+}
+
+.corex-admin .corex-mode__field label {
+	font-weight: 600;
+}
+
+.corex-admin .corex-mode__field textarea {
+	inline-size: 100%;
+	border-color: var(--corex-admin-border-strong);
+	line-height: var(--corex-admin-line-normal);
+	resize: vertical;
+}
+
+.corex-admin .corex-mode__field textarea:lang(ar) {
+	font-family: var(--corex-admin-font-arabic);
+}
+
+.corex-admin .corex-mode__when {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: end;
+	gap: var(--corex-admin-space-sm);
+}
+
+.corex-admin .corex-mode__when input {
+	block-size: var(--corex-admin-touch-target);
+	margin: 0;
+	padding: 0 var(--corex-admin-space-sm);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
+	border-radius: var(--corex-admin-radius-sm);
+	background: var(--corex-admin-surface);
+	color: inherit;
+	font: inherit;
+}
+
+.corex-admin .corex-mode__when .button {
+	min-block-size: var(--corex-admin-touch-target);
+}
+
+.corex-admin .corex-mode__when .button[hidden] {
+	display: none;
+}
+
+.corex-admin .corex-mode__field [aria-invalid="true"] {
+	border-color: var(--corex-admin-error);
+}
+
+.corex-admin .corex-mode__field [aria-invalid="true"]:not(:focus) {
+	box-shadow: 0 0 0 var(--corex-admin-border-width) var(--corex-admin-error);
+}
+
+.corex-admin .corex-mode__error {
+	color: var(--corex-admin-error);
+	font-size: var(--corex-admin-font-sm);
+	font-weight: 600;
+}
+
+.corex-admin .corex-mode__save {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: flex-end;
+	gap: var(--corex-admin-space-md);
+}
+
+.corex-admin .corex-mode__save .corex-mode__help {
+	margin-inline-end: auto;
+}
+
+.corex-admin .corex-mode__box.is-info {
+	border-color: var(--corex-admin-info);
+	background: var(--corex-admin-info-soft);
+}
+
 /* Only a form its script took over hides the modes not being considered: with
    the script absent or broken every confirmation stays in view, and the server
    refuses one missing. */
@@ -1174,8 +1287,21 @@
 		grid-template-columns: minmax(0, 1fr);
 	}
 
-	.corex-admin .corex-mode__apply .button {
+	.corex-admin .corex-mode__msgs {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.corex-admin .corex-mode__parthead .button {
+		min-block-size: var(--corex-admin-touch-target);
+	}
+
+	.corex-admin .corex-mode__apply .button,
+	.corex-admin .corex-mode__save .button {
 		inline-size: 100%;
+	}
+
+	.corex-admin .corex-mode__save .button {
+		min-block-size: var(--corex-admin-touch-target);
 	}
 
 	.corex-admin .corex-mode__box li a {
