@@ -529,7 +529,7 @@ approved by the owner before they are built. Each approval is recorded in `desig
 | D-1 | Tabs with "Advance by itself" on: the Pause and Play button and its place, at desktop and phone width | 6b |
 | D-2 | A modal and a drawer holding a heading, a list, an image and a form; the drawer itself, which the kit does not have; phone width | 8 |
 | D-3a | The hero holding a child block in its slot: where the slot sits, the scrim and the Pause button's clearance over it, phone width | 9 (FR-057 only) |
-| D-4 | An accordion item with a picture beside its question: closed and open, a question of two lines, items with and without a picture in one accordion, keyboard focus, phone width, Arabic, the dark theme. **Not drawn yet** | 10b |
+| D-4 | An accordion item with a picture beside its question: closed and open, a question of two lines, items with and without a picture in one accordion, keyboard focus, phone width, Arabic, the dark theme. Drawn 2026-12-22 (`design/handoffs/spec-136-accordion.md`), **waiting for the owner's approval** | 10b |
 | D-3 | The hero: Centred and Split, text at the start, media behind with each scrim strength, the second action as outline and as link, the video's Pause button, phone width, Arabic | 9 |
 
 The kit's rule stands in all of them: nothing opens, moves or plays by itself unless a site turns it on, never under
