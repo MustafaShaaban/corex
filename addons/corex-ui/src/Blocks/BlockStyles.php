@@ -50,8 +50,8 @@ final class BlockStyles
         'core/button' => ['corex-secondary' => self::HANDLE, 'corex-ghost' => self::HANDLE],
     ];
 
-    /** Whether the bands were looked for in this request (the answer is in the band sheet's registration). */
-    private bool $bandsLookedFor = false;
+    /** Whether the active theme can draw the bands; null until it is asked, once a request. */
+    private ?bool $canDrawBands = null;
 
     public function __construct(
         private readonly string $stylesheetUrl,
@@ -113,21 +113,40 @@ final class BlockStyles
         add_action('enqueue_block_assets', [$this, 'registerBandsForEditor'], 5);
     }
 
-    /** Registers the bands and their sheet if the active theme can draw them; once a request. */
+    /**
+     * Registers the bands and their sheet if the active theme can draw them. The theme is asked once a request. The
+     * sheet is registered each time: the editor preloads the post, which can draw a band, and then puts back the style
+     * registry it had before.
+     */
     public function registerBands(): void
     {
-        if ($this->bandsLookedFor) {
-            return;
-        }
-        $this->bandsLookedFor = true;
+        if ($this->canDrawBands === null) {
+            $customColours = wp_get_global_settings(['custom', 'color']);
+            $this->canDrawBands = $this->bandsAvailable($this->themeSlugs(), is_array($customColours) ? $customColours : []);
 
-        $customColours = wp_get_global_settings(['custom', 'color']);
-        if (! $this->bandsAvailable($this->themeSlugs(), is_array($customColours) ? $customColours : [])) {
-            return;
+            if ($this->canDrawBands) {
+                $this->registerAll($this->bands(), self::BANDS_HANDLE);
+            }
         }
 
-        wp_register_style(self::BANDS_HANDLE, $this->bandsStylesheetUrl, [], COREX_UI_VERSION);
-        $this->registerAll($this->bands(), self::BANDS_HANDLE);
+        if ($this->canDrawBands) {
+            wp_register_style(self::BANDS_HANDLE, $this->bandsStylesheetUrl, [], COREX_UI_VERSION);
+        }
+    }
+
+    /**
+     * Loads the bands' sheet for a block that draws itself as one of them, a hero under its scrim (spec 136,
+     * FR-054). False under a theme that cannot draw the bands.
+     */
+    public function loadBands(): bool
+    {
+        $this->registerBands();
+
+        if ($this->canDrawBands) {
+            wp_enqueue_style(self::BANDS_HANDLE);
+        }
+
+        return (bool) $this->canDrawBands;
     }
 
     /**

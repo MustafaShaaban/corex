@@ -134,9 +134,10 @@ it('registers the six styles on init, and asks nothing of the theme there', func
         ->and(has_action('enqueue_block_assets', [$this->styles, 'registerBandsForEditor']))->toBe(5);
 });
 
-it('registers the bands on their own sheet, once a request, under a theme that can draw them', function (array $slugs, array $custom) {
+it('registers the bands on their own sheet under a theme that can draw them', function (array $slugs, array $custom) {
     blockStylesTheme($slugs, $custom);
-    Functions\expect('wp_register_style')->once()->with(BlockStyles::BANDS_HANDLE, \Mockery::pattern('/section-bands\.css$/'), [], \Mockery::any());
+    // Asked again, the sheet is registered again: WordPress ignores it where it has it.
+    Functions\expect('wp_register_style')->twice()->with(BlockStyles::BANDS_HANDLE, \Mockery::pattern('/section-bands\.css$/'), [], \Mockery::any());
     $registered = [];
     Functions\when('register_block_style')->alias(static function (string $block, array $args) use (&$registered): void {
         $registered[$args['name']] = $args['style_handle'];
@@ -150,6 +151,29 @@ it('registers the bands on their own sheet, once a request, under a theme that c
     'the CoreX roles' => [BLOCK_STYLES_COREX_SLUGS, []],
     'a brand palette of the thirteen roles, on the CoreX theme' => [BLOCK_STYLES_BRAND_SLUGS, ['band' => '#14151a']],
 ]);
+
+/*
+ * Spec 136, FR-054: the editor preloads the post, which draws its blocks, and then puts back the style registry it had
+ * before. A sheet registered in between is gone, and the canvas had no colours for a band.
+ */
+it('registers the band sheet again when WordPress has put its registry back, and the styles once', function () {
+    blockStylesTheme(BLOCK_STYLES_COREX_SLUGS);
+    $sheets = [];
+    Functions\when('wp_register_style')->alias(static function (string $handle) use (&$sheets): bool {
+        return $sheets[$handle] = true;
+    });
+    Functions\when('wp_style_is')->alias(static function (string $handle) use (&$sheets): bool {
+        return isset($sheets[$handle]);
+    });
+    Functions\when('wp_enqueue_style')->justReturn(null);
+    Functions\expect('register_block_style')->times(3);
+
+    expect($this->styles->loadBands())->toBeTrue();
+    $sheets = [];
+    $this->styles->registerBands();
+
+    expect($sheets)->toBe([BlockStyles::BANDS_HANDLE => true]);
+});
 
 it('registers no band and no band sheet under a client theme with slugs of its own', function (array $slugs) {
     blockStylesTheme($slugs);
