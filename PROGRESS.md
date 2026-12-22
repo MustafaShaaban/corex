@@ -275,6 +275,11 @@ and approved first, a spec ends in slices, and nothing merges without the review
   #456, DECISIONS #617 to #619: merged into `main` 2026-12-22 (`be500a50`), unreleased. Reviewed again 2026-12-22 and its findings fixed (a listener that fails no
   longer leaves the claim unsettled; older zone names; a `required_if` field written with a hyphen or a capital;
   the order of the answers).
+- **Three drawings wait for the owner (2026-12-22), and nothing of them is built:** spec 124 slice 10 (login
+  protection; it blocks a tag from `main`, #628), spec 124 slices 8, 9 and 11 (modes, messages for visitors,
+  hardening), and **spec 154**, the landing page of `corex.mustafashaaban.com` (`specs/154-product-site/spec.md`,
+  draft). Measured for 154: the site cannot be committed here, because `sites/**` belongs to clients and no release
+  may carry a file there, so it gets its own repository.
 - **Spec 130, the docs on their own host** (DECISIONS #620, #622, ROADMAP §13 "Public hosts"). Slice 1 is
   branch `spec/130-docs-own-host` (2026-11-12): the docs build reads its address from GitHub Pages and the
   published site is checked after every deploy; merged 2026-12-22 (#464). The switch was made the same day, on the
