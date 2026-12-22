@@ -131,7 +131,7 @@ to the wave's own entry when it is tagged from `release/gap-line`.
   TC-BLK-01-01 to 07 on one site, in English and Arabic, with scripts on and off and at 375px. The new words have a
   first Arabic draft, waiting for review.
 - **Tabs can advance by themselves, with a Pause button** (spec 136 slice 6b, gap G-004, US-BLK-01; FR-035; design
-  D-1; DECISIONS #652, #672, #737). `corex/tabs` has a setting, "Advance by itself", off by default, and the seconds
+  D-1; DECISIONS #737, #753). `corex/tabs` has a setting, "Advance by itself", off by default, and the seconds
   each tab stays: 5 unless an editor changes it, from 4 to 60. When it is on, the next tab is chosen after that time,
   the first after the last, and a Pause button stands at the end of the row of tabs, first for the keyboard. Pause
   stops the movement until Play; so does a person choosing a tab, by pointer, by keyboard or by a link to it. The

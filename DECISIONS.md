@@ -24025,6 +24025,30 @@ approval changes spec 149 in four places:
 - FR-024 and FR-031: the focus on Pause or Play does not hold the movement.
 - FR-026: no start fade below the tablet width.
 
+## #753 -- Spec 136 slice 6b: tabs advance by themselves, with Pause
+
+**Date:** 2026-12-22. **Spec:** 136 slice 6b (FR-035), design D-1 (#737). **Decided:** by the wave 1 session on the
+builder's proposals. Built and reviewed by Claude agents; Codex is paused.
+
+- **Seconds run from 4 to 60, 5 by default**, kept by the editor and by the renderer. The top also keeps a browser's
+  timer from overflowing, which would fire at once.
+- **The focus on the Pause button holds nothing** (as #752 says for the carousel): the focus stays on it after Play, so a
+  hold would mean Play never plays for a keyboard. The focus anywhere else in the block, and the pointer, hold.
+- **A block with no box waits** (tabs inside a tab not chosen); shown again, it starts a full interval.
+- **Opening a section on a phone is choosing a tab**, so tabs widened afterwards say Play.
+- **A link to the fragment the address already has opens its tab.** Advancing leaves the address alone, so the browser
+  reports no change; the script listens for the press.
+- **When the tabs do not fit, the list scrolls to the chosen one**, the list only, never the page. Without it the line
+  under the chosen tab would leave the list's window.
+- **Inside a band the chosen line takes the band's ring colour**, because brass does not show on brass.
+- **Tabs that hold blocks take the kit's row** (hairline, brass line, no card), whether or not they advance, which closes
+  the first point of #551 for them. Old tabs keep their look.
+- **The Pause button is one piece**, `shared/play-pause.js` and `_play-pause.scss`, for the tabs, the hero and spec 149's
+  carousel and ticker.
+- **Known and left as drawn:** panels of different heights move what is below them; the Arabic accessible name
+  ("إيقاف التبويبات مؤقتًا") does not hold the visible words ("إيقاف مؤقت") as one phrase, for the native reviewer to judge
+  against WCAG 2.5.3.
+
 ## #770 -- CoreX's agents run on Opus 5.6 and Sonnet 5.6, pinned by full id
 
 **Date:** 2026-12-22. **Decided:** by the owner, in session, that CoreX takes the two models Anthropic released on
