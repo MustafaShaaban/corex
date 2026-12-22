@@ -519,7 +519,10 @@ of this story is built before he answers.
 - **FR-037**: Every email CoreX sends through its mailer MUST carry a Message-ID CoreX chose,
   and the id MUST be kept with the record of that sending.
 - **FR-038**: For a submission, CoreX MUST know the emails it sent the submitter, in order: the
-  confirmation, then each reply.
+  confirmation, then each reply. *(Amended 2026-12-22, DECISIONS #794: also after their delivery
+  records are deleted, at 180 days, by what the submission itself keeps. Two are then no longer
+  known: a confirmation whose recipients were not recorded, before v0.47.0, and a reply kept before
+  v0.46.0.)*
 - **FR-039**: The reply box MUST offer to send in the conversation the person already has, or
   as a new email, and MUST offer only the second where no earlier email is known, saying why.
 - **FR-040**: A reply sent in the conversation MUST name the latest email of that conversation

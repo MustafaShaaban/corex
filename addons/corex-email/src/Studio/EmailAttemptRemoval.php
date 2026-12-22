@@ -21,8 +21,9 @@ interface EmailAttemptRemoval
 {
     /**
      * Remove the record of an attempt, those of everybody else the same request was sent to, any
-     * attempt made again from them, and any captured copy of their messages. A captured copy whose
-     * email had no attempt is removed by its own id.
+     * attempt made again from them, and any captured copy of their messages: also when the attempts
+     * themselves are already deleted by age. A captured copy whose email had no attempt is removed
+     * by its own id.
      *
      * @return int How many records were removed.
      */

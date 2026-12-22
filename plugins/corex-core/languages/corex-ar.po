@@ -7626,6 +7626,18 @@ msgstr "هذا الرد لا يخص هذا الإرسال."
 msgid "Somebody else is sending this reply again. Open the submission again to see what happened."
 msgstr "شخص آخر يعيد إرسال هذا الرد الآن. افتح الإرسال مرة أخرى لترى ما حدث."
 
+# Drafted 2026-12-22 (DECISIONS #794); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %d: number of days, 180.
+#: plugins/corex-config/src/Submissions/SubmissionEmailService.php
+msgid "There is no delivery record of this email, so it cannot be sent again. Records are deleted after %d day."
+msgid_plural "There is no delivery record of this email, so it cannot be sent again. Records are deleted after %d days."
+msgstr[0] "لا يوجد سجل تسليم لهذه الرسالة، لذا لا يمكن إرسالها مرة أخرى. تُحذف السجلات بعد %d يوم."
+msgstr[1] "لا يوجد سجل تسليم لهذه الرسالة، لذا لا يمكن إرسالها مرة أخرى. تُحذف السجلات بعد يوم واحد."
+msgstr[2] "لا يوجد سجل تسليم لهذه الرسالة، لذا لا يمكن إرسالها مرة أخرى. تُحذف السجلات بعد يومين."
+msgstr[3] "لا يوجد سجل تسليم لهذه الرسالة، لذا لا يمكن إرسالها مرة أخرى. تُحذف السجلات بعد %d أيام."
+msgstr[4] "لا يوجد سجل تسليم لهذه الرسالة، لذا لا يمكن إرسالها مرة أخرى. تُحذف السجلات بعد %d يومًا."
+msgstr[5] "لا يوجد سجل تسليم لهذه الرسالة، لذا لا يمكن إرسالها مرة أخرى. تُحذف السجلات بعد %d يوم."
+
 #: plugins/corex-config/src/Submissions/SubmissionEmailService.php
 msgid "Who this email was sent to is not known, so it is not sent again: the recipients were not recorded and cannot be confirmed."
 msgstr "لا يُعرف إلى من أُرسلت رسالة البريد هذه، لذا لن يُعاد إرسالها: لم يُسجَّل المستلمون ولا يمكن التأكد منهم."
@@ -12138,9 +12150,15 @@ msgstr "إعادة الإرسال"
 msgid "Delivery attempts"
 msgstr "محاولات التسليم"
 
+# Drafted 2026-12-22 (DECISIONS #794); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Email/components/LogsPanel.js
-msgid "No attempts yet."
-msgstr "لا توجد محاولات بعد."
+msgid "Each is removed 180 days after the email was sent."
+msgstr "تُحذف كل محاولة بعد 180 يومًا من إرسال رسالة البريد."
+
+# Drafted 2026-12-22 (DECISIONS #794); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Email/components/LogsPanel.js
+msgid "No delivery attempts are kept."
+msgstr "لا توجد محاولات تسليم محفوظة."
 
 #: plugins/corex-config/src/Email/components/LogsPanel.js
 #: plugins/corex-config/src/Email/components/RoutingPanel.js
@@ -12220,9 +12238,10 @@ msgstr "عدد القوالب إجمالي؛ أما الأعداد الأخرى 
 msgid "Recent test sends"
 msgstr "عمليات الإرسال التجريبية الأخيرة"
 
+# Drafted 2026-12-22 (DECISIONS #794); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Email/components/OverviewPanel.js
-msgid "No test sends yet."
-msgstr "لا توجد عمليات إرسال تجريبية بعد."
+msgid "No recent test sends."
+msgstr "لا توجد عمليات إرسال تجريبية حديثة."
 
 #: plugins/corex-config/src/Email/components/OverviewPanel.js
 msgid "Health checks"
@@ -14228,6 +14247,11 @@ msgstr "إشعار بالإخفاق"
 #: plugins/corex-config/src/Submissions/detail/replyState.js
 msgid "Team notification"
 msgstr "إشعار الفريق"
+
+# Drafted 2026-12-22 (DECISIONS #794); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/replyState.js
+msgid "There is no delivery record of this email, so it cannot be sent again. Records are deleted after 180 days."
+msgstr "لا يوجد سجل تسليم لهذه الرسالة، لذا لا يمكن إرسالها مرة أخرى. تُحذف السجلات بعد 180 يومًا."
 
 #: plugins/corex-config/src/Submissions/detail/replyState.js
 msgid "Who it was sent to is not known, so it is not sent again."

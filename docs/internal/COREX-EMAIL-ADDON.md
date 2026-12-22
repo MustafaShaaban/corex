@@ -198,7 +198,7 @@ Email security is treated as a first-class concern, applied automatically:
 | Credential leakage | SMTP/API keys encrypted at rest; never logged; not in the repo |
 | Admin abuse | Nonce + capability middleware on every admin action (send, edit template, edit trigger) |
 | Spam / open relay | Rate limiting; suppression list; consent awareness |
-| PII exposure | Email log redacts/limits stored body; retention policy purges old logs |
+| PII exposure | Email log redacts/limits stored body; the mail log and delivery records are deleted after 180 days, captured emails after 30 (DECISIONS #794) |
 | Unauthorized sends | Test-send and manual-send require capability checks; triggers validated against allowed events |
 
 All of this rides the framework's existing **security middleware** and **Validator** — Corex Mail declares requirements, it does not hand-roll checks.

@@ -70,6 +70,13 @@ A form's **Run marked test** holds every email it would send, on every site, pro
 the test's result lists each one with a link to it in Email Studio. Captured and held emails are
 deleted 30 days after they were kept, and with their test submission when it is deleted for good.
 
+The records of sent email are deleted for good after 180 days: the mail log, which holds full
+addresses and subjects, and Email Studio's delivery records, which hold a masked address, the
+subject and the outcome. One daily WordPress cron event, `corex_email_capture_retention`, does this
+and the 30 days above. It works for about 20 seconds a day, so a site with a large backlog finishes
+over several days, and a site whose cron does not run deletes nothing. It runs only while CoreX Mail
+is on: switched off, the records already kept stay until it is on again.
+
 Every Email Studio tab says, at the top, what happens to mail on this site, and names any kind of
 email that does not follow it: on a production site with no provider, Email Studio's own sends are
 refused while form notifications and the rest are still sent.

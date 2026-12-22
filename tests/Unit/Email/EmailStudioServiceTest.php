@@ -385,6 +385,7 @@ it('creates a new attempt linked to the failed attempt when resending', function
 
     expect($resent->state)->toBe(MailResult::STATE_SENT)
         ->and($resent->parentAttemptId)->toBe($failed->attemptId)
+        ->and($attempts->findByAttemptId($resent->attemptId)?->originAttemptId)->toBe($failed->attemptId)
         ->and($attempts->latest())->toHaveCount(2);
 });
 

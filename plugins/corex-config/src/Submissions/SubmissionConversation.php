@@ -11,7 +11,9 @@ namespace Corex\Config\Submissions;
 defined('ABSPATH') || exit;
 
 use Corex\Mail\MailRequest;
+use Corex\Mail\MailResult;
 use Corex\Mail\MessageId;
+use Corex\Mail\RecordAwareSubmissionEmailGateway;
 use Corex\Mail\ReplyConversation;
 use Corex\Mail\SubmissionEmailGateway;
 
@@ -21,7 +23,10 @@ use Corex\Mail\SubmissionEmailGateway;
  *
  * Read from what is already kept: what a site said it sent itself, the emails a flow sent and
  * bound to the submission, and each reply's sendings. Which of a flow's emails and of the
- * replies the person really has, and under which id, is the email add-on's to say.
+ * replies the person really has, and under which id, is the email add-on's to say, for as long as
+ * it keeps their delivery records. A submission can be kept longer (DECISIONS #794): for an email
+ * with no record left, the submission's own data says whether it reached the person, and its id is
+ * made again from its attempt's, as it was when it left.
  *
  * A site that sends its own confirmation through CoreX's mailer tells CoreX so, once, where it
  * sends it, with the request it sends:
@@ -36,6 +41,9 @@ use Corex\Mail\SubmissionEmailGateway;
  */
 final readonly class SubmissionConversation
 {
+    /** The states of an email the person has. */
+    private const REACHED = [MailResult::STATE_SENT, MailResult::STATE_CAPTURED, MailResult::STATE_OPENED];
+
     /**
      * @param string $host The site's host, which an email's id is made of.
      */
@@ -60,13 +68,73 @@ final readonly class SubmissionConversation
         }
         // What the site sent the person itself came first: it is what they wrote in to get.
         $own = $this->own->emailsOf($submissionId);
-        $since = $this->email->conversation($recipient, [...$this->bound($record), ...$this->replied($submissionId)]);
+        $replies = $this->replies->forSubmission($submissionId);
+        $since = $this->email->conversation($recipient, [...$this->bound($record), ...$this->replied($replies)]);
+        // Records are deleted by age, so these came before the ones still kept.
+        $unrecorded = $this->unrecorded($record, $recipient, $replies);
         $latestOwn = $own === [] ? '' : $own[count($own) - 1]['subject'];
 
         return new ReplyConversation(
-            [...array_column($own, 'message_id'), ...$since->messageIds],
-            $since->isEmpty() ? $latestOwn : $since->subject,
+            [...array_column($own, 'message_id'), ...$unrecorded->messageIds, ...$since->messageIds],
+            match (true) {
+                ! $since->isEmpty() => $since->subject,
+                $unrecorded->subject !== '' => $unrecorded->subject,
+                default => $latestOwn,
+            },
         );
+    }
+
+    /**
+     * The emails with no delivery record that the person is known to have: the confirmation, where
+     * they are among the recipients recorded for it, and each reply that went, oldest first. The
+     * subject is the latest reply's; a confirmation's was only in its record.
+     *
+     * @param array<string,mixed>         $record
+     * @param list<SubmissionReplyRecord> $replies
+     */
+    private function unrecorded(array $record, string $recipient, array $replies): ReplyConversation
+    {
+        if (! $this->email instanceof RecordAwareSubmissionEmailGateway) {
+            return new ReplyConversation();
+        }
+        $ids = [];
+        $subject = '';
+        $confirmation = $record['related_emails']['bindings']['submitter_confirmation'] ?? null;
+        if (is_array($confirmation) && $this->went($confirmation) && self::wentTo($recipient, $confirmation)) {
+            $ids[] = MessageId::of((string) $confirmation['attempt_id'], $this->host);
+        }
+        foreach ($replies as $reply) {
+            foreach ($reply->underOwnId ? $reply->attempts : [] as $attempt) {
+                if ($this->went($attempt)) {
+                    $ids[] = MessageId::of($attempt['attempt_id'], $this->host);
+                    $subject = $reply->subject;
+                }
+            }
+        }
+
+        return new ReplyConversation($ids, $subject);
+    }
+
+    /**
+     * Whether an email reached its recipient, by what the submission keeps, and has no record left.
+     *
+     * @param array<string,mixed> $email
+     */
+    private function went(array $email): bool
+    {
+        $attemptId = $email['attempt_id'] ?? '';
+
+        return is_string($attemptId) && $attemptId !== ''
+            && in_array($email['state'] ?? '', self::REACHED, true)
+            && ! $this->email->hasRecordOf($attemptId);
+    }
+
+    /** @param array<string,mixed> $binding */
+    private static function wentTo(string $recipient, array $binding): bool
+    {
+        $recorded = array_filter((array) ($binding['recipients'] ?? []), 'is_string');
+
+        return in_array(strtolower($recipient), array_map('strtolower', $recorded), true);
     }
 
     /**
@@ -116,11 +184,15 @@ final readonly class SubmissionConversation
         return $attempts;
     }
 
-    /** @return list<string> Every sending of every reply. */
-    private function replied(int $submissionId): array
+    /**
+     * @param list<SubmissionReplyRecord> $replies
+     *
+     * @return list<string> Every sending of every reply.
+     */
+    private function replied(array $replies): array
     {
         $attempts = [];
-        foreach ($this->replies->forSubmission($submissionId) as $reply) {
+        foreach ($replies as $reply) {
             foreach ($reply->attempts as $attempt) {
                 // A sending that was begun and has not ended has no email yet.
                 if ($attempt['attempt_id'] !== '') {

@@ -24,6 +24,7 @@ import { contactOf } from './detailState.js';
 import { cleanReplyHtml, hasWords } from '../../admin/components/replyHtml.js';
 import {
 	canSendReply,
+	hasNoRecord,
 	readinessNotice,
 	relatedEmailName,
 	replyStateOf,
@@ -741,56 +742,60 @@ function RelatedEmails( { record, inbox, work } ) {
 								</small>
 							) }
 						</span>
-						<span className="corex-pane__actions">
-							<Button
-								variant="link"
-								onClick={ () =>
-									work.during(
-										`resend:${ email.attempt_id }`,
-										() =>
-											inbox.resend(
-												record.id,
-												email.attempt_id
-											)
-									)
-								}
-								disabled={
-									! ( email.resendable ?? email.retryable ) ||
-									work.pending !== ''
-								}
-								{ ...workingProps(
-									work.pending ===
-										`resend:${ email.attempt_id }`
-								) }
-							>
-								{ __( 'Resend', 'corex' ) }
-							</Button>
-							<Button
-								variant="link"
-								disabled={ work.pending !== '' }
-								onClick={ () =>
-									work.during(
-										`log:${ email.attempt_id }`,
-										async () => {
-											const result = await inbox.log(
-												record.id,
-												email.attempt_id
-											);
-											if ( result.envelope.ok ) {
-												setLog(
-													result.envelope.data.log
+						{ ! hasNoRecord( email ) && (
+							<span className="corex-pane__actions">
+								<Button
+									variant="link"
+									onClick={ () =>
+										work.during(
+											`resend:${ email.attempt_id }`,
+											() =>
+												inbox.resend(
+													record.id,
+													email.attempt_id
+												)
+										)
+									}
+									disabled={
+										! (
+											email.resendable ?? email.retryable
+										) || work.pending !== ''
+									}
+									{ ...workingProps(
+										work.pending ===
+											`resend:${ email.attempt_id }`
+									) }
+								>
+									{ __( 'Resend', 'corex' ) }
+								</Button>
+								<Button
+									variant="link"
+									disabled={ work.pending !== '' }
+									onClick={ () =>
+										work.during(
+											`log:${ email.attempt_id }`,
+											async () => {
+												const result = await inbox.log(
+													record.id,
+													email.attempt_id
 												);
+												if ( result.envelope.ok ) {
+													setLog(
+														result.envelope.data.log
+													);
+												}
 											}
-										}
-									)
-								}
-								{ ...workingProps(
-									work.pending === `log:${ email.attempt_id }`
-								) }
-							>
-								{ __( 'Open log', 'corex' ) }
-							</Button>
-						</span>
+										)
+									}
+									{ ...workingProps(
+										work.pending ===
+											`log:${ email.attempt_id }`
+									) }
+								>
+									{ __( 'Open log', 'corex' ) }
+								</Button>
+							</span>
+						) }
 					</li>
 				) ) }
 			</ul>

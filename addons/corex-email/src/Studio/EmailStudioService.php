@@ -135,6 +135,7 @@ final class EmailStudioService
                 ),
                 $previous->attemptId,
                 'resend',
+                $this->attempts->originOf($previous),
             ),
         );
     }
@@ -271,18 +272,20 @@ final class EmailStudioService
     private function recordAttempts(array $recipients, array $attemptIds, EmailAttemptContext $context): EmailAttempt
     {
         $occurredAt   = new DateTimeImmutable('now');
+        $origin       = $context->metadata->originAttemptId ?? $attemptIds[0];
         $firstAttempt = null;
         foreach ($recipients as $index => $recipient) {
-            $attempt = $this->recordAttempt($recipient, $attemptIds[$index], $context, $occurredAt);
+            $attempt = $this->recordAttempt($recipient, ['id' => $attemptIds[$index], 'origin' => $origin], $context, $occurredAt);
             $firstAttempt ??= $attempt;
         }
 
         return $firstAttempt;
     }
 
+    /** @param array{id:string,origin:string} $ids The attempt's own id, and that of the first attempt of its email. */
     private function recordAttempt(
         string $recipient,
-        string $attemptId,
+        array $ids,
         EmailAttemptContext $context,
         DateTimeImmutable $occurredAt,
     ): EmailAttempt {
@@ -291,7 +294,7 @@ final class EmailStudioService
 
         return $this->attempts->record(new EmailAttempt(
             id: 0,
-            attemptId: $attemptId,
+            attemptId: $ids['id'],
             requestId: $context->delivery->requestId,
             parentAttemptId: $metadata->parentAttemptId,
             recipient: $recipient,
@@ -314,6 +317,7 @@ final class EmailStudioService
                 : null,
             errorCode: $this->errorCode($outcome),
             missingVariables: $metadata->template === null ? [] : $metadata->template->missingVariables,
+            originAttemptId: $ids['origin'],
         ));
     }
 

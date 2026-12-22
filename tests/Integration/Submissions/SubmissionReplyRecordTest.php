@@ -349,6 +349,27 @@ it('continues from the confirmation a flow sent the person, and not from what it
         ->and($headers['References'] ?? '')->toBe($itsId);
 });
 
+// DECISIONS #794: a delivery record is deleted after 180 days, and the submission can be kept longer.
+it('still answers the last email the person has once the records of the earlier ones are deleted', function () {
+    $store = Boot::app()->container()->make(\Corex\Email\Studio\WpEmailStudioStore::class);
+    $write = fn (string $subject): string => $this->replyController->reply(replyRecordRequest('POST', '/corex/v1/submissions/' . $this->replySubmission . '/reply', [
+        'id' => $this->replySubmission, 'subject' => $subject, 'body' => '<p>Hello Salma</p>', 'thread' => 'conversation',
+    ]))->get_data()['data']['result']['attempt_id'];
+    $first = $write('About your enquiry');
+    $second = $write('Re: About your enquiry');
+    $ids = [keptEmailOf($first)->headers['Message-ID'], keptEmailOf($second)->headers['Message-ID']];
+    foreach ([$first, $second] as $attemptId) {
+        wp_delete_post($store->findBySlug('email_attempt', $attemptId)['id'], true);
+    }
+
+    $offered = shownWithItsReplies($this)['reply_conversation'];
+    $headers = keptEmailOf($write('Re: About your enquiry'))->headers;
+
+    expect($offered)->toBe(['available' => true, 'subject' => 'Re: About your enquiry'])
+        ->and($headers['In-Reply-To'] ?? '')->toBe($ids[1])
+        ->and($headers['References'] ?? '')->toBe(implode(' ', $ids));
+});
+
 // Spec 106, FR-022: a reply that did not go is sent again as it was written, through the
 // route, and what happened is added to it. On real WordPress, since what is under test is the
 // row being written over in place: also a row an earlier release kept, which has fewer fields.

@@ -444,6 +444,45 @@ describe( 'what was already answered', () => {
 // What is typed while a reply is on its way would be emptied with it when it has gone.
 // Spec 106, FR-022: a reply that did not go can be sent again, as it was written, by whoever
 // picks the lead up.
+describe( 'the emails the form sent (DECISIONS #794)', () => {
+	const sent = ( more ) => ( {
+		related_emails: {
+			bindings: {
+				team_notification: {
+					attempt_id: 'an-attempt',
+					state: 'failed',
+					kind: 'team_notification',
+					...more,
+				},
+			},
+		},
+	} );
+
+	it( 'can be sent again and its record opened while the record is kept', () => {
+		show( submission( sent( { resendable: true } ) ) );
+
+		expect( button( 'Resend' ).disabled ).toBe( false );
+		expect( button( 'Open log' ).disabled ).toBe( false );
+	} );
+
+	it( 'says there is no delivery record where there is none, and offers neither', () => {
+		show(
+			submission(
+				sent( {
+					resendable: false,
+					not_resendable_reason: 'no_record',
+				} )
+			)
+		);
+
+		expect( container.textContent ).toContain(
+			'There is no delivery record of this email'
+		);
+		expect( button( 'Resend' ) ).toBeUndefined();
+		expect( button( 'Open log' ) ).toBeUndefined();
+	} );
+} );
+
 describe( 'a reply that did not go', () => {
 	const kept = ( id, state, more = {} ) => ( {
 		id,
