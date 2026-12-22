@@ -33,6 +33,9 @@ use DateTimeImmutable;
  *   route: the screen, the command line, a production launch. Since spec 124 (FR-004b) it also
  *   keeps, as `page_caches`, which page-cache plugins the change asked to clear and which failed: the
  *   purge listens to the same change just before this does ({@see PageCachePurge::PRIORITY});
+ * - `operations.messages.changed` (operations), when the messages for visitors change (spec 124,
+ *   FR-007): which part of which mode, never the text. Turning a mode on writes it too, when that
+ *   cleared a back-by time that had passed;
  * - `access.denied` (access), when the access log opens a new counted entry: a page reloaded a
  *   thousand times in an hour is one entry there (spec 112) and one event here;
  * - `security.login.locked` (security), when login protection locks a sign-in out. It keeps when

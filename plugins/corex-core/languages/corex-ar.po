@@ -23428,3 +23428,43 @@ msgstr "هذا الوقت مضى. اختر وقتًا لاحقًا أو امسح
 msgctxt "button that empties the date and the time"
 msgid "Clear"
 msgstr "مسح"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "This time has passed. It is cleared when this mode is turned on."
+msgstr "مضى هذا الوقت. يُمسح عند تشغيل هذا الوضع."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Nothing was saved."
+msgstr "لم يُحفظ شيء."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "You had emptied this message."
+msgstr "كنت قد أفرغت هذه الرسالة."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "The site’s languages changed while you had the page open, so these messages have no field now. Copy what you want to keep, then save again."
+msgstr "تغيّرت لغات الموقع بينما كانت الصفحة مفتوحة لديك، فلم يعد لهذه الرسائل حقول. انسخ ما تريد الاحتفاظ به، ثم احفظ من جديد."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesService.php
+msgid "This was emptied while you had the page open. Save again to use your message."
+msgstr "أُفرغت هذه الرسالة بينما كانت الصفحة مفتوحة لديك. احفظ من جديد لاستخدام رسالتك."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesService.php
+msgid "This was changed while you had the page open. It now says: “%s”. Save again to replace it."
+msgstr "تغيّرت هذه الرسالة بينما كانت الصفحة مفتوحة لديك. نصها الآن: «%s». احفظ من جديد لاستبدالها."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesService.php
+msgid "This time was removed while you had the page open. Save again to use yours."
+msgstr "أُزيل هذا الوقت بينما كانت الصفحة مفتوحة لديك. احفظ من جديد لاستخدام الوقت الذي اخترته."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesService.php
+msgid "This time was changed while you had the page open. It is now %s. Save again to replace it."
+msgstr "تغيّر هذا الوقت بينما كانت الصفحة مفتوحة لديك. هو الآن %s. احفظ من جديد لاستبداله."

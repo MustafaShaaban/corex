@@ -49,16 +49,25 @@ final class MessageLanguages
         $own       = $this->closest(array_map(static fn (object $language): string => $language->code, $offered), $siteTag);
         $main      = $own ?? 0;
         $languages = [];
+        $spoken    = array_count_values(array_map(static fn (object $language): string => VisitorMessage::language($language->code), $offered));
         foreach ($offered as $index => $language) {
             $languages[] = new MessageLanguage(
                 $language->code,
                 $index === $own ? $siteLocale : $this->locale($language->code),
-                $this->name($language->code, $language->name),
+                $spoken[VisitorMessage::language($language->code)] > 1
+                    ? $this->nameOf($language->code, $language->name)
+                    : $this->name($language->code, $language->name),
                 $language->direction,
             );
         }
 
         return [$languages[$main], ...array_slice($languages, 0, $main), ...array_slice($languages, $main + 1)];
+    }
+
+    /** @return non-empty-list<string> the tags of all(), in its order */
+    public function tags(): array
+    {
+        return array_map(static fn (MessageLanguage $language): string => $language->tag, $this->all());
     }
 
     /** The locale WordPress speaks this language with: an installed one when there is one. */
@@ -85,6 +94,14 @@ final class MessageLanguages
         $same = array_search(VisitorMessage::language($wanted), array_map(VisitorMessage::language(...), $tags), true);
 
         return $same === false ? null : (int) $same;
+    }
+
+    /** Its full name in the reader's language, with its place: "Portuguese (Brazil)". */
+    public function nameOf(string $tag, string $fallback = ''): string
+    {
+        $name = extension_loaded('intl') ? (string) Locale::getDisplayName($tag, determine_locale()) : '';
+
+        return $name === '' ? ($fallback === '' ? $tag : $fallback) : $name;
     }
 
     /** Its name in the reader's language; without the intl extension, the name its source gave. */

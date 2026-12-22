@@ -22,7 +22,7 @@ use DateTimeImmutable;
  * it carries out what {@see ComingSoonDecision} answers. The rules themselves are that class's
  * table, which is why they can be read, and tested, without a request.
  *
- * It is not {@see MaintenanceGuard} with a second mode. Maintenance answers 503 with a fixed card
+ * It is not {@see MaintenanceGuard} with a second mode. Maintenance answers 503 with its own page
  * and admits administrators only; this answers 200 with the client's own page, redirects, and
  * admits anybody who can edit posts. Exactly one mode is in force, so the two never both act.
  */

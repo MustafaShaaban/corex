@@ -14,7 +14,6 @@ use Corex\Config\Operations\MaintenanceGuard;
 use Corex\Config\Operations\OperationsModeStore;
 use Corex\Config\Readiness\ChecklistMarkup;
 use Corex\Http\PublicSubmissionPause;
-use Corex\Http\VisitorMessage;
 use DateTimeImmutable;
 use IntlDateFormatter;
 
@@ -28,7 +27,8 @@ final class VisitorMessagesCard
     /** The refusal's id: the form posts to it, so the page opens there with scripts off too. */
     public const REFUSAL_ID = 'corex-messages-refusal';
 
-    private const HEADING_ID = 'corex-messages-title';
+    /** The heading's id: a save that worked returns to it. */
+    public const HEADING_ID = 'corex-messages-title';
 
     public function __construct(
         private readonly VisitorMessageStore $store,
@@ -57,7 +57,8 @@ final class VisitorMessagesCard
         $mode    = PublicSubmissionPause::MAINTENANCE;
         $preview = '<a class="button" target="_blank" rel="noopener" href="'
             . esc_url(add_query_arg(MaintenanceGuard::PREVIEW, '1', home_url('/'))) . '">'
-            . esc_html__('Preview the maintenance page', 'corex') . '</a>';
+            . esc_html__('Preview the maintenance page', 'corex') . ' <span class="screen-reader-text">'
+            . esc_html__('(opens in a new tab)', 'corex') . '</span></a>';
 
         if ($this->ownPage->exists()) {
             $sentence = sprintf(
@@ -66,7 +67,7 @@ final class VisitorMessagesCard
                 '<code dir="ltr">wp-content/maintenance.php</code>',
             );
 
-            return $this->part($mode, false, $preview, '<div class="corex-mode__box is-info"><p>' . $sentence . '</p></div>');
+            return $this->part($mode, false, $preview, '<div class="corex-mode__box is-neutral"><p>' . $sentence . '</p></div>');
         }
 
         $help = sprintf(
@@ -108,12 +109,14 @@ final class VisitorMessagesCard
     private function fields(string $mode, string $help, ?MessagesOutcome $refusal, DateTimeImmutable $now): string
     {
         $saved    = $this->store->for($mode);
-        $draft    = $refusal->drafts[$mode] ?? $this->draftOf($saved);
+        $current  = MessageDraft::of($saved, $this->languages->tags());
+        $draft    = $refusal->drafts[$mode] ?? $current;
         $problems = array_filter($refusal->problems ?? [], static fn (MessageProblem $problem): bool => $problem->mode === $mode);
 
         $texts = '';
         foreach ($this->languages->all() as $language) {
-            $texts .= $this->textField($mode, $language, $draft->texts[$language->tag] ?? '', $problems);
+            $texts .= $this->textField($mode, $language, $draft->texts[$language->tag] ?? '', $problems)
+                . $this->drawnFrom($mode, "[drawn][{$language->tag}]", $current->drawn[$language->tag]);
         }
         if (count($this->languages->all()) > 1) {
             $texts = '<div class="corex-mode__msgs">' . $texts . '</div>';
@@ -121,9 +124,24 @@ final class VisitorMessagesCard
 
         return '<p class="corex-mode__help">' . esc_html($help) . '</p>' . $texts
             . '<div class="corex-mode__field">' . $this->timeFields($mode, $draft, $problems)
-            . ($this->hasPassed($saved, $draft, $now) ? '<div class="corex-mode__box"><p>'
-                . esc_html__('This time has passed. Visitors now read that the work is taking longer than planned.', 'corex') . '</p></div>' : '')
+            . $this->drawnFrom($mode, '[drawn_when]', $current->drawnWhen)
+            . ($saved->backBy !== null && $saved->backBy <= $now && $draft->when() === $current->when() ? $this->passedTimeBox($mode) : '')
             . '</div>';
+    }
+
+    /** What a field was drawn from, so a save can tell what the person changed (MessageDraft). */
+    private function drawnFrom(string $mode, string $field, string $fingerprint): string
+    {
+        return '<input type="hidden" name="' . esc_attr(VisitorMessagesController::ACTION . "[{$mode}]{$field}") . '" value="' . esc_attr($fingerprint) . '">';
+    }
+
+    private function passedTimeBox(string $mode): string
+    {
+        $sentence = $this->modes->current() === $mode
+            ? __('This time has passed. Visitors now read that the work is taking longer than planned.', 'corex')
+            : __('This time has passed. It is cleared when this mode is turned on.', 'corex');
+
+        return '<div class="corex-mode__box"><p>' . esc_html($sentence) . '</p></div>';
     }
 
     /** @param array<MessageProblem> $problems */
@@ -180,12 +198,32 @@ final class VisitorMessagesCard
             $links .= '<li><a href="#' . esc_attr($this->fieldId($problem->mode, $problem->field, $problem->tag)) . '">'
                 . esc_html($this->partTitle($problem->mode) . ': ' . $this->problemLabel($problem)) . '</a></li>';
         }
-        $sentence = $links === ''
-            ? __('Nothing was saved: WordPress could not store the messages. Save again.', 'corex')
-            : __('Nothing was saved. Correct these and save again.', 'corex');
+        $sentence = match (true) {
+            $links !== ''                 => __('Nothing was saved. Correct these and save again.', 'corex'),
+            $refusal->withoutField !== [] => __('Nothing was saved.', 'corex'),
+            default                       => __('Nothing was saved: WordPress could not store the messages. Save again.', 'corex'),
+        };
 
         return '<div class="corex-mode__box is-error" id="' . esc_attr(self::REFUSAL_ID) . '" role="alert" tabindex="-1"><p>'
-            . esc_html($sentence) . '</p>' . ($links === '' ? '' : '<ul>' . $links . '</ul>') . '</div>';
+            . esc_html($sentence) . '</p>' . ($links === '' ? '' : '<ul>' . $links . '</ul>') . $this->textsToCopy($refusal->withoutField) . '</div>';
+    }
+
+    /** @param array<string,array<string,string>> $withoutField texts by mode and language tag */
+    private function textsToCopy(array $withoutField): string
+    {
+        $texts = '';
+        foreach ($withoutField as $mode => $byTag) {
+            foreach ($byTag as $tag => $text) {
+                $label  = $this->partTitle($mode) . ': ' . $this->inLanguage($this->languages->nameOf($tag));
+                $texts .= '<p>' . esc_html($label) . '</p>' . ($text === ''
+                    ? '<p>' . esc_html__('You had emptied this message.', 'corex') . '</p>'
+                    : '<p class="corex-mode__copy" lang="' . esc_attr($tag) . '" dir="auto">' . esc_html($text) . '</p>');
+            }
+        }
+
+        return $texts === '' ? '' : '<p>'
+            . esc_html__('The site’s languages changed while you had the page open, so these messages have no field now. Copy what you want to keep, then save again.', 'corex')
+            . '</p>' . $texts;
     }
 
     private function saveRow(bool $isUnsaved): string
@@ -195,25 +233,6 @@ final class VisitorMessagesCard
         return '<div class="corex-mode__save"><p class="corex-mode__help" role="status" data-corex-unsaved="' . esc_attr($unsaved) . '">'
             . ($isUnsaved ? esc_html($unsaved) : '') . '</p><button type="submit" class="button button-primary">'
             . esc_html__('Save messages', 'corex') . '</button></div>';
-    }
-
-    private function draftOf(VisitorMessage $saved): MessageDraft
-    {
-        $texts = [];
-        foreach ($this->languages->all() as $language) {
-            $texts[$language->tag] = $saved->in($language->tag);
-        }
-        $backBy = $saved->backBy?->setTimezone(wp_timezone());
-
-        return new MessageDraft($texts, $backBy?->format('Y-m-d') ?? '', $backBy?->format('H:i') ?? '');
-    }
-
-    /** Whether the time in the fields is the saved one, and it has passed. */
-    private function hasPassed(VisitorMessage $saved, MessageDraft $draft, DateTimeImmutable $now): bool
-    {
-        $kept = $this->draftOf($saved);
-
-        return $saved->backBy !== null && $saved->backBy <= $now && [$kept->date, $kept->time] === [$draft->date, $draft->time];
     }
 
     /**
@@ -256,8 +275,13 @@ final class VisitorMessagesCard
     {
         return count($this->languages->all()) === 1
             ? __('Message', 'corex')
-            /* translators: %s: the name of a language, as in "Message in Arabic". */
-            : sprintf(__('Message in %s', 'corex'), $language->name);
+            : $this->inLanguage($language->name);
+    }
+
+    private function inLanguage(string $name): string
+    {
+        /* translators: %s: the name of a language, as in "Message in Arabic". */
+        return sprintf(__('Message in %s', 'corex'), $name);
     }
 
     private function fieldId(string $mode, string $field, string $tag = ''): string

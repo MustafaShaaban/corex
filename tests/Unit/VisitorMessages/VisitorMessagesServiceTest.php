@@ -44,7 +44,7 @@ it('FR-007: stores each language and the time as the site\'s clock reads it', fu
     ], 7, new DateTimeImmutable(MESSAGES_NOW));
 
     expect($outcome->isSaved)->toBeTrue()
-        ->and(savedMessage('maintenance'))->toBe(['messages' => ['en' => 'Back tonight', 'ar' => ''], 'back_by' => '2026-12-22T16:00:00Z']);
+        ->and(savedMessage('maintenance'))->toBe(['messages' => ['en' => 'Back tonight'], 'back_by' => '2026-12-22T16:00:00Z']);
 });
 
 it('FR-007: counts characters, not bytes, and names the message that is too long', function () {
@@ -84,7 +84,7 @@ it('FR-007: refuses a time that is not one moment to come, and saves nothing', f
 it('FR-008: a time that passed since it was saved may stay while something else is saved', function () {
     Fixtures::site(Fixtures::stored(['maintenance' => ['messages' => [], 'back_by' => '2026-12-22T08:00:00Z']]));
 
-    $outcome = messagesService()->save(['maintenance' => new MessageDraft(['en-US' => 'Nearly there'], '2026-12-22', '10:00')], 7, new DateTimeImmutable(MESSAGES_NOW));
+    $outcome = messagesService()->save(['maintenance' => new MessageDraft(['en-US' => 'Nearly there'], '2026-12-22', '10:00', [], MessageDraft::fingerprint('2026-12-22 10:00'))], 7, new DateTimeImmutable(MESSAGES_NOW));
 
     expect($outcome->isSaved)->toBeTrue()
         ->and(savedMessage('maintenance'))->toBe(['messages' => ['en-US' => 'Nearly there'], 'back_by' => '2026-12-22T08:00:00Z']);
@@ -93,9 +93,10 @@ it('FR-008: a time that passed since it was saved may stay while something else 
 it('FR-007: keeps the words of a language the site does not have now', function () {
     Fixtures::site(Fixtures::stored(['maintenance' => ['messages' => ['en' => 'Old', 'ar' => 'قديم'], 'back_by' => '']]));
 
-    messagesService()->save(['maintenance' => new MessageDraft(['en-US' => 'New'])], 7, new DateTimeImmutable(MESSAGES_NOW));
+    $drawn = ['en-US' => MessageDraft::fingerprint('Old')];
+    messagesService()->save(['maintenance' => new MessageDraft(['en-US' => 'New'], '', '', $drawn)], 7, new DateTimeImmutable(MESSAGES_NOW));
 
-    expect(savedMessage('maintenance')['messages'])->toBe(['en-US' => 'New', 'ar' => 'قديم']);
+    expect(savedMessage('maintenance')['messages'])->toEqual(['en-US' => 'New', 'ar' => 'قديم']);
 });
 
 it('FR-009: a site with its own page keeps the Maintenance messages stored before', function () {

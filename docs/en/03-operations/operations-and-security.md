@@ -150,18 +150,27 @@ change the mode.
   and shows as plain text with your line breaks. An empty field shows CoreX's own words.
 - **Back by** is a date and a time in the site's time zone. Visitors read "Back by" with that date and time. Once it
   has passed they read that the work is taking longer than planned, and the card says so too. Leave both empty to
-  show no time.
+  show no time. Turning a mode on clears its time when that time has already passed, on this screen, in the Setup
+  Wizard and with `wp corex mode set`.
 - A message that is too long, or a new time in the past, saves nothing. The form comes back with everything you
   typed and says what to correct.
+- Saving writes only what you changed. If somebody else changed the same message or time while you had the page open,
+  nothing is saved: the form keeps your words and shows theirs, and saving again replaces theirs. If the site's
+  languages changed meanwhile, a message whose language is gone comes back as text to copy.
+- The browser asks before you leave the page with something unsaved, also when you apply a mode.
 - Saving clears the page caches CoreX knows when the message belongs to the mode in force, and the activity log
   records which part changed, never the text.
 
 The maintenance page shows the site's name, every language's message and, when the brand has one, its email address.
-CoreX's own words appear in a language only when WordPress has that language installed. Without it, a second
-language shows your message alone, or nothing when its field is empty.
+CoreX's own words appear in a language only when WordPress has that language installed and CoreX has a translation for
+it. Without both, a second language shows your message alone, or nothing when its field is empty.
 
-A paused form and a refused submission show one message, in the visitor's language. When that language has no message
-they show CoreX's own words, not another language's message.
+A paused form shows one message, in the language of the page it is on. A refused submission answers in the language of
+the request that sent it, which can differ on a site with several languages. When that language has no message, both
+show CoreX's own words, not another language's message.
+
+A page cache can keep a paused notice as it was, so it may still show **Back by** after the time has passed, until the
+cached page expires or is cleared.
 
 `Retry-After` follows the same time in both modes: the seconds left until **Back by** (at least 60), 600 once it has
 passed, and 3600 when there is none.
@@ -173,7 +182,8 @@ operations. It shows what is saved. Anybody else who opens that address gets the
 
 A readable `wp-content/maintenance.php` replaces CoreX's page. CoreX sends the **503**, the `Retry-After` and the
 no-cache headers, then runs that file, which can change them. The card then offers no message or time for the
-maintenance page, and keeps the ones saved before for the day the file goes.
+maintenance page. The ones saved before are kept for the day the file goes, and used nowhere until then: neither in
+`Retry-After` nor in the answer to a refused submission.
 
 ### What Coming soon mode does
 

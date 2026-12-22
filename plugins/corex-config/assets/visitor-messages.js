@@ -2,9 +2,9 @@
  * The "Messages for visitors" form (spec 124, FR-007).
  *
  * The server renders, checks and saves everything. This only says that something is not saved yet,
- * counts a message once its field is left, and offers Clear while there is a date or time to clear.
- * With this file absent or broken the form still saves, and Clear, which would do nothing, stays
- * hidden.
+ * asks before the page is left with it, counts a message once its field is left, and offers Clear
+ * while there is a date or time to clear. With this file absent or broken the form still saves, and
+ * Clear, which would do nothing, stays hidden.
  *
  * Buildless and jQuery-free, like the other admin enhancements loaded beside the shell.
  */
@@ -74,6 +74,26 @@
 			unsaved.textContent = sentence;
 		}
 	} );
+
+	// The line beside Save says whether something would be lost: the server writes it too, when it
+	// refused a save. Applying a mode is another form, so it leaves these messages behind.
+	let isSaving = false;
+	form.addEventListener( 'submit', () => {
+		isSaving = true;
+	} );
+	window.addEventListener( 'pageshow', () => {
+		isSaving = false;
+	} );
+	window.addEventListener( 'beforeunload', function ( event ) {
+		if ( isSaving || ! form.isConnected || unsaved.textContent === '' ) {
+			return undefined;
+		}
+		event.preventDefault();
+		event.returnValue = unsaved.textContent;
+
+		return event.returnValue;
+	} );
+
 	form.querySelectorAll( 'textarea' ).forEach( ( field ) =>
 		field.addEventListener( 'blur', () => count( field ) )
 	);

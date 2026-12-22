@@ -15,8 +15,9 @@ const UNSAVED = 'You have unsaved changes. The preview shows what is saved.';
  *
  * @param {string} [date]    The saved date, or none.
  * @param {string} [refusal] The refusal's markup, or none.
+ * @param {string} [said]    What the server already says beside Save, after a refusal.
  */
-function open( date = '', refusal = '' ) {
+function open( date = '', refusal = '', said = '' ) {
 	document.body.innerHTML = `
 		<form data-corex-messages>
 			<textarea id="message">Saved</textarea>
@@ -27,7 +28,7 @@ function open( date = '', refusal = '' ) {
 				<button type="button" hidden data-corex-clear>Clear</button>
 			</div>
 			${ refusal }
-			<p role="status" data-corex-unsaved="${ UNSAVED }"></p>
+			<p role="status" data-corex-unsaved="${ UNSAVED }">${ said }</p>
 		</form>`;
 
 	new Function( fs.readFileSync( SCRIPT, 'utf8' ) )();
@@ -43,6 +44,13 @@ function type( id, value ) {
 	const field = document.getElementById( id );
 	field.value = value;
 	field.dispatchEvent( new window.Event( 'input', { bubbles: true } ) );
+}
+
+/** Leave the page, and answer whether the browser would ask first. */
+function leaving() {
+	return ! window.dispatchEvent(
+		new window.Event( 'beforeunload', { cancelable: true } )
+	);
 }
 
 const clearButton = () => document.querySelector( '[data-corex-clear]' );
@@ -105,5 +113,33 @@ describe( 'the messages for visitors form', () => {
 		);
 
 		expect( document.activeElement.id ).toBe( 'refusal' );
+	} );
+
+	it( 'FR-007: asks before leaving with something typed, and not before', () => {
+		open();
+		expect( leaving() ).toBe( false );
+
+		type( 'message', 'New words' );
+
+		expect( leaving() ).toBe( true );
+	} );
+
+	it( 'FR-007: asks before leaving a refused save, which nothing kept', () => {
+		open( '', '', UNSAVED );
+
+		expect( leaving() ).toBe( true );
+	} );
+
+	it( 'FR-007: does not ask when this form is what leaves, until the person comes back', () => {
+		open();
+		type( 'message', 'New words' );
+
+		document
+			.querySelector( 'form' )
+			.dispatchEvent( new window.Event( 'submit' ) );
+		expect( leaving() ).toBe( false );
+
+		window.dispatchEvent( new window.Event( 'pageshow' ) );
+		expect( leaving() ).toBe( true );
 	} );
 } );

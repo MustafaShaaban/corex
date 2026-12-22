@@ -923,12 +923,15 @@ Modes that do what they say (spec 124, revamp release R3.8, slices 1 to 10; DECI
 - **What visitors read in Maintenance and in Forms paused is yours to write** (spec 124 slice 9, FR-007, FR-008; design
   approved 2026-12-22). A "Messages for visitors" card under the mode cards takes, for each of the two modes, one
   message per language of the site (up to 300 characters) and an optional time the site will be back. The maintenance
-  page shows the site's name, every language and the brand's email address; a paused form and a refused submission show
-  the message in the visitor's language. An empty message shows CoreX's own words. `Retry-After` follows the time in
-  both modes. The form works with scripts off, and a refused save keeps everything typed.
+  page shows the site's name, every language and the brand's email address; a paused form shows the message in the
+  language of its page, and a refused submission in the language of the request. An empty message shows CoreX's own
+  words. `Retry-After` follows the time in both modes, and a time that has passed is cleared when its mode is turned on.
+  The form works with scripts off, and a refused save keeps everything typed. A save writes only what the person
+  changed, and says so before it replaces what somebody else saved meanwhile.
 - **The maintenance page has a preview, and a site can bring its own** (spec 124 slice 9, FR-009, FR-010). The preview
   shows people who manage operations what a visitor would get, in any mode. A readable `wp-content/maintenance.php`
-  replaces CoreX's page; CoreX sends the 503, `Retry-After` and no-cache headers first.
+  replaces CoreX's page; CoreX sends the 503, `Retry-After` and no-cache headers first, without the message and time
+  saved for its own page.
 - **The Login Protection tab has its three switches, and Release buttons** (spec 124 slice 10, FR-013, FR-015, FR-016).
   A card says how sign-in is protected now, from what is saved; the form says when it has unsaved changes, warns
   before a save hides `wp-login.php`, says when a login address is public because the admin is not hidden, and lists a

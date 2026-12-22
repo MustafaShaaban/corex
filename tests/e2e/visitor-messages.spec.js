@@ -206,7 +206,12 @@ for ( const mode of [ 'maintenance', 'forms-paused' ] ) {
 			)
 		).toBeVisible();
 		await page.getByRole( 'button', { name: 'Save messages' } ).click();
-		await expect( page.getByText( 'Messages saved.' ) ).toBeVisible();
+		await expect( page.getByText( 'Messages saved.' ) ).toBeInViewport( {
+			ratio: 1,
+		} );
+		await expect(
+			page.locator( CARD ).getByText( 'Messages for visitors' )
+		).toBeInViewport( { ratio: 1 } );
 		await expect( fields.locator( 'textarea' ) ).toHaveValue(
 			MESSAGE[ mode ]
 		);
@@ -265,6 +270,135 @@ test( 'FR-007: a message that is too long is refused with everything typed, and 
 	expect( storedMessages() ).toBeNull();
 	await expectNoViolations( page, CARD );
 } );
+
+for ( const width of [ 1280, 700 ] ) {
+	test( `FR-007: the refusal and what its link leads to stand clear of the admin bar (${ width }px)`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 500 } );
+		await page.goto( SCREEN );
+		const field = part( page, 'maintenance' ).locator( 'textarea' );
+		await field.fill( 'a'.repeat( 301 ) );
+		await page.getByRole( 'button', { name: 'Save messages' } ).click();
+
+		const alert = page.locator( `${ CARD } [role="alert"]` );
+		await expect( alert ).toBeFocused();
+		const bar = await page.locator( '#wpadminbar' ).boundingBox();
+		const barEnd = bar.y + bar.height;
+		// The ring is 3px wide, 2px outside the box.
+		expect( ( await alert.boundingBox() ).y - 5 ).toBeGreaterThanOrEqual(
+			barEnd
+		);
+
+		await page.evaluate( () =>
+			window.scrollTo( 0, document.body.scrollHeight )
+		);
+		await alert
+			.getByRole( 'link', { name: 'Maintenance page' } )
+			.evaluate( ( link ) => link.click() );
+		await expect( field ).toBeFocused();
+		const label = part( page, 'maintenance' ).locator( 'label' ).first();
+		expect( ( await label.boundingBox() ).y ).toBeGreaterThanOrEqual(
+			barEnd
+		);
+	} );
+}
+
+test( 'FR-007: what somebody else saved meanwhile is said, and replaced only by a second save', async ( {
+	page,
+} ) => {
+	setMode( 'production' );
+	await page.goto( SCREEN );
+	await part( page, 'maintenance' )
+		.locator( 'textarea' )
+		.fill( MESSAGE.maintenance );
+	ask( `
+update_option('corex_visitor_messages', [
+    'maintenance' => ['messages' => ['en-US' => 'Back at noon.']],
+    'forms-paused' => ['messages' => ['en-US' => 'Call us instead.']],
+], false);
+echo '1';` );
+	await page.getByRole( 'button', { name: 'Save messages' } ).click();
+
+	const field = part( page, 'maintenance' ).locator( 'textarea' );
+	await expect( field ).toHaveValue( MESSAGE.maintenance );
+	await expect( field ).toHaveAccessibleDescription(
+		/^This was changed while you had the page open\. It now says: “Back at noon\.”\. Save again to replace it\./
+	);
+	expect( storedMessages().maintenance.messages[ 'en-US' ] ).toBe(
+		'Back at noon.'
+	);
+
+	await page.getByRole( 'button', { name: 'Save messages' } ).click();
+	await expect( page.getByText( 'Messages saved.' ) ).toBeVisible();
+	expect( storedMessages().maintenance.messages[ 'en-US' ] ).toBe(
+		MESSAGE.maintenance
+	);
+	expect( storedMessages()[ 'forms-paused' ].messages[ 'en-US' ] ).toBe(
+		'Call us instead.'
+	);
+} );
+
+test( 'FR-007: applying a mode asks before it leaves messages that are not saved', async ( {
+	page,
+} ) => {
+	setMode( 'production' );
+	await page.goto( SCREEN );
+	const field = part( page, 'maintenance' ).locator( 'textarea' );
+	await field.fill( MESSAGE.maintenance );
+	await page.locator( 'input[type=radio][value=development]' ).check( {
+		force: true,
+	} );
+	const apply = page.locator( '[data-corex-mode-apply]' );
+	await expect( apply ).toHaveAttribute( 'aria-disabled', 'false' );
+
+	const asked = page.waitForEvent( 'dialog' );
+	const pressed = apply.click( { noWaitAfter: true } );
+	const dialog = await asked;
+	expect( dialog.type() ).toBe( 'beforeunload' );
+	await dialog.dismiss();
+	await pressed;
+
+	await expect( field ).toHaveValue( MESSAGE.maintenance );
+	await expect( apply ).toHaveAttribute( 'aria-busy', 'false' );
+	expect(
+		ask( "echo wp_json_encode(get_option('corex_operations_mode'));" )
+	).toBe( 'production' );
+} );
+
+test( 'FR-007: a visitor reads the line breaks of the paused notice as they were typed', async ( {
+	browser,
+} ) => {
+	setMode( 'forms-paused' );
+	ask( `
+update_option('corex_visitor_messages', ['forms-paused' => ['messages' => ['en-US' => "Closed today.\\nCall us."]]], false);
+echo '1';` );
+	const reader = await visitor( browser );
+	await reader.goto( fixture.link );
+	const message = reader.getByText( 'Closed today.' );
+	expect( await message.evaluate( ( line ) => line.innerText ) ).toBe(
+		'Closed today.\nCall us.'
+	);
+	await reader.context().close();
+} );
+
+for ( const width of [ 1280, 375 ] ) {
+	test( `FR-007: a short maintenance page does not scroll (${ width }px)`, async ( {
+		browser,
+	} ) => {
+		setMode( 'maintenance' );
+		const reader = await visitor( browser, {
+			viewport: { width, height: 800 },
+		} );
+		await reader.goto( '/' );
+		expect(
+			await reader.evaluate(
+				() => document.documentElement.scrollHeight - window.innerHeight
+			)
+		).toBeLessThanOrEqual( 0 );
+		await reader.context().close();
+	} );
+}
 
 test( 'FR-007: Clear empties the date and the time, and is offered only while there is one', async ( {
 	page,

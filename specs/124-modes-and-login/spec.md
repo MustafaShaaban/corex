@@ -342,13 +342,16 @@ Production: gone, and Settings > Reading unchanged.
   characters and one "Back by" date and time (site time zone) for Maintenance, and the same for Forms paused; a time in
   the past or a message over the limit MUST be refused with the reason and nothing saved.
   *Amended 2026-12-22 (slice 9, #776):* a date without a time, or a time without a date, is refused too. A time already
-  saved may stay after it has passed, so the message can still be changed. The limit counts characters, not bytes.
+  saved may stay after it has passed, so the message can still be changed. The limit counts characters, not bytes. A save
+  MUST write only what the person changed, and MUST refuse once, naming what is stored now, when somebody else changed the
+  same thing while the page was open.
 - **FR-008**: The maintenance page MUST show the message (or the default), the back-by time in the site's format, the
   Brand contact email when set; `Retry-After` MUST be the seconds until the back-by time (at least 60), 600 once it has
   passed (with "taking longer than planned"), and 3600 with no time.
   *Amended 2026-12-22 (slice 9, #776):* each mode has its own back-by time, so its own `Retry-After`. The page shows
   every language of the site, the main one first. CoreX's own words are shown in a language only when WordPress can speak
-  it; a second language it cannot speak shows the owner's message alone, or is left out.
+  it; a second language it cannot speak shows the owner's message alone, or is left out. Turning a mode on MUST clear its
+  back-by time when that has already passed.
 - **FR-009**: A `wp-content/maintenance.php` that CoreX did not write MUST be what visitors get in Maintenance, and the
   card MUST say the site's own file is in use and the fields do not apply.
 - **FR-010**: "Preview the maintenance page" MUST open the page as a visitor gets it without changing the mode, for

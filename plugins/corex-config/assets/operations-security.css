@@ -1183,7 +1183,7 @@
 
 .corex-admin .corex-mode__msgs {
 	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
+	grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
 	gap: var(--corex-admin-space-md);
 }
 
@@ -1201,8 +1201,6 @@
 
 .corex-admin .corex-mode__field textarea {
 	inline-size: 100%;
-	border-color: var(--corex-admin-border-strong);
-	line-height: var(--corex-admin-line-normal);
 	resize: vertical;
 }
 
@@ -1220,12 +1218,11 @@
 .corex-admin .corex-mode__when input {
 	block-size: var(--corex-admin-touch-target);
 	margin: 0;
-	padding: 0 var(--corex-admin-space-sm);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
-	border-radius: var(--corex-admin-radius-sm);
-	background: var(--corex-admin-surface);
-	color: inherit;
-	font: inherit;
+}
+
+/* WordPress gives a button a margin under it at phone width. */
+.corex-admin [data-corex-messages] .button {
+	margin: 0;
 }
 
 .corex-admin .corex-mode__when .button {
@@ -1240,8 +1237,23 @@
 	border-color: var(--corex-admin-error);
 }
 
-.corex-admin .corex-mode__field [aria-invalid="true"]:not(:focus) {
-	box-shadow: 0 0 0 var(--corex-admin-border-width) var(--corex-admin-error);
+/* Its edge keeps the error's colour, so focus is a ring outside it. */
+.corex-admin .corex-mode__field [aria-invalid="true"]:focus {
+	border-color: var(--corex-admin-error);
+	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
+	outline-offset: var(--corex-admin-focus-offset);
+	box-shadow: none;
+}
+
+/* What an address or a link lands on, clear of the line above it or its
+   ring. */
+.corex-admin #corex-messages-title,
+.corex-admin .corex-mode__field :is(textarea, input) {
+	scroll-margin-block-start: var(--corex-admin-space-xl);
+}
+
+.corex-admin #corex-messages-refusal {
+	scroll-margin-block-start: var(--corex-admin-space-md);
 }
 
 .corex-admin .corex-mode__error {
@@ -1262,9 +1274,20 @@
 	margin-inline-end: auto;
 }
 
-.corex-admin .corex-mode__box.is-info {
-	border-color: var(--corex-admin-info);
-	background: var(--corex-admin-info-soft);
+/* Out of the row while it says nothing, so it leaves no gap, and still in the
+   page, so it is read out when it speaks. */
+.corex-admin .corex-mode__save .corex-mode__help:empty {
+	position: absolute;
+}
+
+.corex-admin .corex-mode__box.is-neutral {
+	border-color: var(--corex-admin-border-strong);
+	background: var(--corex-admin-surface-alt);
+}
+
+.corex-admin .corex-mode__copy {
+	white-space: pre-line;
+	overflow-wrap: anywhere;
 }
 
 /* Only a form its script took over hides the modes not being considered: with
@@ -1284,10 +1307,6 @@
 @media (max-width: 782px) { /* corex-token-allow: WordPress admin breakpoint */
 
 	.corex-admin .corex-mode__cards {
-		grid-template-columns: minmax(0, 1fr);
-	}
-
-	.corex-admin .corex-mode__msgs {
 		grid-template-columns: minmax(0, 1fr);
 	}
 

@@ -486,8 +486,12 @@ final class ConfigServiceProvider extends ServiceProvider
         $this->container->singleton(
             \Corex\Http\VisitorMessages::class,
             static fn (ContainerInterface $c): \Corex\Http\VisitorMessages => new \Corex\Http\VisitorMessages(
+                // A site with its own maintenance page hides the Maintenance message and its time, so
+                // they go out nowhere: not in Retry-After, not in a refused submission.
                 static fn (string $mode): \Corex\Http\VisitorMessage =>
-                    $c->get(\Corex\Config\VisitorMessages\VisitorMessageStore::class)->for($mode),
+                    $mode === \Corex\Http\PublicSubmissionPause::MAINTENANCE && $c->get(\Corex\Config\VisitorMessages\OwnMaintenancePage::class)->exists()
+                        ? new \Corex\Http\VisitorMessage()
+                        : $c->get(\Corex\Config\VisitorMessages\VisitorMessageStore::class)->for($mode),
             ),
         );
         $this->container->singleton(\Corex\Config\VisitorMessages\VisitorMessagesController::class);
@@ -1372,6 +1376,12 @@ final class ConfigServiceProvider extends ServiceProvider
         // Spec 124: Development and Staging say noindex (FR-002); a mode change clears page caches (FR-004b).
         $this->container->make(\Corex\Config\Operations\ModeRobots::class)->register();
         $this->container->make(\Corex\Config\Operations\PageCachePurge::class)->register();
+        // Spec 124 (FR-008): a back-by time already past is cleared when its mode is turned on, from
+        // the screen, the wizard and the command line, and before the page caches are.
+        add_action('corex_operations_mode_changed', function (string $from, string $to, int $userId): void {
+            $this->container->make(\Corex\Config\VisitorMessages\VisitorMessagesService::class)
+                ->clearPassedTime($to, $userId, new \DateTimeImmutable('now'));
+        }, \Corex\Config\Operations\PageCachePurge::PRIORITY - 1, 3);
         // The default page is registered in every mode, so it can be designed in the Site Editor
         // before the site is put into Coming soon. The guard acts only while it is.
         $this->container->make(\Corex\Config\Operations\ComingSoonTemplate::class)->register();

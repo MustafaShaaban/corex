@@ -34,20 +34,28 @@ final readonly class VisitorMessage
      */
     public function in(string $tag): string
     {
-        $messages = array_change_key_case($this->messages);
-        $tag      = strtolower($tag);
+        $stored = $this->tagFor($tag);
 
-        if (isset($messages[$tag])) {
-            return trim($messages[$tag]);
-        }
+        return $stored === null ? '' : trim($this->messages[$stored]);
+    }
 
-        foreach ($messages as $stored => $message) {
-            if (self::language((string) $stored) === self::language($tag) && trim($message) !== '') {
-                return trim($message);
+    /** The stored tag whose message a reader of this language gets, or null for CoreX's own words. */
+    public function tagFor(string $tag): ?string
+    {
+        $tags = array_map(strval(...), array_keys($this->messages));
+        foreach ($tags as $stored) {
+            if (strcasecmp($stored, $tag) === 0) {
+                return $stored;
             }
         }
 
-        return '';
+        foreach ($tags as $stored) {
+            if (self::language($stored) === self::language($tag) && trim($this->messages[$stored]) !== '') {
+                return $stored;
+            }
+        }
+
+        return null;
     }
 
     /** The language of a tag without its place or script: `en` for `en-US`. */

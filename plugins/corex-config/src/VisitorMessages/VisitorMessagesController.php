@@ -66,7 +66,7 @@ final class VisitorMessagesController
             'corex_status'       => self::SAVED,
             'corex_cache'        => implode(',', $outcome->clearing['asked'] ?? []),
             'corex_cache_failed' => implode(',', $outcome->clearing['failed'] ?? []),
-        ]), admin_url('admin.php')));
+        ]), admin_url('admin.php')) . '#' . VisitorMessagesCard::HEADING_ID);
         exit;
     }
 
@@ -81,26 +81,28 @@ final class VisitorMessagesController
                 continue;
             }
 
-            $texts         = is_array($posted[$mode]['text'] ?? null) ? $posted[$mode]['text'] : [];
+            $fields        = $posted[$mode];
             $drafts[$mode] = new MessageDraft(
-                array_map($this->typed(...), $texts),
-                $this->typed($posted[$mode]['date'] ?? ''),
-                $this->typed($posted[$mode]['time'] ?? ''),
+                $this->typedEach($fields['text'] ?? null),
+                $this->typed($fields['date'] ?? ''),
+                $this->typed($fields['time'] ?? ''),
+                $this->typedEach($fields['drawn'] ?? null),
+                $this->typed($fields['drawn_when'] ?? ''),
             );
         }
 
         return $drafts;
     }
 
-    /**
-     * Plain text exactly as typed: it is escaped wherever it is shown, so a sentence with `<` or `%`
-     * in it stays that sentence. Only what no field can show goes: broken UTF-8, control characters.
-     */
+    /** @return array<string,string> language tag => value */
+    private function typedEach(mixed $values): array
+    {
+        return is_array($values) ? array_map($this->typed(...), array_filter($values, is_string(...), ARRAY_FILTER_USE_KEY)) : [];
+    }
+
     private function typed(mixed $value): string
     {
-        $text = is_string($value) ? str_replace(["\r\n", "\r"], "\n", wp_check_invalid_utf8($value)) : '';
-
-        return trim((string) preg_replace('/[^\P{Cc}\n\t]/u', '', $text));
+        return is_string($value) ? MessageDraft::plain($value) : '';
     }
 
     private function deny(): never

@@ -45,3 +45,11 @@ it('FR-007: speaks a language with the installed locale of it, and the main one 
 
     expect($locales)->toBe(['en_GB', 'fr_FR', 'pt_BR']);
 });
+
+it('FR-007: names two offered variants of one language in full, and any other by its language', function () {
+    Fixtures::site();
+
+    $names = array_map(static fn ($language): string => $language->name, Fixtures::languages('pt-BR', 'pt-PT', 'ar-EG')->all());
+
+    expect($names)->toBe(['Portuguese (Brazil)', 'Portuguese (Portugal)', 'Arabic']);
+})->skip(! extension_loaded('intl'), 'The names come from the intl extension.');

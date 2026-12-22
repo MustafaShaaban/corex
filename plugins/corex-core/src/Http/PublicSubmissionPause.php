@@ -26,9 +26,10 @@ use DateTimeImmutable;
  * The mode is read from its option, as {@see SiteEnvironment} reads it: both closing modes are
  * visitor modes, which no lock takes away, so the stored value is the mode in force.
  *
- * What a visitor is told is the owner's message for the mode in the visitor's language when one is
- * set ({@see VisitorMessages}, FR-007), else CoreX's own, so the refusal and the paused panel of a
- * flow block (FR-021) say the same words.
+ * What a visitor is told is the owner's message for the mode in the language of the request when one
+ * is set ({@see VisitorMessages}, FR-007), else CoreX's own. The paused panel of a flow block (FR-021)
+ * is drawn with its page and speaks the page's language; a refusal answers a request of its own, which
+ * on a site of several languages may be in another one.
  */
 final class PublicSubmissionPause
 {
