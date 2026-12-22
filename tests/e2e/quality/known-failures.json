@@ -1595,6 +1595,15 @@
 			"note": "still expanded after Escape"
 		},
 		{
+			"check": "keyboard",
+			"rule": "no-focus-indicator",
+			"screen": "corex-submissions",
+			"signature": "button[type=button].corex-inbox__row-button",
+			"since": "2026-10-22",
+			"story": "US-NFR-03",
+			"note": "\"Fixture 3fixture3@example.com\": the ring is drawn on the whole row, which this check does not read"
+		},
+		{
 			"check": "phone",
 			"rule": "text-cut-off-at-200",
 			"screen": "*",
@@ -1611,6 +1620,15 @@
 			"since": "2026-10-22",
 			"story": "US-NFR-04",
 			"note": "646px wide at 375px"
+		},
+		{
+			"check": "phone",
+			"rule": "touch-target-under-44",
+			"screen": "corex-submissions",
+			"signature": "button[type=button].corex-inbox__row-button",
+			"since": "2026-10-22",
+			"story": "US-NFR-04",
+			"note": "\"Fixture 3fixture3@example.com\" is 192x35: the whole row, 60px high, is the target, which this check does not read"
 		},
 		{
 			"check": "phone",
