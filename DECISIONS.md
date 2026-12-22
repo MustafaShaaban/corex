@@ -24765,3 +24765,22 @@ planning session; the heading's look waits for the owner (149-D4).
 
 *Not chosen.* A year block inside each item: it would stand in a column of the grid and repeat in the list's semantics. One
 Query Loop per year: a new year would need an editor, and paging would break.
+
+## #799 -- The page cache follows the records: CoreX remembers which pages list them and clears only those
+
+**Date:** 2026-12-23. **Spec:** 156 (new; G-063). **Decided:** by the waves 2 and 3 planning session.
+
+- **The cache plugins do not cover it.** Read in the source of all six on 2026-12-23: each clears a record's own page and most
+  its archives; four do next to nothing for a type that is not public; none knows that a page holds a list, except LiteSpeed for
+  records with a page; none knows a date.
+- **CoreX remembers which addresses show which post types,** written when a page is drawn, and only while a cache plugin or a
+  listener is there. A record that changes clears those addresses, once per request.
+- **More than 100 addresses means the whole cache, once.** A list in a footer is on every page, and asking page by page is slower
+  and no more exact.
+- **A daily run after midnight, in the site's time zone,** clears date lists only when a record's last day has ended.
+- **A spec of its own, 156, in `v0.51.0`.** Spec 149 has ten slices already, and this serves every list, old and new. Its second
+  slice goes with the tag that carries spec 149's status filter.
+
+*Not chosen.* Clearing everything on each save: a busy editor would leave the site without a cache. Searching the content of all
+pages for a list on each save: it misses lists in templates and patterns, and costs most on the largest sites. A script that
+corrects the dates in the browser: the page would still be wrong with scripts off and for a search engine.
