@@ -329,7 +329,9 @@ to the wave's own entry when it is tagged from `release/gap-line`.
 - **Gap programme, wave 1.**
   - **The header's files in parts (DECISIONS #792).** Muva and Perego (standalone themes) and Mizzey: nothing changes and
     there is no upgrade step. A child of the CoreX theme that ships its own `assets/css/corex-navigation.css` or
-    `assets/js/corex-navigation.js` keeps exactly that file, and the parent's parts of that kind are not added to it.
+    `assets/js/corex-navigation.js` keeps exactly that file, and the parent's parts of that kind are not added to it. If
+    that file imports the parent's, import the parts too. A child that adds CSS to the `corex-navigation` handle, or
+    prints the header's wrapper from PHP, reads "Conditional loading" in the navigation docs first.
   - **Social share's hidden buttons.** Muva and Perego, where a page shows social share: a visitor without
     scripts, or on a browser that cannot share, no longer sees a button that does nothing. Nothing else changes
     and there is no upgrade step. Mizzey is not on this line.

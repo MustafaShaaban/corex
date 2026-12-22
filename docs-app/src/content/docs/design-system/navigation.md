@@ -102,6 +102,15 @@ Where WordPress loads every block's style, every part's stylesheet loads too. A 
 by shipping its own at the same path. One that ships its own `corex-navigation.css` or `corex-navigation.js` owns the
 whole of it, so the parent's parts are not added to it; a part the child ships itself still loads.
 
+Three things to know when a child theme changes the header:
+
+- **Put overriding rules in the child's own stylesheet, enqueued on `wp_enqueue_scripts`, or ship the part's file.** CSS
+  attached to the main file, with `wp_add_inline_style( 'corex-navigation', … )` or as a block style that depends on it,
+  prints before the parts, so a part's rule of the same specificity wins.
+- **A child's `corex-navigation.css` that imports the parent's gets the main rules only.** Import the parts it needs too.
+- **Put the header's classes on a block.** The parts are chosen from the blocks' rendered markup, so a class on a wrapper
+  that a PHP template prints itself loads nothing.
+
 ## RTL
 
 All layout uses logical properties, so headers, drawers, mega panels, and footers mirror correctly in RTL, reusing

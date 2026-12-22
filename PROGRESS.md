@@ -53,6 +53,11 @@ The lanes meet at a `main` that can be tagged: then a wave ships from `main` and
 settle before `v0.49.0`: spec 136's hero uses spec 134's band tokens, which `release/gap-line` does not carry. A lane
 that needs a file of another lane agrees it with that lane first; the front-end size budget is one such case.
 
+**The header's page weight, 2026-12-22 (#564, DECISIONS #792).** The header's stylesheet and script are a main file and
+five parts, loaded by what the page's markup holds, so a plain page went from 39,267 to 14,745 bytes of CoreX CSS and
+JavaScript. A slice that adds header rules puts them in the part they belong to, or a new one, never in the main file
+unless every header needs them. It changes spec 137's files, so `release/gap-line` takes it with spec 137.
+
 **Dependency advisories, 2026-12-22 (DECISIONS #749).** Six more turned "Validate dependency advisories" red: `fpdi` and
 `phpdotenv` (two each, both ship to sites), `semver` and `parse5` (build and test tooling). All closed with patched
 releases; the policy file holds no exception. Branch `fix/dependency-advisories-2026-12-22`.
