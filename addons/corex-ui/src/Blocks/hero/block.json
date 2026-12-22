@@ -5,7 +5,7 @@
 	"title": "Corex Hero",
 	"category": "corex",
 	"icon": "cover-image",
-	"description": "A page hero — eyebrow, heading, subheadline, a button, and an optional background image (dynamic, edited inline).",
+	"description": "A page hero: eyebrow, heading, subheadline, one or two actions, and an optional picture behind the text or beside it.",
 	"textdomain": "corex",
 	"attributes": {
 		"eyebrow": { "type": "string", "default": "" },
@@ -14,8 +14,15 @@
 		"level": { "type": "number", "default": 2 },
 		"ctaText": { "type": "string", "default": "" },
 		"ctaUrl": { "type": "string", "default": "" },
-		"image": { "type": "object", "default": {} }
+		"image": { "type": "object", "default": {} },
+		"layout": { "type": "string", "enum": ["centered", "split"], "default": "centered" },
+		"textAlign": { "type": "string", "enum": ["center", "start"], "default": "center" },
+		"scrim": { "type": "string", "enum": ["none", "light", "medium", "strong"], "default": "none" },
+		"secondStyle": { "type": "string", "enum": ["none", "outline", "link"], "default": "none" },
+		"secondText": { "type": "string", "default": "" },
+		"secondUrl": { "type": "string", "default": "" }
 	},
+	"allowedBlocks": [],
 	"supports": {
 		"html": false,
 		"anchor": true,

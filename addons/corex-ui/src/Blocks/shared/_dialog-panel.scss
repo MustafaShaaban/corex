@@ -1,12 +1,5 @@
-// The CoreX theme's lengths, for a theme that has none of them.
-$space-20: var(--wp--preset--spacing--20, 0.5rem); // corex-token-allow: fallback only
-$space-25: var(--wp--preset--spacing--25, 0.75rem); // corex-token-allow: fallback only
-$space-30: var(--wp--preset--spacing--30, 1rem); // corex-token-allow: fallback only
-$space-40: var(--wp--preset--spacing--40, 1.5rem); // corex-token-allow: fallback only
-$space-60: var(--wp--preset--spacing--60, 3rem); // corex-token-allow: fallback only
-$focus-width: var(--wp--custom--focus--width, 2px); // corex-token-allow: fallback only
-$focus-color: var(--wp--custom--focus--color, currentcolor);
-$focus-ring: $focus-width solid $focus-color;
+@use "own-ground" as *;
+@forward "own-ground";
 
 // In the page and not over it: where the block is, at the start of the line and
 // as tall as what it holds. A closed dialog is `display: none` by the browser's
@@ -20,13 +13,6 @@ $focus-ring: $focus-width solid $focus-color;
 	max-block-size: none;
 	margin-inline: 0;
 }
-
-// The class of a block an editor chose heading or link colours for.
-$elements: "[class*='wp-elements-']";
-
-// A link that is not a button. A button's text goes with its own ground.
-$button: ".wp-element-button, .wp-block-button__link, [class*='corex-']";
-$link: "a:where(:not(#{$button}))";
 
 // What stands in a dialog's body and not inside `$edge` there. A dialog can
 // hold another of its kind: what stands in that one is read from its own body.

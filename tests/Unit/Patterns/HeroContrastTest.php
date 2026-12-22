@@ -148,6 +148,32 @@ it('draws the call to action on brass with graphite text and a graphite button',
         ->and(relativeLuminance((string) $drawn['button']))->toBeLessThan(0.02);
 })->with(['light' => 'theme.json', 'dark' => 'styles/dark.json']);
 
+/** A colour with the band laid over it at a scrim's strength, as a browser mixes them. */
+function underScrim(string $behind, string $band, float $strength): string
+{
+    return '#' . implode('', array_map(
+        static fn (string $under, string $over): string => sprintf('%02x', (int) round(
+            hexdec($over) * $strength + hexdec($under) * (1 - $strength),
+        )),
+        str_split(ltrim($behind, '#'), 2),
+        str_split(ltrim($band, '#'), 2),
+    ));
+}
+
+// Spec 136, FR-054, US-BLK-15 (design D-3): under every scrim the hero's words hold 4.5:1, and the edge of its brass
+// button and of the focus ring 3:1, whatever the picture is. White is the hardest.
+it('spec 136, FR-054: a hero under each scrim reads over every picture', function (string $paletteFile, string $scrim, string $picture) {
+    $palette = themePalette($paletteFile);
+    $strength = (float) json_decode((string) file_get_contents(dirname(__DIR__, 3) . '/theme/theme.json'), true)['settings']['custom']['scrim'][$scrim];
+    $ground = underScrim($picture, $palette['custom.band'], $strength);
+
+    expect(contrastOf($palette['custom.bandInk'], $ground))->toBeGreaterThanOrEqual(4.5)
+        ->and(contrastOf($palette['custom.bandLink'], $ground))->toBeGreaterThanOrEqual(4.5)
+        ->and(contrastOf($palette['custom.bandAccent'], $ground))->toBeGreaterThanOrEqual(3.0);
+})->with(['light' => 'theme.json', 'dark' => 'styles/dark.json'])
+    ->with(['light', 'medium', 'strong'])
+    ->with(['white' => '#ffffff', 'mid grey' => '#808080', 'black' => '#000000', 'yellow' => '#ffff00']);
+
 // FR-015, constitution IX: under a theme with the CoreX roles and no band tokens each pattern draws its old colours.
 it('draws each pattern as it did before under a theme with the CoreX roles and no band tokens', function (string $pattern, array $before) {
     $palette = rolesPalette();

@@ -13,89 +13,187 @@ defined('ABSPATH') || exit;
 use Corex\Blocks\BlockRenderer;
 
 /**
- * Renders a page hero — an optional eyebrow, a prominent heading, a subheadline, an optional
- * call-to-action button, and an optional background image. Text fields are edited inline with
- * RichText (spec 029) so they may carry safe inline HTML (wp_kses_post); the CTA renders only
- * when both its text and URL are set. An empty title renders nothing (graceful default).
+ * Renders a page hero: an optional eyebrow, a prominent heading, a subheadline, one or two actions and an optional
+ * picture. Text fields are edited inline with RichText (spec 029) so they may carry safe inline HTML
+ * (wp_kses_post). With no title and nothing in its slot it renders nothing.
+ *
+ * Spec 136 slice 9a (User Story 7, FR-050 to FR-054, FR-057; designs D-3 and D-3a) gives it settings, each with
+ * today's drawing as its default: the picture beside the text (Split) and not behind it, the text at the start of
+ * the line, a scrim over the picture, a second action, and a slot that holds a site's own blocks in place of the
+ * title and the subheadline. A hero that uses one takes the visitor kit's look, by the class `corex-hero--kit`;
+ * one that uses none prints the markup it always did.
+ *
+ * Under a scrim the hero is the dark band, by the class and the sheet a Group has for it ({@see BlockStyles}), so
+ * the text, the actions and what the slot holds take the band's colours. The style sheet has a plain pair of
+ * colours for a theme that cannot draw the bands.
  */
 final class HeroRenderer implements BlockRenderer
 {
+    private const SCRIMS = ['light', 'medium', 'strong'];
+
+    /** What the second action can be, and the classes of each: the kit's outline button, and its text link. */
+    private const SECOND_ACTIONS = [
+        'outline' => 'wp-element-button is-style-corex-secondary corex-hero__second',
+        'link'    => 'corex-hero__link',
+    ];
+
+    public function __construct(
+        private readonly HeroImage $image,
+        private readonly InnerContent $inner,
+        private readonly BlockStyles $styles,
+    ) {
+    }
+
     /**
      * @param array<string,mixed> $attributes
      */
     public function render(array $attributes, string $content, object $block): string
     {
-        $title = trim((string) ($attributes['title'] ?? ''));
+        $slot  = $this->slot($content, $block);
+        $words = $slot === '' ? $this->headline($attributes) : $slot;
+
+        if ($words === '') {
+            return '';
+        }
+
+        $image   = $attributes['image'] ?? null;
+        $isSplit = ($attributes['layout'] ?? '') === 'split';
+        $isStart = ! $isSplit && ($attributes['textAlign'] ?? '') === 'start';
+        $scrim   = $isSplit ? '' : $this->scrim($attributes, $image);
+        $second  = $this->choice($attributes['secondStyle'] ?? '', array_keys(self::SECOND_ACTIONS));
+        $isKit   = $isSplit || $isStart || $scrim !== '' || $second !== '' || $slot !== '';
+
+        $text = '<div class="corex-hero__inner">' . $this->eyebrow($attributes) . $words
+            . ($isKit ? $this->actions($attributes, $second) : $this->cta($attributes, 'corex-hero__cta'))
+            . '</div>';
+
+        return sprintf(
+            '<section class="%s">%s</section>',
+            esc_attr(implode(' ', array_filter([
+                'corex-hero',
+                $isKit ? 'corex-hero--kit' : '',
+                $isSplit ? 'corex-hero--split' : '',
+                $isStart ? 'corex-hero--start' : '',
+                $scrim !== '' ? 'corex-hero--scrim' : '',
+                $scrim !== '' && $this->styles->loadBands() ? 'is-style-corex-band-dark' : '',
+            ]))),
+            $isSplit
+                ? '<div class="corex-hero__split">' . $text . $this->frame($image) . '</div>'
+                : $this->image->behind($image) . $this->scrimLayer($scrim) . $text,
+        );
+    }
+
+    /** What the blocks in the slot drew, in its element; '' when they drew nothing (FR-057). */
+    private function slot(string $content, object $block): string
+    {
+        return $this->inner->holdsBlocks($block) && ! $this->inner->isBlank($content)
+            ? '<div class="corex-hero__slot">' . $content . '</div>'
+            : '';
+    }
+
+    /**
+     * The title and the text under it; '' with no title.
+     *
+     * @param array<string,mixed> $attributes
+     */
+    private function headline(array $attributes): string
+    {
+        $title    = trim((string) ($attributes['title'] ?? ''));
+        $subtitle = trim((string) ($attributes['subtitle'] ?? ''));
 
         if ($title === '') {
             return '';
         }
 
-        $eyebrow  = trim((string) ($attributes['eyebrow'] ?? ''));
-        $subtitle = trim((string) ($attributes['subtitle'] ?? ''));
-        $level    = $this->headingLevel($attributes['level'] ?? 2);
+        $html = sprintf(
+            '<h%1$d class="corex-hero__title">%2$s</h%1$d>',
+            $this->headingLevel($attributes['level'] ?? 2),
+            wp_kses_post($title),
+        );
 
-        $html = '<section class="corex-hero">';
-        $html .= $this->backgroundImage($attributes['image'] ?? null);
-        $html .= '<div class="corex-hero__inner">';
-
-        if ($eyebrow !== '') {
-            $html .= sprintf('<p class="corex-hero__eyebrow">%s</p>', wp_kses_post($eyebrow));
-        }
-
-        $html .= sprintf('<h%1$d class="corex-hero__title">%2$s</h%1$d>', $level, wp_kses_post($title));
-
-        if ($subtitle !== '') {
-            $html .= sprintf('<p class="corex-hero__subtitle">%s</p>', wp_kses_post($subtitle));
-        }
-
-        $html .= $this->cta($attributes);
-
-        return $html . '</div></section>';
+        return $subtitle === ''
+            ? $html
+            : $html . sprintf('<p class="corex-hero__subtitle">%s</p>', wp_kses_post($subtitle));
     }
 
     /**
      * @param array<string,mixed> $attributes
      */
-    private function cta(array $attributes): string
+    private function eyebrow(array $attributes): string
     {
-        $text = trim((string) ($attributes['ctaText'] ?? ''));
-        $url  = trim((string) ($attributes['ctaUrl'] ?? ''));
+        $eyebrow = trim((string) ($attributes['eyebrow'] ?? ''));
 
-        if ($text === '' || $url === '') {
-            return '';
-        }
-
-        return sprintf('<a class="corex-hero__cta" href="%s">%s</a>', esc_url($url), wp_kses_post($text));
+        return $eyebrow === '' ? '' : sprintf('<p class="corex-hero__eyebrow">%s</p>', wp_kses_post($eyebrow));
     }
 
     /**
-     * @param mixed $image the media attribute ({url, alt})
+     * The row of actions of a hero with the kit's look; '' when neither is drawn.
+     *
+     * @param array<string,mixed> $attributes
      */
-    private function backgroundImage(mixed $image): string
+    private function actions(array $attributes, string $second): string
     {
-        $url = is_array($image) ? trim((string) ($image['url'] ?? '')) : '';
+        $actions = $this->cta($attributes, 'wp-element-button corex-hero__cta')
+            . ($second === '' ? '' : $this->link(
+                self::SECOND_ACTIONS[$second],
+                $attributes['secondUrl'] ?? '',
+                esc_html(trim((string) ($attributes['secondText'] ?? ''))),
+            ));
 
-        if ($url === '') {
-            return '';
-        }
+        return $actions === '' ? '' : '<div class="corex-hero__actions">' . $actions . '</div>';
+    }
 
-        $alt = is_array($image) ? (string) ($image['alt'] ?? '') : '';
+    /**
+     * @param array<string,mixed> $attributes
+     */
+    private function cta(array $attributes, string $class): string
+    {
+        $text = trim((string) ($attributes['ctaText'] ?? ''));
 
-        $img = sprintf(
-            '<img class="corex-hero__bg" src="%s" alt="%s" loading="lazy" decoding="async" />',
-            esc_url($url),
-            esc_attr($alt)
-        );
+        return $text === '' ? '' : $this->link($class, $attributes['ctaUrl'] ?? '', wp_kses_post($text));
+    }
 
-        // Opt into optimized <picture> delivery when Corex Media is active (no hard dependency):
-        // it returns this <img> unchanged when there is no gated WebP sibling, and preserves the class.
-        return (string) apply_filters('corex_media_optimize_image', $img, [
-            'url'     => $url,
-            'alt'     => $alt,
-            'class'   => 'corex-hero__bg',
-            'loading' => 'lazy',
-        ]);
+    /** An action; '' unless its words and its address are both set (FR-051). `$words` are safe HTML. */
+    private function link(string $class, mixed $url, string $words): string
+    {
+        $url = trim((string) $url);
+
+        return $url === '' || $words === ''
+            ? ''
+            : sprintf('<a class="%s" href="%s">%s</a>', esc_attr($class), esc_url($url), $words);
+    }
+
+    /** The picture in its frame, beside the text; '' with no picture. */
+    private function frame(mixed $image): string
+    {
+        $picture = $this->image->beside($image);
+
+        return $picture === '' ? '' : '<div class="corex-hero__media">' . $picture . '</div>';
+    }
+
+    /**
+     * How strong the scrim is; '' for none, and with no picture for it to cover (FR-054).
+     *
+     * @param array<string,mixed> $attributes
+     */
+    private function scrim(array $attributes, mixed $image): string
+    {
+        return $this->image->isChosen($image) ? $this->choice($attributes['scrim'] ?? '', self::SCRIMS) : '';
+    }
+
+    private function scrimLayer(string $scrim): string
+    {
+        return $scrim === '' ? '' : sprintf('<div class="corex-hero__scrim corex-hero__scrim--%s"></div>', esc_attr($scrim));
+    }
+
+    /**
+     * A setting's value when it is one of these, '' for any other.
+     *
+     * @param list<string> $known
+     */
+    private function choice(mixed $value, array $known): string
+    {
+        return is_string($value) && in_array($value, $known, true) ? $value : '';
     }
 
     private function headingLevel(mixed $level): int

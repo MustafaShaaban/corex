@@ -31,9 +31,12 @@ final class PictureRenderer
             return '';
         }
 
-        $img  = $this->img($image, $src);
-        $webp = (string) ($image['webp'] ?? '');
+        return $this->around($this->img($image, $src), (string) ($image['webp'] ?? ''));
+    }
 
+    /** An `<img>`, already safe, in a `<picture>` with the address of its WebP; as it came when there is none. */
+    public function around(string $img, string $webp): string
+    {
         if ($webp === '') {
             return $img;
         }

@@ -1,0 +1,93 @@
+[
+	{
+		"name": "Centred over a picture, a medium scrim and a second button",
+		"attributes": {
+			"eyebrow": "Now open source",
+			"title": "Build sites that last",
+			"subtitle": "Edited where it stands.",
+			"level": 1,
+			"ctaText": "Start a project",
+			"ctaUrl": "https://example.test/start",
+			"secondStyle": "outline",
+			"secondText": "See our work",
+			"secondUrl": "https://example.test/work",
+			"scrim": "medium",
+			"image": { "url": "https://example.test/hero.jpg", "alt": "A team" }
+		},
+		"tree": [
+			{ "tag": "section", "classes": [ "corex-hero", "corex-hero--kit", "corex-hero--scrim" ], "children": [
+				{ "tag": "img", "classes": [ "corex-hero__bg" ] },
+				{ "tag": "div", "classes": [ "corex-hero__scrim", "corex-hero__scrim--medium" ] },
+				{ "tag": "div", "classes": [ "corex-hero__inner" ], "children": [
+					{ "tag": "p", "classes": [ "corex-hero__eyebrow" ] },
+					{ "tag": "h1", "classes": [ "corex-hero__title" ] },
+					{ "tag": "p", "classes": [ "corex-hero__subtitle" ] },
+					{ "tag": "div", "classes": [ "corex-hero__actions" ], "children": [
+						{ "tag": "a", "classes": [ "corex-hero__cta" ] },
+						{ "tag": "a", "classes": [ "corex-hero__second" ] }
+					] }
+				] }
+			] }
+		]
+	},
+	{
+		"name": "Text at the start over a picture, with no scrim",
+		"attributes": {
+			"eyebrow": "Now open source",
+			"title": "Build sites that last",
+			"subtitle": "Edited where it stands.",
+			"ctaText": "Start a project",
+			"ctaUrl": "https://example.test/start",
+			"textAlign": "start",
+			"image": { "url": "https://example.test/hero.jpg", "alt": "" }
+		},
+		"tree": [
+			{ "tag": "section", "classes": [ "corex-hero", "corex-hero--kit", "corex-hero--start" ], "children": [
+				{ "tag": "img", "classes": [ "corex-hero__bg" ] },
+				{ "tag": "div", "classes": [ "corex-hero__inner" ], "children": [
+					{ "tag": "p", "classes": [ "corex-hero__eyebrow" ] },
+					{ "tag": "h2", "classes": [ "corex-hero__title" ] },
+					{ "tag": "p", "classes": [ "corex-hero__subtitle" ] },
+					{ "tag": "div", "classes": [ "corex-hero__actions" ], "children": [
+						{ "tag": "a", "classes": [ "corex-hero__cta" ] }
+					] }
+				] }
+			] }
+		]
+	},
+	{
+		"name": "Split, a text link as the second action",
+		"attributes": {
+			"eyebrow": "Now open source",
+			"title": "Build sites that last",
+			"subtitle": "Edited where it stands.",
+			"ctaText": "Start a project",
+			"ctaUrl": "https://example.test/start",
+			"layout": "split",
+			"textAlign": "start",
+			"scrim": "strong",
+			"secondStyle": "link",
+			"secondText": "See our work",
+			"secondUrl": "https://example.test/work",
+			"image": { "url": "https://example.test/hero.jpg", "alt": "A team" }
+		},
+		"tree": [
+			{ "tag": "section", "classes": [ "corex-hero", "corex-hero--kit", "corex-hero--split" ], "children": [
+				{ "tag": "div", "classes": [ "corex-hero__split" ], "children": [
+					{ "tag": "div", "classes": [ "corex-hero__inner" ], "children": [
+						{ "tag": "p", "classes": [ "corex-hero__eyebrow" ] },
+						{ "tag": "h2", "classes": [ "corex-hero__title" ] },
+						{ "tag": "p", "classes": [ "corex-hero__subtitle" ] },
+						{ "tag": "div", "classes": [ "corex-hero__actions" ], "children": [
+							{ "tag": "a", "classes": [ "corex-hero__cta" ] },
+							{ "tag": "a", "classes": [ "corex-hero__link" ] }
+						] }
+					] },
+					{ "tag": "div", "classes": [ "corex-hero__media" ], "children": [
+						{ "tag": "img", "classes": [ "corex-hero__image" ] }
+					] }
+				] }
+			] }
+		]
+	}
+]

@@ -9889,16 +9889,101 @@ msgid "Heading level"
 msgstr "مستوى العنوان"
 
 #: addons/corex-ui/src/Blocks/hero/index.js
-msgid "Replace background"
-msgstr "استبدال الخلفية"
+msgid "Replace picture"
+msgstr "استبدال الصورة"
 
 #: addons/corex-ui/src/Blocks/hero/index.js
-msgid "Add background image"
-msgstr "إضافة صورة خلفية"
+msgid "Add a picture"
+msgstr "إضافة صورة"
 
 #: addons/corex-ui/src/Blocks/hero/index.js
-msgid "Remove background"
-msgstr "إزالة الخلفية"
+msgid "Remove picture"
+msgstr "إزالة الصورة"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Layout"
+msgstr "التخطيط"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Split puts the picture beside the text where there is room, and under it where there is not."
+msgstr "يضع التخطيط المقسوم الصورة بجانب النص حيث يتسع المكان، وتحته حيث لا يتسع."
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Centered"
+msgstr "في الوسط"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Split"
+msgstr "مقسوم"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Text position"
+msgstr "موضع النص"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Center"
+msgstr "الوسط"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Second action"
+msgstr "الإجراء الثاني"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Outline button"
+msgstr "زر بإطار"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Text link"
+msgstr "رابط نصي"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Picture"
+msgstr "الصورة"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Scrim"
+msgstr "طبقة التعتيم"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "A dark layer between the picture and the text."
+msgstr "طبقة داكنة بين الصورة والنص."
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgctxt "scrim strength"
+msgid "Light"
+msgstr "خفيفة"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgctxt "scrim strength"
+msgid "Medium"
+msgstr "متوسطة"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgctxt "scrim strength"
+msgid "Strong"
+msgstr "قوية"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "The text may not be readable over this picture. Add a scrim."
+msgstr "قد لا يكون النص مقروءًا فوق هذه الصورة. أضف طبقة تعتيم."
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Button link"
+msgstr "رابط الزر"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Second action label"
+msgstr "تسمية الإجراء الثاني"
+
+#: addons/corex-ui/src/Blocks/hero/index.js
+msgid "Second action link"
+msgstr "رابط الإجراء الثاني"
+
+#. translators: %s: the titles of the blocks, separated by commas.
+#: addons/corex-ui/src/Blocks/hero/slot.js
+#, js-format
+msgid "You can put a block here in place of the headline and the text: %s."
+msgstr "يمكنك وضع مكوّن هنا مكان العنوان الرئيسي والنص: %s."
 
 #: addons/corex-ui/src/Blocks/hero/index.js
 msgid "Eyebrow (optional)"
@@ -14993,8 +15078,8 @@ msgstr "قسم الواجهة Corex"
 
 #: addons/corex-ui/src/Blocks/hero/block.json
 msgctxt "block description"
-msgid "A page hero — eyebrow, heading, subheadline, a button, and an optional background image (dynamic, edited inline)."
-msgstr "قسم واجهة للصفحة: عنوان تمهيدي وعنوان رئيسي وعنوان فرعي وزر وصورة خلفية اختيارية (ديناميكي، يُحرَّر في مكانه)."
+msgid "A page hero: eyebrow, heading, subheadline, one or two actions, and an optional picture behind the text or beside it."
+msgstr "قسم واجهة للصفحة: عنوان تمهيدي وعنوان رئيسي وعنوان فرعي وإجراء أو إجراءان، وصورة اختيارية خلف النص أو بجانبه."
 
 #: addons/corex-ui/src/Blocks/modal/block.json
 msgctxt "block title"
