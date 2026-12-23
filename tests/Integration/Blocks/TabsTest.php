@@ -8,7 +8,8 @@
  * before this slice with its labels and text in `tabs`, are both drawn by `do_blocks`, so the
  * renderers come from the container, the fragments' record is the request's, and the wrapper
  * attributes are merged. `tests/Fixtures/Blocks/tabs-old-shape/page.html` is what WordPress printed
- * for `saved.html` with `main`'s code before this slice (captured on 2026-12-13 at `37c7c001`).
+ * for `saved.html` with `main`'s code before this slice (captured on 2026-12-13 at `37c7c001`). Slices 11a and
+ * 11b added two settings (FR-045 to FR-047).
  *
  * @package Corex\Tests\Integration\Blocks
  */
@@ -246,4 +247,39 @@ it('FR-046, FR-047: "On a phone" reaches the root through WordPress; at its defa
             '<div class="corex-tabs wp-block-corex-tabs" data-corex-tabs-phone="tabs">',
             $default,
         ));
+});
+
+it('FR-045, FR-047: "Open when the page loads" reaches the section of its tab through WordPress; off, the bytes are the same', function () {
+    $draw = static fn (array $first, array $second): string => (string) preg_replace('/(open-(?:one|two))-\d+/', '$1', do_blocks(tabsTestBlock(
+        tabsTestTab('One', tabsTestParagraph('A'), ['fragment' => 'open-one'] + $first)
+        . tabsTestTab('Two', tabsTestParagraph('B'), ['fragment' => 'open-two'] + $second),
+    )));
+    $section = '<div class="corex-tabs__section wp-block-corex-tab">';
+    $open = '<div class="corex-tabs__section wp-block-corex-tab" data-corex-tabs-open>';
+    $two = '<div class="corex-tabs__title">Two</div>';
+
+    $default = $draw([], []);
+
+    expect($default)->toContain($section . $two)
+        ->not->toContain('data-corex-tabs-open')
+        ->and($draw(['openByDefault' => false], ['openByDefault' => false]))->toBe($default)
+        // A word is no choice of it: WordPress gives an attribute of the wrong type its default.
+        ->and($draw([], ['openByDefault' => 'yes']))->toBe($default)
+        ->and($draw([], ['openByDefault' => true]))->toBe(str_replace($section . $two, $open . $two, $default));
+});
+
+it('FR-045: every printed tab that asks says so, in order, for the script to open the first; one with no label prints nothing', function () {
+    $html = do_blocks(tabsTestBlock(
+        tabsTestTab('', tabsTestParagraph('Orphan'), ['openByDefault' => true])
+        . tabsTestTab('One', tabsTestParagraph('A'))
+        . tabsTestTab('Two', tabsTestBlock(tabsTestTab('Inside', tabsTestParagraph('I'), ['openByDefault' => true])), ['openByDefault' => true])
+        . tabsTestTab('Three', tabsTestParagraph('C'), ['openByDefault' => true]),
+    ));
+    preg_match_all('/<div class="corex-tabs__section[^>]*>(?=<div class="corex-tabs__title">([^<]*))/', $html, $sections);
+
+    expect($sections[1])->toBe(['One', 'Two', 'Inside', 'Three'])
+        ->and(array_map(static fn (string $tag): bool => str_contains($tag, ' data-corex-tabs-open'), $sections[0]))
+        ->toBe([false, true, true, true])
+        ->and($html)->not->toContain('Orphan')
+        ->not->toContain('hidden');
 });
