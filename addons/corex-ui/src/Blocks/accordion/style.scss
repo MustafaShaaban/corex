@@ -82,7 +82,7 @@
 	}
 
 	&__picture + &__question {
-		flex: 1 1 3em;
+		flex: 1 1 3em; /* corex-token-allow: the least the words are given beside a picture */
 		min-inline-size: 0;
 		overflow-wrap: anywhere;
 	}
