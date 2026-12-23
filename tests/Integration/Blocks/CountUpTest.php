@@ -12,6 +12,8 @@
 
 declare(strict_types=1);
 
+use Corex\Ui\Blocks\CountUp;
+
 const COUNT_UP_HANDLE = 'corex-count-up';
 
 /** @param array<string,mixed> $attributes */
@@ -29,7 +31,16 @@ function countUpExample(string $language): string
     return preg_match("~```{$language}\n(.*?)```~s", $section, $match) === 1 ? $match[1] : '';
 }
 
-beforeEach(fn () => wp_dequeue_script(COUNT_UP_HANDLE));
+beforeEach(function () {
+    wp_dequeue_script(COUNT_UP_HANDLE);
+    if (! wp_script_is(COUNT_UP_HANDLE, 'registered')) {
+        // Nothing is built in CI's integration job, and corex-ui registers the script with the record its build writes.
+        $record = (string) tempnam(sys_get_temp_dir(), 'corex-count-up');
+        file_put_contents($record, "<?php return ['dependencies' => [], 'version' => 'test'];");
+        (new CountUp($record, plugins_url('build/count-up.js', dirname(__DIR__, 3) . '/addons/corex-ui/corex-ui.php')))->register();
+        unlink($record);
+    }
+});
 
 afterEach(function () {
     wp_dequeue_script(COUNT_UP_HANDLE);

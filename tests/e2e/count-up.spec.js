@@ -37,11 +37,12 @@ const SPACE = block(
 	{ height: '2000px' },
 	'<div style="height:2000px" aria-hidden="true" class="wp-block-spacer"></div>'
 );
+// Wide, so that each value has one line in the widest font a machine draws the theme's stack with: two lines do not count.
 const columns = ( ...cells ) =>
 	block(
 		'columns',
-		{ className: 'cu149-band' },
-		`<div class="wp-block-columns cu149-band">${ cells
+		{ align: 'wide', className: 'cu149-band' },
+		`<div class="wp-block-columns alignwide cu149-band">${ cells
 			.map( ( cell ) =>
 				block(
 					'column',
