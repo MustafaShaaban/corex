@@ -301,7 +301,7 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   the band colour between a picture and the text over it. A test holds the band's text and links at 4.5:1 and its
   brass edge at 3:1 over a white picture. No block uses them yet, so no page changes and there is no upgrade step.
 
-- **A client repository may leave out the assistant files** (gap G-071). `.claude/`, `.agents/`, `.specify/`, the
+- **A client repository may leave out the assistant files** (gap G-071; DECISIONS #823). `.claude/`, `.agents/`, `.specify/`, the
   root `CLAUDE.md` and the root `AGENTS.md` join `clientMayRemove` in `.github/repository-ownership.json`: deleting
   one is `REMOVED`, not drift, and editing one is still drift. The root Jest and Pest checks that read them accept
   their absence in a client repository only. No CoreX behaviour changes.

@@ -25185,3 +25185,22 @@ Arabic script and the admin's right-to-left rules ask for the family. Two browse
 sentence is really drawn in, and the files a page in English asks for.
 
 *Not chosen.* Widening the range to spaces and digits: Latin names would still change font from one system to the next.
+
+## #823 -- A client repository may leave out the assistant files
+
+**Date:** 2026-12-23. **Decided** by the session that builds the Blackstone gap programme. Gap G-071.
+
+`.claude/`, `.agents/`, `.specify/` and the root `CLAUDE.md` and `AGENTS.md` are what CoreX is built with by coding
+assistants. Nothing a site runs reads them, nor do `make:*`, the site's workflow or `build:dist`. They join
+`clientMayRemove` in `.github/repository-ownership.json`, so a client that does not want them deletes them with no drift
+and no recorded exception. Editing one is still drift.
+
+- **The framework's own repository still needs them.** The root Jest and Pest checks accept their absence in a client
+  repository only. Pest skips a check whose file is absent, so a Jest check fails when CoreX itself lacks one.
+- **An update can bring one back:** as a modify/delete conflict when the release changed it, and with no conflict when the
+  release adds a new file there. The update guide says to look before finishing the merge.
+- **`specs/constitution.md` then points to a file that is not there,** and a site's generated `AGENTS.md` cites a root one
+  that is gone. Both are read by people and assistants only; a client that works with an assistant keeps the files.
+
+*Not chosen.* Leaving them out of what a client gets: the client repository is a merge of the framework's, so they would
+come back with every update. A flag on `make:site` that deletes them: one documented command does the same.
