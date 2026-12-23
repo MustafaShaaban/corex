@@ -3,7 +3,8 @@
  *
  * The first part is the hero as it always was. The second, under the class
  * `corex-hero--kit`, is the visitor kit's hero (spec 136 slice 9a, designs D-3
- * and D-3a), which a hero takes when it uses a setting of that slice.
+ * and D-3a), which a hero takes when it uses a setting of that slice. What only
+ * a hero with a video needs is in `view.scss`.
  */
 @use "../shared/own-ground" as *;
 
