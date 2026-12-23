@@ -54,6 +54,25 @@ function silentVideo( sources ) {
 }
 
 /**
+ * Waits until a frame of the video has been painted, which is later than the browser says that it plays. Until then
+ * it is one pixel large (`view.scss`).
+ *
+ * @param {HTMLVideoElement} video A video that plays.
+ * @param {() => void}       then  Called once a frame has been painted.
+ */
+function whenPainted( video, then ) {
+	const afterPaint = () =>
+		window.requestAnimationFrame( () =>
+			window.requestAnimationFrame( then )
+		);
+	if ( 'requestVideoFrameCallback' in video ) {
+		video.requestVideoFrameCallback( afterPaint );
+	} else {
+		afterPaint();
+	}
+}
+
+/**
  * @param {HTMLElement} root A hero.
  * @return {HTMLDialogElement[]} The dialogs it is in, one inside another.
  */
@@ -107,6 +126,7 @@ function playBehind( root, sources ) {
 	let isInView = false;
 	let isStopped = false;
 	let hasPlayed = false;
+	let isPainted = false;
 	let hasFailed = false;
 
 	const isWanted = () =>
@@ -166,14 +186,17 @@ function playBehind( root, sources ) {
 	function show() {
 		if ( ! hasPlayed ) {
 			hasPlayed = true;
-			draw();
+			whenPainted( video, () => {
+				isPainted = true;
+				draw();
+			} );
 		}
 		follow();
 	}
 
 	/** The video and its button, or, under reduced motion, the poster alone. */
 	function draw() {
-		const isShown = hasPlayed && ! hasFailed && ! lessMotion.matches;
+		const isShown = isPainted && ! hasFailed && ! lessMotion.matches;
 		video?.classList.toggle( 'is-shown', isShown );
 		if ( isShown ) {
 			place.append( button.element );

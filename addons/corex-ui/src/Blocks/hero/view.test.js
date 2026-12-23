@@ -34,6 +34,7 @@ let observers;
 let observed;
 let paused;
 let refusal;
+let frames;
 
 const root = ( index = 0 ) =>
 	document.querySelectorAll( '.corex-hero' )[ index ];
@@ -100,6 +101,9 @@ beforeEach( () => {
 	observed = [];
 	paused = new WeakMap();
 	refusal = null;
+	frames = null;
+	window.requestAnimationFrame = ( callback ) =>
+		frames ? frames.push( callback ) : callback();
 	window.matchMedia = () => ( {
 		get matches() {
 			return reduced;
@@ -283,6 +287,35 @@ describe( 'FR-055, D-3: where it stands', () => {
 		say( 'playing' );
 		expect( video().className ).toBe( 'corex-hero__video is-shown' );
 		expect( button() ).not.toBeNull();
+	} );
+} );
+
+describe( 'SC-007: the poster stays the largest paint', () => {
+	const nextFrame = () =>
+		frames.splice( 0 ).forEach( ( callback ) => callback() );
+
+	test( 'the video shows, with its button, once a frame of it has been painted unseen', () => {
+		frames = [];
+		playing();
+		expect( video().className ).toBe( 'corex-hero__video' );
+		nextFrame();
+		expect( video().className ).toBe( 'corex-hero__video' );
+		expect( button() ).toBeNull();
+
+		nextFrame();
+		expect( video().className ).toBe( 'corex-hero__video is-shown' );
+		expect( button() ).not.toBeNull();
+	} );
+
+	test( 'a video that breaks before that does not show, and has no button', () => {
+		frames = [];
+		playing();
+		say( 'error' );
+		nextFrame();
+		nextFrame();
+
+		expect( video() ).toBeNull();
+		expect( button() ).toBeNull();
 	} );
 } );
 

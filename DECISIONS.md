@@ -24207,17 +24207,25 @@ delegation of routine CoreX choices. Closes gap G-011.
 
 - **The poster is the hero's picture,** printed as #756 has it. Without one no video is drawn, the hero stays as it was,
   and the editor says why.
-- **The script loads only for a hero with a video.** WordPress loads a view script for every block of a type, so
-  `HeroVideo` takes it off the type at registration and the renderer loads it.
+- **The script and the style load only for a hero with a video.** WordPress loads a view script and a view style for
+  every block of a type, so `HeroVideo` takes CoreX's own two off the type at registration and the renderer loads them.
+  What a site adds to the hero stays. The editor always has the style.
 - **Asked for late, and not by everyone.** The video is added once the page has loaded and the hero is in view; never
   under reduced motion, with data saving, or where the browser calls the connection `slow-2g`, `2g` or `3g`. A
   browser that reports no connection (Safari, Firefox) gets the video.
-- **Held is not stopped.** Out of view, in a closed dialog, a hidden tab or slide, or a page in the background, the
-  video waits and the button still says Pause. A person's Pause always wins. What something else pauses in sight reads
-  as stopped, so the button says Play.
+- **The video is not the largest paint.** Chromium counts a video once, by its size when first painted, so it is one
+  pixel until a frame of it has been painted. Measured in Chromium, Chrome and Edge, also with a poster smaller than the
+  hero.
+- **Held is not stopped.** Out of view, in a dialog that is closed or fading out, a hidden tab or slide, or a page in
+  the background, the video waits and the button still says Pause. A person's Pause always wins. What something else
+  pauses in sight reads as stopped, so the button says Play.
 - **No `autoplay` attribute,** so `shared/players.js` leaves the video to this script.
-- **The 96px under the content stays when only the poster shows,** so the page does not shift when the button comes.
-  D-3's board of the poster alone has 64px on a phone.
+- **The room under the content follows the theme:** the button's height and step 40 twice, or step 80 where that is
+  more; 96px with CoreX's spacing. It stays when only the poster shows, so the page does not shift when the button
+  comes. D-3's board of the poster alone has 64px on a phone. A bottom padding set on the block replaces it.
+- **In a narrow hero or with large text** the space beside the button and its padding give way, then its words wrap.
+- **The focus goes to the hero** when the button that has it is taken away.
+- **The button's Arabic name** does not contain its visible words exactly. It is D-3's text, left to the native reviewer.
 
 ## #758 -- v0.49.0 waits, and Blackstone takes one fixed commit of `main`
 

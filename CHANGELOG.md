@@ -195,12 +195,13 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   FR-056; US-BLK-14; design D-3; DECISIONS #677, #757). In the side panel, "Background video": a WebM file, an MP4 file
   or both, over the hero's picture, behind the text or in Split's frame. The picture is the poster: it is printed as any
   hero picture is and shows first, and the video over it is not counted as the page's largest paint; with no picture the
-  page draws no video and the editor says why. The video is silent and repeats. It is asked for once the page has loaded and the hero is in view, and never
-  under reduced motion, with data saving, on a slow connection or with scripts off: the poster then stays, with no
-  button, as it does when the file cannot play. Pause stops it and becomes Play; it waits, and plays on by itself, when
-  the hero is out of view, in a closed dialog, a hidden tab or a slide not shown, or the page is in the background. The
-  room for the button follows the theme's spacing, and is 96px with CoreX's own. The script and the style load only on a
-  page with such a hero. The new words have a first Arabic draft, waiting for review.
+  page draws no video and the editor says why. The video is silent and repeats. It is asked for once the page has loaded
+  and the hero is in view, and never under reduced motion, with data saving, on a slow connection or with scripts off:
+  the poster then stays, with no button, as it does when the file cannot play. Pause stops it and becomes Play; it
+  waits, and plays on by itself, when the hero is out of view, in a closed dialog, a hidden tab or a slide not shown, or
+  the page is in the background. The room for the button follows the theme's spacing, and is 96px with CoreX's own. The
+  script and the style load only on a page with such a hero. The new words have a first Arabic draft, waiting for
+  review.
 - **The editor shows a section band's colours on a page saved with one**: the band sheet was lost when the editor
   preloaded the page, so its canvas drew the band with no ground (spec 136 slice 9a; `BlockStyles`).
 - **Corex Media keeps an image a block printed from an attachment**: `corex_media_optimize_image` takes the attachment's

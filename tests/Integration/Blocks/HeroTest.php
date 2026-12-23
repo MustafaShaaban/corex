@@ -174,7 +174,8 @@ it('FR-055: a video\'s poster is the page\'s first picture, printed from its att
 });
 
 it('FR-056: only a hero with a video that will be drawn loads the view script, in the site\'s language', function () {
-    $handle = 'corex-hero-view-script';
+    // The name WordPress gives the file `block.json` names, built or not.
+    $handle = generate_block_asset_handle('corex/hero', 'viewScript');
     $picture = ['image' => ['url' => 'https://example.test/a.jpg']];
     $video = ['videoMp4' => 'https://example.test/a.mp4'];
     $isLoaded = static function (array $attributes) use ($handle): bool {
@@ -186,12 +187,12 @@ it('FR-056: only a hero with a video that will be drawn loads the view script, i
 
     expect(array_map($isLoaded, [[], $picture, $video, $picture + $video, ['layout' => 'split'] + $picture + $video]))
         ->toBe([false, false, false, true, true])
-        ->and(wp_scripts()->registered[$handle]->src)->toEndWith('/build/blocks/hero/view.js')
+        ->and(wp_scripts()->registered[$handle]->src)->toEndWith('/hero/view.js')
         ->and(wp_scripts()->registered[$handle]->textdomain)->toBe('corex');
 });
 
 it('FR-056: only a hero with a video loads the video\'s style, after the hero\'s own, and the editor always has it', function () {
-    $handle = 'corex-hero-view-style';
+    $handle = generate_block_asset_handle('corex/hero', 'viewStyle');
     $hero = WP_Block_Type_Registry::get_instance()->get_registered('corex/hero');
     $picture = ['title' => 'T', 'image' => ['url' => 'https://example.test/a.jpg']];
     $styles = wp_styles();
@@ -204,7 +205,7 @@ it('FR-056: only a hero with a video loads the video\'s style, after the hero\'s
     $styles->queue = [];
     heroMarkup($picture + ['videoMp4' => 'https://example.test/a.mp4']);
     expect(array_values(array_intersect($styles->queue, ['corex-hero-style', $handle])))->toBe(['corex-hero-style', $handle])
-        ->and($styles->registered[$handle]->src)->toEndWith('/build/blocks/hero/view.css')
+        ->and($styles->registered)->toHaveKey($handle)
         ->and($hero->view_style_handles)->toBe([])
         ->and($hero->editor_style_handles)->toContain($handle);
     $styles->queue = $queue;

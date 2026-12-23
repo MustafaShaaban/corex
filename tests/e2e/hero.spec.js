@@ -1355,6 +1355,10 @@ for ( const [ name, { of, viewport } ] of Object.entries( {
 				more: { viewport },
 				prepare: async ( opened ) => {
 					await onFastConnection( opened );
+					// A font of the theme's that comes late can move the words by itself, video or not.
+					await opened.route( /\.woff2/, ( route ) =>
+						route.abort()
+					);
 					await opened.route( SMALL_POSTER, ( route ) =>
 						route.fulfill( {
 							contentType: 'image/jpeg',
@@ -1568,7 +1572,17 @@ test( 'FR-055, FR-038: in a dialog that a site fades out the video is held, and 
 	const { root, button, isPlaying } = videoOf( page, 'vx-dialog' );
 	const dialog = page.locator( 'dialog.corex-modal' );
 	const open = () => dialog.evaluate( ( element ) => element.showModal() );
-	const close = () => dialog.evaluate( ( element ) => element.close() );
+	// As a person does: the dialog has said that it closed before it can be opened again.
+	const close = () =>
+		dialog.evaluate(
+			( element ) =>
+				new Promise( ( resolve ) => {
+					element.addEventListener( 'close', () => resolve(), {
+						once: true,
+					} );
+					element.close();
+				} )
+		);
 	await open();
 	await expect.poll( () => button.count() ).toBe( 1 );
 	await expect.poll( isPlaying ).toBe( true );
@@ -1610,12 +1624,12 @@ test( 'reduced motion switched on while it plays: the poster alone; switched off
 	await expect( button ).toHaveCount( 0 );
 	// The button had the focus: the hero has it now, and the next stop is after the hero.
 	await expect( partsOf( page, 'vx-scrim' ).root ).toBeFocused();
-	await expect( video ).toHaveCSS( 'opacity', '0' );
+	expect( ( await video.boundingBox() ).width ).toBe( 1 );
 	expect( await isPlaying() ).toBe( false );
 
 	await page.emulateMedia( { reducedMotion: 'no-preference' } );
 	await expect( button ).toHaveText( 'Pause' );
-	await expect( video ).toHaveCSS( 'opacity', '1' );
+	expect( ( await video.boundingBox() ).width ).toBe( DESKTOP.width );
 	await context.close();
 } );
 

@@ -171,13 +171,13 @@ hero's keyboard order. It is asked for once the page has loaded and the hero is 
   of the connection, such as Safari or Firefox, is sent the video;
 - with scripts off.
 
-The poster then stays, with no button; so it does when the file cannot play. The script and the style of the video
-load only on a page with such a hero, and the video is not counted as the page's largest paint. Out of view, in a closed dialog, a hidden
-tab or a slide that is not shown, the video waits, and it plays on after unless the visitor pressed Pause. One format
-is enough; with both, WebM is tried first. Keep the file small: every visitor who sees it downloads it. A hero with a
-video behind its text keeps room under its content for the button: the button's height, and your theme's spacing step
-`40` under it and over it, or step `80` where that is more. With CoreX's own spacing it is 96px. A bottom padding set on
-the block replaces that room, so set no less.
+The poster then stays, with no button; so it does when the file cannot play. The script and the style of the video load
+only on a page with such a hero, and the video is not counted as the page's largest paint. Out of view, in a closed
+dialog, a hidden tab or a slide that is not shown, the video waits, and it plays on after unless the visitor pressed
+Pause. One format is enough; with both, WebM is tried first. Keep the file small: every visitor who sees it downloads
+it. A hero with a video behind its text keeps room under its content for the button: the button's height, and your
+theme's spacing step `40` under it and over it, or step `80` where that is more. With CoreX's own spacing it is 96px. A
+bottom padding set on the block replaces that room, so set no less.
 
 The hero has a **slot** for a site's own block, such as a rotating headline: what it holds stands in place of the
 headline and the text, between the eyebrow and the actions, in every layout and under the scrim. No block can go there

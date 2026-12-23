@@ -12,23 +12,21 @@ $border-width: var(--wp--custom--border--width--thin, 1px); // corex-token-allow
 $button-height: var(--wp--custom--control--height, 3rem); // corex-token-allow: fallback only
 $ink: var(--wp--preset--color--ink, canvastext);
 
-// Over its poster and under the scrim. It shows once it plays, so nothing
-// flashes between the two.
+// Over its poster and under the scrim. It is one pixel until a frame of it has
+// been painted (`view.js`), so nothing flashes between the two. Chromium counts
+// a video once, by its size when it is first painted: at one pixel, and not as
+// the page's largest paint, which would come later than the poster's.
 .corex-hero__video {
 	position: absolute;
-	inset: 0;
-	inline-size: 100%;
-	block-size: 100%;
+	inset-block-start: 0;
+	inset-inline-start: 0;
+	inline-size: 1px; // corex-token-allow: the least that is painted
+	block-size: 1px; // corex-token-allow: the least that is painted
 	object-fit: cover;
-	opacity: 0;
-
-	// It is drawn before it shows, so showing it is no new paint. Without
-	// this, Chromium at times counted the video, and not the poster under it,
-	// as the page's largest paint, which then came later.
-	will-change: opacity;
 
 	&.is-shown {
-		opacity: 1;
+		inline-size: 100%;
+		block-size: 100%;
 	}
 }
 
