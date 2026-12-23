@@ -10,9 +10,11 @@ projects-grid block, and portfolio FSE templates, composed by a Blueprint.
 - **Domain** — a public `corex_project` CPT (title/editor/excerpt/**thumbnail**/custom-fields,
   REST-enabled, archive at `/projects`) and a hierarchical `project_type` taxonomy. Registered
   by `PortfolioServiceProvider` on `init` (domain belongs to the add-on, never the theme).
-- **Block** — `corex/projects`, a dynamic, server-rendered grid of project cards (bounded
-  1–24, default 6; linked heading + lazy-loaded thumbnail; accessible empty state). Built on
-  the corex-blocks engine; previews in the editor via `<ServerSideRender>`. Token-only, RTL.
+- **Project lists**: the kit's home and projects pages list the newest six projects with WordPress's Query Loop,
+  under the class `corex-projects`.
+- **Block**: `corex/projects`, a server-rendered grid of project cards (1 to 24, default 6; linked heading, lazy-loaded
+  thumbnail, empty state), is retired (spec 149). It is not in the inserter; a saved one still prints, its stylesheet
+  draws the lists above, and "Replace with a Query Loop" in its toolbar writes one of them.
 - **Templates** (in the theme — the skin): `archive-project` (a grid query over `corex_project`
   with featured image + title + type) and `single-project`. Token-only, logical CSS.
 - **Blueprint** — `PortfolioBlueprint` declares the kit's modules/templates/parts/patterns for

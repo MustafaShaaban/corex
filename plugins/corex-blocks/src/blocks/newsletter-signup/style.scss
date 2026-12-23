@@ -31,6 +31,13 @@
 		border-radius: var(--wp--custom--radius--md);
 	}
 
+	// An email is typed left to right on every page. On a right-to-left page
+	// its text stands at the right, where the form's other text starts
+	// (spec 138, FR-001).
+	&:dir(rtl) &__email:dir(ltr) {
+		text-align: end;
+	}
+
 	&__submit {
 		padding: var(--wp--preset--spacing--20) var(--wp--preset--spacing--30);
 		color: var(--wp--custom--color--on-accent, var(--wp--preset--color--inverse));

@@ -5,13 +5,14 @@
 	"title": "Corex Projects",
 	"category": "corex",
 	"icon": "portfolio",
-	"description": "A grid of recent portfolio projects as accessible cards (dynamic, bounded).",
+	"description": "Retired: use a Query Loop. A grid of recent portfolio projects as accessible cards (dynamic, bounded).",
 	"textdomain": "corex",
 	"attributes": {
 		"count": { "type": "number", "default": 6 }
 	},
 	"supports": {
 		"html": false,
+		"inserter": false,
 		"anchor": true,
 		"align": ["wide", "full"],
 		"spacing": { "margin": ["top", "bottom"], "padding": ["vertical", "horizontal"] },
@@ -19,5 +20,5 @@
 	},
 	"editorScript": "file:./index.js",
 	"style": "file:./style-index.css",
-	"corex": { "renderer": "Corex\\Portfolio\\Blocks\\ProjectsRenderer", "editor": "pending" }
+	"corex": { "renderer": "Corex\\Portfolio\\Blocks\\ProjectsRenderer", "editor": "records" }
 }

@@ -112,7 +112,7 @@ category — all server-rendered, token-only, and RTL-correct:
 
 | Block | Renders |
 |---|---|
-| `corex/posts` | Recent posts as accessible linked cards (bounded count) |
+| `corex/posts` | Retired (see [Lists of records](#lists-of-records)): recent posts as accessible linked cards (bounded count) |
 | `corex/breadcrumbs` | An accessible breadcrumb trail |
 | `corex/copyright` | The current year + site name |
 | `corex/stat` | A single statistic — value, label, optional description |
@@ -131,6 +131,42 @@ category — all server-rendered, token-only, and RTL-correct:
 Together these are enough to build a full landing page — **hero → stats → team → gallery → cta** —
 entirely from Corex blocks, with no theme code. (A "stats grid" is just several `corex/stat` blocks
 inside a columns/grid container.)
+
+## Lists of records
+
+A list of posts, projects or any other post type is WordPress's own **Query Loop**: its card patterns, its pagination
+and its "No results" content. CoreX adds one thing to it, in the inserter as **Chosen records**.
+
+**Chosen records** lists the records you pick by hand, in the order you set. In the block's settings, choose the post
+type, search by title, then use the buttons beside each record to move it up, move it down or remove it. The canvas
+shows what the page will show.
+
+- Only published records without a password are listed, for every visitor and for you. When a chosen record is
+  unpublished, protected by a password or deleted, the page leaves it out and the panel names it and says why.
+- With nothing chosen, the page shows the loop's "No results" content, never the latest posts.
+- A list holds up to 100 records and shows them all: it has no pages, and sticky posts and the page's own query do not
+  change it.
+- "Change design" keeps the records. The new design is a pattern, so WordPress shows the list's settings again after
+  "Edit pattern". An existing Query Loop becomes one of chosen records from its own settings and
+  keeps its post type.
+
+A plug-in can change what such a list shows. The filter gets the ids, the post type and the block (`null` when the
+editor asks over REST):
+
+```php
+add_filter( 'corex_chosen_records', function ( array $ids, string $post_type, ?object $block ): array {
+	return array_diff( $ids, my_hidden_ids() );
+}, 10, 3 );
+```
+
+The ids it returns pass the same checks as an editor's own choice, so it cannot list a draft.
+
+A pattern can fix the post type of its list: give its Query Loop `"namespace":"corex/chosen-records"` and, in `query`,
+`"corexChosen":[]` and `"corexLockPostType":true`.
+
+`corex/posts` and the portfolio kit's `corex/projects` are **retired**. They are not in the inserter any more, and a page
+saved with one shows what it always showed. In the editor, press **Replace with a Query Loop** in the block's toolbar to
+turn it into a Query Loop with the same records, count and look. Nothing changes until you press it.
 
 ## Inline editing (modern, in-canvas)
 

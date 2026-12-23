@@ -57,8 +57,8 @@ copies checkable, the scales real, the type right and the product readable in Ar
   added. Radius keys are aligned with the admin's (`xs` 3, `sm` 6, `md` 10, `lg` 16, `full`), and buttons use `sm`,
   the 6px CoreX radius. (#462)
 - Q: How does the public site know a page is Arabic? → A: **By its language**, `:lang(ar)` and the other languages
-  written in Arabic script, not by direction alone, and the Arabic faces declare the Arabic character range, so a
-  page loads the files only when it has Arabic text to draw. (#463)
+  written in Arabic script, not by direction alone, so a page in English never asks for the files. (#463; the faces also
+  declared the Arabic character range until DECISIONS #822)
 - Q: Which body face (BRD-D2)? → A: **Space Grotesk for headings and interface labels, the system font for long
   body text**, on the site, the admin and the login; emails keep the system font. The two font copies stay (the theme
   must work without the plugin) and the test counts both and requires them identical. (#464)
@@ -135,8 +135,8 @@ reads as a first language, not a fallback.
    Plex Sans Arabic with line height 1.8 and 1.3 (TC-BRD-04-01), and the Arabic font files load (TC-BRD-04-02).
 2. **Given** site language English, **When** the front page loads, **Then** the Arabic font files do not
    (TC-BRD-04-03).
-3. **Given** an Arabic paragraph with an English product name and numbers, **When** it is viewed, **Then** each
-   script is in its own face with no broken spacing (TC-BRD-04-04).
+3. **Given** an Arabic paragraph with an English product name and numbers, **When** it is viewed, **Then** all of it
+   is drawn in IBM Plex Sans Arabic, with no broken spacing (TC-BRD-04-04, amended by DECISIONS #822).
 4. **Given** the admin in Arabic, **When** a CoreX screen's paragraph line height is read, **Then** it is 1.8
    (TC-BRD-04-05).
 
@@ -272,8 +272,9 @@ I do not build on a scope or a palette that no longer exists.
 
 - **FR-012**: On a page whose language is written in Arabic script, body text and headings MUST use IBM Plex Sans
   Arabic, with line height 1.8 for body and 1.3 for headings; Latin text keeps 1.6 and its heading line heights.
-- **FR-013**: The Arabic font files MUST load only on pages that draw Arabic text.
-- **FR-014**: Mixed text MUST keep each script in its own face.
+- **FR-013**: The Arabic font files MUST NOT load on a page in English.
+- **FR-014**: A sentence in Arabic MUST be drawn in one face, its spaces, digits and Latin words included
+  (amended by DECISIONS #822; it read "Mixed text MUST keep each script in its own face").
 - **FR-015**: The admin's and the login's right-to-left rules MUST use the same line heights.
 
 **Typeface roles (US-BRD-09)**

@@ -106,12 +106,12 @@ it('draws a page in an Arabic-script language in the Arabic face at Arabic line 
         ->toContain('line-height:1.3;');
 });
 
-it('declares the Arabic character range on every Arabic face, so an English page loads none', function () {
+it('limits no Arabic face to Arabic letters, so a sentence\'s spaces and digits are drawn with it', function () {
     foreach (['theme/theme.json', 'theme/styles/dark.json'] as $file) {
         $families = array_column(ThemeContract::json($file)['settings']['typography']['fontFamilies'], null, 'slug');
 
         foreach ($families['arabic']['fontFace'] as $face) {
-            expect($face['unicodeRange'] ?? '')->toStartWith('U+0600-06FF');
+            expect($face)->not->toHaveKey('unicodeRange');
         }
     }
 });

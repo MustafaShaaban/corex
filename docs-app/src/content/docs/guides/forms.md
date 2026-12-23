@@ -169,6 +169,10 @@ trunk `0` cannot be dialled without knowing the country. `phone:national` accept
 'phone' => ['type' => 'tel', 'rules' => ['phone:national']],  // +20 101 699 9700 or 010 1699 9700
 ```
 
+**An email, a phone and a web address are typed left to right on every page.** On a right-to-left page
+their text stands at the right, in line with the other fields. A `dir` in the field's own
+`attrs` is used instead. An email or a web address you write by hand in `markup()` needs its own `dir="ltr"`, and stands at the left unless it also has the class `corex-form__input`.
+
 **A choice field takes only the answers it offers.** A `select`, `radio` or `checkbox-group` that
 declares `options` refuses any other value with the error `choice`, so a form that routes an enquiry
 by the option chosen can trust the value. There is no rule to write. An unanswered field is left to

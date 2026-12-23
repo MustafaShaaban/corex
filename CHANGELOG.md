@@ -312,8 +312,26 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   `settings.custom.scrim` holds `light` (`0.75`), `medium` (`0.82`) and `strong` (`0.9`), the opacity of a layer in
   the band colour between a picture and the text over it. A test holds the band's text and links at 4.5:1 and its
   brass edge at 3:1 over a white picture. No block uses them yet, so no page changes and there is no upgrade step.
+- **Chosen records: a list of records picked by hand** (spec 149 slice 1, gap G-008; FR-001 to FR-008; DECISIONS
+  #722, #759). The inserter has "Chosen records", a variation of WordPress's Query Loop from `corex-blocks`. Its
+  settings choose a post type and search its records by title; buttons move a record up, move it down and remove it,
+  every change is said to a screen reader, and the keyboard is never lost. The canvas and the page list the same
+  records in the same order: published ones without a password only, up to 100, with no pages and no sticky posts
+  pushed in. A chosen record that is unpublished or deleted leaves the page and is named in the panel; nothing chosen
+  shows the loop's "No results". Any Query Loop can become one and keeps its post type, and "Change design" keeps the
+  records. Filter: `corex_chosen_records` (ids, post type, block). A pattern may fix the post type with
+  `query.corexLockPostType`. The REST request the canvas makes is changed only when it carries `corexChosen`, and
+  never lists more than a visitor sees.
+- **"Replace with a Query Loop"** in the toolbar of `corex/posts` and `corex/projects` writes a Query Loop with the same
+  records, count and look (spec 149, FR-007). The block's stylesheet loads where such a loop is, and nowhere else.
 
 ### Changed
+
+- **`corex/posts` and `corex/projects` are retired** (spec 149 slice 1, FR-007, FR-008; DECISIONS #722). They are out of
+  the inserter; a page saved with one prints what it printed, and nothing converts by itself. The "Latest news" pattern,
+  the "Selected work" pattern and the portfolio kit's pages are written with Query Loops of the same look. Without the
+  portfolio kit, "Selected work" shows its heading and no list. The editor's preview of `corex/projects` is inert
+  now, as the other record blocks' previews are.
 
 - **The CoreX admin has its new colours, type and parts** (spec 133 slice 1, FR-001 to FR-006; DECISIONS #795, #796).
   Every CoreX screen, the sign-in page and the access-denied page take the approved values, dark and light. A main button
@@ -334,6 +352,12 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
 
 ### Fixed
 
+- **An Arabic sentence is drawn in one font.** IBM Plex Sans Arabic was limited to Arabic letters, on the site and in
+  the admin, so a sentence's spaces, digits, full stops and Latin names came from a system font, a different one on
+  each computer, and lines broke in other places. The whole sentence is now in IBM Plex Sans Arabic, and a page in
+  English still loads none of its files (spec 121, FR-013 and FR-014 amended; DECISIONS #822).
+- **A link reached with the keyboard no longer stops behind the phone menu's top bar**, as it did on a phone turned
+  on its side, or under any menu longer than the window.
 - **Old faults in the admin's parts, fixed with the new look** (spec 133 slice 1, FR-002, FR-004, FR-006). In the dark, the links
   under the sign-in form and the help text of a form flow had too little contrast. The focus ring was cut off on the
   Email Studio tabs, the access matrix and the Assistant's services on a phone. On a phone, "Mark all as read" was off
@@ -353,6 +377,19 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   such as a worktree under `.claude`, it copied no plugin and no theme, and its own check then refused the package. It also
   packed an empty plugin folder when only another version's build output was left there; that folder is now left out, with
   a warning.
+
+- **An email in a form is typed left to right on an Arabic page** (spec 138 slice 1, gap G-065; FR-001), as a phone and a
+  web address were. The text of all three now stands at the right there, in line with the other fields; a phone and a
+  web address stood at the left. Every form built in Forms & Flows or in code has it, except a control the form's
+  own markup writes by hand, and so has the newsletter signup's email. A field whose own `attrs` set a `dir` keeps
+  that one, printed once: a phone and a web address printed it twice. A left-to-right page looks as it did.
+
+- **A validation rule with a comma is no longer cut in two** (spec 138 slice 1, gap G-065; FR-002). The Validation tab of
+  Forms & Flows split a field's rules at every comma, so editing a field that had `required_if:type,company` broke it. Rules
+  are now written one per line, and the tab lists the rules the site has. Saved rules keep their meaning, and opening the
+  tab changes nothing. A line that may hold two rules, such as `max:80, email`, is read as one, and the tab says so
+  under the field. A form that cannot be published for a rule the site does not have names the field and the rule. The new
+  words have a first Arabic draft, waiting for review.
 
 - **The Inbox's count is marked as loading while it loads,** as its list already was, so a screen reader is told the same of
   both. It showed only on a slow server.
@@ -479,6 +516,11 @@ brought back (DECISIONS #793 and #794).
   conflict in each when it takes this line: keep the site's own text and take the loop's changes by hand. It is also
   the reason the generated agent files of spec 135 slice 2 reach a client only with this release.
 - **Gap programme, wave 1.**
+  - **Spec 138 slice 1, two form bugs (G-065).** Muva, Perego and Mizzey: no upgrade step, and no saved form changes. A form's
+    email field, and the newsletter signup's, prints `dir="ltr"`, so code that matches its `<input>` by exact
+    strings must allow for that. On a right-to-left page the text of an email, a phone and a web address stands at the right; a site that added CSS or a `dir`
+    of its own for this can remove it. A flow whose rules were cut at a comma before this has to be corrected by hand on
+    its Validation tab.
   - **Spec 136 slice 9a, the hero (G-011, G-051).** Muva, Perego and Mizzey: no upgrade step, and no saved content
     changes. Muva and Mizzey run no CoreX hero on this line. **Perego**, and any site that shows `corex/hero`: a hero with
     no new setting looks as it did; its picture now prints its width, height and sizes when it is of the media library,
@@ -708,6 +750,24 @@ brought back (DECISIONS #793 and #794).
     - **Mizzey** is not on this line.
     - **A site on the CoreX theme**: its transparent and sticky headers turn at 8px as before. A child theme that
       sets `custom.header.scrollDistance` moves that point; one that does not is read as 8px.
+- **Gap programme, v0.50.0.**
+  - **A child of the CoreX theme: what its own `theme.json` needs since v0.48.1.** Where it declares its own lists, add the
+    font sizes `3xl` and `display` and the spacing step `25`; `npm run verify:client-theme` names each one missing. The
+    palette has no new name. These new `settings.custom` values come from the parent unless the child sets them:
+    `color.onAccent`, `accentHover`, `accentSubtle`, the four soft status colours, every `color.band*`, and `scrim.light`,
+    `scrim.medium` and `scrim.strong`. Check the hero's scrim with your own colours: a bright `bandLink` such as `#00C1FF`
+    has 3.98 to 1 on the Light scrim over a white picture, and passes on Medium and Strong. A heading font is preloaded
+    only when the family with the slug `heading` declares a WOFF2 file of the theme.
+  - **The hero's video in Safari and Firefox.** They do not report the connection's speed, so a visitor on a slow one is sent
+    the video too, unless they asked for less motion. Keep the file small.
+  - **Spec 149 slice 1, chosen records (G-008).** No saved content changes and there is no upgrade step.
+    - **Muva** runs neither `corex/posts` nor `corex/projects`, and the portfolio kit is off. With `corex-blocks`
+      active, its editors see "Chosen records" in the inserter. No page changes.
+    - **Perego** has `corex-ui` and `corex-blocks` off on its live site, so nothing changes.
+    - **Mizzey** is not on this line.
+    - **Any other site** with `corex/posts` or `corex/projects` on a page: the page looks as it did. Editors no longer
+      find the two in the inserter; they use a Query Loop, or "Replace with a Query Loop" on the block. This rests on
+      spec 136 slices 1, 2a, 3 and 4.
 
 Submissions: anonymizing takes the whole person out (spec 105 slice 5; DECISIONS #771).
 
