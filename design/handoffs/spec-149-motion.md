@@ -23,7 +23,10 @@ button.
   at first and soft at the end. The rise does most of the work. **"Fade"** is the same without the rise, so it is
   very quiet.
 - **"Inner blocks one after another":** 80ms apart in reading order. The wait stops growing at 400ms, so the sixth
-  block and every later one start together.
+  block and every later one start together. As built (FR-053c, #838): each inner block starts as it comes up itself, so these
+  are the times of those that come up together, such as one row.
+- **A block that reveals inside another that does** (not drawn; FR-053b, #838): one level moves at a time. The inner one
+  waits for the outer one to be in its place, so no words are under 90% or more than 24px low.
 - **When it starts:** when the block's top has come up by 15% of the screen's height, or 15% of the block is in
   view, whichever is first.
 - **Shown at once, with no motion:** a block already in view when the page opens, one the page has passed, one that

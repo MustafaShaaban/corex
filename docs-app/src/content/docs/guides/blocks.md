@@ -187,6 +187,25 @@ that count, a little longer on a slow connection. The editor always shows the fi
 the easing and the share in view with the tokens `settings.custom.countUp.duration`, `easing` and `threshold`. A site's own
 block can count too: see "Figures that count up" in `addons/corex-ui/README.md`.
 
+### Blocks that move in
+
+Most blocks have a **Reveal** panel in the side panel (spec 149): WordPress's Group, Cover, Columns, Media and Text, Image, Gallery
+and Query Loop, and CoreX's own. It is off by default. Choose **Fade** or **Fade and rise**, and the block moves into its place
+once, when a visitor scrolls to it. The editor always shows it in its place; look at the page to see it move.
+
+- **Inner blocks one after another** moves the blocks inside, or the cards of a Query Loop, each as the visitor reaches it. Those in
+  one row go a moment after each other.
+- **Also when the page opens** moves a block that is already on screen. Use it for the top of a page. A picture behind or beside
+  the words stays still.
+
+A block inside another can have a movement too. They never move together: the inner one waits until the outer one is in its place.
+
+A block shows at once for a visitor who asks for less motion, with scripts off and in print. The panel is not there inside a carousel,
+a modal or a drawer. A theme sets the distance, the time and the rest with the tokens `settings.custom.reveal.*`; a developer adds
+the panel to a site's own block with the filter `corex_reveal_blocks`. See "Blocks that reveal" in `addons/corex-ui/README.md`.
+
+### The hero
+
 The hero has more to set in the side panel (spec 136):
 
 - **Layout.** Centered puts the picture behind the text. **Split** puts it beside the text, in a 4 by 3 frame, and

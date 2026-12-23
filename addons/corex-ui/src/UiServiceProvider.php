@@ -27,6 +27,9 @@ use Corex\Ui\Blocks\MegaMenuArea;
 use Corex\Ui\Blocks\MegaMenuPanels;
 use Corex\Ui\Blocks\OwnSizes;
 use Corex\Ui\Blocks\PostsProvider;
+use Corex\Ui\Blocks\Reveal;
+use Corex\Ui\Blocks\RevealAssets;
+use Corex\Ui\Blocks\RevealBlocks;
 use Corex\Ui\Blocks\TabFragments;
 use Corex\Ui\Blocks\TabsViewScript;
 use Corex\Ui\Blocks\TemplatePartMegaMenuPanels;
@@ -71,6 +74,18 @@ final class UiServiceProvider extends ServiceProvider
             ),
         );
 
+        $this->container->singleton(Reveal::class);
+
+        // One count per page of the blocks that ask for its sheet and script (spec 149, FR-051).
+        $this->container->singleton(
+            RevealAssets::class,
+            static fn (ContainerInterface $c): RevealAssets => new RevealAssets(
+                dirname(__DIR__) . '/build',
+                plugins_url('build', dirname(__DIR__) . '/corex-ui.php'),
+                $c->make(RevealBlocks::class),
+            ),
+        );
+
         $this->container->singleton(
             UiManifest::class,
             // Block metadata lives under the (case-exact) Blocks/ dir alongside the renderers;
@@ -102,6 +117,13 @@ final class UiServiceProvider extends ServiceProvider
         add_action('init', [$this, 'registerPatterns']);
         add_action('init', [$this, 'registerBlockStyles']);
         add_action('init', [$this, 'registerCountUp']);
+        add_action('init', [$this, 'registerReveal']);
+        add_action('enqueue_block_editor_assets', function (): void {
+            $this->container->make(RevealAssets::class)->enqueueEditor();
+        });
+
+        // Before the blocks are registered: the "Reveal" setting is an attribute of WordPress's blocks too (spec 149, FR-051).
+        $this->container->make(Reveal::class)->register();
 
         // The hero and call-to-action buttons get a real address when drawn, or are not drawn (spec 115).
         $this->container->make(ActionLinks::class)->register();
@@ -149,6 +171,14 @@ final class UiServiceProvider extends ServiceProvider
     public function registerCountUp(): void
     {
         $this->container->make(CountUp::class)->register();
+    }
+
+    /**
+     * Register the sheet and the script of the blocks that reveal; a block that does loads them (spec 149, FR-051).
+     */
+    public function registerReveal(): void
+    {
+        $this->container->make(RevealAssets::class)->register();
     }
 
     /**

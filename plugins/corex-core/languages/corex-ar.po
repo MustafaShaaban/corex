@@ -26577,3 +26577,48 @@ msgstr "لم يوافق على: %s"
 # Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
 msgid "The submission could not be anonymized. Try again."
 msgstr "تعذّر إخفاء هوية الإرسال. حاول مرة أخرى."
+
+# Drafted 2026-12-23 (spec 149 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/shared/reveal-editor.js
+msgid "Reveal"
+msgstr "الظهور عند التمرير"
+
+# Drafted 2026-12-23 (spec 149 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/shared/reveal-editor.js
+msgid "Movement"
+msgstr "الحركة"
+
+# Drafted 2026-12-23 (spec 149 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/shared/reveal-editor.js
+msgid "Fade"
+msgstr "ظهور تدريجي"
+
+# Drafted 2026-12-23 (spec 149 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/shared/reveal-editor.js
+msgid "Fade and rise"
+msgstr "ظهور تدريجي مع صعود"
+
+# Drafted 2026-12-23 (spec 149 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/shared/reveal-editor.js
+msgid "The block moves in once, when a visitor scrolls to it. The editor always shows it in its place."
+msgstr "يظهر المكوّن بالحركة مرة واحدة عندما يصل إليه الزائر أثناء التمرير. أما المحرّر فيعرضه دائمًا في مكانه."
+
+# Drafted 2026-12-23 (spec 149 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/shared/reveal-editor.js
+msgid "Inner blocks one after another"
+msgstr "المكوّنات الداخلية واحدًا بعد الآخر"
+
+# Drafted 2026-12-23 (spec 149 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/shared/reveal-editor.js
+msgid "The blocks inside move in, each a moment after the one before it. In a Query Loop its cards do."
+msgstr "تظهر المكوّنات الداخلية بالحركة، كل واحد بعد الذي قبله بلحظة. وفي حلقة الاستعلام تظهر البطاقات كذلك."
+
+# Drafted 2026-12-23 (spec 149 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/shared/reveal-editor.js
+msgid "A block already on screen when the page opens moves in too."
+msgstr "المكوّن الظاهر على الشاشة عند فتح الصفحة يظهر بالحركة أيضًا."
+
+# Drafted 2026-12-23 (spec 149 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/shared/reveal-editor.js
+msgid "A block already on screen when the page opens moves in too. A picture behind or beside its words stays still."
+msgstr "المكوّن الظاهر على الشاشة عند فتح الصفحة يظهر بالحركة أيضًا. وتبقى الصورة التي خلف كلماته أو بجانبها ثابتة."

@@ -8,6 +8,7 @@
  * 2. Gives each theme template the kit does not reach a page that reaches it: `page-account`,
  *    `page-form` and `page-landing` are chosen by a page's slug, `single-corex_project` needs a
  *    project, and `index` renders the posts page, which the kit leaves unset (US-KIT-04).
+ * 3. Adds a page whose sections reveal (spec 149, FR-055), for `reveal.spec.js` and the budget.
  *
  * Run once, on CI's WordPress or a scratch site. It refuses a site whose CoreX operations mode is
  * declared `production`, since it creates and changes pages. A second run applies the kit again
@@ -48,10 +49,22 @@ if ($response->get_status() !== 200) {
 
 fwrite(STDOUT, 'Company kit applied at Full: ' . wp_json_encode($response->get_data()) . "\n");
 
+// A first screen that moves as the page opens and starts at nothing, and sections under it that reveal on scroll.
+$group = static fn (string $setting, string $inner): string => sprintf(
+    '<!-- wp:group {"className":"quality-reveal","corexReveal":%s,"layout":{"type":"constrained"}} --><div class="wp-block-group quality-reveal">%s</div><!-- /wp:group -->',
+    $setting,
+    $inner,
+);
+$words = '<!-- wp:paragraph --><p>' . str_repeat('A section of a page, with enough words to take a few lines. ', 12) . '</p><!-- /wp:paragraph -->';
+$reveal = '<!-- wp:html --><style>.quality-reveal { --corex-reveal-opacity-start: 0; }</style><!-- /wp:html -->'
+    . $group('{"effect":"rise","open":true}', $words . $words)
+    . str_repeat($group('{"effect":"rise"}', $words . $words) . $group('{"effect":"rise","inner":true}', $words . $words), 4);
+
 $pages = [
     'account' => ['Account', '<!-- wp:corex/account /-->'],
     'form'    => ['Form', '<!-- wp:corex/form /-->'],
     'landing' => ['Landing', '<!-- wp:paragraph --><p>A landing page for the quality checks.</p><!-- /wp:paragraph -->'],
+    'reveal'  => ['Reveal', $reveal],
 ];
 
 foreach ($pages as $slug => [$title, $content]) {
