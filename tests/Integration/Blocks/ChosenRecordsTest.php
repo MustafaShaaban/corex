@@ -53,6 +53,8 @@ function restIds(array $params, string $route = '/wp/v2/posts'): array
 }
 
 beforeEach(function () {
+    // A REST list leaves its last record as the global post, which later tests would then meet.
+    $this->globalPost = $GLOBALS['post'] ?? null;
     Boot::app();
     $this->created = CreatedPosts::watch('post', 'page', 'wp_block', 'wp_template_part', 'chosen_late', 'chosen_hidden');
     $this->sticky = get_option('sticky_posts');
@@ -72,6 +74,7 @@ beforeEach(function () {
 });
 
 afterEach(function () {
+    $GLOBALS['post'] = $this->globalPost;
     wp_set_current_user($this->user);
     $this->created->delete();
     SavedOption::restore('sticky_posts', $this->sticky);
