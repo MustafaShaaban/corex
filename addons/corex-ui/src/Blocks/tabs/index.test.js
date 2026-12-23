@@ -267,7 +267,9 @@ describe( 'FR-046: "On a phone"', () => {
 			{ value: 'accordion', label: 'Accordion' },
 			{ value: 'tabs', label: 'Tabs' },
 		] );
-		expect( props.help ).toContain( 'navigation breakpoint' );
+		expect( props.help ).toContain(
+			'the width the theme sets for tabs, or for its menu when it sets none'
+		);
 		expect( props.help ).toContain( '782' );
 	} );
 

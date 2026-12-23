@@ -5,13 +5,14 @@
  * style). With it: a mouse resting on an item for about 150ms opens its panel and leaving closes it
  * a short delay later, unless keyboard focus is inside; a click or a tap opens and closes it, and a
  * click on a panel the mouse opened keeps it open; focus leaving the item, a click outside it and
- * Escape close it, Escape returning focus to the trigger; Down, Up, Home and End move among the
- * panel's links and buttons; Left, Right, Home and End move among the menu's items, mirrored in a
- * right-to-left page. A key pressed with Alt, Ctrl or Meta is the browser's. One panel is open at a
- * time, and opening one closes the menu's open WordPress sub-menu. Inside an opened phone menu
- * (WordPress's, or the theme's phone menu part) the item is a group (FR-025): collapsed until a tap
- * opens it, open until a tap closes it, another group opening or a tap outside the phone menu; the
- * mouse and the keys are WordPress's there.
+ * Escape close it. Escape returns focus to the trigger from inside the item, and leaves it alone when
+ * it is elsewhere (WCAG 2.2, 1.4.13). Down, Up, Home and End move among the panel's links and
+ * buttons; Left, Right, Home and End move among the menu's items, mirrored in a right-to-left page.
+ * A key pressed with Alt, Ctrl or Meta is the browser's. One panel is open at a time, and opening one
+ * closes the menu's open WordPress sub-menu. Inside an opened phone menu (WordPress's, or the theme's
+ * phone menu part) the item is a group (FR-025): collapsed until a tap opens it, open until a tap
+ * closes it, another group opening or a tap outside the phone menu; the mouse and the keys are
+ * WordPress's there.
  *
  * Loaded only where the block is (its block.json `viewScript`). It reads no width (FR-003).
  * Exposed as `window.Corex.megaMenu = { init, destroy }` for its tests.
@@ -221,8 +222,33 @@
 		if ( isOpen( menu ) ) {
 			event.preventDefault();
 			setOpen( menu, false );
+			menus.forEach( stopTimer );
 			menu.trigger.focus();
 		}
+	}
+
+	/**
+	 * An Escape no item took: with the focus outside an item its panel closes, however it was opened, a
+	 * hover about to open one is cancelled, and the focus stays where it is. The key is not taken (no
+	 * `preventDefault`): a dialog or a search field open over the panel closes on the same press, and
+	 * the browser would keep a dialog open if it were.
+	 *
+	 * @param {KeyboardEvent} event A key press that reached the document.
+	 */
+	function onDocumentKeydown( event ) {
+		if (
+			event.key !== 'Escape' ||
+			event.defaultPrevented ||
+			event.isComposing ||
+			isShortcut( event )
+		) {
+			return;
+		}
+		menus.forEach( function ( menu ) {
+			if ( ! inPhoneMenu( menu ) ) {
+				setOpen( menu, false );
+			}
+		} );
 	}
 
 	function onTriggerKey( menu, event ) {
@@ -354,6 +380,7 @@
 
 	function bindDocument() {
 		listen( document, 'click', onDocumentClick );
+		listen( document, 'keydown', onDocumentKeydown );
 		listen(
 			document,
 			'pointerdown',

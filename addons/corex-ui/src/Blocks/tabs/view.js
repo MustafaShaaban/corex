@@ -4,8 +4,9 @@
  *
  * The page prints every tab as its title, then its panel, so with scripts off every panel is shown
  * under its title, in order. This script makes them tabs, the WAI-ARIA tabs pattern, at and above
- * the theme's navigation breakpoint (the `nav.breakpoint` token, 782px in the CoreX theme), and an
- * accordion with one section open below it; crossing the breakpoint keeps the chosen section open.
+ * the breakpoint, and an accordion with one section open below it; crossing the breakpoint keeps the
+ * chosen section open. The breakpoint is the theme's for tabs (the `tabs.breakpoint` token), or, when
+ * it sets none, its navigation breakpoint (`nav.breakpoint`, 782px in the CoreX theme).
  *
  * - A tab list before the panels, one tab per title: `aria-selected`, `aria-controls`, a roving
  *   `tabindex`. Left and Right move between tabs (reversed right to left), Home and End go to the
@@ -30,29 +31,31 @@ import { advance } from './advance';
 import { phoneLine } from './phone';
 
 ( function () {
+	const BREAKPOINT_TOKENS = [
+		'--wp--custom--tabs--breakpoint',
+		'--wp--custom--nav--breakpoint',
+	];
 	const DEFAULT_WIDTH = 782;
 	const MIN_WIDTH = 600;
 
 	let blocks = 0;
 
 	/**
-	 * The width of the theme's navigation breakpoint: its token, when it is a width in px, never
-	 * below WordPress's own 600px; otherwise the CoreX theme's 782px (as `NavigationBreakpoint`).
+	 * The breakpoint's width: the first token that is a width in px, the tabs' own before the menu's,
+	 * never below WordPress's own 600px; otherwise the CoreX theme's 782px (each token is read as
+	 * `NavigationBreakpoint` reads the menu's).
 	 *
 	 * @return {string} The media condition at and above the breakpoint.
 	 */
 	function wideQuery() {
-		const token = window
-			.getComputedStyle( document.documentElement )
-			.getPropertyValue( '--wp--custom--nav--breakpoint' )
-			.trim();
-		const match = /^(\d+(?:\.\d+)?)px$/.exec( token );
-		const width =
-			match && Number.isFinite( Number( match[ 1 ] ) )
-				? Math.max( Number( match[ 1 ] ), MIN_WIDTH )
-				: DEFAULT_WIDTH;
+		const style = window.getComputedStyle( document.documentElement );
+		const width = BREAKPOINT_TOKENS.map( ( token ) =>
+			/^(\d+(?:\.\d+)?)px$/.exec( style.getPropertyValue( token ).trim() )
+		)
+			.map( ( match ) => ( match ? Number( match[ 1 ] ) : NaN ) )
+			.find( Number.isFinite );
 
-		return `(min-width: ${ width }px)`;
+		return `(min-width: ${ Math.max( width ?? DEFAULT_WIDTH, MIN_WIDTH ) }px)`;
 	}
 
 	/**
