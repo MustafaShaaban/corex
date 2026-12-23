@@ -225,6 +225,23 @@ it('puts the bell in the top bar and a client\'s header action at the end of the
         ->and($html)->toContain('</div><div class="corex-admin__header-actions"><a href="#menu">Print the menu</a></div></header>');
 });
 
+it('opens the search from the bar, by a button that says what it searches (FR-021)', function () {
+    openedAt('corex-forms', [['Forms', 'cap', 'corex-forms']]);
+
+    expect((new AdminPage())->open('forms', 'Forms', ''))
+        ->toMatch('/<button type="button" class="corex-admin__search"[^>]*>.*Search screens, settings, forms and submissions<\/span><\/button>/');
+});
+
+it('says in the bar and in the phone\'s menu how the admin looks to this person (FR-020)', function (string $appearance) {
+    Filters\expectApplied('corex_admin_appearance')->andReturn($appearance);
+    openedAt('corex-forms', [['Forms', 'cap', 'corex-forms']]);
+
+    $html = (new AdminPage())->open('forms', 'Forms', '');
+    preg_match_all('/data-corex-appearance-choice="(\w+)" aria-pressed="true"/', $html, $pressed);
+
+    expect($pressed[1])->toBe([$appearance, $appearance]);
+})->with(['dark', 'light', 'system']);
+
 it('begins with a link to the heading, which can take the focus (FR-015)', function () {
     $html = (new AdminPage())->open('forms', 'Forms', '');
 

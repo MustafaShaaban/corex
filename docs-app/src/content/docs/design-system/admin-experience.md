@@ -33,8 +33,9 @@ The list holds only the screens the person may open, and a group with none of th
 of its own, such as Settings, lists them under its entry. Inbox shows the number of unread submissions and
 Notifications the number the bell shows, up to "99+".
 
-The bar at the top holds the notification bell and, while the site's mode is not Production, a badge naming the mode.
-At 782px and below, the list is behind a menu button. "Skip to content" is the first link on each screen.
+The bar at the top holds the search, the notification bell, a button for Dark, Light or System, which is kept for the
+person signed in, and, while the site's mode is not Production, a badge naming the mode. The search opens WordPress's
+command palette. At 782px and below, the list is behind a menu button, and the appearance is at the foot of that list. "Skip to content" is the first link on each screen.
 
 On a CoreX screen, WordPress's own menu shows one **CoreX** item. On every other WordPress screen it still lists the
 CoreX screens on hover and focus, without these groups.

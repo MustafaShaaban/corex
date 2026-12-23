@@ -109,17 +109,26 @@ final class CorexAdminAssets
         // Enhances the shell header's notification bell with its drawer on every CoreX screen, in
         // its own small bundle so it mounts exactly once — independent of the per-screen product
         // apps that also load build/admin/index.js (spec 072 FR-016).
-        $base = dirname(COREX_CONFIG_FILE);
-        $asset = is_file($base . '/build/notification-ui/index.asset.php')
-            ? require $base . '/build/notification-ui/index.asset.php'
-            : ['dependencies' => [], 'version' => 'dev'];
+        $this->enqueueBundle('corex-notifications', 'notification-ui', ['corex-runtime']);
+
+        // The top bar's search and appearance, in a bundle of their own for the same reason
+        // (spec 133, FR-020 and FR-021).
+        $this->enqueueBundle('corex-admin-bar', 'admin-bar');
+    }
+
+    /** @param list<string> $also what it needs besides the packages its build found */
+    private function enqueueBundle(string $handle, string $bundle, array $also = []): void
+    {
+        $file  = dirname(COREX_CONFIG_FILE) . "/build/{$bundle}/index.asset.php";
+        $asset = is_file($file) ? require $file : ['dependencies' => [], 'version' => 'dev'];
+
         wp_enqueue_script(
-            'corex-notifications',
-            plugins_url('build/notification-ui/index.js', COREX_CONFIG_FILE),
-            [...$asset['dependencies'], 'corex-runtime'],
+            $handle,
+            plugins_url("build/{$bundle}/index.js", COREX_CONFIG_FILE),
+            [...$asset['dependencies'], ...$also],
             $asset['version'],
             true,
         );
-        wp_set_script_translations('corex-notifications', 'corex');
+        wp_set_script_translations($handle, 'corex');
     }
 }
