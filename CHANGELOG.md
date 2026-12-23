@@ -982,6 +982,15 @@ Modes that do what they say (spec 124, revamp release R3.8, slices 1 to 11; DECI
 - **A notification whose problem ended and came back is new again for everyone** (DECISIONS #777), also for a person who
   read or dismissed the earlier one. It used to go straight to their History. A snooze still holds until its time, and
   a dismissal holds while the problem stays open.
+- **An event that happens again is unread again for everyone** (DECISIONS #779). CoreX merges repeats into one
+  notification, and a person who had read or dismissed the notice for a form was never told of its later submissions:
+  the count grew in their History and the bell stayed still. The same held for failed emails, lockouts and jobs that
+  failed again. A condition that is only said again (a readiness blocker, an email design that cannot be used, a site
+  not set up to send email) keeps what each person did with it until it is resolved, and is no longer counted again:
+  each Email Studio preview of a broken design added to its count. A snooze holds until its time, and dismissing a
+  snoozed notice ends the snooze. Assigning a submission to the person who already has it does not return a notice they
+  have read or dismissed.
+  `Notification::create()` takes `isCondition: true` for such a condition.
 - **The front-end runtime keeps a REST refusal's own code** (spec 124 slice 7, DECISIONS #650): `normalise()` passes
   the error's `code` and `data` through (`details`), so a script can tell `forms_paused` from another refusal. An
   error with no code of its own is still `'error'`; no CoreX script changes behaviour.
@@ -1137,6 +1146,10 @@ Modes that do what they say (spec 124, revamp release R3.8, slices 1 to 11; DECI
 
 ### Client impact
 
+- **Repeated notifications (DECISIONS #779)**: on every site, a notice that was read or dismissed returns as unread with
+  the next submission, failed email or lockout of its kind. Nothing changes for a notice until something happens
+  again. A client's own producer that publishes the same open problem each time it looks now makes it unread each
+  time: pass `isCondition: true` to `Notification::create()` there.
 - **Slice 7 (flow notices)**: Muva and Perego run Production, so their visitors see no notice; their staging and
   local copies show the test-site notice on flow blocks. A client script that read a REST refusal's `code` as
   `'error'` now gets the refusal's own code (`forms_paused`, `flow_closed`, ...). The Arabic wording of the paused

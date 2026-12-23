@@ -52,6 +52,7 @@ final class Notification
         public readonly NotificationRecipient $recipient,
         public readonly ?NotificationAction $action,
         public readonly array $metadata,
+        public readonly bool $isCondition,
     ) {
         $this->validate();
     }
@@ -59,6 +60,11 @@ final class Notification
     /**
      * @param array{title:string,body:string} $rendered
      * @param array<string,mixed>              $metadata
+     * @param bool                             $isCondition What publishing it again under the same key means.
+     *     False: it happened again (another submission, another failed email), so it is unread again
+     *     for everyone. True: it is still so (a check still failing), so it is not counted again and
+     *     what each person did with it holds until it is resolved. Read as it is published and not stored: a notification read
+     *     back from the repository always says false.
      */
     public static function create(
         string $type,
@@ -78,6 +84,7 @@ final class Notification
         ?string $environment = null,
         ?int $actorId = null,
         array $metadata = [],
+        bool $isCondition = false,
     ): self {
         return new self(
             id: null,
@@ -103,6 +110,7 @@ final class Notification
             recipient: $recipient,
             action: $action,
             metadata: $metadata,
+            isCondition: $isCondition,
         );
     }
 
@@ -189,6 +197,7 @@ final class Notification
             recipient: NotificationRecipient::fromArray((array) ($data['recipient'] ?? [])),
             action: isset($data['action']) && is_array($data['action']) ? NotificationAction::fromArray($data['action']) : null,
             metadata: (array) ($data['metadata'] ?? []),
+            isCondition: false,
         );
     }
 
@@ -256,6 +265,7 @@ final class Notification
             recipient: $this->recipient,
             action: $this->action,
             metadata: $this->metadata,
+            isCondition: $this->isCondition,
         );
     }
 

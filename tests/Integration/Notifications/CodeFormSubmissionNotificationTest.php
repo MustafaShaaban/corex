@@ -178,6 +178,24 @@ it('adds a second submission of the same form to the notification that is alread
         ->and($shown[0]['occurrences'])->toBe(2);
 });
 
+it('tells a person of each new submission, also after they read or dismissed the last one', function () {
+    $service = Boot::app()->container()->make(NotificationService::class);
+    submitNotifiedProbe(NOTIFIED_PROBE);
+    $id = (int) notifiedProbeItemsShownTo($this->manager)[0]['id'];
+    // The install may hold other submissions this person is told of.
+    $withIt = $service->unreadCountForCurrentActor();
+
+    foreach (['markReadForCurrentActor', 'dismissForCurrentActor'] as $putAway) {
+        $service->{$putAway}($id);
+        expect($service->unreadCountForCurrentActor())->toBe($withIt - 1);
+
+        submitNotifiedProbe(NOTIFIED_PROBE);
+
+        expect(notifiedProbeItemsShownTo($this->manager)[0]['user_state']['status'])->toBe('unread')
+            ->and($service->unreadCountForCurrentActor())->toBe($withIt);
+    }
+});
+
 it('says nothing of a submission that was not stored', function () {
     $response = submitNotifiedProbe(NOTIFIED_PROBE . '-unstored');
 

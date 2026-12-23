@@ -24668,6 +24668,35 @@ from it by the session that built it.
 
 *Not chosen.* The switch in Settings: the screen it concerns is where a person looks for it.
 
+## #779 -- An event that happens again is unread again; a condition said again is not
+
+**Date:** 2026-12-23. **Spec:** 072 (FR-011, amended: it said nothing of what a repeat does to each person's state).
+**Decided:** by the session that measured it. Completes #777, which covered only a condition that ended and came back.
+
+- **The fault, measured on a fresh site:** a form submitted again after its notice was read stayed read, and after it was
+  dismissed stayed in History. The count grew and the bell did not move, so later leads were announced to nobody who had
+  put the first one away.
+- **The publisher says which it is**, with `isCondition` on `Notification::create()`. Only the producer knows whether it
+  publishes because something happened or because something is still so. Without it a repeat is an event: a notice too
+  many is seen and dismissed, a missed lead is not seen at all.
+- **Four things CoreX publishes are conditions.** `readiness.blocker`, which is published again while it is open only
+  when CoreX no longer remembers having raised it. `email.design_failed`: every email drawn reports the same broken
+  design, an Email Studio preview too, so as an event it would undo a dismissal each time somebody previews.
+  `email.delivery_failed` where the site is not set up to send: nothing was tried, so nothing failed again. And
+  `submission.assigned` to the person who already has the submission: a bulk assignment would otherwise return every
+  notice they had put away. It is still published, since routing gives an owner and tells nobody.
+- **A condition said again while it is open is not another occurrence.** Only its words are brought up to date. Ten
+  previews of a broken design used to add at least ten to its count.
+- **A snooze holds for both**, as in #777. Dismissing ends an earlier snooze, which would otherwise hold back the next
+  event for somebody who had stopped waiting for it.
+- **The flag is not stored.** It is used only at the moment of publishing, so there is no column and no migration.
+- **Known limit, as it was.** Nothing but a person resolves the two email conditions, and a dismissed notice no longer
+  offers *Mark resolved*. Somebody who dismissed one and then mended the fault is not told if it breaks again. The way
+  out is for the email add-on to say when a design draws well again; it is not built.
+
+*Not chosen.* A list of types in the repository: a client's own producer could not add to it. One rule for all, always
+unread: a dismissed readiness blocker would return whenever it was published again.
+
 ## #790 -- The motion check leaves out the colour fade of WordPress 7.2's own toolbar icons
 
 **Date:** 2026-12-22. **Spec:** 116 (US-NFR-03, the Definition of Done's reduced motion). **Decided:** by the session that
