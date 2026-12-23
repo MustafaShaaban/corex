@@ -25195,10 +25195,13 @@ assistants. Nothing a site runs reads them, nor do `make:*`, the site's workflow
 `clientMayRemove` in `.github/repository-ownership.json`, so a client that does not want them deletes them with no drift
 and no recorded exception. Editing one is still drift.
 
-- **The framework's own repository still needs them.** The root Jest and Pest checks accept their absence in a client
-  repository only. Pest skips a check whose file is absent, so a Jest check fails when CoreX itself lacks one.
-- **An update can bring one back:** as a modify/delete conflict when the release changed it, and with no conflict when the
-  release adds a new file there. The update guide says to look before finishing the merge.
+- **The framework's own repository still needs them.** Jest knows which repository it is in and accepts their absence in a
+  client's only. Pest does not: it skips a check whose file is absent, so Jest holds that CoreX itself has each such file.
+- **An update can bring some back:** with a conflict when the release changed or moved one, and with none when it adds
+  one. The update guide gives one command for all three, run after each merge.
+- **The merge check before a tag** (`scripts/client-merge-check.mjs`) does the same with a conflict: it keeps deleted what
+  the client deleted and may, names it in the report and runs the suites. Without that, every release that touched one
+  of these files would have stopped at a client that left them out. Any other conflict still stops the tag.
 - **`specs/constitution.md` then points to a file that is not there,** and a site's generated `AGENTS.md` cites a root one
   that is gone. Both are read by people and assistants only; a client that works with an assistant keeps the files.
 

@@ -259,6 +259,9 @@ spec as approved.
   only. In a client repository it would generate a second site recording a different baseline.
 - **FR-021**: Ignore patterns derived from the ownership map MUST apply in a checkout whose own path
   contains a dot-directory. Jest's `<rootDir>` substitution does not survive one on Windows.
+- **FR-022** (added 2026-12-23, DECISIONS #823): The ownership map MUST name the framework files a client
+  repository may delete (`clientMayRemove`). Deleting one MUST NOT be drift, editing one MUST be, and the check a
+  release candidate passes against a client repository MUST keep such a file deleted.
 
 **Not done, by decision:** linking client sites into the WordPress that CI provisions. It appeared
 in the plan and was dropped, because the provisioning step activates every plugin it finds and the

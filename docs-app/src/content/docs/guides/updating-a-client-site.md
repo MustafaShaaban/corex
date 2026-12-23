@@ -45,7 +45,7 @@ against the framework's lockfiles, which a client must never merge, and CODEOWNE
 framework's reviewer to review the client's work.
 
 A repository that uses no coding assistant may also remove `.claude/`, `.agents/`, `.specify/`,
-`CLAUDE.md` and `AGENTS.md`. An update may bring one back: `git rm` it again. A client may delete no
+`CLAUDE.md` and `AGENTS.md`. An update may [bring some back](#when-the-merge-conflicts). A client may delete no
 other framework file (`clientMayRemove` in `.github/repository-ownership.json` lists them all). The
 check reports each as `REMOVED` and passes; editing one is still drift.
 
@@ -207,6 +207,14 @@ git commit
 
 If a release changes `.github/dependabot.yml` or `.github/CODEOWNERS` and this repository deleted
 it, git reports a modify/delete conflict. Keep it deleted: `git rm` the file and commit.
+
+Where the assistant files were left out, run this after every merge, once any other conflict is resolved. It
+settles a conflict on one of them, and removes one the release added, which comes back with no conflict:
+
+```bash
+git rm -rf --ignore-unmatch .claude .agents .specify CLAUDE.md AGENTS.md
+git commit -m "Leave out the assistant files"
+```
 
 ## When a framework defect blocks the client
 

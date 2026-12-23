@@ -301,10 +301,11 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   the band colour between a picture and the text over it. A test holds the band's text and links at 4.5:1 and its
   brass edge at 3:1 over a white picture. No block uses them yet, so no page changes and there is no upgrade step.
 
-- **A client repository may leave out the assistant files** (gap G-071; DECISIONS #823). `.claude/`, `.agents/`, `.specify/`, the
-  root `CLAUDE.md` and the root `AGENTS.md` join `clientMayRemove` in `.github/repository-ownership.json`: deleting
-  one is `REMOVED`, not drift, and editing one is still drift. The root Jest and Pest checks that read them accept
-  their absence in a client repository only. No CoreX behaviour changes.
+- **A client repository may leave out the assistant files** (gap G-071; DECISIONS #823). `.claude/`, `.agents/`,
+  `.specify/`, the root `CLAUDE.md` and the root `AGENTS.md` join `clientMayRemove` in
+  `.github/repository-ownership.json`: deleting one is `REMOVED`, not drift, and editing one is still drift. The root
+  Jest and Pest checks pass without them in a client repository, and the framework's own still fails when one its checks
+  read is missing. The merge check before a tag keeps deleted what a client deleted and may. No CoreX behaviour changes.
 
 ### Changed
 
@@ -459,9 +460,9 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
 
 - **The assistant files are optional in a client repository** (G-071). Muva, Perego and Mizzey: nothing runs
   differently and there is no upgrade step. A repository that uses no assistant may `git rm` `.claude`, `.agents`,
-  `.specify`, `CLAUDE.md` and `AGENTS.md`. A later release that changes one of them brings it back as a
-  modify/delete conflict, and one that adds a file there brings it with no conflict: `git rm` it again. A site's generated `AGENTS.md` cites the root `AGENTS.md`, so a
-  repository that works with an assistant keeps them.
+  `.specify`, `CLAUDE.md` and `AGENTS.md`. A later release may bring some back, with a conflict or without one: the
+  update guide has the command to run after each merge. A site's generated `AGENTS.md` cites the root `AGENTS.md`, so
+  a repository that works with an assistant keeps them.
 - **New names and groups in the CoreX menu** (spec 133 slice 2). Tell the people who use the site. A page added with
   `add_submenu_page('corex-settings', ...)` stands under More unless `corex_admin_screens` places it. What
   `corex_admin_header_actions` adds is at the end of the heading's row. Code that draws CoreX's frame takes `AdminPage`

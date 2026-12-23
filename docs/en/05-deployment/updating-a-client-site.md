@@ -60,15 +60,8 @@ git rm -r .claude .agents .specify CLAUDE.md AGENTS.md
 git commit -m "Leave out the assistant files"
 ```
 
-An update can bring them back in two ways. A file you removed and the release changed stops the merge with a
-modify/delete conflict: `git rm` it again. A file the release adds, such as a new one under `.claude/`, arrives
-with no conflict, so look before you finish the merge:
-
-```bash
-git ls-files .claude .agents .specify CLAUDE.md AGENTS.md
-```
-
-It prints nothing when none came back; otherwise `git rm -r` what it lists.
+An update can bring some back, with a conflict or without one:
+[When the merge conflicts](#when-the-merge-conflicts) has the command to run after each merge.
 
 A client that works with an assistant keeps them: the `AGENTS.md` that `make:site` writes under
 `sites/<client>/` cites the root one for the CoreX loop and the UI steps, and `specs/constitution.md` only
@@ -403,14 +396,25 @@ git commit
 During a merge, `--theirs` is the release being merged. If the edit was deliberate, it belongs in a
 recorded exception instead — see the next section.
 
-One conflict is expected, rarely. If a release changes `.github/dependabot.yml` or
-`.github/CODEOWNERS` and this repository deleted it, git reports that one side modified the file
-and the other deleted it. Keep it deleted:
+One conflict is expected, rarely. If a release changes a file this repository deleted and may delete, such as
+`.github/dependabot.yml` or `.github/CODEOWNERS`, git reports that one side modified the file and the other
+deleted it. Keep it deleted:
 
 ```bash
 git rm .github/dependabot.yml
 git commit
 ```
+
+**Where the assistant files were left out,** do this after every merge, once any other conflict is resolved:
+
+```bash
+git rm -rf --ignore-unmatch .claude .agents .specify CLAUDE.md AGENTS.md
+git commit -m "Leave out the assistant files"
+```
+
+A file the release changed or moved stops the merge with a conflict (modify/delete or rename/delete), and the
+command settles it. A file the release added comes back with no conflict, and the command removes it. When none
+came back, git answers that there is nothing to commit.
 
 A conflict in `corex-baseline.json` cannot happen from a release, because no release ships that
 file.
