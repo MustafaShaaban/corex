@@ -25208,3 +25208,21 @@ Arabic script and the admin's right-to-left rules ask for the family. Two browse
 sentence is really drawn in, and the files a page in English asks for.
 
 *Not chosen.* Widening the range to spaces and digits: Latin names would still change font from one system to the next.
+
+## #824 -- Spec 136 slice 11b: how tabs that stay tabs on a phone are built
+
+**Date:** 2026-12-23. **Spec:** 136, slice 11b (FR-046, FR-047), gap G-059, on the drawing of #764.
+
+- **The page prints one attribute, and only for "Tabs",** so tabs at the default print the same bytes. The view script adds
+  the box around the line. On the wide page that box is `display: contents`, so nothing there changes and the focus is kept
+  when the window crosses the breakpoint.
+- **The fade is a mask, not a colour laid over the line,** so it holds on any ground and takes no press. It leaves the
+  hairline whole, and the chosen tab with its ring too, wherever a person swipes that tab.
+- **The box is a container,** so the most a label takes can be `75cqi`. A container gives its parent no width, so tabs in a
+  Stack or a Row take the full width there.
+- **The box comes back to the chosen tab when it or its line changes size** (the phone turned, a late font, a dialog opened
+  around it), not while a person swipes.
+- **A script chooses the nearer label for a press between two.** Wider press areas would overlap where a theme narrows
+  the gap.
+
+*Not chosen.* Padding under a label of three lines, whose text stands close to the line under it: the drawing has none.

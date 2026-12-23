@@ -145,7 +145,7 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   forced colours only the chosen tab has a line. Their panel no longer reaches past the page on a phone.
   Tabs in the old shape are as they were. The new words have a first Arabic draft, waiting for review.
 - **Tabs can stay tabs on a phone** (spec 136 slice 11b, gap G-059, US-BLK-01; FR-046, FR-047; design D-5; DECISIONS
-  #764). `corex/tabs` has a setting, "On a phone": "Accordion", the default and what it does today, or "Tabs". With
+  #764, #824). `corex/tabs` has a setting, "On a phone": "Accordion", the default and what it does today, or "Tabs". With
   "Tabs", below the theme's navigation breakpoint the tab list, its roles and its keys are the wide page's, on one line
   that a person swipes; the page does not move sideways. The line fades over 32px at an end while there are more tabs that
   way, never over the chosen tab, its focus ring or the hairline, and not in forced colours. A label takes at most three
