@@ -917,6 +917,27 @@
       "context": "lines 59: color: var(--corex-admin-text-muted);"
     },
     {
+      "legacy_property": "--wp--custom--count-up--duration",
+      "target_definition": null,
+      "resolution": "invalid",
+      "path": "addons/corex-ui/src/Blocks/stat/style.scss",
+      "context": "lines 9: --corex-count-up-duration: var(--wp--custom--count-up--duration, 1200ms); /* corex-token-allow: fallback only */"
+    },
+    {
+      "legacy_property": "--wp--custom--count-up--easing",
+      "target_definition": null,
+      "resolution": "invalid",
+      "path": "addons/corex-ui/src/Blocks/stat/style.scss",
+      "context": "lines 10: --corex-count-up-easing: var(--wp--custom--count-up--easing, cubic-bezier(0.2, 0, 0, 1));"
+    },
+    {
+      "legacy_property": "--wp--custom--count-up--threshold",
+      "target_definition": null,
+      "resolution": "invalid",
+      "path": "addons/corex-ui/src/Blocks/stat/style.scss",
+      "context": "lines 11: --corex-count-up-threshold: var(--wp--custom--count-up--threshold, 0.5);"
+    },
+    {
       "legacy_property": "--wp--preset--color--danger",
       "target_definition": "color.error",
       "resolution": "alias-required",

@@ -3,11 +3,11 @@
   "authority": "theme/theme.json",
   "summary": {
     "definitions": 110,
-    "consumer_records": 1582,
+    "consumer_records": 1585,
     "retained": 89,
     "added": 10,
     "aliased": 11,
-    "migration_batches": 4,
+    "migration_batches": 5,
     "deprecated": 0
   },
   "retained": [
@@ -745,6 +745,17 @@
         "--corex-admin-touch-target",
         "--corex-admin-warning",
         "--wp--preset--font-size--small"
+      ]
+    },
+    {
+      "owner": "ui-addon",
+      "paths": [
+        "addons/corex-ui/src/Blocks/stat/style.scss"
+      ],
+      "properties": [
+        "--wp--custom--count-up--duration",
+        "--wp--custom--count-up--easing",
+        "--wp--custom--count-up--threshold"
       ]
     },
     {
