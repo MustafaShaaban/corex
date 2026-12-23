@@ -8,7 +8,8 @@ lockouts, recovery, and security activity.
 Production mode is guarded by the same readiness snapshot shown on screen. Before switching to Production:
 
 1. Review every launch checklist item: the "Security and hosting" checks can block going live, the
-   "Site and content" checks advise.
+   "Site and content" checks advise. In Development and Staging, HTTPS, hidden debug output and search indexing are
+   listed under "Before going live" and are not counted as warnings; going live still checks them.
 2. Resolve blocking checks when possible.
 3. Type `PRODUCTION` when nothing blocks. To go live while a check still blocks, type `GO LIVE ANYWAY`: the
    history and the activity log record your name and the checks that were skipped.

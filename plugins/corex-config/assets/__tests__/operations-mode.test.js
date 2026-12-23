@@ -235,6 +235,43 @@ describe( 'the mode panel', () => {
 		);
 		expect( state( form ).canApply ).toBe( true );
 	} );
+
+	it( 'FR-007: takes the press back when the person stays for messages they have not saved', () => {
+		jest.useFakeTimers();
+		const form = modeForm( { current: 'coming-soon' } );
+		choose( form, 'staging' );
+		const stay = ( event ) => event.preventDefault();
+		window.addEventListener( 'beforeunload', stay );
+
+		submit( form );
+		window.dispatchEvent(
+			new window.Event( 'beforeunload', { cancelable: true } )
+		);
+		jest.runAllTimers();
+
+		expect( form.querySelector( 'button' ).textContent ).toBe(
+			'Apply mode'
+		);
+		window.removeEventListener( 'beforeunload', stay );
+		jest.useRealTimers();
+	} );
+
+	it( 'FR-007: stays on its way when nothing holds the page', () => {
+		jest.useFakeTimers();
+		const form = modeForm( { current: 'coming-soon' } );
+		choose( form, 'staging' );
+
+		submit( form );
+		window.dispatchEvent(
+			new window.Event( 'beforeunload', { cancelable: true } )
+		);
+		jest.runAllTimers();
+
+		expect( form.querySelector( 'button' ).textContent ).toBe(
+			'Applying…'
+		);
+		jest.useRealTimers();
+	} );
 } );
 
 describe( 'the toast above the panel', () => {

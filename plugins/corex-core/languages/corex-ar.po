@@ -6915,8 +6915,8 @@ msgid "Set WP_DEBUG_DISPLAY to false so errors are logged, not shown to visitors
 msgstr "اضبط WP_DEBUG_DISPLAY على false لتُسجَّل الأخطاء بدلًا من عرضها للزوار."
 
 #: plugins/corex-config/src/Security/HardeningChecks.php
-msgid "No default \"admin\" account"
-msgstr "لا يوجد حساب \"admin\" افتراضي"
+msgid "No default “admin” account"
+msgstr "لا يوجد حساب افتراضي باسم «admin»"
 
 #: plugins/corex-config/src/Security/HardeningChecks.php
 msgid "There is no user literally named \"admin\"."
@@ -21450,7 +21450,7 @@ msgstr "محاولات تسجيل الدخول الفاشلة محدودة"
 # Drafted 2026-11-15 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Security/HardeningChecks.php:104
 msgid "Trusted proxies name only your proxies"
-msgstr "الوكلاء الموثوقون هم وكلاؤك أنت فقط"
+msgstr "الخوادم الوسيطة الموثوقة هي خوادمك فقط"
 
 # Drafted 2026-11-15 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Security/HardeningChecks.php:106
@@ -23325,3 +23325,337 @@ msgstr "هذا الموقع مضبوط على %2$s من خلال %1$s."
 msgctxt "names in a list"
 msgid "%1$s, %2$s"
 msgstr "%1$s، %2$s"
+
+# Drafted 2026-12-22 (spec 133 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Email/components/TemplatePanel.js
+msgctxt "an email template"
+msgid "Active"
+msgstr "مفعّل"
+
+# Drafted 2026-12-22 (spec 133 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Email/components/TemplatePanel.js
+msgctxt "an email template"
+msgid "Inactive"
+msgstr "معطّل"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Activity/ActivitySentences.php
+msgid "%1$s changed what visitors read in: %2$s"
+msgstr "غيّر %1$s ما يقرؤه الزوار في: %2$s"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Activity/SecurityActivityRecorder.php
+msgid "Messages for visitors"
+msgstr "رسائل للزوار"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/OperationsSecurityScreen.php
+msgid "Messages saved."
+msgstr "حُفظت الرسائل."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/MaintenancePage.php
+msgid "Back by %1$s at %2$s"
+msgstr "نعود بحلول %1$s في %2$s"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "What visitors read while something is closed"
+msgstr "ما يقرؤه الزوار حين يكون شيء مغلقًا"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Write them ahead of time. Saving a message does not change the mode."
+msgstr "اكتبها مسبقًا. حفظ الرسالة لا يغيّر الوضع."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Preview the maintenance page"
+msgstr "معاينة صفحة الصيانة"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "This site has its own page, %s, and visitors get that page in Maintenance. The message and time here would not be shown, so they are not offered."
+msgstr "لهذا الموقع صفحته الخاصة %s، وهي ما يراه الزوار أثناء الصيانة. لن تظهر الرسالة والوقت المكتوبان هنا، ولذلك لا يُعرض حقلاهما."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Empty shows CoreX’s own words: “%s”"
+msgstr "عند تركها فارغة تظهر عبارة CoreX: «%s»"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Shown in place of every form. Empty shows CoreX’s own words: “%s”"
+msgstr "تظهر مكان كل نموذج. عند تركها فارغة تظهر عبارة CoreX: «%s»"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Maintenance page"
+msgstr "صفحة الصيانة"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Forms paused notice"
+msgstr "تنبيه إيقاف النماذج مؤقتًا"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Shown to visitors now"
+msgstr "معروضة للزوار الآن"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "This time has passed. Visitors now read that the work is taking longer than planned."
+msgstr "مضى هذا الوقت. يقرأ الزوار الآن أن العمل يستغرق وقتًا أطول مما خُطط له."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "%1$s of %2$s characters"
+msgstr "%1$s من %2$s حرف"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Site time zone: %s. Leave both empty to show no time."
+msgstr "المنطقة الزمنية للموقع: %s. اترك الحقلين فارغين كي لا يظهر وقت."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Back by, date"
+msgstr "العودة بحلول، التاريخ"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Nothing was saved: WordPress could not store the messages. Save again."
+msgstr "لم يُحفظ شيء: تعذّر على WordPress تخزين الرسائل. احفظ من جديد."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Nothing was saved. Correct these and save again."
+msgstr "لم يُحفظ شيء. صحّح ما يلي ثم احفظ من جديد."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "You have unsaved changes. The preview shows what is saved."
+msgstr "لديك تغييرات غير محفوظة. تعرض المعاينة ما حُفظ فقط."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Save messages"
+msgstr "حفظ الرسائل"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Back by"
+msgstr "العودة بحلول"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Message in %s"
+msgstr "الرسالة ب%s"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesController.php
+msgid "You are not allowed to change the messages for visitors, or your link expired."
+msgstr "ليس مسموحًا لك بتغيير رسائل الزوار، أو انتهت صلاحية رابطك."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesService.php
+msgid "Shorten this message to %1$s characters. It is %2$s."
+msgstr "اختصر هذه الرسالة إلى %1$s حرف. طولها الآن %2$s."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesService.php
+msgid "Choose a date too, or clear the time."
+msgstr "اختر تاريخًا أيضًا، أو امسح الوقت."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesService.php
+msgid "Choose a time too, or clear the date."
+msgstr "اختر وقتًا أيضًا، أو امسح التاريخ."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesService.php
+msgid "This is not a date and a time. Choose them again, or clear both."
+msgstr "هذا ليس تاريخًا ووقتًا. اخترهما من جديد، أو امسحهما."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesService.php
+msgid "This time is in the past. Choose a later one, or clear it."
+msgstr "هذا الوقت مضى. اختر وقتًا لاحقًا أو امسحه."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgctxt "button that empties the date and the time"
+msgid "Clear"
+msgstr "مسح"
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "This time has passed. It is cleared when this mode is turned on."
+msgstr "مضى هذا الوقت. يُمسح عند تشغيل هذا الوضع."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "Nothing was saved."
+msgstr "لم يُحفظ شيء."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "You had emptied this message."
+msgstr "كنت قد أفرغت هذه الرسالة."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesCard.php
+msgid "The site’s languages changed while you had the page open, so these messages have no field now. Copy what you want to keep, then save again."
+msgstr "تغيّرت لغات الموقع بينما كانت الصفحة مفتوحة لديك، فلم يعد لهذه الرسائل حقول. انسخ ما تريد الاحتفاظ به، ثم احفظ من جديد."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesService.php
+msgid "This was emptied while you had the page open. Save again to use your message."
+msgstr "أُفرغت هذه الرسالة بينما كانت الصفحة مفتوحة لديك. احفظ من جديد لاستخدام رسالتك."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesService.php
+msgid "This was changed while you had the page open. It now says: “%s”. Save again to replace it."
+msgstr "تغيّرت هذه الرسالة بينما كانت الصفحة مفتوحة لديك. نصها الآن: «%s». احفظ من جديد لاستبدالها."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesService.php
+msgid "This time was removed while you had the page open. Save again to use yours."
+msgstr "أُزيل هذا الوقت بينما كانت الصفحة مفتوحة لديك. احفظ من جديد لاستخدام الوقت الذي اخترته."
+
+# Drafted 2026-12-22 (spec 124 slice 9); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesService.php
+msgid "This time was changed while you had the page open. It is now %s. Save again to replace it."
+msgstr "تغيّر هذا الوقت بينما كانت الصفحة مفتوحة لديك. هو الآن %s. احفظ من جديد لاستبداله."
+
+# Drafted 2026-12-23 (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Insights/InsightWidgets.php
+msgid "Discouraged (Settings › Reading)"
+msgstr "غير مرغوب فيها (الإعدادات › القراءة)"
+
+# Drafted 2026-12-23 (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Insights/InsightWidgets.php
+#, php-format
+msgid "Kept out by %s for now"
+msgstr "يُبعدها وضع %s في الوقت الحالي"
+
+# Drafted 2026-12-23 (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Insights/ReadinessScorer.php
+msgid "Not yet, needed before going live"
+msgstr "ليس بعد، وهو مطلوب قبل الإطلاق"
+
+# Drafted 2026-12-23 (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Notifications/Producers/ReadinessNotificationProducer.php
+msgid "This matters only once the site is live."
+msgstr "هذا لا يهم إلا بعد إطلاق الموقع."
+
+# On the approved board (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Readiness/ReadinessWords.php
+msgid "Before going live"
+msgstr "قبل الإطلاق"
+
+# On the approved board (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "This site is not served over HTTPS yet. The live site needs a certificate."
+msgstr "لا يُقدَّم هذا الموقع عبر HTTPS بعد. ويحتاج الموقع عند إطلاقه إلى شهادة."
+
+# On the approved board (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "Errors are shown on the page. Set WP_DEBUG_DISPLAY to false before going live."
+msgstr "تظهر الأخطاء في الصفحة. اضبط WP_DEBUG_DISPLAY على false قبل الإطلاق."
+
+# On the approved board (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+#, php-format
+msgid "%s keeps search engines out for now. Settings › Reading will allow them once the site is live."
+msgstr "وضع %s يُبعد محركات البحث في الوقت الحالي. وستسمح لها الإعدادات › القراءة بعد إطلاق الموقع."
+
+# Drafted 2026-12-23 (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "This site is not served over HTTPS. Install a certificate, then use https in the site address."
+msgstr "لا يُقدَّم هذا الموقع عبر HTTPS. ثبّت شهادة، ثم استخدم https في عنوان الموقع."
+
+# On the approved board (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "The theme and plugin file editor is off."
+msgstr "محرر ملفات القوالب والإضافات متوقف."
+
+# On the approved board (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "Set DISALLOW_FILE_EDIT to true in wp-config.php."
+msgstr "اضبط DISALLOW_FILE_EDIT على true في wp-config.php."
+
+# Drafted 2026-12-23 (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "Errors are shown on the page. Set WP_DEBUG_DISPLAY to false."
+msgstr "تظهر الأخطاء في الصفحة. اضبط WP_DEBUG_DISPLAY على false."
+
+# On the approved board (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "There is no user named “admin”."
+msgstr "لا يوجد مستخدم باسم «admin»."
+
+# Drafted 2026-12-23 (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "There is a user named “admin”, the first name attackers try. Use another name."
+msgstr "يوجد مستخدم باسم «admin»، وهو أول اسم يجربه المهاجمون. استخدم اسمًا آخر."
+
+# On the approved board (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "Search engines are not discouraged from indexing this site."
+msgstr "لا تُطالَب محركات البحث بعدم فهرسة هذا الموقع."
+
+# Drafted 2026-12-23 (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "Settings › Reading asks search engines not to index this site."
+msgstr "تطلب الإعدادات › القراءة من محركات البحث عدم فهرسة هذا الموقع."
+
+# On the approved board (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "The site’s own keys are set."
+msgstr "المفاتيح الخاصة بالموقع مضبوطة."
+
+# Drafted 2026-12-23 (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "Set the site’s own keys and salts in wp-config.php."
+msgstr "اضبط المفاتيح وقيم التمليح الخاصة بالموقع في wp-config.php."
+
+# On the approved board (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "No range covers every address."
+msgstr "لا يوجد نطاق يشمل كل العناوين."
+
+# Drafted 2026-12-23 (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "A range covers every address, so anyone can get around the sign-in limit. List only your own proxies with wp corex security trusted-proxies."
+msgstr "يشمل أحد النطاقات كل العناوين، فيستطيع أي شخص أن يتحايل على حد تسجيل الدخول. اذكر خوادمك الوسيطة فقط بالأمر wp corex security trusted-proxies."
+
+# Drafted 2026-12-23 (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/HardeningChecks.php
+msgid "A line is not an address or a range, so CoreX ignores it and does not trust that proxy. List your proxies again with wp corex security trusted-proxies."
+msgstr "أحد الأسطر ليس عنوانًا ولا نطاقًا، لذا يتجاهله CoreX ولا يثق بذلك الخادم الوسيط. اذكر خوادمك الوسيطة من جديد بالأمر wp corex security trusted-proxies."
+
+# On the approved board (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/OperationsSecurityScreen.php
+#, php-format
+msgid "These matter in every mode, %s included."
+msgstr "هذه الفحوص مهمة في كل وضع، ومنها وضع %s."
+
+# On the approved board (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/OperationsSecurityScreen.php
+#, php-format
+msgid "These matter only on a live site, so they are not counted as warnings while the site is in %s. Going live checks them again."
+msgstr "هذه الفحوص لا تهم إلا موقعًا منشورًا، لذلك لا تُحسب ضمن التحذيرات ما دام الموقع في وضع %s. ويُعاد فحصها عند الإطلاق."
+
+# On the approved board (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Security/OperationsSecurityScreen.php
+#, php-format
+msgid "%s more to settle before going live, not counted now"
+msgid_plural "%s more to settle before going live, not counted now"
+msgstr[0] "لا يبقى أي فحص قبل الإطلاق"
+msgstr[1] "يبقى فحص واحد قبل الإطلاق، ولا يُحسب الآن"
+msgstr[2] "يبقى فحصان قبل الإطلاق، ولا يُحسبان الآن"
+msgstr[3] "تبقى %s فحوص قبل الإطلاق، ولا تُحسب الآن"
+msgstr[4] "يبقى %s فحصًا قبل الإطلاق، ولا تُحسب الآن"
+msgstr[5] "يبقى %s فحص قبل الإطلاق، ولا تُحسب الآن"

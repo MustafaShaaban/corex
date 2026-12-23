@@ -84,6 +84,7 @@ export function FormTab( {
 							<div>
 								<button
 									type="button"
+									className="button"
 									disabled={ busy || index === 0 }
 									aria-label={ sprintf(
 										/* translators: %s: Field label. */ __(
@@ -98,6 +99,7 @@ export function FormTab( {
 								</button>
 								<button
 									type="button"
+									className="button"
 									disabled={
 										busy ||
 										index ===
@@ -119,6 +121,7 @@ export function FormTab( {
 								</button>
 								<button
 									type="button"
+									className="button corex-danger"
 									disabled={ busy }
 									aria-label={ sprintf(
 										/* translators: %s: Field label. */ __(

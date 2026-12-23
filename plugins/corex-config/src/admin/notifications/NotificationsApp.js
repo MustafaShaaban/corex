@@ -325,7 +325,7 @@ export default function NotificationsApp() {
 						</label>
 						<button
 							type="button"
-							className="corex-notifications-screen__mark-all"
+							className="button corex-notifications-screen__mark-all"
 							onClick={ markAllRead }
 							{ ...workingProps( markingAll ) }
 						>

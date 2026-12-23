@@ -423,6 +423,7 @@ function siteModeIn(string $mode, bool $administrator = false): SiteModeNotice
     Functions\when('is_user_logged_in')->justReturn($administrator);
     Functions\when('current_user_can')->justReturn($administrator);
     Functions\when('_x')->returnArg();
+    Functions\when('determine_locale')->justReturn('en_US');
     Functions\when('sanitize_html_class')->returnArg();
     $environment = new SiteEnvironment([]);
 

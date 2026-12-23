@@ -10,23 +10,27 @@ namespace Corex\Http;
 
 defined('ABSPATH') || exit;
 
+use Closure;
+
 /**
- * The messages for visitors of each mode that closes public submissions (spec 124, FR-007), as
- * {@see PublicSubmissionPause} reads them.
+ * The messages for visitors of each mode that closes something (spec 124, FR-007), as
+ * {@see PublicSubmissionPause} and the maintenance page read them.
  *
- * The "Messages for visitors" card that stores them is spec 124's slice 9, which fills this from
- * what the owner saved. Until then none is set: every mode says CoreX's own words, with no back-by
- * time.
+ * corex-config fills this from what the owner saved, through a function called only when a mode's
+ * words are asked for, so building it at boot reads nothing. Without corex-config every mode says
+ * CoreX's own words, with no back-by time.
  */
 final readonly class VisitorMessages
 {
-    /** @param array<string,VisitorMessage> $messages mode => what its visitors are told */
-    public function __construct(private array $messages = [])
+    /** @param array<string,VisitorMessage>|Closure(string):VisitorMessage $messages by mode */
+    public function __construct(private array|Closure $messages = [])
     {
     }
 
     public function for(string $mode): VisitorMessage
     {
-        return $this->messages[$mode] ?? new VisitorMessage();
+        return $this->messages instanceof Closure
+            ? ($this->messages)($mode)
+            : $this->messages[$mode] ?? new VisitorMessage();
     }
 }

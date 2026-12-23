@@ -51,7 +51,7 @@
 	display: inline-flex;
 	inline-size: 2.75rem;
 	block-size: 2.75rem;
-	color: var(--corex-admin-action);
+	color: var(--corex-admin-chart);
 }
 
 .corex-standalone__mark svg {
@@ -166,16 +166,16 @@
 	min-inline-size: 0;
 	min-block-size: var(--corex-admin-control-height);
 	margin: 0;
-	padding: var(--corex-admin-space-xs) var(--corex-admin-space-sm);
+
+	/* The browser centres the line in the height above. With padding, an Arabic
+	   line made the field taller than the button beside it. */
+	padding: 0 var(--corex-admin-space-sm);
 	color: var(--corex-admin-text);
 	background: var(--corex-admin-surface);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-field-edge);
 	border-radius: var(--corex-admin-radius-sm);
 	font-family: var(--corex-admin-font-mono);
 	font-size: var(--corex-admin-font-sm);
-
-	/* The button's line: one height stacked, as the two are in a row. */
-	line-height: calc(var(--corex-admin-font-md) * var(--corex-admin-line-normal));
 }
 
 /* Named as a button too: the button rule below sets a gap, and comes later. */
@@ -256,7 +256,28 @@
 
 .corex-standalone .button:hover,
 .corex-standalone__btn:hover {
-	border-color: var(--corex-admin-action);
+	border-color: var(--corex-admin-chart);
+}
+
+/* The kit's button on every page of this sheet but the two a visitor sees,
+   Maintenance and Coming soon, which keep their look (spec 133, FR-005). */
+.corex-standalone:not(.corex-standalone--maintenance, .corex-standalone--coming-soon) :is(.button, .corex-standalone__btn) {
+	min-block-size: var(--corex-admin-control-height);
+	font-family: var(--corex-admin-font-display);
+	font-size: var(--corex-admin-font-sm);
+}
+
+@media (max-width: 782px) {
+
+	.corex-standalone:not(.corex-standalone--maintenance, .corex-standalone--coming-soon) :is(.button, .corex-standalone__btn) {
+		min-block-size: var(--corex-admin-touch-target);
+	}
+
+	/* As tall as its button, and at 16px, so an iPhone does not zoom into it. */
+	.corex-standalone__copy-value {
+		min-block-size: var(--corex-admin-touch-target);
+		font-size: 1rem;
+	}
 }
 
 /* The attribute loses to any rule that sets display: the one above does. */
@@ -304,7 +325,7 @@
 	justify-content: center;
 	inline-size: 3.5rem;
 	block-size: 3.5rem;
-	color: var(--corex-admin-action);
+	color: var(--corex-admin-chart);
 	background: var(--corex-admin-action-subtle);
 	border-radius: var(--corex-admin-radius-lg);
 }
@@ -332,7 +353,7 @@
 .corex-standalone .corex-denied__text code {
 	font-family: var(--corex-admin-font-mono);
 	font-size: var(--corex-admin-font-xs);
-	color: var(--corex-admin-action);
+	color: var(--corex-admin-link);
 }
 
 .corex-standalone .corex-denied__actions {
@@ -365,14 +386,10 @@
 	padding: var(--corex-admin-space-xs) var(--corex-admin-space-sm);
 	color: var(--corex-admin-text);
 	background: var(--corex-admin-surface-raised);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-field-edge);
 	border-radius: var(--corex-admin-radius-sm);
 	font: inherit;
 	resize: vertical;
-}
-
-.corex-standalone .corex-denied__request textarea:focus-visible {
-	border-color: var(--corex-admin-action);
 }
 
 .corex-standalone .corex-denied__request .button {
@@ -442,7 +459,94 @@
 	border-color: var(--corex-admin-warning);
 }
 
+/* The maintenance page (spec 124, FR-007): the site speaking, not CoreX, so no
+   card, mark or backdrop. Its line heights are its own: the tokens follow the
+   page's direction, and here one page holds languages of both. */
+.corex-standalone--maintenance {
+	box-sizing: border-box;
+	padding: var(--corex-admin-space-xl) var(--corex-admin-space-lg);
+	background: var(--corex-admin-surface);
+}
+
+.corex-maintenance {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--corex-admin-space-lg);
+	inline-size: min(100%, 36rem);
+	text-align: center;
+	overflow-wrap: anywhere;
+}
+
+.corex-maintenance :is(h1, h2, p) {
+	margin: 0;
+}
+
+.corex-maintenance__site {
+	font-family: var(--corex-admin-font-display);
+	font-size: var(--corex-admin-font-lg);
+	font-weight: 700;
+}
+
+.corex-maintenance__language {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--corex-admin-space-xs);
+}
+
+.corex-maintenance__language ~ .corex-maintenance__language {
+	padding-block-start: var(--corex-admin-space-lg);
+	border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-text-subtle);
+}
+
+.corex-maintenance__language:lang(ar) {
+	font-family: var(--corex-admin-font-arabic);
+	line-height: 1.8;
+}
+
+.corex-maintenance__title {
+	font-family: var(--corex-admin-font-display);
+	font-size: calc(var(--corex-admin-font-xl) * 1.5);
+	font-weight: 700;
+	line-height: 1.2;
+	text-wrap: balance;
+}
+
+h2.corex-maintenance__title {
+	font-size: calc(var(--corex-admin-font-md) * 1.75);
+	line-height: 1.4;
+}
+
+.corex-maintenance__title:lang(ar) {
+	font-family: var(--corex-admin-font-arabic);
+	line-height: 1.4;
+}
+
+.corex-maintenance__text {
+	color: var(--corex-admin-text-muted);
+	font-size: calc(var(--corex-admin-font-md) * 1.125);
+	white-space: pre-line;
+}
+
+.corex-maintenance__when {
+	font-weight: 600;
+}
+
+.corex-maintenance__contact a {
+	color: var(--corex-admin-link);
+	text-underline-offset: 0.2em;
+}
+
 @media (max-width: 30rem) {
+
+	h1.corex-maintenance__title {
+		font-size: calc(var(--corex-admin-font-md) * 1.75);
+	}
+
+	.corex-maintenance__contact a {
+		display: inline-flex;
+		align-items: center;
+		min-block-size: var(--corex-admin-touch-target);
+	}
 
 	.corex-standalone__card {
 		padding: var(--corex-admin-space-xl) var(--corex-admin-space-md);

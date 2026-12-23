@@ -7,10 +7,9 @@ left on 2026-10-26, is on `spec/124-modes-and-login`, commit 34294b63)
 since: specs 117 (abilities), 122 (live flows) and 129 (the Assistant). This file is the whole spec: it ends in
 slices, and there is no separate plan or task file.
 
-**Status**: Slices 1 to 7 merged (#463, #465 to #469, #482). The designs of slices 8 to 11 were approved by the owner on
-2026-12-22 (DECISIONS #772). Slice 10 is merged with pull request #569
-(`design/handoffs/spec-124-slice-10-login-protection.md`). Slice 8 is built and waits for its reviews
-(`design/handoffs/spec-124-slice-8-modes.md`).
+**Status**: Complete on `main`, unreleased. Slices 1 to 7 merged (#463, #465 to #469, #482), then 10 (#569), 8 (#575), 9 (#584)
+and 11 (#592), and slice 12, the docs. The designs of slices 8 to 11 were approved by the owner on 2026-12-22 (DECISIONS #772);
+each has its hand-off in `design/handoffs/`.
 
 **Input**: Release R3.8 of the CoreX revamp, eleven stories approved under the owner's 2026-10-21 mandate:
 US-OPS-01, US-OPS-02, US-OPS-05, US-OPS-06, US-OPS-07, US-SEC-01, US-SEC-02, US-SEC-03, US-SEC-07, US-SEC-10 and
@@ -341,13 +340,22 @@ Production: gone, and Settings > Reading unchanged.
 - **FR-007**: The Environment tab MUST have a "Messages for visitors" card: per site language a message of up to 300
   characters and one "Back by" date and time (site time zone) for Maintenance, and the same for Forms paused; a time in
   the past or a message over the limit MUST be refused with the reason and nothing saved.
+  *Amended 2026-12-22 (slice 9, #776):* a date without a time, or a time without a date, is refused too. A time already
+  saved may stay after it has passed, so the message can still be changed. The limit counts characters, not bytes. A save
+  MUST write only what the person changed, and MUST refuse once, naming what is stored now, when somebody else changed the
+  same thing while the page was open.
 - **FR-008**: The maintenance page MUST show the message (or the default), the back-by time in the site's format, the
   Brand contact email when set; `Retry-After` MUST be the seconds until the back-by time (at least 60), 600 once it has
   passed (with "taking longer than planned"), and 3600 with no time.
+  *Amended 2026-12-22 (slice 9, #776):* each mode has its own back-by time, so its own `Retry-After`. The page shows
+  every language of the site, the main one first. CoreX's own words are shown in a language only when WordPress can speak
+  it; a second language it cannot speak shows the owner's message alone, or is left out. Turning a mode on MUST clear its
+  back-by time when that has already passed.
 - **FR-009**: A `wp-content/maintenance.php` that CoreX did not write MUST be what visitors get in Maintenance, and the
   card MUST say the site's own file is in use and the fields do not apply.
 - **FR-010**: "Preview the maintenance page" MUST open the page as a visitor gets it without changing the mode, for
   people who may manage Operations & Security only.
+  *Amended 2026-12-22 (slice 9, #776):* the address is `?corex_maintenance_preview`. For anybody else it is the site.
 - **FR-011**: The mode chooser MUST be one radio group of cards (name, tone in words, one sentence, "Current mode"),
   and Apply MUST stay disabled, with the reason beside it, until the selected mode's confirmation is given; with
   scripts off the server MUST refuse a missing confirmation as before.
@@ -390,8 +398,9 @@ Production: gone, and Settings > Reading unchanged.
   *Amended 2026-12-22 (DECISIONS #773):* while failed sign-ins are not limited, a lockout that has not ended blocks
   nobody and MUST read as not applied. It keeps its release, and is not counted as active.
 - **FR-018**: In Development and Staging, HTTPS, debug output and search engines MUST be shown under "Before going
-  live" with their state and left out of the counts on the Overview, the Operations Overview tab and Insights; the
-  launch gate MUST still evaluate every check; no check text may call the site "production" outside Production.
+  live" with their state and left out of the counts on the Overview, the Operations Overview tab and Insights, and they
+  MUST raise no notice; the launch gate MUST still evaluate every check, and a check it blocks on MUST say so; no check
+  text may call the site "production" outside Production. (Amended in slice 11, DECISIONS #777.)
 - **FR-019**: The values stored for a sign-in attempt MUST be keyed with a key specific to the site; attempts stored
   before the update MUST keep counting until they age out.
 - **FR-020**: Nothing CoreX shows, sends or stores about a sign-in attempt (notifications, attempt records, activity log,
@@ -463,7 +472,7 @@ a server change would show itself (a new mode in the chooser), it is held back u
 **Found while building slice 7, for slice 9.** The submission guard is made at boot (`ConfigServiceProvider`), so the
 owner's message and back-by time must reach `VisitorMessages` before then, or through a lazy read, or the page's panel
 and the 503's panel disagree. FR-007 asks for a message per site language, which `VisitorMessages` (one message per
-mode today, DECISIONS #650) does not yet hold: slice 9 reshapes it.
+mode today, DECISIONS #650) does not yet hold: slice 9 reshapes it. (Done in slice 9, DECISIONS #776.)
 
 **What each slice proves.** Slice 1: every route that declares a public submission refused in both modes and
 open in every other, the Assistant's chat answering and its hand-off refused, an administrator passing, no flow's

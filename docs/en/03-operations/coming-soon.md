@@ -3,7 +3,7 @@ title: Coming soon mode
 description: Show visitors a launch page while the site is built behind it, let the people building it keep working, and give a client a link to review it.
 audience: team
 stability: stable
-last_verified: 2026-10-04
+last_verified: 2026-12-23
 ---
 
 # Coming soon mode
@@ -11,8 +11,8 @@ last_verified: 2026-10-04
 Coming soon is one of the CoreX operations modes. While it is on, visitors get one page — the
 coming-soon page, at the home URL — and the people building the site get the site.
 
-It is not Maintenance mode. Maintenance answers every visitor with a **503** and a fixed CoreX
-notice, which is right for an outage measured in minutes. Coming soon answers **200** with a page
+It is not Maintenance mode. Maintenance answers every visitor with a **503** and one
+short message, which is right for an outage measured in minutes. Coming soon answers **200** with a page
 the theme owns, which is right for the weeks before a launch: a 503 held that long tells a search
 engine the site is failing.
 
@@ -184,8 +184,9 @@ add_filter('corex_coming_soon_is_home', static function (bool $isHome, string $p
 
 ## Search engines
 
-The coming-soon page is indexable. Nothing in the mode asks a crawler to stay away, and the
-sitemap tells it about the home URL.
+The coming-soon page is indexable on a production site. Nothing in the mode asks a crawler to stay
+away, and the sitemap tells it about the home URL. A site whose environment is locked to development
+or staging (`APP_ENV`, the network or the `corex_app_env` option) stays `noindex` in this mode too.
 
 To keep the page out of search results until launch, use WordPress's own setting: **Settings →
 Reading → Discourage search engines from indexing this site**. The page then carries WordPress's

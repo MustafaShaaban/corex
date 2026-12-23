@@ -7,11 +7,10 @@
 
 .corex-admin .corex-blog-pro__panel,
 .corex-admin .corex-blog-pro__card {
-	padding: var(--corex-admin-space-lg);
-	background: var(--corex-admin-surface);
+	padding: var(--corex-admin-space-card);
+	background: var(--corex-admin-surface-raised);
 	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
-	border-radius: var(--corex-admin-radius-lg);
-	box-shadow: var(--corex-admin-shadow-sm);
+	border-radius: var(--corex-admin-radius-md);
 }
 
 .corex-admin .corex-blog-pro__panel {
@@ -169,10 +168,12 @@
 .corex-admin .corex-blog-pro__notice {
 	margin-block: 0 var(--corex-admin-space-md);
 	padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);
-	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-action);
-	border-radius: var(--corex-admin-radius-sm);
-	background: var(--corex-admin-surface-alt);
+	border-radius: var(--corex-admin-radius-md);
+	background: var(--corex-admin-surface-raised);
 	color: var(--corex-admin-text);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
+	border-inline-start-width: var(--corex-admin-state-border);
+	border-inline-start-color: var(--corex-admin-info);
 }
 
 .corex-admin .corex-blog-pro__notice.is-error {
@@ -266,14 +267,6 @@
 .corex-admin .corex-blog-pro__comment-body {
 	margin: 0;
 	color: var(--corex-admin-text);
-}
-
-/* A word, so the signal survives a monochrome display or a screen reader. */
-.corex-admin .corex-blog-pro__flag {
-	padding-inline: var(--corex-admin-space-2xs);
-	color: var(--corex-admin-warning);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-warning);
-	border-radius: var(--corex-admin-radius-pill);
 }
 
 .corex-admin .corex-blog-pro__comment-actions {

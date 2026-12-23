@@ -11,6 +11,7 @@ namespace Corex\Config\Overview\Cards;
 defined('ABSPATH') || exit;
 
 use Corex\Access\CorexAbility;
+use Corex\Config\Operations\OperationsModeStore;
 use Corex\Config\Operations\ProductionReadinessSnapshotFactory;
 use Corex\Config\Overview\OverviewCard;
 use Corex\Config\Readiness\ChecklistMarkup;
@@ -21,9 +22,10 @@ use DateTimeImmutable;
 
 /**
  * The Overview's launch readiness: the one checklist (spec 118, US-OVR-01/02) as a to-do list. Its
- * two groups, each row with a chip that says Done, Pending, Blocked or Could not check, open rows
+ * groups, each row with a chip that says Done, Pending, Blocked or Could not check, open rows
  * linked to their fix, and a header with "N of M", a progress bar and, while the kit add-on is
- * active, a link to the Setup Wizard.
+ * active, a link to the Setup Wizard. In Development and Staging the checks that matter only on a live
+ * site are a group of their own, in no count (spec 124, FR-018).
  */
 final class ReadinessCard implements OverviewCard
 {
@@ -34,6 +36,7 @@ final class ReadinessCard implements OverviewCard
         private readonly LaunchChecklist $checklist,
         private readonly ChecklistMarkup $markup,
         private readonly PluginActivationInspector $plugins,
+        private readonly OperationsModeStore $mode,
     ) {
     }
 
@@ -49,15 +52,17 @@ final class ReadinessCard implements OverviewCard
 
     public function render(array $settingValues): string
     {
-        $launch = $this->checklist->build(
+        $launch = $this->checklist->forMode(
             $this->readiness->fromCurrentSite(new DateTimeImmutable('now')),
             ReadinessWords::TODO,
+            $this->mode->current(),
         );
 
         $groups = '';
         foreach ($launch['groups'] as $group) {
             $groups .= '<h3 class="corex-checklist__group-head"><span>' . esc_html($group['title']) . '</span>'
-                . '<span class="corex-checklist__group-count">' . esc_html($group['count']) . '</span></h3>'
+                . ($group['count'] === '' ? '' : '<span class="corex-checklist__group-count">' . esc_html($group['count']) . '</span>')
+                . '</h3>'
                 . $this->markup->rows($group['rows']);
         }
 

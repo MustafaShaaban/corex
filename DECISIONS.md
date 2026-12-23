@@ -24247,6 +24247,160 @@ to the wave's session. It replaces the go he gave earlier that day for publishin
 **Why:** a release would make the whole revamp public as the latest version before those four are answered, and the
 Blackstone site does not need them answered: it starts in English and holds no records yet.
 
+## #760 -- The breadcrumb trail is WordPress's, corrected, and one service feeds the trail and its data
+
+**Date:** 2026-12-22. **Spec:** 150 (G-014, G-058), slices 1 and 2. **Decided:** by the waves 2 and 3 planning session.
+
+- **The steps come from `core/breadcrumbs`,** read through its filter `block_core_breadcrumbs_items`. Run on WordPress
+  7.1.3 for eight kinds of page, it already gives parents, the posts page, the category and its parents, plain archive
+  names, search, a missing page and page numbers, in words WordPress has translated.
+- **CoreX corrects three faults:** a draft parent is linked, an archive has no posts page step, and any step without an
+  address is marked as the current page. It then puts in the breadcrumb names (#763).
+- **The block stays `corex/breadcrumbs`,** which the visitor kit approved (2026-11-15). This narrows the planning
+  workspace's BLK-D1, "WordPress's own Breadcrumbs": its engine is used, not its block. Saved blocks improve with no edit.
+- **"Show the category" is a setting,** on by default. The story asks for the category on a post; a site whose articles have
+  one list page needs it off.
+- **A page can be a step without a link,** for a page that only groups others.
+- **`BreadcrumbList` is printed by spec 150 now,** from the same steps, and never beside an SEO plugin. This amends #701 and
+  #763, which left the data to spec 144 (`v0.53.0`): the trail and its data are one feature, and two waves of inner pages
+  without it would be a loss for nothing. Spec 144's add-on reads the same steps and turns this output off with
+  `corex_breadcrumb_data`, which a site can also use to turn it on beside an SEO plugin that prints no trail.
+- **The search step keeps WordPress's words,** `Search results for: "hello"`. The story writes it without the colon; the
+  words exist in every language and a string of our own would not.
+
+*Not chosen.* A trail worked out by CoreX: 400 lines of WordPress to keep equal by hand. Changing every
+`core/breadcrumbs` a site placed: it is the site's choice. The category's name guessed from an SEO plugin's "primary
+category": WordPress's own filter lets a site say it.
+
+## #761 -- Section navigation and the contents list are two blocks on one script
+
+**Date:** 2026-12-22. **Spec:** 150 (G-015, G-017), slices 3 and 4. **Decided:** by the waves 2 and 3 planning session; the
+look waits for the owner (150-D1, 150-D2).
+
+- **Two blocks.** The section navigation is picked and named by an editor and floats; the contents list is made from an
+  entry's headings and is never typed. One script says which part is being read, by one rule.
+- **The mark tells the truth.** Between two listed parts nothing is marked.
+- **"Does not fit" is measured, not a width.** Three short names fit on a tablet and eight long ones do not fit on a laptop,
+  so the bar changes form when its names do not fit. A site can choose no bar there instead of the button.
+- **The bar is opaque.** Contrast over a light and a dark part is then one number. A client theme may make it translucent, by
+  the rule in FR-030: its ground mixed over white and over black must both pass.
+- **The focus is kept clear of the bar by `scroll-padding`.** Measured in three browsers over 40 presses of Tab: 8, 6 and 28
+  hidden without it, none with it. The script only writes the bar's measured height, because names may take two lines.
+- **What the server cannot see it does not remove.** It checks a link against the entry's own blocks; a part from a template, or
+  an anchor a block prints itself, is left to the script. A bar whose script fails shows and stays.
+- **The contents list stands before the text** in the page's order and is placed beside it by the layout. That is the right
+  order for a screen reader and a phone, and it lets the ids be added to headings only on pages that have a list.
+
+*Not chosen.* One block with two modes: half its settings would not apply in each. WordPress's Table of Contents: it is not
+in WordPress 7.1.3, only in the Gutenberg plugin. Writing ids into the content: a view must not change an entry. A bar that
+scrolls sideways on a phone: the names off the screen are the ones a visitor needs.
+
+## #762 -- Article parts: what CoreX adds, and an author that a site can fill
+
+**Date:** 2026-12-22. **Spec:** 150 (G-016, G-017, G-019), slices 5 to 9. **Decided:** by the waves 2 and 3 planning session.
+
+- **Reading time is WordPress's** `core/post-time-to-read`, in WordPress since 6.9. CoreX adds none. The contents list's
+  "minutes left" counts the same way, so the two agree at the top of the text.
+- **The author is a value, not a user.** `corex/author-box` prints a name, a job title, a text, a picture and links. CoreX
+  fills them from the WordPress user; the filter `corex_article_author` lets a site give a person record today, and spec
+  143's people record fills the same value later. The box does not wait for it.
+- **Related by topic is a Query Loop variation,** beside spec 149's "Chosen records" (#722), completed with the newest
+  entries when a topic has few.
+- **CoreX's own `single.html` is not changed.** The theme's redesign decides what it shows; these are the parts.
+- **Order.** The trail first (slices 1 and 2: every inner page waits for them, and they need no drawing), then section
+  navigation, the contents list, the author box, related, pictures, copyright. The rest of G-003's editors is slice 9 and is
+  written as an amendment before it is built.
+- **#760 to #762 are the last free numbers of this lane's block but #759.** The next planning entries need a new range.
+
+*Not chosen.* An author box that waits for spec 143: a site with its own records would wait a wave for a filter. A reading
+progress bar here: no gap asks for it and it belongs to the theme's article page.
+
+## #763 -- G-058 and G-060: a short breadcrumb name goes to spec 150, and the signup's heading and placeholder to spec 140
+
+**Date:** 2026-12-22. **Spec:** 150 (`v0.51.0`) and 140 (`v0.52.0`), neither written yet; this entry is what they take
+in. **Decided:** by the waves 2 and 3 planning session, on two gaps a client site found that day.
+
+- **G-058, spec 150, in the slice that builds G-014's trail.** A page, and an entry of any public post type, gets an
+  optional "Breadcrumb name", plain text, in the editor's document settings.
+  - The trail uses it wherever that page is a step, as the current page or as a parent. Empty means the title, as today.
+    It changes no title, menu item or address. A translation has its own, since it is its own entry.
+  - One service builds the steps. Spec 144's `BreadcrumbList` data reads the same steps, so the visible trail and the data
+    cannot differ. Until spec 144 ships there is no such data.
+- **G-060, spec 140, in the slice that gives the signup its topic (G-034).** Two settings on `corex/newsletter-signup`:
+  - "Show the heading", on by default. Off prints no heading element. An empty heading keeps today's meaning, the default
+    words, so no saved block changes.
+  - "Placeholder", empty by default, which prints today's `you@example.com`. It is a hint: the field keeps its own label.
+  - The same slice gives each printed form its own field id. Today every signup prints `corex-newsletter-email`, so a page
+    with one in a section and one in the footer has the id twice, and the second label points at the first field.
+- **The waves are #701's.** Each gap joins the spec that already changes that block, so neither block is opened twice.
+
+*Not chosen.* An empty heading that means none: every saved signup with an empty heading would lose the one it shows.
+Hiding the heading by a theme's style: a screen reader would lose or keep it by accident. A breadcrumb name typed on the
+breadcrumbs block: the block often sits in a template, and a page's name is needed on its children too.
+
+## #764 -- G-059: a tab that opens when the page loads, and tabs that stay tabs on a phone, as spec 136 slice 11
+
+**Date:** 2026-12-22. **Spec:** 136, slices 11a and 11b (FR-045 to FR-047). **Decided:** the plan by the waves 2 and 3
+planning session, on a gap a client design showed that day; design D-5 by the owner, in the coordinating session.
+
+- **Spec 136, wave `v0.50.0`,** for the reason #769 gives for the accordion: two settings on blocks that spec already owns.
+- **Two slices that do not wait on each other.** 11a (open when the page loads) shows nothing new. 11b (stay tabs on a
+  phone) is a new look, drawn as design D-5.
+- **The owner approved D-5 as drawn, all four choices** (`design/handoffs/spec-136-tabs-phone.md`): one line that a person
+  swipes; a fade where there are more tabs; a long label on a second or third line; tabs that advance stand still.
+- **Measured with the shipped script and styles** held as tabs at 375px and 320px, in Chromium 153, Firefox 155 and
+  WebKit 26.6: the keys, the right to left order and the scroll to the chosen tab already work, and the page does not
+  move sideways. Four things needed an answer, and D-5 draws them: a line of 327px shows four of seven short labels with
+  nothing to say there are more; a label of 60 letters is 491px wide; a Pause button beside the tabs leaves room for two
+  of the seven; and a label can be 20px wide.
+- **Tabs that advance stand still on a phone, either way.** D-1 was approved so, and a finger has no hover to hold them.
+- **A client theme can draw the line its own way, with no new setting** (#731): the fade can be turned off, and the
+  scrolling box and the line of tabs are two elements, so a line wider than the screen can carry its own background and
+  move as one piece. Tried in the same three browsers at 375px, in both directions: it moves whole, the page does not,
+  and the focus ring is not cut. A label's width then has to be measured from the scrolling box (a container unit,
+  `75cqi`): with `75%` a label of 61 letters came out 485px wide, not 245px.
+- **11b is built before 11a,** because a client's Home page waits for it. Both are ready to build.
+- **The address wins over the set tab,** because a link to a tab is a person's own choice.
+- Both settings start at today's behaviour, and tabs without them print the same bytes.
+
+*Not chosen.* Tabs on a phone for every site: the accordion shows every label at once, so it stays the default. A second
+width of its own for the change: the navigation breakpoint is the one width a theme sets (#699, #748).
+
+## #765 -- The second set of 2026-12-22 dependency advisories: `domutils` and `postcss-selector-parser`, closed by overrides
+
+**Date:** 2026-12-22. **Policy:** `SECURITY.md`, "Dependency advisories"; spec 056's order (fix what is compatible,
+bound the rest). **Decided:** by the waves 2 and 3 planning session, after the check went red on #579 and #580.
+
+- **What failed.** Six advisories published that evening. Five on `domutils`, fixed in 4.1.0: GHSA-42h4-gpjh-8xhf (high),
+  GHSA-qx47-vpjg-465w, GHSA-f3vc-4w2g-4762, GHSA-5pwf-qwq7-cwxj and GHSA-pvqx-4ghw-x6gp. One on
+  `postcss-selector-parser`, fixed in 7.1.8: GHSA-67xj-gfww-g738. All are slow or deep recursion on crafted input. Both
+  npm trees held both packages, which only the builds and the linter use.
+- **Fixed, not bounded.** `"domutils": "^4.1.0"` is a new override in both `package.json` files, beside #743's `css-what`.
+  The override that was there for `postcss-selector-parser` moves from `^7.1.6` to `^7.1.8`. The locks take 4.1.2 and 7.2.1,
+  with the newer `dom-serializer`, `domhandler`, `domelementtype` and `entities` that `domutils` 4 asks for.
+- **`domutils` 4 is an ES module** that `css-select` 5 loads with `require()`, which Node 22 (CI, and the root's `engines`)
+  allows, as #743 found for `css-what`. No `css-select` that `svgo` accepts asks for it yet.
+- **Measured** (Node 24) with the old and the new versions side by side, on this repository's 71 SVG and 42 CSS files: `svgo` 3.3.5
+  and 4.1.0, the CSS modules plugins of `css-loader`, `postcss-nested` and `stylelint` gave identical results. `cssnano` 6.1.2
+  differed in three rules of one file, `theme/assets/css/corex-navigation.css`: a line break between two parts of a
+  selector is now printed as a space, which means the same and is the same size.
+- **Not run locally: the full builds.** The disk had under 4 GB free; CI installs from the locks and builds.
+- **When to remove the `domutils` override:** once `svgo` takes a `css-select` that asks for `domutils` 4.1.0 or later.
+
+## #766 -- Spec 136: the owner approves the accordion picture as drawn, and a client theme may hide it on an open item
+
+**Date:** 2026-12-22. **Decided:** the approval by the owner, in the coordinating session; the theme point by the waves 2 and
+3 planning session. **Records:** `design/handoffs/spec-136-accordion.md` (#579). Gap G-056, slice 10b (FR-043).
+
+- **Design D-4 is approved as drawn, all five choices:** a picture of 48px, a square with soft corners, which stays when
+  the item opens; the answer starts at the edge of the card; an item with no picture starts at the edge too. Slice 10b no
+  longer waits on a drawing.
+- **A client theme may hide the picture on an open item by its own style.** The picture's class and the item's `open`
+  attribute are enough, so there is no new setting. CoreX's own look is unchanged.
+- **The focus ring close to the answer** is older than the picture. It is a follow-up in spec 136, not part of 10b.
+
+*Not chosen.* An editor's setting to hide it: it is a look, and looks belong to the theme (#731).
+
 ## #767 -- A carousel may open on a chosen slide, and a client theme may lay its arrows over the slides
 
 **Date:** 2026-12-22. **Spec:** 149, slice 3 (G-010; FR-022a, FR-022b, FR-023a). **Decided:** by the waves 2 and 3
@@ -24462,6 +24616,96 @@ approved the plan with its three recommended answers: "yes i approve".
 parts move together. Updates with nobody watching: a client's site would change while no one could go back. A key on the
 owner's own computer: safer, and no release could be made without that computer.
 
+## #776 -- Messages for visitors are kept per mode and language, and each mode says when it will be back
+
+**Date:** 2026-12-22. **Spec:** 124 (slice 9, FR-007 to FR-010). Reshapes `VisitorMessages` of #650.
+
+- **One option, `corex_visitor_messages`, not autoloaded:** for Maintenance and for Forms paused, the text by BCP 47
+  language tag and the back-by time in UTC. It is read only when a mode closes something or the card is drawn. A value
+  CoreX did not write reads as nothing set.
+- **`Retry-After` belongs to the mode.** `PublicSubmissionPause::retryAfter()` takes the mode and the moment: the seconds
+  left (at least 60), 600 once the time has passed, 3600 with none. The page, the paused panel and the refusal read one place.
+- **A visitor never gets another language's message.** A paused form and a refusal say the message of the exact tag, else
+  of the same language (`en-GB` for `en-US`), else CoreX's own words. The paused form speaks its page's language and the
+  refusal the language of its request, which can differ on a site with several. The maintenance page shows every language.
+- **CoreX's own words are not announced as a language they are not in.** They need WordPress's language and a CoreX catalogue.
+  Where it cannot, a second language shows the owner's message alone or is left out, and the main one shows English marked as English.
+- **A message for a language the site stopped offering is kept**, its other variants too (`pt-PT` while only `pt-BR` has a
+  field), so a language plugin turned off for an hour loses nothing. The words written last are stored first, and a variant
+  with none of its own shows those.
+- **A save is all or nothing**, as a plain form post that works with scripts off. A refusal is drawn by the same request
+  with everything typed, so unsaved words are stored nowhere.
+- **A save writes only what the person changed.** Each field carries a fingerprint of the stored value it was drawn from.
+  What somebody else changed meanwhile is refused once, naming what is stored now, and a second save replaces it. Words
+  for a language that has no field any more are handed back to copy. (After review: a second person's save, or a language
+  added meanwhile, erased stored words and answered "saved".)
+- **A back-by time that has passed may stay until its mode is turned on, which clears it**, by the screen, the wizard or the
+  command line, with an activity entry. Otherwise the next maintenance would say "longer than planned" from its first minute.
+- **Leaving with an unsaved message asks first**, also when a mode is applied, which is another form.
+- **`wp-content/maintenance.php` is the site's own page**, WordPress's name for it, and CoreX never writes one. CoreX sends
+  the 503, `Retry-After` and no-cache headers first and then runs it. The stored Maintenance message and time stay for the
+  day it goes and are used nowhere until then, since the card hides them.
+- **The preview is an address, `?corex_maintenance_preview`**, not a mode: the same code answers it, with the same 503. It
+  changes nothing, so it has an ability check and no nonce.
+- The activity log says which mode's message or time changed, never the words. Page caches are cleared only when the change
+  is to the mode in force.
+- **Three limits are accepted:** a page cache may show "Back by" after the time has passed; if a site's own
+  `maintenance.php` appears while the card is open, a changed Maintenance message is ignored without a refusal; and two
+  saves within the same few milliseconds are not told apart, since the option is written with no lock.
+
+## #777 -- In Development and Staging, what matters only on a live site is listed and not counted
+
+**Date:** 2026-12-23. **Spec:** 124 (slice 11, FR-018, amended). **Decided:** the drawing by the owner (#772); what follows
+from it by the session that built it.
+
+- **Three checks matter only on a live site:** HTTPS, debug output hidden, search indexing allowed. The other four matter
+  in every mode. Coming soon, Forms paused and Maintenance count as a live site.
+- **The launch gate does not know the mode.** Its checks, blocking keys and evidence hash are the same in every mode; the
+  mode is applied where the checklist is drawn (`LaunchChecklist::forMode()`). A check left out of the gate in Staging would
+  let a site go live without it.
+- **The word is the gate's, "Blocks going live".** The boards draw "Pending" for shown debug output and for file editing, and
+  the gate refuses to go live on both.
+- **Two counts differ on purpose** in Development and Staging, which narrows the rule of spec 118 that every screen shows
+  one count. "Hardening warnings", the Hardening tab and the Overview say how the site stands today. "Production
+  readiness", the Environment tab, the Dashboard widget and the wizard say what going live asks.
+- **The Overview and Insights follow the same rule** though no board shows them: a "Before going live" group with no count;
+  search visibility is no warning; a missing HTTPS is said, and is not scored or advised.
+- **No notice for the three.** One raised earlier is resolved, and raised again after the site leaves these modes. This
+  happens at the next screen that reads the checklist, so a mode changed with WP-CLI waits for one.
+- **A condition that ended and came back is new for everyone,** whichever notice it is. A dismissal used to outlive the
+  problem, so an owner who had dismissed the HTTPS notice in Development would not have seen it on the live site. A
+  snooze holds until its time, and a dismissal holds while the condition stays open.
+- **What could not be read is not said to be left to settle:** it may be met. It still counts in "Hardening warnings".
+- **Known limits.** Files served straight from uploads never carry `noindex`, so "keeps search engines out" is about
+  pages. With the environment locked to Development or Staging and the mode on Coming soon, Forms paused or Maintenance, the
+  screen counts all seven while CoreX still sends `noindex`. A stored Insights result keeps its old score until it is run.
+
+*Not chosen.* Hiding the three checks: the owner would meet them only on the day of going live.
+
+## #778 -- The owner approves the Updates screen with one button, and a site that cannot install has no button
+
+**Date:** 2026-12-23. **Spec:** 155 (FR-013). **Decided:** the drawing by the owner, "Approve it".
+
+- Approved as drawn: a release that is out, up to date, and fourteen other states, with where else a new release is seen:
+  `design/handoffs/spec-155-updates-screen.md`.
+- **A state that cannot install has no Update button,** and says who can or what stands in the way. A switched-off button
+  would not say why.
+- **Looking for releases has its own card, always there,** so what is asked, of whom and when is never hidden by a state.
+- **The menu tells two things apart:** "1 new" is a release that is out, "1 ready" is a package already on the site.
+
+*Not chosen.* The switch in Settings: the screen it concerns is where a person looks for it.
+
+## #781 -- The product site's repository is private, and holds a commit of `main`
+
+**Date:** 2026-12-23. **Spec:** 154. **Decided:** private by the owner ("Create it, private"); the rest by this session.
+
+- **`MustafaShaaban/corex-site` is private,** as the client sites are. The page is public either way.
+- **It starts from a commit of `main`, not from v0.48.1.** The page is built from the visitor kit's parts, which are on `main`
+  and in no release. The guide "Update CoreX in a client site" covers it: a full commit id works in place of a tag.
+- **The page still names a published release,** because its commands clone one (FR-050). It opens to the public when that
+  release holds what the page describes.
+- **The words and styles of the drawing are copied there,** not here: this repository keeps the hand-off alone.
+
 ## #790 -- The motion check leaves out the colour fade of WordPress 7.2's own toolbar icons
 
 **Date:** 2026-12-22. **Spec:** 116 (US-NFR-03, the Definition of Done's reduced motion). **Decided:** by the session that
@@ -24597,3 +24841,188 @@ What follows from that rule is by the session that wrote the spec.
 *Not chosen.* A switch between the old and the new admin: every screen, guide and test would exist twice. One large pull
 request: nobody could review it, and the Blackstone work would wait behind it. New addresses to match the new names: links in
 emails already sent would break.
+
+## #796 -- What slice 1 of spec 133 settled that the drawings leave open
+
+**Date:** 2026-12-22. **Spec:** 133, slice 1 (FR-001 to FR-006). **Decided** by the session that built it.
+
+- **The two visitor pages have a sheet, not a copy of the page.** `corex-visitor-page.css` sets today's values over the
+  admin's set, and `StandalonePage` loads it last for the Maintenance and plain Coming soon variants only. Measured in the
+  browser: no computed property of any element on either page differs from before.
+- **The Coming soon bar over the site keeps today's look too.** A client with a preview link sees it, so it is on the
+  visitor's side of the line. `coming-soon-bar.css` names the brand's values itself, dark and light.
+- **Table rows are parted by a line, not a stripe.** The stripe is a fill, and in light it is too close to the card's ground
+  to tell rows apart (FR-006). The drawings part rows with a line.
+- **A pressed button has one rule in the shell:** the text colour, a subtle ground, a chart-coloured edge and bold, so
+  the state does not rest on a fill.
+- **A state's chip is an outline on whatever it stands on.** In light, the success text on its own tint over the page is
+  4.17:1. On the card or the page it passes. Its words are in the text colour and its icon carries the tone, as the kit
+  draws it. The shell gives the icon by the state's class, so no screen changes its markup for it.
+- **A notification's severity is that same chip.** Its board writes it as a quiet word, but a severity is a state, and a
+  state has one part.
+- **The current half of a two-way switch has a line inside its edge.** The drawn ground alone is 1.1:1 against the box in
+  light (FR-006).
+- **Closing a notice stays 44px at every width.** The kit's icon button is 44 by 44; only a button with words is 40px.
+- **The colour of a chosen item's line is the chart colour, the choice card's edge too.** Some boards draw it in brass, which is
+  2.07:1 on white; the hand-off's rule wins.
+- **`--corex-admin-space-card` is the only new measure.** The rail's and the bar's sizes come with the frame, in slice 2.
+
+*Not chosen.* New property names for the redesigned colours: a client's CSS that reads today's names would keep the old
+look. Styling the parts per screen: that is what FR-002 removes.
+
+## #797 -- The numbers around a list: which are built in, which are settings, and what each costs
+
+**Date:** 2026-12-23. **Spec:** 149 (G-062), slices 7a, 7b and 8. **Decided:** by the waves 2 and 3 planning session; the
+defaults a visitor sees wait for the owner (149-D4).
+
+| Number | Answer | Cost |
+|---|---|---|
+| The number of results | built in | none: the list's own query gives it |
+| "Showing 6 of 14" under the list | setting of "Load more" | none |
+| "8 remaining" on the button | setting of "Load more" | none |
+| "Show 7 articles" in the phone's sheet | built in if the owner approves it | one page view after each pause; the answer is then used |
+| A number beside each option | setting | one grouped query per filter, cached |
+| Fewer items at first on a small screen | setting | none: the items are in the page and hidden by a media rule |
+| Chips on small screens only | setting; shown everywhere by default (US-BLK-07) | none |
+
+- **In the sheet nothing changes until the button is pressed.** A number that says what a press will do only makes sense
+  then, and a list that changes behind a sheet cannot be seen.
+- **One live region, one sentence per change.** Six numbers that each speak would drown the list.
+- **Words with a number are never one typed sentence only.** The default words have plural forms in every language; a site
+  gives its own noun through a filter with `_n()`.
+
+*Not chosen.* Counts that follow the other filters: #728 still holds. A route that only counts: it would repeat the query the
+page runs a moment later. Choosing the first amount on the server from the browser's name: a page cache would serve one
+visitor's answer to another. Fetching a smaller first page on phones: a second request before the first paint.
+
+## #798 -- A list grouped by year is a setting of the Query Loop, and its number is the year's
+
+**Date:** 2026-12-23. **Spec:** 149 (G-061), slice 9, after the year filter and "Load more". **Decided:** by the waves 2 and 3
+planning session; the heading's look waits for the owner (149-D4).
+
+- **Its home is spec 149.** It shares the year, the count, the cache and "Load more" with slices 7b and 8.
+- **The number is the whole year in the filtered list,** on every page. The number of items on this page would be wrong as soon
+  as "Load more" is pressed, and would tell a visitor less than they ask.
+- **A year that runs over a page has its heading again,** because the second page is a page of its own; "Load more" adds to the
+  year that is already there.
+- **Level 2 by default, 2 to 4 by setting,** and the number is outside the heading.
+- **The finished list is divided on the server.** No second query draws the items and no script moves them.
+
+*Not chosen.* A year block inside each item: it would stand in a column of the grid and repeat in the list's semantics. One
+Query Loop per year: a new year would need an editor, and paging would break.
+
+## #805 -- The filters, the section navigation and the article parts are approved as drawn
+
+**Date:** 2026-12-23. **Specs:** 149 (G-009, G-061, G-062) and 150 (G-015, G-017). **Decided:** by the owner, in the session that coordinates the
+gap programme: shown the three tables of choices and the boards, and asked "Do you approve the three CoreX drawings as drawn (filters, floating
+bar, contents list and author), or which numbers should change?", the owner answered "Yes, all as drawn". **Records:**
+`design/handoffs/spec-149-filters.md`, `spec-150-section-navigation.md`, `spec-150-article-parts.md`.
+
+All eleven choices of designs 149-D4, 150-D1 and 150-D2 are the left column of each handoff's table. For spec 149 this settles what a visitor sees
+by default: the sheet rises from the foot and its button says how many items wait; counts beside the options are off; the line under a list is on and the number
+on "Load more" is off; the year's number stands beside it. Each stays a setting where the spec says so.
+
+The filters, the year groups, the section navigation, the contents list and the author box wait on no drawing. A client theme can move the actions of the
+phone's sheet to its top, use a word for the way out, show the choices inside it and let it float (spec 149 FR-072a to FR-072c, slice 8).
+
+## #799 -- The page cache follows the records: CoreX remembers which pages list them and clears only those
+
+**Date:** 2026-12-23. **Spec:** 156 (new; G-063). **Decided:** by the waves 2 and 3 planning session.
+
+- **The cache plugins do not cover it.** Read in the source of all six on 2026-12-23: each clears a record's own page and most
+  its archives; four do next to nothing for a type that is not public; none knows that a page holds a list, except LiteSpeed for
+  records with a page; none knows a date.
+- **CoreX remembers which addresses show which post types,** written when a page is drawn, and only while a cache plugin or a
+  listener is there. A record that changes clears those addresses, once per request.
+- **More than 100 addresses means the whole cache, once.** A list in a footer is on every page, and asking page by page is slower
+  and no more exact. The pages of single records are left out of the record: CoreX's own theme has a list under each article,
+  so every article would count, and each save would clear everything. So are the archives of a public type's terms, dates and
+  authors, which the plugins clear themselves.
+- **A clearing never removes an address from the record.** CoreX knows what it asked for, not what a plugin did.
+- **A filtered or paged list address is not kept by a page cache at all.** It is seldom asked for twice, is not indexed, and is the one
+  address that no plugin can be asked to clear by its page.
+- **The address on record comes from what WordPress found, never from what was asked,** so nobody can fill the table.
+- **A daily run after midnight, in the site's time zone,** clears date lists only when a record's first day has come or its last day has ended.
+- **A spec of its own, 156, in `v0.51.0`.** Spec 149 has ten slices already, and this serves every list, old and new. Its second
+  slice waits for spec 149's status filter.
+
+*Not chosen.* Clearing everything on each save: a busy editor would leave the site without a cache. Searching the content of all
+pages for a list on each save: it misses lists in templates and patterns, and costs most on the largest sites. A script that
+corrects the dates in the browser: the page would still be wrong with scripts off and for a search engine.
+
+## #800 -- A stale nonce is replaced once by the runtime, and a public write route needs a rate limit, not a nonce
+
+**Date:** 2026-12-23. **Spec:** 138 (G-027, G-030). **Decided:** by the waves 2 and 3 planning session.
+
+- **WordPress itself refuses the old nonce of a cached page,** with 403, before CoreX sees the request and before anything is counted or
+  stored. So the runtime fetches a fresh one and sends the same request again, once. The newsletter, account and
+  assistant scripts, which send by themselves today, move to the same helper. This keeps #659: a form never depends on the printed nonce.
+- **A small route that nothing may keep decides by the sign-in cookie,** not by how the page was printed: a visitor gets a nonce, a signed-in person is
+  sent to WordPress's own `rest-nonce`.
+- **The routes without a rate limit get one,** by visitor, and by address where an email is sent. They do not begin to ask for a nonce: for a
+  signed-out visitor it proves nothing, and clients' own scripts would stop working.
+
+*Not chosen.* Fetching a nonce before every form: a request more for each visitor, for a page that is seldom stale. Taking the nonce
+away from the form routes: it guards signed-in people. Telling sites to cache for eight hours: that is today's workaround.
+
+## #801 -- The form's look is asked for by the active theme itself, and every new part is absent until it is used
+
+**Date:** 2026-12-23. **Spec:** 138 (G-028, G-064 to G-066). **Decided:** by the waves 2 and 3 planning session, within the owner's
+VIS-D1 (only where the theme opts in; CoreX's theme does). The drawing 138-D1 is approved (#806).
+
+- **`add_theme_support('corex-form-look')`, said by the active theme.** CoreX's theme does not say it for its children: a client site
+  on a child theme would change without anyone asking.
+- **Without it a form is today's, byte for byte,** and a test holds the copy.
+- **The sign on a right answer can be turned off** by the theme or by one form.
+- **A new setting is not written into a flow until it is used,** because a flow's checksum covers its whole configuration.
+- **A list gets a first line that is no answer.** New fields have it; saved ones are not touched, since their first option may be meant.
+
+## #802 -- Conditions and steps: judged on both sides, by one table of cases, and steps are a setting
+
+**Date:** 2026-12-23. **Spec:** 138 (G-028). **Decided:** by the waves 2 and 3 planning session, from US-FLW-09 and US-FLW-10.
+
+- **The server judges the conditions again** and drops an answer for a hidden field before any rule runs. A browser's word is never enough.
+- **A flow with step fields keeps its headings, all open,** until an editor chooses numbers or one step at a time: such flows exist, and today they
+  are one page.
+- **An answer can change another field's label,** by the same conditions. The inbox and the emails show the words that the visitor read.
+- **The steps leave nothing in the address or the browser.** Answers are personal.
+- **With scripts off every question shows,** and the form can still be sent.
+
+## #803 -- A first value from the address is a choice the form already offers, never text
+
+**Date:** 2026-12-23. **Spec:** 138 (G-067). **Decided:** by the waves 2 and 3 planning session.
+
+- **Read in the browser,** so one cached page serves every address.
+- **Only a choice field, only a value it offers.** Free text from a link would let anyone put words into a form in the site's name.
+- **Never over an answer** that the visitor gave.
+
+## #804 -- A mailbox is a place to send to, and what leaves the site is off until someone turns it on
+
+**Date:** 2026-12-23. **Spec:** 138 (G-029, G-068, G-025). **Decided:** by the waves 2 and 3 planning session, within the owner's D3 and D12 for the
+gap programme.
+
+- **A route may lead to an address with a name.** It gives no access and is no person: the inbox goes on along the chain of spec 122 to the fallback or
+  the owner, and the history shows where the email went. It is a new kind of target; the retired kind `email` stays without effect, so no saved flow
+  begins to mail anyone.
+- **A flow takes files at its storage stage only,** when nothing can refuse any more, so a bot leaves none behind (G-024).
+- **Campaign facts were accepted but never sent.** The runtime will send them where a form asks for it, from its own page only: keeping them from page
+  to page needs consent (spec 145).
+- **`dataLayer` says that a form was sent, never what was in it.**
+- **The webhook sends only ticked fields, signed, to a public `https` address, after the visitor was answered.** Its key and its address stand with the other
+  keys, not in the flow, and the scheduled event holds the submission's number and no answer.
+- **reCAPTCHA loads at the first touch of a form** (the owner's D3). Code forms still ask for protection themselves, and the settings list those that do
+  not: turning it on for them would refuse the forms of a theme that prints its own markup.
+
+## #806 -- The forms are approved as drawn
+
+**Date:** 2026-12-23. **Spec:** 138 (G-028, G-066, G-067). **Decided:** by the owner, in the session that coordinates the gap programme: shown
+the table of choices and the boards, and asked "Do you approve the forms drawing as drawn, or which of its four numbers should
+change?", the owner answered "Yes, as drawn". **Record:** `design/handoffs/spec-138-forms.md`.
+
+All four choices of design 138-D1 are the left column of its table: a chosen card has a brass edge and a quiet ground; a right answer gets a
+mark and "Looks good."; a form in steps says "Step 2 of 3" over a thin bar; a panel takes the place of a form that was sent.
+
+Three things that a client theme needs stand beside it and change none of the drawing: all steps open, with a number before each heading; no mark
+on a right answer, by the theme or by one form; a label that follows an answer (spec 138 FR-043, FR-051, FR-041a).
+
+Slices 6, 7b and 9b wait on no drawing, only on the slices before them.

@@ -12,17 +12,27 @@ declare(strict_types=1);
 use Brain\Monkey\Functions;
 use Corex\Config\Operations\MaintenanceDecision;
 use Corex\Config\Operations\MaintenanceGuard;
+use Corex\Config\Operations\ModeRobots;
 use Corex\Config\Operations\OperationsMode;
+use Corex\Config\VisitorMessages\MaintenancePage;
+use Corex\Config\VisitorMessages\OwnMaintenancePage;
+use Corex\Environment\SiteEnvironment;
 use Corex\Http\PublicSubmissionPause;
+use Corex\Http\VisitorMessages;
+use Corex\Tests\Unit\VisitorMessages\Fixtures;
 
-function maintenanceGuard(string $mode): MaintenanceGuard
+function maintenanceGuard(string $mode, string $environment = 'production'): MaintenanceGuard
 {
-    Functions\when('__')->returnArg();
-    $GLOBALS['corex_test_options'] = ['corex_operations_mode' => $mode];
-    Functions\when('get_option')->alias(static fn (string $key, $default = false) => $GLOBALS['corex_test_options'][$key] ?? $default);
-    Functions\when('wp_get_environment_type')->justReturn('production');
+    Fixtures::site(['corex_operations_mode' => $mode]);
+    $pause = new PublicSubmissionPause();
 
-    return new MaintenanceGuard(new MaintenanceDecision(new PublicSubmissionPause()));
+    return new MaintenanceGuard(
+        new MaintenanceDecision($pause),
+        $pause,
+        new MaintenancePage(new VisitorMessages(), Fixtures::languages(), Fixtures::config()),
+        new OwnMaintenancePage(__DIR__ . '/no-such-maintenance.php'),
+        new ModeRobots(new SiteEnvironment([[SiteEnvironment::BY_DOTENV, Fixtures::config(['app.env' => $environment])]])),
+    );
 }
 
 function maintenanceContext(bool $isAdmin, bool $loggedIn, bool $canManage): void
@@ -69,19 +79,31 @@ it('blocks a logged-in non-admin visitor in maintenance mode', function () {
     expect($guard->shouldBlock())->toBeTrue();
 });
 
-it('builds a branded maintenance card body (no bare wp_die notice)', function () {
-    Functions\when('esc_html')->returnArg();
-    Functions\when('esc_html__')->returnArg();
-    // An empty site name exercises the brand-name fallback in the eyebrow. get_bloginfo is
-    // stubbed (not left undefined) because earlier suites may already have defined it.
-    Functions\when('get_bloginfo')->justReturn('');
+it('FR-010: takes a preview from a person who manages operations, in any mode, and from nobody else', function (bool $canManage, bool $isAsked, bool $isPreview) {
+    $guard = maintenanceGuard(OperationsMode::PRODUCTION);
+    maintenanceContext(false, true, $canManage);
+    if ($isAsked) {
+        $_GET[MaintenanceGuard::PREVIEW] = '1';
+    }
 
-    $html = maintenanceGuard(OperationsMode::MAINTENANCE)->bodyHtml();
+    $answer = $guard->isPreview();
+    unset($_GET[MaintenanceGuard::PREVIEW]);
 
-    expect($html)->toContain('corex-standalone__card')
-        ->and($html)->toContain('corex-standalone__mark')
-        ->and($html)->toContain('We’ll be back soon')
-        ->and($html)->toContain('Scheduled maintenance')
-        // With no site name, the eyebrow falls back to the brand.
-        ->and($html)->toContain('Corex');
-});
+    expect($answer)->toBe($isPreview);
+})->with([
+    'asked by a manager'       => [true, true, true],
+    'asked by somebody else'   => [false, true, false],
+    'a manager who did not ask' => [true, false, false],
+]);
+
+it('FR-002: keeps the maintenance page out of search results only where the environment keeps the site out', function (string $environment, bool $isKeptOut) {
+    Functions\when('plugin_dir_path')->justReturn(dirname(__DIR__, 3) . '/plugins/corex-core/');
+    Functions\when('plugins_url')->justReturn('https://site.test/assets');
+    $page = maintenanceGuard(OperationsMode::MAINTENANCE, $environment)->page(new DateTimeImmutable('2026-12-22 10:00:00'));
+
+    expect(str_contains($page, 'noindex'))->toBe($isKeptOut)
+        ->and($page)->toContain('corex-standalone--maintenance');
+})->with([
+    'production' => ['production', false],
+    'staging'    => ['staging', true],
+]);

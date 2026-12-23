@@ -23,6 +23,9 @@ defined('ABSPATH') || exit;
  */
 final class StandalonePage
 {
+    /** The two pages a site's visitor sees; the rest are for people of the admin. */
+    private const VISITOR_VARIANTS = ['maintenance', 'coming-soon'];
+
     public function __construct(
         private readonly string $assetsPath,
         private readonly string $assetsUrl,
@@ -77,7 +80,7 @@ final class StandalonePage
             . '<meta name="viewport" content="width=device-width, initial-scale=1" />'
             . ($indexable ? '' : '<meta name="robots" content="noindex, nofollow" />')
             . '<title>' . esc_html($title) . '</title>'
-            . '<style>' . $this->inlineStyles() . '</style>'
+            . '<style>' . $this->inlineStyles($variant) . '</style>'
             . '</head>'
             . '<body class="' . esc_attr($bodyClass) . '">'
             . $bodyHtml
@@ -177,7 +180,7 @@ final class StandalonePage
     /**
      * The inlined token adapter (with font URLs absolutized) followed by the standalone sheet.
      */
-    private function inlineStyles(): string
+    private function inlineStyles(string $variant): string
     {
         $tokens = $this->read('css/corex-admin-tokens.css');
 
@@ -185,7 +188,12 @@ final class StandalonePage
         // brand fonts still resolve when the sheet is inlined into a page at the site root.
         $tokens = str_replace('url(../fonts/', 'url(' . $this->assetsUrl . '/fonts/', $tokens);
 
-        return $tokens . "\n" . $this->read('css/corex-admin-standalone.css');
+        $styles = $tokens . "\n" . $this->read('css/corex-admin-standalone.css');
+
+        // A visitor's page keeps the brand's colours, whatever the admin's become (spec 133, FR-005).
+        return in_array($variant, self::VISITOR_VARIANTS, true)
+            ? $styles . "\n" . $this->read('css/corex-visitor-page.css')
+            : $styles;
     }
 
     /**

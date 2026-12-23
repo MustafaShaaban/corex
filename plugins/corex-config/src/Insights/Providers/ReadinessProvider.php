@@ -14,6 +14,7 @@ use Corex\Config\Insights\InsightProvider;
 use Corex\Config\Insights\InsightResult;
 use Corex\Config\Insights\Normalizers\CloudflareNormalizer;
 use Corex\Config\Insights\ReadinessScorer;
+use Corex\Config\Operations\OperationsModeStore;
 
 /**
  * The Readiness provider: always scores the site's native agent-readiness signals (HTTPS, an
@@ -31,6 +32,7 @@ final class ReadinessProvider implements InsightProvider
         private readonly CloudflareNormalizer $cloudflare,
         private readonly string $cfToken = '',
         private readonly string $cfAccount = '',
+        private readonly ?OperationsModeStore $mode = null,
     ) {
     }
 
@@ -46,7 +48,9 @@ final class ReadinessProvider implements InsightProvider
 
     public function run(string $url): InsightResult
     {
-        $native          = $this->scorer->score($this->nativeSignals($url));
+        // HTTPS is the live site's concern: in Development and Staging it is not scored (spec 124, FR-018).
+        $notNeededYet    = $this->mode?->comesBeforeLive() ? ['https'] : [];
+        $native          = $this->scorer->score($this->nativeSignals($url), $notNeededYet);
         $score           = $native['score'];
         $metrics         = $native['metrics'];
         $recommendations = $native['recommendations'];

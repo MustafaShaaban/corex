@@ -25,6 +25,9 @@ final class RecordingNotificationService implements NotificationService
     /** @var list<string> dedup keys passed to resolve() */
     public array $resolved = [];
 
+    /** @var list<string> Why each of {@see $resolved} was resolved, in the same order. */
+    public array $reasons = [];
+
     /** Unread count returned to callers; set per test. */
     public int $unreadCount = 0;
 
@@ -38,6 +41,7 @@ final class RecordingNotificationService implements NotificationService
     public function resolve(string $dedupKey, string $reason): int
     {
         $this->resolved[] = $dedupKey;
+        $this->reasons[]  = $reason;
 
         return 0;
     }

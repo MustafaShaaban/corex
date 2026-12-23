@@ -3,12 +3,12 @@ title: Coming soon mode
 description: Show visitors a launch page while the site is built behind it, keep working on the real site, and give a client a link to review it.
 ---
 
-Coming soon is one of the CoreX operations modes. While it is on, visitors get one page — the
-coming-soon page, at the home URL — and the people building the site get the site. Examples use
+Coming soon is one of the [CoreX operations modes](/guides/operations-modes/). While it is on, visitors get one page, the
+coming-soon page, at the home URL, and the people building the site get the site. Examples use
 the neutral **Acme** placeholder.
 
-It is not Maintenance mode. Maintenance answers every visitor with a **503** and a fixed CoreX
-notice, which suits an outage measured in minutes. Coming soon answers **200** with a page the
+It is not Maintenance mode. Maintenance answers every visitor with a **503** and one
+short message, which suits an outage measured in minutes. Coming soon answers **200** with a page the
 theme owns, which suits the weeks before a launch.
 
 ## What each request gets
@@ -117,7 +117,7 @@ the answer so far and the request path.
 
 ## Search engines
 
-The page is indexable. To keep it out of search results until launch, use WordPress's own
+The page is indexable, unless the site's environment is locked to development or staging. To keep it out of search results until launch, use WordPress's own
 **Settings → Reading → Discourage search engines from indexing this site**; the page then carries
 WordPress's `noindex` and no sitemap is published.
 
@@ -130,6 +130,6 @@ as on any WordPress site. Keep anything that must not be seen before launch in d
 
 :::caution[Purge a page cache when you switch]
 Every response that depends on who is asking is marked non-cacheable, so a cache will not hand the
-real site to a visitor. Headers cannot evict what a cache already holds, though: purge it when you
-turn the mode on, and again when you turn it off.
+real site to a visitor. Headers cannot evict what a cache already holds. On every mode change CoreX asks
+the page-cache plugins it knows to clear their pages; purge any other cache, such as a CDN, yourself.
 :::

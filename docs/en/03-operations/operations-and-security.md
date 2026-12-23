@@ -3,7 +3,7 @@
 `CoreX → Operations & Security` is where you say how this site should behave, see whether it is fit
 to be live, and control who can reach the login.
 
-It has five sections. They are ordinary links, so each has its own address: you can bookmark one,
+It has six sections. They are ordinary links, so each has its own address: you can bookmark one,
 send someone a link straight to it, and use Back and Forward normally. They work with JavaScript
 turned off.
 
@@ -14,6 +14,7 @@ turned off.
 | **Login Protection** | Where is the login, and who is currently shut out? |
 | **Hardening** | What has WordPress got wrong, and what should I fix? |
 | **Activity** | What has happened recently? |
+| **Cache & Performance** | Which caches does this site have, and can I clear them? |
 
 ## WordPress environment and CoreX Operations Mode are different things
 
@@ -123,8 +124,9 @@ the mode needs changes nothing: the form comes back with that mode selected and 
 
 ### What maintenance mode actually does
 
-- Visitors who are not signed in get a maintenance page with a **503** status and a `Retry-After`
-  header, so search engines treat it as temporary.
+- Visitors who are not signed in get the maintenance page with a **503** status and a `Retry-After`
+  header, so search engines treat it as temporary. What it says is yours to write: see
+  [What visitors read while something is closed](#what-visitors-read-while-something-is-closed).
 - Public form submissions are closed: CoreX forms, flows, newsletter sign-ups, booking requests,
   job applications and account registration answer **503** with a `site_in_maintenance` message,
   before anything is stored or mailed. Sign-in and password reset through the account block stay
@@ -135,9 +137,54 @@ the mode needs changes nothing: the form comes back with that mode selected and 
 - A REST route of your own that takes public submissions closes with them when it declares
   `Corex\Http\PublicSubmission::MARKER => true` in its `register_rest_route()` arguments. It also
   closes in **Forms paused**, which keeps the site open and refuses every such route with **503**,
-  the code `forms_paused` and "Forms are paused for a short while. Please try again later."
+  the code `forms_paused` and the message visitors read in place of a form.
 - To come back: change the mode here. If you cannot reach this screen, the recovery command in the
   Login Protection section works from the command line.
+
+### What visitors read while something is closed
+
+Under the mode cards, **Messages for visitors** holds two texts: one for the maintenance page and one for the
+notice that stands in place of every form in **Forms paused**. Write them ahead of time: saving a message does not
+change the mode.
+
+- There is one field for each language of the site, the main one first. A message can have up to 300 characters
+  and shows as plain text with your line breaks. An empty field shows CoreX's own words.
+- **Back by** is a date and a time in the site's time zone. Visitors read "Back by" with that date and time. Once it
+  has passed they read that the work is taking longer than planned, and the card says so too. Leave both empty to
+  show no time. Turning a mode on clears its time when that time has already passed, on this screen, in the Setup
+  Wizard and with `wp corex mode set`.
+- A message that is too long, or a new time in the past, saves nothing. The form comes back with everything you
+  typed and says what to correct.
+- Saving writes only what you changed. If somebody else changed the same message or time while you had the page open,
+  nothing is saved: the form keeps your words and shows theirs, and saving again replaces theirs. If the site's
+  languages changed meanwhile, a message whose language is gone comes back as text to copy.
+- The browser asks before you leave the page with something unsaved, also when you apply a mode.
+- Saving clears the page caches CoreX knows when the message belongs to the mode in force, and the activity log
+  records which part changed, never the text.
+
+The maintenance page shows the site's name, every language's message and, when the brand has one, its email address.
+CoreX's own words appear in a language only when WordPress has that language installed and CoreX has a translation for
+it. Without both, a second language shows your message alone, or nothing when its field is empty.
+
+A paused form shows one message, in the language of the page it is on. A refused submission answers in the language of
+the request that sent it, which can differ on a site with several languages. When that language has no message, both
+show CoreX's own words, not another language's message.
+
+A page cache can keep a paused notice as it was, so it may still show **Back by** after the time has passed, until the
+cached page expires or is cleared.
+
+`Retry-After` follows the same time in both modes: the seconds left until **Back by** (at least 60), 600 once it has
+passed, and 3600 when there is none.
+
+**Preview the maintenance page** opens the page as a visitor would get it, in any mode, for people who can manage
+operations. It shows what is saved. Anybody else who opens that address gets the site as usual.
+
+#### A maintenance page of your own
+
+A readable `wp-content/maintenance.php` replaces CoreX's page. CoreX sends the **503**, the `Retry-After` and the
+no-cache headers, then runs that file, which can change them. The card then offers no message or time for the
+maintenance page. The ones saved before are kept for the day the file goes, and used nowhere until then: neither in
+`Retry-After` nor in the answer to a refused submission.
 
 ### What Coming soon mode does
 
@@ -154,14 +201,14 @@ It has a page of its own: [Coming soon mode](coming-soon.md).
 
 There is one launch checklist. The Overview, every tab of this screen, the readiness notifications,
 the CoreX widget on the WordPress Dashboard and the Setup Wizard's launch step all read it, so a check
-has the same state everywhere at the same moment, and "4 of 13" on the Overview is "4 of 13 ready"
-here.
+has the same state everywhere at the same moment. On a live site the counts agree too: "4 of 14" on the
+Overview is "4 of 14 ready" here. In Development and Staging the Overview counts fewer, as below.
 
 It has two groups:
 
 | Group | Checks | Can it block going live? |
 |---|---|---|
-| **Security and hosting** | HTTPS, file editing disabled, debug output hidden, no default `admin` account, search indexing allowed, authentication salts configured | Yes: a failing one **Blocks going live** |
+| **Security and hosting** | HTTPS, file editing disabled, debug output hidden, no default `admin` account, search indexing allowed, authentication salts configured, trusted proxies name only your proxies | Yes: a failing one **Blocks going live** |
 | **Site and content** | Brand set (company name and admin logo), Kit applied (only while a kit add-on is active), Front page (a static front page, or a theme with its own front-page template), Privacy page published, Terms page published (chosen in Settings → Brand), Test email sent (a test from Email Studio the mail transport accepted in the last 90 days), Login protection on (failed sign-ins are limited; hiding the login or the admin alone does not count) | No: these say **Pending** and advise |
 
 Each check says its state in a word beside an icon: **Ready** (on the Overview, **Done**), **Pending**,
@@ -169,6 +216,32 @@ Each check says its state in a word beside an icon: **Ready** (on the Overview, 
 read; that one is never counted as done and never blocks. Without Corex Mail, the test email check
 says **Needs Corex Mail** and is left out of the count. Every check that is not ready links to where it
 is fixed.
+
+### In Development and Staging
+
+Three of the checks matter only on a live site: HTTPS, debug output hidden, and search indexing allowed. While the
+site is in Development or Staging they are listed under **Before going live**, each with its state and what it needs:
+
+| Place | In Development and Staging | In every other mode |
+|---|---|---|
+| **Hardening** tab | The other four checks and their count, then "Before going live" with no count | All seven checks and their count |
+| Overview, **Launch readiness** | A "Before going live" group, left out of the card's count and bar | Two groups, all counted |
+| Overview tab, **Hardening warnings** | Counts the four, and notes "2 more to settle before going live, not counted now" | Counts all seven |
+| Insights, **AI and agent readiness** | Missing HTTPS reads "Not yet, needed before going live" and is not in the score | Missing HTTPS lowers the score |
+| Insights, **SEO & indexing readiness** | "Kept out by Staging for now", or "Discouraged (Settings › Reading)"; neither is a warning | A discouraged site is a warning |
+| Notifications | None for these three | One for each check that starts to fail |
+
+**Production readiness**, the Environment tab's checklist, the Dashboard widget and the Setup Wizard always count
+everything, because they are what going live asks. Going live checks the same things and blocks on the same things
+in every mode.
+
+An Insights result is the last run's, so run it again after changing the mode.
+
+Staging and Development keep search engines out by themselves, so the search check is **Ready** there while
+**Settings → Reading** allows them. When that setting discourages them, the check is not ready in any mode, because it
+would still keep them out after the site goes live.
+
+### Going live anyway
 
 You can go live while a check still blocks it by typing `GO LIVE ANYWAY`. That is an override: it is
 recorded in the history and the activity log with your name and the checks that were skipped. `PRODUCTION`

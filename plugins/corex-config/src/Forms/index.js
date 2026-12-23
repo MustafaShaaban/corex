@@ -38,7 +38,7 @@ function ViewSwitch( { view, onChange } ) {
 				<button
 					key={ key }
 					type="button"
-					className={ view === key ? 'button is-active' : 'button' }
+					className={ view === key ? 'is-active' : undefined }
 					aria-pressed={ view === key }
 					onClick={ () => onChange( key ) }
 				>

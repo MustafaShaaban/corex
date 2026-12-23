@@ -43,6 +43,11 @@
 	font-weight: 700;
 }
 
+/* The owner's message, with the line breaks as typed (spec 124, FR-007). */
+.corex-flow-notice__message {
+	white-space: pre-line;
+}
+
 .corex-flow-notice__alternative a {
 	color: var(--wp--preset--color--primary);
 	text-decoration: underline;
