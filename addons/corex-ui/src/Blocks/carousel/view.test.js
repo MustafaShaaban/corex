@@ -10,14 +10,16 @@
 const SLIDE = 100;
 
 let observers;
+let resized;
 
 /**
  * @param {Object}  options
  * @param {number}  [options.slides]   How many slides.
  * @param {boolean} [options.autoplay] Whether it advances by itself.
+ * @param {boolean} [options.kit]      Whether it has a size on each screen, as one saved before has not.
  * @return {string} A carousel's markup, as the page prints it.
  */
-function buildMarkup( { slides = 3, autoplay = false } = {} ) {
+function buildMarkup( { slides = 3, autoplay = false, kit = false } = {} ) {
 	let dots = '';
 	let items = '';
 	for ( let i = 0; i < slides; i++ ) {
@@ -27,7 +29,9 @@ function buildMarkup( { slides = 3, autoplay = false } = {} ) {
 		}></button>`;
 	}
 	return (
-		`<section class="corex-carousel" data-corex-carousel${
+		`<section class="corex-carousel${
+			kit ? ' corex-carousel--kit' : ''
+		}" data-corex-carousel${
 			autoplay ? ' data-corex-carousel-autoplay' : ''
 		}>` +
 		`<div class="corex-carousel__viewport"><ul class="corex-carousel__track">${ items }</ul></div>` +
@@ -65,8 +69,9 @@ const marked = ( root ) =>
  * @param {Object}  options
  * @param {number}  [options.perView] Slides in view.
  * @param {boolean} [options.rtl]     Right to left.
+ * @param {number}  [options.ring]    The room the row keeps at its two ends for a focus ring.
  */
-function layOut( root, { perView = 1, rtl = false } = {} ) {
+function layOut( root, { perView = 1, rtl = false, ring = 0 } = {} ) {
 	const row = rowOf( root );
 	const slides = slidesOf( root );
 	const width = perView * SLIDE;
@@ -83,7 +88,15 @@ function layOut( root, { perView = 1, rtl = false } = {} ) {
 	} );
 	// An element with a box has one client rect; `display: none` leaves it none.
 	row.getClientRects = () => [ {} ];
-	row.getBoundingClientRect = () => ( { left: 50, right: 50 + width } );
+	row.getBoundingClientRect = () => ( {
+		left: 50 - ring,
+		right: 50 + width + ring,
+	} );
+	row.style.paddingLeft = row.style.paddingRight = `${ ring }px`;
+	Object.defineProperties( row, {
+		clientWidth: { configurable: true, value: width + 2 * ring },
+		scrollWidth: { configurable: true, value: width + end + 2 * ring },
+	} );
 	slides.forEach( ( slide, index ) => {
 		slide.getBoundingClientRect = () => {
 			const start = index * SLIDE - scrolled;
@@ -160,6 +173,15 @@ beforeEach( () => {
 		}
 		observe( slide ) {
 			this.entry.slides.push( slide );
+		}
+	};
+	resized = [];
+	window.ResizeObserver = class {
+		constructor( callback ) {
+			this.callback = callback;
+		}
+		observe( element ) {
+			resized.push( { element, callback: this.callback } );
 		}
 	};
 	window.matchMedia = jest.fn().mockReturnValue( { matches: false } );
@@ -329,6 +351,102 @@ test( 'spec 149, FR-011: the row and the slides are found wherever the source pu
 	expect( row.scrollLeft ).toBe( SLIDE );
 	expect( rowOf( inner ).scrollTo ).not.toHaveBeenCalled();
 } );
+
+describe( 'spec 149, FR-020: a carousel whose slides all fit stands still', () => {
+	/** The browser reports each row's size once it is drawn, and whenever it changes. */
+	const resize = () => resized.forEach( ( { callback } ) => callback() );
+	const isStill = ( root ) => root.classList.contains( 'is-still' );
+
+	test( 'it says so, and no longer when the window leaves room for fewer', () => {
+		const root = setup( { kit: true, slides: 3, perView: 3 } );
+		resize();
+		expect( isStill( root ) ).toBe( true );
+
+		layOut( root, { perView: 2 } );
+		resize();
+		expect( isStill( root ) ).toBe( false );
+	} );
+
+	test( 'a part of a pixel past the row is nothing to scroll', () => {
+		const root = setup( { kit: true, slides: 3, perView: 3 } );
+		Object.defineProperty( rowOf( root ), 'scrollWidth', {
+			value: rowOf( root ).clientWidth + 1,
+		} );
+		resize();
+
+		expect( isStill( root ) ).toBe( true );
+	} );
+
+	test( 'not drawn, in a tab not chosen, it waits until it is', () => {
+		const root = setup( { kit: true, slides: 3, perView: 1 } );
+		rowOf( root ).getClientRects = () => [];
+		Object.defineProperties( rowOf( root ), {
+			clientWidth: { value: 0 },
+			scrollWidth: { value: 0 },
+		} );
+		resize();
+
+		expect( isStill( root ) ).toBe( false );
+	} );
+
+	test( 'it does not advance by itself', () => {
+		jest.useFakeTimers();
+		const root = setup( {
+			kit: true,
+			slides: 3,
+			perView: 3,
+			autoplay: true,
+		} );
+		resize();
+		jest.advanceTimersByTime( 15000 );
+
+		expect( rowOf( root ).scrollTo ).not.toHaveBeenCalled();
+		expect( marked( root ) ).toEqual( [ 0 ] );
+	} );
+
+	test( 'FR-029: one saved before its sizes keeps its controls, as it did', () => {
+		const root = setup( { slides: 3, perView: 3 } );
+		resize();
+
+		expect( isStill( root ) ).toBe( false );
+	} );
+
+	test( 'a browser that reports no sizes leaves the controls', () => {
+		delete window.ResizeObserver;
+
+		expect( isStill( setup( { kit: true, slides: 3, perView: 3 } ) ) ).toBe(
+			false
+		);
+	} );
+} );
+
+describe.each( [
+	[ 'left to right', false, 1 ],
+	[ 'right to left', true, -1 ],
+] )(
+	'the room a row keeps at its ends for a focus ring is not part of the way to a slide, %s',
+	( _name, rtl, sign ) => {
+		test( 'the arrows go a slide on, not a slide and a ring', () => {
+			const root = setup( { rtl, slides: 4, ring: 4 } );
+			control( root, 'next' ).click();
+
+			expect( rowOf( root ).scrollLeft ).toBe( sign * SLIDE );
+		} );
+
+		test( 'a slide in view that takes the focus leaves the row where it is', () => {
+			const root = setup( { rtl, slides: 4, perView: 2, ring: 4 } );
+			slidesOf( root )[ 1 ].dispatchEvent(
+				new window.Event( 'focusin', { bubbles: true } )
+			);
+			expect( rowOf( root ).scrollTo ).not.toHaveBeenCalled();
+
+			slidesOf( root )[ 2 ].dispatchEvent(
+				new window.Event( 'focusin', { bubbles: true } )
+			);
+			expect( rowOf( root ).scrollLeft ).toBe( sign * SLIDE );
+		} );
+	}
+);
 
 describe( 'carousel view: autoplay', () => {
 	test( 'opt-in autoplay advances on a timer', () => {

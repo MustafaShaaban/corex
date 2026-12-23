@@ -1,4 +1,4 @@
-/* stylelint-disable @stylistic/max-line-length -- existing module documentation */
+/* stylelint-disable @stylistic/max-line-length -- the module's documentation, and formulas Sass keeps on one line */
 
 /**
  * corex/carousel — the one slider primitive. Token-only, logical properties (RTL-correct). The
@@ -7,9 +7,33 @@
  * share the viewport, so one engine powers 1-up through 6-up layouts. Arrows and dots are real
  * buttons; under reduced motion scrolling jump-cuts. No hardcoded values.
  */
-/* stylelint-enable @stylistic/max-line-length */
 
 @use "row";
+
+// What a focus ring takes outside its element, from the focus tokens.
+$ring: calc(var(--wp--custom--focus--width, 2px) + var(--wp--custom--focus--offset, 2px)); // corex-token-allow: fallback only
+
+// What the rules below read, each set on every carousel's own root, so none
+// reaches a carousel inside a slide. A theme's class or block style may set the
+// gap and the peek itself; the renderer sets the counts and the width. First a
+// carousel saved before its sizes (spec 149, FR-029), then one with any of them.
+:where(.corex-carousel) {
+	--corex-carousel-gap: var(--wp--preset--spacing--30, 1rem); // corex-token-allow: fallback only
+	--corex-carousel-past: var(--corex-carousel-gap);
+	--corex-carousel-slide-width: initial;
+	--corex-carousel-flow: row;
+	--corex-carousel-end: none;
+	--corex-carousel-ring: 0px; // corex-token-allow: none, in a unit a sum can take
+}
+
+:where(.corex-carousel--kit) {
+	--corex-carousel-gap: var(--wp--custom--carousel--gap, var(--wp--preset--spacing--40, 1.5rem)); // corex-token-allow: fallback only
+	--corex-carousel-peek: var(--wp--custom--carousel--peek, 2.5rem); // corex-token-allow: fallback only
+	--corex-carousel-tablet: 1;
+	--corex-carousel-phone: 1;
+	--corex-carousel-end: "";
+	--corex-carousel-ring: #{$ring};
+}
 
 .corex-carousel {
 	display: flex;
@@ -17,16 +41,26 @@
 	gap: var(--wp--preset--spacing--20);
 }
 
-// What a focus ring takes outside its element, from the focus tokens.
-$ring: calc(var(--wp--custom--focus--width) + var(--wp--custom--focus--offset));
-
-// The row clips what reaches outside it, so it keeps room above and below for
-// the focus ring of what a slide holds (spec 136 slice 7). An equal negative
-// margin takes the room back: no slide moves. At its sides a ring is still cut.
+// The row clips what reaches outside it, so it keeps room on every side for the
+// focus ring of what a slide holds (spec 136 slice 7). An equal negative margin
+// takes the room back: no slide moves. A carousel saved before its sizes has
+// none at its two ends, where a ring is cut (spec 149, FR-029).
+// The room at the ends is no wider than the gap, or the next slide would show in
+// it. There is none where the row reaches the window's edge, or the page would
+// scroll sideways: `100vw` counts a scrollbar in, so what is left beside the row
+// must be more than half of one.
 .corex-carousel__viewport {
+	--corex-carousel-beside: calc((100vw - 100%) / 2 - 5 * var(--corex-carousel-ring));
+	--corex-carousel-ends: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, var(--corex-carousel-beside))); // corex-token-allow: none, in a unit a sum can take
+
 	display: block;
 	margin-block: calc(-1 * #{$ring});
 	padding-block: #{$ring};
+	margin-inline: calc(-1 * var(--corex-carousel-ends));
+	padding-inline: var(--corex-carousel-ends);
+
+	// A percentage here is of the row with that room, a ring more at each end.
+	scroll-padding-inline: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, var(--corex-carousel-beside) + var(--corex-carousel-ring))); // corex-token-allow: as above
 
 	@include row.scroller;
 }
@@ -41,9 +75,19 @@ $ring: calc(var(--wp--custom--focus--width) + var(--wp--custom--focus--offset));
 .corex-carousel__track {
 	display: flex;
 	gap: row.$gap;
+	flex-direction: var(--corex-carousel-flow);
 	margin: 0;
 	padding: 0;
 	list-style: none;
+}
+
+// The room after the last slide: a row scrolls to the end of what it holds, not
+// of its own padding.
+.corex-carousel__track::after {
+	content: var(--corex-carousel-end);
+	flex: none;
+	inline-size: var(--corex-carousel-ends);
+	margin-inline-start: calc(-1 * var(--corex-carousel-gap));
 }
 
 // Slides per view: the carousel says how many share the row, and its slides
@@ -65,11 +109,13 @@ $ring: calc(var(--wp--custom--focus--width) + var(--wp--custom--focus--offset));
 
 // One slide in view keeps the weight of the rule above, one class, and more
 // keep the two they always had, so a site's own rule for a slide wins where it
-// did.
+// did. A carousel with sizes takes this one at any count: it changes by screen.
 // A carousel of one inside one of more may match here: its width is the same.
 :where(
 	.corex-carousel:not(.corex-carousel--per-1) > .corex-carousel__viewport,
-	.corex-carousel:not(.corex-carousel--per-1) .corex-carousel__row > *
+	.corex-carousel:not(.corex-carousel--per-1) .corex-carousel__row > *,
+	.corex-carousel--kit > .corex-carousel__viewport,
+	.corex-carousel--kit .corex-carousel__row > *
 ) > .corex-carousel__track > .corex-carousel__slide {
 	flex-basis: row.$slide;
 }
@@ -105,6 +151,12 @@ $ring: calc(var(--wp--custom--focus--width) + var(--wp--custom--focus--offset));
 	align-items: center;
 	justify-content: center;
 	gap: var(--wp--preset--spacing--20);
+}
+
+// Every slide fits: nothing moves, so no control is shown. The script says so of
+// a carousel with one slide width; `carousel-widths.css` knows the others.
+.corex-carousel.is-still > .corex-carousel__controls {
+	display: none;
 }
 
 .corex-carousel__arrow {

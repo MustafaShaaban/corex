@@ -71,16 +71,24 @@ final class CarouselSlideMarkup
 
     /**
      * Gives each slide with no number its position label and its index, in order.
+     *
+     * @param int $stack how many of them a phone stacks (spec 149, FR-021a): the rest are marked, as it shows none of
+     *                   them. 0 when it stacks none.
      */
-    public function number(string $slidesHtml): string
+    public function number(string $slidesHtml, int $stack = 0): string
     {
         $total = $this->count($slidesHtml);
 
-        return $this->eachSlide($slidesHtml, static function (string $content, int $index) use ($total): string {
+        return $this->eachSlide($slidesHtml, static function (string $content, int $index) use ($total, $stack): string {
             /* translators: 1: current slide number, 2: total slides. */
             $label = sprintf(__('%1$d of %2$d', 'corex'), $index + 1, $total);
 
-            return sprintf(' aria-label="%s" data-corex-carousel-slide="%d">', esc_attr($label), $index) . $content;
+            return sprintf(
+                ' aria-label="%s" data-corex-carousel-slide="%d"%s>',
+                esc_attr($label),
+                $index,
+                $stack > 0 && $index >= $stack ? ' data-corex-carousel-past-stack' : '',
+            ) . $content;
         });
     }
 

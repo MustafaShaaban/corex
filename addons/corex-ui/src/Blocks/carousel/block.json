@@ -10,6 +10,12 @@
 	"attributes": {
 		"slides": { "type": "array", "default": [], "items": { "type": "object" } },
 		"perView": { "type": "number", "default": 1 },
+		"fitScreen": { "type": "boolean", "default": false },
+		"perViewTablet": { "type": "number" },
+		"perViewPhone": { "type": "number" },
+		"sizeBy": { "type": "string", "enum": [ "count", "width" ], "default": "count" },
+		"slideWidth": { "type": "string", "default": "20rem" },
+		"stackPhone": { "type": "number", "default": 0 },
 		"autoplay": { "type": "boolean", "default": false },
 		"label": { "type": "string", "default": "" }
 	},

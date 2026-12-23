@@ -18,6 +18,8 @@ use Brain\Monkey\Functions;
 use Corex\Tests\Support\ThemeContract;
 use Corex\Theme\NavigationBreakpoint;
 use Corex\Theme\NavigationCollapseStyle;
+use Corex\Theme\ThemeWidth;
+use Corex\Theme\ThemeWidthSheet;
 
 /**
  * Stub the WordPress calls the writer makes and record what it registers and enqueues.
@@ -85,7 +87,7 @@ function corexCollapseStubs(mixed $token, ?string $themes = null, bool $onDemand
 
 function corexCollapse(): NavigationCollapseStyle
 {
-    return new NavigationCollapseStyle(new NavigationBreakpoint());
+    return new NavigationCollapseStyle(new NavigationBreakpoint(new ThemeWidth()), new ThemeWidthSheet());
 }
 
 function corexCollapseFile(): string
@@ -126,6 +128,16 @@ it('prints the rules inline with a child\'s width in place of the default (FR-00
         ->and($css)->toContain('(600px <= width < 1024px)')
         ->and($css)->not->toContain('782px')
         ->and($seen['enqueued'])->toBe(['corex-navigation-collapse']);
+});
+
+it('serves the file for the default written with a decimal (FR-004)', function () {
+    $seen = corexCollapseStubs('782.0px');
+
+    corexCollapse()->enqueue();
+
+    expect($seen['registered']['corex-navigation-collapse']['src'] ?? null)
+        ->toBe('https://example.test/theme/assets/css/corex-navigation-collapse.css')
+        ->and($seen['inline'])->toBe([]);
 });
 
 it('serves the file, with nothing of the token on the page, for a value that is not a number of px (FR-004)', function () {

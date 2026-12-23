@@ -371,7 +371,8 @@ left, keyboard only, with a screen reader.
   "Fit the screen" is a `fitScreen` attribute, false in `block.json` and set true by the editor when a new carousel
   is inserted, so saved carousels keep their count at every width.
 - **FR-021a**: The carousel MUST offer "Below the phone width, stack the first N items": those items are shown
-  stacked, with no movement (SSL-2, drawn in 149-D1).
+  stacked, with no movement (SSL-2, drawn in 149-D1), and the rest are not shown on a phone: the client's drawing has seven
+  in the carousel and three on a phone. It is off by default.
 - **FR-022**: The gap between slides MUST be a spacing token, and the current slide MUST be alignable to the start
   or the centre. The slides in view MUST carry a class and the current one `aria-current`, so a site style (such
   as a coverflow) can draw them differently.
@@ -794,8 +795,8 @@ by itself unless a site turns it on, never under reduced motion, always with a c
 - **SC-002**: Every US-BLK-03 criterion this spec takes and every US-BLK-07 criterion passes a browser test.
 - **SC-003**: Every page in the quality suite that uses reveal, count-up, a carousel or a ticker keeps a layout
   shift of 0 at 375 and 1280px and passes the accessibility checks with no new violation.
-- **SC-004**: With scripts off, every list, carousel, ticker and figure shows all its content, and every filter
-  works by reloading the page.
+- **SC-004**: With scripts off, every list, carousel, ticker and figure shows all its content (what an editor left out of a
+  phone by FR-021a aside), and every filter works by reloading the page.
 - **SC-007**: On a list of 14 items in two years, one of them sticky, once with an offset of 2 and once with "Max pages" at 2, filtered and not, over two pages and after "Load more", every number of
   FR-070 to FR-076 and FR-103 equals a direct count, at 375 and 1280px, with and without scripts.
 - **SC-005**: A non-technical editor can pick records, build a carousel of records, a ticker of logos and a

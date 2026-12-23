@@ -2,9 +2,9 @@
   "generated_at": "source-controlled",
   "authority": "theme/theme.json",
   "summary": {
-    "definitions": 118,
-    "consumer_records": 1616,
-    "retained": 97,
+    "definitions": 122,
+    "consumer_records": 1631,
+    "retained": 101,
     "added": 10,
     "aliased": 11,
     "migration_batches": 4,
@@ -27,6 +27,30 @@
       "id": "accordion.pictureSize",
       "generated_property": "--wp--custom--accordion--picture-size",
       "source_path": "theme/theme.json#settings.custom.accordion.pictureSize",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.desktopWidth",
+      "generated_property": "--wp--custom--carousel--desktop-width",
+      "source_path": "theme/theme.json#settings.custom.carousel.desktopWidth",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.gap",
+      "generated_property": "--wp--custom--carousel--gap",
+      "source_path": "theme/theme.json#settings.custom.carousel.gap",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.peek",
+      "generated_property": "--wp--custom--carousel--peek",
+      "source_path": "theme/theme.json#settings.custom.carousel.peek",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.tabletWidth",
+      "generated_property": "--wp--custom--carousel--tablet-width",
+      "source_path": "theme/theme.json#settings.custom.carousel.tabletWidth",
       "status": "retained-pending-contract-tests"
     },
     {

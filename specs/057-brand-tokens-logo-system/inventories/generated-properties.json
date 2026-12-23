@@ -1,6 +1,6 @@
 {
   "generated_at": "source-controlled",
-  "count": 118,
+  "count": 122,
   "properties": [
     {
       "id": "accordion.pictureGap",
@@ -34,6 +34,34 @@
       "id": "border.width.thin",
       "source_path": "theme/theme.json#settings.custom.border.width.thin",
       "generated_property": "--wp--custom--border--width--thin",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "carousel.desktopWidth",
+      "source_path": "theme/theme.json#settings.custom.carousel.desktopWidth",
+      "generated_property": "--wp--custom--carousel--desktop-width",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "carousel.gap",
+      "source_path": "theme/theme.json#settings.custom.carousel.gap",
+      "generated_property": "--wp--custom--carousel--gap",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "carousel.peek",
+      "source_path": "theme/theme.json#settings.custom.carousel.peek",
+      "generated_property": "--wp--custom--carousel--peek",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "carousel.tabletWidth",
+      "source_path": "theme/theme.json#settings.custom.carousel.tabletWidth",
+      "generated_property": "--wp--custom--carousel--tablet-width",
       "unique": true,
       "status": "observed"
     },

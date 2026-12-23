@@ -50,6 +50,7 @@ final class CarouselSources
     public function __construct(
         private readonly CarouselSlideMarkup $markup,
         private readonly CarouselRow $row,
+        private readonly CarouselSizes $sizes,
     ) {
     }
 
@@ -232,7 +233,7 @@ final class CarouselSources
     private function rowOf(string $track, array $attributes, string $align = ''): string
     {
         return '<div class="corex-carousel__row' . esc_attr($align) . '">'
-            . $this->row->viewport($this->markup->lazyPastNext($track, $this->row->perView($attributes)), $attributes)
+            . $this->row->viewport($this->markup->lazyPastNext($track, $this->sizes->mostInView($attributes)), $attributes)
             . '</div>';
     }
 

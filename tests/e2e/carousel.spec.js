@@ -21,7 +21,10 @@
  * - criterion 3: in the editor the slides stand one after another, each edited in place, and the
  *   arrows, the dots and "Add slide" bring any of them into view.
  *
- * The phone counts, the Pause button and the controls' sizes of US-BLK-03 are spec 149's. The spec
+ * Spec 149 slice 3 (User Story 2; FR-020 to FR-021a, FR-027, FR-029, FR-085), on a page of its own: how
+ * many slides each screen shows, one slide width, the slides a phone stacks, a carousel whose slides all
+ * fit, and the same under a client theme that sets every token of the carousel
+ * (`fixtures/themes/corex-e2e-carousel-child`). Boxes are measured, never text. The spec
  * makes the pages and the draft and removes them. ENVIRONMENT-GATED: needs the site at COREX_BASE_URL.
  */
 const { test, expect } = require( '@playwright/test' );
@@ -166,7 +169,47 @@ const MOVING = [
 	),
 ].join( '' );
 
+/** Carousels with sizes, and one saved before them (spec 149 slice 3). */
+const EIGHT = slidesOf( '1', '2', '3', '4', '5', '6', '7', '8' );
+const sized = ( name, attributes, inner = EIGHT ) =>
+	block(
+		'corex/carousel',
+		{ className: `cx149-${ name }`, ...attributes },
+		inner
+	);
+const FIT = { fitScreen: true };
+const SIZES = [
+	...[ 1, 2, 3, 4, 5, 6 ].map( ( perView ) =>
+		sized( `fit-${ perView }`, { perView, ...FIT } )
+	),
+	sized( 'saved', { perView: 4 } ),
+	sized( 'width', { sizeBy: 'width', slideWidth: '20rem' } ),
+	sized(
+		'width-few',
+		{ sizeBy: 'width', slideWidth: '20rem' },
+		slidesOf( '1', '2' )
+	),
+	sized( 'few', { perView: 4, ...FIT }, slidesOf( '1', '2', '3' ) ),
+	sized( 'saved-few', { perView: 4 }, slidesOf( '1', '2', '3' ) ),
+	sized( 'one', { perView: 3, ...FIT }, slidesOf( '1' ) ),
+	sized( 'stack', { perView: 3, stackPhone: 3, ...FIT } ),
+	sized(
+		'edge',
+		{ perView: 3, align: 'full', ...FIT },
+		slide( BUTTON ).repeat( 4 )
+	),
+	sized( 'ring', { perView: 3, ...FIT }, slide( BUTTON ).repeat( 4 ) ),
+	sized(
+		'around',
+		{ perView: 2, ...FIT },
+		slide( sized( 'inside', { perView: 2 }, slidesOf( 'a', 'b', 'c' ) ) ) +
+			slidesOf( '2', '3' )
+	),
+].join( '' );
+const CHILD = 'corex-e2e-carousel-child';
+
 const made = {
+	sizes: null,
 	moving: null,
 	page: null,
 	old: null,
@@ -200,6 +243,7 @@ test.beforeAll( async ( { browser } ) => {
 			} )
 		).json();
 	made.page = await create( 'cx136-carousel', 'publish', PAGE );
+	made.sizes = await create( 'cx149-carousel-sizes', 'publish', SIZES );
 	made.moving = await create( 'cx136-carousel-moving', 'publish', MOVING );
 	made.old = await create( 'cx136-carousel-old', 'publish', OLD );
 	made.migrated = await create( 'cx136-carousel-migrated', 'publish', OLD );
@@ -229,12 +273,13 @@ test.afterAll( async ( { browser } ) => {
  * @param {boolean}                            [options.scripts]  Whether scripts run.
  * @param {boolean}                            [options.arabic]   Whether the request is in Arabic.
  * @param {Object}                             [options.viewport] The window.
- * @param {string}                             [options.baseURL]  The site, for the locale cookie.
+ * @param {string}                             [options.baseURL]  The site, for the cookies.
+ * @param {string}                             [options.child]    A child theme of the fixtures to draw it under.
  * @return {Promise<{context: import('@playwright/test').BrowserContext, page: import('@playwright/test').Page}>} The page, loaded.
  */
 async function visit(
 	browser,
-	{ url, scripts = true, arabic = false, viewport = DESKTOP, baseURL }
+	{ url, scripts = true, arabic = false, viewport = DESKTOP, baseURL, child }
 ) {
 	const context = await browser.newContext( {
 		storageState: VISITOR,
@@ -244,6 +289,11 @@ async function visit(
 	if ( arabic ) {
 		await context.addCookies( [
 			{ name: 'corex_e2e_locale', value: 'ar', url: baseURL },
+		] );
+	}
+	if ( child ) {
+		await context.addCookies( [
+			{ name: 'corex_e2e_child', value: child, url: baseURL },
 		] );
 	}
 	const page = await context.newPage();
@@ -886,4 +936,283 @@ test( 'US6 criterion 3: in the editor each slide is edited where it stands, and 
 		.getByRole( 'button', { name: 'My own slides', exact: true } )
 		.click();
 	await expect( slides ).toHaveCount( 2 );
+} );
+
+/**
+ * What a carousel shows, measured from its boxes.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ * @param {string}                          name The carousel's class, less its prefix.
+ * @return {Promise<Object>} How many slides are whole, how much of the next shows, the gap between the first two, whether
+ *         the controls show, how many slides are drawn, whether they stand under each other, and the row's width.
+ */
+function sizeOf( page, name ) {
+	return page.locator( `.cx149-${ name }` ).evaluate( ( root ) => {
+		const row = root.querySelector( '.corex-carousel__track' );
+		const slides = Array.from( row.children ).filter(
+			( one ) => one.getClientRects().length
+		);
+		const frame = row.getBoundingClientRect();
+		const boxes = slides.map( ( one ) => one.getBoundingClientRect() );
+		const isWhole = ( box ) =>
+			box.left >= frame.left - 1 && box.right <= frame.right + 1;
+		const next = boxes.find(
+			( box ) =>
+				! isWhole( box ) &&
+				box.right > frame.left + 1 &&
+				box.left < frame.right - 1
+		);
+		const isStacked =
+			boxes.length > 1 && boxes[ 1 ].top >= boxes[ 0 ].bottom;
+		let gap = null;
+		if ( isStacked ) {
+			gap = boxes[ 1 ].top - boxes[ 0 ].bottom;
+		} else if ( boxes.length > 1 ) {
+			gap = Math.max(
+				boxes[ 1 ].left - boxes[ 0 ].right,
+				boxes[ 0 ].left - boxes[ 1 ].right
+			);
+		}
+
+		return {
+			whole: boxes.filter( isWhole ).length,
+			part: next
+				? Math.round(
+						Math.min( next.right, frame.right ) -
+							Math.max( next.left, frame.left )
+					)
+				: 0,
+			gap: gap === null ? null : Math.round( gap ),
+			hasControls:
+				root
+					.querySelector( ':scope > .corex-carousel__controls' )
+					.getClientRects().length > 0,
+			drawn: slides.length,
+			isStacked,
+			width: Math.round( boxes[ 0 ].width ),
+			row: Math.round( frame.width ),
+			startsAtStart:
+				Math.abs(
+					window.getComputedStyle( row ).direction === 'rtl'
+						? frame.right - boxes[ 0 ].right
+						: boxes[ 0 ].left - frame.left
+				) <= 1,
+		};
+	} );
+}
+
+const TABLET = { width: 900, height: 900 };
+/** Design 149-D1: the whole slides, and whether part of the next shows, for 1 to 6 on a desktop. */
+const TABLE = [
+	[ 'a desktop', DESKTOP, [ 1, 2, 3, 4, 5, 6 ], [] ],
+	[ 'a tablet', TABLET, [ 1, 2, 2, 3, 4, 4 ], [] ],
+	[ 'a phone', PHONE, [ 1, 1, 1, 1, 2, 2 ], [ 2, 3, 4 ] ],
+];
+
+for ( const [ screen, viewport, counts, peeks ] of TABLE ) {
+	for ( const [ how, options ] of [
+		[ 'left to right', {} ],
+		[ 'right to left', { arabic: true } ],
+		[ 'with scripts off', { scripts: false } ],
+	] ) {
+		test( `spec 149 FR-020, FR-021, FR-027: ${ screen } shows the slides that fit it, ${ how }`, async ( {
+			browser,
+			baseURL,
+		} ) => {
+			const { context, page } = await visit( browser, {
+				url: made.sizes.link,
+				viewport,
+				baseURL,
+				...options,
+			} );
+
+			for ( const [ at, count ] of counts.entries() ) {
+				const perView = at + 1;
+				expect(
+					await sizeOf( page, `fit-${ perView }` ),
+					`${ perView } on a desktop`
+				).toMatchObject( {
+					whole: count,
+					part: peeks.includes( perView ) ? 40 : 0,
+					gap: 24,
+					startsAtStart: true,
+					drawn: 8,
+				} );
+			}
+			// One saved before keeps its count, and its gap (FR-029).
+			expect( await sizeOf( page, 'saved' ) ).toMatchObject( {
+				whole: 4,
+				gap: 16,
+			} );
+			expect( await sizeOf( page, 'inside' ) ).toMatchObject( {
+				whole: 2,
+				gap: 16,
+			} );
+			expect( await pageOverflow( page ) ).toBe( 0 );
+			await context.close();
+		} );
+	}
+}
+
+test( 'spec 149 FR-020: one slide width shows as many as fit, and none wider than the row', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, { url: made.sizes.link } );
+	const wide = await sizeOf( page, 'width' );
+
+	expect( wide.width ).toBe( 320 );
+	expect( wide.whole ).toBe( Math.floor( ( wide.row + 24 ) / 344 ) );
+	await page.setViewportSize( { width: 320, height: 800 } );
+	const narrow = await sizeOf( page, 'width' );
+	expect( narrow.row ).toBeLessThan( 320 );
+	expect( narrow ).toMatchObject( { width: narrow.row, whole: 1 } );
+	expect( await pageOverflow( page ) ).toBe( 0 );
+	await context.close();
+} );
+
+test( 'spec 149, edge case: slides that all fit stand still at the start, with no control', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, { url: made.sizes.link } );
+	const still = { hasControls: false, startsAtStart: true };
+
+	expect( await sizeOf( page, 'few' ) ).toMatchObject( still );
+	expect( await sizeOf( page, 'one' ) ).toMatchObject( still );
+	await expect(
+		page.locator( '.cx149-width-few > .corex-carousel__controls' )
+	).toBeHidden();
+	// One saved before keeps them, as it did (FR-029).
+	expect( ( await sizeOf( page, 'saved-few' ) ).hasControls ).toBe( true );
+
+	await page.setViewportSize( PHONE );
+	await expect(
+		page.locator( '.cx149-width-few > .corex-carousel__controls' )
+	).toBeVisible();
+	expect( ( await sizeOf( page, 'few' ) ).hasControls ).toBe( true );
+	expect( await sizeOf( page, 'one' ) ).toMatchObject( still );
+	const one = await sizeOf( page, 'one' );
+	expect( one.width ).toBe( one.row );
+	await context.close();
+} );
+
+for ( const scripts of [ true, false ] ) {
+	test( `spec 149 FR-021a: a phone stacks the first slides, with no control, scripts ${
+		scripts ? 'on' : 'off'
+	}`, async ( { browser } ) => {
+		const { context, page } = await visit( browser, {
+			url: made.sizes.link,
+			viewport: PHONE,
+			scripts,
+		} );
+		const stacked = await sizeOf( page, 'stack' );
+
+		expect( stacked ).toMatchObject( {
+			drawn: 3,
+			isStacked: true,
+			gap: 24,
+			hasControls: false,
+			width: stacked.row,
+		} );
+		await page.setViewportSize( TABLET );
+		expect( await sizeOf( page, 'stack' ) ).toMatchObject( {
+			drawn: 8,
+			isStacked: false,
+			whole: 2,
+		} );
+		await context.close();
+	} );
+}
+
+for ( const arabic of [ false, true ] ) {
+	test( `spec 149: the row keeps room at its two ends for a focus ring, and none at the window's edge, ${
+		arabic ? 'right to left' : 'left to right'
+	}`, async ( { browser, baseURL } ) => {
+		const { context, page } = await visit( browser, {
+			url: made.sizes.link,
+			arabic,
+			baseURL,
+		} );
+		// The least room between a slide and what clips it, for the slide at an end of the row.
+		const room = ( name, at ) =>
+			page.locator( `.cx149-${ name }` ).evaluate( ( root, index ) => {
+				const row = root.querySelector( '.corex-carousel__viewport' );
+				const isRtl =
+					window.getComputedStyle( row ).direction === 'rtl';
+				row.scrollTo( {
+					left: index * row.scrollWidth * ( isRtl ? 1 : -1 ),
+					behavior: 'instant',
+				} );
+				const clip = row.getBoundingClientRect();
+				const box = Array.from(
+					root.querySelector( '.corex-carousel__track' ).children
+				)
+					.at( index )
+					.getBoundingClientRect();
+
+				return Math.min( box.left - clip.left, clip.right - box.right );
+			}, at );
+
+		for ( const at of [ 0, -1 ] ) {
+			expect( await room( 'ring', at ) ).toBeGreaterThan( 2.9 );
+			expect( Math.abs( await room( 'edge', at ) ) ).toBeLessThan( 1 );
+		}
+		expect( await pageOverflow( page ) ).toBe( 0 );
+		await context.close();
+	} );
+}
+
+test( 'spec 149 FR-080, FR-081, FR-085: a client theme changes the gap, the part of the next slide and both widths', async ( {
+	browser,
+	baseURL,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.sizes.link,
+		child: CHILD,
+		baseURL,
+	} );
+
+	// 1280px is a desktop in CoreX, and a tablet in this theme.
+	expect( await sizeOf( page, 'fit-4' ) ).toMatchObject( {
+		whole: 3,
+		gap: 10,
+	} );
+	await page.setViewportSize( { width: 1310, height: 900 } );
+	expect( ( await sizeOf( page, 'fit-4' ) ).whole ).toBe( 4 );
+	// 750px is a phone in CoreX, and a tablet in this theme.
+	await page.setViewportSize( { width: 750, height: 900 } );
+	expect( ( await sizeOf( page, 'fit-4' ) ).whole ).toBe( 3 );
+	await page.setViewportSize( PHONE );
+	expect( await sizeOf( page, 'fit-4' ) ).toMatchObject( {
+		whole: 1,
+		part: 64,
+		gap: 10,
+	} );
+	// One saved before reads none of them (FR-029).
+	expect( ( await sizeOf( page, 'saved' ) ).gap ).toBe( 16 );
+	await context.close();
+} );
+
+test( 'spec 149 FR-021: a carousel put in from the inserter fits the screen, and one saved before does not', async ( {
+	browser,
+} ) => {
+	const { context, page } = await adminSession( browser );
+	await page.goto( `/wp-admin/post.php?post=${ made.draft.id }&action=edit` );
+	const fits = await page.evaluate( async () => {
+		const { select } = window.wp.data;
+		while ( ! select( 'core/block-editor' ).getBlocks().length ) {
+			await new Promise( ( done ) => setTimeout( done, 100 ) );
+		}
+		const item = select( 'core/block-editor' )
+			.getInserterItems()
+			.find( ( { name } ) => name === 'corex/carousel' );
+
+		return {
+			inserted: item.initialAttributes?.fitScreen,
+			saved: select( 'core/block-editor' ).getBlocks()[ 0 ].attributes
+				.fitScreen,
+		};
+	} );
+
+	expect( fits ).toEqual( { inserted: true, saved: false } );
+	await context.close();
 } );

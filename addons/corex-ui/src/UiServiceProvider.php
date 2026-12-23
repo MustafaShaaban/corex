@@ -16,10 +16,14 @@ use Corex\Blocks\QueryLoopStyles;
 use Corex\Container\ContainerInterface;
 use Corex\Foundation\ServiceProvider;
 use Corex\Support\Config\ConfigInterface;
+use Corex\Theme\ThemeWidth;
+use Corex\Theme\ThemeWidthSheet;
 use Corex\Ui\Blocks\AccordionGroups;
 use Corex\Ui\Blocks\AccordionViewScript;
 use Corex\Ui\Blocks\BlockStyles;
+use Corex\Ui\Blocks\CarouselSizes;
 use Corex\Ui\Blocks\CarouselSources;
+use Corex\Ui\Blocks\CarouselWidthStyle;
 use Corex\Ui\Blocks\CountUp;
 use Corex\Ui\Blocks\HeroPriority;
 use Corex\Ui\Blocks\HeroVideo;
@@ -56,6 +60,18 @@ final class UiServiceProvider extends ServiceProvider
 
         // It knows the galleries being drawn that are a carousel's slides (spec 149, FR-011).
         $this->container->singleton(CarouselSources::class);
+
+        // The carousel's rules for a tablet and a phone, at the theme's own widths (spec 149, FR-020).
+        $this->container->singleton(
+            CarouselWidthStyle::class,
+            static fn (ContainerInterface $c): CarouselWidthStyle => new CarouselWidthStyle(
+                $c->make(ThemeWidth::class),
+                $c->make(ThemeWidthSheet::class),
+                $c->make(CarouselSizes::class),
+                dirname(__DIR__) . '/assets/carousel-widths.css',
+                plugins_url('assets/carousel-widths.css', dirname(__DIR__) . '/corex-ui.php'),
+            ),
+        );
 
         // One turn per page: the first hero with a picture loads it with the page (spec 136, FR-053).
         $this->container->singleton(HeroPriority::class);
@@ -120,6 +136,9 @@ final class UiServiceProvider extends ServiceProvider
 
         // A carousel's slides may be the records of a Query Loop or the images of a Gallery (spec 149, FR-010).
         $this->container->make(CarouselSources::class)->register();
+
+        // What a tablet and a phone show of it, without a script (spec 149, FR-020, FR-027).
+        $this->container->make(CarouselWidthStyle::class)->register();
 
         // `corex/posts` is retired: the Query Loop in its place keeps its look (spec 149, FR-007).
         $this->container->make(QueryLoopStyles::class)->add('corex-posts', 'corex/posts');

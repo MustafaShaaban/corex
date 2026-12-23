@@ -1,0 +1,48 @@
+/*
+ * The carousel's rules that depend on the window's width (spec 149, FR-020 to
+ * FR-021a): what a tablet and a phone show. Written with CoreX's widths, 782px
+ * and 1200px; `CarouselWidthStyle.php` puts a theme's own in their place. Each
+ * sets a property of the carousel's root, which `style.scss` reads, so none
+ * reaches a carousel inside a slide.
+ */
+
+@media (width < 782px) { /* corex-token-allow: carousel.tabletWidth */
+
+	.corex-carousel.corex-carousel--kit {
+		--corex-carousel-per: var(--corex-carousel-phone);
+	}
+
+	/* One slide and part of the next, which lies past the last whole slide. */
+	.corex-carousel.corex-carousel--peek {
+		--corex-carousel-past: calc(-1 * var(--corex-carousel-peek));
+	}
+
+	/* The first ones under each other, and the rest not shown. */
+	.corex-carousel.corex-carousel--stack {
+		--corex-carousel-flow: column;
+		--corex-carousel-end: none;
+	}
+
+	.corex-carousel__slide[data-corex-carousel-past-stack],
+	.corex-carousel--still-phone > .corex-carousel__controls {
+		display: none;
+	}
+}
+
+@media (782px <= width < 1200px) { /* corex-token-allow: both widths */
+
+	.corex-carousel.corex-carousel--kit {
+		--corex-carousel-per: var(--corex-carousel-tablet);
+	}
+
+	.corex-carousel--still-tablet > .corex-carousel__controls {
+		display: none;
+	}
+}
+
+@media (width >= 1200px) { /* corex-token-allow: carousel.desktopWidth */
+
+	.corex-carousel--still-desktop > .corex-carousel__controls {
+		display: none;
+	}
+}

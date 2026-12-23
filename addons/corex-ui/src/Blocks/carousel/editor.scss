@@ -1,5 +1,13 @@
 @use "row";
 
+// WordPress's element is what scrolls here, with no room beside it for a
+// focus ring to keep at its end (`style.scss`). In a gallery's grid that room
+// would be one more slide.
+.wp-block-corex-carousel ul.wp-block-post-template.corex-carousel__track::after,
+.wp-block-corex-carousel .wp-block-gallery.corex-carousel__track::after {
+	content: none;
+}
+
 // The row of a Query Loop's records or a Gallery's images in the canvas (spec
 // 149, FR-011, FR-029a). WordPress draws the loop and the gallery there, so the
 // element that holds the records or the images is both what scrolls and what

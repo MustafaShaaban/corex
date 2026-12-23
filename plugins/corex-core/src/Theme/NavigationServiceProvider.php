@@ -52,13 +52,16 @@ final class NavigationServiceProvider extends ServiceProvider
     {
         $this->container->singleton(
             NavigationBreakpoint::class,
-            static fn (ContainerInterface $c): NavigationBreakpoint => new NavigationBreakpoint(),
+            static fn (ContainerInterface $c): NavigationBreakpoint => new NavigationBreakpoint(
+                $c->make(ThemeWidth::class),
+            ),
         );
 
         $this->container->singleton(
             NavigationCollapseStyle::class,
             static fn (ContainerInterface $c): NavigationCollapseStyle => new NavigationCollapseStyle(
                 $c->make(NavigationBreakpoint::class),
+                $c->make(ThemeWidthSheet::class),
             ),
         );
 

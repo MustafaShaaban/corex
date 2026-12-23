@@ -12,13 +12,10 @@ defined('ABSPATH') || exit;
 
 /**
  * What a carousel's settings make of its row, whatever its slides come from (spec 068, US9; spec 149, FR-011): the
- * element that scrolls, the name a screen reader gives it, and how many slides it shows.
+ * element that scrolls, and the name a screen reader gives it. How many slides it shows is `CarouselSizes`'.
  */
 final class CarouselRow
 {
-    private const MIN_PER_VIEW = 1;
-    private const MAX_PER_VIEW = 6;
-
     /**
      * @param string              $trackHtml  the element that holds the slides
      * @param array<string,mixed> $attributes the carousel's
@@ -39,13 +36,5 @@ final class CarouselRow
         $label = trim((string) ($attributes['label'] ?? ''));
 
         return $label === '' ? __('Carousel', 'corex') : $label;
-    }
-
-    /** @param array<string,mixed> $attributes */
-    public function perView(array $attributes): int
-    {
-        $perView = (int) ($attributes['perView'] ?? self::MIN_PER_VIEW);
-
-        return max(self::MIN_PER_VIEW, min(self::MAX_PER_VIEW, $perView));
     }
 }

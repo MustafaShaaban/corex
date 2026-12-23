@@ -9,7 +9,9 @@
  * prints the page. A carousel saved before it held blocks migrates when it is opened (`./deprecated`).
  *
  * In place of slides it may hold one Query Loop or one Gallery (spec 149, FR-010; `./sources`), edited
- * where it stands as anywhere else (`./track`). With nothing in it, it asks which.
+ * where it stands as anywhere else (`./track`). With nothing in it, it asks which. What its settings make of
+ * its root, on each screen, is `./sizes` (spec 149, FR-020 to FR-021a); one put in from the inserter fits the
+ * screen, and one saved before those settings stays as it was.
  */
 import './style.scss';
 import './editor.scss';
@@ -29,7 +31,6 @@ import {
 	Notice,
 	PanelBody,
 	Placeholder,
-	RangeControl,
 	TextControl,
 	ToggleControl,
 	ToolbarButton,
@@ -40,6 +41,8 @@ import { useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import metadata from './block.json';
 import { CarouselControls } from './controls';
+import { SizeControls, SmallScreensPanel } from './size-controls';
+import { rootOf } from './sizes';
 import { savedAsText } from './deprecated';
 import {
 	CHOICES,
@@ -50,9 +53,6 @@ import {
 	sourceOf,
 } from './sources';
 import { markTracks, useDrawnRow } from './track';
-
-const MIN_PER_VIEW = 1;
-const MAX_PER_VIEW = 6;
 
 /**
  * The slide the editor is on: the one being edited, or the last one gone to. Reaching an arrow by keyboard
@@ -112,13 +112,13 @@ function useSlides( clientId ) {
  * hides a placeholder's instructions where the block is narrow. A block dropped or pasted here answers too.
  *
  * @param {Object} props
- * @param {string} props.clientId  The carousel.
- * @param {string} props.className Its classes.
+ * @param {string} props.clientId   The carousel.
+ * @param {Object} props.attributes Its attributes.
  */
-function EmptyCarousel( { clientId, className } ) {
+function EmptyCarousel( { clientId, attributes } ) {
 	const { replaceInnerBlocks } = useDispatch( blockEditorStore );
 	const { children, ...innerBlocksProps } = useInnerBlocksProps(
-		useBlockProps( { className } ),
+		useBlockProps( rootOf( attributes, 0 ) ),
 		{ allowedBlocks: allowedBeside( null ), renderAppender: false }
 	);
 
@@ -147,13 +147,13 @@ function EmptyCarousel( { clientId, className } ) {
  * A carousel of slides of its own.
  *
  * @param {Object} props
- * @param {string} props.clientId  The carousel.
- * @param {string} props.className Its classes.
+ * @param {string} props.clientId   The carousel.
+ * @param {Object} props.attributes Its attributes.
  */
-function SlidesCarousel( { clientId, className } ) {
+function SlidesCarousel( { clientId, attributes } ) {
 	const { count, current, go } = useSlides( clientId );
 	const { insertBlock } = useDispatch( blockEditorStore );
-	const blockProps = useBlockProps( { className } );
+	const blockProps = useBlockProps( rootOf( attributes, count ) );
 	const trackProps = useInnerBlocksProps(
 		{ className: 'corex-carousel__track' },
 		{
@@ -199,13 +199,13 @@ function SlidesCarousel( { clientId, className } ) {
  * row; with no record or image there is nothing to move, as on the page.
  *
  * @param {Object} props
- * @param {string} props.className Its classes.
- * @param {string} props.source    The block it takes its slides from.
+ * @param {Object} props.attributes Its attributes.
+ * @param {string} props.source     The block it takes its slides from.
  */
-function SourceCarousel( { className, source } ) {
+function SourceCarousel( { attributes, source } ) {
 	const { ref, count, current, go } = useDrawnRow();
 	const { children, ...innerBlocksProps } = useInnerBlocksProps(
-		useBlockProps( { className, ref } ),
+		useBlockProps( { ...rootOf( attributes, count ), ref } ),
 		{ allowedBlocks: allowedBeside( source ), renderAppender: false }
 	);
 
@@ -237,10 +237,6 @@ function carouselOf( source ) {
 
 function Edit( { attributes, setAttributes, clientId } ) {
 	const { autoplay, label } = attributes;
-	const perView = Math.max(
-		MIN_PER_VIEW,
-		Math.min( MAX_PER_VIEW, Math.trunc( attributes.perView ) || 0 )
-	);
 	const { source, isMixed } = useSelect(
 		( select ) => {
 			const blocks = select( blockEditorStore ).getBlocks( clientId );
@@ -266,16 +262,9 @@ function Edit( { attributes, setAttributes, clientId } ) {
 							</Notice>
 						</BaseControl>
 					) }
-					<RangeControl
-						__nextHasNoMarginBottom
-						__next40pxDefaultSize
-						label={ __( 'Slides per view', 'corex' ) }
-						value={ attributes.perView }
-						min={ MIN_PER_VIEW }
-						max={ MAX_PER_VIEW }
-						onChange={ ( value ) =>
-							setAttributes( { perView: value } )
-						}
+					<SizeControls
+						attributes={ attributes }
+						setAttributes={ setAttributes }
 					/>
 					<ToggleControl
 						__nextHasNoMarginBottom
@@ -298,10 +287,14 @@ function Edit( { attributes, setAttributes, clientId } ) {
 						}
 					/>
 				</PanelBody>
+				<SmallScreensPanel
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+				/>
 			</InspectorControls>
 			<Carousel
 				clientId={ clientId }
-				className={ `corex-carousel corex-carousel--per-${ perView }` }
+				attributes={ attributes }
 				source={ source }
 			/>
 		</>
@@ -315,4 +308,13 @@ registerBlockType( metadata.name, {
 	edit: Edit,
 	save: () => <InnerBlocks.Content />,
 	deprecated: [ savedAsText ],
+	// Put in from the inserter, a carousel shows fewer slides on a tablet and a phone (FR-021).
+	variations: [
+		{
+			name: 'corex-carousel',
+			isDefault: true,
+			scope: [ 'inserter' ],
+			attributes: { fitScreen: true },
+		},
+	],
 } );

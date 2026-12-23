@@ -17,8 +17,9 @@ use Corex\Blocks\BlockRenderer;
  * slider primitive the design asks for: a CSS scroll-snap row that is swipeable and keyboard-scrollable
  * with NO JavaScript, progressively enhanced by its viewScript with prev/next/dot buttons and opt-in
  * autoplay. Autoplay is off by default and, when enabled, pauses on hover/focus/blur and is disabled
- * under reduced motion. Configurable slides-per-view (1 to 6) powers the 1-up testimonial, 2-up project,
- * 4-up product, and 6-up logo layouts from one engine. Token-only, logical properties (RTL-correct),
+ * under reduced motion. Configurable slides-per-view (1 to 6), on each screen its own if the editor wants it
+ * ({@see CarouselSizes}), powers the 1-up testimonial, 2-up project, 4-up product, and 6-up logo layouts from
+ * one engine. Token-only, logical properties (RTL-correct),
  * escaped, i18n. Every slide is present in the DOM as a scrollable row, so nothing is lost before
  * hydration or if JS fails.
  *
@@ -38,6 +39,7 @@ final class CarouselRenderer implements BlockRenderer
         private readonly InnerContent $inner,
         private readonly CarouselRow $row,
         private readonly CarouselSources $sources,
+        private readonly CarouselSizes $sizes,
     ) {
     }
 
@@ -57,19 +59,26 @@ final class CarouselRenderer implements BlockRenderer
 
         $row = $isRow ? $slides : $this->row->viewport(
             '<ul class="corex-carousel__track" role="list">'
-                . $this->markup->lazyPastNext($slides, $this->row->perView($attributes)) . '</ul>',
+                . $this->markup->lazyPastNext($slides, $this->sizes->mostInView($attributes)) . '</ul>',
             $attributes,
         );
 
+        $style = $this->sizes->style($attributes);
+
         return sprintf(
-            '<section class="corex-carousel corex-carousel--per-%1$d" role="region"'
+            '<section class="%1$s"%7$s role="region"'
             . ' aria-roledescription="%2$s" aria-label="%3$s" data-corex-carousel%4$s>%5$s%6$s</section>',
-            $this->row->perView($attributes),
+            esc_attr(implode(' ', [
+                'corex-carousel',
+                'corex-carousel--per-' . $this->sizes->perView($attributes),
+                ...$this->sizes->classes($attributes, $total),
+            ])),
             esc_attr__('carousel', 'corex'),
             esc_attr($this->row->label($attributes)),
             ($attributes['autoplay'] ?? false) === true ? ' data-corex-carousel-autoplay' : '',
-            $this->markup->number($row),
+            $this->markup->number($row, $this->sizes->stack($attributes)),
             $this->controls($total),
+            $style === '' ? '' : ' style="' . esc_attr($style) . '"',
         );
     }
 
@@ -82,7 +91,7 @@ final class CarouselRenderer implements BlockRenderer
     {
         return trim($content) === '' ? '' : sprintf(
             '<section class="corex-carousel corex-carousel--per-%1$d">%2$s</section>',
-            $this->row->perView($attributes),
+            $this->sizes->perView($attributes),
             $content,
         );
     }

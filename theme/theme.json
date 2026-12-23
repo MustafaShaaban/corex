@@ -227,6 +227,12 @@
                 "phoneFade": "2rem",
                 "phoneLabelMax": "75cqi"
             },
+            "carousel": {
+                "gap": "var(--wp--preset--spacing--40)",
+                "peek": "2.5rem",
+                "tabletWidth": "782px",
+                "desktopWidth": "1200px"
+            },
             "countUp": {
                 "duration": "1200ms",
                 "easing": "cubic-bezier(0.2, 0, 0, 1)",

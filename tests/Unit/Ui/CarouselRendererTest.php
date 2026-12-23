@@ -5,7 +5,8 @@
  * FR-039): the scroll-snap slider primitive, a region with a swipeable, keyboard-scrollable viewport of
  * labelled slides plus real prev/next/dot buttons, configurable per-view (1 to 6), opt-in autoplay,
  * escaped and token-only. Its slides are `corex/slide` blocks; a carousel saved in the old shape (its
- * slides' text in `slides`, no inner blocks) prints the same markup from that attribute.
+ * slides' text in `slides`, no inner blocks) prints the same markup from that attribute. Its sizes on each screen are
+ * spec 149's (slice 3), and one saved before them prints what it printed.
  *
  * @package Corex\Tests\Unit\Ui
  */
@@ -15,6 +16,7 @@ declare(strict_types=1);
 use Brain\Monkey\Functions;
 use Corex\Ui\Blocks\CarouselRenderer;
 use Corex\Ui\Blocks\CarouselRow;
+use Corex\Ui\Blocks\CarouselSizes;
 use Corex\Ui\Blocks\CarouselSlideMarkup;
 use Corex\Ui\Blocks\CarouselSources;
 use Corex\Ui\Blocks\InnerContent;
@@ -29,7 +31,8 @@ beforeEach(function () {
     Functions\when('esc_attr')->alias(fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES));
     $markup = new CarouselSlideMarkup(new LazyImages());
     $row = new CarouselRow();
-    $this->renderer = new CarouselRenderer($markup, new InnerContent(), $row, new CarouselSources($markup, $row));
+    $sizes = new CarouselSizes();
+    $this->renderer = new CarouselRenderer($markup, new InnerContent(), $row, new CarouselSources($markup, $row, $sizes), $sizes);
 });
 
 /** What a `corex/slide` block draws for the given content, as WordPress hands it to the carousel. */
@@ -212,4 +215,71 @@ it('FR-036: escapes the slide words, which a translation gives', function () {
     Functions\when('__')->alias(static fn (string $text): string => $text === '%1$d of %2$d' ? '%1$d "of" %2$d' : $text);
 
     expect(corexCarouselOfBlocks($this->renderer, corexSlide('<p>One</p>')))->toContain('aria-label="1 &quot;of&quot; 1"');
+});
+
+describe('FR-029: a carousel saved before its options', function () {
+    /** The slides that were asked for a lazy image, counted by the question WordPress is asked for each. */
+    beforeEach(function () {
+        $this->lazySlides = 0;
+        Functions\when('wp_lazy_loading_enabled')->alias(function (): bool {
+            $this->lazySlides++;
+
+            return false;
+        });
+        $this->print = function (array $saved, array $more = []): string {
+            $html = $saved['slides'] === []
+                ? $this->renderer->render($more + $saved['attributes'], '', (object) [])
+                : corexCarouselOfBlocks($this->renderer, implode('', array_map(corexSlide(...), $saved['slides'])), $more + $saved['attributes'], count($saved['slides']));
+
+            return (string) preg_replace('/id="corex-carousel-[0-9a-f]+"/', 'id="ID"', $html);
+        };
+    });
+
+    $saved = json_decode((string) file_get_contents(dirname(__DIR__, 2) . '/Fixtures/Blocks/carousel-before-options.json'), true, 512, JSON_THROW_ON_ERROR);
+
+    it('prints the same bytes, and the same images are lazy', function (array $saved) {
+        expect(($this->print)($saved))->toBe($saved['markup'])
+            ->and($this->lazySlides)->toBe($saved['lazySlides'])
+            // As WordPress hands it over: each option at its default.
+            ->and(($this->print)($saved, ['fitScreen' => false, 'sizeBy' => 'count', 'slideWidth' => '20rem', 'stackPhone' => 0]))->toBe($saved['markup']);
+    })->with(array_combine(array_column($saved, 'name'), array_map(static fn (array $case): array => [$case], $saved)));
+
+    it('becomes a new one with an option set, and only its root says so', function () use ($saved) {
+        expect(($this->print)($saved[1], ['fitScreen' => true]))->toBe(str_replace(
+            '<section class="corex-carousel corex-carousel--per-4"',
+            '<section class="corex-carousel corex-carousel--per-4 corex-carousel--kit corex-carousel--peek"'
+                . ' style="--corex-carousel-tablet:3;--corex-carousel-phone:1"',
+            $saved[1]['markup'],
+        ));
+    });
+});
+
+it('FR-021a: stacked on a phone, the slides past the first ones are marked, by their place among the items', function () {
+    $slides = corexSlide('<p>One</p>') . corexSlide('') . corexSlide('<p>Two</p>') . corexSlide('<p>Three</p>');
+    $html = corexCarouselOfBlocks($this->renderer, $slides, ['stackPhone' => 2], 4);
+
+    expect(corexSlideNumbers($html))->toBe([['1 of 3', '0'], ['2 of 3', '1'], ['3 of 3', '2']])
+        ->and(substr_count($html, 'data-corex-carousel-past-stack'))->toBe(1)
+        ->and($html)->toContain('data-corex-carousel-slide="2" data-corex-carousel-past-stack><p>Three</p>');
+});
+
+it('FR-021a, edge case: a stacked carousel marks its own slides, not those of one inside it', function () {
+    $inner = corexCarouselOfBlocks($this->renderer, corexSlide('<p>a</p>') . corexSlide('<p>b</p>'), [], 2);
+    $html = corexCarouselOfBlocks($this->renderer, corexSlide($inner) . corexSlide('<p>last</p>'), ['stackPhone' => 1], 2);
+
+    expect(substr_count($html, 'data-corex-carousel-past-stack'))->toBe(1)
+        ->and($html)->toContain('data-corex-carousel-past-stack><p>last</p>');
+});
+
+it('FR-013: the pictures in view on any screen, and the next one, keep the decision of WordPress', function () {
+    $asked = 0;
+    Functions\when('wp_lazy_loading_enabled')->alias(function () use (&$asked): bool {
+        $asked++;
+
+        return false;
+    });
+    $slides = str_repeat(corexSlide('<img src="/a.jpg" alt="" width="8" height="6">'), 8);
+    corexCarouselOfBlocks($this->renderer, $slides, ['perView' => 1, 'perViewTablet' => 4], 8);
+
+    expect($asked)->toBe(3);
 });

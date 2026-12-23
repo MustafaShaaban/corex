@@ -3,7 +3,8 @@
  * without JS the viewport is already swipeable and keyboard-scrollable and every slide is in the
  * DOM. This wires the prev/next arrows and dot buttons, which scroll the carousel's own row and never
  * the page, marks the dot of the first slide in view, and runs opt-in autoplay that pauses on hover /
- * focus / tab-blur and never runs under reduced motion. A slide holds any blocks, a carousel among
+ * focus / tab-blur and never runs under reduced motion. A carousel with sizes whose slides all fit is
+ * marked `is-still`: it has no control and does not move (spec 149, FR-020). A slide holds any blocks, a carousel among
  * them, so each carousel wires its own slides and controls and leaves those of a carousel inside it.
  * Loaded only where the block renders (viewScript).
  */
@@ -55,17 +56,45 @@
 			} );
 		}
 
+		// The edges the slides stand between. The row keeps room at both ends for a focus ring.
+		function frame() {
+			const box = viewport.getBoundingClientRect();
+			const style = window.getComputedStyle( viewport );
+
+			return {
+				left: box.left + ( parseFloat( style.paddingLeft ) || 0 ),
+				right: box.right - ( parseFloat( style.paddingRight ) || 0 ),
+				isRtl: style.direction === 'rtl',
+			};
+		}
+
+		// Whether all the slides fit, as last measured.
+		let isStill = false;
+
+		// Measured whenever the row's size changes, and when a tab or a dialog shows it. A part of a pixel is
+		// not a slide. One saved before its sizes keeps its controls (FR-029).
+		if (
+			root.classList.contains( 'corex-carousel--kit' ) &&
+			'ResizeObserver' in window
+		) {
+			new window.ResizeObserver( function () {
+				if ( viewport.getClientRects().length ) {
+					isStill = viewport.scrollWidth - viewport.clientWidth <= 1;
+					root.classList.toggle( 'is-still', isStill );
+				}
+			} ).observe( viewport );
+		}
+
 		// How far the slide's start edge is from the row's. Only the row scrolls: scrollIntoView would
 		// scroll the page and an outer carousel too.
 		function go( index ) {
 			held = true;
 			mark( Math.max( 0, Math.min( slides.length - 1, index ) ) );
 			const slide = slides[ current ].getBoundingClientRect();
-			const row = viewport.getBoundingClientRect();
-			const distance =
-				window.getComputedStyle( viewport ).direction === 'rtl'
-					? slide.right - row.right
-					: slide.left - row.left;
+			const row = frame();
+			const distance = row.isRtl
+				? slide.right - row.right
+				: slide.left - row.left;
 			viewport.scrollTo( {
 				left: viewport.scrollLeft + distance,
 				behavior: behavior(),
@@ -95,7 +124,7 @@
 				return;
 			}
 			const box = slide.getBoundingClientRect();
-			const row = viewport.getBoundingClientRect();
+			const row = frame();
 			const distance =
 				box.right > row.right
 					? box.right - row.right
@@ -159,8 +188,8 @@
 			! reduceMotion.matches;
 
 		function tick() {
-			// Not drawn, in a tab not chosen for one: there is no row to scroll.
-			if ( ! viewport.getClientRects().length ) {
+			// Not drawn, in a tab not chosen for one, or with every slide in view: there is no row to scroll.
+			if ( isStill || ! viewport.getClientRects().length ) {
 				return;
 			}
 			const last = slides.length - 1;

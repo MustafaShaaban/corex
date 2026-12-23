@@ -36,8 +36,10 @@ final class NavigationCollapseStyle
     /** The class of the phone action bar's group (`corex/mobile-action-bar`, spec 137 FR-027). */
     public const ACTION_BAR_CLASS = 'corex-mobile-action-bar';
 
-    public function __construct(private readonly NavigationBreakpoint $breakpoint)
-    {
+    public function __construct(
+        private readonly NavigationBreakpoint $breakpoint,
+        private readonly ThemeWidthSheet $sheet,
+    ) {
     }
 
     /**
@@ -103,20 +105,8 @@ final class NavigationCollapseStyle
 
     private function register(string $path): void
     {
-        $width = $this->breakpoint->width(wp_get_global_settings(['custom', 'nav', 'breakpoint']));
-
-        if ($this->breakpoint->isDefault($width)) {
-            wp_register_style(self::HANDLE, get_theme_file_uri(self::RELATIVE_PATH), [], COREX_CORE_VERSION);
-            // As for any block style: WordPress may print a small file inline from its path.
-            wp_style_add_data(self::HANDLE, 'path', $path);
-
-            return;
-        }
-
-        wp_register_style(self::HANDLE, false, [], COREX_CORE_VERSION);
-        wp_add_inline_style(
-            self::HANDLE,
-            str_replace(NavigationBreakpoint::DEFAULT, $width, (string) file_get_contents($path)),
-        );
+        $this->sheet->register(self::HANDLE, $path, get_theme_file_uri(self::RELATIVE_PATH), COREX_CORE_VERSION, [
+            NavigationBreakpoint::DEFAULT => $this->breakpoint->width(wp_get_global_settings(['custom', 'nav', 'breakpoint'])),
+        ]);
     }
 }

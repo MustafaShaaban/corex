@@ -9826,7 +9826,7 @@ msgstr "نص التنبيه…"
 msgid "Badge"
 msgstr "شارة"
 
-#: addons/corex-ui/src/Blocks/carousel/index.js
+#: addons/corex-ui/src/Blocks/carousel/size-controls.js
 msgid "Slides per view"
 msgstr "عدد الشرائح المعروضة"
 
@@ -26577,3 +26577,61 @@ msgstr "لم يوافق على: %s"
 # Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
 msgid "The submission could not be anonymized. Try again."
 msgstr "تعذّر إخفاء هوية الإرسال. حاول مرة أخرى."
+
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "Size the slides by"
+msgstr "تحديد حجم الشرائح حسب"
+
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "How many are in view"
+msgstr "عدد الشرائح المعروضة معًا"
+
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "One width"
+msgstr "عرض واحد لكل الشرائح"
+
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "Width of a slide"
+msgstr "عرض الشريحة"
+
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "Your own width"
+msgstr "عرض تحدده بنفسك"
+
+#. translators: %s: the name of one of the theme's spacing sizes.
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#, php-format
+msgid "Spacing size %s"
+msgstr "مقاس المسافات %s"
+
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "As many slides as fit are shown. None is wider than the carousel."
+msgstr "يظهر من الشرائح ما يتسع له المكان. ولا تكون أي شريحة أعرض من العارض نفسه."
+
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "On a tablet and a phone"
+msgstr "على الجهاز اللوحي والهاتف"
+
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "Fit the screen"
+msgstr "ملاءمة الشاشة"
+
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "Shows fewer slides on a tablet and a phone. A phone is narrower than 782 pixels and a tablet than 1200, unless the theme sets other widths. Turn it off to set the numbers yourself."
+msgstr "يعرض شرائح أقل على الجهاز اللوحي والهاتف. الهاتف أضيق من 782 بكسل والجهاز اللوحي أضيق من 1200 بكسل، ما لم يحدد القالب عرضًا آخر. أوقفه لتحدد الأعداد بنفسك."
+
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "Slides per view on a tablet"
+msgstr "عدد الشرائح المعروضة على الجهاز اللوحي"
+
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "Slides per view on a phone"
+msgstr "عدد الشرائح المعروضة على الهاتف"
+
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "Stack the first slides on a phone"
+msgstr "تكديس الشرائح الأولى على الهاتف"
+
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "A phone shows this many slides, one under another, and leaves out the rest. 0 keeps the row."
+msgstr "يعرض الهاتف هذا العدد من الشرائح، واحدة تحت الأخرى، ولا يعرض البقية. والقيمة 0 تُبقي الصف."
