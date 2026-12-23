@@ -13,6 +13,7 @@ defined('ABSPATH') || exit;
 use Corex\Access\CorexAbility;
 use Corex\Access\SiteAdministration;
 use Corex\Admin\AdminPage;
+use Corex\Admin\Frame\ScreenList;
 use Corex\Config\AdminUi\ScreenAsset;
 use Corex\Multisite\PluginActivationInspector;
 use Corex\Security\Admin\AdminGuard;
@@ -45,8 +46,8 @@ final class EmailStudioScreen
     {
         $this->hook = (string) add_submenu_page(
             'corex-settings',
-            __('CoreX Email Studio', 'corex'),
-            __('Email Studio', 'corex'),
+            ScreenList::titleOf('email'),
+            ScreenList::titleOf('email'),
             CorexAbility::MANAGE_EMAIL,
             'corex-email-studio',
             [$this, 'render'],
@@ -101,7 +102,7 @@ final class EmailStudioScreen
 
         echo $this->page->open(
             'email',
-            __('CoreX Email Studio', 'corex'),
+            ScreenList::titleOf('email'),
             __('Create, preview, route, test, inspect, and safely resend transactional email.', 'corex'),
         );
 
@@ -109,7 +110,7 @@ final class EmailStudioScreen
             echo $this->page->state(
                 'warning',
                 __('CoreX Email is not active', 'corex'),
-                __('Activate the CoreX Email add-on to use the functional Email Studio.', 'corex'),
+                __('Activate the CoreX Email add-on to use this screen.', 'corex'),
             );
             echo '<p><a class="button button-primary" href="' . esc_url(admin_url('admin.php?page=corex-addons')) . '">'
                 . esc_html__('Open Add-ons', 'corex') . '</a></p>';

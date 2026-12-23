@@ -89,7 +89,7 @@ final readonly class MailOutcome
             $state === self::CAPTURED && $exceptions === [] => __('Captured: nothing leaves this site', 'corex'),
             $state === self::CAPTURED => __('Captured: CoreX mail stays on this site', 'corex'),
             $exceptions === [] => __('Blocked: nothing is sent', 'corex'),
-            default => __('Blocked: Email Studio sends nothing', 'corex'),
+            default => __('Blocked: the Email screen sends nothing', 'corex'),
         };
     }
 
@@ -99,7 +99,7 @@ final readonly class MailOutcome
         $what = match ($state) {
             self::DELIVERED => __('Mail from this site reaches the people it is addressed to.', 'corex'),
             self::CAPTURED  => __('Each email is kept under Delivery logs instead of being sent, and nobody receives it.', 'corex'),
-            default         => __('Email Studio\'s test sends, replies and routed emails are refused until a provider is set and live delivery is on.', 'corex'),
+            default         => __('The Email screen\'s test sends, replies and routed emails are refused until a provider is set and live delivery is on.', 'corex'),
         };
         if ($exceptions === []) {
             return $what;

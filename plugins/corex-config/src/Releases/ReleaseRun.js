@@ -81,7 +81,7 @@ export function ReleaseProgress( { stand, version } ) {
 			</ArrivingHeading>
 			<p className="corex-releases__line">
 				{ __(
-					'Keep this page open until it says the release is installed. If it is closed, open Releases again to go on from where it stopped.',
+					'Keep this page open until it says the release is installed. If it is closed, open Updates again to go on from where it stopped.',
 					'corex'
 				) }
 			</p>

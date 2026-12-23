@@ -41,8 +41,8 @@ it('exposes Overview and Settings as distinct CoreX menu destinations', function
     expect($source)->toContain("'COREX FRAMEWORK'")
         ->and($source)->toContain("'corex-settings-config'")
         ->and($source)->toContain('renderSettings')
-        ->and($source)->toContain('CoreX Overview')
-        ->and($source)->toContain('CoreX Settings');
+        ->and($source)->toContain("titleOf('overview')")
+        ->and($source)->toContain("titleOf('settings')");
 });
 
 it('renders the Overview readiness grid and Setup progress component contracts', function () {

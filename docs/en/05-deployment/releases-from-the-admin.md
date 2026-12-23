@@ -1,6 +1,6 @@
 ---
 title: Releases from the admin
-description: Install a release on a host with no command line, from CoreX → Releases — what to build, what is replaced, the way back, and what this does not do.
+description: Install a release on a host with no command line, from CoreX → Updates — what to build, what is replaced, the way back, and what this does not do.
 audience: ops
 stability: draft
 last_verified: null
@@ -10,8 +10,10 @@ last_verified: null
 
 For a site on a host with no command line: shared hosting where the only ways in are a file
 manager and wp-admin. A release is built on your machine as one zip, sent to the site from
-**CoreX → Releases**, checked there, and put in place with the previous release kept to go back
+**CoreX → Updates**, checked there, and put in place with the previous release kept to go back
 to. Nobody opens the host's file manager.
+
+Up to and including v0.48.1 the screen is called **Releases**. Its address is the same.
 
 Examples use the neutral **Acme** placeholder, the release `1.2.4` and the previous one `1.2.3`.
 
@@ -40,7 +42,7 @@ command line or a pipeline keeps what it has ([Shared-host dist artifact](./shar
 ### Who may
 
 The screen and every one of its actions need the ability `corex_manage_releases`. Administrators
-hold it; it can be denied to a role on **CoreX → Access & Abilities**. On a network it also
+hold it; it can be denied to a role on **CoreX → Access**. On a network it also
 needs a super administrator, on the main site.
 
 ### A site that sets `DISALLOW_FILE_MODS`
@@ -53,7 +55,7 @@ define( 'COREX_ALLOW_RELEASE_INSTALL', true );
 ```
 
 `DISALLOW_FILE_MODS` stays as it is. With both, WordPress's own plugin and theme installers,
-updaters and editors stay off, and a release can be installed from the Releases screen.
+updaters and editors stay off, and a release can be installed from the Updates screen.
 
 Know what the line gives. `DISALLOW_FILE_MODS` says nobody signed in to the admin puts code on
 the site. The line makes one exception: whoever holds `corex_manage_releases` can replace the
@@ -108,7 +110,7 @@ type the version (see [Install](#install)).
 
 ## Install
 
-1. **Open CoreX → Releases.** It says which release the site runs and for whom, and whether
+1. **Open CoreX → Updates.** It says which release the site runs and for whom, and whether
    anything on the host stands in the way.
 2. **Send the package.** Choose the zip and press **Send to the site**. It goes in parts, sized
    to what the host accepts in one upload, and goes on from where it stopped if the connection
@@ -163,7 +165,7 @@ let requests in).
 
 ### If the page is closed, or the connection drops
 
-Open **CoreX → Releases** again. It says where the installation stands and goes on from there:
+Open **CoreX → Updates** again. It says where the installation stands and goes on from there:
 before the folders moved it can be gone on with or given up; cut off while they were moving, it
 is finished or every folder is put back, and the screen says which; after they moved, it
 finishes the database step. None of that needs the recovery link.
@@ -186,7 +188,7 @@ from an installation** with each thing and where it is on the server:
 | Folders kept as a previous release, with no journal | `wp-content/corex-releases/previous/` holds folders and no `journal.json`: they cannot be gone back to |
 
 **Remove them** removes all of it and changes nothing of the release the site runs. The folders
-are set aside to `discarded/` and deleted a few seconds at a time each time Releases is opened.
+are set aside to `discarded/` and deleted a few seconds at a time each time Updates is opened.
 If the site cannot remove them, delete them in the host's file manager. A `.maintenance` file
 left in the folder WordPress is in is not listed: WordPress stops honouring it ten minutes after
 the time written in it, and the host's file manager removes it.
@@ -224,13 +226,13 @@ change, and the same `wp corex migrate` does. During an installation only the in
 do it. Afterwards the automatic check finds nothing to do.
 
 If a change fails, the screen names it. The release is not recorded as installed, and visitors
-stay held off (for at most WordPress's ten minutes). Open Releases: it says why the database
+stay held off (for at most WordPress's ten minutes). Open Updates: it says why the database
 step stopped, and offers going back.
 
 Before any of this, each of CoreX's tables is copied as it was, to a table named
 `<table>_cxrel_<year month day hour minute>`. The copies are for a person to read from with the
 host's database tool. Nothing puts one back. They are removed fourteen days later, the next time
-somebody opens Releases, and an installation removes the copies of the one before it. Not copied:
+somebody opens Updates, and an installation removes the copies of the one before it. Not copied:
 anything WordPress keeps as posts or options (submissions, forms, settings), and, on a network,
 the tables of any site but the main one.
 
@@ -238,7 +240,7 @@ the tables of any site but the main one.
 
 ### From the screen
 
-**CoreX → Releases → The release before** says which release is kept and which replaced it.
+**CoreX → Updates → The release before** says which release is kept and which replaced it.
 **Go back to CoreX 1.2.3…**, type the version, confirm. The previous release's folders are put
 back at once.
 
@@ -246,7 +248,7 @@ back at once.
 
 Open the recovery link in a browser. It needs neither the admin nor CoreX: it is a small
 must-use plugin written before the folders moved. It puts every folder back, takes the site out
-of maintenance and says what it did in plain text. The next time somebody opens Releases, the
+of maintenance and says what it did in plain text. The next time somebody opens Updates, the
 screen finds the return, records it and removes what the newer release left.
 
 Keep the link to yourself. Anybody who has it can put the previous release back. It stops
@@ -290,7 +292,7 @@ A package the host cannot install today (see the table further up) is not remove
 |---|---|---|
 | `wp-content/corex-releases/incoming/` | Packages received and not yet installed | Installed, refused, or seven days old |
 | `wp-content/corex-releases/previous/` | The folders the last installation replaced | The next installation, or going back |
-| `wp-content/corex-releases/discarded/` | The release kept before, set aside by the next installation | Deleted a few seconds at a time each time Releases is opened |
+| `wp-content/corex-releases/discarded/` | The release kept before, set aside by the next installation | Deleted a few seconds at a time each time Updates is opened |
 | `wp-content/corex-releases/log.json` | The record: the last fifty events | Kept |
 | `wp-content/mu-plugins/corex-release-recovery.php` | The way back that needs no admin | The next installation, or going back |
 | `.maintenance` in the folder WordPress is in | WordPress's maintenance answer | The end of the database step |

@@ -1,6 +1,6 @@
-# Operations & Security
+# Security & mode
 
-`CoreX → Operations & Security` is where you say how this site should behave, see whether it is fit
+`CoreX → Security & mode` is where you say how this site should behave, see whether it is fit
 to be live, and control who can reach the login.
 
 It has six sections. They are ordinary links, so each has its own address: you can bookmark one,
@@ -60,18 +60,18 @@ screen and every email follows it. In this order:
 
 | Mode | What happens to mail |
 |---|---|
-| **Development** | Every email is captured: kept in `CoreX → Email Studio → Delivery logs`, named by what sent it, and nobody receives it. |
+| **Development** | Every email is captured: kept in `CoreX → Email → Delivery logs`, named by what sent it, and nobody receives it. |
 | **Staging** | Captured, unless live delivery is on with a provider CoreX Mail sends through; then sent for real. |
 | **Production, Coming soon, Forms paused, Maintenance** | Sent exactly as before. |
 
 Captured mail includes WordPress's own emails (a password reset, a new user) and other plugins'
-mail. Email Studio's Overview has a switch, **Capture only CoreX mail**, that lets those through
+mail. The Email screen's Overview has a switch, **Capture only CoreX mail**, that lets those through
 while CoreX's own mail stays captured. Without CoreX Mail active there is nowhere to keep a
 captured email, so on a development or staging site it is not sent either: each one is recorded in
 the activity log with its recipients, subject and what sent it.
 
 A form's **Run marked test** holds every email it would send, on every site, production included:
-the test's result lists each one with a link to it in Email Studio. Captured and held emails are
+the test's result lists each one with a link to it on the Email screen. Captured and held emails are
 deleted 30 days after they were kept, and with their test submission when it is deleted for good.
 
 The records of sent email are deleted for good after 180 days: the mail log, which holds full
@@ -81,7 +81,7 @@ and the 30 days above. It works for about 20 seconds a day, so a site with a lar
 over several days, and a site whose cron does not run deletes nothing. It runs only while CoreX Mail
 is on: switched off, the records already kept stay until it is on again.
 
-Every Email Studio tab says, at the top, what happens to mail on this site, and names any kind of
+Every tab of the Email screen says, at the top, what happens to mail on this site, and names any kind of
 email that does not follow it: on a production site with no provider, Email Studio's own sends are
 refused while form notifications and the rest are still sent.
 
@@ -152,7 +152,7 @@ change the mode.
 - **Back by** is a date and a time in the site's time zone. Visitors read "Back by" with that date and time. Once it
   has passed they read that the work is taking longer than planned, and the card says so too. Leave both empty to
   show no time. Turning a mode on clears its time when that time has already passed, on this screen, in the Setup
-  Wizard and with `wp corex mode set`.
+  screen and with `wp corex mode set`.
 - A message that is too long, or a new time in the past, saves nothing. The form comes back with everything you
   typed and says what to correct.
 - Saving writes only what you changed. If somebody else changed the same message or time while you had the page open,
@@ -200,7 +200,7 @@ It has a page of its own: [Coming soon mode](coming-soon.md).
 ## Production readiness: the launch checklist
 
 There is one launch checklist. The Overview, every tab of this screen, the readiness notifications,
-the CoreX widget on the WordPress Dashboard and the Setup Wizard's launch step all read it, so a check
+the CoreX widget on the WordPress Dashboard and the Setup screen's launch step all read it, so a check
 has the same state everywhere at the same moment. On a live site the counts agree too: "4 of 14" on the
 Overview is "4 of 14 ready" here. In Development and Staging the Overview counts fewer, as below.
 
@@ -227,15 +227,15 @@ site is in Development or Staging they are listed under **Before going live**, e
 | **Hardening** tab | The other four checks and their count, then "Before going live" with no count | All seven checks and their count |
 | Overview, **Launch readiness** | A "Before going live" group, left out of the card's count and bar | Two groups, all counted |
 | Overview tab, **Hardening warnings** | Counts the four, and notes "2 more to settle before going live, not counted now" | Counts all seven |
-| Insights, **AI and agent readiness** | Missing HTTPS reads "Not yet, needed before going live" and is not in the score | Missing HTTPS lowers the score |
-| Insights, **SEO & indexing readiness** | "Kept out by Staging for now", or "Discouraged (Settings › Reading)"; neither is a warning | A discouraged site is a warning |
+| Performance, **AI and agent readiness** | Missing HTTPS reads "Not yet, needed before going live" and is not in the score | Missing HTTPS lowers the score |
+| Performance, **SEO & indexing readiness** | "Kept out by Staging for now", or "Discouraged (Settings › Reading)"; neither is a warning | A discouraged site is a warning |
 | Notifications | None for these three | One for each check that starts to fail |
 
-**Production readiness**, the Environment tab's checklist, the Dashboard widget and the Setup Wizard always count
+**Production readiness**, the Environment tab's checklist, the Dashboard widget and the Setup screen always count
 everything, because they are what going live asks. Going live checks the same things and blocks on the same things
 in every mode.
 
-An Insights result is the last run's, so run it again after changing the mode.
+A Performance result is the last run's, so run it again after changing the mode.
 
 Staging and Development keep search engines out by themselves, so the search check is **Ready** there while
 **Settings → Reading** allows them. When that setting discourages them, the check is not ready in any mode, because it
@@ -245,7 +245,7 @@ would still keep them out after the site goes live.
 
 You can go live while a check still blocks it by typing `GO LIVE ANYWAY`. That is an override: it is
 recorded in the history and the activity log with your name and the checks that were skipped. `PRODUCTION`
-is enough only when nothing blocks. The Setup Wizard's launch step offers the same **Go live**, through
+is enough only when nothing blocks. The Setup screen's launch step offers the same **Go live**, through
 this screen's own mode form, so it asks for the same phrase and writes the same history row.
 
 ## Login Protection

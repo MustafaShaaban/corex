@@ -33,7 +33,7 @@ function mount( outcome ) {
 
 const BLOCKED = {
 	state: 'blocked',
-	title: 'Blocked: Email Studio sends nothing',
+	title: 'Blocked: the Email screen sends nothing',
 	detail: 'Still sent for real: form notifications.',
 	facts: [ 'Live delivery: off', 'Provider: none set' ],
 };
@@ -44,7 +44,7 @@ it( 'states the outcome, what still goes out, and the facts behind it', () => {
 
 	expect( banner.classList.contains( 'is-warning' ) ).toBe( true );
 	expect( banner.querySelector( 'h2' ).textContent ).toBe(
-		'Blocked: Email Studio sends nothing'
+		'Blocked: the Email screen sends nothing'
 	);
 	expect( banner.textContent ).toContain( 'Still sent for real' );
 	expect(

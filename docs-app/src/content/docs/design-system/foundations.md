@@ -310,6 +310,8 @@ again.
 | `--corex-admin-space-card` | `1.25rem` | `1.25rem` |
 | `--corex-admin-touch-target` | `2.75rem` | `2.75rem` |
 | `--corex-admin-content-max` | `82.5rem` | `82.5rem` |
+| `--corex-admin-rail-size` | `14.5rem` | `14.5rem` |
+| `--corex-admin-bar-size` | `3.75rem` | `3.75rem` |
 | `--corex-admin-measure` | `68ch` | `68ch` |
 | `--corex-admin-page-min-height` | `calc(100vh - 7rem)` | `calc(100vh - 7rem)` |
 | `--corex-admin-login-inline-size` | `min(25rem, calc(100% - 2rem))` | `min(25rem, calc(100% - 2rem))` |

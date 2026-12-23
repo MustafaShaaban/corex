@@ -12,6 +12,7 @@ defined('ABSPATH') || exit;
 
 use Corex\Access\ScreenAbilities;
 use Corex\Admin\AdminPage;
+use Corex\Admin\Frame\ScreenList;
 use Corex\Security\Admin\AdminGuard;
 
 /**
@@ -51,8 +52,8 @@ final class AssistantScreen
     {
         $this->hook = (string) add_submenu_page(
             'corex-settings',
-            __('CoreX Assistant', 'corex'),
-            __('Assistant', 'corex'),
+            ScreenList::titleOf('assistant'),
+            ScreenList::titleOf('assistant'),
             ScreenAbilities::abilityFor(self::SLUG),
             self::SLUG,
             [$this, 'render'],
@@ -92,7 +93,7 @@ final class AssistantScreen
 
         echo $this->page->open( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- AdminPage escapes its markup.
             self::SECTION,
-            __('Assistant', 'corex'),
+            ScreenList::titleOf('assistant'),
             __('The chat on every public page: it answers from your site’s own content, through the services below in your order, and hands visitors to your team when it cannot help.', 'corex'),
         );
 

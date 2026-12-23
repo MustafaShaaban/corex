@@ -7,7 +7,7 @@ import {
 	useState,
 } from '@wordpress/element';
 import { Button } from '@wordpress/components';
-import { __, sprintf } from '@wordpress/i18n';
+import { __, _x, sprintf } from '@wordpress/i18n';
 import CorexDialog from '../admin/components/CorexDialog.js';
 import CorexSelect from '../admin/components/CorexSelect.js';
 import CorexTime from '../admin/components/CorexTime.js';
@@ -351,7 +351,7 @@ function InboxHeader( { view, total, status, onExport } ) {
 				<p className="corex-inbox__eyebrow">
 					{ __( 'Team workspace', 'corex' ) }
 				</p>
-				<h2>{ __( 'Submission Inbox', 'corex' ) }</h2>
+				<h2>{ _x( 'Inbox', 'CoreX menu', 'corex' ) }</h2>
 				{ status !== 'error' && (
 					<p
 						className="corex-inbox__count"

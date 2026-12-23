@@ -27,6 +27,8 @@ it('enqueues the shared shell, select enhancement, and notification bell only fo
     // The accessible select upgrade rides the shell so a screen only has to mark a control with
     // data-corex-select, never wire up its own script — and it stays off every non-CoreX screen.
     Functions\expect('wp_enqueue_script')->once()->with('corex-select');
+    // The frame's skip link and phone menu (spec 133, FR-015 and FR-016).
+    Functions\expect('wp_enqueue_script')->once()->with('corex-admin-frame');
     // The notification bell's drawer bundle rides the shell too, so the bell opens on every CoreX
     // screen — enqueued exactly once here rather than by each per-screen product app (spec 072).
     Functions\expect('wp_enqueue_script')->once()->with(

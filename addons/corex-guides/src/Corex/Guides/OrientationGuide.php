@@ -61,7 +61,7 @@ final class OrientationGuide
                         __('One screen showing whether the site is healthy, what is still unfinished, and what needs attention. If something is wrong, it says so here.', 'corex'),
                     ),
                     new GuideStep(
-                        __('Submissions — where messages arrive.', 'corex'),
+                        __('Inbox: where messages arrive.', 'corex'),
                         __('Everything anybody sends through a form on your site lands here. This is the screen most people open most often.', 'corex'),
                     ),
                     new GuideStep(
@@ -69,7 +69,7 @@ final class OrientationGuide
                         __('You only come here to change what a form asks or where its answers go, not to read the answers.', 'corex'),
                     ),
                     new GuideStep(
-                        __('Email Studio — what your site sends, and whether it arrived.', 'corex'),
+                        __('Email: what your site sends, and whether it arrived.', 'corex'),
                         __('Templates for automatic emails, and a log showing what was sent and what failed.', 'corex'),
                     ),
                     new GuideStep(
@@ -81,7 +81,7 @@ final class OrientationGuide
                         __('Turn features on and off. Anything switched off simply is not there; nothing breaks.', 'corex'),
                     ),
                     new GuideStep(
-                        __('The rest — Access, Operations & Security, Data, Notifications, Blog Pro, Insights.', 'corex'),
+                        __('The rest: Access, Security & mode, Data, Notifications, Blog, Performance.', 'corex'),
                         __('Specialist screens. You will be sent to one when you need it; you do not need to explore them first.', 'corex'),
                     ),
                 ],
@@ -101,12 +101,12 @@ final class OrientationGuide
                     ),
                     new GuideStep(
                         __('Send yourself a test message through your own contact form.', 'corex'),
-                        __('It appears in Submissions, and Email Studio shows whether the notification email actually left. This is the fastest way to know the whole path works.', 'corex'),
+                        __('It appears in the Inbox, and the Email screen shows whether the notification email actually left. This is the fastest way to know the whole path works.', 'corex'),
                         warning: __('Do this before you tell anybody the site is live. A contact form that silently drops messages looks identical to one nobody has used.', 'corex'),
                     ),
                     new GuideStep(
                         __('Decide who else needs access, and give them only what they need.', 'corex'),
-                        __('Access & Abilities lets you grant one area at a time rather than making somebody an administrator.', 'corex'),
+                        __('The Access screen lets you grant one area at a time rather than making somebody an administrator.', 'corex'),
                     ),
                 ],
             ));

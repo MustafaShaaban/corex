@@ -11,6 +11,7 @@ import { __ } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 import NotificationItem from '../notifications/NotificationItem.js';
 import NotificationSkeleton from '../notifications/NotificationSkeleton.js';
+import { refreshUnread } from '../notifications/unreadCount.js';
 import CorexErrorState from './CorexErrorState.js';
 import CorexLoadable from './CorexLoadable.js';
 import { workingProps } from './working.js';
@@ -94,7 +95,10 @@ export default function NotificationDrawer( { open, onClose } ) {
 		setFailure( '' );
 		setMarkingAll( true );
 		apiFetch( { path: '/corex/v1/notifications/read-all', method: 'POST' } )
-			.then( () => setItems( [] ) )
+			.then( () => {
+				setItems( [] );
+				refreshUnread();
+			} )
 			// It used to fail in silence: the button did nothing, and nothing said so.
 			.catch( ( reason ) =>
 				setFailure(

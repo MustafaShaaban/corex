@@ -11,6 +11,7 @@ namespace Corex\Config\Activity;
 defined('ABSPATH') || exit;
 
 use Corex\Activity\ActivityEvent;
+use Corex\Admin\Frame\ScreenList;
 use Corex\Config\Access\ScreenNames;
 use Corex\Config\Operations\OperationsMode;
 use Corex\Config\Operations\PageCachePurge;
@@ -129,7 +130,7 @@ final class ActivitySentences
             'data.import.completed' => $this->said(sprintf(/* translators: %s: who. */ __('%s imported records', 'corex'), $who)),
             'data.export.completed' => $this->said(sprintf(/* translators: %s: who. */ __('%s exported records', 'corex'), $who)),
             default => $this->said(sprintf(
-                /* translators: %s: the part of CoreX where something changed, e.g. "Submissions". */
+                /* translators: %s: the part of CoreX where something changed, e.g. "Inbox". */
                 __('Something changed in %s', 'corex'),
                 $this->area($event->area),
             )),
@@ -441,21 +442,21 @@ final class ActivitySentences
     private function area(string $area): string
     {
         return match ($area) {
-            ActivityEvent::AREA_ADDONS        => __('Add-ons', 'corex'),
-            ActivityEvent::AREA_FORMS         => __('Forms & Flows', 'corex'),
-            ActivityEvent::AREA_SUBMISSIONS   => __('Submissions', 'corex'),
-            ActivityEvent::AREA_DATA, ActivityEvent::AREA_DATA_MODELS => __('Data', 'corex'),
-            ActivityEvent::AREA_EMAIL         => __('Email Studio', 'corex'),
-            ActivityEvent::AREA_BLOG          => __('Blog Pro', 'corex'),
-            ActivityEvent::AREA_INSIGHTS      => __('Insights', 'corex'),
-            ActivityEvent::AREA_SETUP         => __('Setup', 'corex'),
-            ActivityEvent::AREA_SETTINGS      => __('Settings', 'corex'),
-            ActivityEvent::AREA_OPERATIONS    => __('Operations', 'corex'),
+            ActivityEvent::AREA_ADDONS        => ScreenList::titleOf('addons'),
+            ActivityEvent::AREA_FORMS         => ScreenList::titleOf('forms'),
+            ActivityEvent::AREA_SUBMISSIONS   => ScreenList::titleOf('submissions'),
+            ActivityEvent::AREA_DATA, ActivityEvent::AREA_DATA_MODELS => ScreenList::titleOf('data-models'),
+            ActivityEvent::AREA_EMAIL         => ScreenList::titleOf('email'),
+            ActivityEvent::AREA_BLOG          => ScreenList::titleOf('blog-pro'),
+            ActivityEvent::AREA_INSIGHTS      => ScreenList::titleOf('insights'),
+            ActivityEvent::AREA_SETUP         => ScreenList::titleOf('setup'),
+            ActivityEvent::AREA_SETTINGS      => ScreenList::titleOf('settings'),
+            ActivityEvent::AREA_OPERATIONS    => ScreenList::titleOf('operations-security'),
             ActivityEvent::AREA_SECURITY      => __('Security', 'corex'),
-            ActivityEvent::AREA_NOTIFICATIONS => __('Notifications', 'corex'),
-            ActivityEvent::AREA_ACCESS        => __('Access & Abilities', 'corex'),
+            ActivityEvent::AREA_NOTIFICATIONS => ScreenList::titleOf('notifications'),
+            ActivityEvent::AREA_ACCESS        => ScreenList::titleOf('access'),
             ActivityEvent::AREA_THEME         => __('Theme', 'corex'),
-            ActivityEvent::AREA_DOCS          => __('Guides', 'corex'),
+            ActivityEvent::AREA_DOCS          => ScreenList::titleOf('guides'),
             default                           => __('CoreX', 'corex'),
         };
     }

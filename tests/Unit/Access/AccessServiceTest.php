@@ -469,7 +469,7 @@ it('refuses a Deny on a role that administers the site, names the ability and re
 
     expect($result->state)->toBe(OperationResult::STATE_BLOCKED)
         ->and($result->errors[0]['code'])->toBe('site_administrator_role')
-        ->and($result->errors[0]['message'])->toContain('“Manage Email Studio”')
+        ->and($result->errors[0]['message'])->toContain('“Manage email”')
         ->and($result->errors[0]['message'])->not->toContain('corex_')
         ->and($this->roles->effects)->toBe([])
         ->and($event?->kind)->toBe('access.role.refused')

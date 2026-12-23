@@ -113,7 +113,7 @@ final class SubmissionNotificationProducer implements NotificationProducer
                     admin_url('admin.php'),
                 ),
                 CorexAbility::MANAGE_SUBMISSIONS,
-                __('Open the Submission Inbox', 'corex'),
+                __('Open the Inbox', 'corex'),
             ),
         );
     }
@@ -150,7 +150,7 @@ final class SubmissionNotificationProducer implements NotificationProducer
                 'notifications.submission.email_failed.action',
                 add_query_arg(['page' => 'corex-email-studio'], admin_url('admin.php')),
                 CorexAbility::MANAGE_EMAIL,
-                __('Open Email Studio', 'corex'),
+                __('Open Email', 'corex'),
             ),
         );
     }

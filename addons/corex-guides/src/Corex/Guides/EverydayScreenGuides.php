@@ -191,9 +191,9 @@ final class EverydayScreenGuides
                 __('Nine steps. You can leave and come back — it remembers where you were.', 'corex'),
                 [
                     new GuideStep(
-                        __('In the CoreX menu, choose Setup Wizard.', 'corex'),
+                        __('In the CoreX menu, choose Setup.', 'corex'),
                         __('It opens on Welcome, with the remaining steps listed and your progress marked.', 'corex'),
-                        screenshot: new GuideScreenshot('setup-wizard', __('The Setup Wizard on its first step.', 'corex')),
+                        screenshot: new GuideScreenshot('setup-wizard', __('The Setup screen on its first step.', 'corex')),
                     ),
                     new GuideStep(
                         __('Fill in the Brand step.', 'corex'),

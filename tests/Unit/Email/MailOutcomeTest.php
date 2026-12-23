@@ -110,7 +110,7 @@ it('names what still goes out on a production site with no provider, never only 
     $outcome = mailOutcomeFor(['app.env' => 'production']);
 
     expect($outcome['state'])->toBe(MailOutcome::BLOCKED)
-        ->and($outcome['title'])->toBe('Blocked: Email Studio sends nothing')
+        ->and($outcome['title'])->toBe('Blocked: the Email screen sends nothing')
         ->and($outcome['exceptions'])->toHaveCount(2)
         ->and($outcome['detail'])->toContain('Still sent for real:')
         ->and($outcome['facts'])->toContain('Provider: none set')

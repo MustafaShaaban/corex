@@ -8,6 +8,8 @@ declare(strict_types=1);
 
 namespace Corex\Access;
 
+use Corex\Admin\Frame\ScreenList;
+
 defined('ABSPATH') || exit;
 
 /**
@@ -51,16 +53,16 @@ final class AbilityNames
     {
         return match ($group) {
             CorexAbility::GROUP_ADMIN         => __('CoreX admin', 'corex'),
-            CorexAbility::GROUP_FORMS         => __('Forms & Flows', 'corex'),
-            CorexAbility::GROUP_SUBMISSIONS   => __('Submissions', 'corex'),
-            CorexAbility::GROUP_DATA          => __('Data', 'corex'),
+            CorexAbility::GROUP_FORMS         => ScreenList::titleOf('forms'),
+            CorexAbility::GROUP_SUBMISSIONS   => ScreenList::titleOf('submissions'),
+            CorexAbility::GROUP_DATA          => ScreenList::titleOf('data-models'),
             CorexAbility::GROUP_DATA_MODELS   => __('Data models', 'corex'),
-            CorexAbility::GROUP_EMAIL         => __('Email Studio', 'corex'),
-            CorexAbility::GROUP_BLOG          => __('Blog Pro', 'corex'),
-            CorexAbility::GROUP_OPERATIONS    => __('Operations & Security', 'corex'),
-            CorexAbility::GROUP_NOTIFICATIONS => __('Notifications', 'corex'),
-            CorexAbility::GROUP_SETUP         => __('Setup Wizard', 'corex'),
-            CorexAbility::GROUP_SETTINGS      => __('Settings', 'corex'),
+            CorexAbility::GROUP_EMAIL         => ScreenList::titleOf('email'),
+            CorexAbility::GROUP_BLOG          => ScreenList::titleOf('blog-pro'),
+            CorexAbility::GROUP_OPERATIONS    => ScreenList::titleOf('operations-security'),
+            CorexAbility::GROUP_NOTIFICATIONS => ScreenList::titleOf('notifications'),
+            CorexAbility::GROUP_SETUP         => ScreenList::titleOf('setup'),
+            CorexAbility::GROUP_SETTINGS      => ScreenList::titleOf('settings'),
             default                           => ucwords(str_replace('-', ' ', $group)),
         };
     }
@@ -109,19 +111,19 @@ final class AbilityNames
                 __('Take personal data out of the site in an exported file.', 'corex'),
             ],
             CorexAbility::MANAGE_EMAIL => [
-                __('Manage Email Studio', 'corex'),
+                __('Manage email', 'corex'),
                 __('Configure, test, and inspect CoreX email.', 'corex'),
             ],
             CorexAbility::MANAGE_BLOG => [
-                __('Manage Blog Pro', 'corex'),
+                __('Manage the blog', 'corex'),
                 __('Configure editorial and analytics workflows.', 'corex'),
             ],
             CorexAbility::MANAGE_OPERATIONS => [
-                __('Manage operations and security', 'corex'),
+                __('Manage security and mode', 'corex'),
                 __('Configure operating modes, security, and recovery.', 'corex'),
             ],
             CorexAbility::MANAGE_RELEASES => [
-                __('Install releases', 'corex'),
+                __('Install updates', 'corex'),
                 __('Install a release of the site from the admin, and go back to the one before.', 'corex'),
             ],
             CorexAbility::RUN_DANGEROUS_ACTIONS => [
@@ -142,7 +144,7 @@ final class AbilityNames
             ],
             CorexAbility::VIEW_SCREENS => [
                 __('See CoreX screens without changing them', 'corex'),
-                __('Open Overview, Settings and Insights read-only.', 'corex'),
+                __('Open Overview, Settings and Performance read-only.', 'corex'),
             ],
         ];
     }

@@ -365,7 +365,7 @@ test( 'an administrator reaches the real site everywhere, and is told visitors d
 		).toHaveCount( 1 );
 		// SC-003: the way to the screen that changes it, for somebody who can change it.
 		await expect(
-			bar.getByRole( 'link', { name: 'Open Operations & Security' } ),
+			bar.getByRole( 'link', { name: 'Open Security & mode' } ),
 			address
 		).toBeVisible();
 	}
@@ -406,7 +406,7 @@ test( 'an editor reaches the real site and sees the notice without a link they c
 		bar.getByRole( 'link', { name: 'View the coming-soon page' } )
 	).toBeVisible();
 	await expect( bar.locator( 'a' ) ).toHaveCount( 1 );
-	await expect( bar ).not.toContainText( 'Operations' );
+	await expect( bar ).not.toContainText( 'Security & mode' );
 
 	await page.context().close();
 } );

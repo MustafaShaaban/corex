@@ -76,7 +76,7 @@ it('lists role changes, refused changes, requests and refusals newest first, eac
 
     expect($kinds)->toBe(['refused', 'requested', 'role_refused', 'role_changed'])
         ->and($texts[0])->toBe('Refused Forms & Flows')
-        ->and($texts[1])->toBe('Asked for “Manage Email Studio”')
+        ->and($texts[1])->toBe('Asked for “Manage email”')
         ->and($texts[2])->toContain('site administrators always hold every CoreX ability')
         ->and($texts[3])->toContain('“Manage forms and flows” set to Allow')
         ->and(implode(' ', $texts))->not->toContain('corex_')

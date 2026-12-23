@@ -56,7 +56,7 @@ CoreX، وهذا مناسب لانقطاع يُقاس بالدقائق. أما C
 
 ## التشغيل والإيقاف
 
-افتح **CoreX → Operations & Security → Environment & Maintenance**، واختر **Coming soon**، وضَع
+افتح **CoreX → Security & mode → Environment & Maintenance**، واختر **Coming soon**، وضَع
 علامة الإقرار بأن الزوار سيرون صفحة «قريبًا»، ثم طبّق. يُسجَّل التغيير في السجل باسمك.
 
 للإطلاق اختر **Production** واكتب `PRODUCTION`. وإن كان أحد فحوص الإطلاق ما زال يمنع النشر، يعرضه
@@ -80,7 +80,7 @@ wp corex mode set production --phrase=PRODUCTION --user=<login>
 
 إن كنت تستطيع تحرير المقالات، فكل صفحة في الواجهة الأمامية تحمل شريطًا نصّه بالإنجليزية:
 **"Coming soon is on. Visitors see the coming-soon page, not this site."** وفيه رابط **لعرض صفحة
-«قريبًا»** كما يراها الزائر، ورابط إلى Operations & Security لمن يستطيع تغيير الوضع فقط. لا يمكن
+«قريبًا»** كما يراها الزائر، ورابط إلى Security & mode لمن يستطيع تغيير الوضع فقط. لا يمكن
 إغلاق الشريط. وفي لوحة التحكم تظهر الرسالة نفسها في شريط الأدوات.
 
 «عرض الزائر» هو صفحة «قريبًا» تمامًا كما يحصل عليها زائر غير مسجَّل الدخول على الرابط الرئيسي: دون
@@ -91,7 +91,7 @@ wp corex mode set production --phrase=PRODUCTION --user=<login>
 
 أصحاب الشأن عند العميل يحتاجون إلى رؤية الموقع قبل الإطلاق، ولا ينبغي أن يحتاجوا إلى حساب لذلك.
 
-في **Operations & Security → Environment & Maintenance**، والموقع في وضع Coming soon، تجد في بطاقة
+في **Security & mode → Environment & Maintenance**، والموقع في وضع Coming soon، تجد في بطاقة
 **Preview link** زر **Create preview link**. يُعرَض الرابط **مرة واحدة**، في الصفحة التالية، داخل
 حقل وبجانبه زر **Copy link**. اضغط الزر: تجيب الصفحة بـ «Copied.» ويصبح الرابط في الحافظة، جاهزًا
 للصقه في رسالة. انسخه حينها: CoreX لا يحتفظ به، فلا يمكن عرضه مرة أخرى.
@@ -200,7 +200,7 @@ WordPress، ولا تُنشَر خريطة موقع: عنوان الخريطة �
 
 ## ذو صلة
 
-- [Operations & Security](operations-and-security.md) — الشاشة، والأوضاع الأخرى، وفحوص جاهزية
+- [Security & mode](operations-and-security.md) — الشاشة، والأوضاع الأخرى، وفحوص جاهزية
   الإنتاج.
 - [تحديث CoreX داخل موقع العميل](../05-deployment/updating-a-client-site.md) — قالب العميل الذي
   يملك الصفحة ملكٌ للعميل، فتحديث الإطار لا يمسّه.

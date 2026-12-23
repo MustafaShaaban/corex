@@ -1,6 +1,6 @@
-# Operations and Security
+# Security & mode
 
-CoreX Operations & Security is the owner-facing control plane for launch readiness, operating mode, login protection,
+CoreX → Security & mode is the owner-facing control plane for launch readiness, operating mode, login protection,
 lockouts, recovery, and security activity.
 
 ## Production launch
@@ -14,7 +14,7 @@ Production mode is guarded by the same readiness snapshot shown on screen. Befor
 3. Type `PRODUCTION` when nothing blocks. To go live while a check still blocks, type `GO LIVE ANYWAY`: the
    history and the activity log record your name and the checks that were skipped.
 
-The Setup Wizard's launch step shows the same checklist and offers the same Go live.
+The Setup screen's launch step shows the same checklist and offers the same Go live.
 
 CoreX records the mode transition in the operations-mode history. Maintenance mode remains separately confirmed because
 it affects real visitors.
@@ -30,7 +30,7 @@ Login protection can:
 - release one lockout, or every active one, from the Lockouts panel, or all of them through the recovery command.
 
 The switches, the limits and the words the overview uses are in
-[Operations & Security](operations-and-security.md#login-protection).
+[Security & mode](operations-and-security.md#login-protection).
 
 ### What a hidden endpoint looks like from outside
 
@@ -57,7 +57,7 @@ Hiding is obscurity, not access control. It cuts automated probing; the rate lim
 defends credentials.
 
 If an owner has lost the login address, is locked out, or the protected route is misconfigured, there are two ways
-back in. The Recovery panel in **Operations & Security → Login Protection** gives both, with the code ready to copy.
+back in. The Recovery panel in **Security & mode → Login Protection** gives both, with the code ready to copy.
 
 **Without a command line** (most shared hosts): open `wp-config.php` with the host's file manager, add this line above
 the line that says "That's all, stop editing", sign in at `/wp-login.php`, then remove the line:
@@ -111,7 +111,7 @@ redraws from it:
 | 409 | `lockout_already_ended` | The lockout had already ended, or another release ended it first. Nothing changed. |
 | 409 | `no_active_lockouts` | Release all found no active lockout. Nothing changed. |
 | 404 | `lockout_not_found` | The id names no lockout, for example one removed with old sign-in records. |
-| 403 | `rest_forbidden` | The person is signed in but may not manage Operations & Security. |
+| 403 | `rest_forbidden` | The person is signed in but may not manage Security & mode. |
 | 401 | `rest_forbidden` | The REST nonce is missing: WordPress then treats the request as signed out. |
 | 403 | `rest_cookie_invalid_nonce` | The REST nonce is wrong or has expired. |
 
@@ -193,36 +193,36 @@ Error: Not an address or a range: proxy.example.com. Nothing was changed.
 ## Who can open each CoreX screen
 
 Every CoreX screen, its REST routes and its save actions ask for the CoreX ability that names it (spec 117). An
-ability reaches a person through their role in **CoreX → Access & Abilities → Role matrix**, through a request an
+ability reaches a person through their role in **CoreX → Access → Role matrix**, through a request an
 administrator approved, or through site administration: anyone who can administer the site holds every CoreX
 ability, and the matrix cannot deny a role that can. A Deny stored for such a role before this rule is kept, not
 applied, and listed on the Access screen's Overview.
 
 | Screen | Ability it needs |
 |---|---|
-| Overview, Add-ons, Insights | Access CoreX admin |
+| Overview, Add-ons, Performance | Access CoreX admin |
 | Settings (and the captcha test) | Manage settings |
 | Forms & Flows | Manage forms and flows |
-| Submissions | Manage submissions (saving retention: Manage settings; applying it: Run dangerous actions) |
-| Email Studio | Manage Email Studio |
+| Inbox | Manage submissions (saving retention: Manage settings; applying it: Run dangerous actions) |
+| Email | Manage email |
 | Data | Manage data or Manage data models |
-| Operations & Security (and the login protection settings) | Manage operations and security |
-| Access & Abilities | Manage access |
-| Blog Pro | Manage Blog Pro; each post and comment then follows WordPress's own permission |
-| Setup Wizard | Manage setup |
+| Security & mode (and the login protection settings) | Manage security and mode |
+| Access | Manage access |
+| Blog | Manage the blog; each post and comment then follows WordPress's own permission |
+| Setup | Manage setup |
 | Notifications | Manage notifications |
-| Releases | Install releases |
+| Updates | Install updates |
 | Guides | Anyone signed in; each guide follows its screen |
 
 Switching the operating mode to Production, Maintenance or Forms paused also needs **Run dangerous actions**. In Settings → Mail,
 the delivery provider and live delivery stay with site administration: anyone else sees them read-only. So does
-Email Studio's **Capture only CoreX mail** switch.
+the Email screen's **Capture only CoreX mail** switch.
 
 Two abilities reach further than their screen's name says. Weigh them before allowing them for a role:
 
-- **Manage setup** runs the Setup Wizard, whose kit activates CoreX plugins and add-ons and can set the site's front
+- **Manage setup** runs the Setup screen, whose kit activates CoreX plugins and add-ons and can set the site's front
   page.
-- **Manage Email Studio** lists the captured emails and sends test mail from the site's address. A captured
+- **Manage email** lists the captured emails and sends test mail from the site's address. A captured
   email's content is shown only to site administrators.
 
 ### What only a site administrator may change
@@ -235,16 +235,16 @@ hold, and decide other people's access requests. Four changes need site administ
 - any change to a role the person making it holds;
 - deciding (approving or denying) one's own access request.
 
-The Critical abilities are Access CoreX admin, Manage access, Manage operations and security, Install releases and
+The Critical abilities are Access CoreX admin, Manage access, Manage security and mode, Install updates and
 Run dangerous actions. Anyone else is refused with a sentence saying a site administrator does it, and the refusal is
 listed on the Audit log tab.
 
-**See CoreX screens without changing them** opens Overview, Settings and Insights read-only for someone who lacks
+**See CoreX screens without changing them** opens Overview, Settings and Performance read-only for someone who lacks
 their own ability: a "Read only" chip in the header, a sentence naming the ability that makes
 changes, and every control marked unavailable, saying why when focused. No role holds it until an owner allows it.
 Every save such a person sends anyway, to a route or a form, is refused and counted in the audit log. It does not open
-Operations & Security, which shows the login policy, the trusted proxies and locked-out accounts by name: that screen
-needs "Manage operations and security".
+Security & mode, which shows the login policy, the trusted proxies and locked-out accounts by name: that screen
+needs "Manage security and mode".
 
 A person who holds abilities but not "Access CoreX admin" sees a CoreX menu holding only the screens they may open.
 
@@ -261,7 +261,7 @@ is stored through the Access workflow with:
 Abilities that control the whole site cannot be requested: those the catalogue marks locked or critical (CoreX admin,
 access, operations and security, releases, dangerous actions), any ability that implies one, and an area that holds
 one. An administrator grants those through the role matrix. On the screens that need one of them (Overview, Add-ons,
-Access, Operations & Security, Releases) the denied page says so and shows no form, and a request for one through REST
+Access, Security & mode, Updates) the denied page says so and shows no form, and a request for one through REST
 is answered `400` with the refusal code `ability_not_requestable` or `area_not_requestable`, storing nothing.
 
 ### What the requester sees
@@ -290,7 +290,7 @@ or one made after the first was decided or expired, is a new request.
 
 ### What the administrator sees
 
-Pending requests appear in **CoreX Access & Abilities → Role matrix**, each naming who asked, which ability or area
+Pending requests appear in **CoreX → Access → Role matrix**, each naming who asked, which ability or area
 they asked for, when, and why, with **Approve** and **Deny**. Denial records the decision without granting access.
 
 **Approve** first shows what would be granted: each ability with its risk, the area it came from and the requester's

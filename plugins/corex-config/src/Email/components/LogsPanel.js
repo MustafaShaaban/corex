@@ -282,7 +282,7 @@ function CapturesList( { captures } ) {
 								<strong dir="auto">{ capture.subject }</strong>
 								<span>
 									{ capture.path ||
-										__( 'Email Studio', 'corex' ) }
+										__( 'Not recorded', 'corex' ) }
 								</span>
 							</span>
 							<span>{ capture.to.join( ', ' ) }</span>

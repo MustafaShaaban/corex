@@ -17,6 +17,7 @@ beforeEach(function () {
     // A translation that marks what it translated, so a name that skipped the translation
     // functions shows up as unmarked.
     Functions\when('__')->alias(static fn (string $text): string => '[ar] ' . $text);
+    Functions\when('_x')->alias(static fn (string $text): string => '[ar] ' . $text);
 });
 
 it('gives every shipped ability a translated name and description', function () {
@@ -34,6 +35,20 @@ it('gives every area a translated name and never its key', function () {
             ->and(AbilityNames::area($area))->not->toContain($area);
     }
 });
+
+it('names an area by the screen it belongs to (spec 133, FR-017)', function (string $group, string $screen) {
+    expect(AbilityNames::area($group))->toBe('[ar] ' . $screen);
+})->with([
+    [CorexAbility::GROUP_FORMS, 'Forms & Flows'],
+    [CorexAbility::GROUP_SUBMISSIONS, 'Inbox'],
+    [CorexAbility::GROUP_DATA, 'Data'],
+    [CorexAbility::GROUP_EMAIL, 'Email'],
+    [CorexAbility::GROUP_BLOG, 'Blog'],
+    [CorexAbility::GROUP_OPERATIONS, 'Security & mode'],
+    [CorexAbility::GROUP_NOTIFICATIONS, 'Notifications'],
+    [CorexAbility::GROUP_SETUP, 'Setup'],
+    [CorexAbility::GROUP_SETTINGS, 'Settings'],
+]);
 
 it('names each risk in words', function (string $risk, string $word) {
     expect(AbilityNames::risk($risk))->toBe('[ar] ' . $word);

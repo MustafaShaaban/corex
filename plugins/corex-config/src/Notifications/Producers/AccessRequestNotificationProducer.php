@@ -76,7 +76,7 @@ final class AccessRequestNotificationProducer implements NotificationProducer
                 ),
                 'body'  => sprintf(
                     /* translators: %s: the requested ability or area key. */
-                    __('They asked for %s. Approve or decline it in Access & Abilities.', 'corex'),
+                    __('They asked for %s. Approve or decline it on the Access screen.', 'corex'),
                     $target,
                 ),
             ],
@@ -89,7 +89,7 @@ final class AccessRequestNotificationProducer implements NotificationProducer
                 'notifications.access.request.action',
                 add_query_arg(['page' => 'corex-access'], admin_url('admin.php')),
                 CorexAbility::MANAGE_ACCESS,
-                __('Open Access & Abilities', 'corex'),
+                __('Open Access', 'corex'),
             ),
         ));
     }

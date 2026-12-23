@@ -103,6 +103,9 @@ final class CorexAdminAssets
         // A screen opened read-only marks its content; this script marks the controls in it.
         wp_enqueue_script('corex-read-only');
 
+        // The frame's skip link and phone menu (spec 133, FR-015 and FR-016).
+        wp_enqueue_script('corex-admin-frame');
+
         // Enhances the shell header's notification bell with its drawer on every CoreX screen, in
         // its own small bundle so it mounts exactly once — independent of the per-screen product
         // apps that also load build/admin/index.js (spec 072 FR-016).

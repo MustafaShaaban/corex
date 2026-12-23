@@ -310,6 +310,15 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   have one line and no shadow, a state is an outlined chip, and the focus ring is 3px wide and 2px away everywhere.
   Layouts and names are as they were. Emails, the theme, the Maintenance page, the plain Coming soon page and the bar over
   a site in preview do not change.
+- **The CoreX admin has a new menu, a top bar and shorter names** (spec 133 slice 2, FR-010 to FR-018; DECISIONS #820).
+  Every CoreX screen lists the screens the person may open at its side, in groups: Work, Insights, Site and Account. Inbox
+  and Notifications show how many are unread. The top bar holds the bell and, while the site is not in Production, its
+  mode. Above each heading stands its group's name, where "Corex / " and the heading again stood. On a phone the list
+  opens from a button. On a CoreX screen, WordPress's own menu shows CoreX as one item.
+  Submissions is now Inbox, Email Studio is Email, Blog Pro is Blog, Insights is Performance, Operations & Security is
+  Security & mode, Releases is Updates, Setup Wizard is Setup, and Access & Abilities is Access. Addresses, abilities and
+  settings are the same.
+- **`corex_admin_screens`,** a filter that places a client's page in the menu's groups, with an icon and an order.
 
 ### Fixed
 
@@ -319,6 +328,14 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   the screen, and an iPhone zoomed into every field. The buttons that move or remove a flow's fields, and Blog Pro's
   Refresh, looked like the browser's own. An email template's status was the server's English key on every site, and is a
   word in the site's language now.
+
+- **Overview and the Inbox open fast on a site with many submissions** (DECISIONS #821). With 500 submissions of a form
+  defined in code, the open and unread ones were not counted in 12 seconds. They are counted in about 20 ms with 2,000.
+  The Inbox of someone who sees only what was given to them did not answer in 8 seconds with 2,000, and takes about half a
+  second.
+
+- **A notification of something that happened again has the button it has now.** Its words were brought up to date and its
+  button kept the label and the address of the first time.
 
 - **`build:dist` builds the same package wherever the checkout is.** In a checkout under a folder the package may never hold,
   such as a worktree under `.claude`, it copied no plugin and no theme, and its own check then refused the package. It also
@@ -442,6 +459,10 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
 
 ### Client impact
 
+- **New names and groups in the CoreX menu** (spec 133 slice 2). Tell the people who use the site. A page added with
+  `add_submenu_page('corex-settings', ...)` stands under More unless `corex_admin_screens` places it. What
+  `corex_admin_header_actions` adds is at the end of the heading's row. Code that draws CoreX's frame takes `AdminPage`
+  from the container: one made with `new` has no bell, mode or counts.
 - **New colours on every CoreX admin screen** (spec 133). Property names are the same and their values change. Client CSS
   that uses `--corex-admin-action` or `--corex-admin-action-hover` as a text colour should use `--corex-admin-link`: the
   action colour is a ground for buttons now, and is about 2:1 as text on a light card.

@@ -132,7 +132,7 @@ final class MailService
             return $this->result('rejected', 'Not sent: this site keeps its mail, and there is nowhere to keep it.', $email, $missingVariables);
         }
 
-        return $this->result(MailResult::STATE_CAPTURED, 'Captured: kept in Email Studio, not sent.', $email, $missingVariables, $captureId);
+        return $this->result(MailResult::STATE_CAPTURED, 'Captured: kept on the Email screen, not sent.', $email, $missingVariables, $captureId);
     }
 
     /** @param list<string> $missingVariables */

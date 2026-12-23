@@ -166,7 +166,7 @@ function Stopped( { failure, recoveryLink, onClose } ) {
 				<>
 					<p className="corex-releases__line">
 						{ __(
-							'The files of the new release may be in place. Open Releases again to see where the installation stands and to finish it.',
+							'The files of the new release may be in place. Open Updates again to see where the installation stands and to finish it.',
 							'corex'
 						) }
 					</p>
@@ -189,7 +189,7 @@ function Stopped( { failure, recoveryLink, onClose } ) {
 			) }
 			<div className="corex-releases__actions">
 				<button type="button" className="button" onClick={ onClose }>
-					{ __( 'Back to Releases', 'corex' ) }
+					{ __( 'Back to Updates', 'corex' ) }
 				</button>
 			</div>
 		</section>

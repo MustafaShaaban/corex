@@ -152,7 +152,7 @@ export default function BlogProApp( { config = {} } ) {
 			<div className="corex-blog-pro-app">
 				<p className="corex-blog-pro__empty">
 					{ __(
-						'Create a WordPress post to start using Blog Pro workflows.',
+						'Create a WordPress post to start using the Blog workflows.',
 						'corex'
 					) }
 				</p>

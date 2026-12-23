@@ -106,7 +106,7 @@ final class SettingsPages
             new SettingsPage(
                 'insights',
                 __('Insights', 'corex'),
-                __('The keys Insights uses for performance checks and the security scan.', 'corex'),
+                __('The keys the Performance screen uses for its checks and the security scan.', 'corex'),
                 ['insights'],
             ),
             new SettingsPage(

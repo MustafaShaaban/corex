@@ -10,6 +10,7 @@ namespace Corex\Config\Addons;
 
 use Corex\Access\CorexAbility;
 use Corex\Admin\AdminPage;
+use Corex\Admin\Frame\ScreenList;
 use Corex\Config\AdminUi\ScreenAsset;
 use Corex\Config\Docs\DocsUrl;
 use Corex\Config\Settings\ProviderSetup;
@@ -55,8 +56,8 @@ final class AddonsScreen
     {
         $this->hook = (string) add_submenu_page(
             'corex-settings',
-            __('Corex Add-ons', 'corex'),
-            __('Add-ons', 'corex'),
+            ScreenList::titleOf('addons'),
+            ScreenList::titleOf('addons'),
             CorexAbility::MANAGE_ADMIN,
             'corex-addons',
             [$this, 'render'],
@@ -95,7 +96,7 @@ final class AddonsScreen
 
         echo $this->page->open(
             'addons',
-            __('CoreX Add-ons', 'corex'),
+            ScreenList::titleOf('addons'),
             __('Manage installed add-ons only. Dependencies and runtime gates remain enforced.', 'corex'),
         );
 

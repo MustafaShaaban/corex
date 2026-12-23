@@ -357,9 +357,10 @@ msgstr "محتجَز: يبقى بريد CoreX على هذا الموقع"
 msgid "Blocked: nothing is sent"
 msgstr "محجوب: لا يُرسَل شيء"
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-email/src/Delivery/MailOutcome.php
-msgid "Blocked: Email Studio sends nothing"
-msgstr "محجوب: لا يرسل استوديو البريد شيئًا"
+msgid "Blocked: the Email screen sends nothing"
+msgstr "محجوب: لا ترسل شاشة البريد شيئًا"
 
 #: addons/corex-email/src/Delivery/MailOutcome.php
 msgid "Mail from this site reaches the people it is addressed to."
@@ -369,9 +370,10 @@ msgstr "يصل البريد المرسَل من هذا الموقع إلى من 
 msgid "Each email is kept under Delivery logs instead of being sent, and nobody receives it."
 msgstr "تُحفظ كل رسالة بريد ضمن سجلات التسليم بدلًا من إرسالها، ولا يستلمها أحد."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-email/src/Delivery/MailOutcome.php
-msgid "Email Studio's test sends, replies and routed emails are refused until a provider is set and live delivery is on."
-msgstr "تُرفض رسائل الاختبار والردود والرسائل الموجَّهة في استوديو البريد حتى يُحدَّد مزوّد ويُفعَّل التسليم الفعلي."
+msgid "The Email screen's test sends, replies and routed emails are refused until a provider is set and live delivery is on."
+msgstr "تُرفض رسائل الاختبار والردود والرسائل الموجَّهة من شاشة البريد حتى يُحدَّد مزوّد ويُفعَّل التسليم الفعلي."
 
 #. translators: %s: the kinds of email that are still sent.
 #: addons/corex-email/src/Delivery/MailOutcome.php
@@ -467,9 +469,10 @@ msgstr "تعذّر تحديث توجيه البريد."
 msgid "Email route could not be stored."
 msgstr "تعذّر حفظ توجيه البريد."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-email/src/Studio/EmailDeliveryContext.php
-msgid "Email Studio request ID is invalid."
-msgstr "معرّف طلب استوديو البريد غير صالح."
+msgid "The email request ID is invalid."
+msgstr "معرّف طلب البريد غير صالح."
 
 #: addons/corex-email/src/Studio/EmailDispatchMetadata.php
 msgid "Email dispatch source is invalid."
@@ -636,17 +639,20 @@ msgstr "مزوّد التسليم مطلوب للتسليم الفعلي."
 msgid "No valid recipient was provided."
 msgstr "لم يُقدَّم أي مستلم صالح."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-email/src/Studio/EmailStudioService.php
-msgid "Email Studio: test send"
-msgstr "استوديو البريد: إرسال تجريبي"
+msgid "Email: test send"
+msgstr "البريد: إرسال تجريبي"
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-email/src/Studio/EmailStudioService.php
-msgid "Email Studio: sent again"
-msgstr "استوديو البريد: أُعيد إرساله"
+msgid "Email: sent again"
+msgstr "البريد: أُعيد إرساله"
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-email/src/Studio/EmailStudioService.php
-msgid "Email Studio: routed email"
-msgstr "استوديو البريد: رسالة موجَّهة"
+msgid "Email: routed email"
+msgstr "البريد: رسالة موجَّهة"
 
 #: addons/corex-email/src/Studio/EmailStudioService.php
 msgid "Local email capture failed."
@@ -672,13 +678,15 @@ msgstr "الردود لا تُسلَّم: التسليم الفعلي معطَّ
 msgid "Replies are not being delivered: this site does not say whether it is a production, staging or development site, so its email is held back."
 msgstr "الردود لا تُسلَّم: لا يحدد هذا الموقع ما إذا كان موقع إنتاج أو اختبار أو تطوير، لذا يُحجز بريده."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-email/src/Studio/EmailStudioSubmissionGateway.php
-msgid "This is a development site. A reply is kept in Email Studio and is not delivered to the person who wrote."
-msgstr "هذا موقع تطوير. يُحفظ الرد في استوديو البريد ولا يُسلَّم إلى صاحب الرسالة."
+msgid "This is a development site. A reply is kept on the Email screen and is not delivered to the person who wrote."
+msgstr "هذا موقع تطوير. يُحفظ الرد في شاشة البريد ولا يُسلَّم إلى صاحب الرسالة."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-email/src/Studio/EmailStudioSubmissionGateway.php
-msgid "This is a staging site with live delivery off. A reply is kept in Email Studio and is not delivered to the person who wrote."
-msgstr "هذا موقع اختبار والتسليم الفعلي فيه معطَّل. يُحفظ الرد في استوديو البريد ولا يُسلَّم إلى صاحب الرسالة."
+msgid "This is a staging site with live delivery off. A reply is kept on the Email screen and is not delivered to the person who wrote."
+msgstr "هذا موقع اختبار والتسليم الفعلي فيه معطَّل. يُحفظ الرد في شاشة البريد ولا يُسلَّم إلى صاحب الرسالة."
 
 #: addons/corex-email/src/Studio/EmailStudioSubmissionGateway.php
 msgid "The related email cannot be safely reconstructed."
@@ -724,9 +732,10 @@ msgstr "نسخة القالب المطلوبة لا تنتمي إلى هذا ا�
 msgid "Email template could not be activated."
 msgstr "تعذّر تفعيل قالب البريد."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-email/src/Studio/EmailTemplateRepository.php
-msgid "Email Studio record was not found."
-msgstr "لم يُعثر على سجل استوديو البريد."
+msgid "The email record was not found."
+msgstr "لم يُعثر على سجل البريد."
 
 #: addons/corex-email/src/Studio/EmailTemplateRepository.php
 msgid "Email template content could not be encoded."
@@ -866,23 +875,24 @@ msgstr "المجموع الاختباري لقالب البريد غير صال�
 msgid "Email template variable key is invalid."
 msgstr "مفتاح متغير قالب البريد غير صالح."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-email/src/Studio/WpEmailStudioStore.php
-msgid "Email Studio assets"
-msgstr "ملفات استوديو البريد"
+msgid "Email assets"
+msgstr "ملفات البريد"
 
 #: addons/corex-email/src/Studio/WpEmailStudioStore.php
 msgid "The email record could not be stored."
 msgstr "تعذّر حفظ سجل البريد."
 
-#. translators: %s: Email Studio field name.
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-email/src/Studio/WpEmailStudioStore.php
-#, php-format
-msgid "Email Studio %s is invalid."
-msgstr "قيمة الحقل %s في استوديو البريد غير صالحة."
+msgid "The email %s is invalid."
+msgstr "قيمة الحقل %s في البريد غير صالحة."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-email/src/Studio/WpEmailStudioStore.php
-msgid "Email Studio slug is invalid."
-msgstr "الاسم اللطيف في استوديو البريد غير صالح."
+msgid "The email slug is invalid."
+msgstr "الاسم اللطيف للبريد غير صالح."
 
 #: addons/corex-email/src/Templates/ContactNotificationTemplate.php
 msgid "New contact form submission"
@@ -926,17 +936,19 @@ msgstr "قراءة رسالة أرسلها إليك أحدهم"
 msgid "New form submissions appear at the top of the list."
 msgstr "تظهر الإرسالات الجديدة من النماذج في أعلى القائمة."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/CorexGuides.php
-msgid "In the Corex menu, choose Submissions."
-msgstr "من قائمة Corex، اختر «الإرسالات»."
+msgid "In the Corex menu, choose Inbox."
+msgstr "من قائمة Corex، اختر «الوارد»."
 
 #: addons/corex-guides/src/Corex/CorexGuides.php
 msgid "The inbox opens, listing every message with the newest first."
 msgstr "يُفتح صندوق الوارد ويعرض كل الرسائل، الأحدث أولًا."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/CorexGuides.php
-msgid "The Submissions inbox listing recent messages."
-msgstr "صندوق وارد الإرسالات يعرض أحدث الرسائل."
+msgid "The Inbox listing recent messages."
+msgstr "شاشة الوارد تعرض أحدث الرسائل."
 
 #: addons/corex-guides/src/Corex/CorexGuides.php
 msgid "Select a row."
@@ -1082,17 +1094,19 @@ msgstr "معرفة ما حدث لرسالة بريد"
 msgid "Your site records every message it tried to send."
 msgstr "يسجّل موقعك كل رسالة حاول إرسالها."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/CorexGuides.php
-msgid "In the Corex menu, choose Email Studio, then the Delivery tab."
-msgstr "من قائمة Corex، اختر «استوديو البريد»، ثم تبويب «التسليم»."
+msgid "In the Corex menu, choose Email, then the Delivery tab."
+msgstr "من قائمة Corex، اختر «البريد»، ثم تبويب «التسليم»."
 
 #: addons/corex-guides/src/Corex/CorexGuides.php
 msgid "A list of recent messages appears, each with what happened to it."
 msgstr "تظهر قائمة بالرسائل الأخيرة، ومع كل منها ما حدث لها."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/CorexGuides.php
-msgid "The Email Studio delivery log."
-msgstr "سجل التسليم في استوديو البريد."
+msgid "The delivery log on the Email screen."
+msgstr "سجل التسليم في شاشة البريد."
 
 #: addons/corex-guides/src/Corex/CorexGuides.php
 msgid "Find the message by the recipient’s address."
@@ -1122,9 +1136,10 @@ msgstr "يقيس موقعك سرعته بنفسه. عندما تشعر أن شي
 msgid "Check whether a page is actually slow"
 msgstr "التحقق مما إذا كانت الصفحة بطيئة فعلًا"
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/CorexGuides.php
-msgid "In the Corex menu, choose Insights."
-msgstr "من قائمة Corex، اختر «التحليلات»."
+msgid "In the Corex menu, choose Performance."
+msgstr "من قائمة Corex، اختر «الأداء»."
 
 #: addons/corex-guides/src/Corex/CorexGuides.php
 msgid "Recent page timings appear, slowest first."
@@ -1138,9 +1153,10 @@ msgstr "انظر إلى أبطأ القيود ولاحظ ما يجمع بينه�
 msgid "One slow page usually points at that page’s content; every page being slow points at the site or the server."
 msgstr "بطء صفحة واحدة يشير عادةً إلى محتوى تلك الصفحة؛ أما بطء كل الصفحات فيشير إلى الموقع أو الخادم."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/CorexGuides.php
-msgid "If everything is slow, open Operations & Security and check the cache status."
-msgstr "إذا كان كل شيء بطيئًا، فافتح «التشغيل والأمان» وتحقّق من حالة ذاكرة التخزين المؤقت."
+msgid "If everything is slow, open Security & mode and check the cache status."
+msgstr "إذا كان كل شيء بطيئًا، فافتح «الأمان والوضع» وتحقّق من حالة ذاكرة التخزين المؤقت."
 
 #: addons/corex-guides/src/Corex/CorexGuides.php
 msgid "A cache that is off or empty explains site-wide slowness more often than anything else."
@@ -1374,17 +1390,19 @@ msgstr "اتبع خطوات المعالج"
 msgid "Nine steps. You can leave and come back — it remembers where you were."
 msgstr "تسع خطوات. يمكنك المغادرة والعودة، فهو يتذكر أين توقفت."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/Guides/EverydayScreenGuides.php
-msgid "In the CoreX menu, choose Setup Wizard."
-msgstr "من قائمة CoreX، اختر معالج الإعداد."
+msgid "In the CoreX menu, choose Setup."
+msgstr "من قائمة CoreX، اختر «الإعداد الأولي»."
 
 #: addons/corex-guides/src/Corex/Guides/EverydayScreenGuides.php
 msgid "It opens on Welcome, with the remaining steps listed and your progress marked."
 msgstr "يفتح على خطوة الترحيب، مع قائمة بالخطوات المتبقية وتقدّمك محددًا عليها."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/Guides/EverydayScreenGuides.php
-msgid "The Setup Wizard on its first step."
-msgstr "معالج الإعداد في خطوته الأولى."
+msgid "The Setup screen on its first step."
+msgstr "شاشة الإعداد الأولي في خطوتها الأولى."
 
 #: addons/corex-guides/src/Corex/Guides/EverydayScreenGuides.php
 msgid "Fill in the Brand step."
@@ -1470,9 +1488,10 @@ msgstr "نظرة عامة: افتحها أولًا."
 msgid "One screen showing whether the site is healthy, what is still unfinished, and what needs attention. If something is wrong, it says so here."
 msgstr "شاشة واحدة تُظهر ما إذا كان الموقع سليمًا، وما لم يكتمل بعد، وما يحتاج إلى انتباه. إذا كان هناك خلل، فستجده مذكورًا هنا."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/Guides/OrientationGuide.php
-msgid "Submissions — where messages arrive."
-msgstr "الإرسالات: حيث تصل الرسائل."
+msgid "Inbox: where messages arrive."
+msgstr "الوارد: حيث تصل الرسائل."
 
 #: addons/corex-guides/src/Corex/Guides/OrientationGuide.php
 msgid "Everything anybody sends through a form on your site lands here. This is the screen most people open most often."
@@ -1486,9 +1505,10 @@ msgstr "النماذج والمسارات: حيث تُبنى النماذج نف
 msgid "You only come here to change what a form asks or where its answers go, not to read the answers."
 msgstr "لا تأتي إلى هنا إلا لتغيير ما يسأله النموذج أو وجهة إجاباته، لا لقراءة الإجابات."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/Guides/OrientationGuide.php
-msgid "Email Studio — what your site sends, and whether it arrived."
-msgstr "استوديو البريد: ما يرسله موقعك، وما إذا كان قد وصل."
+msgid "Email: what your site sends, and whether it arrived."
+msgstr "البريد: ما يرسله موقعك، وما إذا كان قد وصل."
 
 #: addons/corex-guides/src/Corex/Guides/OrientationGuide.php
 msgid "Templates for automatic emails, and a log showing what was sent and what failed."
@@ -1510,9 +1530,10 @@ msgstr "الوحدات الإضافية: الأجزاء الاختيارية."
 msgid "Turn features on and off. Anything switched off simply is not there; nothing breaks."
 msgstr "شغّل الميزات وأوقفها. ما تُوقفه يختفي ببساطة؛ ولا يتعطل شيء."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/Guides/OrientationGuide.php
-msgid "The rest — Access, Operations & Security, Data, Notifications, Blog Pro, Insights."
-msgstr "البقية: الوصول، والتشغيل والأمان، والبيانات، والإشعارات، والمدونة الاحترافية، والتحليلات."
+msgid "The rest: Access, Security & mode, Data, Notifications, Blog, Performance."
+msgstr "البقية: الصلاحيات، والأمان والوضع، والبيانات، والإشعارات، والمدونة، والأداء."
 
 #: addons/corex-guides/src/Corex/Guides/OrientationGuide.php
 msgid "Specialist screens. You will be sent to one when you need it; you do not need to explore them first."
@@ -1546,9 +1567,10 @@ msgstr "يظهر الاسم وعنوان التواصل والشعار في أن
 msgid "Send yourself a test message through your own contact form."
 msgstr "أرسل لنفسك رسالة تجريبية عبر نموذج التواصل في موقعك."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/Guides/OrientationGuide.php
-msgid "It appears in Submissions, and Email Studio shows whether the notification email actually left. This is the fastest way to know the whole path works."
-msgstr "تظهر في الإرسالات، ويُظهر استوديو البريد ما إذا كانت رسالة الإشعار قد خرجت فعلًا. هذه أسرع طريقة لتعرف أن المسار كله يعمل."
+msgid "It appears in the Inbox, and the Email screen shows whether the notification email actually left. This is the fastest way to know the whole path works."
+msgstr "تظهر في الوارد، وتُظهر شاشة البريد ما إذا كانت رسالة الإشعار قد خرجت فعلًا. هذه أسرع طريقة لتعرف أن المسار كله يعمل."
 
 #: addons/corex-guides/src/Corex/Guides/OrientationGuide.php
 msgid "Do this before you tell anybody the site is live. A contact form that silently drops messages looks identical to one nobody has used."
@@ -1558,9 +1580,10 @@ msgstr "افعل ذلك قبل أن تخبر أحدًا بأن الموقع من
 msgid "Decide who else needs access, and give them only what they need."
 msgstr "حدّد من يحتاج أيضًا إلى الوصول، وامنحه ما يحتاج إليه فقط."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/Guides/OrientationGuide.php
-msgid "Access & Abilities lets you grant one area at a time rather than making somebody an administrator."
-msgstr "تتيح لك شاشة الوصول والصلاحيات منح الوصول إلى مجال واحد في كل مرة بدلًا من جعل الشخص مديرًا."
+msgid "The Access screen lets you grant one area at a time rather than making somebody an administrator."
+msgstr "تتيح لك شاشة الصلاحيات منح الوصول إلى مجال واحد في كل مرة بدلًا من جعل الشخص مديرًا."
 
 #: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
 msgid "Settings, field by field"
@@ -1622,9 +1645,10 @@ msgstr "القسم الأوسع أثرًا: تظهر هذه القيم في أن
 msgid "Company name — your organisation as people should see it written."
 msgstr "اسم الشركة: اسم مؤسستك كما ينبغي أن يراه الناس مكتوبًا."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
-msgid "Used in the site chrome, the footer, the Setup Wizard, and the subject line of emails the site sends."
-msgstr "يُستخدم في إطار الموقع، والتذييل، ومعالج الإعداد، وسطر الموضوع في رسائل البريد التي يرسلها الموقع."
+msgid "Used in the site chrome, the footer, the Setup screen, and the subject line of emails the site sends."
+msgstr "يُستخدم في إطار الموقع، والتذييل، وشاشة الإعداد الأولي، وسطر الموضوع في رسائل البريد التي يرسلها الموقع."
 
 #: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
 msgid "Tagline — one short line describing what you do."
@@ -1722,13 +1746,15 @@ msgstr "عنوان الرد الافتراضي: إلى أين تذهب الرد�
 msgid "Useful when you send from something like noreply@ but want answers to reach a real inbox."
 msgstr "مفيد عندما ترسل من عنوان مثل noreply@ لكنك تريد أن تصل الإجابات إلى صندوق وارد حقيقي."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
-msgid "Reply sender name, Reply sender address and Replies are answered to — who a reply from Submissions is from."
-msgstr "اسم مرسل الرد وعنوان مرسل الرد ووجهة الإجابة على الردود: الجهة التي يُرسَل منها الرد من الإرسالات."
+msgid "Reply sender name, Reply sender address and Replies are answered to: who a reply from the Inbox is from."
+msgstr "اسم مرسل الرد وعنوان مرسل الرد ووجهة الإجابة على الردود: الجهة التي يُرسَل منها الرد من شاشة الوارد."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
-msgid "A reply written in the Submissions inbox leaves under this name, from this address, and the person's answer goes where the third says. Leave any of them blank and that part is as for every other email: the From name, the From address, the default reply-to address."
-msgstr "الرد المكتوب في صندوق وارد الإرسالات يخرج بهذا الاسم، ومن هذا العنوان، وتذهب إجابة الشخص إلى حيث يحدد الحقل الثالث. إذا تركت أيًّا منها فارغًا، فذلك الجزء يكون كما في كل رسالة بريد أخرى: اسم المرسل، وعنوان المرسل، وعنوان الرد الافتراضي."
+msgid "A reply written in the Inbox leaves under this name, from this address, and the person's answer goes where the third says. Leave any of them blank and that part is as for every other email: the From name, the From address, the default reply-to address."
+msgstr "الرد المكتوب في شاشة الوارد يخرج بهذا الاسم، ومن هذا العنوان، وتذهب إجابة الشخص إلى حيث يحدد الحقل الثالث. إذا تركت أيًّا منها فارغًا، فذلك الجزء يكون كما في كل رسالة بريد أخرى: اسم المرسل، وعنوان المرسل، وعنوان الرد الافتراضي."
 
 #: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
 msgid "The address has to be a mailbox your mail service may send as. An SMTP plugin sends each address through its own connection: add the address there first, or replies may be refused, sent from another address, or land in spam. A transport plugin set to force a From address replaces this one."
@@ -1758,9 +1784,10 @@ msgstr "فعّله فقط بعد أن ترسل لنفسك رسالة تجريب�
 msgid "Email accent colour, Email logo and Email footer line — how an email from this site looks."
 msgstr "لون تمييز البريد وشعار البريد وسطر تذييل البريد: كيف يبدو البريد المرسل من هذا الموقع."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
-msgid "A reply sent from Submissions is drawn with these: the colour of the edge along the top, the mark above the message, and the line under it. Leave any of them blank for CoreX's colour, the site's own logo, and a line naming the site."
-msgstr "يُرسم الرد المرسل من الإرسالات بهذه القيم: لون الحافة في الأعلى، والشعار فوق الرسالة، والسطر تحتها. اترك أيًّا منها فارغًا ليُستخدم لون CoreX، وشعار الموقع نفسه، وسطر يذكر اسم الموقع."
+msgid "A reply sent from the Inbox is drawn with these: the colour of the edge along the top, the mark above the message, and the line under it. Leave any of them blank for CoreX's colour, the site's own logo, and a line naming the site."
+msgstr "يُرسم الرد المرسل من شاشة الوارد بهذه القيم: لون الحافة في الأعلى، والشعار فوق الرسالة، والسطر تحتها. اترك أيًّا منها فارغًا ليُستخدم لون CoreX، وشعار الموقع نفسه، وسطر يذكر اسم الموقع."
 
 #: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
 msgid "The colour has to be six-digit hex, such as #7A7A7A. Anything else is not saved: the field keeps what it had, and the screen says which field it did not change and why."
@@ -1878,9 +1905,10 @@ msgstr "كلاهما مفعّل افتراضيًا. أوقف PNG إذا كنت �
 msgid "Insights — keys for the performance and security checks"
 msgstr "التحليلات: مفاتيح فحوص الأداء والأمان"
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
-msgid "Optional. Without them the Insights screen simply reports fewer things."
-msgstr "اختيارية. بدونها تعرض شاشة التحليلات ببساطة عناصر أقل."
+msgid "Optional. Without them the Performance screen simply reports fewer things."
+msgstr "اختيارية. بدونها تعرض شاشة الأداء ببساطة عناصر أقل."
 
 #: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
 msgid "PageSpeed Insights API key — for the performance check."
@@ -1966,9 +1994,10 @@ msgstr "يحتاج CoreX إلى PHP 8.3 أو أحدث وWordPress 7.0 أو أح�
 msgid "Environment type — Development, Staging or Production."
 msgstr "نوع البيئة: التطوير، أو الاختبار، أو الإنتاج."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
-msgid "Set by your hosting, not here. Change it under Operations & Security, where the consequences are explained before you confirm."
-msgstr "تضبطه الاستضافة، لا هذه الشاشة. غيّره من التشغيل والأمان، حيث تُشرح العواقب قبل أن تؤكد."
+msgid "Set by your hosting, not here. Change it under Security & mode, where the consequences are explained before you confirm."
+msgstr "تضبطه الاستضافة، لا هذه الشاشة. غيّره من «الأمان والوضع»، حيث تُشرح العواقب قبل أن تؤكد."
 
 #: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
 msgid "PHP memory limit and Multisite — two facts a host will ask you for."
@@ -1994,17 +2023,19 @@ msgstr "السماح لشخص بالدخول إلى مجال واحد"
 msgid "CoreX abilities are separate from WordPress roles, so you can grant one without changing what somebody can do to your posts."
 msgstr "صلاحيات CoreX منفصلة عن أدوار WordPress، لذا يمكنك منح إحداها دون تغيير ما يستطيع الشخص فعله بمقالاتك."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/Guides/SpecialistScreenGuides.php
-msgid "In the CoreX menu, choose Access & Abilities, then the Role matrix tab."
-msgstr "من قائمة CoreX، اختر الوصول والصلاحيات، ثم علامة تبويب مصفوفة الأدوار."
+msgid "In the CoreX menu, choose Access, then the Role matrix tab."
+msgstr "من قائمة CoreX، اختر «الصلاحيات»، ثم علامة تبويب مصفوفة الأدوار."
 
 #: addons/corex-guides/src/Corex/Guides/SpecialistScreenGuides.php
 msgid "A grid of every CoreX ability against every role on the site."
 msgstr "جدول يضم كل صلاحيات CoreX مقابل كل دور في الموقع."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/Guides/SpecialistScreenGuides.php
-msgid "Access and Abilities, showing the role matrix."
-msgstr "الوصول والصلاحيات، وتظهر فيها مصفوفة الأدوار."
+msgid "The Access screen, showing the role matrix."
+msgstr "شاشة الصلاحيات، وتظهر فيها مصفوفة الأدوار."
 
 #: addons/corex-guides/src/Corex/Guides/SpecialistScreenGuides.php
 msgid "Find the ability by what it lets somebody do, not by its name."
@@ -2070,9 +2101,10 @@ msgstr "استخدم علامة تبويب رفض الوصول لترى ما ي�
 msgid "It is a preview, so looking at it records nothing in the audit log."
 msgstr "إنها معاينة، لذا فالاطلاع عليها لا يسجّل شيئًا في سجل التدقيق."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/Guides/SpecialistScreenGuides.php
-msgid "Operations and security"
-msgstr "التشغيل والأمان"
+msgid "Security and mode"
+msgstr "الأمان والوضع"
 
 #: addons/corex-guides/src/Corex/Guides/SpecialistScreenGuides.php
 msgid "Switching the site between development and live, keeping logins safe, and clearing caches."
@@ -2094,9 +2126,10 @@ msgstr "افتح علامة تبويب البيئة والصيانة."
 msgid "The current mode is shown with the evidence behind it, not just a label."
 msgstr "يُعرض الوضع الحالي مع الأدلة التي يستند إليها، لا مجرد تسمية."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/Guides/SpecialistScreenGuides.php
-msgid "Operations and Security, showing the operating mode."
-msgstr "التشغيل والأمان، ويظهر فيها وضع التشغيل."
+msgid "The Security & mode screen, showing the operating mode."
+msgstr "شاشة الأمان والوضع، ويظهر فيها وضع التشغيل."
 
 #: addons/corex-guides/src/Corex/Guides/SpecialistScreenGuides.php
 msgid "Choose the mode you want and read what it says before confirming."
@@ -2258,9 +2291,10 @@ msgstr "النموذج الواحد يفتح نافذة الحوار الخاص�
 msgid "Choose the columns, and confirm what they hold."
 msgstr "اختر الأعمدة، وأكّد ما تحتويه."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/Guides/SpecialistScreenGuides.php
-msgid "A column that holds personal data is offered only if you are allowed to export personal data, a right an administrator gives on Access & Abilities. When you include one, the dialog names the kind of personal data and waits for you to confirm."
-msgstr "لا يُعرض العمود الذي يحتوي على بيانات شخصية إلا إذا كان مسموحًا لك بتصدير البيانات الشخصية، وهو حق يمنحه المدير من شاشة الوصول والصلاحيات. وعندما تُدرج عمودًا كهذا، تذكر نافذة الحوار نوع البيانات الشخصية وتنتظر تأكيدك."
+msgid "A column that holds personal data is offered only if you are allowed to export personal data, a right an administrator gives on the Access screen. When you include one, the dialog names the kind of personal data and waits for you to confirm."
+msgstr "لا يُعرض العمود الذي يحتوي على بيانات شخصية إلا إذا كان مسموحًا لك بتصدير البيانات الشخصية، وهو حق يمنحه المدير من شاشة الصلاحيات. وعندما تُدرج عمودًا كهذا، تذكر نافذة الحوار نوع البيانات الشخصية وتنتظر تأكيدك."
 
 #: addons/corex-guides/src/Corex/Guides/SpecialistScreenGuides.php
 msgid "Wait for the notification, then download it."
@@ -2306,9 +2340,10 @@ msgstr "شاشة الإشعارات."
 msgid "Follow the title or the button to go where it is about."
 msgstr "اتبع العنوان أو الزر للانتقال إلى ما يتعلق به."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/Guides/SpecialistScreenGuides.php
-msgid "A new submission opens the inbox filtered to that form; a failed job opens Operations. A notification with no link is one you cannot act on from here."
-msgstr "يفتح الإرسال الجديد صندوق الوارد مصفًّى على ذلك النموذج؛ وتفتح المهمة الفاشلة صفحة العمليات. أما الإشعار الذي لا رابط له فهو إشعار لا يمكنك التصرف فيه من هنا."
+msgid "A new submission opens the Inbox filtered to that form; a failed job opens Security & mode. A notification with no link is one you cannot act on from here."
+msgstr "يفتح الإرسال الجديد شاشة الوارد مصفّاة على ذلك النموذج؛ وتفتح المهمة الفاشلة شاشة الأمان والوضع. أما الإشعار الذي لا رابط له فهو إشعار لا يمكنك التصرف فيه من هنا."
 
 #: addons/corex-guides/src/Corex/Guides/SpecialistScreenGuides.php
 msgid "Read is not the same as resolved"
@@ -2358,17 +2393,19 @@ msgstr "انقل المقالات عبر المراجعة، وأشرف على ا
 msgid "Move a post through review"
 msgstr "نقل مقالة عبر المراجعة"
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/Guides/SpecialistScreenGuides.php
-msgid "Open Blog Pro and choose the post you are working on."
-msgstr "افتح المدونة الاحترافية واختر المقالة التي تعمل عليها."
+msgid "Open Blog and choose the post you are working on."
+msgstr "افتح «المدونة» واختر المقالة التي تعمل عليها."
 
 #: addons/corex-guides/src/Corex/Guides/SpecialistScreenGuides.php
 msgid "The choice is in the address, so you can send somebody a link to the exact post."
 msgstr "يُحفظ اختيارك في عنوان الصفحة، لذا يمكنك أن ترسل إلى أي شخص رابطًا إلى المقالة نفسها بالضبط."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/Guides/SpecialistScreenGuides.php
-msgid "Blog Pro, showing the editorial workspace."
-msgstr "المدونة الاحترافية، وتظهر فيها مساحة العمل التحريرية."
+msgid "The Blog screen, showing the editorial workspace."
+msgstr "شاشة المدونة، وتظهر فيها مساحة العمل التحريرية."
 
 #: addons/corex-guides/src/Corex/Guides/SpecialistScreenGuides.php
 msgid "Move it to the next stage, leaving a note."
@@ -2422,17 +2459,19 @@ msgstr "تشغيل فحص"
 msgid "Nothing runs on its own — these cost time and an external call, so you ask for them."
 msgstr "لا شيء يعمل من تلقاء نفسه، فهذه الفحوص تستغرق وقتًا وتتطلب اتصالًا خارجيًا، لذا تطلبها أنت."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/Guides/SpecialistScreenGuides.php
-msgid "Open Insights and choose Run check on the card you want."
-msgstr "افتح التحليلات واختر «تشغيل الفحص» على البطاقة التي تريدها."
+msgid "Open Performance and choose Run check on the card you want."
+msgstr "افتح «الأداء» واختر «تشغيل الفحص» على البطاقة التي تريدها."
 
 #: addons/corex-guides/src/Corex/Guides/SpecialistScreenGuides.php
 msgid "The result replaces the card, with what was measured and when."
 msgstr "تحل النتيجة محل البطاقة، مع ما قيس ومتى."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/Guides/SpecialistScreenGuides.php
-msgid "The Insights screen with its two check cards."
-msgstr "شاشة التحليلات ببطاقتي الفحص."
+msgid "The Performance screen with its two check cards."
+msgstr "شاشة الأداء ببطاقتي الفحص."
 
 #: addons/corex-guides/src/Corex/Guides/SpecialistScreenGuides.php
 msgid "If a check says it could not run, read why."
@@ -2450,9 +2489,10 @@ msgstr "التصرف بناءً على ما وجده"
 msgid "Work down the readiness results before going live."
 msgstr "عالج نتائج الجاهزية واحدة تلو الأخرى قبل الإطلاق."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-guides/src/Corex/Guides/SpecialistScreenGuides.php
-msgid "Each names the thing to change and where. The same checks feed the Setup Wizard launch checklist, so clearing them here clears them there."
-msgstr "تذكر كل نتيجة ما يجب تغييره وأين. وتغذّي الفحوص نفسها قائمة الإطلاق في معالج الإعداد، فمعالجتها هنا تعالجها هناك."
+msgid "Each names the thing to change and where. The same checks feed the launch checklist on the Setup screen, so clearing them here clears them there."
+msgstr "تذكر كل نتيجة ما يجب تغييره وأين. وتغذّي الفحوص نفسها قائمة الإطلاق في شاشة الإعداد الأولي، فمعالجتها هنا تعالجها هناك."
 
 #: addons/corex-guides/src/GuidesScreen.php
 msgid "Corex Guides"
@@ -4417,6 +4457,7 @@ msgstr "التشغيل والأمان"
 #: plugins/corex-core/languages/runtime-strings.php
 #: plugins/corex-core/src/Admin/AdminPage.php
 #: plugins/corex-config/src/admin/components/NotificationDrawer.js
+#: plugins/corex-config/src/admin/notifications/unreadCount.js
 msgid "Notifications"
 msgstr "الإشعارات"
 
@@ -4759,9 +4800,10 @@ msgstr "ستُملأ"
 msgid "left unchanged (already has content)"
 msgstr "ستبقى دون تغيير (فيها محتوى بالفعل)"
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Blog/BlogProController.php
-msgid "You do not have permission to use Blog Pro."
-msgstr "ليس لديك إذن باستخدام المدونة الاحترافية."
+msgid "You do not have permission to use the Blog screen."
+msgstr "ليس لديك إذن باستخدام شاشة المدونة."
 
 #: plugins/corex-config/src/Blog/BlogProController.php
 msgid "You do not have permission to work on this post."
@@ -4946,9 +4988,10 @@ msgstr "استيراد البيانات غير متاح."
 msgid "You cannot manage CoreX data."
 msgstr "لا يمكنك إدارة بيانات CoreX."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Data/PersonalDataNotAllowed.php
-msgid "You are not allowed to export personal data. Export without those columns, or ask for the right on Access & Abilities."
-msgstr "غير مسموح لك بتصدير البيانات الشخصية. صدّر البيانات دون تلك الأعمدة، أو اطلب هذا الحق من شاشة الوصول والصلاحيات."
+msgid "You are not allowed to export personal data. Export without those columns, or ask for the right on the Access screen."
+msgstr "غير مسموح لك بتصدير البيانات الشخصية. صدّر البيانات دون تلك الأعمدة، أو اطلب هذا الحق من شاشة الصلاحيات."
 
 #: plugins/corex-config/src/Data/SubmissionsSource.php
 msgid "Form submissions"
@@ -5132,10 +5175,6 @@ msgstr "الصف فارغ."
 msgid "You are not allowed to import, or your link expired."
 msgstr "غير مسموح لك بالاستيراد، أو انتهت مدة الرابط."
 
-#: plugins/corex-config/src/DataModels/DataModelsImportController.php
-msgid "Back to Data Models"
-msgstr "العودة إلى نماذج البيانات"
-
 #: plugins/corex-config/src/DataModels/DataModelsScreen.php
 msgid "CoreX Data"
 msgstr "بيانات CoreX"
@@ -5222,9 +5261,10 @@ msgstr "إنشاء رسائل البريد للمعاملات ومعاينتها
 msgid "CoreX Email is not active"
 msgstr "بريد CoreX غير مفعّل"
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Email/EmailStudioScreen.php
-msgid "Activate the CoreX Email add-on to use the functional Email Studio."
-msgstr "فعّل الوحدة الإضافية بريد CoreX لاستخدام استوديو البريد بكامل وظائفه."
+msgid "Activate the CoreX Email add-on to use this screen."
+msgstr "فعّل الوحدة الإضافية بريد CoreX لاستخدام هذه الشاشة."
 
 #: plugins/corex-config/src/Email/EmailStudioScreen.php
 #: plugins/corex-config/src/Forms/FormsFlowsScreen.php
@@ -5477,12 +5517,14 @@ msgstr "لم تُسجَّل أي أحداث أمنية"
 msgid "CoreX records here operations-mode changes, refused visits to CoreX screens, sign-in lockouts and access-request decisions. None has happened since the date above."
 msgstr "يسجّل CoreX هنا تغييرات وضع التشغيل، والزيارات المرفوضة لشاشات CoreX، وحالات قفل تسجيل الدخول، وقرارات طلبات الوصول. لم يحدث أيٌّ منها منذ التاريخ أعلاه."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Insights/InsightWidgets.php
 #: plugins/corex-config/src/Notifications/Producers/JobFailureNotificationProducer.php
 #: plugins/corex-config/src/Operations/ComingSoonNotice.php
+#: plugins/corex-config/src/Overview/OverviewTiles.php
 #: addons/corex-kit-company/assets/setup-wizard.js
-msgid "Open Operations & Security"
-msgstr "فتح التشغيل والأمان"
+msgid "Open Security & mode"
+msgstr "فتح الأمان والوضع"
 
 #: plugins/corex-config/src/Insights/InsightWidgets.php
 msgid "SEO & indexing readiness"
@@ -5787,6 +5829,7 @@ msgstr "مراجعة الجاهزية"
 #. translators: %d: number of unread notifications.
 #: plugins/corex-config/src/Notifications/NotificationBell.php
 #: plugins/corex-config/src/Notifications/NotificationToolbar.php
+#: plugins/corex-config/src/admin/notifications/unreadCount.js
 #, php-format
 msgid "Notifications, %d unread"
 msgid_plural "Notifications, %d unread"
@@ -5855,25 +5898,26 @@ msgstr "انتهى الوصول"
 msgid "%s is waiting for access"
 msgstr "%s ينتظر الوصول"
 
-#. translators: %s: the requested ability or area key.
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Notifications/Producers/AccessRequestNotificationProducer.php
-#, php-format
-msgid "They asked for %s. Approve or decline it in Access & Abilities."
-msgstr "طلب الوصول إلى %s. وافق على الطلب أو ارفضه من شاشة الوصول والصلاحيات."
+msgid "They asked for %s. Approve or decline it on the Access screen."
+msgstr "طلب الوصول إلى %s. وافق على الطلب أو ارفضه من شاشة الصلاحيات."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Notifications/Producers/AccessRequestNotificationProducer.php
-msgid "Open Access & Abilities"
-msgstr "فتح الوصول والصلاحيات"
+msgid "Open Access"
+msgstr "فتح الصلاحيات"
 
 #: plugins/corex-config/src/Notifications/Producers/EmailDesignFailureNotificationProducer.php
 msgid "This site's email design could not be used"
 msgstr "تعذّر استخدام تصميم البريد الخاص بهذا الموقع"
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Notifications/Producers/EmailDesignFailureNotificationProducer.php
 #: plugins/corex-config/src/Notifications/Producers/EmailStudioFailureNotificationProducer.php
 #: plugins/corex-config/src/Notifications/Producers/SubmissionNotificationProducer.php
-msgid "Open Email Studio"
-msgstr "فتح استوديو البريد"
+msgid "Open Email"
+msgstr "فتح البريد"
 
 #. translators: 1: the name of a WordPress filter. 2: one line of an error message, or nothing.
 #: plugins/corex-config/src/Notifications/Producers/EmailDesignFailureNotificationProducer.php
@@ -5915,11 +5959,10 @@ msgstr "%1$s استخدم CoreX تصميمه القياسي للرسالة بد�
 msgid "Email delivery through %s is failing"
 msgstr "يتعثّر تسليم البريد عبر %s"
 
-#. translators: %s: a short, secret-free reason.
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Notifications/Producers/EmailStudioFailureNotificationProducer.php
-#, php-format
-msgid "The provider said: %s. Check the connection in Email Studio."
-msgstr "قال المزوّد: %s. تحقّق من الاتصال في استوديو البريد."
+msgid "The provider said: %s. Check the connection on the Email screen."
+msgstr "قال المزوّد: %s. تحقّق من الاتصال في شاشة البريد."
 
 #: plugins/corex-config/src/Notifications/Producers/ExportReadyNotificationProducer.php
 msgid "Your export is ready to download"
@@ -5955,9 +5998,10 @@ msgstr "تصدير الإرسالات"
 msgid "%s did not finish"
 msgstr "لم يكتمل %s"
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Notifications/Producers/JobFailureNotificationProducer.php
-msgid "Open Operations to see what happened and retry it."
-msgstr "افتح التشغيل لمعرفة ما حدث وإعادة المحاولة."
+msgid "Open Security & mode to see what happened and retry it."
+msgstr "افتح «الأمان والوضع» لمعرفة ما حدث وإعادة المحاولة."
 
 #. translators: %s: the locked account identity.
 #: plugins/corex-config/src/Notifications/Producers/LoginLockoutNotificationProducer.php
@@ -5971,9 +6015,10 @@ msgstr "أدّت محاولات تسجيل الدخول الفاشلة المت�
 msgid "The attempts came from %s. Review them in Operations & Security."
 msgstr "جاءت المحاولات من %s. راجعها في التشغيل والأمان."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Notifications/Producers/LoginLockoutNotificationProducer.php
-msgid "Review in Operations & Security"
-msgstr "مراجعة في التشغيل والأمان"
+msgid "Review in Security & mode"
+msgstr "مراجعة في الأمان والوضع"
 
 #: plugins/corex-config/src/Notifications/Producers/ReadinessNotificationProducer.php
 msgid "This readiness check now passes."
@@ -5993,9 +6038,10 @@ msgstr "إصلاح هذا الفحص"
 msgid "A submission needs your reply"
 msgstr "إرسال بحاجة إلى ردك"
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Notifications/Producers/SubmissionAssignedNotificationProducer.php
-msgid "It was assigned to you in the Submission Inbox."
-msgstr "أُسند إليك في صندوق وارد الإرسالات."
+msgid "It was assigned to you in the Inbox."
+msgstr "أُسند إليك في الوارد."
 
 #: plugins/corex-config/src/Notifications/Producers/SubmissionAssignedNotificationProducer.php
 #: plugins/corex-forms/src/Listeners/SendEmailListener.php
@@ -6012,9 +6058,10 @@ msgstr "إرسال جديد في نموذج “%s”"
 msgid "It is waiting in the inbox, unread and unassigned."
 msgstr "ينتظر في صندوق الوارد، غير مقروء وغير مُسند."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Notifications/Producers/SubmissionNotificationProducer.php
-msgid "Open the Submission Inbox"
-msgstr "فتح صندوق وارد الإرسالات"
+msgid "Open the Inbox"
+msgstr "فتح الوارد"
 
 #: plugins/corex-config/src/Notifications/Producers/SubmissionNotificationProducer.php
 msgid "Submission notification email failed"
@@ -6237,10 +6284,12 @@ msgstr "لا يزال من الممكن قراءة المحتوى المنشور
 msgid "You are not allowed to change the operations mode, or your link expired."
 msgstr "غير مسموح لك بتغيير وضع التشغيل، أو انتهت مدة رابطك."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Operations/OperationsModeController.php
 #: plugins/corex-config/src/Operations/PreviewLinkController.php
-msgid "Back to Operations & Security"
-msgstr "العودة إلى التشغيل والأمان"
+#: plugins/corex-config/src/VisitorMessages/VisitorMessagesController.php
+msgid "Back to Security & mode"
+msgstr "العودة إلى الأمان والوضع"
 
 #: plugins/corex-config/src/Operations/PreviewLinkController.php
 msgid "You are not allowed to change the preview link, or your link expired."
@@ -6401,9 +6450,10 @@ msgstr[5] "%d فحص للمراجعة"
 msgid "Not configured"
 msgstr "غير مُعَدّ"
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Overview/OverviewModel.php
-msgid "Insights / PageSpeed"
-msgstr "التحليلات / PageSpeed"
+msgid "Performance / PageSpeed"
+msgstr "الأداء / PageSpeed"
 
 #. translators: %s: why the last PageSpeed run could not complete
 #: plugins/corex-config/src/Overview/OverviewModel.php
@@ -6628,9 +6678,10 @@ msgstr "تحتوي هذه الحزمة على إصدارات من الإضافا
 msgid "This site does not know which client it belongs to. Type the client the package was built for, exactly as the statement gives it, to confirm it is this site's."
 msgstr "لا يعرف هذا الموقع العميل الذي ينتمي إليه. اكتب اسم العميل الذي بُنيت الحزمة له، كما يرد في البيان تمامًا، لتأكيد أنها لهذا الموقع."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Releases/ReleaseLeftovers.php
-msgid "An installation is in progress on this site, so nothing it holds is left over. Open Releases again to see where it stands."
-msgstr "يجري تثبيت على هذا الموقع، لذا لا يُعدّ أي شيء مما يحتفظ به متبقيًا. افتح الإصدارات مرة أخرى لترى أين وصل."
+msgid "An installation is in progress on this site, so nothing it holds is left over. Open Updates again to see where it stands."
+msgstr "يجري تثبيت على هذا الموقع، لذا لا يُعدّ أي شيء مما يحتفظ به متبقيًا. افتح «التحديثات» مرة أخرى لترى أين وصل."
 
 #. translators: %s: a folder's path on the server.
 #: plugins/corex-config/src/Releases/ReleaseMaintenance.php
@@ -6878,9 +6929,10 @@ msgstr "لم يذكر الرفع أي ملف هو. ابدأه مرة أخرى."
 msgid "You are not allowed to change retention, or your link expired."
 msgstr "غير مسموح لك بتغيير مدة الاحتفاظ، أو انتهت مدة رابطك."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Retention/RetentionController.php
-msgid "Back to Submissions"
-msgstr "العودة إلى الإرسالات"
+msgid "Back to the Inbox"
+msgstr "العودة إلى الوارد"
 
 #: plugins/corex-config/src/Security/HardeningChecks.php
 msgid "HTTPS"
@@ -6982,9 +7034,10 @@ msgstr "ذاكرة التخزين المؤقت والأداء"
 msgid "The operating mode, WordPress hardening status, and security posture for this site."
 msgstr "وضع التشغيل وحالة تحصين WordPress والوضع الأمني لهذا الموقع."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Security/OperationsSecurityScreen.php
-msgid "Operations sections"
-msgstr "أقسام التشغيل"
+msgid "Security & mode sections"
+msgstr "أقسام الأمان والوضع"
 
 #: plugins/corex-config/src/Security/OperationsSecurityScreen.php
 msgid "Not checked"
@@ -7059,9 +7112,10 @@ msgstr "تحذيرات التحصين"
 msgid "AT A GLANCE"
 msgstr "لمحة سريعة"
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Security/OperationsSecurityScreen.php
-msgid "Operations summary"
-msgstr "ملخص التشغيل"
+msgid "Security & mode summary"
+msgstr "ملخص الأمان والوضع"
 
 #: plugins/corex-config/src/Security/OperationsSecurityScreen.php
 msgid "Visitors see the maintenance page"
@@ -7524,9 +7578,10 @@ msgstr "عنوان الرد الافتراضي"
 msgid "Reply sender name"
 msgstr "اسم مرسل الرد"
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Settings/SettingsRegistry.php
-msgid "The name a reply from the Submissions inbox is sent under. Leave blank for the From name above."
-msgstr "الاسم الذي يُرسل به الرد من صندوق وارد الإرسالات. اتركه فارغًا لاستخدام اسم المرسل المذكور أعلاه."
+msgid "The name a reply from the Inbox is sent under. Leave blank for the From name above."
+msgstr "الاسم الذي يُرسل به الرد من شاشة الوارد. اتركه فارغًا لاستخدام اسم المرسل المذكور أعلاه."
 
 #: plugins/corex-config/src/Settings/SettingsRegistry.php
 msgid "Reply sender address"
@@ -8307,9 +8362,10 @@ msgstr "أُرسل طلبك"
 msgid "Sent %s. An administrator has been notified and can approve or deny it."
 msgstr "أُرسل في %s. أُبلغ أحد المديرين ويمكنه الموافقة عليه أو رفضه."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-core/src/Admin/AdminPage.php
-msgid "Your request is tracked in CoreX Access & Abilities so an administrator can approve or deny it."
-msgstr "يُتابَع طلبك في شاشة «الوصول والصلاحيات» في CoreX حتى يتمكن أحد المديرين من الموافقة عليه أو رفضه."
+msgid "Your request is tracked on the CoreX Access screen so an administrator can approve or deny it."
+msgstr "يُتابَع طلبك في شاشة الصلاحيات في CoreX حتى يتمكن أحد المديرين من الموافقة عليه أو رفضه."
 
 #. translators: %s: a short reference code an administrator can search for.
 #: plugins/corex-core/src/Admin/AdminPage.php
@@ -8910,13 +8966,15 @@ msgstr "أخرى: wp_mail"
 msgid "Replies need the CoreX Email add-on, which is not active on this site."
 msgstr "تحتاج الردود إلى الوحدة الإضافية CoreX Email، وهي غير مفعّلة على هذا الموقع."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-core/src/Mail/UnavailableSubmissionEmailGateway.php
-msgid "Email Studio is required for submission replies."
-msgstr "استوديو البريد مطلوب للرد على الإرسالات."
+msgid "The CoreX Email add-on is required for submission replies."
+msgstr "الوحدة الإضافية بريد CoreX مطلوبة للرد على الإرسالات."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-core/src/Mail/UnavailableSubmissionEmailGateway.php
-msgid "Email Studio is required to resend submission email."
-msgstr "استوديو البريد مطلوب لإعادة إرسال بريد الإرسال."
+msgid "The CoreX Email add-on is required to resend submission email."
+msgstr "الوحدة الإضافية بريد CoreX مطلوبة لإعادة إرسال بريد الإرسال."
 
 #: plugins/corex-core/src/Multisite/ActivationScope.php
 msgid "Network"
@@ -9280,9 +9338,10 @@ msgstr "لا يوجد أي ربط مفعّل لبريد المسار."
 msgid "The enabled flow email binding could not be resolved."
 msgstr "تعذّر تحديد ربط بريد المسار المفعّل."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-forms/src/Submission/Stages/EmailStage.php
-msgid "The emails were held for the test and not sent. They are in the Email Studio log."
-msgstr "احتُجزت رسائل البريد للاختبار ولم تُرسل. ستجدها في سجل استوديو البريد."
+msgid "The emails were held for the test and not sent. They are in the log on the Email screen."
+msgstr "احتُجزت رسائل البريد للاختبار ولم تُرسل. ستجدها في السجل في شاشة البريد."
 
 #: plugins/corex-forms/src/Submission/Stages/EmailStage.php
 msgid "Flow email bindings completed."
@@ -11144,9 +11203,10 @@ msgstr[3] "%d دقائق"
 msgstr[4] "%d دقيقة"
 msgstr[5] "%d دقيقة"
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Blog/BlogProApp.js
-msgid "Create a WordPress post to start using Blog Pro workflows."
-msgstr "أنشئ مقالة في WordPress لتبدأ استخدام مسارات عمل المدونة الاحترافية."
+msgid "Create a WordPress post to start using the Blog workflows."
+msgstr "أنشئ مقالة في WordPress لتبدأ استخدام مسارات عمل المدونة."
 
 #: plugins/corex-config/src/Blog/BlogProApp.js
 msgid "Untitled post"
@@ -11237,9 +11297,10 @@ msgstr[3] "%d مقالات منشورة"
 msgstr[4] "%d مقالة منشورة"
 msgstr[5] "%d مقالة منشورة"
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Blog/blogProClient.js
-msgid "CoreX could not reach Blog Pro."
-msgstr "تعذّر على CoreX الوصول إلى المدونة الاحترافية."
+msgid "CoreX could not load the Blog screen."
+msgstr "تعذّر على CoreX تحميل شاشة المدونة."
 
 #: plugins/corex-config/src/Blog/EditorialPanel.js
 msgid "This post has no editorial record yet."
@@ -12532,9 +12593,10 @@ msgstr "التوجيه مفعَّل"
 msgid "Save route"
 msgstr "حفظ التوجيه"
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Email/components/StudioTabs.js
-msgid "Email Studio sections"
-msgstr "أقسام استوديو البريد"
+msgid "Email sections"
+msgstr "أقسام البريد"
 
 #: plugins/corex-config/src/Email/components/TemplatePanel.js
 msgid "New template slug"
@@ -12619,13 +12681,15 @@ msgstr "سجلات التسليم"
 msgid "Health"
 msgstr "السلامة"
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Email/index.js
-msgid "Loading Email Studio…"
-msgstr "جارٍ تحميل استوديو البريد…"
+msgid "Loading Email…"
+msgstr "جارٍ تحميل البريد…"
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Email/index.js
-msgid "Email Studio could not be loaded."
-msgstr "تعذّر تحميل استوديو البريد."
+msgid "The Email screen could not be loaded."
+msgstr "تعذّر تحميل شاشة البريد."
 
 #: plugins/corex-config/src/Email/useEmailStudio.js
 msgid "Template created."
@@ -12963,9 +13027,10 @@ msgstr "ربط رسائل البريد"
 msgid "Bind stored Email Studio templates and map recipients and reply-to values."
 msgstr "اربط قوالب استوديو البريد المحفوظة، وحدِّد المستلمين وعناوين الرد."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Forms/tabs/EmailsTab.js
-msgid "Email Studio template"
-msgstr "قالب استوديو البريد"
+msgid "Email template"
+msgstr "قالب البريد"
 
 #: plugins/corex-config/src/Forms/tabs/EmailsTab.js
 msgid "Select an active template…"
@@ -12979,9 +13044,10 @@ msgstr "تحديد المستلم"
 msgid "Reply-to mapping"
 msgstr "تحديد عنوان الرد"
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Forms/tabs/EmailsTab.js
-msgid "Create and activate an Email Studio template before enabling a binding."
-msgstr "أنشئ قالبًا في استوديو البريد وفعِّله قبل تفعيل الربط."
+msgid "Create and activate a template on the Email screen before enabling a binding."
+msgstr "أنشئ قالبًا في شاشة البريد وفعِّله قبل تفعيل الربط."
 
 #: plugins/corex-config/src/Forms/tabs/FormTab.js
 msgid "Form fields"
@@ -13167,9 +13233,10 @@ msgstr "لم تكن لدى هذا التشغيل أي رسالة بريد لإر
 msgid "%1$s, to %2$s"
 msgstr "%1$s، إلى %2$s"
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Forms/tabs/TestTab.js
-msgid "View in Email Studio"
-msgstr "عرض في استوديو البريد"
+msgid "View on the Email screen"
+msgstr "عرض في شاشة البريد"
 
 #: plugins/corex-config/src/Forms/tabs/TestTab.js
 msgid "Marked test submission"
@@ -13185,9 +13252,10 @@ msgstr "يمرّ بمراحل التحقق والحماية والتخزين و�
 msgid "Tests the saved draft, version %d"
 msgstr "يختبر المسودة المحفوظة، النسخة %d"
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Forms/tabs/TestTab.js
-msgid "Emails are held, not sent: each one this test would send is kept in the Email Studio log, on every site, and nobody receives it."
-msgstr "تُحتجز رسائل البريد ولا تُرسل: كل رسالة كان هذا الاختبار سيرسلها تُحفظ في سجل استوديو البريد، على كل موقع، ولا يستلمها أحد."
+msgid "Emails are held, not sent: each one this test would send is kept in the log on the Email screen, on every site, and nobody receives it."
+msgstr "تُحتجز رسائل البريد ولا تُرسل: كل رسالة كان هذا الاختبار سيرسلها تُحفظ في السجل في شاشة البريد، على كل موقع، ولا يستلمها أحد."
 
 #: plugins/corex-config/src/Forms/tabs/TestTab.js
 msgid "Run marked test"
@@ -13435,9 +13503,10 @@ msgstr "لم يكتمل التثبيت"
 msgid "The release was not installed"
 msgstr "لم يُثبَّت الإصدار"
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Releases/ReleaseInstall.js
-msgid "The files of the new release may be in place. Open Releases again to see where the installation stands and to finish it."
-msgstr "قد تكون ملفات الإصدار الجديد في مكانها. افتح الإصدارات مرة أخرى لترى أين وصل التثبيت ولتكمله."
+msgid "The files of the new release may be in place. Open Updates again to see where the installation stands and to finish it."
+msgstr "قد تكون ملفات الإصدار الجديد في مكانها. افتح «التحديثات» مرة أخرى لترى أين وصل التثبيت ولتكمله."
 
 #: plugins/corex-config/src/Releases/ReleaseInstall.js
 msgid "If the site does not load, this puts the previous release back:"
@@ -13447,9 +13516,10 @@ msgstr "إذا لم يُحمَّل الموقع، فهذا يعيد الإصدا
 msgid "The site is the release it was."
 msgstr "بقي الموقع على الإصدار الذي كان عليه."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Releases/ReleaseInstall.js
-msgid "Back to Releases"
-msgstr "العودة إلى الإصدارات"
+msgid "Back to Updates"
+msgstr "العودة إلى التحديثات"
 
 #. translators: 1: the version of the release that is kept. 2: the version of the release that replaced it. 3: a date and time.
 #: plugins/corex-config/src/Releases/ReleaseKept.js
@@ -13554,9 +13624,10 @@ msgstr "الآن"
 msgid "Installing CoreX %s"
 msgstr "جارٍ تثبيت CoreX %s"
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Releases/ReleaseRun.js
-msgid "Keep this page open until it says the release is installed. If it is closed, open Releases again to go on from where it stopped."
-msgstr "أبقِ هذه الصفحة مفتوحة إلى أن تُظهر أن الإصدار قد ثُبّت. وإذا أُغلقت، فافتح الإصدارات مرة أخرى للمتابعة من حيث توقف."
+msgid "Keep this page open until it says the release is installed. If it is closed, open Updates again to go on from where it stopped."
+msgstr "أبقِ هذه الصفحة مفتوحة إلى أن تُظهر أن الإصدار قد ثُبّت. وإذا أُغلقت، فافتح «التحديثات» مرة أخرى للمتابعة من حيث توقف."
 
 #: plugins/corex-config/src/Releases/ReleaseRun.js
 msgid "This step"
@@ -13636,9 +13707,10 @@ msgstr "لا يوجد على هذه الاستضافة ما يمنع تثبيت 
 msgid "A release cannot be installed on this host yet:"
 msgstr "لا يمكن تثبيت إصدار على هذه الاستضافة بعد:"
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Releases/ReleasesApp.js
-msgid "Releases replaces the site’s code. It does not back the site up: a backup plugin or the host’s backups are what restore a broken site."
-msgstr "تستبدل شاشة الإصدارات شيفرة الموقع. ولا تنشئ نسخة احتياطية منه: فإضافة النسخ الاحتياطي أو النسخ الاحتياطية لدى الاستضافة هي ما يستعيد الموقع المعطّل."
+msgid "Installing a release replaces the site’s code. It does not back the site up: a backup plugin or the host’s backups are what restore a broken site."
+msgstr "تثبيت إصدار يستبدل شيفرة الموقع. ولا ينشئ نسخة احتياطية منه: فإضافة النسخ الاحتياطي أو النسخ الاحتياطية لدى الاستضافة هي ما يستعيد الموقع المعطّل."
 
 #: plugins/corex-config/src/Releases/ReleasesApp.js
 msgid "A release unpacked for an installation that is no longer in progress:"
@@ -14810,9 +14882,10 @@ msgstr[3] "لم يُحذف %d: تعذّرت إزالة ملف رُفع معها�
 msgstr[4] "لم يُحذف %d: تعذّرت إزالة ملف رُفع معها، أو لم تعد في سلة المهملات."
 msgstr[5] "لم يُحذف %d: تعذّرت إزالة ملف رُفع معها، أو لم تعد في سلة المهملات."
 
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Submissions/inbox.js
-msgid "Deleting a submission for good needs a permission you do not have. An administrator can grant it under Access & Abilities, or delete it for you."
-msgstr "يتطلب الحذف النهائي لإرسال صلاحية لا تملكها. يمكن للمسؤول منحها من «الوصول والصلاحيات»، أو حذفه نيابةً عنك."
+msgid "Deleting a submission for good needs a permission you do not have. An administrator can grant it on the Access screen, or delete it for you."
+msgstr "يتطلب الحذف النهائي لإرسال صلاحية لا تملكها. يمكن للمسؤول منحها من شاشة الصلاحيات، أو حذفه نيابةً عنك."
 
 #. translators: %d: number of days.
 #: plugins/corex-config/src/Submissions/inbox.js
@@ -18401,12 +18474,10 @@ msgstr[5] "انتهت %s عملية تصدير"
 msgid "An email template could not be drawn"
 msgstr "تعذّر رسم قالب بريد"
 
-
-# Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
-#. translators: 1: an Email Studio template's slug. 2: why it could not be drawn.
-#: plugins/corex-config/src/Notifications/Producers/EmailDesignFailureNotificationProducer.php:99
-msgid "The Email Studio template %1$s could not be drawn, so the site's own email was sent in its place. %2$s"
-msgstr "تعذّر رسم قالب استوديو البريد %1$s، فأُرسلت رسالة الموقع الأصلية بدلًا منه. %2$s"
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Notifications/Producers/EmailDesignFailureNotificationProducer.php
+msgid "The email template %1$s could not be drawn, so the site's own email was sent in its place. %2$s"
+msgstr "تعذّر رسم قالب البريد %1$s، فأُرسلت رسالة الموقع الأصلية بدلًا منه. %2$s"
 
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
@@ -18477,11 +18548,10 @@ msgstr[3] "%s نماذج"
 msgstr[4] "%s نموذجًا"
 msgstr[5] "%s نموذج"
 
-
-# Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
-#: plugins/corex-config/src/Overview/Cards/FormsCard.php:75
-msgid "Submission numbers are shown to people who may open the Submissions inbox."
-msgstr "تُعرض أعداد الإرسالات لمن يحق لهم فتح صندوق وارد الإرسالات."
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/FormsCard.php
+msgid "Submission numbers are shown to people who may open the Inbox."
+msgstr "تُعرض أعداد الإرسالات لمن يحق لهم فتح شاشة الوارد."
 
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
@@ -19170,11 +19240,10 @@ msgstr "نسخ WebP من الصور المرفوعة، وتحويل الصور �
 msgid "Corex Media"
 msgstr "Corex Media"
 
-
-# Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
-#: plugins/corex-config/src/Settings/SettingsPages.php:109
-msgid "The keys Insights uses for performance checks and the security scan."
-msgstr "المفاتيح التي تستخدمها التحليلات لفحوص الأداء وفحص الأمان."
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "The keys the Performance screen uses for its checks and the security scan."
+msgstr "المفاتيح التي تستخدمها شاشة الأداء لفحوصها وفحص الأمان."
 
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
@@ -19195,11 +19264,10 @@ msgstr "متقدم"
 msgid "Facts about this server and WordPress, for whoever supports the site."
 msgstr "حقائق عن هذا الخادم وWordPress، لمن يتولى دعم الموقع."
 
-
-# Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
-#: plugins/corex-config/src/Settings/SettingsRegistry.php:32
-msgid "Used across the site chrome, footer, and the Setup Wizard brand step."
-msgstr "يُستخدم في إطار الموقع وتذييله وخطوة الهوية في معالج الإعداد."
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Used across the site chrome, footer, and the brand step of Setup."
+msgstr "يُستخدم في إطار الموقع وتذييله وخطوة الهوية في الإعداد الأولي."
 
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
@@ -19708,10 +19776,10 @@ msgid "Take personal data out of the site in an exported file."
 msgstr "إخراج البيانات الشخصية من الموقع في ملف مُصدَّر."
 
 
-# Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-core/src/Access/AbilityNames.php:112
-msgid "Manage Email Studio"
-msgstr "إدارة استوديو البريد"
+msgid "Manage email"
+msgstr "إدارة البريد"
 
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
@@ -19720,10 +19788,10 @@ msgid "Configure, test, and inspect CoreX email."
 msgstr "ضبط بريد CoreX واختباره وفحصه."
 
 
-# Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-core/src/Access/AbilityNames.php:116
-msgid "Manage Blog Pro"
-msgstr "إدارة المدونة الاحترافية"
+msgid "Manage the blog"
+msgstr "إدارة المدونة"
 
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
@@ -19732,10 +19800,10 @@ msgid "Configure editorial and analytics workflows."
 msgstr "ضبط سير عمل التحرير والتحليلات."
 
 
-# Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-core/src/Access/AbilityNames.php:120
-msgid "Manage operations and security"
-msgstr "إدارة التشغيل والأمان"
+msgid "Manage security and mode"
+msgstr "إدارة الأمان والوضع"
 
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
@@ -19744,10 +19812,10 @@ msgid "Configure operating modes, security, and recovery."
 msgstr "ضبط أوضاع التشغيل والأمان والاسترداد."
 
 
-# Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-core/src/Access/AbilityNames.php:124
-msgid "Install releases"
-msgstr "تثبيت الإصدارات"
+msgid "Install updates"
+msgstr "تثبيت التحديثات"
 
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
@@ -19809,11 +19877,10 @@ msgstr "ضبط إعدادات منتج CoreX."
 msgid "See CoreX screens without changing them"
 msgstr "عرض شاشات CoreX دون تغييرها"
 
-
-# Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
-#: plugins/corex-core/src/Access/AbilityNames.php:145
-msgid "Open Overview, Settings and Insights read-only."
-msgstr "فتح النظرة العامة والإعدادات والتحليلات للقراءة فقط."
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Access/AbilityNames.php
+msgid "Open Overview, Settings and Performance read-only."
+msgstr "فتح النظرة العامة والإعدادات والأداء للقراءة فقط."
 
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
@@ -19822,12 +19889,10 @@ msgstr "فتح النظرة العامة والإعدادات والتحليلا
 msgid "You can read this screen but not change it. Changes need “%s”, which only site administrators hold: it cannot be given to a role or requested."
 msgstr "يمكنك قراءة هذه الشاشة لكن لا يمكنك تغييرها. تحتاج التغييرات إلى «%s»، ولا يملكها إلا مسؤولو الموقع: لا يمكن منحها لدور ولا طلبها."
 
-
-# Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
-#. translators: %s: the name of the CoreX ability that makes changes, e.g. "Manage settings".
-#: plugins/corex-core/src/Admin/AdminPage.php:154
-msgid "You can read this screen but not change it. Changes need “%s”, which site administrators hold and an owner can give in Access & Abilities."
-msgstr "يمكنك قراءة هذه الشاشة لكن لا يمكنك تغييرها. تحتاج التغييرات إلى «%s»، ويملكها مسؤولو الموقع ويستطيع المالك منحها في الوصول والصلاحيات."
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/AdminPage.php
+msgid "You can read this screen but not change it. Changes need “%s”, which site administrators hold and an owner can give on the Access screen."
+msgstr "يمكنك قراءة هذه الشاشة لكن لا يمكنك تغييرها. تحتاج التغييرات إلى «%s»، ويملكها مسؤولو الموقع ويستطيع المالك منحها في شاشة الصلاحيات."
 
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
@@ -20983,11 +21048,10 @@ msgstr "يستخدم هذا القالب %s، ولا يوفرها هذا الن�
 msgid "Send it without them"
 msgstr "إرسالها دونها"
 
-
-# Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
-#: plugins/corex-config/src/Forms/tabs/EmailsTab.js:157
-msgid "Bind stored Email Studio templates and choose who each email goes to."
-msgstr "اربط قوالب استوديو البريد المخزّنة واختر من تذهب إليه كل رسالة."
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Forms/tabs/EmailsTab.js
+msgid "Bind the templates stored on the Email screen and choose who each email goes to."
+msgstr "اربط القوالب المخزّنة في شاشة البريد واختر من تذهب إليه كل رسالة."
 
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
@@ -21411,28 +21475,25 @@ msgstr "غيّر %1$s الوضع إلى %2$s. لم تكن هناك إضافة ل
 msgid "Repeated login failures locked out an unknown username"
 msgstr "أدّت محاولات تسجيل دخول فاشلة متكررة إلى حظر اسم مستخدم غير معروف"
 
-# Drafted 2026-11-15 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
-#: plugins/corex-config/src/Notifications/Lockouts/LoginLockoutNotice.php:124
-msgid "Review the attempts in Operations & Security."
-msgstr "راجع المحاولات في التشغيل والأمان."
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Notifications/Lockouts/LoginLockoutNotice.php
+msgid "Review the attempts in Security & mode."
+msgstr "راجع المحاولات في الأمان والوضع."
 
-# Drafted 2026-11-15 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
-#. translators: %s: a short fingerprint of the network the attempts came from, never its address.
-#: plugins/corex-config/src/Notifications/Lockouts/LoginLockoutNotice.php:129
-msgid "The attempts came from the network with fingerprint %s. Review them in Operations & Security."
-msgstr "جاءت المحاولات من الشبكة ذات البصمة %s. راجعها في التشغيل والأمان."
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Notifications/Lockouts/LoginLockoutNotice.php
+msgid "The attempts came from the network with fingerprint %s. Review them in Security & mode."
+msgstr "جاءت المحاولات من الشبكة ذات البصمة %s. راجعها في الأمان والوضع."
 
-# Drafted 2026-11-15 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
-#. translators: %s: a short fingerprint of the username that was typed, never the username.
-#: plugins/corex-config/src/Notifications/Lockouts/LoginLockoutNotice.php:139
-msgid "Username fingerprint %s. Review the attempts in Operations & Security."
-msgstr "بصمة اسم المستخدم %s. راجع المحاولات في التشغيل والأمان."
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Notifications/Lockouts/LoginLockoutNotice.php
+msgid "Username fingerprint %s. Review the attempts in Security & mode."
+msgstr "بصمة اسم المستخدم %s. راجع المحاولات في الأمان والوضع."
 
-# Drafted 2026-11-15 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
-#. translators: 1: a short fingerprint of the username that was typed, never the username. 2: a short fingerprint of the network the attempts came from, never its address.
-#: plugins/corex-config/src/Notifications/Lockouts/LoginLockoutNotice.php:146
-msgid "Username fingerprint %1$s, from the network with fingerprint %2$s. Review the attempts in Operations & Security."
-msgstr "بصمة اسم المستخدم %1$s، من الشبكة ذات البصمة %2$s. راجع المحاولات في التشغيل والأمان."
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Notifications/Lockouts/LoginLockoutNotice.php
+msgid "Username fingerprint %1$s, from the network with fingerprint %2$s. Review the attempts in Security & mode."
+msgstr "بصمة اسم المستخدم %1$s، من الشبكة ذات البصمة %2$s. راجع المحاولات في الأمان والوضع."
 
 # Drafted 2026-11-15 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Operations/OperationsMode.php:120
@@ -22951,10 +23012,10 @@ msgstr "لا يُرسَل بريد CoreX نفسه"
 msgid "Refused, nothing is sent"
 msgstr "يُرفض ولا يُرسَل شيء"
 
-# Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Operations/ModeGuardrails.php
-msgid "Kept in Email Studio, nothing is sent"
-msgstr "يُحفظ في استوديو البريد ولا يُرسَل شيء"
+msgid "Kept on the Email screen, nothing is sent"
+msgstr "يُحفظ في شاشة البريد ولا يُرسَل شيء"
 
 # Drafted 2026-12-22 (spec 124 slice 8); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Operations/ModeGuardrails.php
@@ -23540,6 +23601,166 @@ msgstr "أُزيل هذا الوقت بينما كانت الصفحة مفتوح
 #: plugins/corex-config/src/VisitorMessages/VisitorMessagesService.php
 msgid "This time was changed while you had the page open. It is now %s. Save again to replace it."
 msgstr "تغيّر هذا الوقت بينما كانت الصفحة مفتوحة لديك. هو الآن %s. احفظ من جديد لاستبداله."
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Overview"
+msgstr "نظرة عامة"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+#: plugins/corex-config/src/Submissions/index.js
+msgctxt "CoreX menu"
+msgid "Inbox"
+msgstr "الوارد"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Forms & Flows"
+msgstr "النماذج والمسارات"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+#: plugins/corex-config/src/Email/components/LogsPanel.js
+msgctxt "CoreX menu"
+msgid "Email"
+msgstr "البريد"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Data"
+msgstr "البيانات"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Blog"
+msgstr "المدونة"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Assistant"
+msgstr "المساعد"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Performance"
+msgstr "الأداء"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Notifications"
+msgstr "الإشعارات"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Security & mode"
+msgstr "الأمان والوضع"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Updates"
+msgstr "التحديثات"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Setup"
+msgstr "الإعداد الأولي"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Add-ons"
+msgstr "الإضافات"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Access"
+msgstr "الصلاحيات"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Settings"
+msgstr "الإعدادات"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Guides"
+msgstr "الأدلة"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Work"
+msgstr "العمل"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Insights"
+msgstr "المؤشرات"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Site"
+msgstr "الموقع"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Account"
+msgstr "الحساب"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "More"
+msgstr "المزيد"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/Rail.php
+msgid "Close the CoreX menu"
+msgstr "إغلاق قائمة CoreX"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/TopBar.php
+msgid "Open the CoreX menu"
+msgstr "فتح قائمة CoreX"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/TopBar.php
+msgid "Site mode: "
+msgstr "وضع الموقع: "
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/AdminPage.php
+msgid "Skip to content"
+msgstr "تخطَّ إلى المحتوى"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/Rail.php
+#: plugins/corex-config/src/admin/notifications/unreadCount.js
+msgid ", %s unread"
+msgid_plural ", %s unread"
+msgstr[0] "، %s غير مقروء"
+msgstr[1] "، %s غير مقروء"
+msgstr[2] "، %s غير مقروء"
+msgstr[3] "، %s غير مقروء"
+msgstr[4] "، %s غير مقروء"
+msgstr[5] "، %s غير مقروء"
 
 # Drafted 2026-12-23 (spec 124 slice 11); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Insights/InsightWidgets.php

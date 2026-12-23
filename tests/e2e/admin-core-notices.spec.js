@@ -45,22 +45,27 @@ const fixtureNoticesIn = ( printed ) =>
 		.filter( ( name ) => FIXTURE_NOTICES.includes( name ) );
 
 /**
- * The space above each thing in the region when it is spaced as the shell spaces it: one gutter
- * under the page header, then 12px between one and the next.
+ * The space above each thing in the region when it is spaced as the shell spaces it: the gap between
+ * two parts of a page under the page header, then 12px between one and the next.
  *
- * @param {number} gutter The shell's gutter at this width.
- * @param {number} count  How many things are in the region.
+ * @param {number} count How many things are in the region.
+ * @param {number} gap   Between two parts of a page at this width.
  * @return {number[]} The expected space above each.
  */
-const stackedUnder = ( gutter, count ) => [
-	gutter,
+const stackedUnderHeader = ( count, gap = PART_GAP ) => [
+	gap,
 	...Array( Math.max( count - 1, 0 ) ).fill( 12 ),
 ];
 
-/** The shell's one-column layout starts here, and its gutters go from 32px to 24px. */
+/** Between two parts of a page (spec 133's boards): heading, notices, content. 16px on a phone. */
+const PART_GAP = 20;
+
+/** The phone's frame starts here, and the space at the page's sides goes from 24px to 16px. */
 const NARROW = 782;
 
-const gutterAt = ( width ) => ( width > NARROW ? 32 : 24 );
+const sideAt = ( width ) => ( width > NARROW ? 24 : 16 );
+
+const partGapAt = ( width ) => ( width > NARROW ? PART_GAP : 16 );
 
 /**
  * Open a CoreX screen with the update check answered by the fixture.
@@ -217,19 +222,19 @@ test.describe( 'with a core update pending', () => {
 				`${ slug } notices in the region`
 			).toEqual( FIXTURE_NOTICES );
 
-			// Directly under the page header, and the content follows without a second gutter.
+			// Directly under the page header, and the content follows one gap down.
 			expect(
 				layout.printed.map( ( item ) => item.gapAbove ),
 				`${ slug } space above each thing in the region`
-			).toEqual( stackedUnder( 32, layout.printed.length ) );
+			).toEqual( stackedUnderHeader( layout.printed.length ) );
 			expect(
 				layout.lastNoticeToContent,
 				`${ slug } space between the notices and the content area`
-			).toBeCloseTo( 0, 0 );
+			).toBeCloseTo( PART_GAP, 0 );
 			expect(
 				layout.contentPaddingTop,
 				`${ slug } content padding under the notices`
-			).toBeCloseTo( 24, 0 );
+			).toBe( 0 );
 		}
 	} );
 
@@ -240,7 +245,8 @@ test.describe( 'with a core update pending', () => {
 			} ) => {
 				for ( const width of [ 375, 768, 1024, 1440 ] ) {
 					const where = `${ theme } ${ direction } ${ width }px`;
-					const gutter = gutterAt( width );
+					const side = sideAt( width );
+					const gap = partGapAt( width );
 
 					await page.setViewportSize( { width, height: 900 } );
 					await openWith( page, 'corex-addons', 'pending' );
@@ -257,16 +263,18 @@ test.describe( 'with a core update pending', () => {
 						`notices: ${ where }`
 					).toEqual( FIXTURE_NOTICES );
 
-					// One gutter above, 12px between, and 24px to the first block: the distance
+					// One gap above, 12px between, and one gap to the first block: the distance
 					// between any two blocks on a CoreX screen.
 					expect(
 						layout.printed.map( ( item ) => item.gapAbove ),
 						`space above each thing in the region: ${ where }`
-					).toEqual( stackedUnder( gutter, layout.printed.length ) );
+					).toEqual(
+						stackedUnderHeader( layout.printed.length, gap )
+					);
 					expect(
 						layout.lastNoticeToFirstBlock,
 						`space under the last notice: ${ where }`
-					).toBeCloseTo( 24, 0 );
+					).toBeCloseTo( gap, 0 );
 
 					for ( const notice of layout.printed ) {
 						const which = `${ notice.name }: ${ where }`;
@@ -275,9 +283,9 @@ test.describe( 'with a core update pending', () => {
 						expect(
 							notice.fromStart,
 							`start edge of ${ which }`
-						).toBe( gutter );
+						).toBe( side );
 						expect( notice.fromEnd, `end edge of ${ which }` ).toBe(
-							gutter
+							side
 						);
 
 						if ( ! notice.isNotice ) {
@@ -411,14 +419,14 @@ test.describe( 'with a core update pending', () => {
 		}
 	}
 
-	test( 'the update link is the next stop after the page header, and shows where focus is', async ( {
+	test( 'the update link is the next stop after the top bar, and shows where focus is', async ( {
 		page,
 	} ) => {
 		await openWith( page, 'corex-addons', 'pending' );
 
-		// From the last control in the page header, one Tab.
+		// From the bell, the last control before the page's own (this screen's heading has none), one Tab.
 		await page
-			.locator( '.corex-admin__header' )
+			.locator( '.corex-admin__bar' )
 			.locator( 'a, button' )
 			.last()
 			.focus();
@@ -449,9 +457,9 @@ test.describe( 'with a core update pending', () => {
 		await expect( page.locator( NAG ) ).toBeVisible();
 		expect( layout.printed ).toHaveLength( before.printed.length - 1 );
 		expect( layout.printed.map( ( item ) => item.gapAbove ) ).toEqual(
-			stackedUnder( 32, layout.printed.length )
+			stackedUnderHeader( layout.printed.length )
 		);
-		expect( layout.lastNoticeToFirstBlock ).toBeCloseTo( 24, 0 );
+		expect( layout.lastNoticeToFirstBlock ).toBeCloseTo( PART_GAP, 0 );
 	} );
 } );
 
@@ -473,10 +481,10 @@ test.describe( 'with nothing for WordPress to say', () => {
 		const layout = await measure( page );
 
 		// The page is laid out as it was before the region existed: the content area starts at
-		// the page header and its first block is one gutter down.
+		// the page header and its first block is one gap down.
 		expect( layout.belowBar ).toBeLessThanOrEqual( 1 );
 		expect( layout.regionHeight ).toBe( 0 );
-		expect( layout.headerToContent ).toBe( 0 );
-		expect( layout.headerToFirstBlock ).toBeCloseTo( 32, 0 );
+		expect( layout.headerToContent ).toBe( PART_GAP );
+		expect( layout.headerToFirstBlock ).toBeCloseTo( PART_GAP, 0 );
 	} );
 } );

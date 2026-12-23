@@ -6,7 +6,7 @@ description: Give a client site its own colours, logo and footer in the emails C
 Every email CoreX draws is in one frame, its standard email design: the site's logo or name, the
 message on a card, and a footer naming the site, saying why the person receives the email and
 linking to what the email needs (the site's privacy page, a newsletter's unsubscribe link). A
-reply from **Submissions**, a form notification, a newsletter email, an Email Studio template and
+reply from the **Inbox**, a form notification, a newsletter email, an Email Studio template and
 an account email all wear it. A client site can change what the frame is drawn from, or replace
 the design, **without editing a framework file**. A CoreX update does not undo either.
 
@@ -147,7 +147,7 @@ colours for a client that asks for them.
 
 ### Seeing it
 
-On a development site a reply is kept in **CoreX → Email Studio** and delivered to nobody:
+On a development site a reply is kept in **CoreX → Email** and delivered to nobody:
 send one from a submission and open the capture.
 
 ## The plain-text version

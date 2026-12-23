@@ -73,7 +73,7 @@ final class SubmissionAssignedNotificationProducer implements NotificationProduc
             messageKey: 'notifications.submission.assigned.body',
             rendered: [
                 'title' => __('A submission needs your reply', 'corex'),
-                'body'  => __('It was assigned to you in the Submission Inbox.', 'corex'),
+                'body'  => __('It was assigned to you in the Inbox.', 'corex'),
             ],
             dedupKey: 'submission.assigned:' . $event->submissionId . ':' . $event->assigneeKey,
             recipient: NotificationRecipient::forUser((int) $event->assigneeKey),

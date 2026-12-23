@@ -39,11 +39,11 @@ function integrationRows(array $facts): array
 
 it('lists PageSpeed, the captcha, transactional email and login protection', function () {
     expect(array_keys(integrationRows(stateFacts())))
-        ->toBe(['Insights / PageSpeed', 'Captcha', 'Transactional email', 'Login protection']);
+        ->toBe(['Performance / PageSpeed', 'Captcha', 'Transactional email', 'Login protection']);
 });
 
 it('says what the PageSpeed row is, in the words of what is so', function (bool $key, ?array $latest, string $note, string $tone) {
-    $row = integrationRows(stateFacts(['insights' => ['key' => $key, 'latest' => $latest]]))['Insights / PageSpeed'];
+    $row = integrationRows(stateFacts(['insights' => ['key' => $key, 'latest' => $latest]]))['Performance / PageSpeed'];
 
     expect($row['note'])->toBe($note)
         ->and($row['tone'])->toBe($tone);
@@ -78,7 +78,7 @@ it('spec 124 FR-013: says login protection as one sentence with its tone', funct
 it('says "Could not check" for a fact that could not be read, never a success', function () {
     $rows = integrationRows(stateFacts(['insights' => null, 'captcha' => null, 'login' => LoginProtectionSummary::unreadable()]));
 
-    foreach (['Insights / PageSpeed', 'Captcha', 'Login protection'] as $label) {
+    foreach (['Performance / PageSpeed', 'Captcha', 'Login protection'] as $label) {
         expect($rows[$label]['note'])->toBe('Could not check')
             ->and($rows[$label]['tone'])->toBe(OverviewModel::TONE_WARNING);
     }

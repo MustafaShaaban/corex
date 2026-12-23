@@ -10,17 +10,17 @@ surface labels the exact current limitation and provides the safest available pa
 
 ## New admin screens
 
-All screens live under the **COREX FRAMEWORK** menu, are gated by the shared `AdminGuard` (capability + nonce for
+All screens live under the **CoreX** menu, are gated by the shared `AdminGuard` (capability + nonce for
 any write), and use the scoped `--corex-admin-*` adapter (no global wp-admin restyle).
 
 | Screen | Page slug | What it shows (real data only) |
 |---|---|---|
 | Overview summary | `corex-settings` | An "At a glance" strip: environment/mode badge (`wp_get_environment_type()`), add-on active/total, form submissions (honest "not available" when the source is off), media delivery, a readiness pointer, and a docs link. |
 | Forms & Flows | `corex-forms` | A persisted visual flow builder with draft/published versions, field/rule/action registries, routing, Email Studio bindings, success states, preview/test mode, and supported front-end flow blocks. |
-| Submissions | `corex-submissions` | The permission-scoped Inbox for real flow submissions: filters, detail pane, status/read/assignment, notes, timeline, related email actions, bulk previews, retention, and audited exports. |
-| Data Models | `corex-data-models` | The actor-scoped `DataRegistry` catalog and records plus adapter-backed CSV dry-run/commit, rejected-row reports, CSV/XLSX export history, and provider-declared migration apply/rollback. Unsupported actions are omitted. |
-| Operations & Security | `corex-operations-security` | The real environment plus real WordPress hardening checks (HTTPS, `DISALLOW_FILE_EDIT`, debug-display hidden, no default "admin"). Operations-mode switching and login protection (three switches, limits, lockouts with Release) work from this screen. CoreX never renames WordPress core files. |
-| Email Studio | `corex-email-studio` | A functional studio for persisted templates, layouts, partials, variables, routing, desktop/mobile/RTL previews, plain text, environment-aware test sends, delivery logs, health checks, and resend lineage. |
+| Inbox | `corex-submissions` | The permission-scoped Inbox for real flow submissions: filters, detail pane, status/read/assignment, notes, timeline, related email actions, bulk previews, retention, and audited exports. |
+| Data | `corex-data-models` | The actor-scoped `DataRegistry` catalog and records plus adapter-backed CSV dry-run/commit, rejected-row reports, CSV/XLSX export history, and provider-declared migration apply/rollback. Unsupported actions are omitted. |
+| Security & mode | `corex-operations-security` | The real environment plus real WordPress hardening checks (HTTPS, `DISALLOW_FILE_EDIT`, debug-display hidden, no default "admin"). Operations-mode switching and login protection (three switches, limits, lockouts with Release) work from this screen. CoreX never renames WordPress core files. |
+| Email | `corex-email-studio` | A functional studio for persisted templates, layouts, partials, variables, routing, desktop/mobile/RTL previews, plain text, environment-aware test sends, delivery logs, health checks, and resend lineage. |
 
 Each screen loads its own stylesheet only on its own hook (Principle VI), conveys status by text + tone (never
 colour alone), and uses logical CSS for RTL, dark, and light.

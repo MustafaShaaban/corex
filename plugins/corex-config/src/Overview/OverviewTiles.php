@@ -98,7 +98,7 @@ final class OverviewTiles
             __('Environment', 'corex'),
             'settings',
             'admin.php?page=corex-operations-security&tab=environment',
-            __('Open Operations & Security', 'corex'),
+            __('Open Security & mode', 'corex'),
         );
 
         if ($environment === null) {

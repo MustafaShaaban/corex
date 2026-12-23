@@ -3,7 +3,7 @@
  *
  * Overview projects real state (readiness, live recent-activity, real Forms/Flows and data
  * counts). Add-ons lists real packages with truthful summary counts. Every registered CoreX
- * route highlights exactly one rail item (with aria-current) and shows the matching breadcrumb.
+ * route highlights exactly one rail item (with aria-current) and shows that one name.
  */
 
 const { test, expect } = require( '@playwright/test' );
@@ -15,7 +15,7 @@ test( 'Overview projects real readiness, activity, and command-center counts', a
 	const errors = collectConsoleErrors( page );
 	await page.goto( '/wp-admin/admin.php?page=corex-settings' );
 	await expect(
-		page.getByRole( 'heading', { name: 'CoreX Overview' } )
+		page.getByRole( 'heading', { name: 'Overview', level: 1 } )
 	).toBeVisible();
 
 	// Real projections — no fabricated placeholders.
@@ -66,7 +66,7 @@ test( 'Add-ons lists real packages with truthful summary counts', async ( {
 	const errors = collectConsoleErrors( page );
 	await page.goto( '/wp-admin/admin.php?page=corex-addons' );
 	await expect(
-		page.getByRole( 'heading', { name: 'CoreX Add-ons' } )
+		page.getByRole( 'heading', { name: 'Add-ons', level: 1 } )
 	).toBeVisible();
 
 	await expect( page.locator( '.corex-addon-card' ).first() ).toBeVisible();
@@ -77,10 +77,10 @@ test( 'Add-ons lists real packages with truthful summary counts', async ( {
 	expect( errors, `console errors:\n${ errors.join( '\n' ) }` ).toEqual( [] );
 } );
 
-test( 'every CoreX route highlights the correct rail item and breadcrumb', async ( {
+test( 'every CoreX route highlights the correct rail item under its own name', async ( {
 	page,
 } ) => {
-	for ( const [ slug, label ] of ROUTES ) {
+	for ( const [ slug, name ] of ROUTES ) {
 		await page.goto( `/wp-admin/admin.php?page=${ slug }` );
 		const active = page.locator( '.corex-admin__nav-item.is-active' );
 		await expect( active, `${ slug } active rail item` ).toHaveCount( 1 );
@@ -95,10 +95,16 @@ test( 'every CoreX route highlights the correct rail item and breadcrumb', async
 		} else {
 			await expect( active ).toHaveAttribute( 'aria-current', 'page' );
 		}
-		await expect( active ).toContainText( label );
-		await expect(
-			page.locator( '.corex-admin__eyebrow' ).first()
-		).toContainText( label );
+		await expect( active ).toContainText( name );
+		// FR-017: the heading and the browser tab say the same one name. Settings' heading is the
+		// name of its page that is open.
+		if ( ( await pages.count() ) === 0 ) {
+			await expect(
+				page.locator( '#corex-page-title' ),
+				`${ slug } heading`
+			).toHaveText( name );
+		}
+		expect( await page.title(), `${ slug } tab title` ).toContain( name );
 	}
 } );
 

@@ -80,7 +80,7 @@ test( 'the setup wizard loads and offers a real kit', async ( { page } ) => {
 	// apply flow is exercised by setup-settings-insights.spec.js; this smoke just confirms the
 	// wizard surface loads and offers a real kit to choose.
 	await expect(
-		page.getByRole( 'heading', { name: 'CoreX Setup Wizard' } )
+		page.getByRole( 'heading', { name: 'Setup', level: 1 } )
 	).toBeVisible();
 	await expect( page.locator( '.corex-setup__step' ) ).toHaveCount( 9 );
 

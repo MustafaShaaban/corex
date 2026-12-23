@@ -40,7 +40,7 @@ files and patterns it points at.
 
 ## Setup wizard
 
-A **Setup Wizard** submenu (under the Corex menu) runs a guided **nine-step flow** (Welcome, Brand,
+The **CoreX → Setup** screen runs a guided **nine-step flow** (Welcome, Brand,
 Choose a kit, Demo content, Review plan, Backup, Apply, Launch, Done). The JS wizard
 mounts over the server-rendered flow (which stays as the no-JS fallback) and consumes the cap+nonce
 gated REST surface `GET/POST corex/v1/setup/state|plan|apply`. It is composed from pure, unit-tested

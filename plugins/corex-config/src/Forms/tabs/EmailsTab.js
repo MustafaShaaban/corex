@@ -155,7 +155,7 @@ export function EmailsTab( {
 			<h2>{ __( 'Email bindings', 'corex' ) }</h2>
 			<p>
 				{ __(
-					'Bind stored Email Studio templates and choose who each email goes to.',
+					'Bind the templates stored on the Email screen and choose who each email goes to.',
 					'corex'
 				) }
 			</p>
@@ -198,11 +198,9 @@ export function EmailsTab( {
 							{ __( 'Enabled', 'corex' ) }
 						</label>
 						<div className="corex-field">
-							<span>
-								{ __( 'Email Studio template', 'corex' ) }
-							</span>
+							<span>{ __( 'Email template', 'corex' ) }</span>
 							<CorexSelect
-								label={ __( 'Email Studio template', 'corex' ) }
+								label={ __( 'Email template', 'corex' ) }
 								value={ String( binding.template_id || '' ) }
 								options={ [
 									{
@@ -328,7 +326,7 @@ export function EmailsTab( {
 			{ templates.length === 0 ? (
 				<p>
 					{ __(
-						'Create and activate an Email Studio template before enabling a binding.',
+						'Create and activate a template on the Email screen before enabling a binding.',
 						'corex'
 					) }
 				</p>
