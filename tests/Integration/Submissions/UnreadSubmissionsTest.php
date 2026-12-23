@@ -56,3 +56,38 @@ it('counts what the inbox lists as unread', function (SubmissionAccessScope $sco
     'a member with flow submissions only' => [fn () => new SubmissionAccessScope(987654, false, ['cx-unread-team'], flowsOnly: true), 1],
     'somebody else' => [fn () => new SubmissionAccessScope(987654, false, ['cx-other-team']), 0],
 ]);
+
+it('finds a submission with no status among the new and the open ones', function (string $status, array $expected) {
+    $form = 'cx-unread-status';
+    foreach (['none' => [], 'new' => ['new'], 'in progress' => ['in_progress'], 'closed' => ['closed']] as $held) {
+        ($this->store)(['corex_form_slug' => $form] + ($held === [] ? [] : ['corex_submission_status' => $held[0]]));
+    }
+
+    $page = $this->reader->queryInbox(
+        SubmissionInboxQuery::from(['flow' => 'slug:' . $form, 'status' => $status]),
+        new SubmissionAccessScope(1, true),
+    );
+
+    expect(array_map(fn (array $item): int => array_search($item['id'], $this->stored, true), $page['items']))
+        ->toEqualCanonicalizing($expected);
+})->with([
+    'new' => ['new', [0, 1]],
+    'open' => ['open', [0, 1, 2]],
+    'in progress' => ['in_progress', [2]],
+]);
+
+// With 500 submissions of a form defined in code the open ones were not counted in twelve seconds:
+// each "absent, or this value" was a join of a submission with every field it has.
+it('joins no submission with all of its fields', function () {
+    $asked = '';
+    $record = function (string $sql) use (&$asked): string {
+        $asked = $sql;
+
+        return $sql;
+    };
+    add_filter('posts_request', $record);
+    $this->reader->queryInbox(SubmissionInboxQuery::from(['status' => 'open', 'unread' => '1']), new SubmissionAccessScope(1, true));
+    remove_filter('posts_request', $record);
+
+    expect($asked)->toContain('NOT EXISTS')->not->toContain('JOIN');
+});
