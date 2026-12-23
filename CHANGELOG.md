@@ -330,7 +330,7 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   never lists more than a visitor sees.
 - **"Replace with a Query Loop"** in the toolbar of `corex/posts` and `corex/projects` writes a Query Loop with the same
   records, count and look (spec 149, FR-007). The block's stylesheet loads where such a loop is, and nowhere else.
-- **Figures count up** (spec 149 slice 5, part of gap G-012; FR-040 to FR-046; design 149-D3; DECISIONS #727, #827).
+- **Figures count up** (spec 149 slice 5, part of gap G-012; FR-040 to FR-046; design 149-D3; DECISIONS #727, #828).
   `corex/stat` has a setting, "Count up", off by default: the value counts from zero in 1.2 seconds, once, when half of it
   has come into view, and keeps its prefix, suffix, decimals, grouping and digits, Latin or Arabic-Indic. The page holds the final
   value from the first byte to the last, which is what a screen reader, a copy and a search get; nothing around a figure

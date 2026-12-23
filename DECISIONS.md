@@ -25300,7 +25300,7 @@ come back with every update. A flag on `make:site` that deletes them: one docume
 
 *Not chosen.* Moving the focus to the menu's button: the person is working elsewhere.
 
-## #827 -- Spec 149 slice 5: how a figure counts up
+## #828 -- Spec 149 slice 5: how a figure counts up
 
 **Date:** 2026-12-23. **Spec:** 149, slice 5 (FR-040 to FR-046), part of gap G-012, on the drawing 149-D3.
 
