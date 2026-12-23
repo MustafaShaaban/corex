@@ -330,6 +330,15 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   never lists more than a visitor sees.
 - **"Replace with a Query Loop"** in the toolbar of `corex/posts` and `corex/projects` writes a Query Loop with the same
   records, count and look (spec 149, FR-007). The block's stylesheet loads where such a loop is, and nowhere else.
+- **Figures count up** (spec 149 slice 5, part of gap G-012; FR-040 to FR-046; design 149-D3; DECISIONS #727, #828).
+  `corex/stat` has a setting, "Count up", off by default: the value counts from zero in 1.2 seconds, once, when half of it
+  has come into view, and keeps its prefix, suffix, decimals, grouping and digits, Latin or Arabic-Indic. The page holds the final
+  value from the first byte to the last, which is what a screen reader, a copy and a search get; nothing around a figure
+  moves. It does not count in view as the page opens, under reduced motion, in print, or for a value that is not clearly one
+  number. A site's own block uses the same script, by the handle `corex-count-up` and the attribute `data-corex-count-up`.
+  Three new tokens, `settings.custom.countUp.duration`, `easing` and `threshold`. A stat at the default prints the same bytes
+  as before, and the script (6.3 KB, 3.1 KB compressed) loads only on a page with a figure that counts. The new words have a first
+  Arabic draft, waiting for review.
 
 - **A client repository may leave out the assistant files** (gap G-071; DECISIONS #825). `.claude/`, `.agents/`,
   `.specify/`, the root `CLAUDE.md` and the root `AGENTS.md` join `clientMayRemove` in
@@ -814,6 +823,14 @@ brought back (DECISIONS #793 and #794).
     - **Any other site** with `corex/posts` or `corex/projects` on a page: the page looks as it did. Editors no longer
       find the two in the inserter; they use a Query Loop, or "Replace with a Query Loop" on the block. This rests on
       spec 136 slices 1, 2a, 3 and 4.
+  - **Spec 149 slice 5, figures that count up (G-012).** No saved content changes and there is no upgrade step: every stat
+    prints what it did, and the setting is off until an editor turns it on.
+    - **Muva** runs no corex-ui block: nothing changes.
+    - **Perego** has `corex-ui` off on its live site, so nothing changes.
+    - **Mizzey** is not on this line.
+    - **Any other site** can turn it on for a stat, or use the handle in a block of its own. On a theme without CoreX's
+      tokens a count takes CoreX's own values. Code that makes a `StatRenderer` itself takes it from the container: it has
+      a constructor now.
 
 Submissions: anonymizing takes the whole person out (spec 105 slice 5; DECISIONS #771).
 

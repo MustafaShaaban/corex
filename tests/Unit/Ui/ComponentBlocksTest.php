@@ -11,6 +11,7 @@ declare(strict_types=1);
 
 use Corex\Ui\Blocks\AccordionItemMarkup;
 use Corex\Ui\Blocks\AccordionRenderer;
+use Corex\Ui\Blocks\CountUp;
 use Corex\Ui\Blocks\InnerContent;
 use Corex\Ui\Blocks\PricingRenderer;
 use Corex\Ui\Blocks\StatRenderer;
@@ -28,13 +29,13 @@ beforeEach(function () {
 $block = (object) [];
 
 it('renders a stat with value and label, and nothing when both are empty', function () use ($block) {
-    $html = (new StatRenderer())->render(['value' => '98%', 'label' => 'Uptime', 'description' => 'last year'], '', $block);
+    $html = (new StatRenderer(new CountUp('', '')))->render(['value' => '98%', 'label' => 'Uptime', 'description' => 'last year'], '', $block);
 
     expect($html)->toContain('class="corex-stat"')
         ->toContain('corex-stat__value">98%')
         ->toContain('corex-stat__label">Uptime')
         ->toContain('corex-stat__desc">last year')
-        ->and((new StatRenderer())->render([], '', $block))->toBe('');
+        ->and((new StatRenderer(new CountUp('', '')))->render([], '', $block))->toBe('');
 });
 
 it('renders a testimonial as a figure/blockquote/figcaption, empty quote -> nothing', function () use ($block) {
@@ -76,7 +77,7 @@ it('falls back to a legacy newline feature string (backwards data)', function ()
 // The accordion's own tests, the old shapes included, are in AccordionRendererTest (spec 136 slice 5).
 
 it('uses no hardcoded colors or pixel sizes in any rendered markup (token-only)', function () use ($block) {
-    $markup = (new StatRenderer())->render(['value' => '1', 'label' => 'x'], '', $block)
+    $markup = (new StatRenderer(new CountUp('', '')))->render(['value' => '1', 'label' => 'x'], '', $block)
         . (new TestimonialRenderer())->render(['quote' => 'q', 'author' => 'a'], '', $block)
         . (new PricingRenderer())->render(['plan' => 'P', 'price' => '$1', 'features' => "a\nb", 'ctaText' => 'Go', 'ctaUrl' => 'https://e.com'], '', $block)
         . (new AccordionRenderer(new AccordionItemMarkup(new InnerContent()), new InnerContent()))->render(['items' => [['title' => 'T', 'content' => 'C']]], '', $block);
