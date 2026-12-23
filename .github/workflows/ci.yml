@@ -329,6 +329,10 @@ jobs:
 
       - name: Seed browser-test fixtures
         run: |
+          # A new install's admin is dark (spec 133, FR-020). These checks set the device's light or
+          # dark themselves, so the site follows it.
+          wp option update corex_brand_admin_appearance system --path=wp
+
           # /contact/ carrying the registered contact form. corex/form with no flowId or flowSlug
           # falls through to the registry form named by formSlug, which defaults to "contact".
           wp post create --path=wp --post_type=page --post_status=publish \
@@ -557,6 +561,10 @@ jobs:
       - name: Prepare the site the checks measure
         run: |
           set -euo pipefail
+          # A new install's admin is dark (spec 133, FR-020). These checks set the device's light or
+          # dark themselves, so the site follows it.
+          wp option update corex_brand_admin_appearance system --path=wp
+
           # Three stored submissions, as the browser job seeds them, so the inbox and the Data
           # screen show rows.
           for i in 1 2 3; do

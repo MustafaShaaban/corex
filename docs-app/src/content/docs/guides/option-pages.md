@@ -82,6 +82,32 @@ regrouped by it.
 The list is part of the frame CoreX draws round its screens, which an `OptionPage` has. A page you render yourself
 is listed there, but does not get the frame.
 
+## Add results to the search
+
+The search in the bar of every CoreX screen opens WordPress's command palette. The palette lists the pages of the
+menu by itself, yours included. The filter `corex_admin_search_results` adds what is inside a page:
+
+```php
+add_filter('corex_admin_search_results', static function (array $found, string $query): array {
+    if (! current_user_can('manage_options')) {
+        return $found;
+    }
+
+    foreach (acme_bookings_named($query) as $booking) {
+        $found[] = [
+            'id'    => 'acme-booking-' . $booking->id,
+            'label' => 'Bookings > ' . $booking->customer,
+            'url'   => admin_url('admin.php?page=acme-bookings&booking=' . $booking->id),
+        ];
+    }
+
+    return $found;
+}, 10, 2);
+```
+
+`$query` is what was typed, two characters or more. An entry needs all three texts, or it is left out. CoreX shows what
+the filter returns as it is, so check what the person may open, as above. Give each entry an `id` of its own.
+
 ## Read the values
 
 Field keys are ordinary `Config` dot-keys, so anywhere in your app:

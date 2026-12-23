@@ -80,8 +80,8 @@ final class AdminPage
         $above = $eyebrow === '' ? $this->rail->groupOf($section) : $eyebrow;
         $eyebrowHtml = $above === '' ? '' : '<p class="corex-admin__eyebrow">' . esc_html($above) . '</p>';
 
-        // Appearance (System/Light/Dark) is a CoreX setting surfaced through a filter so this
-        // presentation class stays decoupled from the config layer. 'system' adds no attribute
+        // Appearance (System/Light/Dark) is the person's choice, or the site's setting for whoever has
+        // not chosen (spec 133, FR-020). It is surfaced through a filter so this presentation class stays decoupled from the config layer. 'system' adds no attribute
         // and falls back to prefers-color-scheme; light/dark pin the theme explicitly.
         $appearance = (string) apply_filters('corex_admin_appearance', 'system');
         $themeAttr = in_array($appearance, ['light', 'dark'], true)
@@ -114,7 +114,7 @@ final class AdminPage
             . '<div class="corex-admin__notices">%7$s<hr class="wp-header-end" /></div>%9$s'
             . '<div class="corex-admin__content"%10$s>',
             esc_attr($section),
-            $this->rail->render($section, $subnav) . $this->bar->render(),
+            $this->rail->render($section, $subnav, $appearance) . $this->bar->render($appearance),
             $eyebrowHtml,
             esc_html($title),
             $descriptionHtml,

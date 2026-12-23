@@ -540,7 +540,9 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
             $clauses[] = $this->ownerClause($ownerType, $ownerKey);
         }
         if ($query->search !== '') {
-            $clauses[] = $this->searchClause($query->search);
+            $clauses[] = $query->senderOnly
+                ? $this->anyOf($this->senderKeys(), $query->search)
+                : $this->searchClause($query->search);
         }
         return $clauses;
     }
@@ -567,11 +569,25 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
      */
     private function searchClause(string $search): array
     {
-        $keys = ['corex_submitter_name', 'corex_submitter_email', 'corex_form_slug', 'corex_flow_label_snapshot'];
-        foreach ([...self::NAME_ANSWERS, ...self::EMAIL_ANSWERS] as $answer) {
-            $keys[] = 'corex_field_' . $answer;
-        }
+        return $this->anyOf([...$this->senderKeys(), 'corex_form_slug', 'corex_flow_label_snapshot'], $search);
+    }
 
+    /** @return list<string> */
+    private function senderKeys(): array
+    {
+        return ['corex_submitter_name', 'corex_submitter_email', ...array_map(
+            static fn (string $answer): string => 'corex_field_' . $answer,
+            [...self::NAME_ANSWERS, ...self::EMAIL_ANSWERS],
+        )];
+    }
+
+    /**
+     * @param list<string> $keys
+     *
+     * @return array<string,mixed>
+     */
+    private function anyOf(array $keys, string $search): array
+    {
         return ['relation' => 'OR', ...array_map(
             static fn (string $key): array => ['key' => $key, 'value' => $search, 'compare' => 'LIKE'],
             $keys,
