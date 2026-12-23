@@ -14,8 +14,11 @@ declare(strict_types=1);
 
 use Brain\Monkey\Functions;
 use Corex\Ui\Blocks\CarouselRenderer;
+use Corex\Ui\Blocks\CarouselRow;
 use Corex\Ui\Blocks\CarouselSlideMarkup;
+use Corex\Ui\Blocks\CarouselSources;
 use Corex\Ui\Blocks\InnerContent;
+use Corex\Ui\Blocks\LazyImages;
 use Corex\Ui\Blocks\SlideRenderer;
 
 beforeEach(function () {
@@ -24,13 +27,15 @@ beforeEach(function () {
     Functions\when('wp_kses_post')->returnArg();
     Functions\when('esc_html')->alias(fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES));
     Functions\when('esc_attr')->alias(fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES));
-    $this->renderer = new CarouselRenderer(new CarouselSlideMarkup(), new InnerContent());
+    $markup = new CarouselSlideMarkup(new LazyImages());
+    $row = new CarouselRow();
+    $this->renderer = new CarouselRenderer($markup, new InnerContent(), $row, new CarouselSources($markup, $row));
 });
 
 /** What a `corex/slide` block draws for the given content, as WordPress hands it to the carousel. */
 function corexSlide(string $content): string
 {
-    return (new SlideRenderer(new CarouselSlideMarkup(), new InnerContent()))->render([], $content, (object) []);
+    return (new SlideRenderer(new CarouselSlideMarkup(new LazyImages()), new InnerContent()))->render([], $content, (object) []);
 }
 
 /** A carousel holding slide blocks, given what they drew. */

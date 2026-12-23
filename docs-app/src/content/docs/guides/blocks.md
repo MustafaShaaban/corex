@@ -124,7 +124,7 @@ category — all server-rendered, token-only, and RTL-correct:
 | `corex/team` | A responsive grid of team members — photo, name, role, bio |
 | `corex/gallery` | A responsive image gallery from the media library, with captions |
 | `corex/tabs` | Tabs that each hold any blocks: a tab list on wide screens, an accordion or tabs on phones, every panel in order without JavaScript |
-| `corex/carousel` | A row of slides that each hold any blocks, one to six in view, moved by swipe, keyboard, arrows and dots; every slide in reach without JavaScript |
+| `corex/carousel` | A row of your own slides, which hold any blocks, of posts from the site or of pictures, one to six in view, moved by swipe, keyboard, arrows and dots; every slide in reach without JavaScript |
 | `corex/modal` | A button that opens a dialog holding any blocks; without JavaScript the content is in the page |
 | `corex/drawer` | A button that opens a panel on one side of the window, holding any blocks; without JavaScript the content is in the page |
 
@@ -334,6 +334,23 @@ inside a slide has its own slides, arrows, dots and **Autoplay**: each moves its
 around it or the page. The marked dot is the first slide in view. A carousel saved before slides held
 blocks prints its slides as before, and each becomes a Corex Slide holding its text as a paragraph the
 first time the page is opened in the editor.
+
+A new carousel asks **What goes in this carousel?** (spec 149 slice 2). It takes one of three: **My own
+slides** puts in two Corex Slides, **Posts from the site** a Query Loop and **Pictures** a Gallery. To
+change it, undo, or delete what it holds, and it asks again. If a paste leaves a second one in it, the page
+shows the first and the side panel says so.
+
+- **Posts from the site**, a Query Loop: each record is a slide, drawn by the blocks of the loop's Post
+  Template. Choose its records as in any Query Loop, or by hand with **Chosen records**. The number of slides
+  is the loop's number of items; sticky posts are added to it, as WordPress does. The loop's own columns do not apply:
+  **Slides per view** does. A heading, page links or any block beside the Post Template stays where it is,
+  outside the row, and page links open their page with a full load. With no records the loop's "No results"
+  shows, with no arrows or dots.
+- **Pictures**, a Gallery: each image is a slide and keeps its alternative text, caption, link and
+  **Expand on click**. The gallery's columns do not apply; **Crop images to fit** does. The gallery's caption stands under the row.
+
+In every carousel, the pictures of the slides in view and of the next one load as WordPress decides, and
+those further along load as they come near, with their space kept.
 
 The modal holds blocks too (spec 136 slice 8a): text, an image, a list, a form, a video. The editor draws
 the button and, under it, the open panel, and you type the button's label, the title and the content where

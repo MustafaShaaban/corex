@@ -6,6 +6,15 @@
 import { __, sprintf } from '@wordpress/i18n';
 
 /**
+ * Keeps a press of the pointer from focusing the button, and so from selecting the carousel. On a phone the
+ * toolbar WordPress then shows moves the canvas before the button is let go, and the click is lost. The
+ * keyboard focuses the buttons as ever.
+ *
+ * @param {MouseEvent} event The press.
+ */
+const keepFocus = ( event ) => event.preventDefault();
+
+/**
  * @param {Object}                  props
  * @param {number}                  props.count   How many slides there are.
  * @param {number}                  props.current The index of the slide shown.
@@ -18,6 +27,7 @@ export function CarouselControls( { count, current, onGo } ) {
 				type="button"
 				className="corex-carousel__arrow corex-carousel__arrow--prev"
 				aria-label={ __( 'Previous slide', 'corex' ) }
+				onMouseDown={ keepFocus }
 				onClick={ () => onGo( current - 1 ) }
 			>
 				‹
@@ -38,6 +48,7 @@ export function CarouselControls( { count, current, onGo } ) {
 							index + 1
 						) }
 						aria-current={ index === current ? 'true' : undefined }
+						onMouseDown={ keepFocus }
 						onClick={ () => onGo( index ) }
 					/>
 				) ) }
@@ -46,6 +57,7 @@ export function CarouselControls( { count, current, onGo } ) {
 				type="button"
 				className="corex-carousel__arrow corex-carousel__arrow--next"
 				aria-label={ __( 'Next slide', 'corex' ) }
+				onMouseDown={ keepFocus }
 				onClick={ () => onGo( current + 1 ) }
 			>
 				›

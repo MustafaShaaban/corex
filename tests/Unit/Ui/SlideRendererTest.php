@@ -15,11 +15,12 @@ declare(strict_types=1);
 use Brain\Monkey\Functions;
 use Corex\Ui\Blocks\CarouselSlideMarkup;
 use Corex\Ui\Blocks\InnerContent;
+use Corex\Ui\Blocks\LazyImages;
 use Corex\Ui\Blocks\SlideRenderer;
 
 beforeEach(function () {
     Functions\when('esc_attr__')->returnArg();
-    $this->renderer = new SlideRenderer(new CarouselSlideMarkup(), new InnerContent());
+    $this->renderer = new SlideRenderer(new CarouselSlideMarkup(new LazyImages()), new InnerContent());
 });
 
 it('FR-036: a slide prints its element around what its blocks drew, for its carousel to number', function () {

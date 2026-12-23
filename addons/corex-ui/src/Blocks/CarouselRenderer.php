@@ -26,15 +26,18 @@ use Corex\Blocks\BlockRenderer;
  * around what they drew and numbers the slides that printed. One saved in the old shape (no inner
  * blocks, its slides' text in `slides`) is drawn from that attribute, in the same markup, until an
  * editor opens it and the editor migrates it. No slide to show renders nothing.
+ *
+ * In place of slides it may hold one Query Loop or one Gallery (spec 149, FR-010), which arrives with its
+ * row of slides in it ({@see CarouselSources}). A loop that lists nothing still says so, with no carousel
+ * around the words.
  */
 final class CarouselRenderer implements BlockRenderer
 {
-    private const MIN_PER_VIEW = 1;
-    private const MAX_PER_VIEW = 6;
-
     public function __construct(
         private readonly CarouselSlideMarkup $markup,
         private readonly InnerContent $inner,
+        private readonly CarouselRow $row,
+        private readonly CarouselSources $sources,
     ) {
     }
 
@@ -43,37 +46,44 @@ final class CarouselRenderer implements BlockRenderer
      */
     public function render(array $attributes, string $content, object $block): string
     {
+        $source = $this->sources->of($block);
+        $isRow = $source === CarouselSources::RECORDS || $source === CarouselSources::IMAGES;
         $slides = $this->inner->holdsBlocks($block) ? $content : $this->oldSlides($attributes);
         $total  = $this->markup->count($slides);
 
         if ($total === 0) {
-            return '';
+            return $source === CarouselSources::RECORDS ? $this->withNoRecord($attributes, $content) : '';
         }
 
-        $perView  = $this->perView($attributes);
-        $autoplay = ($attributes['autoplay'] ?? false) === true;
-        $label    = trim((string) ($attributes['label'] ?? ''));
-        if ($label === '') {
-            $label = __('Carousel', 'corex');
-        }
-
-        $id = uniqid('corex-carousel-');
+        $row = $isRow ? $slides : $this->row->viewport(
+            '<ul class="corex-carousel__track" role="list">'
+                . $this->markup->lazyPastNext($slides, $this->row->perView($attributes)) . '</ul>',
+            $attributes,
+        );
 
         return sprintf(
             '<section class="corex-carousel corex-carousel--per-%1$d" role="region"'
-            . ' aria-roledescription="%2$s" aria-label="%3$s" data-corex-carousel%4$s>'
-            . '<div id="%5$s" class="corex-carousel__viewport" tabindex="0" role="group" aria-label="%3$s">'
-            . '<ul class="corex-carousel__track" role="list">%6$s</ul>'
-            . '</div>'
-            . '%7$s'
-            . '</section>',
-            $perView,
+            . ' aria-roledescription="%2$s" aria-label="%3$s" data-corex-carousel%4$s>%5$s%6$s</section>',
+            $this->row->perView($attributes),
             esc_attr__('carousel', 'corex'),
-            esc_attr($label),
-            $autoplay ? ' data-corex-carousel-autoplay' : '',
-            esc_attr($id),
-            $this->markup->number($slides),
+            esc_attr($this->row->label($attributes)),
+            ($attributes['autoplay'] ?? false) === true ? ' data-corex-carousel-autoplay' : '',
+            $this->markup->number($row),
             $this->controls($total),
+        );
+    }
+
+    /**
+     * What a Query Loop that lists nothing drew: its "No results", and any block beside it.
+     *
+     * @param array<string,mixed> $attributes
+     */
+    private function withNoRecord(array $attributes, string $content): string
+    {
+        return trim($content) === '' ? '' : sprintf(
+            '<section class="corex-carousel corex-carousel--per-%1$d">%2$s</section>',
+            $this->row->perView($attributes),
+            $content,
         );
     }
 
@@ -127,15 +137,5 @@ final class CarouselRenderer implements BlockRenderer
         }
 
         return $html;
-    }
-
-    /**
-     * @param array<string,mixed> $attributes
-     */
-    private function perView(array $attributes): int
-    {
-        $perView = (int) ($attributes['perView'] ?? self::MIN_PER_VIEW);
-
-        return max(self::MIN_PER_VIEW, min(self::MAX_PER_VIEW, $perView));
     }
 }

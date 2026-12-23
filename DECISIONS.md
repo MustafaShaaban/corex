@@ -25462,3 +25462,26 @@ number may flash briefly before the count, he answered "yes for both" (the other
 
 *Not chosen.* CSS that hides the value until the script runs: the number would be lost where the script fails. A blocking or an async
 script: no shorter on a long page.
+
+## #834 -- Spec 149 slice 2: a carousel's slides from its own slides, one Query Loop or one Gallery
+
+**Date:** 2026-12-23. **Spec:** 149, slice 2 (FR-010 to FR-013), on #723. Part of gap G-010. Decided in the session, under the
+owner's delegation of routine choices. It draws nothing new.
+
+- **WordPress draws the loop and the gallery.** CoreX marks each record or image as a slide and wraps them in one row. A heading, page
+  links or a caption beside them stays outside the row.
+- **The first source counts.** The inserter offers no second one, but for a Query Loop beside a Query Loop:
+  WordPress changes a loop's design by putting another in its place, and asks the same question for both. That, a paste, a duplicate or the code editor can still leave one: the page shows
+  the first, and the side panel says so.
+- **A slide is kept out of a loop's or a gallery's carousel with WordPress's `blockEditor.__unstableCanInsertBlockType` filter,** which its
+  own blocks use. A slide names the carousel as its parent, so the list of allowed blocks does not stop it. If the filter goes, the rule above
+  and its notice remain.
+- **The records' list is `role="presentation"`.** Its items are named groups, which a list may not hold, and "1 of 8" on each counts them.
+- **Page links in a carousel reload the page.** Swapped in place, the records would leave the script and the dots with the old slides.
+- **A loop with no record prints its "No results"** without the carousel's roles or controls. An empty gallery prints nothing.
+- **An image is made lazy only when its size is known,** from its markup or the library. Without a size the page would jump as it
+  arrives, and FR-013 asks that every image keep its space. WordPress makes the same choice.
+- **An image that takes the focus is brought into view.** WordPress's larger view gives the focus back and asks the browser not to scroll.
+
+*Not chosen.* Loading the records in CoreX's own query: two ways to choose records, and the picker, offsets and inherited queries built
+again. Leaving a gallery's images to its own columns: an image would not be one slide.
