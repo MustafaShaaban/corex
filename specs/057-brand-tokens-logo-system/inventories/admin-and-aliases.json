@@ -6402,7 +6402,7 @@
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-tokens.css",
-      "context": "lines 98: --corex-admin-font-ui: var(--corex-admin-font-display);"
+      "context": "lines 96: --corex-admin-font-ui: var(--corex-admin-font-display);"
     },
     {
       "legacy_property": "--corex-admin-action",

@@ -18,6 +18,10 @@
 	inset-block-start: 0;
 }
 
+.corex-header .wp-block-navigation__responsive-container.is-menu-open:has(.corex-mobile-menu__head) {
+	scroll-padding-block-start: var(--wp--custom--header--height);
+}
+
 .corex-header .wp-block-navigation:not(.has-background) .corex-mobile-menu__head {
 	background-color: var(--wp--preset--color--surface);
 }

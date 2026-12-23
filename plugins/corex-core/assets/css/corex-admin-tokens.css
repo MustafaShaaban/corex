@@ -26,7 +26,6 @@
 	font-style: normal;
 	font-weight: 400;
 	font-display: swap;
-	unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF;
 	src: url(../fonts/ibm-plex-sans-arabic-400.woff2) format("woff2");
 }
 
@@ -35,7 +34,6 @@
 	font-style: normal;
 	font-weight: 600;
 	font-display: swap;
-	unicode-range: U+0600-06FF, U+0750-077F, U+0870-08FF, U+FB50-FDFF, U+FE70-FEFF;
 	src: url(../fonts/ibm-plex-sans-arabic-600.woff2) format("woff2");
 }
 
@@ -180,7 +178,7 @@ body.corex-admin-screen {
 
 /* Right to left: Arabic in its own face, at Arabic line heights (spec 121,
    US-BRD-04, FR-015). The shell's own text (line-base) reads at the body
-   1.8 too. Latin words inside fall through to the next face. */
+   1.8 too. */
 [dir="rtl"] .corex-admin,
 [dir="rtl"] body.login.corex-login,
 [dir="rtl"] body.corex-admin-screen {

@@ -191,9 +191,9 @@ rule reads correctly right to left.
 | Arabic | IBM Plex Sans Arabic | site and admin, on pages in a language written in Arabic script |
 
 On a page whose language is written in Arabic script (Arabic, Persian, Urdu and others), body text and
-headings use IBM Plex Sans Arabic, at line height 1.8 for body text and 1.3 for headings. The Arabic faces
-declare the Arabic character range, so a page downloads them only when it has Arabic text to draw, and the Latin
-words inside an Arabic sentence stay in the Latin face. The admin and the login do
+headings use IBM Plex Sans Arabic, at line height 1.8 for body text and 1.3 for headings. The
+spaces, digits and Latin words of an Arabic sentence are drawn in the same face, and a page in English does not
+download the Arabic files. The admin and the login do
 the same right to left, with headings at 1.4.
 
 Four self-hosted WOFF2 files, OFL-licensed, with `font-display: swap` and no external font service. The theme and
