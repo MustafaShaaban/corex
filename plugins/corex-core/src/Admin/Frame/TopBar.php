@@ -11,8 +11,10 @@ namespace Corex\Admin\Frame;
 defined('ABSPATH') || exit;
 
 /**
- * The bar over a CoreX screen: the site's mode while it is not Production, and the notification bell
- * (spec 133, FR-014). On a phone it also holds the button that opens the list of screens (FR-016).
+ * The bar over a CoreX screen: the search (spec 133, FR-021), the site's mode while it is not
+ * Production, how the admin looks to this person (FR-020), and the notification bell (FR-014). On a
+ * phone it also holds the button that opens the list of screens (FR-016), and that list has the
+ * appearance at its foot.
  */
 final class TopBar
 {
@@ -20,14 +22,23 @@ final class TopBar
     {
     }
 
-    public function render(): string
+    /** @param string $appearance how the admin looks to this person now: `dark`, `light` or `system` */
+    public function render(string $appearance = 'system'): string
     {
         return '<div class="corex-admin__bar">'
             . '<button type="button" class="corex-admin__menu-open" aria-label="' . esc_attr__('Open the CoreX menu', 'corex')
             . '" aria-expanded="false" aria-controls="corex-admin-rail">'
             . '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>'
             . '<div class="corex-admin__brand corex-admin__brand--bar" aria-hidden="true">' . CorexMark::svg() . '<bdi>Corex</bdi></div>'
-            . $this->mode() . $this->signals->bell() . '</div>';
+            . $this->search() . $this->mode() . AppearanceControl::forBar($appearance) . $this->signals->bell() . '</div>';
+    }
+
+    /** It opens WordPress's command palette, so it is a button that is drawn as a field. */
+    private function search(): string
+    {
+        return '<button type="button" class="corex-admin__search" data-corex-search aria-haspopup="dialog">'
+            . '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>'
+            . '<span class="corex-admin__search-words">' . esc_html__('Search screens, settings, forms and submissions', 'corex') . '</span></button>';
     }
 
     private function mode(): string

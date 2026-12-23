@@ -27,8 +27,9 @@ final class Rail
 
     /**
      * @param list<array{label:string,url:string,current:bool}> $subnav the current screen's own pages
+     * @param string $appearance how the admin looks to this person now: `dark`, `light` or `system`
      */
-    public function render(string $section, array $subnav = []): string
+    public function render(string $section, array $subnav = [], string $appearance = 'system'): string
     {
         $labels  = $this->labels();
         $slugs   = $this->slugs($labels);
@@ -48,7 +49,8 @@ final class Rail
             . '<div class="corex-admin__brand">' . CorexMark::svg() . '<bdi>Corex</bdi></div>'
             . '<button type="button" class="corex-admin__menu-close" aria-label="' . esc_attr__('Close the CoreX menu', 'corex') . '">'
             . '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
-            . '<nav class="corex-admin__nav" aria-label="' . esc_attr__('CoreX', 'corex') . '">' . $nav . '</nav></aside>';
+            . '<nav class="corex-admin__nav" aria-label="' . esc_attr__('CoreX', 'corex') . '">' . $nav . '</nav>'
+            . AppearanceControl::forRail($appearance) . '</aside>';
     }
 
     /** The name of the group the screen being drawn is in, which stands above its heading. */

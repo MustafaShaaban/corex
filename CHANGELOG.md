@@ -349,6 +349,12 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   Security & mode, Releases is Updates, Setup Wizard is Setup, and Access & Abilities is Access. Addresses, abilities and
   settings are the same.
 - **`corex_admin_screens`,** a filter that places a client's page in the menu's groups, with an icon and an order.
+- **Each person chooses dark or light for themselves, and the CoreX admin has a search** (spec 133 slice 3, FR-020 and
+  FR-021; DECISIONS #823). A button in the top bar, and the foot of the menu on a phone, sets Dark, Light or System for
+  the person signed in, on every computer. The setting in Settings, General and appearance is now for whoever has not
+  chosen, the sign-in page and the pages a visitor sees. A new install starts Dark. The search opens WordPress's command
+  palette, which now also finds settings, forms and guides, and submissions by who sent them, each only for a person who
+  may open it. `corex_admin_search_results` is a filter for adding results to it.
 
 ### Fixed
 
@@ -499,6 +505,8 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   `add_submenu_page('corex-settings', ...)` stands under More unless `corex_admin_screens` places it. What
   `corex_admin_header_actions` adds is at the end of the heading's row. Code that draws CoreX's frame takes `AdminPage`
   from the container: one made with `new` has no bell, mode or counts.
+- **An updated site looks as it did.** Its appearance setting is kept, and one that was never saved stays System (spec 133
+  slice 3). Only an install made with this release starts Dark.
 - **New colours on every CoreX admin screen** (spec 133). Property names are the same and their values change. Client CSS
   that uses `--corex-admin-action` or `--corex-admin-action-hover` as a text colour should use `--corex-admin-link`: the
   action colour is a ground for buttons now, and is about 2:1 as text on a light card.

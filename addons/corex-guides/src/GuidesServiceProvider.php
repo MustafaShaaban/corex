@@ -88,6 +88,9 @@ final class GuidesServiceProvider extends ServiceProvider
             $this->container->make(TemplateRegistry::class)->register(new SupportRequestTemplate());
         }
 
+        // The search of the CoreX top bar asks over REST, which is not the admin.
+        $this->container->make(GuideSearch::class)->register();
+
         if (! is_admin()) {
             return;
         }

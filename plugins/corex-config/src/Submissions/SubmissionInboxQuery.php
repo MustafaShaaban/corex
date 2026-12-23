@@ -56,6 +56,8 @@ final readonly class SubmissionInboxQuery
         public bool $trashed = false,
         /** Only submissions nobody has read yet (spec 118). */
         public bool $unread = false,
+        /** The search is for who sent it only, and not for the form too (spec 133, FR-021). */
+        public bool $senderOnly = false,
     ) {
     }
 
@@ -99,6 +101,7 @@ final readonly class SubmissionInboxQuery
             perPage: min(self::MAX_PAGE_SIZE, max(1, (int) ($input['per_page'] ?? 20))),
             trashed: self::view((string) ($input['view'] ?? '')) === self::VIEW_TRASH,
             unread: filter_var($input['unread'] ?? false, FILTER_VALIDATE_BOOL),
+            senderOnly: ($input['search_in'] ?? '') === 'sender',
         );
     }
 

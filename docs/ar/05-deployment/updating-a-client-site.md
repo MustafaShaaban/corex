@@ -350,6 +350,8 @@ framework	FAIL	1 drifted	0 accepted exceptions	baseline v1.2.3 <commit>
   and mode (كانت Manage operations and security)، وInstall updates (كانت Install releases).
 - انتقل جرس الإشعارات إلى الشريط العلوي في كل شاشة من شاشات CoreX. وما يضيفه الكود لديك عبر
   `corex_admin_header_actions` صار في نهاية صف العنوان.
+- صار لكل شخص أن يختار لنفسه المظهر الداكن أو الفاتح، من الشريط أعلى شاشات CoreX أو من أسفل قائمة CoreX على الهاتف.
+  أما الإعداد في صفحة الإعدادات «عام والمظهر» فلمن لم يختر، ويبقى كما هو في موقعك.
 - الكود الذي يرسم إطار CoreX يأخذ `AdminPage` من الحاوية (container). فالنسخة المصنوعة بـ `new AdminPage()` بلا جرس ولا وضع ولا
   أعداد غير مقروءة.
 - الصفحة التي أضفتها بـ `add_submenu_page('corex-settings', ...)` تظهر تحت **المزيد** (More) ما لم تضعها في مكان آخر
