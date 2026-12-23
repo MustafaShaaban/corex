@@ -2,6 +2,15 @@
  * Corex Stat — token-only, logical CSS (RTL-correct), conditional asset.
  * Colors/spacing/fonts all resolve from theme.json presets.
  */
+
+// What the count-up script reads (spec 149, FR-080 to FR-082). A theme sets the
+// tokens, and a class or a block style the properties, on the block's root.
+:where(.corex-stat) {
+	--corex-count-up-duration: var(--wp--custom--count-up--duration, 1200ms); /* corex-token-allow: fallback only */
+	--corex-count-up-easing: var(--wp--custom--count-up--easing, cubic-bezier(0.2, 0, 0, 1));
+	--corex-count-up-threshold: var(--wp--custom--count-up--threshold, 0.5);
+}
+
 .corex-stat {
 	display: flex;
 	flex-direction: column;
@@ -15,6 +24,11 @@
 		font-size: var(--wp--preset--font-size--hero);
 		color: var(--wp--preset--color--primary);
 		line-height: 1.1;
+
+		// The digits have one width, so the last frame of a count is the value.
+		&[data-corex-count-up] {
+			font-variant-numeric: tabular-nums;
+		}
 	}
 
 	&__label {

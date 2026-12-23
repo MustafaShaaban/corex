@@ -25332,6 +25332,32 @@ would contradict it.
 
 ---
 
+## #828 -- Spec 149 slice 5: how a figure counts up
+
+**Date:** 2026-12-23. **Spec:** 149, slice 5 (FR-040 to FR-046), part of gap G-012, on the drawing 149-D3.
+
+- **The final value never leaves the page.** A running number stands over it, in a shadow tree and hidden from a screen
+  reader, and is taken away at the end. A copy, a search and a screen reader get the value at any moment, and nothing around
+  it moves.
+- **One script for CoreX's blocks and a site's own,** by two public names: the handle `corex-count-up` and the attribute
+  `data-corex-count-up`. `corex/stat` prints the attribute only with "Count up" on; it is off by default.
+- **Only what is clearly one number counts,** with a sign beside it or a unit of at most three letters after it. A point or a comma
+  before exactly three digits is read by the page's language, and is unclear where that language does not group with it. A
+  wrong number is worse than no motion.
+- **A figure waits at zero only while nobody sees it.** One in view as the page opens shows its value and does not count, and one that stays
+  less than half in view for the time of a count gets its value.
+- **A count takes 4.5 seconds at most, whatever a theme sets:** past five, WCAG 2.2.2 asks for a Pause button. `0s` turns every
+  count off.
+- **A running number wider than its value grows as its text would by itself.** The theme's Arabic face has no Arabic-Indic digits of
+  one width, so `٥٠٬٠٠٠+` is up to 72px wider on the way at 64px: a centred figure grows by half at each side, and moves aside at the
+  page's edge. WebKit 26 can still scroll such a page sideways while it counts; WebKit 27 does not.
+- **`-5` starts at `0`,** and has its minus from the first number below zero: "-0" is no number.
+
+*Not chosen.* Changing the page's own text, which a screen reader and a copy would get. A currency code, as in "EGP 5M": it cannot be
+told from a word, as in "TOP 10". A value on two lines, or one drawn by a gradient: one running number cannot cover it.
+
+---
+
 ## #829 -- Settings is six pages, and an add-on closes its own card
 
 **Date:** 2026-12-23. **Decided** by the session that builds spec 133, slice 6 (FR-030 to FR-041).
@@ -25361,3 +25387,40 @@ would contradict it.
   (spec 106, not built), and a test email with its last result, which Email Studio has. The card links there.
 
 *Not chosen.* New keys for the renamed pages, with redirects: every bookmark, guide and client link would depend on them.
+
+---
+
+## #830 -- Spec 136 slice 10a: an accordion item open with the page, and an accordion that always keeps one open
+
+**Date:** 2026-12-23. **Spec:** 136, slice 10a (FR-041, FR-042, FR-044), part of gap G-056. #827 to #829 belong to other open work.
+
+- **The accordion settles which item is open, from what its items printed.** An item does not know what the others ask, and one
+  with no question prints nothing, so it never counts. Where one opens at a time, the first that asks opens.
+- **The script refuses only a press.** Enter and Space reach a question as a click. A link to something inside a closed answer, a
+  search in the page and a site's own script open and close items as before, and the item open afterwards is the one held. A
+  site's script that closes the last one is respected, not undone.
+- **The script is taken off the block type and loaded for each accordion that has the setting on.** WordPress would load it for every accordion.
+- **The settings are `openByDefault` on the item and `keepOneOpen` on the accordion,** both off.
+
+*Not chosen.* Opening an item again when something other than a press closed it: a site's script and CoreX's would work
+against each other.
+
+## #831 -- Spec 136 slice 10b: a picture beside an accordion item's question
+
+**Date:** 2026-12-23. **Spec:** 136, slice 10b (FR-043, FR-044), on the drawing D-4 (#766). Closes gap G-056 with #830.
+
+- **`picture` (`{id, url}`) and `pictureAlt` are two attributes,** so undoing the words keeps the picture. The library's own alt
+  text is not copied: words in a `<summary>` become part of the question's name.
+- **WordPress prints the medium size, by id.** `sizes` follows the token `pictureSize`, or is `3rem` where a browser could not
+  read the token there (a percentage, a container unit, a custom property).
+- **The number saved is trusted only for the file that was chosen,** compared by its folders and its name without WordPress's own
+  endings. Imported content has the other site's numbers: there the picture is printed from its saved address, as the hero does.
+- **`OwnSizes`, taken out of the hero's code, keeps the `sizes` a block wrote for a picture it crops.** WordPress's `auto` would ask for
+  too small a file.
+- **Where the line would leave the words less than four letters, as with text at 200% on a phone, the question and its chevron go
+  under the picture together.** Beside it they had 26px, and each letter a line of its own (WCAG 1.4.4). The drawing does not
+  show this state. At normal text and the approved size nothing moves, measured from 320 to 1280px.
+  Decided in the session, under the owner's delegation of routine choices.
+
+*Not chosen.* Corex Media's WebP filter for this picture: it wraps the image and offers one file for every screen density. A
+picture of a fixed pixel size: the theme's sizes follow the reader's text size.

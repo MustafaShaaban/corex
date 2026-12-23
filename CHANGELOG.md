@@ -108,6 +108,26 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   (`context`), and a child block's first root carries a class of its parent's prefix. A browser test covers
   TC-BLK-02-01 to 06 on one site, with scripts on and off and in Arabic. The new words have a first Arabic
   draft, waiting for review.
+- **An accordion item can be open when the page loads, and an accordion can always keep one open** (spec 136 slice
+  10a, gap G-056, US-BLK-02; FR-041, FR-042, FR-044; DECISIONS #769, #830). `corex/accordion-item` has a setting,
+  "Open when the page loads", printed as the `open` attribute of its `<details>`, so it works with scripts off; in an
+  accordion that opens one at a time only the first printed item that asks is open. `corex/accordion` has "Always keep
+  one open", shown once "Open one at a time" is on: the first item opens with the page unless another is set to, and
+  pressing the open question, by mouse, touch, Enter or Space, leaves it open and keeps the focus. A screen reader hears
+  that question as expanded and unavailable, and this moves with the open item. One view script of 745 bytes does it, and
+  loads only on a page that has such an accordion; with scripts off one item starts open and a visitor can close it. A
+  link or a search that opens another answer still does. Both settings are off by default, and an accordion without them
+  prints the same bytes as before. The new words have a first Arabic draft, waiting for review.
+- **An accordion item can show a picture beside its question** (spec 136 slice 10b, gap G-056, US-BLK-02; FR-043,
+  FR-044; design D-4; DECISIONS #766, #769, #831). `corex/accordion-item` has a "Picture" panel: one picture of the
+  media library, chosen, replaced or removed, and a description, empty by default, so a screen reader passes over the
+  picture. The page shows it at the start of the question, closed and open, as a 48px square with 6px corners, cut from
+  the middle, 16px before the words; the whole line still opens the item. WordPress prints it from its attachment, lazy,
+  with its size and a `sizes` that follows the theme, so nothing moves as it arrives and no large file is sent. A picture
+  deleted from the library prints nothing, and the panel says so. The size, the corners and the space are new tokens,
+  `settings.custom.accordion.pictureSize`, `pictureRadius` and `pictureGap`, each with a fallback for a theme without them;
+  a theme can hide the picture on an open item by style alone (`addons/corex-ui/README.md`). An item with no picture
+  prints the same bytes and looks the same. The new words have a first Arabic draft, waiting for review.
 - **Tabs hold any blocks and behave as tabs** (spec 136 slice 6a, gap G-004, US-BLK-01; FR-033, FR-034, FR-039;
   DECISIONS #675, #748). `corex/tabs` holds a new child block, `corex/tab` ("Corex Tab"): a label typed in place and
   a panel that holds any blocks (cards, a pricing group, a table, a form, an accordion); tabs are added, moved and
@@ -330,6 +350,15 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   never lists more than a visitor sees.
 - **"Replace with a Query Loop"** in the toolbar of `corex/posts` and `corex/projects` writes a Query Loop with the same
   records, count and look (spec 149, FR-007). The block's stylesheet loads where such a loop is, and nowhere else.
+- **Figures count up** (spec 149 slice 5, part of gap G-012; FR-040 to FR-046; design 149-D3; DECISIONS #727, #828).
+  `corex/stat` has a setting, "Count up", off by default: the value counts from zero in 1.2 seconds, once, when half of it
+  has come into view, and keeps its prefix, suffix, decimals, grouping and digits, Latin or Arabic-Indic. The page holds the final
+  value from the first byte to the last, which is what a screen reader, a copy and a search get; nothing around a figure
+  moves. It does not count in view as the page opens, under reduced motion, in print, or for a value that is not clearly one
+  number. A site's own block uses the same script, by the handle `corex-count-up` and the attribute `data-corex-count-up`.
+  Three new tokens, `settings.custom.countUp.duration`, `easing` and `threshold`. A stat at the default prints the same bytes
+  as before, and the script (6.3 KB, 3.1 KB compressed) loads only on a page with a figure that counts. The new words have a first
+  Arabic draft, waiting for review.
 
 - **A client repository may leave out the assistant files** (gap G-071; DECISIONS #825). `.claude/`, `.agents/`,
   `.specify/`, the root `CLAUDE.md` and the root `AGENTS.md` join `clientMayRemove` in
@@ -694,6 +723,18 @@ brought back (DECISIONS #793 and #794).
       `<!-- wp:corex/accordion /-->` it inserted then: it prints nothing on the page, as before, and shows
       one empty item in the editor, waiting for a question.
     - **Mizzey** is not on this line.
+  - **Spec 136 slice 10a (G-056).** No upgrade step, and no stored data changes.
+    - **Muva** runs no corex-ui block: nothing changes.
+    - **Perego** has corex-ui active: nothing changes. Both settings start off, where the page prints the same markup and
+      loads no script. An accordion saved in the old shape offers them once it is opened in the editor, which turns it
+      into accordion items.
+    - **Mizzey** is not on this line.
+  - **Spec 136 slice 10b (G-056).** No upgrade step, and no stored data changes.
+    - **Muva** runs no corex-ui block: nothing changes.
+    - **Perego** has corex-ui active: nothing changes. An item has no picture until an editor adds one, and without one the
+      page prints the same markup. An accordion saved in the old shape offers it once it is opened in the editor. Its own
+      theme can set the three tokens, or leave them out: each has a fallback.
+    - **Mizzey** is not on this line.
   - **Spec 136 slice 6a (G-004).** No upgrade step, and no stored data changes until an editor presses Convert.
     - **Muva** and **Perego** have tabs saved in the old shape where they use the block (Perego has corex-ui
       active): those print exactly the markup they printed before, radio inputs and no script, and load no new
@@ -824,6 +865,14 @@ brought back (DECISIONS #793 and #794).
     - **Any other site** with `corex/posts` or `corex/projects` on a page: the page looks as it did. Editors no longer
       find the two in the inserter; they use a Query Loop, or "Replace with a Query Loop" on the block. This rests on
       spec 136 slices 1, 2a, 3 and 4.
+  - **Spec 149 slice 5, figures that count up (G-012).** No saved content changes and there is no upgrade step: every stat
+    prints what it did, and the setting is off until an editor turns it on.
+    - **Muva** runs no corex-ui block: nothing changes.
+    - **Perego** has `corex-ui` off on its live site, so nothing changes.
+    - **Mizzey** is not on this line.
+    - **Any other site** can turn it on for a stat, or use the handle in a block of its own. On a theme without CoreX's
+      tokens a count takes CoreX's own values. Code that makes a `StatRenderer` itself takes it from the container: it has
+      a constructor now.
 
 Submissions: anonymizing takes the whole person out (spec 105 slice 5; DECISIONS #771).
 

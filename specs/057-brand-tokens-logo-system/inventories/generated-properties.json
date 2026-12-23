@@ -1,7 +1,28 @@
 {
   "generated_at": "source-controlled",
-  "count": 112,
+  "count": 118,
   "properties": [
+    {
+      "id": "accordion.pictureGap",
+      "source_path": "theme/theme.json#settings.custom.accordion.pictureGap",
+      "generated_property": "--wp--custom--accordion--picture-gap",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "accordion.pictureRadius",
+      "source_path": "theme/theme.json#settings.custom.accordion.pictureRadius",
+      "generated_property": "--wp--custom--accordion--picture-radius",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "accordion.pictureSize",
+      "source_path": "theme/theme.json#settings.custom.accordion.pictureSize",
+      "generated_property": "--wp--custom--accordion--picture-size",
+      "unique": true,
+      "status": "observed"
+    },
     {
       "id": "border.width.strong",
       "source_path": "theme/theme.json#settings.custom.border.width.strong",
@@ -335,6 +356,27 @@
       "id": "control.height",
       "source_path": "theme/theme.json#settings.custom.control.height",
       "generated_property": "--wp--custom--control--height",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "countUp.duration",
+      "source_path": "theme/theme.json#settings.custom.countUp.duration",
+      "generated_property": "--wp--custom--count-up--duration",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "countUp.easing",
+      "source_path": "theme/theme.json#settings.custom.countUp.easing",
+      "generated_property": "--wp--custom--count-up--easing",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "countUp.threshold",
+      "source_path": "theme/theme.json#settings.custom.countUp.threshold",
+      "generated_property": "--wp--custom--count-up--threshold",
       "unique": true,
       "status": "observed"
     },

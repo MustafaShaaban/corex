@@ -115,7 +115,7 @@ category — all server-rendered, token-only, and RTL-correct:
 | `corex/posts` | Retired (see [Lists of records](#lists-of-records)): recent posts as accessible linked cards (bounded count) |
 | `corex/breadcrumbs` | An accessible breadcrumb trail |
 | `corex/copyright` | The current year + site name |
-| `corex/stat` | A single statistic — value, label, optional description |
+| `corex/stat` | A single statistic: value, label, optional description. The value can count up when a visitor scrolls to it |
 | `corex/testimonial` | A quote with attribution (`<figure>`/`<blockquote>`/`<figcaption>`) |
 | `corex/pricing` | A pricing card — plan, price, features, optional CTA |
 | `corex/accordion` | Questions that open to show their answers, each an accordion item whose answer holds any blocks; native `<details>`, no JavaScript |
@@ -176,6 +176,14 @@ directly into the block like a modern page builder (not only in the right sideba
 produces the markup from those attributes (so the editor and the front end share one source of
 truth). Rich text (bold, italic, links) is preserved safely with `wp_kses_post`. Repeatable lists
 (pricing features, team members, gallery images) are added and removed as inline rows.
+
+A **stat** can count up (spec 149): turn on **Count up** in its side panel. It is off by default. The value then counts from
+zero, in 1.2 seconds, when a visitor scrolls to it. A figure already in view when the page opens stands still, and so does
+every figure for a visitor who asks for less motion, with scripts off and in print. Only a number counts, with a sign or a
+short unit if you like: `120+`, `1,300+`, `99.9%`, `$2.5M`, `٩٩٫٩٪`. Anything else, such as "24/7" or "Over 120 projects",
+is shown as you typed it. The editor always shows the final value; look at the page to see the count. A theme sets the time,
+the easing and the share in view with the tokens `settings.custom.countUp.duration`, `easing` and `threshold`. A site's own
+block can count too: see "Figures that count up" in `addons/corex-ui/README.md`.
 
 The hero has more to set in the side panel (spec 136):
 
@@ -244,6 +252,25 @@ paragraph, opens to nothing on the page, and an item with no question is not pri
 saved before it held blocks as a list of questions and answers still prints them, and becomes
 accordion items the first time it is opened in the editor; one saved in the older text shape (one
 `Question | Answer` per line) prints nothing until it is opened in the editor, which migrates it.
+
+An item can be **Open when the page loads** (spec 136 slice 10a), a setting of the item, off by default. It
+works with or without scripts, and you see it on the page, not in the editor. In an accordion that opens
+one at a time, only the first item set to it opens. Such an accordion can also **Always keep one open** (off
+by default, shown once **Open one at a time** is on): the first item opens with the page unless another is set
+to, and pressing the open question leaves it open, by mouse, touch or keyboard. A screen reader hears that
+question as expanded and unavailable. This needs a small script, loaded only on a page that has such an
+accordion; without scripts one item still starts open, and a visitor can close it. The script reads the page
+once, as it loads: a visitor can also close the open item of an accordion added later. A link to something
+inside a closed answer opens that answer, as it does in any accordion. A page prints on paper as it stands:
+the open answers, and the questions of the closed ones.
+
+An item can show a **Picture** beside its question (spec 136 slice 10b), chosen from the media library in the item's
+side panel; an item has none until you add one. It is a small square at the start of the question, cut from the middle of
+the picture, and it stays when the item opens. A press on it opens the item, as anywhere on the line. Leave **Picture
+description** empty when the picture is decoration, which it is in most cases: a screen reader then passes over it. Fill it
+only when the picture says something the question does not, because the words are read as part of the question. A
+picture deleted from the media library is not shown, and the side panel says so. A theme sets its size, corners and space in
+`settings.custom.accordion` (`pictureSize`, `pictureRadius`, `pictureGap`).
 
 The tabs hold blocks too (spec 136 slice 6a). Each tab is a **Corex Tab** inside them: you type its
 label where it stands, and its panel holds any blocks, such as cards, a pricing group, a table, a form

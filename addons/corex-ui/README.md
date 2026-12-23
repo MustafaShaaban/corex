@@ -15,10 +15,10 @@ are composed of these units. Optional add-on; requires `corex-core` and the `cor
 | `corex/posts` | Retired for WordPress's Query Loop (spec 149): not in the inserter, a saved one still prints recent posts as linked cards (`count`, 1 to 12; empty state). "Replace with a Query Loop" in its toolbar writes the same list as a Query Loop with the class `corex-posts`, which this block's stylesheet draws |
 | `corex/breadcrumbs` | An accessible `nav` breadcrumb trail to the current page |
 | `corex/copyright` | The current year + site name (footer line) |
-| `corex/stat` | A single statistic — `value`, `label`, optional `description` |
+| `corex/stat` | A single statistic: `value`, `label`, optional `description`. "Count up" (`countUp`, off by default) counts the value from zero when a visitor scrolls to it; see [Figures that count up](#figures-that-count-up) |
 | `corex/testimonial` | A quote with attribution — accessible `figure`/`blockquote`/`figcaption` (`quote`/`author`/`role`) |
 | `corex/pricing` | A pricing card — `plan`, `price`, `period`, `features` (one per line), optional CTA |
-| `corex/accordion` | Questions that open to show their answers: it holds `corex/accordion-item` blocks, each a question typed in place and an answer that holds any blocks. Native `<details>`, no JS. Settings: "Open one at a time" (the `name` of `<details>`, off by default) and the questions' heading level (none by default). An accordion saved with its `items` attribute (the spec-029 list) is drawn from it until it is opened in the editor, which migrates it; the older text shape (one `Question | Answer` per line) prints nothing until then (spec 136 slice 5, DECISIONS #683) |
+| `corex/accordion` | Questions that open to show their answers: it holds `corex/accordion-item` blocks, each a question typed in place and an answer that holds any blocks. Native `<details>`, no JS but for the setting below that says so. Settings: "Open one at a time" (`oneOpen`, the `name` of `<details>`, off by default); with it, "Always keep one open" (`keepOneOpen`, off by default): the first item opens with the page unless another is set to, and one view script, loaded only there, refuses the press that would close the open question and marks that question `aria-disabled` (with scripts off a visitor can close it); and the questions' heading level (none by default). An item can be "Open when the page loads" (`openByDefault`, off by default, the `open` attribute of `<details>`; where one opens at a time, only the first printed item that asks) (spec 136 slice 10a, DECISIONS #830). An item can have a picture beside its question (`picture`, `{id, url}`, and `pictureAlt`, none by default); see [A picture beside a question](#a-picture-beside-a-question) (spec 136 slice 10b, DECISIONS #831). An accordion saved with its `items` attribute (the spec-029 list) is drawn from it until it is opened in the editor, which migrates it; the older text shape (one `Question | Answer` per line) prints nothing until then (spec 136 slice 5, DECISIONS #683) |
 | `corex/hero` | A page hero: `eyebrow`/`title`/`subtitle`, a gated CTA and a gated second action (`secondStyle` `outline` or `link`), an optional `image` behind the text or beside it (`layout` `split`), text at the `start` (`textAlign`), a `scrim` over the image (`light`, `medium`, `strong`), a silent background video over the image, which is then its poster (`videoWebm`, `videoMp4`), with a Pause button, and a slot for the blocks a site names in `allowed_blocks` |
 | `corex/cta` | A call-to-action banner — `title`/`text` + a gated button |
 | `corex/team` | A responsive grid of `members[]` — media-library photo, `name`/`role`/`bio`; nameless skipped |
@@ -38,6 +38,32 @@ Image blocks pick from the **media library** (storing `{id, url, alt}`, renderin
 lazy loading). The
 `corex/form` block **selects a form from a dropdown** (the cap-gated `corex/v1/forms` route), not a typed slug.
 (Specs 029, 035.)
+
+### A picture beside a question
+
+An accordion item can show one picture of the media library at the start of its question, closed and open (spec 136
+slice 10b, design D-4). It is a square, filled by the middle of the picture. WordPress prints it from its attachment,
+lazy, with a `sizes` for the size it is drawn at; one deleted from the library prints nothing, and the item's panel says
+so. It is decoration (`alt=""`) unless the editor describes it. An item with none prints the same markup as before, and an
+accordion saved in the old shape has none.
+
+| Token (`settings.custom.accordion`) | Default | What it sets |
+|---|---|---|
+| `pictureSize` | `3rem` | The side of the square. The browser is told it before any style, so write a length or a `clamp()`: with a container unit or a `var()` the square is drawn at that size and its file is chosen for `3rem`. Not a percentage, which makes no square |
+| `pictureRadius` | the `sm` radius | Its corners |
+| `pictureGap` | the `30` space | The space before the question. Write the unit: `0px`, not `0` |
+
+A class or a block style can set `--corex-accordion-picture-size`, `--corex-accordion-picture-radius` and
+`--corex-accordion-picture-gap` on one accordion; the file is still chosen for the theme's `pictureSize`.
+
+The picture's class is `corex-accordion__picture`, on an item of the class `corex-accordion__item`. A theme that wants it
+on closed items only hides it with the item's `open` attribute:
+
+```css
+.corex-accordion__item[open] > .corex-accordion__summary > .corex-accordion__picture { display: none; }
+```
+
+A hidden picture that has a description takes those words out of the question's name while the item is open.
 
 ### Tabs on a phone
 
@@ -66,6 +92,63 @@ gives the line its own look writes it for the phone only, and takes the box's ha
 
 The box cuts what reaches past it, so a tall shadow needs more room: raise the box's `padding-block` and take the same
 off its `margin-block`. Without the setting none of this is on the page.
+
+### Figures that count up
+
+A figure is printed with its final value. One script, `src/Blocks/shared/count-up.js`, counts to it from zero, once, when
+half of it has come into view (spec 149 slice 5, design 149-D3). `corex/stat` uses it when "Count up" is on. A site's own
+block can use it too, with two names that stay the same:
+
+- the script's handle, `corex-count-up`. Name it in your `block.json`, and WordPress loads it only where the block is;
+- the attribute `data-corex-count-up`, on the element that holds the value and nothing else.
+
+```json
+{
+    "$schema": "https://schemas.wp.org/trunk/block.json",
+    "apiVersion": 3,
+    "name": "acme/figure",
+    "title": "Figure",
+    "viewScript": "corex-count-up",
+    "render": "file:./render.php"
+}
+```
+
+What `render.php` prints, with the final value in it:
+
+```html
+<p class="acme-figure"><span class="acme-figure__value" data-corex-count-up>1,300+</span> projects</p>
+```
+
+Without `block.json`, call `wp_enqueue_script( 'corex-count-up' )` where you print the attribute. With corex-ui off the handle
+is not there, and the page shows its values. The script reads the page once, as it loads: a figure added later is shown as
+it is.
+
+**What counts:** one number, with a sign beside it, or a unit of at most three letters after it: `120+`, `1,300+`,
+`99.9%`, `$2.5M`, `-5` (which starts at `0`), `50 km²`, and the same in Arabic-Indic or Persian digits. The number keeps
+its decimals, its grouping and its digits. The value may hold markup, but the number itself has to be in one piece: `<strong>120</strong>+` counts.
+Anything else is shown as written: `Over 120 projects`, `24/7`, `2024-2026`, `007`, `#1`, `EGP 5M`, a zero. So is a point
+or a comma before exactly three digits where the page's language does not group thousands with it: `1.300` counts to a thousand
+and more on a German page, and does not count on an English one. A value that takes two lines, or whose text is drawn by a
+gradient, does not count either; its lines are read as the page opens, in the font it has then. Four figures side by side at the content width can wrap a longer value: give them a wide row.
+
+**What a visitor gets:** the value at once, with no count, for a figure in view as the page opens, under reduced motion,
+with scripts off and in print. The value never leaves the page's text, so a screen reader, a copy and a search find it
+during the count, and nothing around the figure moves. Give a figure of your own `font-variant-numeric: tabular-nums`, so
+that its digits do not change width as the count ends; `corex/stat` has it. A font without such digits still moves nothing
+around the figure, but the running number changes width and can be wider than the value. It then grows as its text would by
+itself: a centred one by half at each side, another from the side it is aligned to. The theme's Arabic face has no such
+digits for Arabic-Indic: at 64px `٥٠٬٠٠٠+` is 162px wide and its widest running number 234px, so 36px past the value at each
+side. Near the edge of the page, or of a box that clips, the number moves aside, and it does not make the page scroll
+sideways. In WebKit 26 a right-to-left page can still scroll sideways while such a number counts; in WebKit 27.2 it does not.
+
+| Token (`settings.custom.countUp`) | Default | What it sets |
+|---|---|---|
+| `duration` | `1200ms` | How long a count takes, in `ms` or `s`. `0s` turns every count off. Never over 4.5 seconds, whatever is set |
+| `easing` | `cubic-bezier(0.2, 0, 0, 1)` | Any CSS easing |
+| `threshold` | `0.5` | The share of the figure in view that starts it, from 0 to 1 |
+
+A class or a block style sets `--corex-count-up-duration`, `--corex-count-up-easing` and `--corex-count-up-threshold` on the
+block's root, or on the element with the attribute. A value the script cannot read, such as a `calc()`, is the default.
 
 ## Block styles (spec 054)
 

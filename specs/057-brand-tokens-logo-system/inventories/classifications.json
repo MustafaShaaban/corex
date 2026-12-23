@@ -2,15 +2,33 @@
   "generated_at": "source-controlled",
   "authority": "theme/theme.json",
   "summary": {
-    "definitions": 112,
-    "consumer_records": 1630,
-    "retained": 91,
+    "definitions": 118,
+    "consumer_records": 1644,
+    "retained": 97,
     "added": 10,
     "aliased": 11,
     "migration_batches": 4,
     "deprecated": 0
   },
   "retained": [
+    {
+      "id": "accordion.pictureGap",
+      "generated_property": "--wp--custom--accordion--picture-gap",
+      "source_path": "theme/theme.json#settings.custom.accordion.pictureGap",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "accordion.pictureRadius",
+      "generated_property": "--wp--custom--accordion--picture-radius",
+      "source_path": "theme/theme.json#settings.custom.accordion.pictureRadius",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "accordion.pictureSize",
+      "generated_property": "--wp--custom--accordion--picture-size",
+      "source_path": "theme/theme.json#settings.custom.accordion.pictureSize",
+      "status": "retained-pending-contract-tests"
+    },
     {
       "id": "color.accent",
       "generated_property": "--wp--preset--color--accent",
@@ -195,6 +213,24 @@
       "id": "control.height",
       "generated_property": "--wp--custom--control--height",
       "source_path": "theme/theme.json#settings.custom.control.height",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "countUp.duration",
+      "generated_property": "--wp--custom--count-up--duration",
+      "source_path": "theme/theme.json#settings.custom.countUp.duration",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "countUp.easing",
+      "generated_property": "--wp--custom--count-up--easing",
+      "source_path": "theme/theme.json#settings.custom.countUp.easing",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "countUp.threshold",
+      "generated_property": "--wp--custom--count-up--threshold",
+      "source_path": "theme/theme.json#settings.custom.countUp.threshold",
       "status": "retained-pending-contract-tests"
     },
     {

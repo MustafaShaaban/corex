@@ -215,12 +215,22 @@
                 "heightCompact": "3.25rem",
                 "scrollDistance": "8px"
             },
+            "accordion": {
+                "pictureSize": "3rem",
+                "pictureRadius": "var(--wp--custom--radius--sm)",
+                "pictureGap": "var(--wp--preset--spacing--30)"
+            },
             "nav": {
                 "breakpoint": "782px"
             },
             "tabs": {
                 "phoneFade": "2rem",
                 "phoneLabelMax": "75cqi"
+            },
+            "countUp": {
+                "duration": "1200ms",
+                "easing": "cubic-bezier(0.2, 0, 0, 1)",
+                "threshold": "0.5"
             }
         }
     },

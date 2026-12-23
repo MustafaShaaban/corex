@@ -17,12 +17,14 @@ use Corex\Container\ContainerInterface;
 use Corex\Foundation\ServiceProvider;
 use Corex\Support\Config\ConfigInterface;
 use Corex\Ui\Blocks\AccordionGroups;
+use Corex\Ui\Blocks\AccordionViewScript;
 use Corex\Ui\Blocks\BlockStyles;
-use Corex\Ui\Blocks\HeroImage;
+use Corex\Ui\Blocks\CountUp;
 use Corex\Ui\Blocks\HeroPriority;
 use Corex\Ui\Blocks\HeroVideo;
 use Corex\Ui\Blocks\MegaMenuArea;
 use Corex\Ui\Blocks\MegaMenuPanels;
+use Corex\Ui\Blocks\OwnSizes;
 use Corex\Ui\Blocks\PostsProvider;
 use Corex\Ui\Blocks\TabFragments;
 use Corex\Ui\Blocks\TabsViewScript;
@@ -58,6 +60,14 @@ final class UiServiceProvider extends ServiceProvider
         $this->container->singleton(HeroVideo::class);
 
         $this->container->singleton(
+            CountUp::class,
+            static fn (): CountUp => new CountUp(
+                dirname(__DIR__) . '/build/count-up.asset.php',
+                plugins_url('build/count-up.js', dirname(__DIR__) . '/corex-ui.php'),
+            ),
+        );
+
+        $this->container->singleton(
             UiManifest::class,
             // Block metadata lives under the (case-exact) Blocks/ dir alongside the renderers;
             // BlockMap scans only */block.json, so the .php classes are ignored. The exact case
@@ -87,6 +97,7 @@ final class UiServiceProvider extends ServiceProvider
         add_action('init', [$this, 'registerBlocks']);
         add_action('init', [$this, 'registerPatterns']);
         add_action('init', [$this, 'registerBlockStyles']);
+        add_action('init', [$this, 'registerCountUp']);
 
         // The hero and call-to-action buttons get a real address when drawn, or are not drawn (spec 115).
         $this->container->make(ActionLinks::class)->register();
@@ -97,6 +108,9 @@ final class UiServiceProvider extends ServiceProvider
         // "Open one at a time": an accordion's items learn its name as block context (spec 136, FR-031).
         $this->container->make(AccordionGroups::class)->register();
 
+        // Before the blocks are registered: only an accordion that always keeps one open loads its script (FR-042).
+        $this->container->make(AccordionViewScript::class)->register();
+
         // Tabs saved in the old shape load no script, as before (spec 136, FR-039).
         $this->container->make(TabsViewScript::class)->register();
 
@@ -105,7 +119,9 @@ final class UiServiceProvider extends ServiceProvider
 
         // Every page, and every entry of a REST answer, has a first hero (spec 136, FR-053).
         $this->container->make(HeroPriority::class)->register();
-        $this->container->make(HeroImage::class)->register();
+
+        // The pictures CoreX crops keep the sizes it wrote for them (spec 136, FR-043, FR-052).
+        $this->container->make(OwnSizes::class)->register();
 
         // Before the blocks are registered: only a hero with a video loads its script (spec 136, FR-056).
         $this->container->make(HeroVideo::class)->register();
@@ -118,6 +134,14 @@ final class UiServiceProvider extends ServiceProvider
     public function registerBlockStyles(): void
     {
         $this->container->make(BlockStyles::class)->register();
+    }
+
+    /**
+     * Register the count-up script by its handle, for `corex/stat` and any block of a site's (spec 149, FR-045).
+     */
+    public function registerCountUp(): void
+    {
+        $this->container->make(CountUp::class)->register();
     }
 
     /**

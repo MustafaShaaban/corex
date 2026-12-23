@@ -1,0 +1,13 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/theme.json",
+    "version": 3,
+    "settings": {
+        "custom": {
+            "countUp": {
+                "duration": "2s",
+                "easing": "linear",
+                "threshold": "0.9"
+            }
+        }
+    }
+}
