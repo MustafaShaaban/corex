@@ -14,7 +14,7 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 
-const OWNERSHIP_FILE = '.github/repository-ownership.json';
+export const OWNERSHIP_FILE = '.github/repository-ownership.json';
 /** Where a client repository records its baseline: one file per site directory. */
 export const BASELINE_PATTERN = 'sites/<client>/corex-baseline.json';
 const [ SITES_DIRECTORY, , BASELINE_FILE ] = BASELINE_PATTERN.split( '/' );

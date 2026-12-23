@@ -25208,3 +25208,55 @@ Arabic script and the admin's right-to-left rules ask for the family. Two browse
 sentence is really drawn in, and the files a page in English asks for.
 
 *Not chosen.* Widening the range to spaces and digits: Latin names would still change font from one system to the next.
+
+## #823 -- The admin's appearance is each person's, and its search is WordPress's own palette
+
+**Date:** 2026-12-23. **Decided** by the session that builds spec 133, slice 3 (FR-020, FR-021).
+
+- **A choice is kept with the account** (user meta `corex_admin_appearance`), and applied through the filter that carried
+  the site's setting. Only the admin applies it: the sign-in page, the Maintenance page and the other pages a visitor sees
+  are drawn with the site's setting whoever is signed in. On a network the choice is the person's on every site of it,
+  unlike notification preferences, because it is about their eyes and not about a site.
+- **A new install is made Dark by a data step of the product foundation's schema.** It writes the setting only when no
+  version of that schema is stored and nothing answers the setting, `.env` and the network included. The default that is
+  read stays System, so no updated site changes. A site last updated before that schema existed (2026-07-03) and never
+  given an appearance would count as new; no client site is that old.
+- **The drawing has no opened state for the desktop button.** It opens the phone menu's three choices in a small panel.
+- **The search adds one loader to the palette and one route, `GET corex/v1/admin-search`.** The palette already lists the
+  screens a person may open, so the route answers with settings, forms and submissions, and add-ons add theirs through
+  `corex_admin_search_results`, as Guides does. Each part checks what the person may open. The route asks only that they
+  are signed in, and records no refusal: a search that finds nothing for someone is not an attempt to open anything.
+- **A submission is found by who sent it, not by its form.** The Inbox's own search looks at the form's name too, so
+  typing a form's name would have listed five of its messages under it.
+- **What is shown of a submission is the sender's name, or the address when there is no name, and the day.**
+- **What CoreX found is not in the palette's "Recent" list.** WordPress keeps the names used there, and shows the five
+  newest it can find with nothing typed. These are found by typing alone, so each would have left an empty place and
+  pushed out a screen. CoreX takes its own names out again.
+- **The search lists a setting only while its page shows it.** The keys of a captcha provider are not found while another
+  provider is chosen.
+- **CI's sites follow the device.** They are new installs, so they would be Dark, and the checks that set the device's
+  light or dark would have looked at Dark twice. Their jobs set System.
+
+*Not chosen.* A palette of CoreX's own (SHL-D4). A choice kept in the browser: it would be lost on another computer.
+
+## #825 -- A client repository may leave out the assistant files
+
+**Date:** 2026-12-23. **Decided** by the session that builds the Blackstone gap programme. Gap G-071.
+
+`.claude/`, `.agents/`, `.specify/` and the root `CLAUDE.md` and `AGENTS.md` are what CoreX is built with by coding
+assistants. Nothing a site runs reads them, nor do `make:*`, the site's workflow or `build:dist`. They join
+`clientMayRemove` in `.github/repository-ownership.json`, so a client that does not want them deletes them with no drift
+and no recorded exception. Editing one is still drift.
+
+- **The framework's own repository still needs them.** Jest knows which repository it is in and accepts their absence in a
+  client's only. Pest does not: it skips a check whose file is absent, so Jest holds that CoreX itself has each such file.
+- **An update can bring some back:** with a conflict when the release changed or moved one, and with none when it adds
+  one. The update guide gives one command for all three, run after each merge.
+- **The merge check before a tag** (`scripts/client-merge-check.mjs`) does the same with a conflict: it keeps deleted what
+  the client deleted and may, names it in the report and runs the suites. Without that, every release that touched one
+  of these files would have stopped at a client that left them out. Any other conflict still stops the tag.
+- **`specs/constitution.md` then points to a file that is not there,** and a site's generated `AGENTS.md` cites a root one
+  that is gone. Both are read by people and assistants only; a client that works with an assistant keeps the files.
+
+*Not chosen.* Leaving them out of what a client gets: the client repository is a merge of the framework's, so they would
+come back with every update. A flag on `make:site` that deletes them: one documented command does the same.

@@ -129,7 +129,7 @@ final class SettingsGuide
                 ),
                 new GuideStep(
                     __('CoreX admin appearance — System, Light, or Dark.', 'corex'),
-                    __('System follows whatever your computer is set to. This is your own preference and does not change what visitors see.', 'corex'),
+                    __('How the CoreX screens look to everyone who has not chosen for themselves, and how the sign-in page looks. System follows whatever each person\'s computer is set to, and keeps the sign-in page dark. Your own choice is in the bar at the top of every CoreX screen, or at the foot of the CoreX menu on a phone.', 'corex'),
                 ),
                 new GuideStep(
                     __('Login logo link — where the logo on the login screen takes people.', 'corex'),

@@ -10,6 +10,11 @@
   ],
   "clientMayRemove": [
     ".github/dependabot.yml",
-    ".github/CODEOWNERS"
+    ".github/CODEOWNERS",
+    ".claude/**",
+    ".agents/**",
+    ".specify/**",
+    "CLAUDE.md",
+    "AGENTS.md"
   ]
 }

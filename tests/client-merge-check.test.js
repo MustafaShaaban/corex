@@ -168,6 +168,103 @@ describe( 'the client merge check', () => {
 		);
 	} );
 
+	describe( 'a client that left out the assistant files (G-071)', () => {
+		const PROSE = 'one\ntwo\nthree\nfour\nfive\n';
+		const check = () =>
+			checkClientMerge( {
+				client,
+				candidate: 'candidate',
+				framework,
+				workdir: fs.mkdtempSync( path.join( scratch, 'work-' ) ),
+			} );
+
+		// A framework whose map lets a client delete them, a client that did, and a candidate.
+		beforeEach( () => {
+			framework = path.join( scratch, 'framework' );
+			client = path.join( scratch, 'client-source' );
+			fs.mkdirSync( framework );
+			git( framework, 'init', '--quiet' );
+			write(
+				framework,
+				'.github/repository-ownership.json',
+				JSON.stringify( {
+					frameworkRepository: 'owner/framework',
+					clientOwned: [ 'sites/**' ],
+					clientMayRemove: [ '.claude/**', 'CLAUDE.md' ],
+				} )
+			);
+			write( framework, 'CLAUDE.md', PROSE );
+			write( framework, '.claude/agents/old.md', PROSE );
+			write( framework, '.claude/agents/résumé.md', PROSE );
+			write( framework, 'shared.txt', PROSE );
+			verifyStandIn( framework );
+			commit( framework, 'release' );
+
+			git( scratch, 'clone', '--quiet', framework, client );
+			git( client, 'rm', '-r', '--quiet', '.claude', 'CLAUDE.md' );
+			commit( client, 'no assistant files here' );
+		} );
+		const candidate = () => {
+			commit( framework, 'candidate' );
+			git( framework, 'branch', 'candidate' );
+		};
+
+		it( 'keeps them deleted when the candidate changed or moved one, and names them', () => {
+			write( framework, 'CLAUDE.md', `${ PROSE }six\n` );
+			git( framework, 'mv', '.claude/agents/old.md', '.claude/new.md' );
+			write( framework, '.claude/agents/résumé.md', `${ PROSE }six\n` );
+			candidate();
+
+			const result = check();
+
+			expect( result.merged ).toBe( true );
+			expect( result.passed ).toBe( true );
+			expect( result.conflicts ).toEqual( [] );
+			expect( result.keptDeleted ).toEqual(
+				expect.arrayContaining( [
+					'CLAUDE.md',
+					'.claude/agents/résumé.md',
+				] )
+			);
+			expect(
+				git( result.clone, 'ls-files', '.claude', 'CLAUDE.md' )
+			).toBe( '' );
+			expect( git( result.clone, 'status', '--porcelain' ) ).toBe( '' );
+			expect( report( result ) ).toContain(
+				'`CLAUDE.md`: kept deleted, as the client has it'
+			);
+		} );
+
+		it( 'still stops on a file the client may not delete, and names that one only', () => {
+			git( client, 'rm', '--quiet', 'shared.txt' );
+			commit( client, 'a framework file is gone too' );
+			write( framework, 'CLAUDE.md', `${ PROSE }six\n` );
+			write( framework, 'shared.txt', `${ PROSE }six\n` );
+			candidate();
+
+			const result = check();
+
+			expect( result.passed ).toBe( false );
+			expect( result.conflicts.map( ( { file } ) => file ) ).toEqual( [
+				'shared.txt',
+			] );
+		} );
+
+		it( 'still stops on one the client edited instead of deleting', () => {
+			write( client, 'CLAUDE.md', `the client's\n${ PROSE }` );
+			commit( client, 'an assistant file of its own' );
+			write( framework, 'CLAUDE.md', `the framework's\n${ PROSE }` );
+			candidate();
+
+			const result = check();
+
+			expect( result.passed ).toBe( false );
+			expect( result.conflicts.map( ( { file } ) => file ) ).toEqual( [
+				'CLAUDE.md',
+			] );
+		} );
+	} );
+
 	it( 'fails on a client suite that fails, and shows its output', () => {
 		repositories( {
 			clientEditsShared: false,

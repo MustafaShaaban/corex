@@ -26,6 +26,7 @@ const repositoryRoot = path.resolve( __dirname, '..' );
 
 const {
 	loadOwnership,
+	mayBeRemovedByClient,
 	recordedBaselines,
 	resolveRole,
 } = require( '../scripts/repository-ownership.mjs' );
@@ -47,12 +48,27 @@ const originUrl = ( () => {
  * `framework` in CoreX's own repository, `client` in a repository built on it (spec 102). A
  * repository nothing names is a client when it records a baseline (spec 135, FR-001 and FR-002).
  */
+const ownership = loadOwnership( repositoryRoot );
 const repositoryRole = resolveRole( {
-	ownership: loadOwnership( repositoryRoot ),
+	ownership,
 	env: process.env,
 	originUrl,
 	baselineRecorded: recordedBaselines( repositoryRoot ).length > 0,
 } );
+
+const isOnDisk = ( file ) => fs.existsSync( path.join( repositoryRoot, file ) );
+
+/**
+ * Whether a file is absent and may be: a client repository may delete what the ownership map lists
+ * under `clientMayRemove` (G-071). The framework's own may not.
+ *
+ * @param {string} file A repository-relative path.
+ * @return {boolean} True when a client removed it.
+ */
+const isRemovedByClient = ( file ) =>
+	repositoryRole === 'client' &&
+	mayBeRemovedByClient( ownership, file ) &&
+	! isOnDisk( file );
 
 /** Every path git tracks, one per line. */
 const trackedFiles = execFileSync(
@@ -219,7 +235,11 @@ describe( 'tracked files', () => {
 			.filter( ( file ) => /^[^/]+\.mdx?$/.test( file ) )
 			.sort();
 
-		expect( rootMarkdown ).toEqual( ALLOWED_ROOT_MARKDOWN );
+		expect( rootMarkdown ).toEqual(
+			ALLOWED_ROOT_MARKDOWN.filter(
+				( file ) => ! isRemovedByClient( file )
+			)
+		);
 	} );
 
 	it( 'keeps every canonical document present', () => {
@@ -227,8 +247,23 @@ describe( 'tracked files', () => {
 		// identically whether a file was added or deleted, and "README.md is missing" deserves to be
 		// said in those words rather than inferred from a diff of two lists.
 		const missing = ALLOWED_ROOT_MARKDOWN.filter(
-			( file ) => ! fs.existsSync( path.join( repositoryRoot, file ) )
+			( file ) => ! isOnDisk( file ) && ! isRemovedByClient( file )
 		).map( ( file ) => `${ file } is missing from the repository root` );
+
+		expect( missing ).toEqual( [] );
+	} );
+
+	// The Pest suite skips what reads these when they are absent, so this is what fails in the
+	// framework's repository when one of them is missing.
+	it( 'keeps the assistant files its own tests read (G-071)', () => {
+		const missing = [
+			'AGENTS.md',
+			'CLAUDE.md',
+			'.claude/agents/corex-builder.md',
+			'.specify/extensions.yml',
+		].filter(
+			( file ) => ! isOnDisk( file ) && ! isRemovedByClient( file )
+		);
 
 		expect( missing ).toEqual( [] );
 	} );
@@ -441,10 +476,12 @@ describe( "Spec Kit in a repository that is not only the framework's", () => {
 	} );
 
 	it( 'runs no hook that rewrites an agent instruction file', () => {
-		const extensions = fs.readFileSync(
-			path.join( repositoryRoot, '.specify', 'extensions.yml' ),
-			'utf8'
-		);
+		// A client that removed a file has no hook in it and nothing in it to rewrite.
+		const read = ( file ) =>
+			isRemovedByClient( file )
+				? ''
+				: fs.readFileSync( path.join( repositoryRoot, file ), 'utf8' );
+		const extensions = read( '.specify/extensions.yml' );
 		// Each hook is a list item; one that is on says `enabled: true`.
 		const hooksLeftOn = extensions
 			.split( /^\s*- extension:/m )
@@ -453,9 +490,7 @@ describe( "Spec Kit in a repository that is not only the framework's", () => {
 			.map( ( hook ) => hook.match( /command:\s*(\S+)/ )[ 1 ] );
 
 		expect( hooksLeftOn ).toEqual( [] );
-		expect(
-			fs.readFileSync( path.join( repositoryRoot, 'CLAUDE.md' ), 'utf8' )
-		).not.toContain( 'SPECKIT START' );
+		expect( read( 'CLAUDE.md' ) ).not.toContain( 'SPECKIT START' );
 	} );
 } );
 
