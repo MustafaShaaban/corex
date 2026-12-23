@@ -19,7 +19,8 @@ import metadata from './block.json';
 
 function Edit( { attributes, setAttributes } ) {
 	const blockProps = useBlockProps( { className: 'corex-stat' } );
-	const { value, label, description, countUp } = attributes;
+	const { value, label, description, countUp, countUpAlways } = attributes;
+	const mark = countUpAlways ? 'always' : '';
 
 	return (
 		<div { ...blockProps }>
@@ -37,6 +38,20 @@ function Edit( { attributes, setAttributes } ) {
 							setAttributes( { countUp: isOn } )
 						}
 					/>
+					{ countUp && (
+						<ToggleControl
+							__nextHasNoMarginBottom
+							label={ __( 'Also when the page opens', 'corex' ) }
+							help={ __(
+								'A value already on screen when the page opens counts up too. A visitor may see the final value for a moment first.',
+								'corex'
+							) }
+							checked={ !! countUpAlways }
+							onChange={ ( isOn ) =>
+								setAttributes( { countUpAlways: isOn } )
+							}
+						/>
+					) }
 				</PanelBody>
 			</InspectorControls>
 			<RichText
@@ -45,7 +60,7 @@ function Edit( { attributes, setAttributes } ) {
 				value={ value }
 				onChange={ ( v ) => setAttributes( { value: v } ) }
 				placeholder={ __( 'Value (e.g. 98%)', 'corex' ) }
-				data-corex-count-up={ countUp ? '' : undefined }
+				data-corex-count-up={ countUp ? mark : undefined }
 			/>
 			<RichText
 				tagName="span"

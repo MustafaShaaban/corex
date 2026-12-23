@@ -15,7 +15,7 @@ are composed of these units. Optional add-on; requires `corex-core` and the `cor
 | `corex/posts` | Retired for WordPress's Query Loop (spec 149): not in the inserter, a saved one still prints recent posts as linked cards (`count`, 1 to 12; empty state). "Replace with a Query Loop" in its toolbar writes the same list as a Query Loop with the class `corex-posts`, which this block's stylesheet draws |
 | `corex/breadcrumbs` | An accessible `nav` breadcrumb trail to the current page |
 | `corex/copyright` | The current year + site name (footer line) |
-| `corex/stat` | A single statistic: `value`, `label`, optional `description`. "Count up" (`countUp`, off by default) counts the value from zero when a visitor scrolls to it; see [Figures that count up](#figures-that-count-up) |
+| `corex/stat` | A single statistic: `value`, `label`, optional `description`. "Count up" (`countUp`, off by default) counts the value from zero when a visitor scrolls to it, and "Also when the page opens" (`countUpAlways`, off by default) counts one already on screen too; see [Figures that count up](#figures-that-count-up) |
 | `corex/testimonial` | A quote with attribution — accessible `figure`/`blockquote`/`figcaption` (`quote`/`author`/`role`) |
 | `corex/pricing` | A pricing card — `plan`, `price`, `period`, `features` (one per line), optional CTA |
 | `corex/accordion` | Questions that open to show their answers: it holds `corex/accordion-item` blocks, each a question typed in place and an answer that holds any blocks. Native `<details>`, no JS but for the setting below that says so. Settings: "Open one at a time" (`oneOpen`, the `name` of `<details>`, off by default); with it, "Always keep one open" (`keepOneOpen`, off by default): the first item opens with the page unless another is set to, and one view script, loaded only there, refuses the press that would close the open question and marks that question `aria-disabled` (with scripts off a visitor can close it); and the questions' heading level (none by default). An item can be "Open when the page loads" (`openByDefault`, off by default, the `open` attribute of `<details>`; where one opens at a time, only the first printed item that asks) (spec 136 slice 10a, DECISIONS #830). An item can have a picture beside its question (`picture`, `{id, url}`, and `pictureAlt`, none by default); see [A picture beside a question](#a-picture-beside-a-question) (spec 136 slice 10b, DECISIONS #831). An accordion saved with its `items` attribute (the spec-029 list) is drawn from it until it is opened in the editor, which migrates it; the older text shape (one `Question | Answer` per line) prints nothing until then (spec 136 slice 5, DECISIONS #683) |
@@ -131,8 +131,27 @@ or a comma before exactly three digits where the page's language does not group 
 and more on a German page, and does not count on an English one. A value that takes two lines, or whose text is drawn by a
 gradient, does not count either; its lines are read as the page opens, in the font it has then. Four figures side by side at the content width can wrap a longer value: give them a wide row.
 
-**What a visitor gets:** the value at once, with no count, for a figure in view as the page opens, under reduced motion,
-with scripts off and in print. The value never leaves the page's text, so a screen reader, a copy and a search find it
+**Also when the page opens.** A figure on screen as the page opens stands at its value, and does not count. "Also when the page
+opens" (`countUpAlways`, shown while "Count up" is on, off by default) makes such a figure of `corex/stat` count too. In a block
+of your own the attribute takes one word for it, `always`; any other word is as none. Its whole `render.php`:
+
+```php
+<?php wp_script_add_data( 'corex-count-up', 'group', 0 ); ?>
+<p class="acme-figure"><span class="acme-figure__value" data-corex-count-up="always">1,300+</span> projects</p>
+```
+
+- It counts once, as the script starts, whatever share of it is on screen. One out of view then is as any other, and counts
+  when half of it has come into view.
+- The visitor sees the final value first: for a frame or so when the script is there in time, and longer on a slow network. The
+  value is never hidden before the script runs, so a script that does not load hides nothing.
+- The first line of the example shortens that time, and `corex/stat` does the same: the script is still deferred, but loads from
+  the head. It needs a block theme, whose blocks are drawn before the head; in any other theme the script stays at the end of
+  the page. On Chrome's "Slow 4G" the value of a short page was seen for 0.3 seconds with the script at the end of the page,
+  and for one or two frames with it in the head; on a long page, for 0.72 and 0.56 seconds (each the median of five loads of a test page).
+- A page opened in a tab behind another keeps its values, and counts when a visitor comes to it.
+
+**What a visitor gets:** the value at once, with no count, for a figure in view as the page opens (without `always`), under
+reduced motion, with scripts off and in print. The value never leaves the page's text, so a screen reader, a copy and a search find it
 during the count, and nothing around the figure moves. Give a figure of your own `font-variant-numeric: tabular-nums`, so
 that its digits do not change width as the count ends; `corex/stat` has it. A font without such digits still moves nothing
 around the figure, but the running number changes width and can be wider than the value. It then grows as its text would by

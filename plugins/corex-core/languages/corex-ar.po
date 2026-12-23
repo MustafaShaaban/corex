@@ -26010,3 +26010,13 @@ msgstr "عدّ تصاعدي"
 #: addons/corex-ui/src/Blocks/stat/index.js
 msgid "The value counts from zero when a visitor scrolls to it. Only a number counts, with a sign or a short unit if you like: 120+, 99.9%, or $2.5M. Anything else is shown as typed."
 msgstr "تُعدّ القيمة من الصفر عندما يصل إليها الزائر أثناء التمرير. يُعدّ الرقم وحده، ومعه إشارة أو وحدة قصيرة إن أردت: ⁦120+⁩ أو ⁦99.9%⁩ أو ⁦$2.5M⁩. وكل ما عدا ذلك يظهر كما كُتب."
+
+# Drafted 2026-12-23 (spec 149 slice 5, FR-041a); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/stat/index.js
+msgid "Also when the page opens"
+msgstr "عند فتح الصفحة أيضًا"
+
+# Drafted 2026-12-23 (spec 149 slice 5, FR-041a); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/stat/index.js
+msgid "A value already on screen when the page opens counts up too. A visitor may see the final value for a moment first."
+msgstr "القيمة الظاهرة على الشاشة عند فتح الصفحة يبدأ عدّها التصاعدي أيضًا. وقد يرى الزائر القيمة النهائية للحظة قبل أن يبدأ العدّ."

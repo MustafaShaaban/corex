@@ -367,8 +367,13 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   moves. It does not count in view as the page opens, under reduced motion, in print, or for a value that is not clearly one
   number. A site's own block uses the same script, by the handle `corex-count-up` and the attribute `data-corex-count-up`.
   Three new tokens, `settings.custom.countUp.duration`, `easing` and `threshold`. A stat at the default prints the same bytes
-  as before, and the script (6.3 KB, 3.1 KB compressed) loads only on a page with a figure that counts. The new words have a first
+  as before, and the script (6.4 KB, 3.1 KB compressed) loads only on a page with a figure that counts. The new words have a first
   Arabic draft, waiting for review.
+- **A figure on screen as the page opens can count up too** (follow-up to spec 149 slice 5, gap G-012; FR-041a; DECISIONS #833).
+  `corex/stat` has a second setting under "Count up", "Also when the page opens", off by default. A visitor sees the final value
+  for a moment first, a little longer on a slow connection. A site's own block asks for it with `data-corex-count-up="always"`.
+  On a page with such a figure, in a block theme, the script loads from the head, still deferred; on every other page nothing changes. The new
+  words have a first Arabic draft, waiting for review.
 
 - **A client repository may leave out the assistant files** (gap G-071; DECISIONS #825). `.claude/`, `.agents/`,
   `.specify/`, the root `CLAUDE.md` and the root `AGENTS.md` join `clientMayRemove` in
@@ -887,6 +892,12 @@ brought back (DECISIONS #793 and #794).
     - **Any other site** can turn it on for a stat, or use the handle in a block of its own. On a theme without CoreX's
       tokens a count takes CoreX's own values. Code that makes a `StatRenderer` itself takes it from the container: it has
       a constructor now.
+  - **Figures that count up as the page opens (follow-up to spec 149 slice 5, G-012).** No saved content changes and there is
+    no upgrade step: the setting is off until an editor turns it on, and a figure without it prints and does what it did.
+    - **Muva** runs no corex-ui block: nothing changes.
+    - **Perego** has `corex-ui` off on its live site, so nothing changes.
+    - **Mizzey** is not on this line.
+    - **Any other site** can turn it on for a stat, or write `data-corex-count-up="always"` in a block of its own.
 
 Submissions: anonymizing takes the whole person out (spec 105 slice 5; DECISIONS #771).
 

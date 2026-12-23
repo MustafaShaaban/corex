@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Figures that count up, on real WordPress (spec 149 slice 5, User Story 4; FR-040, FR-041, FR-045, FR-080, FR-091):
+ * Figures that count up, on real WordPress (spec 149 slice 5, User Story 4; FR-040 to FR-041a, FR-045, FR-080, FR-091):
  * a figure with the setting off prints and loads what it did; the script loads for one that has it on, by its handle;
  * a site's own block loads it the way the README of corex-ui says; and WordPress prints the theme's tokens.
  *
@@ -45,6 +45,8 @@ beforeEach(function () {
 
 afterEach(function () {
     wp_dequeue_script(COUNT_UP_HANDLE);
+    // A figure that counts as the page opens moves the script to the head.
+    wp_script_add_data(COUNT_UP_HANDLE, 'group', 1);
     if (! $this->isFromCorexUi) {
         wp_deregister_script(COUNT_UP_HANDLE);
     }
@@ -64,10 +66,39 @@ it('FR-041, FR-045: a figure with it on prints its final value, marked, and load
     expect(countUpStat(['value' => '<strong>120</strong>+', 'countUp' => true]))
         ->toContain('<span class="corex-stat__value" data-corex-count-up><strong>120</strong>+</span>')
         ->and(wp_script_is(COUNT_UP_HANDLE, 'enqueued'))->toBeTrue()
-        ->and(wp_scripts()->get_data(COUNT_UP_HANDLE, 'strategy'))->toBe('defer');
+        ->and(wp_scripts()->get_data(COUNT_UP_HANDLE, 'strategy'))->toBe('defer')
+        ->and(wp_scripts()->get_data(COUNT_UP_HANDLE, 'group'))->toBe(1);
     if ($this->isFromCorexUi) {
         expect(wp_scripts()->registered[COUNT_UP_HANDLE]->src)->toEndWith('/corex-ui/build/count-up.js');
     }
+});
+
+it('FR-041a: "Also when the page opens" marks the value with its word, and has the script in the head, deferred', function () {
+    expect(countUpStat(['value' => '120+', 'countUp' => true, 'countUpAlways' => true]))
+        ->toContain('<span class="corex-stat__value" data-corex-count-up="always">120+</span>')
+        ->and(wp_script_is(COUNT_UP_HANDLE, 'enqueued'))->toBeTrue()
+        ->and(wp_scripts()->get_data(COUNT_UP_HANDLE, 'strategy'))->toBe('defer')
+        ->and(wp_scripts()->get_data(COUNT_UP_HANDLE, 'group'))->toBe(0);
+});
+
+it('FR-041a, FR-045: a site\'s own block does the same with the render.php the README has', function () {
+    $file = (string) tempnam(sys_get_temp_dir(), 'corex-count-up');
+    file_put_contents($file, countUpExample('php'));
+    register_block_type('acme/figure', [
+        'view_script_handles' => [COUNT_UP_HANDLE],
+        'render_callback'     => static function () use ($file): string {
+            ob_start();
+            require $file;
+
+            return (string) ob_get_clean();
+        },
+    ]);
+    $html = do_blocks('<!-- wp:acme/figure /-->');
+    unlink($file);
+
+    expect($html)->toContain('data-corex-count-up="always">1,300+</span>')
+        ->and(wp_script_is(COUNT_UP_HANDLE, 'enqueued'))->toBeTrue()
+        ->and(wp_scripts()->get_data(COUNT_UP_HANDLE, 'group'))->toBe(0);
 });
 
 it('FR-045: a site\'s own block, as the README has it, loads the script where it is drawn and nowhere else', function () {
