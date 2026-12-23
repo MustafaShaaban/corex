@@ -32,7 +32,7 @@ stays a presentation-only skin (constitution Principle I).
   is a list item of the menu holding a button and its panel; it is not shown until it has a label and a panel. In
   the bar the panel opens under the header, as wide as the header's content, and the header keeps its height:
   after a mouse rests on the item for about 150ms, or on a click, a tap, Enter or Space. It closes when focus
-  leaves it, on a click outside and on Escape, which returns focus to the button; Down, Up, Home and End move among
+  leaves it, on a click outside and on Escape, which returns focus to the button from inside the item and leaves it alone elsewhere; Down, Up, Home and End move among
   its links, and Left and Right among the menu's items, mirrored right to left. Without JavaScript a panel opens
   while the pointer or the focus is inside its item. Outside a CoreX header the panel is as wide as the Navigation
   block; a theme widens it by giving an ancestor `position: relative`, with the elements between static.

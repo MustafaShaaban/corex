@@ -144,6 +144,24 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   They keep 24px of room at the sides at full width, and all round on a background, unless an editor sets a padding; in
   forced colours only the chosen tab has a line. Their panel no longer reaches past the page on a phone.
   Tabs in the old shape are as they were. The new words have a first Arabic draft, waiting for review.
+- **Tabs can stay tabs on a phone** (spec 136 slice 11b, gap G-059, US-BLK-01; FR-046, FR-047; design D-5; DECISIONS
+  #764, #824). `corex/tabs` has a setting, "On a phone": "Accordion", the default and what it does today, or "Tabs". With
+  "Tabs", below the theme's navigation breakpoint the tab list, its roles and its keys are the wide page's, on one line
+  that a person swipes; the page does not move sideways. The line fades over 32px at an end while there are more tabs that
+  way, never over the chosen tab, its focus ring or the hairline, and not in forced colours. A label takes at most three
+  quarters of the line and then wraps. The chosen tab is brought into view with a part of its neighbour: on load, by a
+  key, by a press, when the phone turns, and when a dialog, an answer or a tab around it opens. A press between two labels
+  chooses the nearer one. Tabs that advance stand still there, with no Pause button. Two new tokens,
+  `settings.custom.tabs.phoneFade` (2rem; `0px` turns the fade off) and `phoneLabelMax` (75cqi), and two elements with a
+  class each, `corex-tabs__scroll` and `corex-tabs__list`, let a client theme draw the line its own way. Tabs at the
+  default print the same bytes as before; tabs in the old shape offer the setting once they are converted. A theme that
+  defines none of CoreX's spacing, control and border tokens now gets their CoreX values in the wide tab list too: 24px
+  between tabs, tabs 48px tall, a line under the chosen one. The new words have a first Arabic draft, waiting for review.
+- **Tabs can have a breakpoint of their own** (spec 136, FR-046). A theme whose long menu folds early sets
+  `settings.custom.tabs.breakpoint` in its `theme.json`, a width in px and never below 600px, and its tabs keep the wide
+  form down to there: the accordion, tabs kept on a phone and tabs that advance all follow it. A theme that sets none, or
+  one that cannot be read, has what it had: the navigation breakpoint, then 782px. The help of "On a phone" says so, with
+  a new Arabic draft, waiting for review.
 - **A carousel slide holds any blocks** (spec 136 slice 7, gap G-004, US-BLK-03; FR-036, FR-039; DECISIONS #675,
   #750). `corex/carousel` holds a new child block, `corex/slide` ("Corex Slide"), which holds any blocks: a
   testimonial, an image, a logo, columns, text. The page's markup, the options (slides per view, autoplay, the
@@ -313,6 +331,12 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
 - **"Replace with a Query Loop"** in the toolbar of `corex/posts` and `corex/projects` writes a Query Loop with the same
   records, count and look (spec 149, FR-007). The block's stylesheet loads where such a loop is, and nowhere else.
 
+- **A client repository may leave out the assistant files** (gap G-071; DECISIONS #825). `.claude/`, `.agents/`,
+  `.specify/`, the root `CLAUDE.md` and the root `AGENTS.md` join `clientMayRemove` in
+  `.github/repository-ownership.json`: deleting one is `REMOVED`, not drift, and editing one is still drift. The root
+  Jest and Pest checks pass without them in a client repository, and the framework's own still fails when one its checks
+  read is missing. The merge check before a tag keeps deleted what a client deleted and may. No CoreX behaviour changes.
+
 ### Changed
 
 - **`corex/posts` and `corex/projects` are retired** (spec 149 slice 1, FR-007, FR-008; DECISIONS #722). They are out of
@@ -353,6 +377,11 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
 
 ### Fixed
 
+- **Escape closes a mega menu panel the mouse opened, wherever the focus is** (gap G-074, spec 137, US-NAV-04; WCAG 2.2,
+  1.4.13). It worked only with the focus inside the menu item. With the focus elsewhere the panel now closes at once, a
+  hover about to open one is cancelled, the focus stays where it is, and the panel opens again only when the mouse leaves
+  and comes back. A panel opened by a click closes the same way, as in Safari, where a click gives a button no focus. The
+  phone menu is unchanged.
 - **An Arabic sentence is drawn in one font.** IBM Plex Sans Arabic was limited to Arabic letters, on the site and in
   the admin, so a sentence's spaces, digits, full stops and Latin names came from a system font, a different one on
   each computer, and lines broke in other places. The whole sentence is now in IBM Plex Sans Arabic, and a page in
@@ -502,6 +531,14 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
 
 ### Client impact
 
+- **Tabs' own breakpoint, and Escape on a mega menu panel** (spec 136 FR-046; G-074). No upgrade step, and no stored data
+  changes. Muva, Perego and Mizzey: nothing changes. A site whose tabs should not fold with its menu sets
+  `settings.custom.tabs.breakpoint` in its theme; a site with a mega menu gets the Escape fix with the update.
+- **The assistant files are optional in a client repository** (G-071). Muva, Perego and Mizzey: nothing runs
+  differently and there is no upgrade step. A repository that uses no assistant may `git rm` `.claude`, `.agents`,
+  `.specify`, `CLAUDE.md` and `AGENTS.md`. A later release may bring some back, with a conflict or without one: the
+  update guide has the command to run after each merge. A site's generated `AGENTS.md` cites the root `AGENTS.md`, so
+  a repository that works with an assistant keeps them.
 - **New names and groups in the CoreX menu** (spec 133 slice 2). Tell the people who use the site. A page added with
   `add_submenu_page('corex-settings', ...)` stands under More unless `corex_admin_screens` places it. What
   `corex_admin_header_actions` adds is at the end of the heading's row. Code that draws CoreX's frame takes `AdminPage`
@@ -660,6 +697,11 @@ brought back (DECISIONS #793 and #794).
     - **Muva** and **Perego**: nothing changes. The new look and "Advance by itself" reach only tabs that hold
       blocks, which no release has had; tabs saved in the old shape print and look exactly as before until an editor
       presses "Convert".
+    - **Mizzey** is not on this line.
+  - **Spec 136 slice 11b (G-059).** No upgrade step, and no stored data changes.
+    - **Muva** and **Perego**: nothing changes. "On a phone" starts at the accordion, where the page prints the same
+      markup, and tabs saved in the old shape offer it only after "Convert". A site that wants tabs on a phone sets it on
+      the block; its own theme can set the two tokens, or leave them out: each has a fallback.
     - **Mizzey** is not on this line.
   - **Spec 136 slice 7 (G-004).** No upgrade step, and no stored data changes until an editor opens a page.
     - **Muva** runs no corex-ui block: nothing changes.

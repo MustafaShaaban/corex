@@ -1,0 +1,7 @@
+/*
+Theme Name:  CoreX E2E tabs child (test fixture)
+Template:    corex
+Description: Test fixture. A child of the CoreX theme that draws tabs kept as tabs on a phone its own way: the whole line on a coloured ground with an edge, round ends and a shadow, and no fade, all in its theme.json (spec 136, FR-046). Used by tests/e2e/tabs.spec.js.
+Version:     1.0.0
+Text Domain: corex-e2e-tabs-child
+*/

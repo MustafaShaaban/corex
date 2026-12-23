@@ -1,11 +1,12 @@
 /**
- * corex/tabs on the page (spec 136 slices 6a and 6b, User Story 5 criteria 2 to 7 and 9; FR-033 to
- * FR-035). Loaded only where the block is (`viewScript`).
+ * corex/tabs on the page (spec 136 slices 6a, 6b and 11b, User Story 5 criteria 2 to 7, 9 and 11;
+ * FR-033 to FR-035, FR-046). Loaded only where the block is (`viewScript`).
  *
  * The page prints every tab as its title, then its panel, so with scripts off every panel is shown
  * under its title, in order. This script makes them tabs, the WAI-ARIA tabs pattern, at and above
- * the theme's navigation breakpoint (the `nav.breakpoint` token, 782px in the CoreX theme), and an
- * accordion with one section open below it; crossing the breakpoint keeps the chosen section open.
+ * the breakpoint, and an accordion with one section open below it; crossing the breakpoint keeps the
+ * chosen section open. The breakpoint is the theme's for tabs (the `tabs.breakpoint` token), or, when
+ * it sets none, its navigation breakpoint (`nav.breakpoint`, 782px in the CoreX theme).
  *
  * - A tab list before the panels, one tab per title: `aria-selected`, `aria-controls`, a roving
  *   `tabindex`. Left and Right move between tabs (reversed right to left), Home and End go to the
@@ -16,6 +17,8 @@
  *   no history step.
  * - Below the breakpoint each title holds a button that opens and closes its panel, drawn with the
  *   accordion block's classes (its item, its summary, its chevron), so the rows take its look.
+ * - Tabs an editor kept as tabs on a phone (`data-corex-tabs-phone`) are the same tab list there too,
+ *   on a line inside a box that scrolls: `./phone` keeps the box in step with its line.
  * - Tabs set to "Advance by itself" carry their seconds in `data-corex-tabs-advance`: `./advance`
  *   moves them, and puts a Pause button in a row with the tab list.
  *
@@ -25,31 +28,34 @@
  */
 import { strokeIcon } from '../shared/stroke-icon';
 import { advance } from './advance';
+import { phoneLine } from './phone';
 
 ( function () {
+	const BREAKPOINT_TOKENS = [
+		'--wp--custom--tabs--breakpoint',
+		'--wp--custom--nav--breakpoint',
+	];
 	const DEFAULT_WIDTH = 782;
 	const MIN_WIDTH = 600;
 
 	let blocks = 0;
 
 	/**
-	 * The width of the theme's navigation breakpoint: its token, when it is a width in px, never
-	 * below WordPress's own 600px; otherwise the CoreX theme's 782px (as `NavigationBreakpoint`).
+	 * The breakpoint's width: the first token that is a width in px, the tabs' own before the menu's,
+	 * never below WordPress's own 600px; otherwise the CoreX theme's 782px (each token is read as
+	 * `NavigationBreakpoint` reads the menu's).
 	 *
 	 * @return {string} The media condition at and above the breakpoint.
 	 */
 	function wideQuery() {
-		const token = window
-			.getComputedStyle( document.documentElement )
-			.getPropertyValue( '--wp--custom--nav--breakpoint' )
-			.trim();
-		const match = /^(\d+(?:\.\d+)?)px$/.exec( token );
-		const width =
-			match && Number.isFinite( Number( match[ 1 ] ) )
-				? Math.max( Number( match[ 1 ] ), MIN_WIDTH )
-				: DEFAULT_WIDTH;
+		const style = window.getComputedStyle( document.documentElement );
+		const width = BREAKPOINT_TOKENS.map( ( token ) =>
+			/^(\d+(?:\.\d+)?)px$/.exec( style.getPropertyValue( token ).trim() )
+		)
+			.map( ( match ) => ( match ? Number( match[ 1 ] ) : NaN ) )
+			.find( Number.isFinite );
 
-		return `(min-width: ${ width }px)`;
+		return `(min-width: ${ Math.max( width ?? DEFAULT_WIDTH, MIN_WIDTH ) }px)`;
 	}
 
 	/**
@@ -142,11 +148,21 @@ import { advance } from './advance';
 		} );
 		const seconds = Number( root.dataset.corexTabsAdvance );
 		const advances = seconds > 0 && parts.length > 1;
+		const staysTabs = root.dataset.corexTabsPhone === 'tabs';
+		// What scrolls on a phone, around the list. On the wide page it has no box of its own.
+		const box = staysTabs
+			? make( 'div', { class: 'corex-tabs__scroll' } )
+			: null;
 		// What stands above the panels: the tab list, in a row with the Pause button when they advance.
+		const strip = box ?? list;
 		const row = advances
 			? make( 'div', { class: 'corex-tabs__bar' } )
-			: list;
-		const state = { selected: 0, expanded: true, wide: media.matches };
+			: strip;
+		const state = {
+			selected: 0,
+			expanded: true,
+			asTabs: staysTabs || media.matches,
+		};
 		let movement = null;
 
 		parts.forEach( ( part, index ) => {
@@ -185,27 +201,41 @@ import { advance } from './advance';
 			} );
 		} );
 
-		if ( row !== list ) {
-			row.appendChild( list );
+		box?.appendChild( list );
+		if ( row !== strip ) {
+			row.appendChild( strip );
 		}
 		root.insertBefore( row, root.firstChild );
 		list.addEventListener( 'keydown', move );
+		const phone =
+			box &&
+			phoneLine( {
+				box,
+				line: list,
+				chosen: () => parts[ state.selected ].tab,
+				onPhone: () => ! media.matches,
+				reveal: () => revealChosen( box ),
+			} );
 
 		function draw() {
-			root.classList.toggle( 'is-tabs', state.wide );
-			root.classList.toggle( 'is-accordion', ! state.wide );
-			list.hidden = ! state.wide;
-			row.hidden = ! state.wide;
+			root.classList.toggle( 'is-tabs', state.asTabs );
+			root.classList.toggle( 'is-accordion', ! state.asTabs );
+			root.classList.toggle(
+				'is-phone-tabs',
+				staysTabs && ! media.matches
+			);
+			list.hidden = ! state.asTabs;
+			row.hidden = ! state.asTabs;
 
 			parts.forEach( ( part, index ) => {
 				const chosen = index === state.selected;
 				part.section.classList.toggle(
 					'corex-accordion__item',
-					! state.wide
+					! state.asTabs
 				);
 				part.panel.classList.toggle(
 					'corex-accordion__content',
-					! state.wide
+					! state.asTabs
 				);
 				part.tab.setAttribute( 'aria-selected', String( chosen ) );
 				part.tab.tabIndex = chosen ? 0 : -1;
@@ -214,8 +244,8 @@ import { advance } from './advance';
 					String( chosen && state.expanded )
 				);
 
-				part.title.hidden = state.wide;
-				if ( state.wide ) {
+				part.title.hidden = state.asTabs;
+				if ( state.asTabs ) {
 					part.section.hidden = ! chosen;
 					part.panel.hidden = false;
 					part.panel.setAttribute( 'role', 'tabpanel' );
@@ -234,24 +264,27 @@ import { advance } from './advance';
 				}
 			} );
 
-			if ( state.wide ) {
-				revealChosen();
+			if ( media.matches ) {
+				revealChosen( list );
 			}
+			phone?.draw();
 		}
 
 		/**
 		 * When the list holds more tabs than fit, it scrolls to the chosen one, with the room its style
 		 * asks for (`scroll-padding`), so a part of the tab beside it shows and can be pressed. A tab
 		 * wider than the list shows its start. Only the list scrolls, never the page.
+		 *
+		 * @param {Element} scroller What scrolls: the list, or the box around it on a phone.
 		 */
-		function revealChosen() {
-			const style = window.getComputedStyle( list );
+		function revealChosen( scroller ) {
+			const style = window.getComputedStyle( scroller );
 			const tab = parts[ state.selected ].tab.getBoundingClientRect();
-			const view = list.getBoundingClientRect();
+			const view = scroller.getBoundingClientRect();
 			const spare = view.right - view.left - ( tab.right - tab.left );
 			if ( spare < 0 ) {
 				const ring = parseFloat( style.paddingInlineStart ) || 0;
-				list.scrollLeft += isRtl( root )
+				scroller.scrollLeft += isRtl( root )
 					? tab.right - view.right + ring
 					: tab.left - view.left - ring;
 				return;
@@ -264,9 +297,9 @@ import { advance } from './advance';
 			const before = view.left + room - tab.left;
 			const after = tab.right - ( view.right - room );
 			if ( before > 0 ) {
-				list.scrollLeft -= before;
+				scroller.scrollLeft -= before;
 			} else if ( after > 0 ) {
-				list.scrollLeft += after;
+				scroller.scrollLeft += after;
 			}
 		}
 
@@ -362,7 +395,7 @@ import { advance } from './advance';
 		}
 
 		media.addEventListener( 'change', ( event ) => {
-			state.wide = event.matches;
+			state.asTabs = staysTabs || event.matches;
 			state.expanded = true;
 			draw();
 		} );

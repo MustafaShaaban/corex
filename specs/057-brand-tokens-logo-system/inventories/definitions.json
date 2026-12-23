@@ -1,7 +1,7 @@
 {
   "generated_at": "source-controlled",
   "canonical_source": "theme/theme.json",
-  "count": 110,
+  "count": 112,
   "definitions": [
     {
       "id": "border.width.strong",
@@ -1368,6 +1368,34 @@
       "generated_property": "--wp--preset--spacing--80",
       "semantic_role": "spacing-80",
       "default_mapping": "6rem",
+      "dark_mapping": null,
+      "classification": "retained",
+      "replacement_id": null,
+      "introduced_version": null,
+      "remove_after_version": null,
+      "evidence_status": "planned"
+    },
+    {
+      "id": "tabs.phoneFade",
+      "group": "layout",
+      "source_path": "theme/theme.json#settings.custom.tabs.phoneFade",
+      "generated_property": "--wp--custom--tabs--phone-fade",
+      "semantic_role": "tabs-phoneFade",
+      "default_mapping": "2rem",
+      "dark_mapping": null,
+      "classification": "retained",
+      "replacement_id": null,
+      "introduced_version": null,
+      "remove_after_version": null,
+      "evidence_status": "planned"
+    },
+    {
+      "id": "tabs.phoneLabelMax",
+      "group": "layout",
+      "source_path": "theme/theme.json#settings.custom.tabs.phoneLabelMax",
+      "generated_property": "--wp--custom--tabs--phone-label-max",
+      "semantic_role": "tabs-phoneLabelMax",
+      "default_mapping": "75cqi",
       "dark_mapping": null,
       "classification": "retained",
       "replacement_id": null,

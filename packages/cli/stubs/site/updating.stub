@@ -35,6 +35,9 @@ framework's, the root included.
       id. A conflict in a framework-owned path means a local edit: take the framework's version unless it
       is a recorded exception. `.github/dependabot.yml` and `.github/CODEOWNERS` are different: if this
       repository deleted them, keep them deleted (`git rm .github/CODEOWNERS`).
+- [ ] Only if this repository left out the assistant files (`.claude`, `.agents`, `.specify`, `CLAUDE.md`,
+      `AGENTS.md`): the release may have brought some back, with a conflict or without one. Run
+      `git rm -rf --ignore-unmatch .claude .agents .specify CLAUDE.md AGENTS.md`, then `git commit`.
 - [ ] `composer install` and `npm ci`
 - [ ] `npm run build` — the framework's own assets.
 - [ ] Build the client's. In `sites/{{ site_dir }}/{{ plugin_slug }}` and

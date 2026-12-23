@@ -23,7 +23,7 @@ are composed of these units. Optional add-on; requires `corex-core` and the `cor
 | `corex/cta` | A call-to-action banner — `title`/`text` + a gated button |
 | `corex/team` | A responsive grid of `members[]` — media-library photo, `name`/`role`/`bio`; nameless skipped |
 | `corex/gallery` | A responsive CSS grid of `images[]` from the media library, alt text + optional captions |
-| `corex/tabs` | Tabs that hold `corex/tab` blocks, each a label typed in place, an address fragment (made from the label while the tab is new, kept after, editable; the `id` of its panel, with a number added when another tab on the page already printed it) and a panel that holds any blocks. Every panel is printed under its label, so with scripts off all show in order; one view script makes them a WAI-ARIA tab list at and above the theme's `nav.breakpoint` token and an accordion, one section open, below it. "Advance by itself" (`advance`, off by default; `seconds`, 5, kept from 4 to 60) moves to the next tab after that many seconds, with the kit's Pause and Play button (`src/Blocks/shared/play-pause.js`, for any block that moves) in the row; never under reduced motion, below the breakpoint or with scripts off (spec 136 slice 6b, design D-1). Tabs saved with `tabs[]` (the spec-029 list) print exactly their old CSS-only radio markup and load no script until an editor presses "Convert" (spec 136 slice 6a, DECISIONS #748) |
+| `corex/tabs` | Tabs that hold `corex/tab` blocks, each a label typed in place, an address fragment (made from the label while the tab is new, kept after, editable; the `id` of its panel, with a number added when another tab on the page already printed it) and a panel that holds any blocks. Every panel is printed under its label, so with scripts off all show in order; one view script makes them a WAI-ARIA tab list at and above the theme's `tabs.breakpoint` token (without one, its `nav.breakpoint`) and an accordion, one section open, below it, or tabs there too ("On a phone", `phone` `tabs`; see [Tabs on a phone](#tabs-on-a-phone)). "Advance by itself" (`advance`, off by default; `seconds`, 5, kept from 4 to 60) moves to the next tab after that many seconds, with the kit's Pause and Play button (`src/Blocks/shared/play-pause.js`, for any block that moves) in the row; never under reduced motion, below the breakpoint or with scripts off (spec 136 slice 6b, design D-1). Tabs saved with `tabs[]` (the spec-029 list) print exactly their old CSS-only radio markup and load no script until an editor presses "Convert" (spec 136 slice 6a, DECISIONS #748) |
 | `corex/modal` | A button (`triggerLabel`) and a native `<dialog>` (focus trap, Escape, backdrop) that holds any blocks under its `title`, all typed in place. Closing it pauses its video and audio and resets an embedded player; a captcha, a map or a payment frame is left alone (`src/Blocks/shared/players.js`). With scripts off the panel is in the page. Its parts are shared with every dialog block: `DialogMarkup`, and `dialog.js`, `dialog-edit.js`, `dialog-content.js` and `_dialog-panel.scss` in `src/Blocks/shared`. A modal saved with its `content` attribute prints it until it is opened in the editor, which migrates it, less what `wp_kses_post` always left out (`old-text.js`, for the accordion and the carousel too) (spec 054; spec 136 slice 8a, design D-2) |
 | `corex/drawer` | A button and a panel on one side of the window, as tall as it, that holds any blocks: the modal's parts, attributes and behaviour, with a `side`, `end` (the default: the right, and the left in Arabic) or `start`, chosen in the side panel. A drawer saved with its `content` attribute is drawn and migrated as a modal is (spec 068; spec 136 slice 8b, design D-2) |
 | `corex/carousel` | The one slider primitive: a scroll-snap row that holds `corex/slide` blocks, each holding any blocks (a slide whose blocks draw nothing is not printed). Settings: `perView` (1 to 6), opt-in `autoplay`, the accessible `label`. Swipeable and keyboard-scrollable with **no JS**; enhanced with prev/next/dot buttons. Autoplay pauses on hover/focus/tab-blur and never runs under reduced motion; RTL-correct; a carousel inside a slide has its own slides and controls. A carousel saved with its `slides` attribute prints the same markup from it until it is opened in the editor, which migrates it (spec 068; spec 136 slice 7) |
@@ -38,6 +38,34 @@ Image blocks pick from the **media library** (storing `{id, url, alt}`, renderin
 lazy loading). The
 `corex/form` block **selects a form from a dropdown** (the cap-gated `corex/v1/forms` route), not a typed slug.
 (Specs 029, 035.)
+
+### Tabs on a phone
+
+Below the breakpoint, tabs whose "On a phone" is **Tabs** (`phone`, `accordion` by default) stay a tab
+list, on one line that a person swipes (spec 136 slice 11b, design D-5). The view script marks the block
+`is-phone-tabs` there, and builds two elements a theme can draw its own way:
+
+| Class | What it is |
+|---|---|
+| `corex-tabs__scroll` | The box that scrolls. It holds the hairline, which stays still, and the room of the focus ring. On the wide page it has no box of its own |
+| `corex-tabs__list` | The line that holds the tabs: as wide as they are, and never narrower than the box. Its ground, border, radius and shadow move with the tabs |
+
+| Token (`settings.custom.tabs`) | Default | What it sets |
+|---|---|---|
+| `breakpoint` | none | The width from which tabs are the wide page's, when it is not the menu's: a whole or decimal number of `px`, and `600px` when it is less. Without one, or with one that cannot be read, tabs change at `settings.custom.nav.breakpoint` (then `782px`). It covers the accordion, tabs kept on a phone and tabs that advance |
+| `phoneFade` | `2rem` | How far the line fades at an end that has more tabs. `0px` turns the fade off (write the unit) |
+| `phoneLabelMax` | `75cqi` | The most a label takes before it wraps: three quarters of the box. Use a container unit or a length; a percentage would be of the line |
+
+A class or a block style can set `--corex-tabs-phone-fade` and `--corex-tabs-phone-label-max` on one block. A theme that
+gives the line its own look writes it for the phone only, and takes the box's hairline away:
+
+```css
+.corex-tabs.is-phone-tabs .corex-tabs__scroll { background-image: none; }
+.corex-tabs.is-phone-tabs .corex-tabs__list { background: var(--wp--preset--color--surface-alt); border-radius: 999px; }
+```
+
+The box cuts what reaches past it, so a tall shadow needs more room: raise the box's `padding-block` and take the same
+off its `margin-block`. Without the setting none of this is on the page.
 
 ## Block styles (spec 054)
 

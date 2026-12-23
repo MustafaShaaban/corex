@@ -39,8 +39,8 @@ the site's menu (the header has its own).
 An accessible trail to the current page. **Use** on deep pages. **Don't use** on the homepage.
 
 ### Tabs — `corex/tabs`
-CSS-only accessible tabbed content. **Use** to group peer content. **Don't use** to hide essential content from
-search/no-JS readers.
+Accessible tabs that hold any blocks: an accordion on a phone unless the editor keeps them as tabs, every panel in order
+without JavaScript. **Use** to group peer content. **Don't use** to hide essential content.
 
 ### Accordion — `corex/accordion`
 Native `<details>` disclosure, accessible, no JS. **Use** for FAQs / progressive disclosure. **Don't use** when

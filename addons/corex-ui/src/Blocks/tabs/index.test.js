@@ -1,5 +1,6 @@
 /**
- * Jest: the tabs' editor (spec 136 slices 6a and 6b, User Story 5; FR-033, FR-035, FR-039).
+ * Jest: the tabs' editor (spec 136 slices 6a, 6b and 11b, User Story 5; FR-033, FR-035,
+ * FR-039, FR-046, FR-047).
  *
  * Tabs hold tab blocks, and only them, and save their inner blocks. Tabs saved in the old shape
  * (their labels and text in `tabs`, no inner blocks) are shown as they are, with WordPress's Notice
@@ -16,6 +17,7 @@ const NoticeMock = () => null;
 const ButtonMock = () => null;
 const ToggleMock = () => null;
 const RangeMock = () => null;
+const SelectMock = () => null;
 const innerBlocksOptions = [];
 const mockBlockCounts = {};
 const mockReplaceInnerBlocks = jest.fn();
@@ -69,6 +71,7 @@ jest.mock(
 		Notice: NoticeMock,
 		ToggleControl: ToggleMock,
 		RangeControl: RangeMock,
+		SelectControl: SelectMock,
 	} ),
 	{ virtual: true }
 );
@@ -240,6 +243,46 @@ describe( 'FR-035: "Advance by itself"', () => {
 	test( 'tabs in the old shape have no such setting', () => {
 		expect(
 			collect( draw( { ...OLD, advance: true } ), byType( ToggleMock ) )
+		).toEqual( [] );
+	} );
+} );
+
+describe( 'FR-046: "On a phone"', () => {
+	const phone = ( attributes, setAttributes ) =>
+		collect(
+			draw( attributes, 2, setAttributes ),
+			byType( SelectMock )
+		)[ 0 ];
+
+	test( 'is the accordion by default, or tabs, and says what a phone is', () => {
+		expect( metadata.attributes.phone ).toEqual( {
+			type: 'string',
+			enum: [ 'accordion', 'tabs' ],
+			default: 'accordion',
+		} );
+		const { props } = phone( { phone: 'accordion' } );
+		expect( props.label ).toBe( 'On a phone' );
+		expect( props.value ).toBe( 'accordion' );
+		expect( props.options ).toEqual( [
+			{ value: 'accordion', label: 'Accordion' },
+			{ value: 'tabs', label: 'Tabs' },
+		] );
+		expect( props.help ).toContain(
+			'the width the theme sets for tabs, or for its menu when it sets none'
+		);
+		expect( props.help ).toContain( '782' );
+	} );
+
+	test( 'the choice is saved with the block', () => {
+		const setAttributes = jest.fn();
+		phone( { phone: 'accordion' }, setAttributes ).props.onChange( 'tabs' );
+
+		expect( setAttributes ).toHaveBeenLastCalledWith( { phone: 'tabs' } );
+	} );
+
+	test( 'FR-047: tabs in the old shape do not offer it until they are converted', () => {
+		expect(
+			collect( draw( { ...OLD, phone: 'tabs' } ), byType( SelectMock ) )
 		).toEqual( [] );
 	} );
 } );

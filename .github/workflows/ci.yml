@@ -959,6 +959,19 @@ jobs:
           cat "$RUNNER_TEMP/verify.txt"
           grep --perl-regexp '^DRIFT\tREADME\.md$' "$RUNNER_TEMP/verify.txt"
 
+      # G-071: a client may leave out the assistant files. Last, because it removes them.
+      - name: The root checks pass in a client repository without the assistant files
+        run: |
+          set -euo pipefail
+          git checkout -- README.md
+          git rm -r --quiet .claude .agents .specify CLAUDE.md AGENTS.md
+          git commit --quiet --message 'Leave out the assistant files'
+          npm run test:js
+          vendor/bin/pest tests/Unit/Cli tests/Unit/Release
+          node scripts/verify-framework.mjs | tee "$RUNNER_TEMP/verify-without.txt"
+          grep --perl-regexp '^REMOVED\tCLAUDE\.md\t' "$RUNNER_TEMP/verify-without.txt"
+          grep --perl-regexp '^framework\tPASS\t0 drifted' "$RUNNER_TEMP/verify-without.txt"
+
 # Not yet wired here (tracked in CONTRIBUTING.md):
 #   - The guard gates (clean-code/wp/test/docs) are run by the coding agent on each diff
 #     per the constitution; a CI shim can enforce them once a runner exists.

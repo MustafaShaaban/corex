@@ -13,12 +13,13 @@ defined('ABSPATH') || exit;
 use Corex\Blocks\BlockRenderer;
 
 /**
- * Renders `corex/tabs` (spec 136, FR-033, FR-034, FR-035, FR-039).
+ * Renders `corex/tabs` (spec 136, FR-033, FR-034, FR-035, FR-039, FR-046, FR-047).
  *
  * Tabs hold `corex/tab` blocks, which draw themselves (`TabRenderer`): each its title, then its panel.
  * This prints the root around what they drew; with scripts off every panel is shown under its title,
  * and the block's view script (`tabs/view.js`, loaded only where the block is) turns them into tabs.
- * Tabs set to "Advance by itself" carry the seconds on the root, for that script; others carry nothing.
+ * Tabs set to "Advance by itself" carry the seconds on the root, for that script, and tabs kept as tabs
+ * on a phone say so there; others carry nothing.
  *
  * Tabs saved in the old shape (no inner blocks, their labels and text in the spec-029 array `tabs`)
  * print exactly the markup they printed before, with NO view JavaScript, until an editor presses the
@@ -50,7 +51,7 @@ final class TabsRenderer implements BlockRenderer
         if ($this->inner->holdsBlocks($block)) {
             return trim($content) === ''
                 ? ''
-                : '<div class="corex-tabs"' . $this->advance($attributes) . '>' . $content . '</div>';
+                : '<div class="corex-tabs"' . $this->advance($attributes) . $this->phone($attributes) . '>' . $content . '</div>';
         }
 
         $tabs  = is_array($attributes['tabs'] ?? null) ? $attributes['tabs'] : [];
@@ -94,6 +95,16 @@ final class TabsRenderer implements BlockRenderer
         $seconds = (int) max(self::MIN_SECONDS, min(self::MAX_SECONDS, $seconds));
 
         return ' data-corex-tabs-advance="' . esc_attr((string) $seconds) . '"';
+    }
+
+    /**
+     * The attribute that keeps the tabs as tabs on a phone, or nothing when they are its accordion.
+     *
+     * @param array<string,mixed> $attributes
+     */
+    private function phone(array $attributes): string
+    {
+        return ($attributes['phone'] ?? '') === 'tabs' ? ' data-corex-tabs-phone="tabs"' : '';
     }
 
     private function tab(string $group, int $index, string $label, string $content, bool $checked): string

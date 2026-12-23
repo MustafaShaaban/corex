@@ -123,7 +123,7 @@ category — all server-rendered, token-only, and RTL-correct:
 | `corex/cta` | A call-to-action banner — heading, supporting line, button |
 | `corex/team` | A responsive grid of team members — photo, name, role, bio |
 | `corex/gallery` | A responsive image gallery from the media library, with captions |
-| `corex/tabs` | Tabs that each hold any blocks: a tab list on wide screens, an accordion on phones, every panel in order without JavaScript |
+| `corex/tabs` | Tabs that each hold any blocks: a tab list on wide screens, an accordion or tabs on phones, every panel in order without JavaScript |
 | `corex/carousel` | A row of slides that each hold any blocks, one to six in view, moved by swipe, keyboard, arrows and dots; every slide in reach without JavaScript |
 | `corex/modal` | A button that opens a dialog holding any blocks; without JavaScript the content is in the page |
 | `corex/drawer` | A button that opens a panel on one side of the window, holding any blocks; without JavaScript the content is in the page |
@@ -253,11 +253,21 @@ address is made from the label while the tab is new, keeps the letters of any la
 label gives an Arabic address), and is kept when the label changes later; it is shown, and can be
 written, in the tab's side panel (**Tab address**). Two tabs with the same address get a number added
 on the page (`pricing-2`). On the page the tabs are a tab list at and above the theme's navigation
-breakpoint (782px in the CoreX theme): the arrow keys move between tabs (reversed right to left), Home
+breakpoint (782px in the CoreX theme), or a width of their own that a client theme sets in `theme.json` as
+`settings.custom.tabs.breakpoint` (a number of `px`, at least `600px`; it suits a site whose long menu folds
+early, since its tabs need less room): the arrow keys move between tabs (reversed right to left), Home
 and End go to the first and the last, and choosing a tab changes the address without a step in the
 browser's history. Below the breakpoint they are an accordion, one section open at a time. With
 scripts off every panel is shown under its label, in order. A tab with no label is shown in the editor
 so it can be filled, and is not printed.
+
+To keep the tabs as tabs on a phone, set **On a phone** in the tabs' side panel to **Tabs** (spec 136 slice
+11b). It is **Accordion** unless you change it. A phone is any screen narrower than the breakpoint. The tabs
+then stand on one line that a visitor swipes, with the same keys as on a wide screen. The line fades at an
+end while there are more tabs that way, a long label goes on to a second or third line, and the chosen tab
+is brought into view with a part of its neighbour. The editor shows every tab under its label at any width,
+so look at the page to see it. A client theme can change the fade and the most a label takes with the tokens
+`settings.custom.tabs.phoneFade` (`0px` turns it off) and `phoneLabelMax`.
 
 Tabs that hold blocks can advance by themselves (spec 136 slice 6b): turn on **Advance by itself** in
 the tabs' side panel, and set the seconds each tab stays, from 4 to 60. It is off by default. A **Pause**

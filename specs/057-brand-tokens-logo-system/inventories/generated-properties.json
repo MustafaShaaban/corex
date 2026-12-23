@@ -1,6 +1,6 @@
 {
   "generated_at": "source-controlled",
-  "count": 110,
+  "count": 112,
   "properties": [
     {
       "id": "border.width.strong",
@@ -685,6 +685,20 @@
       "id": "spacing.80",
       "source_path": "theme/theme.json#settings.spacing.spacingSizes[8]",
       "generated_property": "--wp--preset--spacing--80",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "tabs.phoneFade",
+      "source_path": "theme/theme.json#settings.custom.tabs.phoneFade",
+      "generated_property": "--wp--custom--tabs--phone-fade",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "tabs.phoneLabelMax",
+      "source_path": "theme/theme.json#settings.custom.tabs.phoneLabelMax",
+      "generated_property": "--wp--custom--tabs--phone-label-max",
       "unique": true,
       "status": "observed"
     },

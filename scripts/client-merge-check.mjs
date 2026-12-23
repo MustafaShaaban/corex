@@ -10,7 +10,9 @@
  *    clone shares no file with it). The repository given is only read.
  * 2. Fetches the candidate from the framework repository (the checkout this script is in, unless
  *    `--framework` says otherwise) and merges it.
- * 3. Lists every conflict, and marks the ones in a file a `sites/<client>/corex-baseline.json`
+ * 3. Keeps deleted what the client deleted and may (`clientMayRemove` in
+ *    `.github/repository-ownership.json`), as its update guide says to, and names each file. Lists
+ *    every other conflict, and marks the ones in a file a `sites/<client>/corex-baseline.json`
  *    records as a local edit (`exceptions`): the change a client made on purpose and the release
  *    also changed.
  * 4. On a clean merge, moves each baseline to the candidate, as a client does once it has taken a
@@ -27,10 +29,18 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { recordedBaselines } from './repository-ownership.mjs';
+import {
+	OWNERSHIP_FILE,
+	mayBeRemovedByClient,
+	parseOwnership,
+	recordedBaselines,
+} from './repository-ownership.mjs';
 
 const VERIFY = 'node scripts/verify-framework.mjs';
-const IDENTITY = [
+const GIT_OPTIONS = [
+	// A name that is not ASCII is printed as it is, so it can be compared.
+	'-c',
+	'core.quotePath=false',
 	'-c',
 	'user.name=CoreX client merge check',
 	'-c',
@@ -64,7 +74,7 @@ function run( command, args, cwd ) {
 }
 
 function git( cwd, ...args ) {
-	const result = run( 'git', [ ...IDENTITY, ...args ], cwd );
+	const result = run( 'git', [ ...GIT_OPTIONS, ...args ], cwd );
 
 	if ( result.status !== 0 ) {
 		throw new Error(
@@ -132,6 +142,56 @@ function conflictsIn( clone, baselinesRead ) {
 }
 
 /**
+ * Settles the conflicts in files the client deleted and may delete, by keeping them deleted, and
+ * finishes the merge when no other conflict is left.
+ *
+ * @param {string} clone The clone, its merge stopped on conflicts.
+ * @return {{kept: string[], merged: boolean}} The files kept deleted, and whether the merge ended.
+ */
+function keepDeleted( clone ) {
+	// Each line is "<mode> <hash> <stage>\t<path>"; stage 2 is the client's side.
+	const unmerged = git( clone, 'ls-files', '--unmerged' )
+		.split( '\n' )
+		.filter( Boolean )
+		.map( ( line ) => {
+			const [ entry, file ] = line.split( '\t' );
+			return { file, stage: entry.split( ' ' )[ 2 ] };
+		} );
+	const clientHas = new Set(
+		unmerged
+			.filter( ( { stage } ) => stage === '2' )
+			.map( ( { file } ) => file )
+	);
+	const deleted = [
+		...new Set( unmerged.map( ( { file } ) => file ) ),
+	].filter( ( file ) => ! clientHas.has( file ) );
+
+	if ( deleted.length === 0 ) {
+		return { kept: [], merged: false };
+	}
+
+	// The candidate's own map, since the clone's may be one of the files in conflict.
+	const ownership = parseOwnership(
+		JSON.parse( git( clone, 'show', `FETCH_HEAD:${ OWNERSHIP_FILE }` ) )
+	);
+	const kept = deleted.filter( ( file ) =>
+		mayBeRemovedByClient( ownership, file )
+	);
+
+	if ( kept.length > 0 ) {
+		git( clone, 'rm', '-r', '--force', '--quiet', '--', ...kept );
+	}
+
+	const merged = git( clone, 'ls-files', '--unmerged' ) === '';
+
+	if ( merged ) {
+		git( clone, 'commit', '--quiet', '--no-edit' );
+	}
+
+	return { kept, merged };
+}
+
+/**
  * Runs `verify-framework` and then each suite from the clone's root. A suite is a command line, as
  * a client's CI writes it, so the system's shell runs it.
  *
@@ -164,7 +224,7 @@ function runSuites( clone, suites ) {
  * @param {string}   [options.framework] The framework repository (the current folder by default).
  * @param {string[]} [options.suites]    Commands to run from the merged clone's root.
  * @param {string}   [options.workdir]   Where to make the clone (a new temporary folder by default).
- * @return {Object} What happened: baselines, candidate, conflicts, suites, passed, clone.
+ * @return {Object} What happened: baselines, candidate, keptDeleted, conflicts, suites, passed, clone.
  */
 export function checkClientMerge( {
 	client,
@@ -186,7 +246,7 @@ export function checkClientMerge( {
 	const merge = run(
 		'git',
 		[
-			...IDENTITY,
+			...GIT_OPTIONS,
 			'merge',
 			'--no-edit',
 			'--no-ff',
@@ -195,7 +255,9 @@ export function checkClientMerge( {
 		],
 		clone
 	);
-	const merged = merge.status === 0;
+	const settled =
+		merge.status === 0 ? { kept: [], merged: true } : keepDeleted( clone );
+	const { merged } = settled;
 
 	if ( merged ) {
 		for ( const { file } of baselines( clone ) ) {
@@ -220,6 +282,7 @@ export function checkClientMerge( {
 		} ) ),
 		merged,
 		mergeOutput: merged ? '' : merge.output.trim(),
+		keptDeleted: settled.kept,
 		conflicts: merged ? [] : conflictsIn( clone, before ),
 		suites: ran,
 		passed: merged && ran.every( ( suite ) => suite.status === 0 ),
@@ -241,6 +304,9 @@ export function report( result ) {
 				`- Baseline: ${ baseline.file }, release ${ baseline.release } (${ String( baseline.commit ).slice( 0, 12 ) })`
 		),
 		`- Merge: ${ result.merged ? 'clean' : `**${ result.conflicts.length } conflict(s)**` }`,
+		...result.keptDeleted.map(
+			( file ) => `  - \`${ file }\`: kept deleted, as the client has it`
+		),
 	];
 
 	if ( ! result.merged && result.conflicts.length === 0 ) {
