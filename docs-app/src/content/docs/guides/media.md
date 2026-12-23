@@ -17,10 +17,10 @@ original**. With no support, the upload succeeds unchanged — no error. SVG fol
 
 ## Settings
 
-Under **Corex → Settings → Media** you can toggle WebP conversion, set the quality (1–100, default 82), and toggle
-JPEG/PNG conversion independently. The panel shows a live **server-support** read-out — GD, Imagick, WebP encode,
-and uploads-directory writability (also in Tools → Site Health). The section is hidden until the add-on is
-installed and disabled until it's active. **Originals are always preserved** — that is not a setting.
+Under **CoreX → Settings → Media** you can toggle WebP conversion, set the quality (1 to 100, default 82), and toggle
+JPEG and PNG conversion independently. The **This server** card says whether the server **can write WebP**: GD, Imagick,
+WebP encoding, and a writable uploads folder (also in Tools → Site Health). The page is hidden until the add-on is
+installed and read-only until it is active. **Originals are always preserved**: that is not a setting.
 
 Filter seams (for code-level control): `corex_media_webp_enabled`, `corex_media_webp_quality`,
 `corex_media_convert_jpeg`, `corex_media_convert_png`, `corex_media_convertible_mimes`.
@@ -32,7 +32,7 @@ only when it passes a gate; otherwise the original is delivered. The default gat
 
 - the derivative exists and is a valid image;
 - its dimensions match the original;
-- it is smaller than the original by at least the **minimum saving threshold** (default **5%**, set under
+- it is smaller than the original by at least the **least size saving** (default **5%**, set under
   Settings → Media or via the `corex_media_min_saving` filter).
 
 The result is tracked per attachment (`_corex_webp` meta): original/generated paths + bytes, saving %, dimensions,
@@ -41,7 +41,8 @@ quality, source hash, generated-at, and `active_for_delivery` + `inactive_reason
 
 ## Regenerating existing uploads
 
-To backfill WebP siblings for images uploaded before conversion was on:
+To make WebP copies of images uploaded before conversion was on, use **Convert the library** on
+**CoreX → Settings → Media**. It runs in the background, and you can cancel it. On the command line:
 
 ```bash
 wp corex media regenerate-webp --dry-run            # preview what would convert

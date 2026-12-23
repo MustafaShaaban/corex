@@ -113,7 +113,7 @@ it('writes nothing when a page is saved as it was drawn', function (string $page
     // A Media switch drawn as on while nothing was stored stays unstored, so its default applies;
     // a select drawn at its first choice with nothing stored is not written either.
     expect(storedSettings())->toBe($before);
-})->with(['general', 'email', 'captcha', 'media', 'insights', 'guides']);
+})->with(['general', 'email', 'media', 'insights', 'retention', 'advanced']);
 
 it('saves a switch turned off on the page being saved as off', function () {
     $this->settings->save('media.webp.enabled', '1');

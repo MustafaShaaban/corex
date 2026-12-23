@@ -56,6 +56,7 @@ final class MediaServiceProvider extends ServiceProvider
         // Live server-support summary for the CoreX Media settings panel (decoupled seam — corex-config
         // reads this filter and never hard-depends on this add-on).
         add_filter('corex_media_support_summary', static fn (): string => (new MediaSupport($capability))->summary());
+        add_filter('corex_media_can_write_webp', static fn (): bool => (new MediaSupport($capability))->canWriteWebp());
 
         // Frontend delivery seam (spec 061): any block holding an image URL can opt into optimized
         // <picture> output via this filter, without depending on corex-media. Returns the given

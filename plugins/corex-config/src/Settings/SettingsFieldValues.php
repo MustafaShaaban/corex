@@ -10,6 +10,7 @@ namespace Corex\Config\Settings;
 
 defined('ABSPATH') || exit;
 
+use Corex\Config\Retention\SubmissionPeriods;
 use Corex\Support\Config\SettingLocks;
 
 /**
@@ -34,6 +35,7 @@ final class SettingsFieldValues
         private readonly SettingsStore $store,
         private readonly SettingLocks $locks,
         private readonly SettingsDiagnostics $diagnostics,
+        private readonly SubmissionPeriods $periods,
     ) {
     }
 
@@ -52,6 +54,10 @@ final class SettingsFieldValues
             return $this->diagnostics->value($key);
         }
 
+        if ($this->periods->owns($key)) {
+            return $this->periods->get($key);
+        }
+
         $stored = $this->store->get($key);
 
         // The Media defaults are drawn before the first save, so the form matches what runs.
@@ -62,7 +68,8 @@ final class SettingsFieldValues
     /** How the field is drawn. */
     public function state(string $key, string $type): FieldState
     {
-        if ($type === 'info') {
+        // The periods are read by their own services, never from `.env`, so nothing locks them.
+        if ($type === 'info' || $this->periods->owns($key)) {
             return FieldState::plain($this->shown($key));
         }
 

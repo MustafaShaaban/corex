@@ -667,12 +667,12 @@ msgid "The provider rejected or failed the email."
 msgstr "رفض المزوّد رسالة البريد أو أخفق في إرسالها."
 
 #: addons/corex-email/src/Studio/EmailStudioSubmissionGateway.php
-msgid "Replies are not being delivered: no delivery provider is chosen in CoreX → Settings → Mail."
-msgstr "الردود لا تُسلَّم: لم يُختر مزوّد تسليم في CoreX → الإعدادات → البريد."
+msgid "Replies are not being delivered: no delivery provider is chosen in CoreX → Settings → Email & forms."
+msgstr "الردود لا تُسلَّم: لم يُختر مزوّد تسليم في CoreX → الإعدادات → البريد والنماذج."
 
 #: addons/corex-email/src/Studio/EmailStudioSubmissionGateway.php
-msgid "Replies are not being delivered: live delivery is switched off in CoreX → Settings → Mail."
-msgstr "الردود لا تُسلَّم: التسليم الفعلي معطَّل في CoreX → الإعدادات → البريد."
+msgid "Replies are not being delivered: live delivery is switched off in CoreX → Settings → Email & forms."
+msgstr "الردود لا تُسلَّم: التسليم الفعلي معطَّل في CoreX → الإعدادات → البريد والنماذج."
 
 #: addons/corex-email/src/Studio/EmailStudioSubmissionGateway.php
 msgid "Replies are not being delivered: this site does not say whether it is a production, staging or development site, so its email is held back."
@@ -2478,8 +2478,8 @@ msgid "If a check says it could not run, read why."
 msgstr "إن ذكر الفحص أنه تعذّر تشغيله، فاقرأ السبب."
 
 #: addons/corex-guides/src/Corex/Guides/SpecialistScreenGuides.php
-msgid "Usually a missing API key, which is set under Settings → Insights. \"Could not look\" is reported differently from \"looked and found a problem\"."
-msgstr "غالبًا ما يكون السبب مفتاح API مفقودًا، ويُضبط من الإعدادات ← التحليلات. ويُبلَّغ عن «تعذّر الفحص» بطريقة مختلفة عن «فُحص ووُجدت مشكلة»."
+msgid "Usually a missing API key, which is set under Settings → Performance checks. \"Could not look\" is reported differently from \"looked and found a problem\"."
+msgstr "غالبًا ما يكون السبب مفتاح API مفقودًا، ويُضبط من الإعدادات ← فحوص الأداء. ويُبلَّغ عن «تعذّر الفحص» بطريقة مختلفة عن «فُحص ووُجدت مشكلة»."
 
 #: addons/corex-guides/src/Corex/Guides/SpecialistScreenGuides.php
 msgid "Act on what it found"
@@ -5447,8 +5447,8 @@ msgid "PageSpeed · Core Web Vitals"
 msgstr "PageSpeed · مؤشرات Core Web Vitals"
 
 #: plugins/corex-config/src/Insights/InsightWidgets.php
-msgid "No PageSpeed API key is configured — checks run keyless (low volume). Add a key in Settings → Insights for reliable runs."
-msgstr "لم يُضبط مفتاح PageSpeed API — تعمل الفحوص دون مفتاح (بحجم محدود). أضف مفتاحًا في الإعدادات ← التحليلات لتشغيل موثوق."
+msgid "No PageSpeed API key is configured — checks run keyless (low volume). Add a key in Settings → Performance checks for reliable runs."
+msgstr "لم يُضبط مفتاح PageSpeed API — تعمل الفحوص دون مفتاح (بحجم محدود). أضف مفتاحًا في الإعدادات ← فحوص الأداء لتشغيل موثوق."
 
 #: plugins/corex-config/src/Insights/InsightWidgets.php
 msgid "Cloudflare"
@@ -18375,8 +18375,8 @@ msgstr "قالب الموقع"
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Addons/AddonsScreen.php:301
-msgid "Open Settings > Captcha"
-msgstr "افتح الإعدادات > اختبار التحقق"
+msgid "Open Settings > Email & forms"
+msgstr "افتح الإعدادات > البريد والنماذج"
 
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
@@ -19025,11 +19025,6 @@ msgstr "المفتاح السري مفقود، لذا لا تحمي النماذ
 msgid "The site key is missing, so the provider's check cannot load on your forms, and protected forms refuse what visitors send."
 msgstr "مفتاح الموقع مفقود، لذا لا يمكن تحميل تحقق المزوّد في نماذجك، وترفض النماذج المحمية ما يرسله الزوار."
 
-
-# Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
-#: plugins/corex-config/src/Settings/ProviderSetup.php:68
-msgid "No PageSpeed key is saved, so performance checks share Google's keyless quota and are refused when it runs out."
-msgstr "لم يُحفظ مفتاح PageSpeed، لذا تتشارك فحوص الأداء حصة Google العامة بلا مفتاح، وتُرفض حين تنفد."
 
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
@@ -20765,8 +20760,8 @@ msgstr "عنوان المرسل (اختياري)"
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Email/components/TemplatePanel.js:176
-msgid "Left empty, the email leaves from the sender in Settings → Mail. The variables a template uses are read from its subject and body."
-msgstr "إن تُرك فارغًا، تخرج الرسالة من المرسل المضبوط في الإعدادات ← البريد. تُقرأ المتغيرات التي يستخدمها القالب من موضوعه ونصه."
+msgid "Left empty, the email leaves from the sender in Settings → Email & forms. The variables a template uses are read from its subject and body."
+msgstr "إن تُرك فارغًا، تخرج الرسالة من المرسل المضبوط في الإعدادات ← البريد والنماذج. تُقرأ المتغيرات التي يستخدمها القالب من موضوعه ونصه."
 
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
@@ -24993,6 +24988,1007 @@ msgstr[5] "%s مفعّلة"
 #: plugins/corex-config/src/Overview/Cards/SubmissionsCard.php
 msgid "Deleted submissions and those in the trash are not counted."
 msgstr "لا تُحسب الإرسالات المحذوفة ولا الموجودة في سلة المهملات."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/KeptRecords.php
+msgid "Email log and delivery records"
+msgstr "سجل البريد وسجلات التسليم"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/KeptRecords.php
+msgid "Captured emails"
+msgstr "الرسائل الملتقطة"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/KeptRecords.php
+msgid "Refused access attempts"
+msgstr "محاولات الوصول المرفوضة"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %d: how many days a submission is kept.
+#: plugins/corex-config/src/Retention/RetentionCards.php
+#, php-format
+msgid "No submission is past its %d day today."
+msgid_plural "No submission is past its %d days today."
+msgstr[0] "لا يوجد اليوم إرسال تجاوز مدته البالغة %d يوم."
+msgstr[1] "لا يوجد اليوم إرسال تجاوز مدته البالغة %d يومًا واحدًا."
+msgstr[2] "لا يوجد اليوم إرسال تجاوز مدته البالغة %d يومين."
+msgstr[3] "لا يوجد اليوم إرسال تجاوز مدته البالغة %d أيام."
+msgstr[4] "لا يوجد اليوم إرسال تجاوز مدته البالغة %d يومًا."
+msgstr[5] "لا يوجد اليوم إرسال تجاوز مدته البالغة %d يوم."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/RetentionCards.php
+msgid "When some are, you choose here: archive, move to trash, or anonymize personal data."
+msgstr "عند وجودها تختار هنا: الأرشفة أو النقل إلى المهملات أو إخفاء البيانات الشخصية."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/RetentionCards.php
+msgid "Apply it now"
+msgstr "طبق الآن"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/RetentionCards.php
+msgid "Submissions past their period change only when you apply it."
+msgstr "لا تتغير الإرسالات التي انتهت مدتها إلا عند التطبيق."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/RetentionCards.php
+msgid "Only submissions marked as a test are past their period."
+msgstr "لم تتجاوز مدتها إلا الإرسالات المعلّمة كاختبار."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/RetentionCards.php
+msgid "Some submissions are past their period."
+msgstr "بعض الإرسالات تجاوزت مدتها."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: 1: a number of submissions, the most one run handles. 2: how many days they are kept.
+#: plugins/corex-config/src/Retention/RetentionCards.php
+#, php-format
+msgid "%1$d or more submissions are past their period (days kept: %2$d). One run handles up to %1$d."
+msgstr "عدد الإرسالات التي تجاوزت مدتها (الأيام: %2$d) هو %1$d أو أكثر. تعالج كل عملية تشغيل حتى %1$d."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: 1: how many submissions. 2: how many days they are kept.
+#: plugins/corex-config/src/Retention/RetentionCards.php
+#, php-format
+msgid "%1$d submission is past its period (days kept: %2$d)."
+msgid_plural "%1$d submissions are past their period (days kept: %2$d)."
+msgstr[0] "%1$d إرسال تجاوز مدته (الأيام: %2$d)."
+msgstr[1] "%1$d إرسال تجاوز مدته (الأيام: %2$d)."
+msgstr[2] "%1$d إرسالان تجاوزا مدتهما (الأيام: %2$d)."
+msgstr[3] "%1$d إرسالات تجاوزت مدتها (الأيام: %2$d)."
+msgstr[4] "%1$d إرسالًا تجاوزت مدتها (الأيام: %2$d)."
+msgstr[5] "%1$d إرسال تجاوزت مدتها (الأيام: %2$d)."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/RetentionCards.php
+msgid "Those already archived stay in this number until they are anonymized or deleted."
+msgstr "تبقى الإرسالات المؤرشفة ضمن هذا العدد حتى تُجهَّل بياناتها أو تُحذف."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/RetentionCards.php
+msgid "Moving to trash and anonymizing change only the ones you can open in the Inbox."
+msgstr "النقل إلى سلة المهملات وتجهيل البيانات يغيّران فقط ما يمكنك فتحه في صندوق الوارد."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/RetentionCards.php
+msgid "What to do with them"
+msgstr "ما الذي يُفعل بها"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/RetentionCards.php
+msgid "Apply retention now"
+msgstr "طبق مدة الحفظ الآن"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %d: a number of days.
+#: plugins/corex-config/src/Retention/RetentionCards.php
+#, php-format
+msgid "%d day"
+msgid_plural "%d days"
+msgstr[0] "%d يوم"
+msgstr[1] "%d يوم"
+msgstr[2] "%d يومان"
+msgstr[3] "%d أيام"
+msgstr[4] "%d يومًا"
+msgstr[5] "%d يوم"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/RetentionCards.php
+msgid "Until deleted"
+msgstr "حتى تُحذف"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/RetentionCards.php
+msgid "Set in Security & mode"
+msgstr "تُضبط في الأمان والوضع"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/RetentionCards.php
+msgid "Removed automatically"
+msgstr "تزال تلقائيًا"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/RetentionCards.php
+msgid "Not removed automatically"
+msgstr "لا تُزال تلقائيًا"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/RetentionCards.php
+msgid "Everything else"
+msgstr "كل ما عدا ذلك"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/RetentionCards.php
+msgid "Set by CoreX."
+msgstr "يحددها CoreX."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/RetentionCards.php
+msgid "What"
+msgstr "ماذا"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/RetentionCards.php
+msgid "Kept for"
+msgstr "المدة"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/RetentionCards.php
+msgid "Then"
+msgstr "ثم"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsForm.php
+msgid "Captcha is off: no provider is chosen."
+msgstr "اختبار التحقق معطّل: لم يُختر أي مزوّد."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsForm.php
+msgid "Honeypot adds a hidden field that only bots fill in. It needs no keys."
+msgstr "يضيف Honeypot حقلًا مخفيًا لا تملؤه إلا البرامج الآلية. لا يحتاج إلى مفاتيح."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPageRenderer.php
+msgid "Add the token and the account ID to include it."
+msgstr "أضف الرمز ومعرف الحساب لإدراجه."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPageRenderer.php
+msgid "To see one arrive, send a test email from Email Studio."
+msgstr "لترى رسالة تصل فعلًا، أرسل رسالة اختبار من استوديو البريد."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPageRenderer.php
+msgid "Open Email Studio"
+msgstr "فتح استوديو البريد"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPageRenderer.php
+msgid "What was saved before is kept."
+msgstr "يبقى ما حُفظ من قبل كما هو."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPageRenderer.php
+msgid "Working"
+msgstr "يعمل"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPageRenderer.php
+msgid "Not working"
+msgstr "لا يعمل"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPageRenderer.php
+msgid "Not tested"
+msgstr "لم يُختبر"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPageRenderer.php
+msgid "Not set up"
+msgstr "غير معد"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Brand & appearance"
+msgstr "العلامة والمظهر"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Your company's details, how the CoreX admin looks, and what CoreX adds to the WordPress dashboard."
+msgstr "بيانات شركتك، وشكل إدارة CoreX، وما يضيفه CoreX إلى لوحة تحكم WordPress."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Your company"
+msgstr "شركتك"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Used in the header, the footer and the Setup brand step."
+msgstr "تستخدم في الترويسة والتذييل وخطوة العلامة في الإعداد."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Main button"
+msgstr "الزر الرئيسي"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "The button kit patterns use, for example \"Get a quote\"."
+msgstr "الزر الذي تستخدمه أنماط الحزمة، مثل \"اطلب عرض سعر\"."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "What your team sees when they sign in."
+msgstr "ما يراه فريقك عند الدخول."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "WordPress dashboard"
+msgstr "لوحة تحكم WordPress"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Two small CoreX panels."
+msgstr "لوحتان صغيرتان من CoreX."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Save brand & appearance"
+msgstr "احفظ العلامة والمظهر"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Email & forms"
+msgstr "البريد والنماذج"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Who your emails come from, how replies look, and how forms stop spam."
+msgstr "من يرسل بريدك، وشكل الردود، وكيف تمنع النماذج الرسائل المزعجة."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Used by every email this site sends."
+msgstr "لكل بريد يرسله الموقع."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Replies"
+msgstr "الردود"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Answers sent from the Inbox. Blank fields use the ones above."
+msgstr "الردود المرسلة من صندوق الوارد. الحقول الفارغة تستخدم ما في الأعلى."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "How an email looks"
+msgstr "شكل الرسالة"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "The edge, the logo and the last line."
+msgstr "الحافة والشعار والسطر الأخير."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Checked before a submission is stored."
+msgstr "تفحص الرسالة قبل حفظها."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Only with reCAPTCHA v3"
+msgstr "مع reCAPTCHA v3 فقط"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Shown when that provider is chosen."
+msgstr "تظهر عند اختيار هذا المزوّد."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Questions from Guides"
+msgstr "أسئلة من الأدلة"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "The \"Still stuck?\" form on the Guides screen."
+msgstr "نموذج \"ما زلت بحاجة إلى مساعدة؟\" في شاشة الأدلة."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Save email & forms"
+msgstr "احفظ البريد والنماذج"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Smaller copies of your images, for new uploads and for the ones already in the library."
+msgstr "نسخ أصغر من صورك، للمرفوعات الجديدة ولما هو موجود في المكتبة."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "New uploads"
+msgstr "الصور الجديدة"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Smaller copies that load faster. The original is always kept."
+msgstr "نسخ أصغر أسرع تحميلًا، مع الاحتفاظ دائمًا بالأصل."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "This server"
+msgstr "هذا الخادم"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Also shown under Tools, Site Health."
+msgstr "يظهر أيضًا في الأدوات، سلامة الموقع."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Save media"
+msgstr "احفظ الوسائط"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Performance checks"
+msgstr "فحوص الأداء"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "The keys the Performance screen uses. Both are optional."
+msgstr "المفاتيح التي تستخدمها شاشة الأداء. كلاهما اختياري."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Google's speed check of your pages."
+msgstr "فحص Google لسرعة صفحاتك."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "A security signal for the readiness score."
+msgstr "إشارة أمان تدخل في درجة الجاهزية."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Save performance checks"
+msgstr "احفظ فحوص الأداء"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Data retention"
+msgstr "مدة حفظ البيانات"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "How long this site keeps what people send and what it records."
+msgstr "كم يحتفظ الموقع بما يرسله الناس وبما يسجله."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Consent is part of a submission and is kept as long as it is."
+msgstr "الموافقة جزء من الإرسالة وتبقى ببقائها."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Save data retention"
+msgstr "احفظ مدة الحفظ"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Facts about this site, for whoever supports it. Nothing here needs saving."
+msgstr "حقائق عن هذا الموقع لمن يدعمه. لا شيء هنا يحتاج إلى حفظ."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "This site"
+msgstr "هذا الموقع"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "Copy these when you ask for help."
+msgstr "انسخها عند طلب المساعدة."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Button words"
+msgstr "نص الزر"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Profile addresses, separated by commas."
+msgstr "روابط الملفات الشخصية، مفصولة بفواصل."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Logo"
+msgstr "الشعار"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Used in the CoreX admin and on the sign-in screen."
+msgstr "يستخدم في إدارة CoreX وعلى شاشة الدخول."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Sign-in logo link"
+msgstr "رابط شعار شاشة الدخول"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Where that logo takes people, not the sign-in address. Blank means the home page."
+msgstr "إلى أين يأخذ الشعار على شاشة الدخول. ليس عنوان الدخول نفسه. الفارغ يعني الصفحة الرئيسية."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Blank means \"Powered by Corex\"."
+msgstr "اتركه فارغًا ليظهر \"Powered by Corex\"."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "The launch checklist checks that it is published."
+msgstr "تتحقق قائمة الإطلاق من أنها منشورة."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "System follows each person's device. Anyone can choose their own from the top bar."
+msgstr "يتبع «النظام» جهاز كل شخص، ويمكن لأي شخص اختيار مظهره من الشريط العلوي."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "A mailbox your mail service may send as."
+msgstr "صندوق بريد تسمح خدمة بريدك بالإرسال باسمه."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Where the person's answer goes."
+msgstr "العنوان الذي يصل إليه جواب الشخص."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Accent colour"
+msgstr "لون التمييز"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Six-digit hex. Blank means CoreX's own."
+msgstr "رمز سداسي من ست خانات. اتركه فارغًا لاستخدام لون CoreX."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Last line"
+msgstr "السطر الأخير"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Blank means \"This message was sent by\" and the site's name."
+msgstr "اتركه فارغًا لتظهر عبارة \"أُرسلت هذه الرسالة من\" واسم الموقع."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "New submissions are sent to"
+msgstr "تُرسل الإرسالات الجديدة إلى"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Unless a form says otherwise."
+msgstr "ما لم يحدد النموذج غير ذلك."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Captcha provider"
+msgstr "مزود التحقق"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Lowest score to accept"
+msgstr "أدنى درجة مقبولة"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "From 0.0 to 1.0. Higher refuses more real visitors. Blank uses 0.3."
+msgstr "من 0.0 إلى 1.0. القيمة الأعلى ترفض مزيدًا من الزوار الحقيقيين. اتركه فارغًا لاستخدام 0.3."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Blank unless every form needs the same one."
+msgstr "اتركه فارغًا ما لم تحتج كل النماذج إلى الإجراء نفسه."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Can write WebP"
+msgstr "يستطيع كتابة WebP"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Writes a WebP copy next to the original."
+msgstr "يكتب نسخة WebP بجانب الأصل."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "From 1 to 100. 82 balances size and quality."
+msgstr "من 1 إلى 100. القيمة 82 توازن بين الحجم والجودة."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Least size saving, percent"
+msgstr "أدنى توفير في الحجم، بالمئة"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "The WebP copy is used only when it is at least this much smaller."
+msgstr "لا تستخدم نسخة WebP إلا إذا كانت أصغر بهذا القدر على الأقل."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "API key"
+msgstr "مفتاح API"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Without one, checks share Google's public quota and are refused when it runs out."
+msgstr "من دونه تشترك الفحوص في الحصة العامة لدى Google وترفض عند نفادها."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Get a PageSpeed key"
+msgstr "احصل على مفتاح PageSpeed"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Used for the security scan."
+msgstr "يستخدم لفحص الأمان."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Create a Cloudflare token"
+msgstr "أنشئ رمز Cloudflare"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "On your Cloudflare account home, in the API section."
+msgstr "في الصفحة الرئيسية لحسابك في Cloudflare، ضمن قسم API."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "What needs attention"
+msgstr "ما يحتاج انتباهك"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Lists your unread CoreX notifications. Hidden when there are none."
+msgstr "تعرض إشعارات CoreX غير المقروءة، وتختفي إن لم توجد."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Shows the mode and its warnings. Appears only while the site is in Development."
+msgstr "تعرض وضع الموقع وتحذيراته، ولا تظهر إلا في وضع التطوير."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Blank uses the address the add-on ships with."
+msgstr "اتركه فارغًا لاستخدام العنوان المرفق مع الإضافة."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Keep for days"
+msgstr "مدة الحفظ بالأيام"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "0 keeps them forever."
+msgstr "القيمة 0 تحفظها إلى الأبد."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Keep in the trash for days"
+msgstr "مدة البقاء في المهملات بالأيام"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "0 keeps them until somebody deletes them."
+msgstr "القيمة 0 تبقيها حتى يحذفها أحد."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "PHP"
+msgstr "PHP"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Memory limit"
+msgstr "حد الذاكرة"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %d: how many settings on this page were changed and not saved.
+#: plugins/corex-config/src/Settings/SettingsSaveBar.php
+#, php-format
+msgid "%d unsaved change"
+msgid_plural "%d unsaved changes"
+msgstr[0] "لا تغييرات غير محفوظة"
+msgstr[1] "تغيير واحد لم يُحفظ"
+msgstr[2] "تغييران لم يُحفظا"
+msgstr[3] "%d تغييرات لم تُحفظ"
+msgstr[4] "%d تغييرًا لم يُحفظ"
+msgstr[5] "%d تغيير لم يُحفظ"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsSaveBar.php
+msgid "Leave without saving?"
+msgstr "هل تغادر دون حفظ؟"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsSaveBar.php
+msgid "Stay here"
+msgstr "البقاء هنا"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsSaveBar.php
+msgid "Leave without saving"
+msgstr "المغادرة دون حفظ"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsSaveBar.php
+msgid "Remove the saved value?"
+msgstr "هل تُزال القيمة المحفوظة؟"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsSaveReport.php
+msgid "Not an email address."
+msgstr "ليس عنوان بريد إلكتروني."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsSaveReport.php
+msgid "Not a web address."
+msgstr "ليس عنوان ويب."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsSaveReport.php
+msgid "Not a six-digit colour such as #7A7A7A."
+msgstr "ليس لونًا سداسيًا من ست خانات مثل #7A7A7A."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsSaveReport.php
+msgid "Not one of the choices."
+msgstr "ليس من الخيارات المتاحة."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %s: the value that is still saved.
+#: plugins/corex-config/src/Settings/SettingsSaveReport.php
+#, php-format
+msgid "The saved one is still %s."
+msgstr "القيمة المحفوظة ما زالت %s."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: %d: the most days a period may have.
+#: plugins/corex-config/src/Settings/SettingsSaveReport.php
+#, php-format
+msgid "Not a whole number of days from 0 to %d."
+msgstr "ليس عددًا صحيحًا من الأيام بين 0 و%d."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#. translators: 1: a setting's label. 2: what was typed into it.
+#: plugins/corex-config/src/Settings/SettingsSaveReport.php
+#, php-format
+msgid "%1$s was not changed: \"%2$s\" is not a whole number of days in the allowed range."
+msgstr "لم يتغير %1$s: \"%2$s\" ليس عددًا صحيحًا من الأيام ضمن المدى المسموح."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-media/src/Conversion/MediaConversionPanel.php
+msgid "Convert the library"
+msgstr "حول المكتبة"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-media/src/Conversion/MediaConversionPanel.php
+msgid "Writes a WebP copy of each JPEG and PNG. The originals are kept, and images that have a copy are skipped."
+msgstr "يكتب نسخة WebP من كل صورة JPEG وPNG. تبقى الصور الأصلية، وتُتخطّى الصور التي لها نسخة."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-media/src/Conversion/MediaConversionPanel.php
+msgid "Images already in the library"
+msgstr "الصور الموجودة في المكتبة"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Choose a page under Settings in the CoreX menu: Brand & appearance, Email & forms, Media, Performance checks, Data retention, Advanced. On a phone, choose it from the Section list."
+msgstr "اختر صفحة تحت الإعدادات في قائمة CoreX: العلامة والمظهر، البريد والنماذج، الوسائط، فحوص الأداء، مدة حفظ البيانات، متقدم. وعلى الهاتف اخترها من قائمة القسم."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Each page saves on its own. The bar at the bottom counts your unsaved changes; Discard puts the page back as it was, and leaving the page with unsaved changes asks first."
+msgstr "تُحفظ كل صفحة على حدة. يعدّ الشريط أسفل الصفحة تغييراتك غير المحفوظة؛ ويعيد زر التجاهل الصفحة كما كانت، ومغادرة الصفحة بتغييرات غير محفوظة تطلب التأكيد أولًا."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Spam protection in particular changes shape with the captcha provider you pick. A field you cannot find is usually a field that does not apply."
+msgstr "تتغير بطاقة الحماية من الرسائل المزعجة خصوصًا بحسب مزود التحقق الذي تختاره. والحقل الذي لا تجده يكون غالبًا حقلًا لا ينطبق على اختيارك."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Brand & appearance: your company details"
+msgstr "العلامة والمظهر: بيانات شركتك"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "These are the published details page patterns use. They are not where form notifications go: that is set on the Email & forms page."
+msgstr "هذه هي البيانات المنشورة التي تستخدمها أنماط الصفحات. وليست الجهة التي تصلها إشعارات النماذج، فتلك تُضبط في صفحة البريد والنماذج."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Button words and Button link: your main call to action."
+msgstr "نص الزر ورابط الزر: دعوتك الرئيسية إلى الإجراء."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Logo: choose an image from your media library."
+msgstr "الشعار: اختر صورة من مكتبة الوسائط."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Appearance: Dark, Light or System."
+msgstr "المظهر: داكن أو فاتح أو النظام."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Sign-in logo link: where the logo on the sign-in screen takes people."
+msgstr "رابط شعار شاشة الدخول: إلى أين يأخذ الشعار على شاشة الدخول."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Email & forms: who your site sends as"
+msgstr "البريد والنماذج: باسم من يرسل موقعك"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Accent colour, Logo and Last line: how an email from this site looks."
+msgstr "لون التمييز والشعار والسطر الأخير: شكل البريد الصادر من هذا الموقع."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Email & forms: where messages go, and keeping spam out"
+msgstr "البريد والنماذج: أين تصل الرسائل، وكيف تمنع المزعج منها"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "The rest of the Email & forms page. The captcha settings belong to the Corex Captcha add-on: while it is off they are shown read-only."
+msgstr "بقية صفحة البريد والنماذج. تتبع إعدادات التحقق إضافة Corex Captcha، وتظهر للقراءة فقط ما دامت الإضافة معطّلة."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "New submissions are sent to: who is told when somebody submits a form."
+msgstr "تُرسل الإرسالات الجديدة إلى: من يُبلَّغ حين يرسل أحد نموذجًا."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Captcha provider: None, Honeypot, reCAPTCHA, Cloudflare Turnstile, or hCaptcha."
+msgstr "مزود التحقق: لا شيء، أو Honeypot، أو reCAPTCHA، أو Cloudflare Turnstile، أو hCaptcha."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Lowest score to accept: shown only for reCAPTCHA v3."
+msgstr "أدنى درجة مقبولة: تظهر مع reCAPTCHA v3 فقط."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Can write WebP: read this line first."
+msgstr "يستطيع كتابة WebP: اقرأ هذا السطر أولًا."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Least size saving, percent: 5 unless you change it."
+msgstr "أدنى توفير في الحجم، بالمئة: القيمة 5 ما لم تغيّرها."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Convert the library: make WebP copies of images uploaded before conversion was on."
+msgstr "حوّل المكتبة: أنشئ نسخ WebP من الصور التي رُفعت قبل تشغيل التحويل."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Performance checks: keys for the performance and security checks"
+msgstr "فحوص الأداء: مفاتيح فحوص الأداء والأمان"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "PageSpeed Insights, API key: for the performance check."
+msgstr "PageSpeed Insights، مفتاح API: لفحص الأداء."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Cloudflare, API token and Account ID: for the security scan."
+msgstr "Cloudflare، رمز API ومعرّف الحساب: لفحص الأمان."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "WordPress dashboard and Guides: small preferences"
+msgstr "لوحة تحكم WordPress والأدلة: تفضيلات صغيرة"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "The dashboard panels are on Brand & appearance; questions from Guides are on Email & forms."
+msgstr "لوحتا لوحة التحكم في صفحة العلامة والمظهر، والأسئلة الواردة من الأدلة في صفحة البريد والنماذج."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "What needs attention: lists your unread CoreX notifications on the WordPress dashboard."
+msgstr "ما يحتاج انتباهك: يعرض إشعارات CoreX غير المقروءة في لوحة تحكم WordPress."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Development: shows the operating mode and its warnings."
+msgstr "التطوير: يعرض وضع التشغيل وتحذيراته."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Data retention: how long things are kept"
+msgstr "مدة حفظ البيانات: كم تبقى الأشياء محفوظة"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "What people send, and what the site records about its own work."
+msgstr "ما يرسله الناس، وما يسجله الموقع عن عمله."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Keep for days: how long a submission is kept before you are offered to clear it."
+msgstr "مدة الحفظ بالأيام: كم تبقى الإرسالة قبل أن يُعرض عليك التصرف فيها."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "0 keeps submissions forever. Nothing happens to them by itself: once some are past their days, you choose here what to do with them."
+msgstr "القيمة 0 تحفظ الإرسالات إلى الأبد. ولا يحدث لها شيء تلقائيًا: حين تتجاوز بعضها مدتها تختار هنا ما تفعله بها."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Keep in the trash for days: when a trashed submission is deleted for good."
+msgstr "مدة البقاء في المهملات بالأيام: متى تُحذف الإرسالة الموجودة في المهملات نهائيًا."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "This one does run by itself. 0 keeps the trash until somebody empties it."
+msgstr "هذه تعمل تلقائيًا. والقيمة 0 تُبقي المهملات حتى يفرغها أحد."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Apply it now: archive, move to trash, or anonymize what is past its days."
+msgstr "طبّق الآن: أرشف ما تجاوز مدته أو انقله إلى المهملات أو أخفِ بياناته الشخصية."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Shown only to somebody who may run dangerous actions. It asks you to confirm, works through a limited number at a time, and records what it did."
+msgstr "لا تظهر إلا لمن يملك صلاحية تنفيذ الإجراءات الخطرة. تطلب التأكيد، وتعالج عددًا محدودًا في كل مرة، وتسجل ما فعلته."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Anonymizing cannot be undone: the personal details are gone."
+msgstr "لا يمكن التراجع عن إخفاء البيانات الشخصية: فهي تُزال نهائيًا."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Read the last table for everything else: notifications, export files, sign-in records, email records."
+msgstr "اقرأ الجدول الأخير لمعرفة كل ما عدا ذلك: الإشعارات وملفات التصدير وسجلات الدخول وسجلات البريد."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "CoreX sets those periods. The one for sign-in records is changed under Security & mode."
+msgstr "يحدد CoreX هذه المدد. وتُغيَّر مدة سجلات الدخول من صفحة الأمان والوضع."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgid "PageSpeed Insights"
+msgstr "فحص PageSpeed Insights"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPages.php
+msgctxt "settings card: how this site sends email"
+msgid "Sending"
+msgstr "الإرسال"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/KeptRecords.php
+msgid "(a year for work on submissions, exports and updates)"
+msgstr "(سنة لما يخص العمل على الرسائل والتصدير والتحديثات)"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/KeptRecords.php
+msgid "Call requests"
+msgstr "طلبات الاتصال"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-media/src/Conversion/MediaConversionPanel.php
+msgid "Converting"
+msgstr "جارٍ التحويل"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-media/src/Conversion/MediaConversionPanel.php
+msgid "Images converted"
+msgstr "الصور المحوَّلة"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/KeptRecords.php
+msgid "After a year for work on submissions, exports and updates."
+msgstr "وبعد سنة لما يخص العمل على الإرسالات والتصدير والتحديثات."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/RetentionCards.php
+msgid "Confirm applying the action to the due submissions."
+msgstr "أؤكّد تطبيق الإجراء على الرسائل المستحقة."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/RetentionCards.php
+msgid "Anonymizing also deletes the files people uploaded and cannot be undone. An export made earlier keeps its copy until it expires."
+msgstr "إخفاء الهوية يحذف أيضًا الملفات التي رفعها الناس ولا يمكن التراجع عنه. ويحتفظ أي تصدير سابق بنسخته حتى تنتهي مدّته."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/RetentionCards.php
+msgid "Removed automatically."
+msgstr "تُحذف تلقائيًا."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/RetentionCards.php
+msgid "Not removed automatically."
+msgstr "لا تُحذف تلقائيًا."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/AdminDashboard.php
+msgid "Choose a page"
+msgstr "اختر صفحة"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsForm.php
+msgid "Honeypot adds a hidden field that only bots fill in."
+msgstr "يضيف Honeypot حقلًا مخفيًا لا تملؤه إلا البرامج الآلية."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsForm.php
+msgid "It needs no keys."
+msgstr "ولا يحتاج إلى مفاتيح."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPageRenderer.php
+msgid "Cannot write WebP"
+msgstr "لا يستطيع كتابة WebP"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Live delivery"
+msgstr "الإرسال الفعلي"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Honeypot needs no keys. None turns the check off."
+msgstr "لا يحتاج Honeypot إلى مفاتيح. واختيار «لا شيء» يوقف الفحص."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Exact names, separated by commas. Blank allows this site’s own host only."
+msgstr "أسماء مطابقة تمامًا، تفصل بينها فواصل. وتركه فارغًا يسمح بنطاق هذا الموقع وحده."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsSaveBar.php
+msgid "The save did not go through, so nothing was changed."
+msgstr "لم يكتمل الحفظ، فلم يتغيّر شيء."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsSaveBar.php
+msgid "Your edits are still here: try again."
+msgstr "تعديلاتك ما زالت هنا: حاول مرة أخرى."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Live delivery: the switch that lets real email out."
+msgstr "الإرسال الفعلي: المفتاح الذي يسمح بخروج البريد الحقيقي."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "It reports what your server can actually do. If it says \"Cannot write WebP\", nothing below has any effect and the fix is with your host."
+msgstr "يذكر ما يستطيع خادمك فعله حقًا. فإن قال «لا يستطيع كتابة WebP» فلا أثر لأي شيء أسفله، والحل عند شركة الاستضافة."
 
 # Drafted 2026-12-23 (spec 149 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/stat/index.js

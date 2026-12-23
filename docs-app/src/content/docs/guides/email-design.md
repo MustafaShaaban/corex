@@ -15,7 +15,7 @@ CoreX template) is never put in the frame: it is sent exactly as it was given.
 
 ## Only the colours, the logo and the footer
 
-No code. In **CoreX → Settings → Mail**:
+No code. In **CoreX → Settings → Email & forms**:
 
 | Setting | What it changes | Left blank |
 |---|---|---|

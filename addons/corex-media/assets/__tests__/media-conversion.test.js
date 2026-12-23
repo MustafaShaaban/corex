@@ -6,6 +6,7 @@ const { isActive, show, init } = require( '../media-conversion.js' );
 function panel( available = '1' ) {
 	document.body.innerHTML =
 		`<div data-corex-media-conversion data-available="${ available }">` +
+		'<strong data-corex-conversion-title hidden>Converting</strong>' +
 		'<button data-corex-conversion-start hidden></button>' +
 		'<button data-corex-conversion-cancel hidden></button>' +
 		'<progress data-corex-conversion-progress max="1" value="0" hidden></progress>' +
@@ -40,6 +41,23 @@ it( 'shows a running conversion with its progress and a way to cancel', () => {
 	expect(
 		box.querySelector( '[data-corex-conversion-summary]' ).textContent
 	).toContain( '10 converted' );
+} );
+
+it( 'names a run while it runs, and hands the focus from one button to the other', () => {
+	const box = panel();
+	const start = box.querySelector( '[data-corex-conversion-start]' );
+	const cancel = box.querySelector( '[data-corex-conversion-cancel]' );
+	const title = box.querySelector( '[data-corex-conversion-title]' );
+	const run = { total: 4, processed: 1, summary: '', failures: [] };
+
+	show( box, { ...run, active: false } );
+	expect( title.hidden ).toBe( true );
+	start.focus();
+	show( box, { ...run, active: true } );
+	expect( title.hidden ).toBe( false );
+	expect( document.activeElement ).toBe( cancel );
+	show( box, { ...run, active: false } );
+	expect( document.activeElement ).toBe( start );
 } );
 
 it( 'lists the files that failed by name, as text', () => {

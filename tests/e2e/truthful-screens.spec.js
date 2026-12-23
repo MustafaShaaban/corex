@@ -150,9 +150,7 @@ test.describe( 'the captcha test button', () => {
 			'/wp-admin/admin.php?page=corex-settings-config&corex_tab=captcha'
 		);
 
-		const cell = page.locator( 'td', {
-			has: page.locator( '#captcha_secret' ),
-		} );
+		const cell = page.locator( '#corex-setting-captcha_secret' );
 		const button = cell.getByRole( 'button', {
 			name: 'Test verification',
 		} );
@@ -174,9 +172,7 @@ test.describe( 'the captcha test button', () => {
 			'/wp-admin/admin.php?page=corex-settings-config&corex_tab=captcha'
 		);
 
-		const cell = page.locator( 'td', {
-			has: page.locator( '#captcha_secret' ),
-		} );
+		const cell = page.locator( '#corex-setting-captcha_secret' );
 		await expect(
 			cell.locator( '.corex-captcha-test__needed' )
 		).toHaveText(

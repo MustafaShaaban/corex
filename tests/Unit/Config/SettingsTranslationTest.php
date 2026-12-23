@@ -21,6 +21,7 @@ const COREX_SETTINGS_BRAND_NAMES = ['reCAPTCHA', 'Cloudflare Turnstile', 'hCaptc
 
 beforeEach(function () {
     Functions\when('__')->alias(static fn (string $text): string => '⟦' . $text . '⟧');
+    Functions\when('_x')->alias(static fn (string $text): string => '⟦' . $text . '⟧');
 });
 
 /** @return list<string> every text a person reads that is not marked */
@@ -59,6 +60,19 @@ function untranslatedSettingsText(): array
     foreach ((new SettingsPages())->all() as $page) {
         $check($page->key . ' page title', $page->title);
         $check($page->key . ' page description', $page->description);
+        if ($page->saveLabel !== '') {
+            $check($page->key . ' save label', $page->saveLabel);
+        }
+        foreach ($page->cards as $card) {
+            // Two cards are named after the service they are for, which has one name everywhere.
+            if (! in_array($card->key, ['pagespeed', 'cloudflare'], true)) {
+                $check($card->key . ' card title', $card->title);
+            }
+            $check($card->key . ' card description', $card->description);
+            if ($card->addon !== null) {
+                $check($card->key . ' add-on name', $card->addon->name);
+            }
+        }
         if ($page->addon !== null) {
             $check($page->key . ' add-on name', $page->addon->name);
         }
@@ -75,6 +89,7 @@ it('sends every Settings title, label, help line, link text, choice and page nam
 it('would fail on a label added without translation', function () {
     // The check above is only as good as its ability to fail: an unmarked label is reported.
     Functions\when('__')->returnArg();
+    Functions\when('_x')->returnArg();
 
     expect(untranslatedSettingsText())->toContain('brand.company_name label: Company name');
 });

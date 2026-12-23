@@ -29,7 +29,7 @@ transport.
 
 An empty sender falls back to the site identity. The three `mail.reply.*` values are read by a reply from the
 Inbox only, and each falls back to its general counterpart. For deliberate Production delivery through the built-in driver,
-open **CoreX → Settings → Mail**, select `wp-mail`, verify the site's WordPress transport, then enable live delivery.
+open **CoreX → Settings → Email & forms**, select `wp-mail`, verify the site's WordPress transport, then enable live delivery.
 
 ## Functional Email Studio
 

@@ -32,9 +32,22 @@ namespaces: `app`, `query`, `security`, `theme`, `features`, `updates`.
 ## The settings UI
 
 `corex-config` registers a top-level **CoreX** admin menu with a server-rendered settings
-screen (brand / mail / forms / captcha). It persists each field to the `corex_*` option
-the Config option layer reads — so a saved setting flows into the framework with no extra
-wiring.
+screen. It persists each field to the `corex_*` option the Config option layer reads, so a
+saved setting flows into the framework with no extra wiring.
+
+Settings has six pages, each saved on its own:
+
+| Page | Address (`section=`) | What it holds |
+|---|---|---|
+| **Brand & appearance** | `general` | Your company, the main button, the CoreX admin's logo and appearance, the two WordPress dashboard panels |
+| **Email & forms** | `email` | Who emails come from, replies, how an email looks, spam protection, questions from Guides |
+| **Media** | `media` | WebP copies of images, for new uploads and for the library |
+| **Performance checks** | `insights` | The PageSpeed Insights and Cloudflare keys |
+| **Data retention** | `retention` | How long submissions are kept, and what CoreX keeps for how long |
+| **Advanced** | `advanced` | Facts about the site, to copy into a support request |
+
+An address of an earlier version still works: `section=captcha`, `section=guides` and every
+`corex_tab=` value open the page that holds those settings now, at their card.
 
 Two companion screens sit under the same **CoreX** menu (all share the `AdminGuard`
 capability + nonce check):
@@ -76,16 +89,19 @@ enable it. One codebase, gated by a flag.
 
 ## The control panel
 
-The Corex settings screen is a **control panel** (spec 044): the settings are grouped into
-domains (Branding, Mail, Forms, Captcha, Insights, …), each shown as a card with a status —
-**configured**, **needs setup**, or **error** — conveyed by an icon and text (not color alone).
-A domain that needs attention shows what is missing and a "how to set this up" link, and the
-dashboard carries an **onboarding checklist** of the steps still to do (with an "all set" state
-when nothing remains). Status is derived from your existing settings — nothing new is stored.
+Each page groups its settings into cards, with the card's name beside its fields. The bar at
+the bottom counts the changes that are not saved; **Discard** puts them back, and leaving the
+page with some asks first. A value that is not valid is refused by name and what was saved
+before is kept, while the other fields are saved.
+
+A card that belongs to an add-on follows it. While the add-on is off, the card says so, is
+read-only and links to **Add-ons**; when it is not installed the card is not there. A value
+set in the site's `.env` file or by the network is shown, says where it is set, and cannot be
+edited here.
 
 ## Captcha
 
-Pick a driver (none / honeypot / reCAPTCHA v3 / Turnstile / hCaptcha). Key-based drivers show a
+Under **CoreX → Settings → Email & forms → Spam protection**, pick a provider (none / honeypot / reCAPTCHA v3 / Turnstile / hCaptcha). Key-based drivers show a
 **site key** and a write-only **secret**, plus a score threshold and action for reCAPTCHA v3.
 reCAPTCHA v3 shows a visitor nothing; Turnstile and hCaptcha show their widget above a protected
 form's button. Once a

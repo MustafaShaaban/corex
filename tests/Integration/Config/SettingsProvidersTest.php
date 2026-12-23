@@ -82,7 +82,7 @@ it('names the missing captcha key and its effect, from the value in force', func
     $this->store->save('captcha.site_key', 'site');
     $this->store->delete('captcha.secret');
 
-    expect(SettingsScreen::draw('captcha', null, SettingsScreen::ALL_ADDONS))
+    expect(SettingsScreen::draw('email', null, SettingsScreen::ALL_ADDONS))
         ->toContain('The secret key is missing, so forms are protected by the honeypot only.');
 });
 
@@ -143,7 +143,7 @@ it('remembers what the captcha add-on\'s own test found', function () {
     do_action('corex_provider_tested', 'captcha', false, 'the provider refused the secret key');
 
     expect((string) apply_filters('corex_provider_test_status', '', 'captcha'))->toContain('Last test failed on')
-        ->and(SettingsScreen::draw('captcha', null, SettingsScreen::ALL_ADDONS))->toContain('the provider refused the secret key')
+        ->and(SettingsScreen::draw('email', null, SettingsScreen::ALL_ADDONS))->toContain('the provider refused the secret key')
         ->not->toContain(COREX_TEST_SECRET);
 });
 
@@ -152,17 +152,17 @@ it('removes a saved secret when asked, says no value is saved, and records it wi
     $this->store->save('captcha.site_key', 'site');
     $this->store->save('captcha.secret', COREX_TEST_SECRET);
 
-    $page = SettingsScreen::draw('captcha', null, SettingsScreen::ALL_ADDONS);
+    $page = SettingsScreen::draw('email', null, SettingsScreen::ALL_ADDONS);
     expect($page)->toContain('A value is saved')
         ->and($page)->toContain('value="captcha.secret"')
         ->and($page)->not->toContain(COREX_TEST_SECRET);
 
-    $result = SettingsScreen::save('captcha', ['corex_remove_secret' => ['captcha.secret']], SettingsScreen::ALL_ADDONS);
+    $result = SettingsScreen::save('email', ['corex_remove_secret' => ['captcha.secret']], SettingsScreen::ALL_ADDONS);
 
     $event = Boot::app()->container()->make(ActivityService::class)->query(['area' => 'settings'], 1, 1)[0] ?? null;
     expect(get_option($this->store->optionName('captcha.secret'), null))->toBeNull()
         ->and($result?->removed)->toBe(['captcha.secret'])
-        ->and(SettingsScreen::draw('captcha', $result, SettingsScreen::ALL_ADDONS))->toContain('No value saved')
+        ->and(SettingsScreen::draw('email', $result, SettingsScreen::ALL_ADDONS))->toContain('No value saved')
         ->toContain('Secret key was removed.')
         ->and(Boot::app()->container()->make(ProviderSetup::class)->captchaNeedsSetup())->toBeTrue()
         ->and($event?->kind)->toBe('settings.secret_removed')
@@ -234,7 +234,7 @@ it('links the login screen\'s logo where Brand says, and refuses what is not a w
 
     $result = SettingsScreen::save('general', ['brand_login_url' => 'example']);
     expect($this->store->get('brand.login_url'))->toBe('https://example.org/')
-        ->and($result?->refused[0]['label'] ?? '')->toBe('Login logo link');
+        ->and($result?->refused[0]['label'] ?? '')->toBe('Sign-in logo link');
 
     $this->store->delete('brand.login_url');
     expect(Boot::app()->container()->make(AdminBranding::class)->loginUrl('http://site.test/'))->toBe(home_url('/'));

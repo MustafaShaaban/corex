@@ -36,7 +36,7 @@ it('renders the real sections as ARIA tabs in the fixed order', function () {
 
     // 'dashboard' carries the spec-072 optional-widget toggles; Advanced stays last as the
     // read-only diagnostics catch-all.
-    expect($matches[1])->toBe(['brand', 'mail', 'forms', 'captcha', 'media', 'insights', 'dashboard', 'guides', 'advanced'])
+    expect($matches[1])->toBe(['brand', 'mail', 'forms', 'captcha', 'media', 'insights', 'dashboard', 'guides', 'retention', 'advanced'])
         ->and($html)->toContain('role="tablist"')
         ->toContain('role="tab"')
         ->toContain('role="tabpanel"')
@@ -89,7 +89,7 @@ it('adds official reference links with safe external attributes for external key
         ->toContain('https://developers.cloudflare.com/fundamentals/setup/find-account-and-zone-ids/')
         ->toContain('target="_blank"')
         ->toContain('rel="noopener noreferrer"')
-        ->toContain('Get a PageSpeed Insights API key');
+        ->toContain('Get a PageSpeed key');
 });
 
 it('renders the Media server-support row as a read-only info control (never an input)', function () {
@@ -122,7 +122,7 @@ it('hides captcha provider fields + a disabled notice when the driver is None', 
         ->toContain('data-corex-show-values="recaptcha turnstile hcaptcha" hidden')
         ->toContain('data-corex-show-values="recaptcha" hidden')
         // the disabled notice (show-values="none") is shown — no trailing hidden
-        ->toContain('Captcha is disabled — no provider selected.')
+        ->toContain('Captcha is off: no provider is chosen.')
         ->toContain('data-corex-show-values="none">')
         ->not->toContain('data-corex-show-values="none" hidden');
 });
@@ -150,7 +150,7 @@ it('explains Honeypot, hides key fields, and shows no provider links', function 
     );
 
     expect($html)
-        ->toContain('Honeypot adds a hidden spam-trap field')
+        ->toContain('Honeypot adds a hidden field that only bots fill in.')
         ->toContain('data-corex-show-values="honeypot">')
         // the key-field rows (and their links) are hidden for honeypot
         ->toContain('data-corex-show-values="recaptcha turnstile hcaptcha" hidden');
@@ -179,8 +179,8 @@ it('adds captcha reference links + helper copy with safe external attributes', f
         ->toContain( 'https://developers.google.com/recaptcha/docs/v3#actions' )
         ->toContain( 'Create reCAPTCHA keys' )
         // practical helper copy for the v3 fields — corrected to the shipped default (spec 071)
-        ->toContain( 'Defaults to 0.3' )
-        ->toContain( 'corex_form_' )
+        ->toContain( 'Blank uses 0.3' )
+        ->toContain( 'Blank unless every form needs the same one.' )
         ->toContain( 'target="_blank"' )
         ->toContain( 'rel="noopener noreferrer"' );
 });
@@ -209,7 +209,7 @@ it('offers the appearance setting (System/Light/Dark) on the Brand tab, and no s
     $html = settingsForm()->render(static fn (string $key): string => '', '<nonce>');
 
     expect($html)
-        ->toContain('CoreX admin appearance')
+        ->toContain('Appearance')
         ->toContain('brand_admin_appearance')
         ->toContain('>System<')->toContain('>Light<')->toContain('>Dark<')
         // No provider exists, so there is nothing to switch on (spec 114, US-SET-10).

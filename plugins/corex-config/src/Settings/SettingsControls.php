@@ -10,6 +10,7 @@ namespace Corex\Config\Settings;
 
 defined('ABSPATH') || exit;
 
+use Corex\Config\Retention\RetentionSettings;
 use Corex\Support\Config\Truthy;
 
 /**
@@ -25,7 +26,7 @@ use Corex\Support\Config\Truthy;
 final class SettingsControls
 {
     /**
-     * @param array{label:string,type:string,options?:array<string,string>,remove_effect?:string} $field
+     * @param array{label:string,type:string,options?:array<string,string>,remove_effect?:string,placeholder?:string} $field
      * @param bool                                                                                $readOnly the section's add-on is off
      */
     public function control(string $key, array $field, FieldState $state, bool $readOnly = false): string
@@ -35,17 +36,28 @@ final class SettingsControls
 
         $control = match ($field['type']) {
             'media'      => $this->media($name, $state, $readOnly),
-            'select'     => $this->select($name, $field['options'] ?? [], $state, $readOnly),
+            'select'     => ($field['control'] ?? '') === 'segmented'
+                ? $this->segmented($name, $field['options'] ?? [], $state, $readOnly)
+                : $this->select($name, $field['options'] ?? [], $state, $readOnly),
             'checkbox'   => $this->switch($name, $state, $readOnly),
             'password'   => $this->secret($key, $field, $state, $readOnly),
             'info'       => $this->info($state->shown),
+            'days'       => $this->days($name, $state, $readOnly),
             // A text box, not the browser's colour picker: a picker cannot be left empty, and
             // empty is how a site says "CoreX's own".
             'hex-colour' => $this->input($name, 'text', $state, $readOnly),
-            default      => $this->input($name, $field['type'], $state, $readOnly),
+            default      => $this->input($name, $field['type'], $state, $readOnly, (string) ($field['placeholder'] ?? '')),
         };
 
         return $control . $this->lockNote($name, $state);
+    }
+
+    /** Whether the field's control is one a `<label for>` can name: a read-out, a group and a locked secret are not. */
+    public static function takesLabel(array $field, FieldState $state): bool
+    {
+        $type = $field['type'] ?? 'text';
+
+        return $type !== 'info' && ($field['control'] ?? '') !== 'segmented' && ! ($type === 'password' && $state->locked());
     }
 
     /** The name a field has in the form: its key with dots as underscores. */
@@ -67,16 +79,19 @@ final class SettingsControls
         );
     }
 
-    /** The attributes that tie a control to its lock note and stop it being edited. */
+    /** The attributes that tie a control to its notes, mark what was refused, and stop it being edited. */
     private function readOnlyAttrs(string $name, FieldState $state, bool $readOnly, string $how): string
     {
-        $attrs = $readOnly ? ' ' . $how : '';
+        return ($readOnly ? ' ' . $how : '')
+            . $this->describedBy($state->describedBy, $state->lock === null ? '' : $name . '-lock')
+            . ($state->error === '' ? '' : ' aria-invalid="true"');
+    }
 
-        if ($state->lock !== null) {
-            $attrs .= ' aria-describedby="' . esc_attr($name . '-lock') . '"';
-        }
+    private function describedBy(string ...$ids): string
+    {
+        $ids = array_filter($ids);
 
-        return $attrs;
+        return $ids === [] ? '' : ' aria-describedby="' . esc_attr(implode(' ', $ids)) . '"';
     }
 
     /**
@@ -88,16 +103,63 @@ final class SettingsControls
         return '<p class="corex-field-info">' . esc_html($value) . '</p>';
     }
 
-    private function input(string $name, string $type, FieldState $state, bool $readOnly): string
+    private function input(string $name, string $type, FieldState $state, bool $readOnly, string $placeholder = ''): string
     {
         return sprintf(
-            '<input id="%1$s" name="%1$s" type="%2$s" value="%3$s" class="regular-text" data-corex-saved="%4$s"%5$s />',
+            '<input id="%1$s" name="%1$s" type="%2$s" value="%3$s" class="regular-text" data-corex-saved="%4$s"%5$s%6$s />',
             esc_attr($name),
             esc_attr($type),
             esc_attr($state->shown),
             esc_attr($state->saved),
             $this->readOnlyAttrs($name, $state, $readOnly, 'readonly aria-readonly="true"'),
+            $placeholder === '' ? '' : ' placeholder="' . esc_attr($placeholder) . '"',
         );
+    }
+
+    /** A whole number of days; the save, not the browser, says why one is not taken. */
+    private function days(string $name, FieldState $state, bool $readOnly): string
+    {
+        return sprintf(
+            '<input id="%1$s" name="%1$s" type="number" value="%2$s" class="small-text" data-corex-saved="%3$s"'
+            . ' min="0" max="%4$d" step="1" inputmode="numeric"%5$s />',
+            esc_attr($name),
+            esc_attr($state->shown),
+            esc_attr($state->saved),
+            RetentionSettings::MAX_DAYS,
+            $this->readOnlyAttrs($name, $state, $readOnly, 'readonly aria-readonly="true"'),
+        );
+    }
+
+    /**
+     * A choice between a few words, all in sight (spec 133): radio buttons, so the arrow keys, the
+     * form and a browser without scripts treat them as one choice. The first option is what an empty
+     * value means, and it is drawn last.
+     *
+     * @param array<string,string> $options value => label
+     */
+    private function segmented(string $name, array $options, FieldState $state, bool $readOnly): string
+    {
+        $shown = self::chosen($options, $state->shown);
+        $html  = sprintf(
+            '<div id="%1$s" class="corex-segmented" role="radiogroup" aria-labelledby="%1$s-label" data-corex-saved="%2$s"%3$s>',
+            esc_attr($name),
+            esc_attr(self::chosen($options, $state->saved)),
+            $this->describedBy($state->describedBy, $state->lock === null ? '' : $name . '-lock'),
+        );
+
+        foreach (array_reverse($options, true) as $value => $label) {
+            $html .= sprintf(
+                '<label class="corex-segmented__option"><input type="radio" id="%1$s-%2$s" name="%1$s" value="%2$s"%3$s%4$s />'
+                . '<span>%5$s</span></label>',
+                esc_attr($name),
+                esc_attr((string) $value),
+                (string) $value === $shown ? ' checked' : '',
+                $readOnly ? ' disabled' : '',
+                esc_html($label),
+            );
+        }
+
+        return $html . '</div>';
     }
 
     /**
@@ -118,13 +180,20 @@ final class SettingsControls
             . ' class="corex-switch__input" data-corex-saved="%3$s"%4$s />'
             . '<span class="corex-toggle__knob" aria-hidden="true"></span></span>'
             . '<span class="corex-switch__state" aria-hidden="true"><span class="corex-switch__on">%5$s</span>'
-            . '<span class="corex-switch__off">%6$s</span></span></label>',
+            . '<span class="corex-switch__off">%6$s</span></span></label>%7$s',
             esc_attr($name),
             $on ? ' checked' : '',
             Truthy::of($state->saved) ? '1' : '0',
             $this->readOnlyAttrs($name, $state, $readOnly, 'disabled'),
             esc_html__('On', 'corex'),
             esc_html__('Off', 'corex'),
+            // A browser posts nothing for a switch that is off, and nothing for one that could not be
+            // changed. This says it was the first.
+            $readOnly || $state->locked() ? '' : sprintf(
+                '<input type="hidden" name="%1$s[]" value="%2$s" />',
+                esc_attr(SettingsSaver::DRAWN),
+                esc_attr($name),
+            ),
         );
     }
 
@@ -149,10 +218,10 @@ final class SettingsControls
         $html = sprintf(
             '<input id="%1$s" name="%1$s" type="password" value="" autocomplete="new-password"'
             . ' class="regular-text" placeholder="%2$s" data-corex-saved=""%3$s />'
-            . ' <span class="corex-secret-state">%4$s</span>',
+            . ' <span class="corex-secret-state" id="%1$s-state">%4$s</span>',
             esc_attr($name),
             $state->secretSaved ? esc_attr__('Leave blank to keep the saved value', 'corex') : '',
-            $readOnly ? ' readonly aria-readonly="true"' : '',
+            ($readOnly ? ' readonly aria-readonly="true"' : '') . $this->describedBy($state->describedBy, $name . '-state'),
             $state->secretSaved ? esc_html__('A value is saved', 'corex') : esc_html__('No value saved', 'corex'),
         );
 
@@ -192,12 +261,13 @@ final class SettingsControls
             '<div class="corex-media">'
             . '<div class="corex-media__frame">'
             . '<img class="corex-media-preview" src="%2$s" alt=""%7$s />'
-            . '<span class="corex-media__placeholder"%8$s>%3$s</span></div>'
+            . '<span class="corex-media__icon dashicons dashicons-format-image" aria-hidden="true"%8$s></span></div>'
             . '<div class="corex-media__controls">'
             . '<button type="button" class="button corex-media-select" data-target="%1$s"%6$s>%4$s</button>'
-            . '<button type="button" class="button corex-media-remove" data-target="%1$s"%6$s>%5$s</button>'
+            . '<button type="button" class="button corex-media-remove" data-target="%1$s"%6$s%7$s>%5$s</button>'
+            . '<span class="corex-media__placeholder"%8$s>%3$s</span></div>'
             . '<input id="%1$s" name="%1$s" type="url" value="%9$s" class="corex-media__url regular-text"'
-            . ' data-corex-saved="%10$s"%11$s /></div></div>',
+            . ' data-corex-saved="%10$s"%11$s /></div>',
             esc_attr($name),
             $hasValue ? esc_url($state->shown) : '',
             esc_html__('No logo set', 'corex'),

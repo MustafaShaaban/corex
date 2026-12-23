@@ -95,7 +95,7 @@ final class EmailTemplateService
         if ($this->containsControlCharacter($version->fromName)) {
             $errors['fromName'] = __('The From name cannot contain a line break.', 'corex');
         }
-        // Optional: a template with none leaves from Settings → Mail's sender (spec 120).
+        // Optional: a template with none leaves from Settings → Email & forms's sender (spec 120).
         if ($version->fromAddress !== ''
             && ($this->containsControlCharacter($version->fromAddress)
                 || filter_var($version->fromAddress, FILTER_VALIDATE_EMAIL) === false)

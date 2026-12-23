@@ -122,6 +122,16 @@ final class SettingsScreen
             $posted[$name] = html_entity_decode($selected[1] ?? $first[1] ?? '');
         }
 
+        // A segmented control is radio buttons of one name: a browser posts the one that is chosen.
+        preg_match_all('/<input type="radio" id="[^"]+" name="([a-z0-9_]+)" value="([^"]*)" checked \/>/', $html, $radios, PREG_SET_ORDER);
+        foreach ($radios as [, $name, $value]) {
+            $posted[$name] = html_entity_decode($value);
+        }
+
+        // The switches the page drew for changing, which say that one not posted is off.
+        preg_match_all('/name="' . SettingsSaver::DRAWN . '\[\]" value="([a-z0-9_]+)"/', $html, $switches);
+        $posted[SettingsSaver::DRAWN] = $switches[1];
+
         foreach ($changes as $name => $value) {
             if ($value === '') {
                 unset($posted[$name]);
