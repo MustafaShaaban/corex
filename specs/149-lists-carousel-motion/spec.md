@@ -296,6 +296,10 @@ left, keyboard only, with a screen reader.
   Two filtered loops with the same id: the editor warns and gives the second a new id (FR-060).
 - A term filter whose taxonomy has no terms with items: it is not printed.
 - A filtered list that is also paged: changing a filter goes back to the first page.
+- Page links in place of "Load more": the first amount for a small screen (FR-074) is not offered, because a page would then
+  hide items with no way to them.
+- A link to an item that is hidden on a small screen: the item and those before it are shown.
+- A list grouped by year with one year only: it shows its heading. A list with no item prints none.
 
 ## Requirements *(mandatory)*
 
@@ -507,7 +511,7 @@ left, keyboard only, with a screen reader.
 
 - **FR-060**: CoreX MUST add a filter bar block placed inside a Query Loop, which reads that Query Loop's id and
   query from its context. It holds filter blocks, MUST show the active filters as chips with "Clear all" when a
-  filter is active (US-BLK-07), and MAY show the number of results. A filter applies only to the Query Loop that
+  filter is active (US-BLK-07), and MUST show the number of results (FR-070). A filter applies only to the Query Loop that
   holds the filter bar (the server checks the loop's own inner blocks); a loop without a bar ignores `filter-*`
   parameters, so a Chosen records carousel with the same id is never filtered. Two filtered loops with the same id
   on one page: the editor warns and gives the second a new id; patterns CoreX ships (FR-008) carry no fixed
@@ -525,6 +529,8 @@ left, keyboard only, with a screen reader.
   `filter-<id>-status`), with term ids as values, never slugs. The form MUST carry every current query argument as
   a hidden field except its own `filter-<id>-*`, `query-<id>-page` and `paged`, and its action MUST drop
   `/page/N/`. Tests MUST cover plain permalinks (`?page_id=`) and `?lang=`.
+- **FR-062a**: A status filter MUST report its post type and its date fields through spec 156's action `corex_page_shows` when that spec is
+  built, so the pages that show it follow the calendar. Until then the docs say that a page cache keeps yesterday's status.
 - **FR-063**: The server MUST apply the address to that Query Loop only: through `query_loop_block_query_vars` for
   a Query Loop with its own query. For one that inherits the main query (an archive template), the main query MUST
   NOT be changed, because it runs before the template, and so the bar, is known: when an inheriting Query Loop that
@@ -541,12 +547,14 @@ left, keyboard only, with a screen reader.
   Changing a filter MUST go back to the first page.
 - **FR-064**: Each term control MUST say how many terms are selected (slice 7a). Counts per option (slice 7b) MAY be turned on; they
   count items of the Query Loop's own query, without the other filters, and are cached until an item of that post
-  type is saved or deleted.
+  type or a term of the filter is saved or deleted. A count that depends on a date has the site's day in its key, so it is
+  worked out again after midnight.
 - **FR-065**: Each active filter MUST show as a chip with a button named "Remove filter: <value>", and "Clear all"
   MUST remove them all. With no match, and only while a filter is active, the list MUST say "No items match these
   filters." with Clear all, inside the Query Loop's "No results" block, where the sentence is editable. An empty
   unfiltered list shows only the loop's own "No results" content.
-- **FR-066**: With the script, a change MUST update the list without reloading the page, update the address, keep
+- **FR-066**: With the script, a change MUST update the list without reloading the page (in the phone's sheet, when its button is
+  pressed: FR-072), update the address, keep
   focus where the visitor was (when the chip a visitor pressed disappears, focus moves to the next chip, or to the
   first filter control when none is left), and announce the number of results in a polite live region. A "Load more" block MUST
   add the next page's items and move focus to the first new one; without the script it is a link to the next page.
@@ -555,7 +563,7 @@ left, keyboard only, with a screen reader.
 - **FR-067**: Below the tablet width the filters MUST fold into one "Filters" button that names how many are active
   and opens them in a sheet, as the approved design draws it; the chips stay outside it. The filters fold only once the script runs: without it they show as the form at every
   width, with its Apply button, and a no-script phone test MUST show that (149-D4 draws it). The tablet width is the
-  token `settings.custom.filters.sheetWidth`, default 782px (the tag's `custom.nav.breakpoint`; 149-D4 may change
+  token `settings.custom.filters.sheetWidth`, default 782px (the tag's `custom.nav.breakpoint`; a theme may change
   it), which PHP resolves from the merged theme JSON into the rule it prints (as FR-020, px only, with the same
   fallback).
 - **FR-068**: A page whose address carries a filter MUST print `noindex, follow` through `wp_robots` and MUST also
@@ -573,6 +581,103 @@ left, keyboard only, with a screen reader.
   handles that loop's links. CoreX draws no editor note of its own (core shows its own). A test MUST cover a Query
   Loop nested in a Group (as `theme/templates/archive.html` nests it in `<main>`), and MUST show that another
   Query Loop on the same page keeps core's client navigation.
+
+### The numbers around a list (G-062, #797)
+
+- **FR-070**: Every number of this section MUST be worked out by the server. The number of results, the numbers of FR-071 and
+  the numbers of years are in the page before any script runs, and follow the filters. (The sheet's number comes when a
+  visitor changes a choice; the counts per option do not follow the other filters.) They mean:
+  - `{total}`: the items that the pages of this list hold together: what the query finds, less its offset, and never more
+    than "Max pages" times the items of a page;
+  - `{shown}`: the items that a visitor has on the page, counted from the first page. After "Load more" from page 1 it is
+    the sum. On page 2 opened by its address it is a range, "Showing 7 to 12 of 14 articles", with `{from}` and `{to}`;
+  - `{left}`: `{total}` less the last item shown.
+  A list that shows sticky posts first (WordPress's default for posts) adds them to page 1 without counting them, so a loop with
+  "Load more", a number of results or "Group by year" leaves them in their own place, and its editor says so. A loop with its
+  own query gets `ignore_sticky_posts`. For one that inherits, on the first posts page and only while a post is sticky,
+  CoreX runs the loop's query of its own by the path of FR-063, filter bar or not.
+  The default words are CoreX's, with `_n()` ("7 items"; "7 articles" for posts). An editor MAY type other words with
+  the placeholders `{shown}`, `{from}`, `{to}`, `{total}` and `{left}`. Each place has its own fields: the words, and the words
+  for exactly one; the line under a list also has the words for a range; the sheet's button also has the words while the
+  number is not known. An empty field for one takes the first text, and the editor shows how it reads with 1. An empty
+  field for a range or for an unknown number takes CoreX's default. The filter
+  `corex_list_count_text` receives the words, the numbers and the post type, so a site can use `_n()` with its own noun:
+  Arabic has six forms, and one typed text cannot hold them.
+- **FR-071**: The "Load more" block MUST work in any Query Loop, with or without a filter bar. FR-069 holds for a loop with either
+  of the two: CoreX's script moves it, and core's router does not. While more items exist it shows
+  a line, "Showing 6 of 14 articles", over the button. Two settings: "Show the line" and "Say how many are left on the
+  button" ("Load more (8 remaining)"). Each is on its own, so a site can have both or neither. The line is on by default and the number on the button is off (149-D4). When every item is on the page, the line and the
+  button do not show.
+- **FR-072**: In the phone's sheet a choice MUST NOT change the list behind it. The button at the foot of the sheet applies the
+  choices, and closing the sheet without it keeps the list and the address as they were. That button says "Show 7 articles" (149-D4): the script asks for the filtered page 300ms after the last change, cancels an earlier
+  request, reads the number from the answer, and uses the same answer when the button is pressed. So a number costs one page
+  view per pause and no new route; when the button's words hold no number, the page is asked for only when it is pressed. Until the number is known, or when the request fails, the button reads "Show results". It
+  is never disabled: with no match it reads "Show 0 articles" and leads to the message of FR-065. On a wide screen a choice
+  still changes the list at once (FR-066).
+- **FR-072a**: Closing the sheet without its button (the cross, "Cancel", Escape, a press outside) MUST also put every option
+  back as it was when the sheet opened. The focus returns to the "Filters" button either way.
+- **FR-072b**: The sheet MUST have these settings, because a style alone cannot move a control without the reading and focus
+  order going wrong:
+  1. where its actions stand: at the foot (the default) or in a row at its top. At the top the row holds the way out, the
+     title and the button that applies, in this order on the page and on the screen, and "Clear all" starts the line after the row;
+  2. the way out: a cross (the default) or a word, "Cancel";
+  3. "Show the choices in the sheet", off by default: the ticked options as chips after "Clear all", in one line that scrolls and
+     that the keyboard can reach. Its cross unticks the option in the sheet only, and the focus goes on as in FR-066.
+  The words of the title, the way out, "Clear all" and the button that applies are typed by an editor, the last with the
+  placeholders of FR-070, such as "Show ({total})".
+- **FR-072c**: The distance of the sheet from the screen's sides and foot and its corners are tokens (`sheetInset`, 0 by default;
+  `sheetRadius` for the upper corners, `sheetRadiusEnd` for the lower ones, 0 by default), so a theme can let it float.
+- **FR-073**: Counts per option (FR-064) are a setting, off by default (149-D4). They MUST cost one grouped query per
+  filter, never one per option, and be read from the cache on later views. A screen reader hears the option and the number as
+  one name: "Design, 4 articles". They count each option alone, so they do not follow the other filters (#728).
+- **FR-074**: "Load more" MUST have a setting, "Items at first on a small screen", empty by default: the same as elsewhere. With
+  a number, the server still prints the whole page of items and marks the ones after that number. One rule, under
+  the width of FR-067, hides them while the Query Loop's wrapper has the class `is-short`. A line of script printed as the wrapper's first child sets
+  that class on it, before the list is read, so nothing moves after the first paint. The line does nothing once the page has
+  loaded: an optimiser that delays scripts then leaves the whole page of items, never a list that jumps. It carries the attributes by which
+  the plugins of spec 156 leave a script alone, and no visitor is guessed from the browser's name, which a page cache could
+  not keep apart. The same line takes the class away when CoreX's script has not started by the time the page has loaded, so a
+  script that failed never leaves items that nobody can reach. "Load more" then shows the marked items first,
+  the same number each time, with no request, and asks for the next page after them. The line and the button of FR-071 are
+  right on both widths before the script runs: both forms are printed and the same rule shows one. A page with scripts off
+  shows the whole page of items.
+- **FR-075**: The bar MUST have a setting for the row of chips: on every screen (the default, as US-BLK-07 asks) or on small
+  screens only. When the row does not show and a filter is active, "Clear all" stays in the bar.
+- **FR-076**: Each list with a filter bar or "Load more" MUST have one polite live region, and the phone's sheet one of its own inside
+  it (outside a modal dialog nothing is read), and say one sentence for each change that a visitor makes:
+  the number of results after a filter, "Showing 12 of 14 articles" after "Load more", the number on the button after a pause
+  in the sheet. Counts per option and years are not announced.
+- **FR-077**: A filter by a taxonomy that has no public pages MUST work: a site may keep its terms out of the addresses.
+
+### Lists grouped by year (G-061, #798)
+
+- **FR-100**: The Query Loop MUST have a setting "Group by year": off (the default), by the published date, or by a date field
+  named as in FR-061. Grouping orders the list by that date, newest first or oldest first, and the setting says so. A loop that inherits the main
+  query groups by the published date only, and keeps the archive's order: when that order is not by date, the setting says that
+  it does nothing here. By a date
+  field, items without a date stand last, under "No date".
+- **FR-101**: Each year MUST be a section with a heading, the number of items, and its own list with the Post Template's own
+  classes and layout, so columns and gaps stay as the editor set them. It is made on the server: while the Post Template
+  renders, CoreX marks each item with its year through `post_class`, then divides the finished list at each new year. It works
+  with scripts off. In the canvas the Post Template is WordPress's own and cannot be divided, and a heading put
+  into an item would stand in one column of a grid. So the canvas shows the items in the order of the years without headings,
+  and a line in the settings says that the page shows them, with the preview one press away.
+- **FR-102**: The heading MUST be level 2 by default, with a setting for 2, 3 or 4. The editor warns when the titles of the
+  items are not at a lower level. The number stands after the heading and is not part of its text, so a list of headings
+  reads "2026", "2025". Each heading has an id made from the list's anchor and the year, such as `news-2026`, so a link can lead to it.
+- **FR-103**: The number MUST be the whole year's items in the list with the present filters, on every page, not the items on
+  this page. Its words follow FR-070, and a setting hides it.
+- **FR-104**: A year that runs over two pages MUST have its heading again on the second page, with the same number. "Load more"
+  MUST add items of a year already on the page to that year, with no second heading, and a new section for a new year. The
+  focus goes to the first new item, as in FR-066.
+- **FR-105**: The numbers MUST cost one grouped query for the list. They are cached as in FR-064 only when no filter is active. With a
+  filter they are worked out for that view and not kept, so a visitor cannot fill the database with combinations.
+- **FR-106**: Headings and the year filter MUST work out the year the same way, in the site's time zone. With one year chosen,
+  one group shows.
+- **FR-107**: Each heading MUST have an anchor, `year-2026`, or `year-2026-2` when the page has it already. A link in spec 150's
+  section navigation can use it. After the script changes a list, it raises the event `corex:list-updated` on the list. Slice 9
+  makes the section navigation, when spec 150 has built it, look at its links again on that event.
+- **FR-108**: On a small screen with FR-074, a year whose items are all hidden MUST be hidden with its heading.
 
 ### Restyling by a client theme (#731)
 
@@ -605,7 +710,8 @@ CoreX's. So every visible value of every block this spec adds or changes is a to
 | `ticker` | `speedSlow`, `speedMedium`, `speedFast` (pixels per second), `gap`, `fadeSize`, `pauseSize`, `pauseColor`, `pauseBackground`, `pauseRadius`, `pauseInsetBlock`, `pauseInsetInline` |
 | `reveal` | `distance`, `opacityStart`, `duration`, `easing`, `stagger`, `staggerMax`, `threshold` |
 | `countUp` | `duration`, `easing`, `threshold` |
-| `filters` | `gap`; `controlHeight`, `controlPadding`, `controlRadius`, `controlBorder`, `controlBackground`, `controlColor`; `panelBackground`, `panelRadius`, `panelShadow`, `panelMaxHeight`; `chipBackground`, `chipColor`, `chipRadius`, `chipPadding`, `chipGap`, `chipRemoveSize`; `countColor`, `countSize`; `clearColor`; `moreGap`; `sheetBackground`, `sheetRadius`, `sheetPadding`, `sheetBackdrop`, `sheetMaxHeight`; `sheetWidth` (theme.json only) |
+| `filters` | `gap`; `controlHeight`, `controlPadding`, `controlRadius`, `controlBorder`, `controlBackground`, `controlColor`; `panelBackground`, `panelRadius`, `panelShadow`, `panelMaxHeight`; `chipBackground`, `chipBorder`, `chipColor`, `chipRadius`, `chipPaddingStart`, `chipPaddingEnd`, `chipGap`, `chipRemoveSize`; `countColor`, `countSize`; `clearColor`; `moreGap`, `moreColor`; `optionHeight`; `barBackground`, `barBorder`, `barPadding`, `barPaddingSmall`, `barRadius`; `sheetBackground`, `sheetRadius`, `sheetRadiusEnd`, `sheetInset`, `sheetPadding`, `sheetBackdrop`, `sheetMaxHeight`; `sheetWidth` (theme.json only) |
+| `yearGroup` | `gap`, `countColor`, `countSize`, `lineColor`, `lineWidth` |
 
 - **FR-085**: A fixture client theme in the test suite MUST override every token of FR-084 with a value unlike its
   default, and a Playwright test MUST prove from the computed style that each one changes what renders, at 375
@@ -652,7 +758,7 @@ CoreX's. So every visible value of every block this spec adds or changes is a to
 The Figma frames of the Blackstone site set what the blocks must be able to show; the CoreX look of each visible
 part is drawn on the CoreX design system in Claude Design and approved by the owner before its slice is built
 (`AGENTS.md`, "UI, UX and front end"). Each approval is recorded in `design/handoffs/spec-149-<name>.md`. Every
-board is drawn at 375, 782 and 1280px, light and dark, left to right and right to left (Arabic), and names each
+board is drawn at 375, 782 and 1280px (the handoff says why when a width is only described), light and dark, left to right and right to left (Arabic), and names each
 value as its FR-084 token with the default (FR-086): the board sets defaults, a client theme may change any of them.
 
 | Design | What is drawn | Slice that waits |
@@ -660,7 +766,9 @@ value as its FR-084 token with the default (FR-086): the board sets defaults, a 
 | 149-D1 | Carousel controls: arrows (44px) and dots (24px targets) placed below and at the sides, Pause and Play, the disabled end arrow, the touch state (dots only), the scripts-off row, part of the next slide, the edge fades, a long caption, a carousel of records and of logos; centre alignment, fewer items than fit (still, no controls), the phone stack of FR-021a, the "Fit the screen" state | 3 |
 | 149-D2 | The ticker: the moving strip with edge fades, the Pause and Play button's place and look over a light and a dark band, the still state under reduced motion and with scripts off (wrapped or scrolling), the three speeds | 4 |
 | 149-D3 | Motion: reveal's start and end states (opacity, distance), duration, easing and the step between inner blocks, the share in view that starts it; count-up's duration and easing; both written as tokens | 5, 6 |
-| 149-D4 | Filters: the bar with a dropdown of checkboxes ("2 selected", Clear inside), the chips and tabs forms, the year dropdown, active chips with Remove and Clear all, the results count, the no-results state, Load more and its loading state, the phone's Filters button and sheet, keyboard focus; the Apply button shown without the script, the no-script phone state, the status and year forms, counts per option, the failure state of FR-066 | 7a, 7b, 8 |
+| 149-D4 | Filters: the bar with a dropdown of checkboxes ("2 selected", Clear inside), the chips and tabs forms, the year dropdown, active chips with Remove and Clear all, the results count, the no-results state, Load more and its loading state, the phone's Filters button and sheet, keyboard focus; the Apply button shown without the script, the no-script phone state, the status and year forms, counts per option, the failure state of FR-066; the numbers of FR-070 to FR-074; the heading of a year | 7a, 7b, 8, 9 |
+
+149-D4 was approved by the owner as drawn on 2026-12-23 (DECISIONS #805).
 
 The record picker (slice 1) and the carousel's item sources (slice 2) draw nothing new: the picker is built from
 WordPress's own components, and the sources keep the approved kit's carousel. The kit's rule stands: nothing moves
@@ -675,6 +783,8 @@ by itself unless a site turns it on, never under reduced motion, always with a c
   shift of 0 at 375 and 1280px and passes the accessibility checks with no new violation.
 - **SC-004**: With scripts off, every list, carousel, ticker and figure shows all its content, and every filter
   works by reloading the page.
+- **SC-007**: On a list of 14 items in two years, one of them sticky, once with an offset of 2 and once with "Max pages" at 2, filtered and not, over two pages and after "Load more", every number of
+  FR-070 to FR-076 and FR-103 equals a direct count, at 375 and 1280px, with and without scripts.
 - **SC-005**: A non-technical editor can pick records, build a carousel of records, a ticker of logos and a
   filtered list in the editor's canvas without code, each shown in the canvas as on the page.
 - **SC-006**: A client theme that sets only `theme.json` tokens and block styles changes every value listed in
@@ -712,8 +822,8 @@ by itself unless a site turns it on, never under reduced motion, always with a c
 - Card patterns and the bento layout of the Blackstone site (its own patterns), the coverflow style (a site style
   on FR-022's classes), card hover effects.
 - `corex/jobs` and the jobs list (spec 141), the content model and generators (spec 151), the visible breadcrumb
-  trail (spec 150), language adapters for chosen ids (spec 148), search and sort on a list, and grouping a list under year headings (LLL-2's "2026 . 8 articles"), which a later
-  spec names.
+  trail (spec 150), language adapters for chosen ids (spec 148), search and sort on a list.
+- Counts that follow the other filters (#728), a list that loads by itself while a visitor scrolls, a first amount for a tablet.
 - The header's scroll distance (spec 137 slice 6), the hero's headline scenes (a Blackstone block that takes FR-045).
 - A tag, and the line `release/gap-line`: the coordinating session's.
 
@@ -731,12 +841,13 @@ One pull request each, test first, merged into `main` on green. "Rests on" names
 | 4 | The ticker | FR-030 to FR-034, FR-080 to FR-085 and FR-087 for the ticker | 3, 149-D2 approved | V, VI, VIII | slice 3; tokens as slice 3 (FR-087) |
 | 5 | Count-up on `corex/stat` and its documented attribute | FR-040 to FR-046, FR-080 to FR-085 and FR-087 for count-up | 149-D3 approved | V, VI | spec 136 slice 3 (stat's parity fixture); the motion tokens are new keys with literal defaults, not `main`'s spec 121 durations (FR-087) |
 | 6 | Reveal as a block setting | FR-050 to FR-055 (with FR-052a and FR-053a), FR-080 to FR-085 and FR-087 for reveal | 149-D3 approved | V, VI | nothing past wave 1; the motion tokens are new keys with literal defaults, not `main`'s spec 121 durations (FR-087) |
-| 7a | Filters that work as a form: the bar, the term filter, chips, Clear all, no results, the address and hidden fields, the server query (own and main), `noindex` | FR-060 to FR-063, FR-064 (the "N selected" sentence), FR-065, FR-068, FR-080 to FR-085 and FR-087 for the filters | 1, 149-D4 approved | III, VI, VII, VIII | slice 1 |
-| 7b | The year and status filters and counts per option | FR-061 (year and status), FR-064 (counts per option), FR-080 to FR-085 and FR-087 for the filters | 7a | III, VI, VII, VIII | slice 7a |
-| 8 | Filters in the browser: no reload, the count announced, Load more, the phone sheet, core's page links, the failure state | FR-066, FR-067, FR-069, FR-080 to FR-085 and FR-087 for the sheet and Load more | 7a | VI, VIII | slice 7a |
+| 7a | Filters that work as a form: the bar, the term filter, chips, Clear all, no results, the address and hidden fields, the server query (own and main), `noindex` | FR-060 to FR-063, FR-064 (the "N selected" sentence), FR-065, FR-068, FR-070, FR-075, FR-077, FR-080 to FR-085 and FR-087 for the filters | 1 | III, VI, VII, VIII | slice 1 |
+| 7b | The year and status filters and counts per option | FR-061 (year and status), FR-062a, FR-064 (counts per option), FR-073, FR-080 to FR-085 and FR-087 for the filters | 7a | III, VI, VII, VIII | slice 7a |
+| 8 | Filters in the browser: no reload, the count announced, Load more, the phone sheet, core's page links, the failure state | FR-066, FR-067, FR-069, FR-071, FR-072 to FR-072c, FR-074, FR-076, FR-080 to FR-085 and FR-087 for the sheet and Load more | 7a | VI, VIII | slice 7a |
+| 9 | Lists grouped by year | FR-100 to FR-108, FR-080 to FR-085 and FR-087 for the heading | 7b, 8 | III, VI, VII, VIII | slices 7b and 8 |
 
 Slices 1 and 2 draw nothing new and are built while the drawings wait for the owner; 5 and 6 may be built in either
-order after 149-D3. Slices 1 to 8 (7a and 7b included) change what a visitor may see and run the UI steps of
+order after 149-D3. Slices 1 to 9 (7a and 7b included) change what a visitor may see and run the UI steps of
 `AGENTS.md`; slice 1's browser test measures the transform's list against today's render (FR-007). Every
 slice runs the Guard Gate, `corex-reviewer` and the two-model review before its pull request.
 
@@ -744,5 +855,5 @@ slice runs the Guard Gate, `corex-reviewer` and the two-model review before its 
 blocks only through wave 1 (spec 136 slices 1, 3 and 2a: seven files, 95 lines). It also changed
 `addons/corex-kit-portfolio` (3 files, spec 136 slices 1, 3 and 2a) and `theme/theme.json` (specs 121 and 134), so
 the measure covers both. Every slice can be carried once wave 1 is, with the `theme/theme.json` risk #701 names:
-the spec's tokens are new keys with literal defaults (FR-087). `v0.50.0` holds slices 1 to 6; slices 7a, 7b and 8
+the spec's tokens are new keys with literal defaults (FR-087). `v0.50.0` holds slices 1 to 6; slices 7a, 7b, 8 and 9
 join it if they are on `main` when 1 to 6 are, and otherwise ship with the next tag.

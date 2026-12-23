@@ -7,10 +7,9 @@ left on 2026-10-26, is on `spec/124-modes-and-login`, commit 34294b63)
 since: specs 117 (abilities), 122 (live flows) and 129 (the Assistant). This file is the whole spec: it ends in
 slices, and there is no separate plan or task file.
 
-**Status**: Slices 1 to 7 merged (#463, #465 to #469, #482). The designs of slices 8 to 11 were approved by the owner on
-2026-12-22 (DECISIONS #772). Slice 10 is merged with pull request #569
-(`design/handoffs/spec-124-slice-10-login-protection.md`). Slice 8 is built and waits for its reviews
-(`design/handoffs/spec-124-slice-8-modes.md`).
+**Status**: Complete on `main`, unreleased. Slices 1 to 7 merged (#463, #465 to #469, #482), then 10 (#569), 8 (#575), 9 (#584)
+and 11 (#592), and slice 12, the docs. The designs of slices 8 to 11 were approved by the owner on 2026-12-22 (DECISIONS #772);
+each has its hand-off in `design/handoffs/`.
 
 **Input**: Release R3.8 of the CoreX revamp, eleven stories approved under the owner's 2026-10-21 mandate:
 US-OPS-01, US-OPS-02, US-OPS-05, US-OPS-06, US-OPS-07, US-SEC-01, US-SEC-02, US-SEC-03, US-SEC-07, US-SEC-10 and
@@ -399,8 +398,9 @@ Production: gone, and Settings > Reading unchanged.
   *Amended 2026-12-22 (DECISIONS #773):* while failed sign-ins are not limited, a lockout that has not ended blocks
   nobody and MUST read as not applied. It keeps its release, and is not counted as active.
 - **FR-018**: In Development and Staging, HTTPS, debug output and search engines MUST be shown under "Before going
-  live" with their state and left out of the counts on the Overview, the Operations Overview tab and Insights; the
-  launch gate MUST still evaluate every check; no check text may call the site "production" outside Production.
+  live" with their state and left out of the counts on the Overview, the Operations Overview tab and Insights, and they
+  MUST raise no notice; the launch gate MUST still evaluate every check, and a check it blocks on MUST say so; no check
+  text may call the site "production" outside Production. (Amended in slice 11, DECISIONS #777.)
 - **FR-019**: The values stored for a sign-in attempt MUST be keyed with a key specific to the site; attempts stored
   before the update MUST keep counting until they age out.
 - **FR-020**: Nothing CoreX shows, sends or stores about a sign-in attempt (notifications, attempt records, activity log,

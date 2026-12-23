@@ -162,6 +162,10 @@ export default defineConfig( {
 							slug: 'guides/data',
 						},
 						{ label: 'Security Center', slug: 'guides/security' },
+						{
+							label: 'Operations modes',
+							slug: 'guides/operations-modes',
+						},
 						{ label: 'Coming soon mode', slug: 'guides/coming-soon' },
 						{ label: 'REST resources', slug: 'guides/rest' },
 						{

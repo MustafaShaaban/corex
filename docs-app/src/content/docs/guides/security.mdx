@@ -8,9 +8,12 @@ and security activity. Open **CoreX → Access & Abilities** for CoreX-owned abi
 
 ## Launch checklist
 
-Going live uses the same readiness snapshot shown on screen. Review the checklist before switching modes. When nothing
+What each mode does is on [Operations modes](/guides/operations-modes/). Going live uses the same readiness snapshot shown on screen. Review the checklist before switching modes. When nothing
 blocks, the owner types `PRODUCTION`. While a check blocks, `PRODUCTION` is refused: fix the check, or type
 `GO LIVE ANYWAY`, which is recorded in the mode history and the activity log with the checks that were skipped.
+
+In Development and Staging, the checks that matter only on a live site (HTTPS, debug output hidden, search indexing
+allowed) are listed under **Before going live** and are not counted as warnings. Going live checks them in every mode.
 
 The mode a site is already in never asks for a confirmation.
 

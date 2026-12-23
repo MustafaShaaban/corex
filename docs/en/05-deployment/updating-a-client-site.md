@@ -3,7 +3,7 @@ title: Updating CoreX in a client site
 description: How a client repository is created from a CoreX release, and how it takes each later release without losing any of its own work.
 audience: team
 stability: stable
-last_verified: 2026-10-04
+last_verified: 2026-12-23
 ---
 
 # Updating CoreX in a client site
@@ -210,21 +210,44 @@ client's own tests. The full list of what the check prints is in
    `custom` or `layout` tokens, changes what the client site inherits. A token value the client
    theme lists stays the client's.
 
+   When you take a commit of `main` in place of a release, read the **Client impact** parts under `[Unreleased]`
+   in the changelog of that commit as well. There can be several.
+
 4. **Note how the public pages look and behave now**, so there is something to compare with.
+
+5. **Copy the database**, before the merge. Where WordPress is linked to this repository, the new code is
+   live as soon as the merge ends. CoreX then brings its tables up to date on the next admin page or
+   scheduled run, and a daily run may delete old records for good; the changelog says so when a release
+   does.
+
+   ```bash
+   wp db export ../before-corex-v1.2.4.sql --path=wp
+   ```
+
+   The file holds personal data. The path above puts it outside the repository; delete it when the update
+   is accepted.
 
 ### Update
 
-5. **Fetch and merge the release.**
+6. **Fetch and merge the release.**
 
    ```bash
    git fetch upstream --tags
    git merge v1.2.4
    ```
 
-   With no local edits to framework files there are no conflicts, and nothing under `sites/`
-   changes. If there is a conflict, see [When the merge conflicts](#when-the-merge-conflicts).
+   To take a commit of `main` that is in no release, fetch it without the tags and name it by its **full**
+   40-character id, here and in step 10:
 
-6. **Install what the release needs, and build the framework's assets.**
+   ```bash
+   git fetch --no-tags upstream main
+   git merge <full commit id>
+   ```
+
+   With no local edits to framework files there are no conflicts, and the merge changes nothing under
+   `sites/`. If there is a conflict, see [When the merge conflicts](#when-the-merge-conflicts).
+
+7. **Install what the release needs, and build the framework's assets.**
 
    ```bash
    composer install
@@ -232,7 +255,7 @@ client's own tests. The full list of what the check prints is in
    npm run build
    ```
 
-7. **Build the client's assets.** In `sites/acme/acme-site` and `sites/acme/acme-theme`, wherever
+8. **Build the client's assets.** In `sites/acme/acme-site` and `sites/acme/acme-theme`, wherever
    there is a `package.json`:
 
    ```bash
@@ -243,7 +266,7 @@ client's own tests. The full list of what the check prints is in
    This is the step that finds a package the client imports without declaring. Such a package
    resolves from the framework's `node_modules` until the day a release removes it.
 
-8. **Apply any database change the release carries.**
+9. **Apply any database change the release carries.**
 
    ```bash
    wp corex migrate --path=wp
@@ -253,7 +276,7 @@ client's own tests. The full list of what the check prints is in
 
 ### Verify
 
-9. **Record the new baseline, then check against it.**
+10. **Record the new baseline, then check against it.**
 
    ```bash
    npm run verify:framework -- --record v1.2.4
@@ -268,6 +291,9 @@ client's own tests. The full list of what the check prints is in
    The order matters. Before recording, the check still compares with the old release and reports
    the update itself as drift. After recording, a pass means the framework files in this repository
    are exactly that release's.
+
+   For a commit, give `--record` its full id. What you type is written as the `release` in the record, so a
+   short id would stay there as the name.
 
    Then check the client theme against the CoreX theme you just took:
 
@@ -284,19 +310,25 @@ client's own tests. The full list of what the check prints is in
    of the CoreX theme and is not checked. The rules are in
    [Client-site workflow](../04-team-workflow/client-site-workflow.md#3-the-client-theme-values-structure-and-what-it-inherits).
 
-10. **Run the framework's suites.**
+11. **Run the framework's suites.**
 
     ```bash
     composer test
     npm run test:js
     ```
 
-11. **Run the client's own tests**, and build once more if anything changed.
+    In a release whose `phpunit.xml.dist` sets no memory limit, the PHP suite can stop at PHP's 128M. Run it with
+    `php -d memory_limit=2G vendor/bin/pest`.
 
-12. **Compare the public pages** with what you noted in step 4.
+12. **Run the client's own tests**, and build once more if anything changed.
 
-13. **Commit and open a pull request.** The commit includes `sites/acme/corex-baseline.json`. Across
-    the whole update that record is the only file under `sites/` that changes.
+13. **Compare the public pages** with what you noted in step 4.
+
+14. **Commit and open a pull request.** The commit includes `sites/acme/corex-baseline.json`. Across
+    the whole update that record is often the only file under `sites/` that changes. The client theme changes
+    too when step 10 lists a `MISSING` entry, or when its `theme.json` repeats values that CoreX changed, such as the
+    status colours or the font faces of the Arabic type: a list the client theme declares keeps the old values
+    until someone edits it, and no check reports that.
 
 ## When the merge conflicts
 

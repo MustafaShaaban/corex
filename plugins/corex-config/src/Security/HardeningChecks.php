@@ -14,13 +14,16 @@ defined('ABSPATH') || exit;
  * Pure model for the Security Center hardening checks (spec 063, Phase 4). Given REAL, locally-verified
  * facts about the WordPress install (the corex-config boundary reads the constants/functions), it
  * decides a truthful pass/warn status per check with an actionable detail. It computes nothing itself
- * and invents nothing — each row reflects a real signal. Status is meaning-by-label (pass/warn), never
+ * and invents nothing: each row reflects a real signal. Status is meaning-by-label (pass/warn), never
  * colour alone. WordPress-free, so it is unit-testable.
  */
 final class HardeningChecks
 {
     public const PASS = 'pass';
     public const WARN = 'warn';
+
+    /** The checks that matter only on a live site (spec 124, FR-018); the others matter in every mode. */
+    private const LIVE_ONLY = ['ssl', 'debug_display', 'search_indexing'];
 
     /** The facts all set, which only name the checks: when the real ones cannot be read, or are not wanted. */
     public const NAMING_FACTS = [
@@ -50,6 +53,29 @@ final class HardeningChecks
         );
     }
 
+    public static function isLiveOnly(string $key): bool
+    {
+        return in_array($key, self::LIVE_ONLY, true);
+    }
+
+    /**
+     * What a live-only check says while the site is in a mode that comes before going live, or ''
+     * when its own words already hold there (spec 124, FR-018).
+     */
+    public function beforeLiveNote(string $key, bool $passes, string $modeLabel): string
+    {
+        return match (true) {
+            $key === 'ssl' && ! $passes           => __('This site is not served over HTTPS yet. The live site needs a certificate.', 'corex'),
+            $key === 'debug_display' && ! $passes => __('Errors are shown on the page. Set WP_DEBUG_DISPLAY to false before going live.', 'corex'),
+            $key === 'search_indexing' && $passes => sprintf(
+                /* translators: %s: the name of the site's mode, Development or Staging. */
+                __('%s keeps search engines out for now. Settings › Reading will allow them once the site is live.', 'corex'),
+                $modeLabel,
+            ),
+            default                               => '',
+        };
+    }
+
     /**
      * @param array{
      *   ssl:bool,
@@ -73,42 +99,42 @@ final class HardeningChecks
                 __('HTTPS', 'corex'),
                 $facts['ssl'],
                 __('The site is served over HTTPS.', 'corex'),
-                __('Serve the site over HTTPS — install an SSL certificate and force it for admin.', 'corex'),
+                __('This site is not served over HTTPS. Install a certificate, then use https in the site address.', 'corex'),
             ),
             $this->check(
                 'file_edit',
                 __('File editing disabled', 'corex'),
                 $facts['fileEditDisabled'],
-                __('The theme/plugin file editor is disabled in wp-admin.', 'corex'),
-                __('Set DISALLOW_FILE_EDIT to true in wp-config.php to disable the in-admin code editor.', 'corex'),
+                __('The theme and plugin file editor is off.', 'corex'),
+                __('Set DISALLOW_FILE_EDIT to true in wp-config.php.', 'corex'),
             ),
             $this->check(
                 'debug_display',
                 __('Debug output hidden', 'corex'),
                 $facts['debugDisplayOff'],
                 __('PHP errors are not displayed to visitors.', 'corex'),
-                __('Set WP_DEBUG_DISPLAY to false so errors are logged, not shown to visitors.', 'corex'),
+                __('Errors are shown on the page. Set WP_DEBUG_DISPLAY to false.', 'corex'),
             ),
             $this->check(
                 'default_admin',
-                __('No default "admin" account', 'corex'),
+                __('No default “admin” account', 'corex'),
                 $facts['defaultAdminAbsent'],
-                __('There is no user literally named "admin".', 'corex'),
-                __('Avoid a user named "admin" — it is the first username brute-force bots try.', 'corex'),
+                __('There is no user named “admin”.', 'corex'),
+                __('There is a user named “admin”, the first name attackers try. Use another name.', 'corex'),
             ),
             $this->check(
                 'search_indexing',
                 __('Search indexing allowed', 'corex'),
                 $facts['indexingAllowed'],
-                __('Search engines are not discouraged from indexing this production site.', 'corex'),
-                __('Review Settings → Reading → Search Engine Visibility before Production launch.', 'corex'),
+                __('Search engines are not discouraged from indexing this site.', 'corex'),
+                __('Settings › Reading asks search engines not to index this site.', 'corex'),
             ),
             $this->check(
                 'auth_salts',
                 __('Authentication salts configured', 'corex'),
                 $facts['authSaltsConfigured'],
-                __('WordPress authentication unique keys and salts are configured.', 'corex'),
-                __('Set unique WordPress authentication unique keys and salts in wp-config.php.', 'corex'),
+                __('The site’s own keys are set.', 'corex'),
+                __('Set the site’s own keys and salts in wp-config.php.', 'corex'),
             ),
             $this->trustedProxies($facts['trustedProxiesNarrow'] ?? true, $facts['trustedProxiesWellFormed'] ?? true),
         ];
@@ -131,10 +157,10 @@ final class HardeningChecks
             'trusted_proxies',
             __('Trusted proxies name only your proxies', 'corex'),
             $narrow && $wellFormed,
-            __('No trusted proxy range covers every address, and every line is an address or a range.', 'corex'),
+            __('No range covers every address.', 'corex'),
             ! $narrow
-                ? __('A trusted proxy range covers every address (/0), so any visitor can choose the address their failed sign-ins are counted by and get around the limit. List only your own proxies with wp corex security trusted-proxies, or clear the list with --clear.', 'corex')
-                : __('A trusted proxy line is not an address or a range, so CoreX ignores it and does not trust that proxy: its visitors are counted as the proxy. List your proxies again with wp corex security trusted-proxies.', 'corex'),
+                ? __('A range covers every address, so anyone can get around the sign-in limit. List only your own proxies with wp corex security trusted-proxies.', 'corex')
+                : __('A line is not an address or a range, so CoreX ignores it and does not trust that proxy. List your proxies again with wp corex security trusted-proxies.', 'corex'),
         );
     }
 

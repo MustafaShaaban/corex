@@ -3,7 +3,7 @@
 `CoreX → Operations & Security` is where you say how this site should behave, see whether it is fit
 to be live, and control who can reach the login.
 
-It has five sections. They are ordinary links, so each has its own address: you can bookmark one,
+It has six sections. They are ordinary links, so each has its own address: you can bookmark one,
 send someone a link straight to it, and use Back and Forward normally. They work with JavaScript
 turned off.
 
@@ -14,6 +14,7 @@ turned off.
 | **Login Protection** | Where is the login, and who is currently shut out? |
 | **Hardening** | What has WordPress got wrong, and what should I fix? |
 | **Activity** | What has happened recently? |
+| **Cache & Performance** | Which caches does this site have, and can I clear them? |
 
 ## WordPress environment and CoreX Operations Mode are different things
 
@@ -200,14 +201,14 @@ It has a page of its own: [Coming soon mode](coming-soon.md).
 
 There is one launch checklist. The Overview, every tab of this screen, the readiness notifications,
 the CoreX widget on the WordPress Dashboard and the Setup Wizard's launch step all read it, so a check
-has the same state everywhere at the same moment, and "4 of 13" on the Overview is "4 of 13 ready"
-here.
+has the same state everywhere at the same moment. On a live site the counts agree too: "4 of 14" on the
+Overview is "4 of 14 ready" here. In Development and Staging the Overview counts fewer, as below.
 
 It has two groups:
 
 | Group | Checks | Can it block going live? |
 |---|---|---|
-| **Security and hosting** | HTTPS, file editing disabled, debug output hidden, no default `admin` account, search indexing allowed, authentication salts configured | Yes: a failing one **Blocks going live** |
+| **Security and hosting** | HTTPS, file editing disabled, debug output hidden, no default `admin` account, search indexing allowed, authentication salts configured, trusted proxies name only your proxies | Yes: a failing one **Blocks going live** |
 | **Site and content** | Brand set (company name and admin logo), Kit applied (only while a kit add-on is active), Front page (a static front page, or a theme with its own front-page template), Privacy page published, Terms page published (chosen in Settings → Brand), Test email sent (a test from Email Studio the mail transport accepted in the last 90 days), Login protection on (failed sign-ins are limited; hiding the login or the admin alone does not count) | No: these say **Pending** and advise |
 
 Each check says its state in a word beside an icon: **Ready** (on the Overview, **Done**), **Pending**,
@@ -215,6 +216,32 @@ Each check says its state in a word beside an icon: **Ready** (on the Overview, 
 read; that one is never counted as done and never blocks. Without Corex Mail, the test email check
 says **Needs Corex Mail** and is left out of the count. Every check that is not ready links to where it
 is fixed.
+
+### In Development and Staging
+
+Three of the checks matter only on a live site: HTTPS, debug output hidden, and search indexing allowed. While the
+site is in Development or Staging they are listed under **Before going live**, each with its state and what it needs:
+
+| Place | In Development and Staging | In every other mode |
+|---|---|---|
+| **Hardening** tab | The other four checks and their count, then "Before going live" with no count | All seven checks and their count |
+| Overview, **Launch readiness** | A "Before going live" group, left out of the card's count and bar | Two groups, all counted |
+| Overview tab, **Hardening warnings** | Counts the four, and notes "2 more to settle before going live, not counted now" | Counts all seven |
+| Insights, **AI and agent readiness** | Missing HTTPS reads "Not yet, needed before going live" and is not in the score | Missing HTTPS lowers the score |
+| Insights, **SEO & indexing readiness** | "Kept out by Staging for now", or "Discouraged (Settings › Reading)"; neither is a warning | A discouraged site is a warning |
+| Notifications | None for these three | One for each check that starts to fail |
+
+**Production readiness**, the Environment tab's checklist, the Dashboard widget and the Setup Wizard always count
+everything, because they are what going live asks. Going live checks the same things and blocks on the same things
+in every mode.
+
+An Insights result is the last run's, so run it again after changing the mode.
+
+Staging and Development keep search engines out by themselves, so the search check is **Ready** there while
+**Settings → Reading** allows them. When that setting discourages them, the check is not ready in any mode, because it
+would still keep them out after the site goes live.
+
+### Going live anyway
 
 You can go live while a check still blocks it by typing `GO LIVE ANYWAY`. That is an override: it is
 recorded in the history and the activity log with your name and the checks that were skipped. `PRODUCTION`

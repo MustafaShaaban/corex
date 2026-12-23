@@ -46,7 +46,7 @@ slice of both merges into `main` first, and each lane merges `origin/main` befor
 | Lane | Works in | DECISIONS | Now |
 |---|---|---|---|
 | Blackstone gaps (first) | `addons/corex-ui/`, `theme/`, `plugins/corex-blocks/`, specs 136 and 149, the gap table below, `main` | #749 to #769 | spec 136 slice 9 (the hero), a fixed commit for Blackstone (#758), then spec 149 |
-| Revamp | `plugins/corex-config/`, the login and modes code of `plugins/corex-core/`, spec 124 | #771 to #789 | spec 124: slice 10 merged (#569), slices 8 (#575) and 9 in review, 11 next |
+| Revamp | `plugins/corex-config/`, the login and modes code of `plugins/corex-core/`, spec 124 | #771 to #789 | spec 124 complete; spec 154 (the product site, in its own repository), then spec 105 slice 6 |
 | Public hosts | specs 130 to 132 (ROADMAP section 13) | numbers already in their pull requests | the docs host |
 
 The lanes meet at a `main` that can be tagged: then a wave ships from `main` and the line closes (#651, point 4). To
@@ -66,7 +66,7 @@ Branch `fix/email-log-retention`; the Arabic of its new strings awaits native re
 **The admin redesign, 2026-12-22 (spec 133, DECISIONS #795).** The owner approved the drawings of all sixteen CoreX screens.
 Spec 133 has 15 slices: colours and parts, then the frame, then the screens. Slice 1 is done (branch
 `feat/133-1-colours-and-parts`, DECISIONS #796). Next: slice 2, the frame. Its screens are the revamp
-lane's files too, so slice 12 (Security & mode) waits for spec 124 slices 8 to 11.
+lane's files too; slice 12 (Security & mode) waited for spec 124, which is complete.
 
 **Dependency advisories, 2026-12-22 (DECISIONS #749).** Six more turned "Validate dependency advisories" red: `fpdi` and
 `phpdotenv` (two each, both ship to sites), `semver` and `parse5` (build and test tooling). All closed with patched
@@ -124,7 +124,7 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
     of `main`, chosen after spec 136 slice 9b with every check green on it. The next release is cut from `main`, not
     from `release/gap-line`, and needs his new go. Then spec 149 slices 1 to 6.
   - Spec 135's G-055 slices 7 to 9 (#518) build only when the order above leaves a slot. Specs 149
-    and 150 are written; their last drawings (149-D4, 150-D1, 150-D2) wait for the owner. Spec 153 is not written.
+    and 150 are written and wait on no drawing (DECISIONS #805). Spec 153 is not written.
 - **G-048 joins wave 1 (spec 135 slice 6, after slice 5).** A child of the CoreX theme sees all of the parent's
   patterns and templates and cannot hide them. Correction to the gap as written: a child does not repeat the
   parent's custom templates unless it declares its own `customTemplates` list. The slice adds an opt-in setting
@@ -177,28 +177,28 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
 | G-006 | High | A generated client theme has no tokens, block styles or header system | 1 | 135 | 3, 4 | #504 (slice 3), #509 (slice 4) | | slice 3 merged into `main` (`1e6ca459`), rests on nothing the tag lacks; the child theme re-check passed (#660, #663). Slice 4 (the favicon under a child, FR-016) merged into `main` (#509, `9520ae1d`); rests on spec 134, on `main` only, not carried to the line |
 | G-007 | High | The generated site plugin boots nothing and cannot build a block | 1 | 135 | 5 | #512 | | slice 5 merged into `main` (#512, `c96f5ed8`; DECISIONS #662, #665, #666). Rests on nothing `main` gained after v0.48.1 that the tag lacks |
 | G-008 | High | List blocks read one post type, titles only, no picker | `v0.50.0` | 149 | 1 | | | specced: a record picker on core's Query Loop; `corex/posts` and `corex/projects` retire from the inserter, saved copies render (DECISIONS #722). Waits on spec 136 slice 4 (it rewrites `posts/index.js`); rests on spec 136 slices 1, 2a, 3 and 4. No drawing needed |
-| G-009 | High | No visitor-side filters for a list | `v0.50.0` if on `main` with slices 1 to 6, else the next tag | 149 | 7a, 7b, 8 | | | specced: a filter bar inside the Query Loop, a GET form first, term ids in the address, `noindex` (DECISIONS #728). Waits on drawing 149-D4. Slice 7 is split: 7a the bar and term filter, 7b year and status |
+| G-009 | High | No visitor-side filters for a list | `v0.50.0` if on `main` with slices 1 to 6, else the next tag | 149 | 7a, 7b, 8 | | | specced: a filter bar inside the Query Loop, a GET form first, term ids in the address, `noindex` (DECISIONS #728). Drawing 149-D4 approved by the owner 2026-12-23 (DECISIONS #805, `design/handoffs/spec-149-filters.md`), so none of its slices waits on a drawing. Slice 7 is split: 7a the bar and term filter, 7b year and status |
 | G-010 | High | Carousel: text slides, fixed timing, no ticker | `v0.50.0` | 149 | 2, 3, 4 | | | specced: items from slides, a Query Loop or a Gallery (#723); sizes, controls, loop, timing, edge fade (#724); a ticker mode with Pause always shown (#725). Slice 2 rests on spec 136 slice 7; drawings 149-D1 and 149-D2 approved by the owner 2026-12-22 (DECISIONS #752, `design/handoffs/spec-149-carousel.md`, `spec-149-ticker.md`), so 3 and 4 wait on no drawing; slice 3 also takes an opening slide, room beside a centred row's ends and arrows a theme may lay over the slides (#767); a saved carousel keeps its layout and gains only the Pause button and larger controls (#724) |
 | G-011 | Medium | Hero: one button, no media background, lazy image | 1 | 136 | 9 | | | spec written; the hero drawing (D-3) approved 2026-11-23 (DECISIONS #677, `design/handoffs/spec-136-hero.md`); the design system gained its scrim tokens, icons, 44px link and the drawer on 2026-12-22 (DECISIONS #751), so nothing blocks slice 9. 9a (layouts, second action, image delivery, scrim, slot) is built on `spec/136-slice-9a-hero`; 9b is the video and its Pause button |
 | G-012 | Medium | No reveal on scroll, no count-up | `v0.50.0` | 149 | 5, 6 | | | specced: count-up on `corex/stat` and the attribute `data-corex-count-up` (#727); reveal as a block setting that never hides content without the script (#726). Drawing 149-D3 approved by the owner 2026-12-22 (DECISIONS #752, `design/handoffs/spec-149-motion.md`), so neither waits on it. Slice 6 also lets a client theme start a reveal at 0 and a block reveal as the page opens, both off in CoreX (DECISIONS #768). Their motion tokens are new keys with literal defaults, not `main`'s spec 121 durations |
 | G-013 | High | Header system: panels beside the menu, three breakpoints, no utility menu or language slot | 1 | 137 | all six: 1 one width, 2 language switcher, 3 mega menu item, 4 phone menu (4a, 4b, 4c), 5 utility menu, search and patterns (5a, 5b, 5c), 6 the header scroll distance (DECISIONS #698, from #701) | spec: #493; 1: #520; 2: #522; 3: #535; 4a: #542; 4b: #543; 4c: #544; 5a: #547; 5b and 5c: #549 (#548 closed, its commits carried by #549); 6: #546 | | merged into `main`, complete with #544 (2026-12-13). Spec `4d0a2b8d`; every drawing approved by the owner on 2026-11-22 (`design/handoffs/header-system.md`, DECISIONS #696). Slice 1 `fbe03540` (DECISIONS #692, #699, #704); 2 `78b00c0e` (#703); 3 by #535 (#705, #706, #738; follow-ups #536, #537); 4a `40b4119d` (#739); 4b `d28dbf95` (#740, #741); 4c #544 (#742); 5a `9101efb3` (#745); 5b and 5c `bbf9e0c9` (#746, #747: the search button keeps WordPress's names, decided 2026-12-10 on the owner's delegation); 6 `f7d82393` (#744). Rests on spec 136's base (#496, #506, #511) and spec 121 (#470). Polish left for later: the switcher keeps the kit's `ink` on a header an owner gives light text (#746); no search without script (#747) |
 | G-014 | Medium | Breadcrumbs print Home and the title only | `v0.51.0` | 150 | 1 | | | specced: WordPress's trail, corrected, and its `BreadcrumbList` data from the same steps (DECISIONS #760, which moves the data here from 144). Ready for the builder, waits on no drawing |
-| G-015 | Medium | No in-page section navigation | `v0.51.0` | 150 | 3 | | | specced (DECISIONS #761). Waits on drawing 150-D1, drawn 2026-12-22 (`design/handoffs/spec-150-section-navigation.md`) |
+| G-015 | Medium | No in-page section navigation | `v0.51.0` | 150 | 3 | | | specced (DECISIONS #761). Drawing 150-D1 approved by the owner 2026-12-23 (DECISIONS #805, `design/handoffs/spec-150-section-navigation.md`). Ready |
 | G-016 | Medium | Blocks print images with no `srcset` or size | `v0.51.0` | 150 | 7 | | | specced (DECISIONS #762): the gallery and the team. Waits on no drawing |
-| G-017 | Medium | Article parts missing (reading time, contents, author box, related) | `v0.51.0` | 150 | 4, 5, 6 | | | specced (DECISIONS #761, #762): reading time is WordPress's own block. Slices 4 and 5 wait on drawing 150-D2, drawn 2026-12-22 (`design/handoffs/spec-150-article-parts.md`); 6 waits on spec 149 slice 1 |
+| G-017 | Medium | Article parts missing (reading time, contents, author box, related) | `v0.51.0` | 150 | 4, 5, 6 | | | specced (DECISIONS #761, #762): reading time is WordPress's own block. Drawing 150-D2 approved by the owner 2026-12-23 (DECISIONS #805, `design/handoffs/spec-150-article-parts.md`), so slices 4 and 5 wait on no drawing; 6 waits on spec 149 slice 1 |
 | G-018 | Low | No pattern, template, post type or taxonomy generator | `v0.54.0` | 151 | | | | open (DECISIONS #701) |
 | G-019 | Low | Copyright sentence cannot be edited | `v0.51.0` | 150 | 8 | | | specced (DECISIONS #762). Waits on no drawing |
 | G-020 | Medium | No declarative post type, taxonomy and field registration | `v0.54.0` | 151 | | | | open (DECISIONS #701) |
 | G-021 | Medium | Portfolio kit cannot be relabelled or reshaped | `v0.54.0` | 151 | | | | open (DECISIONS #701) |
 | G-022 | Medium | No people record | 2 | 143 | | | | open |
 | G-023 | Medium | Settings: no list type, no live binding (the admin field control knows `textarea` and `json`; no setting declares them) | 2 | 143 | | | | open |
-| G-024 | Medium | An editor-built form cannot take a file | 2 | 138 | | | | open |
-| G-025 | Medium | Captcha: opt-in for code forms, script not deferred or tied to consent, no notice helper (the silent refusal on half-set keys is fixed on `main`) | 2, consent half in 3 | 138, 145 | | | | open |
-| G-026 | High | A stored submission answered 502 when its email failed | 2 | 122 (revamp R3.9), 138 for what is left | | #446 | | fixed on `main`, in no release: it is revamp work, so the line cannot carry it (#651) and it ships with `main`'s own tag. Left for 138: say at launch when production mail is still held |
-| G-027 | High | Forms fail on pages cached longer than the nonce lives | 2 | 138 | | | | open |
-| G-028 | Medium | Form runtime: steps, conditions, error summary, ids | 2 | 138 | | | | open |
-| G-029 | Medium | Forms hand-off: no webhook, no `dataLayer` push (campaign capture is on `main`, unreleased) | 2 | 138 | | | | open |
-| G-030 | Medium | Public write routes without a rate limit or nonce: newsletter subscribe, careers apply, bookings request, and the four account routes of `corex-profile` | 2 | 138 | | | | open |
+| G-024 | Medium | An editor-built form cannot take a file | `v0.52.0` | 138 | 5 | | | specced (DECISIONS #804): files at the storage stage only. Waits on slice 2, on no drawing |
+| G-025 | Medium | Captcha: opt-in for code forms, script not deferred or tied to consent, no notice helper (the silent refusal on half-set keys is fixed on `main`) | `v0.52.0`, consent half in `v0.53.0` | 138, 145 | 3, 12 | | | specced for 138 (DECISIONS #804): reCAPTCHA at the first touch of a form, the notice, a time check. Ready |
+| G-026 | High | A stored submission answered 502 when its email failed | 2 | 122 (revamp R3.9), 138 for what is left | | #446 | | fixed on `main`, in no release: it is revamp work, so the line cannot carry it (#651) and it ships with `main`'s own tag. Left for 138, slice 12: say at launch when production mail is still held |
+| G-027 | High | Forms fail on pages cached longer than the nonce lives | `v0.52.0` | 138 | 2 | | | specced (DECISIONS #800): the runtime fetches a fresh nonce and sends once more. Ready |
+| G-028 | Medium | Form runtime: steps, conditions, error summary, ids | `v0.52.0` | 138 | 4 (ids, words of errors), 6 (the look, the box of errors), 8 (conditions), 9a and 9b (steps), 13 (scripts off) | | | specced (DECISIONS #801, #802). Drawing 138-D1 approved by the owner 2026-12-23 (DECISIONS #806, `design/handoffs/spec-138-forms.md`): 6 waits on slice 4 only, 9b on 6 and 9a |
+| G-029 | Medium | Forms hand-off: no webhook, no `dataLayer` push, no campaign capture (`main` accepts and stores the values, but no script sends them) | `v0.52.0` | 138 | 11 | | | specced (DECISIONS #804), each off by default. Ready after slice 2 |
+| G-030 | Medium | Public write routes without a rate limit: newsletter subscribe, careers apply, bookings request, the four account routes of `corex-profile` (the assistant has its own limiter) | `v0.52.0` | 138 | 3 | | | specced (DECISIONS #800): a limit by visitor and by address, and no nonce asked. Ready |
 | G-031 | Medium | Privacy: no WordPress exporter or eraser, no blocked-attempts log, anonymising leaves files, no retention for subscribers or applications (submission retention is on `main`, unreleased) | 2 | 142 | | | | open |
 | G-032 | High | Mail: `wp_mail` is the only provider; no DNS check, no bounces | 2 | 139 | | | | open |
 | G-033 | High | The private upload folder is closed on Apache and IIS only; no nginx rule, no probe (files are now served through a viewer check) | 2 | 142 | | | | open |
@@ -228,6 +228,14 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
 | G-058 | Low | A page cannot have a shorter name in the breadcrumbs than its title | `v0.51.0` | 150 | 2 | | | specced (DECISIONS #760, #763): an optional "Breadcrumb name" and a step without a link, used by the trail and its data. Ready after slice 1, waits on no drawing |
 | G-059 | Medium | Tabs always open on the first tab, and always become an accordion on a phone | `v0.50.0` | 136 | 11a (open when the page loads), 11b (stay tabs on a phone) | | | specced (DECISIONS #764), both ready to build, 11b first: the owner approved its drawing D-5 on 2026-12-22 (`design/handoffs/spec-136-tabs-phone.md`) |
 | G-060 | Medium | The newsletter signup always prints a heading, and its placeholder is fixed | `v0.52.0` | 140 | with G-034 | | | open, decided (DECISIONS #763): "Show the heading", on by default, and a placeholder text; each printed form also gets its own field id |
+| G-061 | Medium | A list cannot be grouped under year headings with a count | with G-009 | 149 | 9 | | | specced (DECISIONS #798): a setting of the Query Loop. Waits on slices 7b and 8; drawing approved (#805) |
+| G-062 | Medium | The numbers around a filtered list, and fewer items at first on a phone | with G-009 | 149 | 7a, 7b, 8 | | | specced (DECISIONS #797). Drawing approved (#805); ready with slices 7a, 7b and 8 |
+| G-063 | Medium | A page cache keeps a list as it was when its records change, or when a date passes | `v0.51.0` | 156 | 1, 2 | | | specced (DECISIONS #799). Waits on no drawing; slice 2 waits on spec 149 slice 7b |
+| G-064 | Medium | `corex/form` cannot set the button's words or hide the heading | `v0.52.0` | 138 | 4 | | | specced: on the flow and on the block. Ready |
+| G-065 | Medium | What a field of a flow cannot say: a first line in a list, what it is for, a link in the consent; an email's direction; rules with commas | `v0.52.0` | 138 | 1 (the two bugs), 4 | | | specced. Slice 1 can go in the next patch |
+| G-066 | Medium | Options as cards with an icon and a second line | `v0.52.0` | 138 | 7b | | | specced. Drawing 138-D1 approved by the owner 2026-12-23 (DECISIONS #806, `design/handoffs/spec-138-forms.md`). Ready after slices 6 and 7a |
+| G-067 | Medium | A first value from the page's address, and short buttons that fill a field | `v0.52.0` | 138 | 7a, 7b | | | specced (DECISIONS #803). 7a is ready after slice 4; 7b after slices 6 and 7a, its drawing 138-D1 approved by the owner 2026-12-23 (DECISIONS #806, `design/handoffs/spec-138-forms.md`) |
+| G-068 | Medium | A form cannot send to a mailbox chosen by an answer | `v0.52.0` | 138 | 10 | | | specced (DECISIONS #804). Ready |
 
 State is one of: open, specced (the spec is on `main`), built (every slice on `main`), released (in the tag
 named), not fixed (with the reason beside it). A row with two specs is released when both are.
@@ -266,43 +274,17 @@ and approved first, a spec ends in slices, and nothing merges without the review
   #484, #485). The tag waits for R2.1's
   native Arabic review and for the Muva and Perego sessions to read the client impact. The kit's components, blocks and templates need later
   specs, and the release order in the planning workspace needs a change request (not written from here).
-- **Spec 124, modes and login protection (R3.8)**: re-planned for the CoreX loop in twelve slices, server first
-  (DECISIONS #520 to #526; the 2026-10-26 code on `spec/124-modes-and-login` is a source to port from, not a base).
-  Slice 1 (Forms paused as a mode, one gate for Maintenance and Forms paused, the Assistant's chat kept open and its
-  hand-off refused, the abilities) is merged (#463, `4c30bc19`); chosen from the command line until slice 8's
-  mode cards. Slice 2 (`noindex` on development and staging sites, following the environment
-  rather than the mode; a mode change asks page-cache plugins to clear their pages) is merged (#465, `f6b45eb0`,
-  DECISIONS #625). Slice 3 (sign-in privacy: values keyed with the site's secret, old ones counted until they age
-  out, the account or "unknown username", one fingerprint on the panel and the notice, old lockout notices rewritten
-  by the first schema data step; DECISIONS #626, #627) is merged (#466). Slice 4 (the three login switches, read
-  from and written to the previous release's two keys; recovery without a command line; DECISIONS #628) is merged
-  (#467, `c83fa394`). Slice 5 (the login settings route saves only what a request changes and refuses with the range;
-  one shared trusted-proxy rule with the command line, no `/0`, at most 100, one spelling; writes one at a time under
-  a named lock; a stored `/0` list reported by Hardening; DECISIONS #629 and its 2026-11-13 amendment) is on
-  `spec/124-slice-5-login-settings-route`, merged (#468), and is not to be released before slice 10 (DECISIONS #628).
-  Slice 6 (the lockout release routes, `POST corex/v1/security/lockouts/{id}/release` and `.../release-all`: a
-  lockout named by its stored row, every active row of its username and network ended, its failures no longer
-  counted, recorded in the activity log by account or fingerprint; 409 when nothing is left to end; the panel drawn
-  on load from the same rows; DECISIONS #630) is merged (#469). Slice 7 (the flow block notices: the test-site
-  notice from the mail gate, the paused panel with the owner's message and back-by line, drawn after load from the
-  503 too; DECISIONS #650; design approved 2026-11-15, `design/handoffs/spec-124-slice-7-flow-notices.md`) is
-  merged (#482, `6207ba64`). Slice 10 (the Login Protection tab, the Lockouts panel's Release buttons, one set of
-  words for the Overview and the Operations summary; `design/handoffs/spec-124-slice-10-login-protection.md`) is
-  merged (#569). Slice 8 (the mode cards, what a mode does before it is applied, the two launch phrases, a history
-  that names what was overridden, the Setup Wizard's launch step and the command line on the same rules;
-  `design/handoffs/spec-124-slice-8-modes.md`) is built on `spec/124-slice-8-modes`, reviewed twice with the findings fixed (DECISIONS #774;
-  PR #575); it also rewrites the stale sentence that told a Staging owner search engines "should be discouraged". The owner's recorded rounds for slice 7 and for spec 134's
-  look and logo are in the review library (`.agent-review/`). Slice 9 (messages for visitors, the
-  maintenance page and its preview, a site's own page; `design/handoffs/spec-124-slice-9-messages.md`; DECISIONS #776)
-  is built on `spec/124-slice-9-messages`. Slice 11's design is approved; it is next. A release cut before slice 8 merges would still ship that stale sentence.
+- **Spec 124, modes and login protection (R3.8), is complete on `main`**, unreleased: twelve slices (#463, #465 to #469,
+  #482, #584, #575, #569, #592 and the docs), DECISIONS #520 to #526, #625 to #630, #650, #772 to #774, #776, #777. Its
+  hand-offs are `design/handoffs/spec-124-*.md`, the public guide is `guides/operations-modes`, and the client impact is
+  in the changelog, slice by slice. The Arabic waits for the native review.
 - **Spec 129 slice 3** (CoreX Assistant: a time asked for once, a line the server writes, `required_if`), PR
   #456, DECISIONS #617 to #619: merged into `main` 2026-12-22 (`be500a50`), unreleased. Reviewed again 2026-12-22 and its findings fixed (a listener that fails no
   longer leaves the claim unsettled; older zone names; a `required_if` field written with a hyphen or a capital;
   the order of the answers).
-- **Three drawings approved by the owner (2026-12-22, DECISIONS #772):** spec 124 slice 10 (login protection; it
-  blocked a tag from `main`, #628) is merged (#569); then spec 124 slices 8, 9 and 11 (modes, messages for visitors,
-  hardening); then **spec 154**, the landing page of `corex.mustafashaaban.com`
-  (`specs/154-product-site/spec.md`). Measured for 154: the site cannot be committed here, because `sites/**` belongs to clients and no release
+- **Three drawings approved by the owner (2026-12-22, DECISIONS #772):** spec 124 slices 8 to 11
+  are merged; **spec 154**, the landing page of `corex.mustafashaaban.com` (`specs/154-product-site/spec.md`,
+  `design/handoffs/spec-154-product-site.md`), is next, in the private repository `corex-site` (DECISIONS #781). Measured for 154: the site cannot be committed here, because `sites/**` belongs to clients and no release
   may carry a file there, so it gets its own repository.
 - **Spec 130, the docs on their own host** (DECISIONS #620, #622, ROADMAP §13 "Public hosts"). Slice 1 is
   branch `spec/130-docs-own-host` (2026-11-12): the docs build reads its address from GitHub Pages and the
@@ -1035,9 +1017,8 @@ top of "In flight", with the table of every gap. It releases from `release/gap-l
 #651), so nothing below is loosened by it.
 
 The revamp comes first on `main`, in its release plan's order, under the CoreX loop (AGENTS.md). As of 2026-11-20 `main`
-holds R2.1, R2.2 (complete), R3.1, R3.2, R3.4, R3.9, R3.11 and spec 124 (R3.8) slices 1 to 7, all unreleased:
-1. Spec 124 slice 10 is merged (#569), so its hold on the tag is lifted (DECISIONS #628). Slices 8, 9 and 11 are next;
-   their drawings are approved (DECISIONS #772).
+holds R2.1, R2.2 (complete), R3.1, R3.2, R3.4, R3.8 (spec 124, complete), R3.9 and R3.11, all unreleased:
+1. Spec 124 no longer holds a tag (DECISIONS #628). Next in this lane: spec 154, then spec 105 slice 6.
 2. Before the tag: the owner's native Arabic review (`specs/121-tokens-and-type/arabic-review.md`, now with the
    drafts of 2026-11-16, 2026-11-20 and 2026-12-22); the owner's acceptance of what is visible (recorded review rounds are in
    the local review library, `.agent-review/`); the Muva and Perego sessions told the client impact (the

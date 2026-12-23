@@ -24626,6 +24626,59 @@ owner's own computer: safer, and no release could be made without that computer.
   `maintenance.php` appears while the card is open, a changed Maintenance message is ignored without a refusal; and two
   saves within the same few milliseconds are not told apart, since the option is written with no lock.
 
+## #777 -- In Development and Staging, what matters only on a live site is listed and not counted
+
+**Date:** 2026-12-23. **Spec:** 124 (slice 11, FR-018, amended). **Decided:** the drawing by the owner (#772); what follows
+from it by the session that built it.
+
+- **Three checks matter only on a live site:** HTTPS, debug output hidden, search indexing allowed. The other four matter
+  in every mode. Coming soon, Forms paused and Maintenance count as a live site.
+- **The launch gate does not know the mode.** Its checks, blocking keys and evidence hash are the same in every mode; the
+  mode is applied where the checklist is drawn (`LaunchChecklist::forMode()`). A check left out of the gate in Staging would
+  let a site go live without it.
+- **The word is the gate's, "Blocks going live".** The boards draw "Pending" for shown debug output and for file editing, and
+  the gate refuses to go live on both.
+- **Two counts differ on purpose** in Development and Staging, which narrows the rule of spec 118 that every screen shows
+  one count. "Hardening warnings", the Hardening tab and the Overview say how the site stands today. "Production
+  readiness", the Environment tab, the Dashboard widget and the wizard say what going live asks.
+- **The Overview and Insights follow the same rule** though no board shows them: a "Before going live" group with no count;
+  search visibility is no warning; a missing HTTPS is said, and is not scored or advised.
+- **No notice for the three.** One raised earlier is resolved, and raised again after the site leaves these modes. This
+  happens at the next screen that reads the checklist, so a mode changed with WP-CLI waits for one.
+- **A condition that ended and came back is new for everyone,** whichever notice it is. A dismissal used to outlive the
+  problem, so an owner who had dismissed the HTTPS notice in Development would not have seen it on the live site. A
+  snooze holds until its time, and a dismissal holds while the condition stays open.
+- **What could not be read is not said to be left to settle:** it may be met. It still counts in "Hardening warnings".
+- **Known limits.** Files served straight from uploads never carry `noindex`, so "keeps search engines out" is about
+  pages. With the environment locked to Development or Staging and the mode on Coming soon, Forms paused or Maintenance, the
+  screen counts all seven while CoreX still sends `noindex`. A stored Insights result keeps its old score until it is run.
+
+*Not chosen.* Hiding the three checks: the owner would meet them only on the day of going live.
+
+## #778 -- The owner approves the Updates screen with one button, and a site that cannot install has no button
+
+**Date:** 2026-12-23. **Spec:** 155 (FR-013). **Decided:** the drawing by the owner, "Approve it".
+
+- Approved as drawn: a release that is out, up to date, and fourteen other states, with where else a new release is seen:
+  `design/handoffs/spec-155-updates-screen.md`.
+- **A state that cannot install has no Update button,** and says who can or what stands in the way. A switched-off button
+  would not say why.
+- **Looking for releases has its own card, always there,** so what is asked, of whom and when is never hidden by a state.
+- **The menu tells two things apart:** "1 new" is a release that is out, "1 ready" is a package already on the site.
+
+*Not chosen.* The switch in Settings: the screen it concerns is where a person looks for it.
+
+## #781 -- The product site's repository is private, and holds a commit of `main`
+
+**Date:** 2026-12-23. **Spec:** 154. **Decided:** private by the owner ("Create it, private"); the rest by this session.
+
+- **`MustafaShaaban/corex-site` is private,** as the client sites are. The page is public either way.
+- **It starts from a commit of `main`, not from v0.48.1.** The page is built from the visitor kit's parts, which are on `main`
+  and in no release. The guide "Update CoreX in a client site" covers it: a full commit id works in place of a tag.
+- **The page still names a published release,** because its commands clone one (FR-050). It opens to the public when that
+  release holds what the page describes.
+- **The words and styles of the drawing are copied there,** not here: this repository keeps the hand-off alone.
+
 ## #790 -- The motion check leaves out the colour fade of WordPress 7.2's own toolbar icons
 
 **Date:** 2026-12-22. **Spec:** 116 (US-NFR-03, the Definition of Done's reduced motion). **Decided:** by the session that
@@ -24789,3 +24842,160 @@ emails already sent would break.
 
 *Not chosen.* New property names for the redesigned colours: a client's CSS that reads today's names would keep the old
 look. Styling the parts per screen: that is what FR-002 removes.
+
+## #797 -- The numbers around a list: which are built in, which are settings, and what each costs
+
+**Date:** 2026-12-23. **Spec:** 149 (G-062), slices 7a, 7b and 8. **Decided:** by the waves 2 and 3 planning session; the
+defaults a visitor sees wait for the owner (149-D4).
+
+| Number | Answer | Cost |
+|---|---|---|
+| The number of results | built in | none: the list's own query gives it |
+| "Showing 6 of 14" under the list | setting of "Load more" | none |
+| "8 remaining" on the button | setting of "Load more" | none |
+| "Show 7 articles" in the phone's sheet | built in if the owner approves it | one page view after each pause; the answer is then used |
+| A number beside each option | setting | one grouped query per filter, cached |
+| Fewer items at first on a small screen | setting | none: the items are in the page and hidden by a media rule |
+| Chips on small screens only | setting; shown everywhere by default (US-BLK-07) | none |
+
+- **In the sheet nothing changes until the button is pressed.** A number that says what a press will do only makes sense
+  then, and a list that changes behind a sheet cannot be seen.
+- **One live region, one sentence per change.** Six numbers that each speak would drown the list.
+- **Words with a number are never one typed sentence only.** The default words have plural forms in every language; a site
+  gives its own noun through a filter with `_n()`.
+
+*Not chosen.* Counts that follow the other filters: #728 still holds. A route that only counts: it would repeat the query the
+page runs a moment later. Choosing the first amount on the server from the browser's name: a page cache would serve one
+visitor's answer to another. Fetching a smaller first page on phones: a second request before the first paint.
+
+## #798 -- A list grouped by year is a setting of the Query Loop, and its number is the year's
+
+**Date:** 2026-12-23. **Spec:** 149 (G-061), slice 9, after the year filter and "Load more". **Decided:** by the waves 2 and 3
+planning session; the heading's look waits for the owner (149-D4).
+
+- **Its home is spec 149.** It shares the year, the count, the cache and "Load more" with slices 7b and 8.
+- **The number is the whole year in the filtered list,** on every page. The number of items on this page would be wrong as soon
+  as "Load more" is pressed, and would tell a visitor less than they ask.
+- **A year that runs over a page has its heading again,** because the second page is a page of its own; "Load more" adds to the
+  year that is already there.
+- **Level 2 by default, 2 to 4 by setting,** and the number is outside the heading.
+- **The finished list is divided on the server.** No second query draws the items and no script moves them.
+
+*Not chosen.* A year block inside each item: it would stand in a column of the grid and repeat in the list's semantics. One
+Query Loop per year: a new year would need an editor, and paging would break.
+
+## #805 -- The filters, the section navigation and the article parts are approved as drawn
+
+**Date:** 2026-12-23. **Specs:** 149 (G-009, G-061, G-062) and 150 (G-015, G-017). **Decided:** by the owner, in the session that coordinates the
+gap programme: shown the three tables of choices and the boards, and asked "Do you approve the three CoreX drawings as drawn (filters, floating
+bar, contents list and author), or which numbers should change?", the owner answered "Yes, all as drawn". **Records:**
+`design/handoffs/spec-149-filters.md`, `spec-150-section-navigation.md`, `spec-150-article-parts.md`.
+
+All eleven choices of designs 149-D4, 150-D1 and 150-D2 are the left column of each handoff's table. For spec 149 this settles what a visitor sees
+by default: the sheet rises from the foot and its button says how many items wait; counts beside the options are off; the line under a list is on and the number
+on "Load more" is off; the year's number stands beside it. Each stays a setting where the spec says so.
+
+The filters, the year groups, the section navigation, the contents list and the author box wait on no drawing. A client theme can move the actions of the
+phone's sheet to its top, use a word for the way out, show the choices inside it and let it float (spec 149 FR-072a to FR-072c, slice 8).
+
+## #799 -- The page cache follows the records: CoreX remembers which pages list them and clears only those
+
+**Date:** 2026-12-23. **Spec:** 156 (new; G-063). **Decided:** by the waves 2 and 3 planning session.
+
+- **The cache plugins do not cover it.** Read in the source of all six on 2026-12-23: each clears a record's own page and most
+  its archives; four do next to nothing for a type that is not public; none knows that a page holds a list, except LiteSpeed for
+  records with a page; none knows a date.
+- **CoreX remembers which addresses show which post types,** written when a page is drawn, and only while a cache plugin or a
+  listener is there. A record that changes clears those addresses, once per request.
+- **More than 100 addresses means the whole cache, once.** A list in a footer is on every page, and asking page by page is slower
+  and no more exact. The pages of single records are left out of the record: CoreX's own theme has a list under each article,
+  so every article would count, and each save would clear everything. So are the archives of a public type's terms, dates and
+  authors, which the plugins clear themselves.
+- **A clearing never removes an address from the record.** CoreX knows what it asked for, not what a plugin did.
+- **A filtered or paged list address is not kept by a page cache at all.** It is seldom asked for twice, is not indexed, and is the one
+  address that no plugin can be asked to clear by its page.
+- **The address on record comes from what WordPress found, never from what was asked,** so nobody can fill the table.
+- **A daily run after midnight, in the site's time zone,** clears date lists only when a record's first day has come or its last day has ended.
+- **A spec of its own, 156, in `v0.51.0`.** Spec 149 has ten slices already, and this serves every list, old and new. Its second
+  slice waits for spec 149's status filter.
+
+*Not chosen.* Clearing everything on each save: a busy editor would leave the site without a cache. Searching the content of all
+pages for a list on each save: it misses lists in templates and patterns, and costs most on the largest sites. A script that
+corrects the dates in the browser: the page would still be wrong with scripts off and for a search engine.
+
+## #800 -- A stale nonce is replaced once by the runtime, and a public write route needs a rate limit, not a nonce
+
+**Date:** 2026-12-23. **Spec:** 138 (G-027, G-030). **Decided:** by the waves 2 and 3 planning session.
+
+- **WordPress itself refuses the old nonce of a cached page,** with 403, before CoreX sees the request and before anything is counted or
+  stored. So the runtime fetches a fresh one and sends the same request again, once. The newsletter, account and
+  assistant scripts, which send by themselves today, move to the same helper. This keeps #659: a form never depends on the printed nonce.
+- **A small route that nothing may keep decides by the sign-in cookie,** not by how the page was printed: a visitor gets a nonce, a signed-in person is
+  sent to WordPress's own `rest-nonce`.
+- **The routes without a rate limit get one,** by visitor, and by address where an email is sent. They do not begin to ask for a nonce: for a
+  signed-out visitor it proves nothing, and clients' own scripts would stop working.
+
+*Not chosen.* Fetching a nonce before every form: a request more for each visitor, for a page that is seldom stale. Taking the nonce
+away from the form routes: it guards signed-in people. Telling sites to cache for eight hours: that is today's workaround.
+
+## #801 -- The form's look is asked for by the active theme itself, and every new part is absent until it is used
+
+**Date:** 2026-12-23. **Spec:** 138 (G-028, G-064 to G-066). **Decided:** by the waves 2 and 3 planning session, within the owner's
+VIS-D1 (only where the theme opts in; CoreX's theme does). The drawing 138-D1 is approved (#806).
+
+- **`add_theme_support('corex-form-look')`, said by the active theme.** CoreX's theme does not say it for its children: a client site
+  on a child theme would change without anyone asking.
+- **Without it a form is today's, byte for byte,** and a test holds the copy.
+- **The sign on a right answer can be turned off** by the theme or by one form.
+- **A new setting is not written into a flow until it is used,** because a flow's checksum covers its whole configuration.
+- **A list gets a first line that is no answer.** New fields have it; saved ones are not touched, since their first option may be meant.
+
+## #802 -- Conditions and steps: judged on both sides, by one table of cases, and steps are a setting
+
+**Date:** 2026-12-23. **Spec:** 138 (G-028). **Decided:** by the waves 2 and 3 planning session, from US-FLW-09 and US-FLW-10.
+
+- **The server judges the conditions again** and drops an answer for a hidden field before any rule runs. A browser's word is never enough.
+- **A flow with step fields keeps its headings, all open,** until an editor chooses numbers or one step at a time: such flows exist, and today they
+  are one page.
+- **An answer can change another field's label,** by the same conditions. The inbox and the emails show the words that the visitor read.
+- **The steps leave nothing in the address or the browser.** Answers are personal.
+- **With scripts off every question shows,** and the form can still be sent.
+
+## #803 -- A first value from the address is a choice the form already offers, never text
+
+**Date:** 2026-12-23. **Spec:** 138 (G-067). **Decided:** by the waves 2 and 3 planning session.
+
+- **Read in the browser,** so one cached page serves every address.
+- **Only a choice field, only a value it offers.** Free text from a link would let anyone put words into a form in the site's name.
+- **Never over an answer** that the visitor gave.
+
+## #804 -- A mailbox is a place to send to, and what leaves the site is off until someone turns it on
+
+**Date:** 2026-12-23. **Spec:** 138 (G-029, G-068, G-025). **Decided:** by the waves 2 and 3 planning session, within the owner's D3 and D12 for the
+gap programme.
+
+- **A route may lead to an address with a name.** It gives no access and is no person: the inbox goes on along the chain of spec 122 to the fallback or
+  the owner, and the history shows where the email went. It is a new kind of target; the retired kind `email` stays without effect, so no saved flow
+  begins to mail anyone.
+- **A flow takes files at its storage stage only,** when nothing can refuse any more, so a bot leaves none behind (G-024).
+- **Campaign facts were accepted but never sent.** The runtime will send them where a form asks for it, from its own page only: keeping them from page
+  to page needs consent (spec 145).
+- **`dataLayer` says that a form was sent, never what was in it.**
+- **The webhook sends only ticked fields, signed, to a public `https` address, after the visitor was answered.** Its key and its address stand with the other
+  keys, not in the flow, and the scheduled event holds the submission's number and no answer.
+- **reCAPTCHA loads at the first touch of a form** (the owner's D3). Code forms still ask for protection themselves, and the settings list those that do
+  not: turning it on for them would refuse the forms of a theme that prints its own markup.
+
+## #806 -- The forms are approved as drawn
+
+**Date:** 2026-12-23. **Spec:** 138 (G-028, G-066, G-067). **Decided:** by the owner, in the session that coordinates the gap programme: shown
+the table of choices and the boards, and asked "Do you approve the forms drawing as drawn, or which of its four numbers should
+change?", the owner answered "Yes, as drawn". **Record:** `design/handoffs/spec-138-forms.md`.
+
+All four choices of design 138-D1 are the left column of its table: a chosen card has a brass edge and a quiet ground; a right answer gets a
+mark and "Looks good."; a form in steps says "Step 2 of 3" over a thin bar; a panel takes the place of a form that was sent.
+
+Three things that a client theme needs stand beside it and change none of the drawing: all steps open, with a number before each heading; no mark
+on a right answer, by the theme or by one form; a label that follows an answer (spec 138 FR-043, FR-051, FR-041a).
+
+Slices 6, 7b and 9b wait on no drawing, only on the slices before them.

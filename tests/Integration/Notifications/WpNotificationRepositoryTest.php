@@ -270,3 +270,33 @@ it('prunes resolved notifications older than the cutoff, in bounded batches', fu
     expect($removed)->toBe(1)
         ->and($this->repo->find($stored->id))->toBeNull();
 });
+
+it('shows a condition that ended and came back as new to everyone, whatever they did with the last one', function () {
+    // A person marks only what they can see, and nobody on the install holds this file's ability.
+    $holds = static fn (array $caps): array => [REPOSITORY_TEST_ABILITY => true] + $caps;
+    add_filter('user_has_cap', $holds);
+    $stored = $this->repo->upsertByDedupKey(makeNotification(NotificationRecipient::forAbility(REPOSITORY_TEST_ABILITY), 'came.back'));
+    $this->repo->dismiss((int) $stored->id, $this->actor);
+    $this->repo->markRead((int) $stored->id, $this->other);
+    remove_filter('user_has_cap', $holds);
+    $status = fn (int $actor): string => $this->repo->findForActor((int) $stored->id, $actor, $this->allow)['user_state']['status'];
+
+    // The same condition said again while it is open is not news: a dismissal holds.
+    $this->repo->upsertByDedupKey(makeNotification(NotificationRecipient::forAbility(REPOSITORY_TEST_ABILITY), 'came.back'));
+    expect([$status($this->actor), $status($this->other)])->toBe(['dismissed', 'read']);
+
+    $this->repo->resolveByDedupKey(REPOSITORY_TEST_DEDUP . 'came.back', 'It ended.', new DateTimeImmutable('now'));
+    $this->repo->upsertByDedupKey(makeNotification(NotificationRecipient::forAbility(REPOSITORY_TEST_ABILITY), 'came.back'));
+
+    expect([$status($this->actor), $status($this->other)])->toBe(['unread', 'unread']);
+});
+
+it('keeps a snooze until its time when the condition comes back', function () {
+    $stored = $this->repo->upsertByDedupKey(makeNotification(NotificationRecipient::forUser($this->actor), 'snoozed'));
+    $this->repo->snooze((int) $stored->id, $this->actor, new DateTimeImmutable('+1 day'));
+
+    $this->repo->resolveByDedupKey(REPOSITORY_TEST_DEDUP . 'snoozed', 'It ended.', new DateTimeImmutable('now'));
+    $this->repo->upsertByDedupKey(makeNotification(NotificationRecipient::forUser($this->actor), 'snoozed'));
+
+    expect($this->repo->findForActor((int) $stored->id, $this->actor, $this->allow)['user_state']['status'])->toBe('snoozed');
+});

@@ -62,6 +62,10 @@ final class WpNotificationRepository implements NotificationRepository
                 'rendered_json'      => $this->json($notification->rendered),
             ], ['id' => $existing->id]);
 
+            if ($existing->resolvedAt !== null) {
+                $this->showAsNew((int) $existing->id);
+            }
+
             return $merged;
         }
 
@@ -501,6 +505,21 @@ final class WpNotificationRepository implements NotificationRepository
         }
 
         return true;
+    }
+
+    /**
+     * A condition that ended and came back is news to everyone, whatever they did with the last one
+     * (DECISIONS #777). A snooze holds until its time, which the person chose.
+     */
+    private function showAsNew(int $notificationId): void
+    {
+        global $wpdb;
+
+        $wpdb->update(
+            $this->stateTable(),
+            ['read_at' => null, 'dismissed_at' => null, 'updated_at' => $this->date(new DateTimeImmutable('now'))],
+            ['notification_id' => $notificationId],
+        );
     }
 
     /**
