@@ -25556,9 +25556,10 @@ theme's selectors reach.
 - **A value with a see-through text fill and a visible `color` counts in that `color`,** and has its gradient again at the end.
 - **The gradient is away while the figure is covered,** at zero too. Chromium cuts a background out with the value even at
   `opacity: 0`, so the final number would stand behind the running one.
-- **A mark on the element and one rule for it in an adopted sheet do this,** so the page's `style` attributes are never touched, and a theme's own
-  `!important` loses to it. Transitions the theme has for those properties are ended, so neither change shows on the way.
-- **The figure stands at its value where its `color` is see-through too,** or where the gradient also draws words beside it: those would
+- **A mark on the element and one rule for it in an adopted sheet do this,** so the page's `style` attributes are never touched, and a theme's
+  `!important` outside a cascade layer loses to it. The page is read again after: where another rule wins, or the browser has no adopted
+  sheets, that figure stands at its value and the others count. Transitions the theme has for those properties are ended, so neither change shows on the way.
+- **The figure stands at its value where its `color` is see-through too** (alpha 0.1 or less), or where the gradient also draws words beside it: those would
   lose it with the figure.
 - **Every running number takes the digits of its value.** Digits of one width made the number jump narrower as the count ended. `corex/stat`
   sets such digits on the value itself, and keeps them.

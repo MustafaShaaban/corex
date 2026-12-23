@@ -467,7 +467,9 @@ left, keyboard only, with a screen reader.
   (`background-clip: text`), with a see-through text fill and a visible `color`, MUST count in that `color` and have its gradient
   again with the value. While it waits at zero and while it counts, nothing the text cuts out may be seen; a border and the other backgrounds stay.
   Neither change may show a transition of the theme's. Every way a count ends MUST bring the gradient back and leave the page's markup as it was. A
-  value whose `color` is see-through too, or whose gradient also draws words beside the figure, MUST NOT count.
+  value whose `color` is see-through too (it covers a tenth or less), or whose gradient also draws words beside the figure, MUST NOT count.
+  Nor may one whose gradient is still there once it was to be away, as under a stronger rule of the theme's or in a browser without
+  adopted sheets: that figure MUST stand at its value, and the others MUST count. A gradient that comes while a figure waits is taken away before it counts.
 - **FR-042b** (added 2026-12-23, #837): The running number MUST take the value's own digits. `corex/stat` sets digits of one width on
   its value, and keeps them.
 - **FR-043**: A screen reader MUST hear the final value only; the changing numbers MUST be hidden from it.

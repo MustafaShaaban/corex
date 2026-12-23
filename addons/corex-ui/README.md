@@ -132,11 +132,12 @@ and more on a German page, and does not count on an English one. A value that ta
 either; its lines are read as the page opens, in the font it has then. Four figures side by side at the content width can wrap a longer value: give them a wide row.
 
 **A value drawn by a gradient** (`background-clip: text` with `-webkit-text-fill-color: transparent`) counts in its own `color`, and
-has its gradient again as the count ends. So give it a `color` you want to see: with `color: transparent` it stands at its value. The
-gradient is away while the figure waits at zero and while it counts, because Chromium cuts it out with the final value even when that
+has its gradient again as the count ends. So give it a `color` you want to see: with `color: transparent`, or a colour that covers a tenth or less, it stands at its value. The
+gradient is away while the figure waits at zero and while it counts, because a browser can cut it out with the final value even when that
 is see-through. A border and any background that is not cut out by the text stay, and a theme's `transition: all` does not
 show on the way. Put the gradient on the element with the attribute, inside it, or around it with nothing else in it: where one gradient draws other words
-too, as in a whole sentence, those would lose it with the figure, so the figure stands at its value.
+too, as in a whole sentence, those would lose it with the figure, so the figure stands at its value. So does one whose gradient cannot be taken away: it is `!important` in
+the element's `style` or in a cascade layer (`@layer`) of the theme's, or the browser is Safari before 16.4. The other figures of the page count.
 
 **Also when the page opens.** A figure on screen as the page opens stands at its value, and does not count. "Also when the page
 opens" (`countUpAlways`, shown while "Count up" is on, off by default) makes such a figure of `corex/stat` count too. In a block

@@ -374,7 +374,7 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   moves. It does not count in view as the page opens, under reduced motion, in print, or for a value that is not clearly one
   number. A site's own block uses the same script, by the handle `corex-count-up` and the attribute `data-corex-count-up`.
   Three new tokens, `settings.custom.countUp.duration`, `easing` and `threshold`. A stat at the default prints the same bytes
-  as before, and the script (8.4 KB, 3.9 KB compressed) loads only on a page with a figure that counts. The new words have a first
+  as before, and the script (8.7 KB, 4.0 KB compressed) loads only on a page with a figure that counts. The new words have a first
   Arabic draft, waiting for review.
 - **A figure on screen as the page opens can count up too** (follow-up to spec 149 slice 5, gap G-012; FR-041a; DECISIONS #833).
   `corex/stat` has a second setting under "Count up", "Also when the page opens", off by default. A visitor sees the final value
@@ -383,7 +383,8 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   words have a first Arabic draft, waiting for review.
 - **A figure drawn by a gradient counts up in its colour** (gap G-080; spec 149, FR-042a, FR-042b; DECISIONS #837). A value with
   `background-clip: text` and a see-through text fill stood still. It now counts in its own `color`, and has its gradient again
-  at the end. With a see-through `color`, or where the gradient draws other words too, it still stands at its value. Every figure now counts in the
+  at the end. With a see-through `color`, where the gradient draws other words too, or where it cannot be taken away
+  (`!important` in a `style` or a cascade layer, Safari before 16.4), it still stands at its value. Every figure now counts in the
   digits of its value, not in digits of one width, so the number is not set in others as the count ends. `corex/stat` keeps
   its digits of one width.
 - **Blocks reveal as a visitor scrolls to them** (spec 149 slice 6, closes gap G-012; FR-050 to FR-055; design 149-D3; DECISIONS

@@ -175,7 +175,13 @@ const DRAWN = {
 		`<strong class="${ name }"><span data-corex-count-up>1,300+</span></strong>`,
 	'with a sign and a unit of their own': ( name ) =>
 		`<span data-corex-count-up class="${ name }"><small>$</small>2.5<b>M</b></span>`,
+	'with an !important of the theme’s': ( name ) =>
+		`<span data-corex-count-up class="${ name } ${ name }-loud">1,300+</span>`,
+	'over a background and a border that stay': ( name ) =>
+		`<span data-corex-count-up class="${ name } ${ name }-box">1,300+</span>`,
 };
+/** What each shows at zero. */
+const DRAWN_FIRST = [ '0+', '0+', '0+', '0.0', '0+', '0+' ];
 const rowOf = ( name, markup ) =>
 	`<div class="cu149-row ${ name }">${ markup }</div>`;
 // The theme moves every change slowly, and nothing of that may be seen.
@@ -192,6 +198,17 @@ const GRADIENT = [
 				-webkit-background-clip: text;
 				background-clip: text;
 				-webkit-text-fill-color: transparent;
+			}
+			.cu149-row .cu149-drawn-loud {
+				background-image: linear-gradient(90deg, rgb(255, 0, 0), rgb(0, 0, 255)) !important;
+				-webkit-text-fill-color: transparent !important;
+			}
+			.cu149-drawn-box, .cu149-none-box { border: 2px solid rgb(90, 0, 60); }
+			.cu149-none-box { background-image: linear-gradient(rgb(255, 230, 150), rgb(255, 230, 150)); }
+			.cu149-drawn-box {
+				background-image: linear-gradient(90deg, rgb(255, 0, 0), rgb(0, 0, 255)), linear-gradient(rgb(255, 230, 150), rgb(255, 230, 150));
+				-webkit-background-clip: text, border-box;
+				background-clip: text, border-box;
 			}
 		</style>${ Object.values( DRAWN )
 			.map(
@@ -224,6 +241,9 @@ const GRADIENT = [
 			)
 			.join( '' ) }</div>`
 	),
+	SPACE,
+	// WordPress loads the script for a block that counts, and the figures above are a site's own markup.
+	stat( '9' ),
 	SPACE,
 ].join( '' );
 
@@ -715,16 +735,17 @@ test( 'FR-042a: a value drawn by a gradient counts as one with none, and is then
 		}
 	};
 	await page.evaluate( () => document.fonts.ready );
-	await bringIntoView( page, figures, [ '0+', '0+', '0+', '0.0' ] );
+	await bringIntoView( page, figures, DRAWN_FIRST );
 	await areAsTheirTwins();
 	await page.clock.runFor( DURATION / 4 );
-	const [ number ] = await running( figures );
-	expect( number ).toMatch( /^[1-9][\d,]*\+$/ );
+	for ( const number of await running( figures ) ) {
+		expect( number ).toMatch( /^[\d,.]*[1-9][\d,.]*\+?$/ );
+	}
 	await areAsTheirTwins();
 	expect( await running( sentence ) ).toEqual( [ null ] );
 
 	await page.clock.runFor( DURATION );
-	expect( await running( figures ) ).toEqual( [ null, null, null, null ] );
+	expect( await running( figures ) ).toEqual( DRAWN_FIRST.map( () => null ) );
 	await still.page.evaluate( () => document.fonts.ready );
 	for ( const name of [ '.cu149-with', '.cu149-sentence' ] ) {
 		for ( const [ index, row ] of (
