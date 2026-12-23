@@ -251,7 +251,8 @@ one at a time, only the first item set to it opens. Such an accordion can also *
 by default, shown once **Open one at a time** is on): the first item opens with the page unless another is set
 to, and pressing the open question leaves it open, by mouse, touch or keyboard. A screen reader hears that
 question as expanded and unavailable. This needs a small script, loaded only on a page that has such an
-accordion; without scripts one item still starts open, and a visitor can close it. A link to something
+accordion; without scripts one item still starts open, and a visitor can close it. The script reads the page
+once, as it loads: a visitor can also close the open item of an accordion added later. A link to something
 inside a closed answer opens that answer, as it does in any accordion. A page prints on paper as it stands:
 the open answers, and the questions of the closed ones.
 

@@ -105,12 +105,33 @@ test( 'FR-042: in a browser that leaves several open, only the last one open is 
 	expect( unavailable() ).toEqual( [ null, 'true' ] );
 } );
 
-test( 'FR-042: a link in the open question still works', () => {
-	load(
-		accordion( item( 'See <a href="#plans"><b>the plans</b></a>', true ) )
-	);
+test.each( [
+	[ 'a link', '<a href="#plans"><b>the plans</b></a>' ],
+	[ 'a button', '<button type="button"><b>More</b></button>' ],
+	[ 'a tick box', '<input type="checkbox" class="pressed">' ],
+	[ 'a label', '<label><b>Agree</b></label>' ],
+	[ 'a list to choose from', '<select class="pressed"></select>' ],
+	[ 'a text box', '<textarea class="pressed"></textarea>' ],
+] )( 'FR-042: %s in the open question still works', ( _name, control ) => {
+	load( accordion( item( `See ${ control }`, true ) ) );
 
-	expect( isRefused( document.querySelector( 'a b' ) ) ).toBe( false );
+	expect( isRefused( document.querySelector( 'b, .pressed' ) ) ).toBe(
+		false
+	);
+} );
+
+test( 'FR-042: a script that runs before the page is read waits for its accordions', () => {
+	const state = jest
+		.spyOn( document, 'readyState', 'get' )
+		.mockReturnValue( 'loading' );
+	load( '' );
+	document.body.innerHTML = accordion( item( 'One', true ) );
+	expect( unavailable() ).toEqual( [ null ] );
+
+	document.dispatchEvent( new window.Event( 'DOMContentLoaded' ) );
+
+	expect( unavailable() ).toEqual( [ 'true' ] );
+	state.mockRestore();
 } );
 
 test( 'FR-042: two accordions, and one inside an answer, each keep their own', () => {

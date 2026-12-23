@@ -682,8 +682,7 @@ const unavailable = ( page, name ) =>
 		);
 
 /**
- * Presses a question where it stands. Playwright's own `click()` waits for a control to be available, and the open
- * question of such an accordion never is.
+ * Presses a question where it stands, in its middle, with the mouse alone: what a person does.
  *
  * @param {import('@playwright/test').Page}    page     The page.
  * @param {import('@playwright/test').Locator} question The question.
@@ -793,8 +792,7 @@ test( 'FR-042: a touch on the open question leaves it open, and on another opens
 	} );
 	const items = itemsOf( page, 'keep' );
 
-	// `force`: the question is announced as unavailable, which Playwright waits on otherwise.
-	await questionOf( page, 'keep', 0 ).tap( { force: true } );
+	await questionOf( page, 'keep', 0 ).tap();
 	expect( await openStates( items ) ).toEqual( [ true, false, false ] );
 	await questionOf( page, 'keep', 1 ).tap();
 	expect( await openStates( items ) ).toEqual( [ false, true, false ] );
