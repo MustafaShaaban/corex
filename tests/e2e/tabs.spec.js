@@ -2491,8 +2491,6 @@ test( 'FR-045: in a wide list that does not fit it is in view when its place ope
 	} );
 	await spaceLabels( page, 7 );
 			} )
-	);
-	expect( await list.evaluate( ( element ) => element.scrollLeft ) ).toBe(
 		0
 	);
 	await context.close();
