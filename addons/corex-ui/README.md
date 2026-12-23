@@ -12,7 +12,7 @@ are composed of these units. Optional add-on; requires `corex-core` and the `cor
 
 | Block | Renders |
 |---|---|
-| `corex/posts` | Recent posts as accessible linked cards (`count` attribute, bounded 1–12; empty state) |
+| `corex/posts` | Retired for WordPress's Query Loop (spec 149): not in the inserter, a saved one still prints recent posts as linked cards (`count`, 1 to 12; empty state). "Replace with a Query Loop" in its toolbar writes the same list as a Query Loop with the class `corex-posts`, which this block's stylesheet draws |
 | `corex/breadcrumbs` | An accessible `nav` breadcrumb trail to the current page |
 | `corex/copyright` | The current year + site name (footer line) |
 | `corex/stat` | A single statistic — `value`, `label`, optional `description` |
@@ -51,8 +51,8 @@ styles, not blocks.
 
 Under the **Corex** inserter category: **hero, features, call-to-action, testimonial, contact**, plus the spec-054
 **section-header, content-split, stats, FAQ, latest-news**. The contact pattern composes the `corex/form` contact
-block (spec 007); stats/FAQ/news compose `corex/stat`/`corex/accordion`/`corex/posts`, the FAQ with three
-questions as accordion items. Every pattern is styled
+block (spec 007); stats/FAQ compose `corex/stat`/`corex/accordion`, the FAQ with three
+questions as accordion items; news is a Query Loop of the three newest posts. Every pattern is styled
 only with `theme.json` presets (color slugs + `var:preset` spacing), uses logical CSS (RTL-correct), is
 translation-ready, and is intentionally **neutral** — a client brand restyles it via `brand.json` with no markup
 edits.

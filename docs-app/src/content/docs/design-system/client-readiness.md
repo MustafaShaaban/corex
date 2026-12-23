@@ -28,8 +28,8 @@ blocks, Corex blocks, forms, and token-driven utilities.
 | Careers | Deferred | `corex-careers` add-on | Optional until a client needs jobs |
 | Portfolio | Deferred | `corex-kit-portfolio` add-on | Optional until a client needs projects |
 | Forms | Form field | `corex-forms` validator and dynamic form block | Free/Core trust baseline |
-| Listings | Corex block | `corex/posts` and query/listing renderers | Free/Core reusable listing surface |
-| Cards | Corex block | pricing, stat, posts, and card styles | Free/Core reusable content cards |
+| Listings | WordPress core block style | WordPress's Query Loop, with "Chosen records" from `corex-blocks`, and listing renderers | Free/Core reusable listing surface |
+| Cards | Corex block | pricing, stat, Query Loop cards, and card styles | Free/Core reusable content cards |
 | Testimonials | Corex block | `corex/testimonial` and testimonial pattern | Free/Core quote semantics |
 | CTAs | Corex block | `corex/cta` and CTA patterns | Free/Core link/button semantics |
 | Media | WordPress core block style | image, gallery, media-text, cover | Free/Core, prefer native media blocks |

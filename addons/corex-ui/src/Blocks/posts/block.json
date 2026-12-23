@@ -5,13 +5,14 @@
 	"title": "Corex Posts",
 	"category": "corex",
 	"icon": "list-view",
-	"description": "A list of recent posts as accessible cards (dynamic, bounded).",
+	"description": "Retired: use a Query Loop. A list of recent posts as accessible cards (dynamic, bounded).",
 	"textdomain": "corex",
 	"attributes": {
 		"count": { "type": "number", "default": 3 }
 	},
 	"supports": {
 		"html": false,
+		"inserter": false,
 		"anchor": true,
 		"align": ["wide", "full"],
 		"spacing": { "margin": ["top", "bottom"], "padding": ["vertical", "horizontal"] },

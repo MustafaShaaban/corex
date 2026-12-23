@@ -249,7 +249,24 @@ final class PatternLibrary
         return '<!-- wp:group {"tagName":"section","align":"full","style":{"spacing":{"padding":{"top":"var:preset|spacing|80","bottom":"var:preset|spacing|80"}}},"layout":{"type":"constrained"}} -->'
             . '<section class="wp-block-group alignfull" style="padding-top:var(--wp--preset--spacing--80);padding-bottom:var(--wp--preset--spacing--80)">'
             . '<!-- wp:heading {"textAlign":"center"} --><h2 class="wp-block-heading has-text-align-center">' . esc_html__('Latest news', 'corex') . '</h2><!-- /wp:heading -->'
-            . '<!-- wp:corex/posts {"count":3} /-->'
+            . self::recentPosts(3)
             . '</section><!-- /wp:group -->';
+    }
+
+    /**
+     * WordPress's own Query Loop of the newest posts, under the classes of the retired `corex/posts` block,
+     * whose stylesheet draws them (spec 149, FR-008). The block's "Replace with a Query Loop" writes the same.
+     */
+    private static function recentPosts(int $count): string
+    {
+        return '<!-- wp:query {"query":{"perPage":' . $count . ',"pages":0,"offset":0,"postType":"post","order":"desc","orderBy":"date","author":"","search":"","exclude":[],"sticky":"ignore","inherit":false},"className":"corex-posts"} -->'
+            . '<div class="wp-block-query corex-posts">'
+            . '<!-- wp:post-template -->'
+            . '<!-- wp:group {"tagName":"article","className":"corex-posts__item"} --><article class="wp-block-group corex-posts__item">'
+            . '<!-- wp:post-title {"level":3,"isLink":true,"className":"corex-posts__title"} /-->'
+            . '</article><!-- /wp:group -->'
+            . '<!-- /wp:post-template -->'
+            . '<!-- wp:query-no-results --><!-- wp:paragraph {"className":"corex-posts__empty"} --><p class="corex-posts__empty">' . esc_html__('No posts yet.', 'corex') . '</p><!-- /wp:paragraph --><!-- /wp:query-no-results -->'
+            . '</div><!-- /wp:query -->';
     }
 }

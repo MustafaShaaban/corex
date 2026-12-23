@@ -4,6 +4,9 @@
  * the preview does nothing. While it loads, and when the server draws nothing, it says so in
  * WordPress's own Placeholder. Registering the type here is what stops the editor reporting
  * "your site doesn't include support for this block".
+ *
+ * Retired (spec 149, FR-007; DECISIONS #722): it is out of the inserter, a page saved with it prints
+ * what it printed, and its toolbar offers to replace it with a Query Loop.
  */
 import './style.scss';
 
@@ -14,6 +17,10 @@ import ServerSideRender from '@wordpress/server-side-render';
 import { __ } from '@wordpress/i18n';
 import metadata from './block.json';
 import { recordsStates } from '../shared/records-states';
+import {
+	ReplaceWithQueryLoop,
+	toQueryLoop,
+} from '../shared/replace-with-query-loop';
 
 const STATES = recordsStates( {
 	label: __( 'Posts', 'corex' ),
@@ -21,18 +28,32 @@ const STATES = recordsStates( {
 	empty: __( 'No posts to show.', 'corex' ),
 } );
 
-function Edit( { attributes, setAttributes } ) {
+/** What the Query Loop in this block's place lists, and the classes its cards keep. */
+const LIST = {
+	name: 'corex-posts',
+	postType: 'post',
+	count: metadata.attributes.count.default,
+	most: 12,
+	empty: __( 'No posts yet.', 'corex' ),
+};
+
+function Edit( { attributes, clientId, setAttributes } ) {
 	const blockProps = useBlockProps();
 
 	return (
 		<div { ...blockProps }>
+			<ReplaceWithQueryLoop
+				clientId={ clientId }
+				list={ LIST }
+				attributes={ attributes }
+			/>
 			<InspectorControls>
 				<PanelBody title={ __( 'Posts', 'corex' ) }>
 					<RangeControl
 						__nextHasNoMarginBottom
 						label={ __( 'Number of posts', 'corex' ) }
 						min={ 1 }
-						max={ 12 }
+						max={ LIST.most }
 						value={ attributes.count }
 						onChange={ ( count ) => setAttributes( { count } ) }
 					/>
@@ -51,5 +72,6 @@ function Edit( { attributes, setAttributes } ) {
 
 registerBlockType( metadata.name, {
 	edit: Edit,
+	transforms: toQueryLoop( LIST ),
 	save: () => null,
 } );
