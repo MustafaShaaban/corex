@@ -16,24 +16,37 @@ let resized;
  * @param {Object}  options
  * @param {number}  [options.slides]   How many slides.
  * @param {boolean} [options.autoplay] Whether it advances by itself.
- * @param {boolean} [options.kit]      Whether it has a size on each screen, as one saved before has not.
+ * @param {boolean} [options.kit]      Whether it has any option of spec 149, as one saved before has not.
+ * @param {boolean} [options.center]   Whether the current slide stands in the middle.
+ * @param {boolean} [options.loop]     Whether the arrows go round.
+ * @param {number}  [options.opening]  The index of the slide it opens on.
  * @return {string} A carousel's markup, as the page prints it.
  */
-function buildMarkup( { slides = 3, autoplay = false, kit = false } = {} ) {
+function buildMarkup( {
+	slides = 3,
+	autoplay = false,
+	kit = false,
+	center = false,
+	loop = false,
+	opening = 0,
+} = {} ) {
 	let dots = '';
 	let items = '';
 	for ( let i = 0; i < slides; i++ ) {
-		items += `<li class="corex-carousel__slide" data-corex-carousel-slide="${ i }">s${ i }</li>`;
+		const isOpening = kit && i === opening;
+		items += `<li class="${
+			isOpening ? 'is-opening ' : ''
+		}corex-carousel__slide" data-corex-carousel-slide="${ i }">s${ i }</li>`;
 		dots += `<button class="corex-carousel__dot" data-corex-carousel-goto="${ i }"${
-			i === 0 ? ' aria-current="true"' : ''
+			i === opening ? ' aria-current="true"' : ''
 		}></button>`;
 	}
 	return (
 		`<section class="corex-carousel${
 			kit ? ' corex-carousel--kit' : ''
-		}" data-corex-carousel${
+		}${ center ? ' corex-carousel--center' : '' }" data-corex-carousel${
 			autoplay ? ' data-corex-carousel-autoplay' : ''
-		}>` +
+		}${ loop ? ' data-corex-carousel-loop' : '' }>` +
 		`<div class="corex-carousel__viewport"><ul class="corex-carousel__track">${ items }</ul></div>` +
 		`<div class="corex-carousel__controls">` +
 		`<button class="corex-carousel__arrow" data-corex-carousel-prev></button>` +
@@ -70,12 +83,17 @@ const marked = ( root ) =>
  * @param {number}  [options.perView] Slides in view.
  * @param {boolean} [options.rtl]     Right to left.
  * @param {number}  [options.ring]    The room the row keeps at its two ends for a focus ring.
+ * @param {boolean} [options.center]  Whether it keeps room for its first and last slide to stand in the middle.
  */
-function layOut( root, { perView = 1, rtl = false, ring = 0 } = {} ) {
+function layOut(
+	root,
+	{ perView = 1, rtl = false, ring = 0, center = false } = {}
+) {
 	const row = rowOf( root );
 	const slides = slidesOf( root );
 	const width = perView * SLIDE;
-	const end = Math.max( 0, ( slides.length - perView ) * SLIDE );
+	const room = center ? ( width - SLIDE ) / 2 : 0;
+	const end = Math.max( 0, slides.length * SLIDE + 2 * room - width );
 	let scrolled = 0;
 
 	row.style.direction = rtl ? 'rtl' : 'ltr';
@@ -85,6 +103,7 @@ function layOut( root, { perView = 1, rtl = false, ring = 0 } = {} ) {
 	} );
 	row.scrollTo = jest.fn( ( { left } ) => {
 		scrolled = Math.max( 0, Math.min( end, rtl ? -left : left ) );
+		row.dispatchEvent( new window.Event( 'scroll' ) );
 	} );
 	// An element with a box has one client rect; `display: none` leaves it none.
 	row.getClientRects = () => [ {} ];
@@ -99,7 +118,7 @@ function layOut( root, { perView = 1, rtl = false, ring = 0 } = {} ) {
 	} );
 	slides.forEach( ( slide, index ) => {
 		slide.getBoundingClientRect = () => {
-			const start = index * SLIDE - scrolled;
+			const start = room + index * SLIDE - scrolled;
 			const left = rtl ? 50 + width - start - SLIDE : 50 + start;
 
 			return { left, right: left + SLIDE };
@@ -353,8 +372,6 @@ test( 'spec 149, FR-011: the row and the slides are found wherever the source pu
 } );
 
 describe( 'spec 149, FR-020: a carousel whose slides all fit stands still', () => {
-	/** The browser reports each row's size once it is drawn, and whenever it changes. */
-	const resize = () => resized.forEach( ( { callback } ) => callback() );
 	const isStill = ( root ) => root.classList.contains( 'is-still' );
 
 	test( 'it says so, and no longer when the window leaves room for fewer', () => {
@@ -418,6 +435,280 @@ describe( 'spec 149, FR-020: a carousel whose slides all fit stands still', () =
 			false
 		);
 	} );
+} );
+
+/** The browser reports each row's size once it is drawn, and whenever it changes. */
+const resize = () => resized.forEach( ( { callback } ) => callback() );
+const slideClasses = ( root, name ) =>
+	slidesOf( root ).flatMap( ( slide, index ) =>
+		slide.classList.contains( name ) ? [ index ] : []
+	);
+const offeredDots = ( root ) =>
+	Array.from( root.querySelectorAll( '.corex-carousel__dot' ) ).filter(
+		( dot ) => ! dot.hidden
+	).length;
+const disabledArrows = ( root ) =>
+	[ 'prev', 'next' ].filter(
+		( way ) =>
+			control( root, way ).getAttribute( 'aria-disabled' ) === 'true'
+	);
+
+describe( 'spec 149, FR-022: the slides in view and the current one say so', () => {
+	const current = ( root ) =>
+		slidesOf( root ).map( ( slide ) =>
+			slide.getAttribute( 'aria-current' )
+		);
+
+	test.each( [
+		[ 'a new carousel', true ],
+		[ 'one saved before its options (FR-029)', false ],
+	] )( '%s', ( _name, kit ) => {
+		const root = setup( { kit, slides: 5, perView: 3 } );
+		expect( slideClasses( root, 'is-in-view' ) ).toEqual( [ 0, 1, 2 ] );
+		expect( slideClasses( root, 'is-current' ) ).toEqual( [ 0 ] );
+
+		control( root, 'next' ).click();
+		report();
+		expect( slideClasses( root, 'is-in-view' ) ).toEqual( [ 1, 2, 3 ] );
+		expect( slideClasses( root, 'is-current' ) ).toEqual( [ 1 ] );
+		expect( current( root ) ).toEqual( [ null, 'true', null, null, null ] );
+	} );
+} );
+
+describe.each( [
+	[ 'left to right', false, 1 ],
+	[ 'right to left', true, -1 ],
+] )( 'spec 149, FR-023, FR-025: a new carousel, %s', ( _name, rtl, sign ) => {
+	/**
+	 * Presses arrows, and says after each which dot is marked and where the row stands.
+	 *
+	 * @param {Element}       root The carousel.
+	 * @param {Array<string>} ways `next` or `prev`.
+	 * @return {Array<Array<number>>} The dot and the place, from the row's start.
+	 */
+	const pressed = ( root, ways ) =>
+		ways.map( ( way ) => {
+			control( root, way ).click();
+			report();
+
+			return [ marked( root )[ 0 ], sign * rowOf( root ).scrollLeft ];
+		} );
+
+	test( 'has one dot for each place the row can stop, and no press at its end does nothing', () => {
+		const root = setup( { rtl, kit: true, slides: 5, perView: 3 } );
+		expect( offeredDots( root ) ).toBe( 3 );
+		expect(
+			pressed( root, [ 'next', 'next', 'next', 'prev', 'prev' ] )
+		).toEqual( [
+			[ 1, 100 ],
+			[ 2, 200 ],
+			[ 2, 200 ],
+			[ 1, 100 ],
+			[ 0, 0 ],
+		] );
+	} );
+
+	test( 'counts the stops again when the row changes', () => {
+		const root = setup( { rtl, kit: true, slides: 8, perView: 4 } );
+		expect( offeredDots( root ) ).toBe( 5 );
+		layOut( root, { rtl, perView: 2 } );
+		resize();
+		expect( offeredDots( root ) ).toBe( 7 );
+	} );
+
+	test( 'with part of the next slide in view, each slide is a stop and the last stands at the end', () => {
+		const root = setup( { rtl, kit: true, slides: 4, perView: 1.3 } );
+		expect( offeredDots( root ) ).toBe( 4 );
+		expect( pressed( root, [ 'next', 'next', 'next' ] ).at( -1 ) ).toEqual(
+			[ 3, 270 ]
+		);
+	} );
+
+	test( 'with Loop off an arrow at an end is aria-disabled and keeps the focus', () => {
+		const root = setup( { rtl, kit: true, slides: 3, perView: 2 } );
+		expect( disabledArrows( root ) ).toEqual( [ 'prev' ] );
+
+		const next = control( root, 'next' );
+		next.focus();
+		next.click();
+		expect( disabledArrows( root ) ).toEqual( [ 'next' ] );
+		expect( next.disabled ).toBe( false );
+		expect( document.activeElement ).toBe( next );
+
+		rowOf( root ).scrollTo.mockClear();
+		next.click();
+		expect( rowOf( root ).scrollTo ).not.toHaveBeenCalled();
+		control( root, 'prev' ).click();
+		expect( disabledArrows( root ) ).toEqual( [ 'prev' ] );
+	} );
+
+	test( 'with Loop on the arrows go round, over its stops, and neither is disabled', () => {
+		const root = setup( {
+			rtl,
+			kit: true,
+			loop: true,
+			slides: 4,
+			perView: 2,
+		} );
+		expect( pressed( root, [ 'prev', 'next' ] ) ).toEqual( [
+			[ 2, 200 ],
+			[ 0, 0 ],
+		] );
+		expect( disabledArrows( root ) ).toEqual( [] );
+	} );
+
+	test( 'the dot follows the row as a person scrolls it, and is the last at its end', () => {
+		const root = setup( { rtl, kit: true, slides: 5, perView: 2.5 } );
+		scrollByHand( root, sign * 140 );
+		expect( marked( root ) ).toEqual( [ 1 ] );
+		scrollByHand( root, sign * 250 );
+		expect( marked( root ) ).toEqual( [ 3 ] );
+		expect( disabledArrows( root ) ).toEqual( [ 'next' ] );
+	} );
+
+	test( 'FR-022b: in the middle, every slide is a stop, the first and the last too', () => {
+		const root = setup( {
+			rtl,
+			kit: true,
+			center: true,
+			slides: 4,
+			perView: 3,
+		} );
+		expect( offeredDots( root ) ).toBe( 4 );
+		expect( marked( root ) ).toEqual( [ 0 ] );
+		expect( pressed( root, [ 'next', 'next', 'next' ] ) ).toEqual( [
+			[ 1, 100 ],
+			[ 2, 200 ],
+			[ 3, 300 ],
+		] );
+		expect( slideClasses( root, 'is-in-view' ) ).toEqual( [ 2, 3 ] );
+	} );
+
+	test.each( [
+		// A slide of which half shows: the row goes on to a place it can stop at.
+		[ 'at the start', false, 2.5, 2, 100 ],
+		[ 'in the middle', true, 2, 1, 100 ],
+	] )(
+		'a slide half in view that takes the focus is brought in whole, %s',
+		( _where, center, perView, index, place ) => {
+			const root = setup( {
+				rtl,
+				kit: true,
+				center,
+				slides: 6,
+				perView,
+			} );
+			slidesOf( root )[ index ].dispatchEvent(
+				new window.Event( 'focusin', { bubbles: true } )
+			);
+			expect( sign * rowOf( root ).scrollLeft ).toBe( place );
+		}
+	);
+} );
+
+describe( 'spec 149, FR-022a: the slide a carousel opens on', () => {
+	const supports = ( isSupported ) => {
+		window.CSS = { supports: () => isSupported };
+	};
+	const opened = ( options ) =>
+		setup( { kit: true, slides: 6, perView: 2, opening: 2, ...options } );
+
+	afterEach( () => {
+		delete window.CSS;
+	} );
+
+	test.each( [
+		[ 'left to right', false, 200 ],
+		[ 'right to left', true, -200 ],
+	] )(
+		'where the browser cannot, the script puts the row there once, with no movement, %s',
+		( _name, rtl, left ) => {
+			supports( false );
+			const root = opened( { rtl } );
+			resize();
+			resize();
+
+			expect( rowOf( root ).scrollTo.mock.calls ).toEqual( [
+				[ { left, behavior: 'instant' } ],
+			] );
+			expect(
+				window.HTMLElement.prototype.scrollIntoView
+			).not.toHaveBeenCalled();
+		}
+	);
+
+	test.each( [
+		[ 'at the start', {}, 0 ],
+		[ 'in the middle, right to left', { rtl: true, center: true }, 0 ],
+		// Chromium 15x stands it at the left, which is the end of this row.
+		[ 'but not at the start, right to left', { rtl: true }, 1 ],
+	] )(
+		'where the style sheet does it, the script leaves the row alone: %s',
+		( _name, options, scrolls ) => {
+			supports( true );
+			const root = opened( options );
+			resize();
+
+			expect( rowOf( root ).scrollTo ).toHaveBeenCalledTimes( scrolls );
+			expect( slideClasses( root, 'is-current' ) ).toEqual( [ 2 ] );
+			expect( marked( root ) ).toEqual( [ 2 ] );
+		}
+	);
+
+	test( 'it is the current one, though the row stops before it can stand at the start', () => {
+		supports( false );
+		const root = opened( { opening: 5 } );
+		resize();
+		report();
+
+		expect( slideClasses( root, 'is-current' ) ).toEqual( [ 5 ] );
+		expect( rowOf( root ).scrollLeft ).toBe( 400 );
+		expect( marked( root ) ).toEqual( [ 4 ] );
+		expect( disabledArrows( root ) ).toEqual( [ 'next' ] );
+		control( root, 'prev' ).click();
+		expect( rowOf( root ).scrollLeft ).toBe( 300 );
+	} );
+
+	test( 'in a tab not chosen it waits until it is drawn', () => {
+		supports( false );
+		document.body.innerHTML = buildMarkup( {
+			kit: true,
+			slides: 6,
+			opening: 2,
+		} );
+		const root = document.querySelector( '[data-corex-carousel]' );
+		layOut( root );
+		const drawn = rowOf( root ).getClientRects;
+		rowOf( root ).getClientRects = () => [];
+		wire();
+		resize();
+		expect( rowOf( root ).scrollTo ).not.toHaveBeenCalled();
+
+		rowOf( root ).getClientRects = drawn;
+		resize();
+		expect( rowOf( root ).scrollLeft ).toBe( 200 );
+	} );
+
+	test( 'advancing by itself starts from it, and goes back to the first slide after the last, Loop or not', () => {
+		jest.useFakeTimers();
+		supports( false );
+		const root = opened( { autoplay: true, slides: 5, opening: 2 } );
+		const seen = [ 1, 2, 3 ].map( () => {
+			jest.advanceTimersByTime( 5000 );
+			report();
+
+			return marked( root )[ 0 ];
+		} );
+
+		expect( seen ).toEqual( [ 3, 0, 1 ] );
+	} );
+} );
+
+test( 'spec 149, FR-020, FR-022b: slides that all fit stand still in the middle too, though the row keeps room at its ends', () => {
+	const root = setup( { kit: true, center: true, slides: 2, perView: 3 } );
+	resize();
+
+	expect( root.classList.contains( 'is-still' ) ).toBe( true );
 } );
 
 describe.each( [

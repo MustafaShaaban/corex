@@ -23,6 +23,12 @@
 		--corex-carousel-end: none;
 	}
 
+	/* The slides stand still, so none needs room to stand in the middle. */
+	.corex-carousel.corex-carousel--still-phone {
+		--corex-carousel-start: none;
+		--corex-carousel-room: 0px; /* corex-token-allow: none, in a unit a sum can take */
+	}
+
 	.corex-carousel__slide[data-corex-carousel-past-stack],
 	.corex-carousel--still-phone > .corex-carousel__controls {
 		display: none;
@@ -35,12 +41,20 @@
 		--corex-carousel-per: var(--corex-carousel-tablet);
 	}
 
+	.corex-carousel.corex-carousel--still-tablet {
+		--corex-carousel-room: 0px; /* corex-token-allow: as above */
+	}
+
 	.corex-carousel--still-tablet > .corex-carousel__controls {
 		display: none;
 	}
 }
 
 @media (width >= 1200px) { /* corex-token-allow: carousel.desktopWidth */
+
+	.corex-carousel.corex-carousel--still-desktop {
+		--corex-carousel-room: 0px; /* corex-token-allow: as above */
+	}
 
 	.corex-carousel--still-desktop > .corex-carousel__controls {
 		display: none;

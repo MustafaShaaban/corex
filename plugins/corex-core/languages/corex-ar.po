@@ -26680,3 +26680,59 @@ msgstr "تكديس الشرائح الأولى على الهاتف"
 # Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
 msgid "A phone shows this many slides, one under another, and leaves out the rest. 0 keeps the row."
 msgstr "يعرض الهاتف هذا العدد من الشرائح، واحدة تحت الأخرى، ولا يعرض البقية. والقيمة 0 تُبقي الصف."
+
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "Position and controls"
+msgstr "الموضع وأزرار التحكم"
+
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "Where the current slide stands"
+msgstr "موضع الشريحة الحالية"
+
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "At the start"
+msgstr "في البداية"
+
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "In the middle"
+msgstr "في المنتصف"
+
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "Opening slide"
+msgstr "شريحة البداية"
+
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "The number of the slide the page opens on. The order of the slides stays."
+msgstr "رقم الشريحة التي تفتح عليها الصفحة. ولا يتغير ترتيب الشرائح."
+
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "Show the arrows"
+msgstr "إظهار السهمين"
+
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "A touch screen shows none: people swipe there."
+msgstr "لا يظهر السهمان على شاشات اللمس، إذ يحرّك الزائر الشرائح بإصبعه."
+
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "Where the arrows stand"
+msgstr "موضع السهمين"
+
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "Under the slides"
+msgstr "تحت الشرائح"
+
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "At the sides"
+msgstr "على الجانبين"
+
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "Loop"
+msgstr "تكرار"
+
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "At the last slide, the next arrow goes back to the first."
+msgstr "عند الشريحة الأخيرة، يعود سهم التالي إلى الأولى."
+
+# Drafted 2026-12-23 (spec 149 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "Show the dots"
+msgstr "إظهار النقاط"

@@ -1,11 +1,15 @@
 @use "row";
 
-// WordPress's element is what scrolls here, with no room beside it for a
-// focus ring to keep at its end (`style.scss`). In a gallery's grid that room
-// would be one more slide.
-.wp-block-corex-carousel ul.wp-block-post-template.corex-carousel__track::after,
-.wp-block-corex-carousel .wp-block-gallery.corex-carousel__track::after {
-	content: none;
+// WordPress's element is what scrolls here, with no room at its ends for a
+// focus ring or for a slide to stand in the middle (`style.scss`). In a
+// gallery's grid that room would be one more slide.
+.wp-block-corex-carousel ul.wp-block-post-template.corex-carousel__track,
+.wp-block-corex-carousel .wp-block-gallery.corex-carousel__track {
+
+	&::before,
+	&::after {
+		content: none;
+	}
 }
 
 // The row of a Query Loop's records or a Gallery's images in the canvas (spec
@@ -48,7 +52,7 @@
 	> .wp-block-image {
 		grid-row: 1;
 		min-inline-size: 100%;
-		scroll-snap-align: start;
+		scroll-snap-align: var(--corex-carousel-snap, start);
 	}
 
 	> :not(.wp-block-image) {

@@ -24,7 +24,7 @@ use Corex\Blocks\BlockRenderer;
  * hydration or if JS fails.
  *
  * A carousel holds `corex/slide` blocks, which draw themselves; this prints the row and the controls
- * around what they drew and numbers the slides that printed. One saved in the old shape (no inner
+ * around what they drew ({@see CarouselControls}) and numbers the slides that printed. One saved in the old shape (no inner
  * blocks, its slides' text in `slides`) is drawn from that attribute, in the same markup, until an
  * editor opens it and the editor migrates it. No slide to show renders nothing.
  *
@@ -40,6 +40,8 @@ final class CarouselRenderer implements BlockRenderer
         private readonly CarouselRow $row,
         private readonly CarouselSources $sources,
         private readonly CarouselSizes $sizes,
+        private readonly CarouselOptions $options,
+        private readonly CarouselControls $controls,
     ) {
     }
 
@@ -58,11 +60,11 @@ final class CarouselRenderer implements BlockRenderer
         }
 
         $row = $isRow ? $slides : $this->row->viewport(
-            '<ul class="corex-carousel__track" role="list">'
-                . $this->markup->lazyPastNext($slides, $this->sizes->mostInView($attributes)) . '</ul>',
+            '<ul class="corex-carousel__track" role="list">' . $slides . '</ul>',
             $attributes,
         );
 
+        $isNew = $this->sizes->areSet($attributes);
         $style = $this->sizes->style($attributes);
 
         return sprintf(
@@ -72,12 +74,18 @@ final class CarouselRenderer implements BlockRenderer
                 'corex-carousel',
                 'corex-carousel--per-' . $this->sizes->perView($attributes),
                 ...$this->sizes->classes($attributes, $total),
+                ...$this->options->classes($attributes),
             ])),
             esc_attr__('carousel', 'corex'),
             esc_attr($this->row->label($attributes)),
-            ($attributes['autoplay'] ?? false) === true ? ' data-corex-carousel-autoplay' : '',
-            $this->markup->number($row, $this->sizes->stack($attributes)),
-            $this->controls($total),
+            (($attributes['autoplay'] ?? false) === true ? ' data-corex-carousel-autoplay' : '')
+                . ($this->options->loops($attributes) ? ' data-corex-carousel-loop' : ''),
+            $this->markup->number(
+                $row,
+                $this->sizes->stack($attributes),
+                $isNew ? $this->options->opening($attributes, $total) : null,
+            ),
+            $this->controls->render($attributes, $total),
             $style === '' ? '' : ' style="' . esc_attr($style) . '"',
         );
     }
@@ -93,35 +101,6 @@ final class CarouselRenderer implements BlockRenderer
             '<section class="corex-carousel corex-carousel--per-%1$d">%2$s</section>',
             $this->sizes->perView($attributes),
             $content,
-        );
-    }
-
-    private function controls(int $total): string
-    {
-        $dots = '';
-        for ($i = 0; $i < $total; $i++) {
-            $dots .= sprintf(
-                '<button type="button" class="corex-carousel__dot" data-corex-carousel-goto="%1$d"'
-                . ' aria-label="%2$s"%3$s></button>',
-                $i,
-                /* translators: %d: slide number. */
-                esc_attr(sprintf(__('Go to slide %d', 'corex'), $i + 1)),
-                $i === 0 ? ' aria-current="true"' : '',
-            );
-        }
-
-        return sprintf(
-            '<div class="corex-carousel__controls">'
-            . '<button type="button" class="corex-carousel__arrow corex-carousel__arrow--prev"'
-            . ' data-corex-carousel-prev aria-label="%1$s">&lsaquo;</button>'
-            . '<div class="corex-carousel__dots" role="group" aria-label="%3$s">%4$s</div>'
-            . '<button type="button" class="corex-carousel__arrow corex-carousel__arrow--next"'
-            . ' data-corex-carousel-next aria-label="%2$s">&rsaquo;</button>'
-            . '</div>',
-            esc_attr__('Previous slide', 'corex'),
-            esc_attr__('Next slide', 'corex'),
-            esc_attr__('Choose slide', 'corex'),
-            $dots,
         );
     }
 

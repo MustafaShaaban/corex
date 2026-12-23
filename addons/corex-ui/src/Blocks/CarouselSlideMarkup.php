@@ -72,12 +72,16 @@ final class CarouselSlideMarkup
     /**
      * Gives each slide with no number its position label and its index, in order.
      *
-     * @param int $stack how many of them a phone stacks (spec 149, FR-021a): the rest are marked, as it shows none of
+     * @param int      $stack   how many of them a phone stacks (spec 149, FR-021a): the rest are marked, as it shows none of
      *                   them. 0 when it stacks none.
+     * @param int|null $opening the index of the slide it opens on, which is marked (FR-022a); null for a carousel saved
+     *                          before that setting
      */
-    public function number(string $slidesHtml, int $stack = 0): string
+    public function number(string $slidesHtml, int $stack = 0, ?int $opening = null): string
     {
         $total = $this->count($slidesHtml);
+
+        $slidesHtml = $opening === null ? $slidesHtml : $this->open($slidesHtml, $opening);
 
         return $this->eachSlide($slidesHtml, static function (string $content, int $index) use ($total, $stack): string {
             /* translators: 1: current slide number, 2: total slides. */
@@ -93,16 +97,30 @@ final class CarouselSlideMarkup
     }
 
     /**
-     * Makes the images of the slides past the ones in view and the next one lazy (spec 149, FR-013). Those before
+     * Makes the images of the slides before the first given and after the last lazy (spec 149, FR-013). Those between
      * them keep the decision WordPress makes for any image.
      *
      * @param string $slidesHtml slides with no number, and nothing after the last one that holds an image of its own
-     * @param int    $inView     how many slides the carousel shows at once
+     * @param int    $first      the index of the first slide that shows as the page opens, or stands beside one that does
+     * @param int    $last       and of the last
      */
-    public function lazyPastNext(string $slidesHtml, int $inView): string
+    public function lazyOutside(string $slidesHtml, int $first, int $last): string
     {
         return $this->eachSlide($slidesHtml, fn (string $content, int $index): string => self::UNNUMBERED
-            . ($index > $inView ? $this->images->lazy($content) : $content));
+            . ($index < $first || $index > $last ? $this->images->lazy($content) : $content));
+    }
+
+    /**
+     * Marks the slide a carousel opens on. Its own class is the last of that name before its marker: WordPress adds an
+     * attribute before the class or in it.
+     */
+    private function open(string $slidesHtml, int $opening): string
+    {
+        $parts = explode(self::UNNUMBERED, $slidesHtml, $opening + 2);
+        $class = strrpos($parts[$opening], self::CSS_CLASS);
+        $parts[$opening] = substr_replace($parts[$opening], 'is-opening ', (int) $class, 0);
+
+        return implode(self::UNNUMBERED, $parts);
     }
 
     /**

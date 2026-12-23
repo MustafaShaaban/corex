@@ -14,6 +14,8 @@
 declare(strict_types=1);
 
 use Brain\Monkey\Functions;
+use Corex\Ui\Blocks\CarouselControls;
+use Corex\Ui\Blocks\CarouselOptions;
 use Corex\Ui\Blocks\CarouselRenderer;
 use Corex\Ui\Blocks\CarouselRow;
 use Corex\Ui\Blocks\CarouselSizes;
@@ -30,9 +32,11 @@ beforeEach(function () {
     Functions\when('esc_html')->alias(fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES));
     Functions\when('esc_attr')->alias(fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES));
     $markup = new CarouselSlideMarkup(new LazyImages());
-    $row = new CarouselRow();
-    $sizes = new CarouselSizes();
-    $this->renderer = new CarouselRenderer($markup, new InnerContent(), $row, new CarouselSources($markup, $row, $sizes), $sizes);
+    $options = new CarouselOptions();
+    $sizes = new CarouselSizes($options);
+    $row = new CarouselRow($markup, $sizes, $options);
+    $controls = new CarouselControls($sizes, $options);
+    $this->renderer = new CarouselRenderer($markup, new InnerContent(), $row, new CarouselSources($markup, $row), $sizes, $options, $controls);
 });
 
 /** What a `corex/slide` block draws for the given content, as WordPress hands it to the carousel. */
@@ -241,17 +245,25 @@ describe('FR-029: a carousel saved before its options', function () {
         expect(($this->print)($saved))->toBe($saved['markup'])
             ->and($this->lazySlides)->toBe($saved['lazySlides'])
             // As WordPress hands it over: each option at its default.
-            ->and(($this->print)($saved, ['fitScreen' => false, 'sizeBy' => 'count', 'slideWidth' => '20rem', 'stackPhone' => 0]))->toBe($saved['markup']);
+            ->and(($this->print)($saved, ['fitScreen' => false, 'sizeBy' => 'count', 'slideWidth' => '20rem', 'stackPhone' => 0,
+                'slideAlign' => 'start', 'openingSlide' => 1, 'arrows' => true, 'dots' => true, 'arrowsAt' => 'below', 'loop' => false]))->toBe($saved['markup']);
     })->with(array_combine(array_column($saved, 'name'), array_map(static fn (array $case): array => [$case], $saved)));
 
-    it('becomes a new one with an option set, and only its root says so', function () use ($saved) {
-        expect(($this->print)($saved[1], ['fitScreen' => true]))->toBe(str_replace(
-            '<section class="corex-carousel corex-carousel--per-4"',
-            '<section class="corex-carousel corex-carousel--per-4 corex-carousel--kit corex-carousel--peek"'
-                . ' style="--corex-carousel-tablet:3;--corex-carousel-phone:1"',
-            $saved[1]['markup'],
-        ));
-    });
+    it('becomes a new one with any option set, and its slides stay as they were', function (array $option) use ($saved) {
+        $track = static fn (string $html): string => str_replace('is-opening ', '', substr($html, (int) strpos($html, '<ul'), strpos($html, '</ul>') - strpos($html, '<ul')));
+        $html = ($this->print)($saved[1], $option);
+
+        expect($html)->toContain('corex-carousel--per-4 corex-carousel--kit')
+            ->and($track($html))->toBe($track($saved[1]['markup']));
+    })->with([
+        'fit the screen'          => [['fitScreen' => true]],
+        'in the middle'           => [['slideAlign' => 'center']],
+        'another opening slide'   => [['openingSlide' => 2]],
+        'no arrows'               => [['arrows' => false]],
+        'no dots'                 => [['dots' => false]],
+        'the arrows at the sides' => [['arrowsAt' => 'sides']],
+        'loop'                    => [['loop' => true]],
+    ]);
 });
 
 it('FR-021a: stacked on a phone, the slides past the first ones are marked, by their place among the items', function () {
@@ -282,4 +294,101 @@ it('FR-013: the pictures in view on any screen, and the next one, keep the decis
     corexCarouselOfBlocks($this->renderer, $slides, ['perView' => 1, 'perViewTablet' => 4], 8);
 
     expect($asked)->toBe(3);
+});
+
+/** @param array<string,mixed> $attributes */
+function corexCarouselOf(CarouselRenderer $r, int $slides, array $attributes): string
+{
+    return corexCarouselOfBlocks($r, implode('', array_map(static fn (int $n): string => corexSlide("<p>{$n}</p>"), range(1, $slides))), $attributes, $slides);
+}
+
+/** @return list<string> the classes of each control, in the order printed */
+function corexControls(string $html): array
+{
+    preg_match_all('/<(?:button|div)[^>]* class="corex-carousel__((?:arrow|dots)[^"]*)"/', $html, $found);
+
+    return array_map(static fn (string $class): string => (string) preg_replace('/^.*--/', '', $class), $found[1]);
+}
+
+describe('FR-022a: the opening slide', function () {
+    it('is marked, by its place among the items, and its dot is the current one', function (int $number, int $index) {
+        $slides = corexSlide('') . implode('', array_map(static fn (int $n): string => corexSlide("<p>{$n}</p>"), range(1, 5)));
+        $html = corexCarouselOfBlocks($this->renderer, $slides, ['fitScreen' => true, 'openingSlide' => $number], 6);
+
+        expect(preg_match('/class="is-opening corex-carousel__slide"[^>]* data-corex-carousel-slide="(\d)"/', $html, $found))->toBe(1)
+            ->and((int) $found[1])->toBe($index)
+            ->and(substr_count($html, 'is-opening'))->toBe(1)
+            ->and($html)->toContain('data-corex-carousel-goto="' . $index . '" aria-label="Go to slide ' . ($index + 1) . '" aria-current="true"')
+            ->and(substr_count($html, 'aria-current'))->toBe(1);
+    })->with(['the first' => [1, 0], 'the third' => [3, 2], 'past the last, the last' => [40, 4], 'below the first, the first' => [-2, 0]]);
+
+    it('keeps the classes WordPress gave the slide, and leaves a carousel inside it alone', function () {
+        $inner = corexCarouselOf($this->renderer, 3, ['fitScreen' => true, 'openingSlide' => 2]);
+        $mine = str_replace('class="corex-carousel__slide"', 'class="corex-carousel__slide corex-carousel__slide--big"', corexSlide('<p>b</p>'));
+        $html = corexCarouselOfBlocks($this->renderer, corexSlide($inner) . $mine, ['fitScreen' => true, 'openingSlide' => 2], 2);
+
+        expect($html)->toContain('is-opening corex-carousel__slide--big')
+            ->and(substr_count($html, 'is-opening'))->toBe(2)
+            ->and($html)->toContain('class="is-opening corex-carousel__slide" role="group" aria-roledescription="slide" aria-label="2 of 3"');
+    });
+
+    it('FR-013: the pictures in view from it on, and one beside them, keep the decision of WordPress', function (array $attributes, int $asked) {
+        $lazy = [];
+        Functions\when('wp_lazy_loading_enabled')->alias(function () use (&$lazy): bool {
+            $lazy[] = true;
+
+            return false;
+        });
+        corexCarouselOfBlocks($this->renderer, str_repeat(corexSlide('<img src="/a.jpg" alt="" width="8" height="6">'), 10), $attributes, 10);
+
+        // The slides asked for a lazy image: all ten but those.
+        expect(10 - count($lazy))->toBe($asked);
+    })->with([
+        'the first, three in view: 1 to 4'               => [['perView' => 3, 'fitScreen' => true], 4],
+        'the fifth, three in view: 4 to 8'               => [['perView' => 3, 'openingSlide' => 5], 5],
+        'the last, three in view at the end: 7 to 10'    => [['perView' => 3, 'openingSlide' => 10], 4],
+        'the fifth in the middle of three: 3 to 7'       => [['perView' => 3, 'openingSlide' => 5, 'slideAlign' => 'center'], 5],
+        'the fifth in the middle of two: 3 to 7'         => [['perView' => 2, 'openingSlide' => 5, 'slideAlign' => 'center'], 5],
+        'the first in the middle of three: 1 to 3'       => [['perView' => 3, 'slideAlign' => 'center'], 3],
+        'the fifth, one in view: 4 to 6'                 => [['openingSlide' => 5], 3],
+    ]);
+});
+
+describe('FR-023, FR-025: the controls of a new carousel', function () {
+    it('come after the slides as dots, previous, next, each shown or not', function (array $attributes, array $controls) {
+        $html = corexCarouselOf($this->renderer, 3, $attributes + ['fitScreen' => true]);
+
+        expect(corexControls($html))->toBe($controls)
+            ->and(str_contains($html, 'corex-carousel__controls'))->toBe($controls !== [])
+            ->and(substr_count($html, 'data-corex-carousel-goto'))->toBe(in_array('dots', $controls, true) ? 3 : 0);
+    })->with([
+        'both'                    => [[], ['dots', 'prev', 'next']],
+        'the arrows at the sides' => [['arrowsAt' => 'sides'], ['dots', 'prev', 'next']],
+        'no arrows'               => [['arrows' => false], ['dots']],
+        'no dots'                 => [['dots' => false], ['prev', 'next']],
+        'none'                    => [['arrows' => false, 'dots' => false], []],
+    ]);
+
+    it('an arrow is named, and its icon is not read out', function () {
+        $html = corexCarouselOf($this->renderer, 3, ['fitScreen' => true]);
+
+        expect($html)->toMatch('/<button type="button" class="corex-carousel__arrow corex-carousel__arrow--next" data-corex-carousel-next aria-label="Next slide"><svg [^>]*aria-hidden="true"/')
+            ->and($html)->not->toContain('&rsaquo;')
+            // The two are one item of the line, so a narrow one never parts them.
+            ->and($html)->toMatch('/<div class="corex-carousel__buttons"><button[^>]*prev[^>]*>.*<\/button><button[^>]*next[^>]*>.*<\/button><\/div><\/div><\/section>$/');
+    });
+
+    it('with Loop off the arrow at an end is `aria-disabled` from the start, never `disabled`', function (array $attributes, array $disabled) {
+        $html = corexCarouselOf($this->renderer, 3, $attributes + ['fitScreen' => true]);
+        preg_match_all('/data-corex-carousel-(prev|next)[^>]* aria-disabled="true"/', $html, $found);
+
+        expect($found[1])->toBe($disabled)
+            ->and($html)->not->toMatch('/ disabled[ =>]/')
+            ->and(str_contains($html, ' data-corex-carousel-loop'))->toBe(($attributes['loop'] ?? false) === true);
+    })->with([
+        'at the first' => [[], ['prev']],
+        'in between'   => [['openingSlide' => 2], []],
+        'at the last'  => [['openingSlide' => 3], ['next']],
+        'loop'         => [['loop' => true], []],
+    ]);
 });

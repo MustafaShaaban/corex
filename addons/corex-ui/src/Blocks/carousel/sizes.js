@@ -1,6 +1,7 @@
 /**
  * How many slides a carousel shows on a desktop, a tablet and a phone, or how wide each is (spec 149, FR-020 to FR-021a):
- * the editor's copy of `CarouselSizes.php`, held to it by `tests/Fixtures/Blocks/carousel-sizes.json`.
+ * the editor's copy of `CarouselSizes.php`, and of what `CarouselOptions.php` makes of the root (FR-022 to FR-025), held to
+ * them by `tests/Fixtures/Blocks/carousel-sizes.json`.
  */
 export const MIN_PER_VIEW = 1;
 export const MAX_PER_VIEW = 6;
@@ -41,9 +42,38 @@ function widthOf( width ) {
 
 /**
  * @param {Object} attributes The carousel's.
+ * @return {{isCentred: boolean, hasArrows: boolean, hasSideArrows: boolean, hasDots: boolean, isLoop: boolean, areSet: boolean}}
+ *         Where its current slide and its arrows stand, which controls it has, and whether any of these is not as a
+ *         carousel saved before them has it.
+ */
+export function optionsOf( attributes ) {
+	const isCentred = attributes.slideAlign === 'center';
+	const hasArrows = attributes.arrows !== false;
+	const hasSideArrows = hasArrows && attributes.arrowsAt === 'sides';
+	const hasDots = attributes.dots !== false;
+	const isLoop = attributes.loop === true;
+
+	return {
+		isCentred,
+		hasArrows,
+		hasSideArrows,
+		hasDots,
+		isLoop,
+		areSet:
+			isCentred ||
+			attributes.openingSlide > 1 ||
+			! hasArrows ||
+			hasSideArrows ||
+			! hasDots ||
+			isLoop,
+	};
+}
+
+/**
+ * @param {Object} attributes The carousel's.
  * @return {{perView: number, tablet: number, phone: number, hasPeek: boolean, width: string|null, stack: number, areSet: boolean}}
  *         The slides in view on each screen, whether a phone shows part of the next, the width given in place of a
- *         count, how many a phone stacks, and whether any of these settings is on.
+ *         count, how many a phone stacks, and whether any of the carousel's settings is on, one of `optionsOf()` too.
  */
 export function sizesOf( attributes ) {
 	const { fitScreen, perViewTablet, perViewPhone, stackPhone } = attributes;
@@ -68,7 +98,11 @@ export function sizesOf( attributes ) {
 			PEEK.includes( perView ),
 		width,
 		stack,
-		areSet: fits || width !== null || stack > 0,
+		areSet:
+			fits ||
+			width !== null ||
+			stack > 0 ||
+			optionsOf( attributes ).areSet,
 	};
 }
 
@@ -80,6 +114,7 @@ export function sizesOf( attributes ) {
 export function rootOf( attributes, total ) {
 	const { perView, tablet, phone, hasPeek, width, stack, areSet } =
 		sizesOf( attributes );
+	const { isCentred, hasSideArrows } = optionsOf( attributes );
 	const isCounted = width === null;
 	const classes = [ 'corex-carousel', `corex-carousel--per-${ perView }` ];
 	if ( ! areSet ) {
@@ -93,6 +128,8 @@ export function rootOf( attributes, total ) {
 		'still-desktop': isCounted && total <= perView,
 		'still-tablet': isCounted && total <= tablet,
 		'still-phone': stack > 0 || ( isCounted && total <= phone ),
+		center: isCentred,
+		sides: hasSideArrows,
 	};
 	Object.keys( when ).forEach( ( name ) => {
 		if ( when[ name ] ) {

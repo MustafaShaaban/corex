@@ -14,6 +14,7 @@ declare(strict_types=1);
 use Brain\Monkey\Functions;
 use Corex\Theme\ThemeWidth;
 use Corex\Theme\ThemeWidthSheet;
+use Corex\Ui\Blocks\CarouselOptions;
 use Corex\Ui\Blocks\CarouselSizes;
 use Corex\Ui\Blocks\CarouselWidthStyle;
 
@@ -46,7 +47,7 @@ beforeEach(function () {
     $this->style = new CarouselWidthStyle(
         new ThemeWidth(),
         new ThemeWidthSheet(),
-        new CarouselSizes(),
+        new CarouselSizes(new CarouselOptions()),
         CAROUSEL_WIDTHS_FILE,
         'https://example.test/carousel-widths.css',
     );

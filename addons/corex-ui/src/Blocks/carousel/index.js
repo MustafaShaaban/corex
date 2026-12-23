@@ -10,7 +10,7 @@
  *
  * In place of slides it may hold one Query Loop or one Gallery (spec 149, FR-010; `./sources`), edited
  * where it stands as anywhere else (`./track`). With nothing in it, it asks which. What its settings make of
- * its root, on each screen, is `./sizes` (spec 149, FR-020 to FR-021a); one put in from the inserter fits the
+ * its root, on each screen, is `./sizes` (spec 149, FR-020 to FR-025); one put in from the inserter fits the
  * screen, and one saved before those settings stays as it was.
  */
 import './style.scss';
@@ -41,6 +41,7 @@ import { useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import metadata from './block.json';
 import { CarouselControls } from './controls';
+import { OptionsPanel } from './option-controls';
 import { SizeControls, SmallScreensPanel } from './size-controls';
 import { rootOf } from './sizes';
 import { savedAsText } from './deprecated';
@@ -185,6 +186,7 @@ function SlidesCarousel( { clientId, attributes } ) {
 				</div>
 				{ /* The page prints a carousel only with a slide in it, so there is always one dot. */ }
 				<CarouselControls
+					attributes={ attributes }
 					count={ Math.max( 1, count ) }
 					current={ current }
 					onGo={ go }
@@ -214,6 +216,7 @@ function SourceCarousel( { attributes, source } ) {
 			{ children }
 			{ count > 0 && (
 				<CarouselControls
+					attributes={ attributes }
 					count={ count }
 					current={ current }
 					onGo={ go }
@@ -287,6 +290,10 @@ function Edit( { attributes, setAttributes, clientId } ) {
 						}
 					/>
 				</PanelBody>
+				<OptionsPanel
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+				/>
 				<SmallScreensPanel
 					attributes={ attributes }
 					setAttributes={ setAttributes }

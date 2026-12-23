@@ -638,6 +638,7 @@ describe( 'spec 149, FR-020 to FR-021a: the sizes in the side panel', () => {
 
 		expect( mockPanels ).toEqual( {
 			Carousel: true,
+			'Position and controls': false,
 			'On a tablet and a phone': false,
 		} );
 	} );
@@ -761,6 +762,113 @@ describe( 'spec 149, FR-020 to FR-021a: the sizes in the side panel', () => {
 			undefined
 		);
 		expect( lastSet() ).toEqual( { stackPhone: 0 } );
+	} );
+} );
+
+describe( 'spec 149, FR-022 to FR-025: the position and the controls in the side panel', () => {
+	const lastSet = () => setAttributes.mock.calls.at( -1 )[ 0 ];
+	const place = 'Where the current slide stands';
+	const opening = 'Opening slide';
+	const arrows = 'Show the arrows';
+	const arrowsAt = 'Where the arrows stand';
+	const dots = 'Show the dots';
+	const loop = 'Loop';
+
+	test( 'each has the default a saved carousel has', () => {
+		draw( {} );
+
+		expect( mockControls[ place ].value ).toBe( 'start' );
+		expect( mockControls[ opening ].value ).toBe( 1 );
+		expect( mockControls[ arrows ].checked ).toBe( true );
+		expect( mockControls[ arrowsAt ].value ).toBe( 'below' );
+		expect( mockControls[ dots ].checked ).toBe( true );
+		expect( mockControls[ loop ].checked ).toBe( false );
+		expect(
+			[
+				'slideAlign',
+				'openingSlide',
+				'arrows',
+				'arrowsAt',
+				'dots',
+				'loop',
+			].map( ( key ) => metadata.attributes[ key ].default )
+		).toEqual( [ 'start', 1, true, 'below', true, false ] );
+	} );
+
+	test( 'each sets its own', () => {
+		draw( {} );
+		mockControls[ place ].onChange( 'center' );
+		expect( lastSet() ).toEqual( { slideAlign: 'center' } );
+		mockControls[ opening ].onChange( '3' );
+		expect( lastSet() ).toEqual( { openingSlide: 3 } );
+		// An emptied field, or a number no slide has, is the first.
+		mockControls[ opening ].onChange( '' );
+		expect( lastSet() ).toEqual( { openingSlide: 1 } );
+		mockControls[ opening ].onChange( '-4' );
+		expect( lastSet() ).toEqual( { openingSlide: 1 } );
+		mockControls[ arrows ].onChange( false );
+		expect( lastSet() ).toEqual( { arrows: false } );
+		mockControls[ arrowsAt ].onChange( 'sides' );
+		expect( lastSet() ).toEqual( { arrowsAt: 'sides' } );
+		mockControls[ dots ].onChange( false );
+		expect( lastSet() ).toEqual( { dots: false } );
+		mockControls[ loop ].onChange( true );
+		expect( lastSet() ).toEqual( { loop: true } );
+	} );
+
+	test( 'with no arrows there is nowhere for them to stand, and nothing to go round', () => {
+		const shown = controlsFor( { arrows: false } );
+
+		expect( shown ).toEqual( expect.arrayContaining( [ arrows, dots ] ) );
+		expect( shown ).not.toContain( arrowsAt );
+		expect( shown ).not.toContain( loop );
+	} );
+} );
+
+describe( 'spec 149, FR-023, FR-025: the controls of a new carousel in the canvas are the page’s', () => {
+	const controls = () =>
+		all(
+			'.corex-carousel__dots, .corex-carousel__controls > .corex-carousel__buttons > *, .corex-carousel__controls > button'
+		).map( ( { className } ) => className.replace( /^.*(?:--|__)/, '' ) );
+	const disabled = () =>
+		all( '.corex-carousel__arrow' ).map( ( arrow ) =>
+			arrow.getAttribute( 'aria-disabled' )
+		);
+
+	test.each( [
+		[ 'both', {}, [ 'dots', 'prev', 'next' ] ],
+		[ 'no arrows', { arrows: false }, [ 'dots' ] ],
+		[ 'no dots', { dots: false }, [ 'prev', 'next' ] ],
+		[ 'none', { arrows: false, dots: false }, [] ],
+	] )( '%s', ( _name, attributes, expected ) => {
+		draw( { fitScreen: true, ...attributes } );
+		expect( controls() ).toEqual( expected );
+	} );
+
+	test( 'FR-029: one saved before keeps its own', () => {
+		draw( {} );
+		expect( controls() ).toEqual( [ 'prev', 'dots', 'next' ] );
+		expect( all( '.corex-carousel__arrow-icon' ) ).toHaveLength( 0 );
+		expect( disabled() ).toEqual( [ null, null ] );
+	} );
+
+	test( 'an arrow at an end says there is no more', () => {
+		draw( { fitScreen: true } );
+		expect( all( '.corex-carousel__arrow-icon' ) ).toHaveLength( 2 );
+		expect( disabled() ).toEqual( [ 'true', null ] );
+		press( '.corex-carousel__dot:nth-child(3)' );
+		expect( disabled() ).toEqual( [ null, 'true' ] );
+	} );
+
+	test( 'with Loop on the arrows go round', () => {
+		draw( { loop: true } );
+		expect( disabled() ).toEqual( [ null, null ] );
+		press( '.corex-carousel__arrow--prev' );
+		press( '.corex-carousel__arrow--next' );
+		expect( mockActions.selectBlock.mock.calls.flat() ).toEqual( [
+			's3',
+			's1',
+		] );
 	} );
 } );
 

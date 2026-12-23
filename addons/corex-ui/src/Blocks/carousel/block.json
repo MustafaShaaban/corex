@@ -16,6 +16,12 @@
 		"sizeBy": { "type": "string", "enum": [ "count", "width" ], "default": "count" },
 		"slideWidth": { "type": "string", "default": "20rem" },
 		"stackPhone": { "type": "number", "default": 0 },
+		"slideAlign": { "type": "string", "enum": [ "start", "center" ], "default": "start" },
+		"openingSlide": { "type": "number", "default": 1 },
+		"arrows": { "type": "boolean", "default": true },
+		"arrowsAt": { "type": "string", "enum": [ "below", "sides" ], "default": "below" },
+		"dots": { "type": "boolean", "default": true },
+		"loop": { "type": "boolean", "default": false },
 		"autoplay": { "type": "boolean", "default": false },
 		"label": { "type": "string", "default": "" }
 	},

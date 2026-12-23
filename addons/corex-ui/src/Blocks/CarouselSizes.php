@@ -37,6 +37,10 @@ final class CarouselSizes
     /** The widest a slide of a spacing size is taken for, in rem: CoreX's largest space. */
     private const WIDEST_SPACE = 6;
 
+    public function __construct(private readonly CarouselOptions $options)
+    {
+    }
+
     /** @param array<string,mixed> $attributes */
     public function perView(array $attributes): int
     {
@@ -44,13 +48,15 @@ final class CarouselSizes
     }
 
     /**
-     * Whether any of the settings is on, so the carousel is not one saved before them.
+     * Whether any of the settings is on, a size or one of {@see CarouselOptions}, so the carousel is not one saved before
+     * them.
      *
      * @param array<string,mixed> $attributes
      */
     public function areSet(array $attributes): bool
     {
-        return $this->hasWidth($attributes) || $this->fits($attributes) || $this->stack($attributes) > 0;
+        return $this->hasWidth($attributes) || $this->fits($attributes) || $this->stack($attributes) > 0
+            || $this->options->areSet($attributes);
     }
 
     /**

@@ -123,3 +123,22 @@ it('FR-021a: a loop’s records past those a phone stacks are marked', function 
 
     expect(carouselSizesPastStack($html))->toBe([false, true, true]);
 });
+
+it('FR-022a, FR-013: a gallery opens on the image chosen, which alone is marked, and one no visitor sees yet is lazy', function () {
+    $image = '<!-- wp:image --><figure class="wp-block-image"><img src="https://example.test/%d.jpg" alt="" width="8" height="6"/></figure><!-- /wp:image -->';
+    $gallery = '<!-- wp:gallery --><figure class="wp-block-gallery has-nested-images columns-default is-cropped">'
+        . implode('', array_map(static fn (int $n): string => sprintf($image, $n), range(1, 6))) . '</figure><!-- /wp:gallery -->';
+    $html = do_blocks(carouselSizesBlock($gallery, ['openingSlide' => 4]));
+    $opening = $lazy = [];
+    $tags = new WP_HTML_Tag_Processor($html);
+    while ($tags->next_tag()) {
+        if ($tags->has_class('corex-carousel__slide')) {
+            $opening[] = $tags->has_class('is-opening');
+        } elseif ($tags->get_tag() === 'IMG') {
+            $lazy[] = $tags->get_attribute('loading') === 'lazy';
+        }
+    }
+
+    expect($opening)->toBe([false, false, false, true, false, false])
+        ->and([$lazy[0], $lazy[1], $lazy[5]])->toBe([true, true, true]);
+});

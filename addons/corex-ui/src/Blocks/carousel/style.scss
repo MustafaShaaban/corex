@@ -5,7 +5,7 @@
  * viewport is a horizontal scroll-snap row: swipeable on touch and keyboard-scrollable when focused,
  * with no JavaScript. `--corex-carousel-per` (set by the per-view modifier) drives how many slides
  * share the viewport, so one engine powers 1-up through 6-up layouts. Arrows and dots are real
- * buttons; under reduced motion scrolling jump-cuts. No hardcoded values.
+ * buttons; under reduced motion scrolling jump-cuts, and with scripts off they are not shown. No hardcoded values.
  */
 
 @use "row";
@@ -14,9 +14,11 @@
 $ring: calc(var(--wp--custom--focus--width, 2px) + var(--wp--custom--focus--offset, 2px)); // corex-token-allow: fallback only
 
 // What the rules below read, each set on every carousel's own root, so none
-// reaches a carousel inside a slide. A theme's class or block style may set the
-// gap and the peek itself; the renderer sets the counts and the width. First a
-// carousel saved before its sizes (spec 149, FR-029), then one with any of them.
+// reaches a carousel inside a slide. A theme's class or block style may set any
+// that has a token (`settings.custom.carousel`); the renderer sets the counts and
+// the width. First a carousel saved before its options (spec 149, FR-029), which
+// takes from the tokens only what makes its controls big enough to press, then
+// one with any of them.
 :where(.corex-carousel) {
 	--corex-carousel-gap: var(--wp--preset--spacing--30, 1rem); // corex-token-allow: fallback only
 	--corex-carousel-past: var(--corex-carousel-gap);
@@ -24,6 +26,27 @@ $ring: calc(var(--wp--custom--focus--width, 2px) + var(--wp--custom--focus--offs
 	--corex-carousel-flow: row;
 	--corex-carousel-end: none;
 	--corex-carousel-ring: 0px; // corex-token-allow: none, in a unit a sum can take
+	--corex-carousel-snap: start;
+	--corex-carousel-start: none;
+	--corex-carousel-room: 0px; // corex-token-allow: as above
+
+	--corex-carousel-controls-gap: var(--wp--preset--spacing--20);
+	--corex-carousel-controls-offset: var(--wp--preset--spacing--20);
+	--corex-carousel-arrow-size: var(--wp--custom--carousel--arrow-size, 2.75rem); // corex-token-allow: fallback only
+	--corex-carousel-arrow-color: var(--wp--preset--color--ink);
+	--corex-carousel-arrow-background: var(--wp--preset--color--surface);
+	--corex-carousel-arrow-background-hover: var(--wp--preset--color--surface-alt);
+	--corex-carousel-arrow-background-active: var(--corex-carousel-arrow-background-hover);
+	--corex-carousel-arrow-border: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--border);
+	--corex-carousel-arrow-radius: var(--wp--custom--radius--full);
+	--corex-carousel-dot-target: var(--wp--custom--carousel--dot-target, 1.5rem); // corex-token-allow: fallback only
+	--corex-carousel-dot-gap: 0;
+	--corex-carousel-dot-size: var(--wp--preset--spacing--20);
+	--corex-carousel-dot-size-current: var(--corex-carousel-dot-size);
+	--corex-carousel-dot-color: transparent;
+	--corex-carousel-dot-color-current: var(--wp--preset--color--primary);
+	--corex-carousel-dot-edge: var(--wp--preset--color--border);
+	--corex-carousel-dot-radius: var(--wp--custom--radius--full);
 }
 
 :where(.corex-carousel--kit) {
@@ -33,12 +56,61 @@ $ring: calc(var(--wp--custom--focus--width, 2px) + var(--wp--custom--focus--offs
 	--corex-carousel-phone: 1;
 	--corex-carousel-end: "";
 	--corex-carousel-ring: #{$ring};
+
+	--corex-carousel-controls-gap: var(--wp--custom--carousel--controls-gap, var(--wp--preset--spacing--30, 1rem)); // corex-token-allow: fallback only
+	--corex-carousel-controls-offset: var(--wp--custom--carousel--controls-offset, var(--wp--preset--spacing--40, 1.5rem)); // corex-token-allow: fallback only
+	--corex-carousel-arrow-icon-size: var(--wp--custom--carousel--arrow-icon-size, 1.25rem); // corex-token-allow: fallback only
+	--corex-carousel-arrow-color: var(--wp--custom--carousel--arrow-color, var(--wp--preset--color--ink, currentcolor));
+	--corex-carousel-arrow-background: var(--wp--custom--carousel--arrow-background, var(--wp--preset--color--surface-raised, transparent));
+	--corex-carousel-arrow-background-hover: var(--wp--custom--carousel--arrow-background-hover, var(--wp--preset--color--surface-alt, transparent));
+	--corex-carousel-arrow-background-active: var(--wp--custom--carousel--arrow-background-active, var(--wp--preset--color--surface-strong, transparent));
+	--corex-carousel-arrow-border: var(--wp--custom--carousel--arrow-border, 1px solid var(--wp--preset--color--border, currentcolor)); // corex-token-allow: fallback only
+	--corex-carousel-arrow-radius: var(--wp--custom--carousel--arrow-radius, var(--wp--custom--radius--full, 9999px)); // corex-token-allow: fallback only
+	--corex-carousel-arrow-inset: var(--wp--custom--carousel--arrow-inset, var(--wp--preset--spacing--30, 1rem)); // corex-token-allow: fallback only
+	--corex-carousel-dot-gap: var(--wp--custom--carousel--dot-gap, 0);
+	--corex-carousel-dot-size: var(--wp--custom--carousel--dot-size, 0.5rem); // corex-token-allow: fallback only
+	--corex-carousel-dot-size-current: var(--wp--custom--carousel--dot-size-current, 1.25rem); // corex-token-allow: fallback only
+	--corex-carousel-dot-color: var(--wp--custom--carousel--dot-color, var(--wp--preset--color--border, currentcolor));
+	--corex-carousel-dot-color-current: var(--wp--custom--carousel--dot-color-current, var(--wp--preset--color--accent, currentcolor));
+	--corex-carousel-dot-edge: transparent;
+	--corex-carousel-dot-radius: var(--wp--custom--carousel--dot-radius, var(--wp--custom--radius--full, 9999px)); // corex-token-allow: fallback only
+}
+
+// A theme's token is the colour it has on the page. The dark and the brass band
+// hand on a palette of their own, so there each is the palette's, and the
+// current dot the ring's, as 149-D1 has it: on brass the accent is the ground.
+:where(.is-style-corex-band-dark, .is-style-corex-band-brass) :where(.corex-carousel--kit) {
+	--corex-carousel-arrow-color: var(--wp--preset--color--ink, currentcolor);
+	--corex-carousel-arrow-background: var(--wp--preset--color--surface-raised, transparent);
+	--corex-carousel-arrow-background-hover: var(--wp--preset--color--surface-alt, transparent);
+	--corex-carousel-arrow-background-active: var(--wp--preset--color--surface-strong, transparent);
+	--corex-carousel-arrow-border: var(--wp--custom--border--width--thin, 1px) solid var(--wp--preset--color--border, currentcolor); // corex-token-allow: fallback only
+	--corex-carousel-dot-color: var(--wp--preset--color--border, currentcolor);
+	--corex-carousel-dot-color-current: var(--wp--custom--focus--color, currentcolor);
+}
+
+// On the quiet band the border's colour is too faint for a dot (149-D1).
+:where(.is-style-corex-band-quiet) :where(.corex-carousel--kit) {
+	--corex-carousel-dot-color: var(--wp--preset--color--ink-soft, currentcolor);
+}
+
+// The current slide in the middle: the row keeps room for the first and the last
+// to stand there too (FR-022b).
+.corex-carousel--center {
+	--corex-carousel-snap: center;
+	--corex-carousel-start: "";
+	--corex-carousel-slide: #{row.$slide};
+	--corex-carousel-room: calc((100% - var(--corex-carousel-slide)) / 2);
+}
+
+.corex-carousel.is-still {
+	--corex-carousel-room: 0px; // corex-token-allow: none, in a unit a sum can take
 }
 
 .corex-carousel {
 	display: flex;
 	flex-direction: column;
-	gap: var(--wp--preset--spacing--20);
+	gap: var(--corex-carousel-controls-offset);
 }
 
 // The row clips what reaches outside it, so it keeps room on every side for the
@@ -81,12 +153,19 @@ $ring: calc(var(--wp--custom--focus--width, 2px) + var(--wp--custom--focus--offs
 	list-style: none;
 }
 
-// The room after the last slide: a row scrolls to the end of what it holds, not
-// of its own padding.
+// The room before the first slide of a centred row, and after the last of any: a
+// row scrolls to the end of what it holds, not of its own padding.
+.corex-carousel__track::before {
+	content: var(--corex-carousel-start);
+	flex: none;
+	inline-size: var(--corex-carousel-room);
+	margin-inline-end: calc(-1 * var(--corex-carousel-gap));
+}
+
 .corex-carousel__track::after {
 	content: var(--corex-carousel-end);
 	flex: none;
-	inline-size: var(--corex-carousel-ends);
+	inline-size: calc(var(--corex-carousel-room) + var(--corex-carousel-ends));
 	margin-inline-start: calc(-1 * var(--corex-carousel-gap));
 }
 
@@ -105,6 +184,13 @@ $ring: calc(var(--wp--custom--focus--width, 2px) + var(--wp--custom--focus--offs
 	flex: 0 0 100%;
 
 	@include row.slide;
+}
+
+// The page opens with the row on this slide, and does not scroll itself. Where a
+// browser lacks the property the script does it (FR-022a).
+.corex-carousel__slide.is-opening {
+	/* stylelint-disable-next-line property-no-unknown -- newer than stylelint's list */
+	scroll-initial-target: nearest;
 }
 
 // One slide in view keeps the weight of the rule above, one class, and more
@@ -146,11 +232,187 @@ $ring: calc(var(--wp--custom--focus--width, 2px) + var(--wp--custom--focus--offs
 	block-size: 100%;
 }
 
-.corex-carousel__controls {
+.corex-carousel__controls,
+.corex-carousel__buttons {
 	display: flex;
 	align-items: center;
 	justify-content: center;
-	gap: var(--wp--preset--spacing--20);
+	gap: var(--corex-carousel-controls-gap);
+}
+
+// The dots at the start of the line and the arrows at its end. Dots that do not
+// fit beside them take a line of their own (149-D1).
+.corex-carousel--kit > .corex-carousel__controls {
+	flex-wrap: wrap;
+	justify-content: flex-end;
+
+	> .corex-carousel__dots {
+		justify-content: flex-start;
+		margin-inline-end: auto;
+	}
+}
+
+.corex-carousel__arrow {
+	display: inline-flex;
+	flex: none;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	inline-size: var(--corex-carousel-arrow-size);
+	block-size: var(--corex-carousel-arrow-size);
+	padding: 0;
+	border: var(--corex-carousel-arrow-border);
+	border-radius: var(--corex-carousel-arrow-radius);
+	background: var(--corex-carousel-arrow-background);
+	color: var(--corex-carousel-arrow-color);
+	font-size: var(--wp--preset--font-size--lg);
+	line-height: 1;
+	cursor: pointer;
+}
+
+.corex-carousel__arrow:hover {
+	background: var(--corex-carousel-arrow-background-hover);
+}
+
+.corex-carousel__arrow:active {
+	background: var(--corex-carousel-arrow-background-active);
+}
+
+.corex-carousel__arrow-icon {
+	flex: none;
+	inline-size: var(--corex-carousel-arrow-icon-size);
+	block-size: var(--corex-carousel-arrow-icon-size);
+}
+
+[dir="rtl"] .corex-carousel__arrow-icon {
+	transform: scaleX(-1);
+}
+
+// No more that way: the icon and the edge dim, by the kit's half for what is not
+// to be pressed. The arrow keeps its ground, its place and a full ring, so the
+// edge is drawn apart from it.
+.corex-carousel__arrow[aria-disabled="true"] {
+	position: relative;
+	border: 0;
+	background: var(--corex-carousel-arrow-background);
+	cursor: not-allowed;
+
+	&::before {
+		content: "";
+		position: absolute;
+		inset: 0;
+		border: var(--corex-carousel-arrow-border);
+		border-radius: inherit;
+	}
+
+	&::before,
+	> .corex-carousel__arrow-icon {
+		opacity: 0.5;
+	}
+}
+
+.corex-carousel__dots {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: var(--corex-carousel-dot-gap);
+}
+
+// What is pressed, as tall as an arrow, with the mark a person sees inside it.
+.corex-carousel__dot {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	box-sizing: border-box;
+	min-inline-size: var(--corex-carousel-dot-target);
+	block-size: var(--corex-carousel-arrow-size);
+	padding: 0;
+	border: 0;
+	background: transparent;
+	cursor: pointer;
+
+	&::before {
+		content: "";
+		box-sizing: border-box;
+		inline-size: var(--corex-carousel-dot-size);
+		block-size: var(--corex-carousel-dot-size);
+		border: var(--wp--custom--border--width--thin, 1px) solid var(--corex-carousel-dot-edge); // corex-token-allow: fallback only
+		border-radius: var(--corex-carousel-dot-radius);
+		background: var(--corex-carousel-dot-color);
+	}
+}
+
+.corex-carousel__dot[aria-current="true"]::before {
+	inline-size: var(--corex-carousel-dot-size-current);
+	border-color: var(--corex-carousel-dot-color-current);
+	background: var(--corex-carousel-dot-color-current);
+}
+
+// The script leaves out the dot of a slide the row cannot stop at.
+.corex-carousel__dot[hidden] {
+	display: none;
+}
+
+.corex-carousel__arrow:focus-visible,
+.corex-carousel__dot:focus-visible {
+	outline: var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);
+	outline-offset: var(--wp--custom--focus--offset);
+}
+
+// The arrows at the sides (FR-023a), each in a column of its own, in the middle
+// of the row's height; the dots under the row. The inset is a margin, so a theme
+// may make it negative and lay the arrows over the slides, and each arrow stands
+// at the row's side of its column, so both are as far from their edge.
+.corex-carousel--sides {
+	display: grid;
+	grid-template-columns: auto minmax(0, 1fr) auto;
+	column-gap: 0;
+
+	> * {
+		grid-column: 2;
+	}
+}
+
+:where(.corex-carousel--sides) > .corex-carousel__controls {
+
+	&,
+	> .corex-carousel__buttons {
+		display: contents;
+	}
+
+	> .corex-carousel__dots {
+		grid-column: 2;
+	}
+
+	> .corex-carousel__buttons > .corex-carousel__arrow {
+		z-index: 1;
+		grid-row: 1;
+		grid-column: 1;
+		align-self: center;
+		justify-self: end;
+		margin-inline-end: var(--corex-carousel-arrow-inset);
+	}
+
+	> .corex-carousel__buttons > .corex-carousel__arrow--next {
+		grid-column: 3;
+		justify-self: start;
+		margin-inline: var(--corex-carousel-arrow-inset) 0;
+	}
+}
+
+// What a slide lifts, it lifts over the other slides, not over an arrow.
+.corex-carousel--sides .corex-carousel__viewport {
+	isolation: isolate;
+}
+
+// On a touch screen a person swipes. One saved before its options keeps its
+// arrows (FR-023, FR-029).
+@media (hover: none) and (pointer: coarse) {
+
+	.corex-carousel__buttons > .corex-carousel__arrow {
+		display: none;
+	}
 }
 
 // Every slide fits: nothing moves, so no control is shown. The script says so of
@@ -159,51 +421,12 @@ $ring: calc(var(--wp--custom--focus--width, 2px) + var(--wp--custom--focus--offs
 	display: none;
 }
 
-.corex-carousel__arrow {
-	display: inline-flex;
-	align-items: center;
-	justify-content: center;
-	inline-size: var(--wp--preset--spacing--50);
-	block-size: var(--wp--preset--spacing--50);
-	padding: 0;
-	border: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--border);
-	border-radius: var(--wp--custom--radius--full);
-	background: var(--wp--preset--color--surface);
-	color: var(--wp--preset--color--ink);
-	font-size: var(--wp--preset--font-size--lg);
-	line-height: 1;
-	cursor: pointer;
-}
+// With scripts off no control does anything (FR-027).
+@media (scripting: none) {
 
-.corex-carousel__arrow:hover {
-	background: var(--wp--preset--color--surface-alt);
-}
-
-.corex-carousel__dots {
-	display: flex;
-	align-items: center;
-	gap: var(--wp--preset--spacing--10);
-}
-
-.corex-carousel__dot {
-	inline-size: var(--wp--preset--spacing--20);
-	block-size: var(--wp--preset--spacing--20);
-	padding: 0;
-	border: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--border);
-	border-radius: var(--wp--custom--radius--full);
-	background: transparent;
-	cursor: pointer;
-}
-
-.corex-carousel__dot[aria-current="true"] {
-	background: var(--wp--preset--color--primary);
-	border-color: var(--wp--preset--color--primary);
-}
-
-.corex-carousel__arrow:focus-visible,
-.corex-carousel__dot:focus-visible {
-	outline: var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);
-	outline-offset: var(--wp--custom--focus--offset);
+	.corex-carousel > .corex-carousel__controls {
+		display: none;
+	}
 }
 
 // A text colour chosen in the editor (spec 136, FR-008). Written on the

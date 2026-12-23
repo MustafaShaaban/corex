@@ -33,7 +33,7 @@ $slide: min(100%, var(--corex-carousel-slide-width, calc((100% + var(--corex-car
 // What a slide does with its content.
 @mixin slide {
 	min-inline-size: 0;
-	scroll-snap-align: start;
+	scroll-snap-align: var(--corex-carousel-snap, start);
 
 	// A long word or address wraps, as it does in the editor.
 	overflow-wrap: break-word;

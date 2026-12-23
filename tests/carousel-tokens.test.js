@@ -20,6 +20,24 @@ const withoutComments = ( css ) =>
 const APPROVED = {
 	gap: 'var(--wp--preset--spacing--40)',
 	peek: '2.5rem',
+	arrowSize: '2.75rem',
+	arrowIconSize: '1.25rem',
+	arrowColor: 'var(--wp--preset--color--ink)',
+	arrowBackground: 'var(--wp--preset--color--surface-raised)',
+	arrowBackgroundHover: 'var(--wp--preset--color--surface-alt)',
+	arrowBackgroundActive: 'var(--wp--preset--color--surface-strong)',
+	arrowBorder: '1px solid var(--wp--preset--color--border)',
+	arrowRadius: 'var(--wp--custom--radius--full)',
+	arrowInset: 'var(--wp--preset--spacing--30)',
+	dotSize: '0.5rem',
+	dotSizeCurrent: '1.25rem',
+	dotTarget: '1.5rem',
+	dotGap: '0',
+	dotColor: 'var(--wp--preset--color--border)',
+	dotColorCurrent: 'var(--wp--preset--color--accent)',
+	dotRadius: 'var(--wp--custom--radius--full)',
+	controlsGap: 'var(--wp--preset--spacing--30)',
+	controlsOffset: 'var(--wp--preset--spacing--40)',
 	tabletWidth: '782px',
 	desktopWidth: '1200px',
 };
@@ -54,21 +72,49 @@ describe( 'FR-080, FR-084, FR-087: the tokens', () => {
 		expect( tokensOf( 'theme/theme.json' ) ).toEqual( APPROVED );
 	} );
 
-	test( 'the sheet reads each on the root of a carousel with sizes, and falls back to the approved value', () => {
-		expect( SHEET ).toContain(
-			'--corex-carousel-gap: var(--wp--custom--carousel--gap, var(--wp--preset--spacing--40, 1.5rem));'
-		);
-		expect( SHEET ).toContain(
-			`--corex-carousel-peek: var(--wp--custom--carousel--peek, ${ APPROVED.peek });`
-		);
-	} );
+	/** The literal each preset of a default ends in, where a theme has none of them (FR-080, FR-087). */
+	const LAST = {
+		'--wp--preset--spacing--30': '1rem',
+		'--wp--preset--spacing--40': '1.5rem',
+		'--wp--custom--radius--full': '9999px',
+		'--wp--preset--color--ink': 'currentcolor',
+		'--wp--preset--color--border': 'currentcolor',
+		'--wp--preset--color--accent': 'currentcolor',
+		'--wp--preset--color--surface-raised': 'transparent',
+		'--wp--preset--color--surface-alt': 'transparent',
+		'--wp--preset--color--surface-strong': 'transparent',
+	};
+	const kebab = ( name ) =>
+		name.replace( /[A-Z]/g, ( letter ) => `-${ letter.toLowerCase() }` );
+
+	test.each(
+		Object.entries( APPROVED ).filter(
+			( [ name ] ) => ! name.endsWith( 'Width' )
+		)
+	)(
+		'the sheet reads %s on the root of a new carousel, and falls back to the approved value and then to a literal',
+		( name, value ) => {
+			const fallback = value.replace(
+				/var\((--[\w-]+)\)/,
+				( _call, preset ) => `var(${ preset }, ${ LAST[ preset ] })`
+			);
+
+			expect( SHEET ).toContain(
+				`--corex-carousel-${ kebab(
+					name
+				) }: var(--wp--custom--carousel--${ kebab(
+					name
+				) }, ${ fallback });`
+			);
+		}
+	);
 
 	test( 'PHP falls back to the widths the sheet is written with', () => {
 		const php = read( 'addons/corex-ui/src/Blocks/CarouselWidthStyle.php' );
 
 		expect( php ).toContain( `TABLET = '${ APPROVED.tabletWidth }';` );
 		expect( php ).toContain( `DESKTOP = '${ APPROVED.desktopWidth }';` );
-		expect( WIDTHS.match( /\d+px/g ) ).toEqual( [
+		expect( WIDTHS.match( /[1-9]\d*px/g ) ).toEqual( [
 			APPROVED.tabletWidth,
 			APPROVED.tabletWidth,
 			APPROVED.desktopWidth,
