@@ -25,7 +25,7 @@
 			);
 		}
 
-		const viewport = root.querySelector( '.corex-carousel__viewport' );
+		const viewport = own( '.corex-carousel__viewport' )[ 0 ];
 		const slides = own( '.corex-carousel__slide' );
 		if ( ! viewport || ! slides.length ) {
 			return;
@@ -83,6 +83,30 @@
 				);
 			}
 		);
+
+		// Bring a slide that takes the focus into view, by the shortest way. A browser does so itself, but
+		// WordPress's larger view of an image hands the focus back and asks it not to, and the row may have
+		// moved, or the visitor gone on to another image, since it opened (spec 149, FR-012).
+		viewport.addEventListener( 'focusin', function ( event ) {
+			const slide = slides.find( function ( one ) {
+				return one.contains( event.target );
+			} );
+			if ( ! slide ) {
+				return;
+			}
+			const box = slide.getBoundingClientRect();
+			const row = viewport.getBoundingClientRect();
+			const distance =
+				box.right > row.right
+					? box.right - row.right
+					: Math.min( 0, box.left - row.left );
+			if ( Math.abs( distance ) >= 1 ) {
+				viewport.scrollTo( {
+					left: viewport.scrollLeft + distance,
+					behavior: behavior(),
+				} );
+			}
+		} );
 
 		own( '[data-corex-carousel-prev]' ).forEach( function ( btn ) {
 			btn.addEventListener( 'click', function () {

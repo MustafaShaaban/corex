@@ -19,6 +19,7 @@ use Corex\Support\Config\ConfigInterface;
 use Corex\Ui\Blocks\AccordionGroups;
 use Corex\Ui\Blocks\AccordionViewScript;
 use Corex\Ui\Blocks\BlockStyles;
+use Corex\Ui\Blocks\CarouselSources;
 use Corex\Ui\Blocks\CountUp;
 use Corex\Ui\Blocks\HeroPriority;
 use Corex\Ui\Blocks\HeroVideo;
@@ -55,6 +56,9 @@ final class UiServiceProvider extends ServiceProvider
         // One record per request of the tab fragments printed, so each panel's id is unique (spec 136, FR-033).
         $this->container->singleton(TabFragments::class);
         $this->container->singleton(TabsViewScript::class);
+
+        // It knows the galleries being drawn that are a carousel's slides (spec 149, FR-011).
+        $this->container->singleton(CarouselSources::class);
 
         // One turn per page: the first hero with a picture loads it with the page (spec 136, FR-053).
         $this->container->singleton(HeroPriority::class);
@@ -135,6 +139,9 @@ final class UiServiceProvider extends ServiceProvider
 
         // Tabs saved in the old shape load no script, as before (spec 136, FR-039).
         $this->container->make(TabsViewScript::class)->register();
+
+        // A carousel's slides may be the records of a Query Loop or the images of a Gallery (spec 149, FR-010).
+        $this->container->make(CarouselSources::class)->register();
 
         // `corex/posts` is retired: the Query Loop in its place keeps its look (spec 149, FR-007).
         $this->container->make(QueryLoopStyles::class)->add('corex-posts', 'corex/posts');

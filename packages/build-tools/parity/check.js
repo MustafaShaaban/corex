@@ -87,16 +87,51 @@ function fixtureProblems( name, fixture, metadata = {} ) {
 }
 
 /**
+ * What a `parity.json` compares: the fixture itself, and one more for each entry of its `also`, which
+ * says only what differs from it (a carousel of records, beside one of slides).
+ *
+ * @param {string} name    The block's name.
+ * @param {Object} fixture The block's `parity.json`.
+ * @return {Array<[string, Object]>} Each fixture, with the name it goes by in a message.
+ */
+function fixturesOf( name, fixture ) {
+	const { also = [], ...first } = fixture;
+
+	return [
+		[ name, first ],
+		...also.map( ( { case: difference, ...changes } ) => [
+			`${ name } (${ difference })`,
+			{ ...first, ...changes },
+		] ),
+	];
+}
+
+/**
  * @param {string} folder A block folder, holding its `block.json` and its `parity.json`.
- * @return {string} Empty when the editor draws the fixture's tree; otherwise what differs: the
+ * @return {string} Empty when the editor draws the tree of each fixture; otherwise what differs: the
  *                  block, both trees as outlines and the editor's markup.
  */
 function editorParityProblem( folder ) {
 	const read = ( file ) =>
 		JSON.parse( fs.readFileSync( path.join( folder, file ), 'utf8' ) );
 	const metadata = read( 'block.json' );
-	const fixture = read( 'parity.json' );
-	const { name } = metadata;
+
+	return fixturesOf( metadata.name, read( 'parity.json' ) )
+		.map( ( [ name, fixture ] ) =>
+			fixtureParityProblem( folder, metadata, name, fixture )
+		)
+		.filter( Boolean )
+		.join( '\n' );
+}
+
+/**
+ * @param {string} folder   The block's folder.
+ * @param {Object} metadata Its `block.json`.
+ * @param {string} name     What a message calls the fixture.
+ * @param {Object} fixture  What to draw, and its tree.
+ * @return {string} As `editorParityProblem()`, for one fixture.
+ */
+function fixtureParityProblem( folder, metadata, name, fixture ) {
 	const needs = fixture.needs || [];
 
 	const problems = fixtureProblems( name, fixture, metadata );
@@ -116,7 +151,7 @@ function editorParityProblem( folder ) {
 		return `${ name }: block.json names no editorScript file`;
 	}
 	scripts.forEach( ( script ) => require( script ) );
-	const settings = registeredBlock( name );
+	const settings = registeredBlock( metadata.name );
 	if ( ! settings || typeof settings.edit !== 'function' ) {
 		return `${ name }: its editor script registered no edit for the block`;
 	}
@@ -124,6 +159,7 @@ function editorParityProblem( folder ) {
 	const markup = renderEdit( settings.edit, {
 		metadata,
 		attributes: fixture.attributes || {},
+		innerBlocks: fixture.innerBlocks,
 		// The block context a parent gives a child block (`corex/accordionHeadingLevel`), and a
 		// current post when the page needs one.
 		context: {

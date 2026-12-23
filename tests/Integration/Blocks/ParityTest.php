@@ -47,9 +47,10 @@ function parityTestUnknownNeeds(array $needs): array
 }
 
 /**
- * Every fixture, keyed by its block's name.
+ * Every fixture: its block's folder and what to draw. One `parity.json` gives itself, and one more for each entry of its
+ * `also`, which says only what differs. The twin of `fixturesOf()` in `@corex/build-tools/parity`.
  *
- * @return array<string,array{0:string}>
+ * @return array<string,array{0:string,1:array<string,mixed>}> keyed by the block's name, and by what differs
  */
 function parityTestFixtures(): array
 {
@@ -57,14 +58,22 @@ function parityTestFixtures(): array
     $fixtures = [];
     foreach (BlockFiles::find([$root . '/plugins', $root . '/addons'], 'parity.json') as $file) {
         $metadata = json_decode((string) file_get_contents(dirname($file) . '/block.json'), true);
-        $fixtures[(string) ($metadata['name'] ?? $file)] = [$file];
+        $name = (string) ($metadata['name'] ?? $file);
+        $fixture = (array) json_decode((string) file_get_contents($file), true);
+        $also = $fixture['also'] ?? [];
+        unset($fixture['also']);
+        $fixtures[$name] = [$file, $fixture];
+        foreach ($also as $changes) {
+            $fixtures["{$name} ({$changes['case']})"] = [$file, $changes + $fixture];
+        }
     }
 
     return $fixtures;
 }
 
 /**
- * A fixture's `innerBlocks` as parsed blocks: each `{name, attributes, innerHTML, innerBlocks}`.
+ * A fixture's `innerBlocks` as parsed blocks: each `{name, attributes, innerHTML, innerContent, innerBlocks}`, whose
+ * `innerContent` is needed only where the block saves an element around its own children.
  *
  * @param mixed $blocks
  * @return list<array<string,mixed>>
@@ -80,7 +89,7 @@ function parityTestParsedBlocks(mixed $blocks): array
             'attrs' => is_array($block['attributes'] ?? null) ? $block['attributes'] : [],
             'innerBlocks' => $inner,
             'innerHTML' => $html,
-            'innerContent' => $inner === [] ? [$html] : array_fill(0, count($inner), null),
+            'innerContent' => $block['innerContent'] ?? ($inner === [] ? [$html] : array_fill(0, count($inner), null)),
         ];
     }
 
@@ -140,8 +149,7 @@ it('FR-012: finds the framework fixtures by search', function () {
     expect(parityTestFixtures())->not->toBe([]);
 });
 
-it('FR-012: draws the tree of its parity.json on the page', function (string $file) {
-    $fixture = json_decode((string) file_get_contents($file), true);
+it('FR-012: draws the tree of its parity.json on the page', function (string $file, array $fixture) {
     $metadata = json_decode((string) file_get_contents(dirname($file) . '/block.json'), true);
     $name = (string) $metadata['name'];
     $needs = is_array($fixture['needs'] ?? null) ? $fixture['needs'] : [];
