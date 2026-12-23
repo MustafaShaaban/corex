@@ -1,5 +1,5 @@
 /**
- * Jest: the accordion item's editor (spec 136 slices 5 and 10a, User Story 4; FR-030, FR-032, FR-041).
+ * Jest: the accordion item's editor (spec 136 slices 5 and 10, User Story 4; FR-030, FR-032, FR-041, FR-043).
  *
  * An item exists only inside an accordion. Its question is typed in place, in the `summary`, as a
  * heading of the accordion's level or as plain text; its answer holds any blocks. The item is
@@ -12,6 +12,7 @@ const RichTextMock = () => null;
 const InnerBlocksContent = () => null;
 const ToggleControlMock = () => null;
 const innerBlocksOptions = [];
+const mockLibrary = { url: undefined, isGone: false };
 
 jest.mock( '@wordpress/blocks', () => ( { registerBlockType: jest.fn() } ), {
 	virtual: true,
@@ -48,6 +49,12 @@ jest.mock( '@wordpress/i18n', () => ( { __: ( s ) => s } ), {
 	virtual: true,
 } );
 
+// The panel, and what it reads of the library, have their own test: `picture.test.js`.
+jest.mock( './picture', () => ( {
+	PicturePanel: () => null,
+	useLibraryPicture: ( { url } ) => ( { url, ...mockLibrary } ),
+} ) );
+
 const { registerBlockType } = require( '@wordpress/blocks' );
 require( './index.js' );
 
@@ -73,11 +80,13 @@ const [ name, config ] = registerBlockType.mock.calls[ 0 ];
 function draw( {
 	question = 'What is CoreX?',
 	openByDefault = false,
+	picture = {},
+	pictureAlt = '',
 	context = {},
 } = {} ) {
 	const setAttributes = jest.fn();
 	const element = config.edit( {
-		attributes: { question, openByDefault },
+		attributes: { question, openByDefault, picture, pictureAlt },
 		setAttributes,
 		context,
 	} );
@@ -215,5 +224,63 @@ describe( 'FR-041: "Open when the page loads"', () => {
 			expect( details.props.open ).toBe( true );
 		} );
 		expect( toggle().help ).toContain( 'on the page, not here' );
+	} );
+} );
+
+describe( 'FR-043: the picture beside the question', () => {
+	const PICTURE = { id: 7, url: 'https://example.test/a.jpg' };
+	const summaryOf = ( options ) =>
+		collect( draw( options ).element, byType( 'summary' ) )[ 0 ];
+	const partsOf = ( options ) =>
+		summaryOf( options ).props.children.filter( Boolean );
+
+	beforeEach( () => {
+		delete mockLibrary.url;
+		mockLibrary.isGone = false;
+	} );
+
+	test( 'none by default: the question is the first thing in the summary', () => {
+		expect( metadata.attributes ).toMatchObject( {
+			picture: { type: 'object', default: {} },
+			pictureAlt: { type: 'string', default: '' },
+		} );
+		expect( partsOf()[ 0 ].type ).toBe( RichTextMock );
+	} );
+
+	test( 'is drawn as on the page: first in the summary, outside the question, decoration unless described', () => {
+		const [ picture, question ] = partsOf( { picture: PICTURE } );
+
+		expect( picture.type ).toBe( 'img' );
+		expect( picture.props ).toEqual( {
+			className: 'corex-accordion__picture',
+			src: PICTURE.url,
+			alt: '',
+		} );
+		expect( question.type ).toBe( RichTextMock );
+		expect(
+			partsOf( { picture: PICTURE, pictureAlt: 'A view' } )[ 0 ].props.alt
+		).toBe( 'A view' );
+	} );
+
+	test( 'shows the picture the library has now, and none when it was deleted there', () => {
+		mockLibrary.url = 'https://example.test/a-edited.jpg';
+		expect( partsOf( { picture: PICTURE } )[ 0 ].props.src ).toBe(
+			mockLibrary.url
+		);
+
+		mockLibrary.isGone = true;
+		expect( partsOf( { picture: PICTURE } )[ 0 ].type ).toBe(
+			RichTextMock
+		);
+	} );
+
+	test( 'the panel sets it on the item', () => {
+		const { PicturePanel } = require( './picture' );
+		mockLibrary.isGone = true;
+		const { element, setAttributes } = draw( { picture: PICTURE } );
+		const [ { props } ] = collect( element, byType( PicturePanel ) );
+
+		expect( props.attributes.picture ).toBe( PICTURE );
+		expect( props ).toMatchObject( { setAttributes, isGone: true } );
 	} );
 } );

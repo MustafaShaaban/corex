@@ -2,15 +2,33 @@
   "generated_at": "source-controlled",
   "authority": "theme/theme.json",
   "summary": {
-    "definitions": 115,
-    "consumer_records": 1602,
-    "retained": 94,
+    "definitions": 118,
+    "consumer_records": 1613,
+    "retained": 97,
     "added": 10,
     "aliased": 11,
     "migration_batches": 4,
     "deprecated": 0
   },
   "retained": [
+    {
+      "id": "accordion.pictureGap",
+      "generated_property": "--wp--custom--accordion--picture-gap",
+      "source_path": "theme/theme.json#settings.custom.accordion.pictureGap",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "accordion.pictureRadius",
+      "generated_property": "--wp--custom--accordion--picture-radius",
+      "source_path": "theme/theme.json#settings.custom.accordion.pictureRadius",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "accordion.pictureSize",
+      "generated_property": "--wp--custom--accordion--picture-size",
+      "source_path": "theme/theme.json#settings.custom.accordion.pictureSize",
+      "status": "retained-pending-contract-tests"
+    },
     {
       "id": "color.accent",
       "generated_property": "--wp--preset--color--accent",

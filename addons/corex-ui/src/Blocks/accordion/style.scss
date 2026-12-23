@@ -9,6 +9,16 @@
 // The accordion and its items (spec 136, FR-030 to FR-032): the kit's
 // Accordion. The items' sheet is this one: an item exists only inside an
 // accordion, so this loads wherever an item is drawn, page and editor.
+
+// The picture beside a question (FR-043, design D-4). Each value is the theme's
+// token, or its default in a theme without one. A class or a block style of the
+// accordion can set the property itself. `AccordionPicture` has the size too.
+:where(.corex-accordion) {
+	--corex-accordion-picture-size: var(--wp--custom--accordion--picture-size, 3rem); /* corex-token-allow: fallback only */
+	--corex-accordion-picture-radius: var(--wp--custom--accordion--picture-radius, var(--wp--custom--radius--sm, 0.375rem)); /* corex-token-allow: fallback only */
+	--corex-accordion-picture-gap: var(--wp--custom--accordion--picture-gap, var(--wp--preset--spacing--30, 1rem)); /* corex-token-allow: fallback only */
+}
+
 .corex-accordion {
 	display: flex;
 	flex-direction: column;
@@ -50,6 +60,35 @@
 		line-height: inherit;
 		letter-spacing: inherit;
 		color: inherit;
+	}
+
+	// The picture: a square, filled by the middle of the picture, whose place is
+	// kept while it loads. Its gap takes in the line's own. Where the line would
+	// leave the words less than four letters, as with text at 200% on a phone, the
+	// gap fills it, so the question and its chevron go under the picture together
+	// (WCAG 1.4.4). The sum is a switch: the chevron's width and those letters.
+	&__picture {
+		flex: none;
+		inline-size: var(--corex-accordion-picture-size);
+		block-size: var(--corex-accordion-picture-size);
+		--corex-accordion-picture-apart: calc(var(--corex-accordion-picture-gap) - var(--wp--preset--spacing--20, 0px)); /* corex-token-allow: fallback only */
+		--corex-accordion-line-needs: calc(var(--corex-accordion-picture-size) + var(--corex-accordion-picture-gap) + var(--wp--preset--spacing--20, 0px) + 5.25em); /* corex-token-allow: the chevron and the least the words are given */
+
+		margin-inline-end: clamp(var(--corex-accordion-picture-apart), (var(--corex-accordion-line-needs) - 100%) * 999, 100% - var(--corex-accordion-picture-size));
+		border-radius: var(--corex-accordion-picture-radius);
+		object-fit: cover;
+	}
+
+	// Beside a picture the question takes the rest of the line, up to the
+	// chevron, and a word longer than that is broken.
+	&__summary:has(> &__picture) {
+		flex-wrap: wrap;
+	}
+
+	&__picture + &__question {
+		flex: 1 1 1px; /* corex-token-allow: more than no room, so it leaves a line that is full */
+		min-inline-size: 0;
+		overflow-wrap: anywhere;
 	}
 
 	// The kit's chevron points down. Closed, it is turned to point forward,

@@ -20,11 +20,11 @@ use Corex\Ui\Blocks\AccordionGroups;
 use Corex\Ui\Blocks\AccordionViewScript;
 use Corex\Ui\Blocks\BlockStyles;
 use Corex\Ui\Blocks\CountUp;
-use Corex\Ui\Blocks\HeroImage;
 use Corex\Ui\Blocks\HeroPriority;
 use Corex\Ui\Blocks\HeroVideo;
 use Corex\Ui\Blocks\MegaMenuArea;
 use Corex\Ui\Blocks\MegaMenuPanels;
+use Corex\Ui\Blocks\OwnSizes;
 use Corex\Ui\Blocks\PostsProvider;
 use Corex\Ui\Blocks\TabFragments;
 use Corex\Ui\Blocks\TabsViewScript;
@@ -119,7 +119,9 @@ final class UiServiceProvider extends ServiceProvider
 
         // Every page, and every entry of a REST answer, has a first hero (spec 136, FR-053).
         $this->container->make(HeroPriority::class)->register();
-        $this->container->make(HeroImage::class)->register();
+
+        // The pictures CoreX crops keep the sizes it wrote for them (spec 136, FR-043, FR-052).
+        $this->container->make(OwnSizes::class)->register();
 
         // Before the blocks are registered: only a hero with a video loads its script (spec 136, FR-056).
         $this->container->make(HeroVideo::class)->register();

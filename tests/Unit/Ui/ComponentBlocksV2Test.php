@@ -17,6 +17,7 @@ use Corex\Ui\Blocks\HeroPriority;
 use Corex\Ui\Blocks\HeroRenderer;
 use Corex\Ui\Blocks\HeroVideo;
 use Corex\Ui\Blocks\InnerContent;
+use Corex\Ui\Blocks\OwnSizes;
 use Corex\Ui\Blocks\TabsRenderer;
 use Corex\Ui\Blocks\TeamRenderer;
 use Brain\Monkey\Functions;
@@ -29,7 +30,7 @@ beforeEach(function () {
     Functions\when('esc_url_raw')->returnArg();
     Functions\when('wp_high_priority_element_flag')->justReturn(false);
     Functions\when('wp_unique_id')->alias(fn (string $prefix = '') => $prefix . '1');
-    $this->hero = new HeroRenderer(new HeroImage(new HeroPriority()), new InnerContent(), new BlockStyles('', ''), new HeroVideo());
+    $this->hero = new HeroRenderer(new HeroImage(new HeroPriority(), new OwnSizes()), new InnerContent(), new BlockStyles('', ''), new HeroVideo());
 });
 
 $block = (object) [];

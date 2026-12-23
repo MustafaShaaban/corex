@@ -118,6 +118,16 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   loads only on a page that has such an accordion; with scripts off one item starts open and a visitor can close it. A
   link or a search that opens another answer still does. Both settings are off by default, and an accordion without them
   prints the same bytes as before. The new words have a first Arabic draft, waiting for review.
+- **An accordion item can show a picture beside its question** (spec 136 slice 10b, gap G-056, US-BLK-02; FR-043,
+  FR-044; design D-4; DECISIONS #766, #769, #831). `corex/accordion-item` has a "Picture" panel: one picture of the
+  media library, chosen, replaced or removed, and a description, empty by default, so a screen reader passes over the
+  picture. The page shows it at the start of the question, closed and open, as a 48px square with 6px corners, cut from
+  the middle, 16px before the words; the whole line still opens the item. WordPress prints it from its attachment, lazy,
+  with its size and a `sizes` that follows the theme, so nothing moves as it arrives and no large file is sent. A picture
+  deleted from the library prints nothing, and the panel says so. The size, the corners and the space are new tokens,
+  `settings.custom.accordion.pictureSize`, `pictureRadius` and `pictureGap`, each with a fallback for a theme without them;
+  a theme can hide the picture on an open item by style alone (`addons/corex-ui/README.md`). An item with no picture
+  prints the same bytes and looks the same. The new words have a first Arabic draft, waiting for review.
 - **Tabs hold any blocks and behave as tabs** (spec 136 slice 6a, gap G-004, US-BLK-01; FR-033, FR-034, FR-039;
   DECISIONS #675, #748). `corex/tabs` holds a new child block, `corex/tab` ("Corex Tab"): a label typed in place and
   a panel that holds any blocks (cards, a pricing group, a table, a form, an accordion); tabs are added, moved and
@@ -708,6 +718,12 @@ brought back (DECISIONS #793 and #794).
     - **Perego** has corex-ui active: nothing changes. Both settings start off, where the page prints the same markup and
       loads no script. An accordion saved in the old shape offers them once it is opened in the editor, which turns it
       into accordion items.
+    - **Mizzey** is not on this line.
+  - **Spec 136 slice 10b (G-056).** No upgrade step, and no stored data changes.
+    - **Muva** runs no corex-ui block: nothing changes.
+    - **Perego** has corex-ui active: nothing changes. An item has no picture until an editor adds one, and without one the
+      page prints the same markup. An accordion saved in the old shape offers it once it is opened in the editor. Its own
+      theme can set the three tokens, or leave them out: each has a fallback.
     - **Mizzey** is not on this line.
   - **Spec 136 slice 6a (G-004).** No upgrade step, and no stored data changes until an editor presses Convert.
     - **Muva** and **Perego** have tabs saved in the old shape where they use the block (Perego has corex-ui
