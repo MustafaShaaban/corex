@@ -461,12 +461,26 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 			browser,
 			baseURL,
 		} ) => {
-			const { context, page } = await visit( browser, {
-				url: made[ language ].link,
-				cookies: baseURL,
-				arabic: language === 'ar',
-				more: { viewport },
-			} );
+			const { context, page } = await visit(
+				browser,
+				{
+					url: made[ language ].link,
+					cookies: baseURL,
+					arabic: language === 'ar',
+					more: { viewport },
+				},
+				// The script reads the lines as it starts, when a machine's own wide font can still stand in for the
+				// theme's: there the two columns' value takes two lines, and rightly does not count.
+				( opened ) =>
+					opened.addInitScript( () =>
+						document.addEventListener( 'readystatechange', () => {
+							const sheet = document.createElement( 'style' );
+							sheet.textContent =
+								'.cu149-two .corex-stat__value { white-space: nowrap; }';
+							document.head.append( sheet );
+						} )
+					)
+			);
 			await page.evaluate( () => document.fonts.ready );
 			let isWider = false;
 			for ( const [ scope, count ] of [

@@ -103,7 +103,7 @@ its decimals, its grouping and its digits. The value may hold markup, but the nu
 Anything else is shown as written: `Over 120 projects`, `24/7`, `2024-2026`, `007`, `#1`, `EGP 5M`, a zero. So is a point
 or a comma before exactly three digits where the page's language does not group thousands with it: `1.300` counts to a thousand
 and more on a German page, and does not count on an English one. A value that takes two lines, or whose text is drawn by a
-gradient, does not count either. Four figures side by side at the content width can wrap a longer value: give them a wide row.
+gradient, does not count either; its lines are read as the page opens, in the font it has then. Four figures side by side at the content width can wrap a longer value: give them a wide row.
 
 **What a visitor gets:** the value at once, with no count, for a figure in view as the page opens, under reduced motion,
 with scripts off and in print. The value never leaves the page's text, so a screen reader, a copy and a search find it
