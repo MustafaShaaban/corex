@@ -25299,3 +25299,23 @@ come back with every update. A flag on `make:site` that deletes them: one docume
 - **That Escape is not taken** (no `preventDefault`), so a dialog over the panel closes on the same press.
 
 *Not chosen.* Moving the focus to the menu's button: the person is working elsewhere.
+
+## #827 -- Spec 149 slice 5: how a figure counts up
+
+**Date:** 2026-12-23. **Spec:** 149, slice 5 (FR-040 to FR-046), part of gap G-012, on the drawing 149-D3.
+
+- **The final value never leaves the page.** A running number stands over it, in a shadow tree and hidden from a screen
+  reader, and is taken away at the end. A copy, a search and a screen reader get the value at any moment, and nothing around
+  it moves.
+- **One script for CoreX's blocks and a site's own,** by two public names: the handle `corex-count-up` and the attribute
+  `data-corex-count-up`. `corex/stat` prints the attribute only with "Count up" on; it is off by default.
+- **Only what is clearly one number counts,** with a sign beside it or a unit of at most three letters after it. A point or a comma
+  before exactly three digits is read by the page's language, and is unclear where that language does not group with it. A
+  wrong number is worse than no motion.
+- **A figure waits at zero only while nobody sees it.** One in view as the page opens shows its value and does not count, and one that stays
+  less than half in view for the time of a count gets its value.
+- **A count takes 4.5 seconds at most, whatever a theme sets:** past five, WCAG 2.2.2 asks for a Pause button. `0s` turns every
+  count off.
+
+*Not chosen.* Changing the page's own text, which a screen reader and a copy would get. A currency code, as in "EGP 5M": it cannot be
+told from a word, as in "TOP 10". A value on two lines, or one drawn by a gradient: one running number cannot cover it.
