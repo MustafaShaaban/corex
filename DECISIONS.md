@@ -25334,7 +25334,8 @@ would contradict it.
 
 ## #828 -- Spec 149 slice 5: how a figure counts up
 
-**Date:** 2026-12-23. **Spec:** 149, slice 5 (FR-040 to FR-046), part of gap G-012, on the drawing 149-D3.
+**Date:** 2026-12-23. **Spec:** 149, slice 5 (FR-040 to FR-046), part of gap G-012, on the drawing 149-D3. **Amended by #837:** a value
+drawn by a gradient counts, and a running number takes the value's own digits.
 
 - **The final value never leaves the page.** A running number stands over it, in a shadow tree and hidden from a screen
   reader, and is taken away at the end. A copy, a search and a screen reader get the value at any moment, and nothing around
@@ -25578,3 +25579,22 @@ first takes room and the row of tabs keeps its own; with scripts off every panel
 *Not chosen.* New markup from PHP: it breaks FR-047, and a panel hidden in the markup stays hidden where the script fails. Hiding by an inline script: a
 content policy that refuses it would leave the jump for every tab, not only for those the address names. Size containment, to measure the row: it can lose
 the tabs. An animation on each part: some of its rules stayed after the wait, and a resize started it again.
+
+## #837 -- A value drawn by a gradient counts up in its colour
+
+**Date:** 2026-12-23. **Spec:** 149, FR-042a and FR-042b. Closes gap G-080. The owner asked for it. Amends #828.
+
+- **A value with a see-through text fill and a visible `color` counts in that `color`,** and has its gradient again at the end.
+- **The gradient is away while the figure is covered,** at zero too. Chromium cuts a background out with the value even at
+  `opacity: 0`, so the final number would stand behind the running one.
+- **A mark on the element and one rule for it in an adopted sheet do this,** so the page's `style` attributes are never touched, and a theme's
+  `!important` outside a cascade layer loses to it. The page is read again after: where another rule wins, or the browser has no adopted
+  sheets, that figure stands at its value and the others count. Transitions the theme has for those properties are ended, so neither change shows on the way.
+- **The figure stands at its value where its `color` is see-through too** (alpha 0.1 or less), or where the gradient also draws words beside it: those would
+  lose it with the figure. Without a gradient nothing changes: a faint colour counts as it did, and only a number with no colour at all stands.
+- **What was taken away is kept by figure,** so a site that moves or replaces one while it counts gets its gradient back.
+- **Every running number takes the digits of its value.** Digits of one width made the number jump narrower as the count ended. `corex/stat`
+  sets such digits on the value itself, and keeps them.
+
+*Not chosen.* Inline styles: putting back exactly what a site had is easy to get wrong. Colouring the other words of the gradient too: more of the page
+would change than the figure that counts.

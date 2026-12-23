@@ -149,8 +149,16 @@ it is.
 its decimals, its grouping and its digits. The value may hold markup, but the number itself has to be in one piece: `<strong>120</strong>+` counts.
 Anything else is shown as written: `Over 120 projects`, `24/7`, `2024-2026`, `007`, `#1`, `EGP 5M`, a zero. So is a point
 or a comma before exactly three digits where the page's language does not group thousands with it: `1.300` counts to a thousand
-and more on a German page, and does not count on an English one. A value that takes two lines, or whose text is drawn by a
-gradient, does not count either; its lines are read as the page opens, in the font it has then. Four figures side by side at the content width can wrap a longer value: give them a wide row.
+and more on a German page, and does not count on an English one. A value that takes two lines does not count
+either; its lines are read as the page opens, in the font it has then. Four figures side by side at the content width can wrap a longer value: give them a wide row.
+
+**A value drawn by a gradient** (`background-clip: text` with `-webkit-text-fill-color: transparent`) counts in its own `color`, and
+has its gradient again as the count ends. So give it a `color` you want to see: with `color: transparent`, or a colour that covers a tenth or less, it stands at its value. The
+gradient is away while the figure waits at zero and while it counts, because a browser can cut it out with the final value even when that
+is see-through. A border and any background that is not cut out by the text stay, and a theme's `transition: all` does not
+show on the way. Put the gradient on the element with the attribute, inside it, or around it with nothing else in it: where one gradient draws other words
+too, as in a whole sentence, those would lose it with the figure, so the figure stands at its value. So does one whose gradient cannot be taken away: it is `!important` in
+the element's `style` or in a cascade layer (`@layer`) of the theme's, or the browser is Safari before 16.4. The other figures of the page count.
 
 **Also when the page opens.** A figure on screen as the page opens stands at its value, and does not count. "Also when the page
 opens" (`countUpAlways`, shown while "Count up" is on, off by default) makes such a figure of `corex/stat` count too. In a block
@@ -173,9 +181,9 @@ of your own the attribute takes one word for it, `always`; any other word is as 
 
 **What a visitor gets:** the value at once, with no count, for a figure in view as the page opens (without `always`), under
 reduced motion, with scripts off and in print. The value never leaves the page's text, so a screen reader, a copy and a search find it
-during the count, and nothing around the figure moves. Give a figure of your own `font-variant-numeric: tabular-nums`, so
-that its digits do not change width as the count ends; `corex/stat` has it. A font without such digits still moves nothing
-around the figure, but the running number changes width and can be wider than the value. It then grows as its text would by
+during the count, and nothing around the figure moves. The number counts in the value's own digits. With
+`font-variant-numeric: tabular-nums` they have one width, so the number stands still as it counts; `corex/stat` has it, and a figure of your own can. Without it, or
+in a font with no such digits, nothing around the figure moves either, but the running number changes width and can be wider than the value. It then grows as its text would by
 itself: a centred one by half at each side, another from the side it is aligned to. The theme's Arabic face has no such
 digits for Arabic-Indic: at 64px `٥٠٬٠٠٠+` is 162px wide and its widest running number 234px, so 36px past the value at each
 side. Near the edge of the page, or of a box that clips, the number moves aside, and it does not make the page scroll
