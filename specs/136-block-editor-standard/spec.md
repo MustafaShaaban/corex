@@ -468,7 +468,8 @@ network log shows no request for the video; the LCP entry is the poster.
 - **FR-043**: An accordion item MUST offer one picture from the media library, shown in its `<summary>` at the start of
   the line, outside the question's heading, closed and open.
   - It is printed by WordPress's own image function, with its size, `srcset` and loading attributes, so nothing moves
-    when it arrives. A picture deleted from the library prints nothing.
+    when it arrives. A picture deleted from the library prints nothing. Where the number saved is now another file, as in
+    content imported from another site, the picture chosen is printed from its saved address.
   - It is decoration by default (an empty `alt`), because words in a `<summary>` become part of the question's name.
     The item has a field for a description, whose help says when to fill it.
   - Its size, radius and gap are the tokens `settings.custom.accordion.pictureSize`, `pictureRadius` and `pictureGap`,

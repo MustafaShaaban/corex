@@ -25387,3 +25387,40 @@ told from a word, as in "TOP 10". A value on two lines, or one drawn by a gradie
   (spec 106, not built), and a test email with its last result, which Email Studio has. The card links there.
 
 *Not chosen.* New keys for the renamed pages, with redirects: every bookmark, guide and client link would depend on them.
+
+---
+
+## #830 -- Spec 136 slice 10a: an accordion item open with the page, and an accordion that always keeps one open
+
+**Date:** 2026-12-23. **Spec:** 136, slice 10a (FR-041, FR-042, FR-044), part of gap G-056. #827 to #829 belong to other open work.
+
+- **The accordion settles which item is open, from what its items printed.** An item does not know what the others ask, and one
+  with no question prints nothing, so it never counts. Where one opens at a time, the first that asks opens.
+- **The script refuses only a press.** Enter and Space reach a question as a click. A link to something inside a closed answer, a
+  search in the page and a site's own script open and close items as before, and the item open afterwards is the one held. A
+  site's script that closes the last one is respected, not undone.
+- **The script is taken off the block type and loaded for each accordion that has the setting on.** WordPress would load it for every accordion.
+- **The settings are `openByDefault` on the item and `keepOneOpen` on the accordion,** both off.
+
+*Not chosen.* Opening an item again when something other than a press closed it: a site's script and CoreX's would work
+against each other.
+
+## #831 -- Spec 136 slice 10b: a picture beside an accordion item's question
+
+**Date:** 2026-12-23. **Spec:** 136, slice 10b (FR-043, FR-044), on the drawing D-4 (#766). Closes gap G-056 with #830.
+
+- **`picture` (`{id, url}`) and `pictureAlt` are two attributes,** so undoing the words keeps the picture. The library's own alt
+  text is not copied: words in a `<summary>` become part of the question's name.
+- **WordPress prints the medium size, by id.** `sizes` follows the token `pictureSize`, or is `3rem` where a browser could not
+  read the token there (a percentage, a container unit, a custom property).
+- **The number saved is trusted only for the file that was chosen,** compared by its folders and its name without WordPress's own
+  endings. Imported content has the other site's numbers: there the picture is printed from its saved address, as the hero does.
+- **`OwnSizes`, taken out of the hero's code, keeps the `sizes` a block wrote for a picture it crops.** WordPress's `auto` would ask for
+  too small a file.
+- **Where the line would leave the words less than four letters, as with text at 200% on a phone, the question and its chevron go
+  under the picture together.** Beside it they had 26px, and each letter a line of its own (WCAG 1.4.4). The drawing does not
+  show this state. At normal text and the approved size nothing moves, measured from 320 to 1280px.
+  Decided in the session, under the owner's delegation of routine choices.
+
+*Not chosen.* Corex Media's WebP filter for this picture: it wraps the image and offers one file for every screen density. A
+picture of a fixed pixel size: the theme's sizes follow the reader's text size.

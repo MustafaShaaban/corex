@@ -20,7 +20,7 @@ defined('ABSPATH') || exit;
  *
  * It fills its box, cut to fit (`object-fit: cover`), so it is drawn wider than the box where the box is the taller
  * shape. `sizes` says how wide it is drawn, not how wide the box is: a phone would otherwise be sent a picture too
- * small for a tall hero.
+ * small for a tall hero. {@see OwnSizes} keeps it as it is written here.
  */
 final class HeroImage
 {
@@ -32,24 +32,8 @@ final class HeroImage
     private const FRAME_WIDTH = 576;
     private const SIDE_BY_SIDE_FROM = 928;
 
-    public function __construct(private readonly HeroPriority $priority)
+    public function __construct(private readonly HeroPriority $priority, private readonly OwnSizes $ownSizes)
     {
-    }
-
-    public function register(): void
-    {
-        add_filter('wp_content_img_tag', [$this, 'ownSizes']);
-    }
-
-    /**
-     * Takes out the `auto` WordPress puts before the sizes of a lazy image: a browser reads it as the width of the
-     * image's box, and the hero's is drawn wider than that.
-     *
-     * @param mixed $img the tag; what another filter made no string of is returned as it came
-     */
-    public function ownSizes(mixed $img): mixed
-    {
-        return is_string($img) && str_contains($img, 'class="corex-hero__') ? str_replace('sizes="auto, ', 'sizes="', $img) : $img;
     }
 
     /** @param mixed $image the media attribute ({id, url, alt}) */
@@ -141,7 +125,7 @@ final class HeroImage
         $width  = (int) ($meta['width'] ?? 0);
         $height = (int) ($meta['height'] ?? 0);
 
-        return (string) $this->ownSizes(wp_get_attachment_image($id, 'full', false, $attributes + [
+        return (string) $this->ownSizes->keep(wp_get_attachment_image($id, 'full', false, $attributes + [
             'sizes'    => $sizes($width > 0 && $height > 0 ? $width / $height : self::FRAME_SHAPE),
             'decoding' => 'async',
         ] + ($isFirst ? ['loading' => false, 'fetchpriority' => 'high'] : ['loading' => 'lazy'])));

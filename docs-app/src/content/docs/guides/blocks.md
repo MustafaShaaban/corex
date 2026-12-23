@@ -253,6 +253,25 @@ saved before it held blocks as a list of questions and answers still prints them
 accordion items the first time it is opened in the editor; one saved in the older text shape (one
 `Question | Answer` per line) prints nothing until it is opened in the editor, which migrates it.
 
+An item can be **Open when the page loads** (spec 136 slice 10a), a setting of the item, off by default. It
+works with or without scripts, and you see it on the page, not in the editor. In an accordion that opens
+one at a time, only the first item set to it opens. Such an accordion can also **Always keep one open** (off
+by default, shown once **Open one at a time** is on): the first item opens with the page unless another is set
+to, and pressing the open question leaves it open, by mouse, touch or keyboard. A screen reader hears that
+question as expanded and unavailable. This needs a small script, loaded only on a page that has such an
+accordion; without scripts one item still starts open, and a visitor can close it. The script reads the page
+once, as it loads: a visitor can also close the open item of an accordion added later. A link to something
+inside a closed answer opens that answer, as it does in any accordion. A page prints on paper as it stands:
+the open answers, and the questions of the closed ones.
+
+An item can show a **Picture** beside its question (spec 136 slice 10b), chosen from the media library in the item's
+side panel; an item has none until you add one. It is a small square at the start of the question, cut from the middle of
+the picture, and it stays when the item opens. A press on it opens the item, as anywhere on the line. Leave **Picture
+description** empty when the picture is decoration, which it is in most cases: a screen reader then passes over it. Fill it
+only when the picture says something the question does not, because the words are read as part of the question. A
+picture deleted from the media library is not shown, and the side panel says so. A theme sets its size, corners and space in
+`settings.custom.accordion` (`pictureSize`, `pictureRadius`, `pictureGap`).
+
 The tabs hold blocks too (spec 136 slice 6a). Each tab is a **Corex Tab** inside them: you type its
 label where it stands, and its panel holds any blocks, such as cards, a pricing group, a table, a form
 or an accordion. Add a tab with the tabs' appender, and move or remove one as any block. Each tab has
