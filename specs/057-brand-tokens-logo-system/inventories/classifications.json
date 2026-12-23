@@ -2,12 +2,12 @@
   "generated_at": "source-controlled",
   "authority": "theme/theme.json",
   "summary": {
-    "definitions": 112,
+    "definitions": 115,
     "consumer_records": 1592,
-    "retained": 91,
+    "retained": 94,
     "added": 10,
     "aliased": 11,
-    "migration_batches": 5,
+    "migration_batches": 4,
     "deprecated": 0
   },
   "retained": [
@@ -195,6 +195,24 @@
       "id": "control.height",
       "generated_property": "--wp--custom--control--height",
       "source_path": "theme/theme.json#settings.custom.control.height",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "countUp.duration",
+      "generated_property": "--wp--custom--count-up--duration",
+      "source_path": "theme/theme.json#settings.custom.countUp.duration",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "countUp.easing",
+      "generated_property": "--wp--custom--count-up--easing",
+      "source_path": "theme/theme.json#settings.custom.countUp.easing",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "countUp.threshold",
+      "generated_property": "--wp--custom--count-up--threshold",
+      "source_path": "theme/theme.json#settings.custom.countUp.threshold",
       "status": "retained-pending-contract-tests"
     },
     {
@@ -757,17 +775,6 @@
         "--corex-admin-touch-target",
         "--corex-admin-warning",
         "--wp--preset--font-size--small"
-      ]
-    },
-    {
-      "owner": "ui-addon",
-      "paths": [
-        "addons/corex-ui/src/Blocks/stat/style.scss"
-      ],
-      "properties": [
-        "--wp--custom--count-up--duration",
-        "--wp--custom--count-up--easing",
-        "--wp--custom--count-up--threshold"
       ]
     },
     {

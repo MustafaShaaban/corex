@@ -29,7 +29,7 @@ function Edit( { attributes, setAttributes } ) {
 						__nextHasNoMarginBottom
 						label={ __( 'Count up', 'corex' ) }
 						help={ __(
-							'The value counts from zero when a visitor scrolls to it. Only a number counts, with a sign or a short unit if you like: 120+, 99.9% or $2.5M. Anything else is shown as typed.',
+							'The value counts from zero when a visitor scrolls to it. Only a number counts, with a sign or a short unit if you like: 120+, 99.9%, or $2.5M. Anything else is shown as typed.',
 							'corex'
 						) }
 						checked={ !! countUp }

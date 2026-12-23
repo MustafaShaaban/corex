@@ -94,7 +94,11 @@ const PLACES = [
 	block(
 		'corex/accordion',
 		{},
-		block( 'corex/accordion-item', { title: 'An answer' }, stat( '130+' ) )
+		block(
+			'corex/accordion-item',
+			{ question: 'An answer' },
+			stat( '130+' )
+		)
 	),
 	block( 'corex/modal', { triggerLabel: 'Open' }, stat( '140+' ) ),
 	block(
@@ -373,10 +377,11 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 			more: { viewport },
 		} );
 		await page.addStyleTag( { content: 'html { font-size: 200%; }' } );
-		const figures = valuesOf( page, '.cu149-band' );
-		await bringIntoView( page, figures, FIRST.en );
+		// A figure with the room for its value on one line. In a wide page's four columns "120+" takes two at this size.
+		const figure = valuesOf( page, '.cu149-link' );
+		await bringIntoView( page, figure, [ '0+' ] );
 		await page.clock.runFor( DURATION / 4 );
-		const { value, number } = await figures.first().evaluate( ( one ) => {
+		const { value, number } = await figure.evaluate( ( one ) => {
 			const layer = one.querySelector( '[aria-hidden="true"]' );
 			const rect = ( element ) => {
 				const { top, bottom, left, right } =
@@ -395,11 +400,16 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 		expect( number.left ).toBeGreaterThanOrEqual( value.left - 1 );
 		expect( number.right ).toBeLessThanOrEqual( value.right + 1 );
 
-		const long = valuesOf( page, '.cu149-hard' ).first();
-		await long.scrollIntoViewIfNeeded();
-		await page.waitForTimeout( 250 );
-		await page.clock.runFor( 100 );
-		expect( await running( long ) ).toEqual( [ null ] );
+		const onTwoLines = [ valuesOf( page, '.cu149-hard' ).first() ];
+		if ( viewport === DESKTOP ) {
+			onTwoLines.push( valuesOf( page, '.cu149-band' ).first() );
+		}
+		for ( const long of onTwoLines ) {
+			await long.scrollIntoViewIfNeeded();
+			await page.waitForTimeout( 250 );
+			await page.clock.runFor( 100 );
+			expect( await running( long ) ).toEqual( [ null ] );
+		}
 		await context.close();
 	} );
 }
@@ -580,11 +590,8 @@ test( 'a figure in a tab, an answer, a dialog or a slide counts when it is reall
 		);
 	};
 	await inSlide.evaluate( ( one ) => {
-		const slide = one.closest( '.corex-carousel__slide' );
-		slide.parentElement.scrollTo( {
-			left: slide.offsetLeft - slide.parentElement.offsetLeft,
-			behavior: 'instant',
-		} );
+		const row = one.closest( '.corex-carousel__viewport' );
+		row.scrollTo( { left: row.scrollWidth, behavior: 'instant' } );
 	} );
 	expect( await isCounting( inSlide ) ).toBe( true );
 	await page.getByRole( 'tab', { name: 'Two' } ).click();

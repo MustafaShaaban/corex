@@ -221,6 +221,11 @@
             "tabs": {
                 "phoneFade": "2rem",
                 "phoneLabelMax": "75cqi"
+            },
+            "countUp": {
+                "duration": "1200ms",
+                "easing": "cubic-bezier(0.2, 0, 0, 1)",
+                "threshold": "0.5"
             }
         }
     },

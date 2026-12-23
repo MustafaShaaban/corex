@@ -115,7 +115,7 @@ category — all server-rendered, token-only, and RTL-correct:
 | `corex/posts` | Retired (see [Lists of records](#lists-of-records)): recent posts as accessible linked cards (bounded count) |
 | `corex/breadcrumbs` | An accessible breadcrumb trail |
 | `corex/copyright` | The current year + site name |
-| `corex/stat` | A single statistic — value, label, optional description |
+| `corex/stat` | A single statistic: value, label, optional description. The value can count up when a visitor scrolls to it |
 | `corex/testimonial` | A quote with attribution (`<figure>`/`<blockquote>`/`<figcaption>`) |
 | `corex/pricing` | A pricing card — plan, price, features, optional CTA |
 | `corex/accordion` | Questions that open to show their answers, each an accordion item whose answer holds any blocks; native `<details>`, no JavaScript |
@@ -176,6 +176,14 @@ directly into the block like a modern page builder (not only in the right sideba
 produces the markup from those attributes (so the editor and the front end share one source of
 truth). Rich text (bold, italic, links) is preserved safely with `wp_kses_post`. Repeatable lists
 (pricing features, team members, gallery images) are added and removed as inline rows.
+
+A **stat** can count up (spec 149): turn on **Count up** in its side panel. It is off by default. The value then counts from
+zero, in 1.2 seconds, when a visitor scrolls to it. A figure already in view when the page opens stands still, and so does
+every figure for a visitor who asks for less motion, with scripts off and in print. Only a number counts, with a sign or a
+short unit if you like: `120+`, `1,300+`, `99.9%`, `$2.5M`, `٩٩٫٩٪`. Anything else, such as "24/7" or "Over 120 projects",
+is shown as you typed it. The editor always shows the final value; look at the page to see the count. A theme sets the time,
+the easing and the share in view with the tokens `settings.custom.countUp.duration`, `easing` and `threshold`. A site's own
+block can count too: see "Figures that count up" in `addons/corex-ui/README.md`.
 
 The hero has more to set in the side panel (spec 136):
 
