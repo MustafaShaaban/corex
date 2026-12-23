@@ -25353,3 +25353,20 @@ would contradict it.
 
 *Not chosen.* Changing the page's own text, which a screen reader and a copy would get. A currency code, as in "EGP 5M": it cannot be
 told from a word, as in "TOP 10". A value on two lines, or one drawn by a gradient: one running number cannot cover it.
+
+## #833 -- A figure on screen as the page opens can count up too
+
+**Date:** 2026-12-23. **Spec:** 149, FR-041a, which amends FR-041 (#828). **Decided** by the owner, relayed by the session
+"Blackstone EIT website planning". Asked "Should Home's figures always count up, even on large screens?", and told that the final
+number may flash briefly before the count, he answered "yes for both" (the other question was a Blackstone matter).
+
+- **An option, off by default:** "Also when the page opens" on `corex/stat`, and `data-corex-count-up="always"` in a site's own block.
+- **The value is drawn before the count covers it.** Covered sooner, a figure that is the largest thing on the screen moved the
+  largest paint from 1.34 to 2.56 seconds.
+- **The script loads from the head for such a page, still deferred.** On Chrome's "Slow 4G" the value of a short page was then seen for
+  about 20ms before the count, not 320ms, and that of a long page for 0.56 seconds, not 0.72. On a fast connection it is a frame.
+- **A figure only partly on screen counts at once,** so no zero waits there.
+- **Reduced motion, print and a script that never comes** leave the value, as in #828.
+
+*Not chosen.* CSS that hides the value until the script runs: the number would be lost where the script fails. A blocking or an async
+script: no shorter on a long page.

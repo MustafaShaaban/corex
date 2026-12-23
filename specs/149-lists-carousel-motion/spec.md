@@ -446,8 +446,20 @@ left, keyboard only, with a screen reader.
 - **FR-040**: `corex/stat` MUST offer "Count up", off by default.
 - **FR-041**: The page MUST carry the final value as text. The script MUST count from zero to it once, when the
   figure first comes into view, over the duration and easing of the approved design, from tokens. A figure in view
-  when the script starts MUST be shown at its final value, not counted (as reveal). The count MUST last under 5
-  seconds (WCAG 2.2.2).
+  when the script starts MUST be shown at its final value, not counted (as reveal), except as FR-041a says. The count
+  MUST last under 5 seconds (WCAG 2.2.2).
+- **FR-041a** (added 2026-12-23, #833; it amends the third sentence of FR-041): `corex/stat` MUST offer "Also when the page
+  opens", shown only while "Count up" is on, and off by default. With it off the page, the count and the script's load are
+  what they were. With it on, a figure on screen when the script starts counts too, once:
+  - At once, whatever share of it is on screen, so it neither waits at zero nor goes back to it on a scroll. A figure out of
+    view at that moment, below or above the window, MUST count as FR-041 says. (At an address with a fragment the browser can
+    draw the top of the page before it goes there: a figure drawn then has counted, and has its value.)
+  - Its final value MUST be drawn before the count covers it, and nothing but the script MUST hide it. The value is so seen
+    for a moment first; the script MUST be loaded so that this is short, and MUST stay deferred.
+  - A page opened in a tab nobody looks at keeps its values, and counts when it is looked at. One that the browser's back
+    button brings back as it was MUST NOT count again.
+  - A site's own block asks for it with the attribute's word, `data-corex-count-up="always"`. Any other word is as none.
+  - FR-042 to FR-044 and FR-046 hold.
 - **FR-042**: The count MUST keep the value's prefix, suffix, decimals, grouping and digit script (Latin or
   Arabic-Indic). A value that is not a number with an optional prefix and suffix MUST NOT count.
 - **FR-043**: A screen reader MUST hear the final value only; the changing numbers MUST be hidden from it.

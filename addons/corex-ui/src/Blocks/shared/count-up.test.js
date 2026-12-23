@@ -6,9 +6,9 @@
  * `tests/e2e/count-up.spec.js`.
  */
 
-// A value a script may count to, in an element that may have a style.
-const figure = ( value, style = '' ) =>
-	`<p><span data-corex-count-up=""${ style && ` style="${ style }"` }>${ value }</span></p>`;
+// A value a script may count to, in an element that may have a style, and a word in the attribute.
+const figure = ( value, style = '', word = '' ) =>
+	`<p><span data-corex-count-up="${ word }"${ style && ` style="${ style }"` }>${ value }</span></p>`;
 
 let reduced;
 let motionChanges;
@@ -255,6 +255,125 @@ describe( 'FR-041: a figure counts from zero to its value once, when it first co
 		document.dispatchEvent( new window.Event( 'DOMContentLoaded' ) );
 		state.mockRestore();
 		expect( watched ).toEqual( [ host() ] );
+	} );
+} );
+
+describe( 'FR-041a: with "always" a figure on screen as the page opens counts too', () => {
+	const always = ( value, style ) => figure( value, style, 'always' );
+
+	test( 'once its value has been drawn, over 1.2 seconds, and the page is then as it was printed', () => {
+		const html = always( '120+' );
+		run( html );
+		// The browser's first word comes when it has drawn the page.
+		expect( document.body.innerHTML ).toBe( html );
+		see( 1 );
+		// Before it draws the next frame: on the line of the value, which never leaves the page.
+		expect( shown() ).toBe( '0+' );
+		expect( layer().style.translate ).toBe( '0 -3px' );
+		expect( host().textContent ).toBe( '120+' );
+		frame();
+		expect( shown() ).toBe( '0+' );
+		frame( 600 );
+		expect( shown() ).toBe( '60+' );
+		frame( 600 );
+		expect( shown() ).toBeNull();
+		expect( document.body.innerHTML ).toBe( html );
+		expect( watched ).toEqual( [] );
+		expect( frames ).toEqual( [] );
+	} );
+
+	test.each( [ 0.01, 0.2, 0.49 ] )(
+		'one with a share of %d on screen counts at once: it neither waits at zero nor jumps back to it',
+		( share ) => {
+			run( always( '120+' ) );
+			see( share );
+			frame();
+			frame( 600 );
+			expect( shown() ).toBe( '60+' );
+			frame( 600 );
+			expect( shown() ).toBeNull();
+		}
+	);
+
+	test( 'one out of view as the page opens is as any other: it waits for half of it, for the time of one count', () => {
+		run( always( '120+' ) );
+		see( 0 );
+		see( 0.3 );
+		expect( frames ).toEqual( [] );
+		jest.advanceTimersByTime( 1199 );
+		expect( shown() ).toBe( '0+' );
+		jest.advanceTimersByTime( 1 );
+		expect( shown() ).toBeNull();
+	} );
+
+	test( 'one out of view as the page opens counts when a visitor scrolls to it', () => {
+		run( always( '120+' ) );
+		see( 0 );
+		see( 0.5 );
+		frame();
+		frame( 600 );
+		expect( shown() ).toBe( '60+' );
+	} );
+
+	test.each( [ 'Always', 'true', 'open', 'always now' ] )(
+		'"%s" is no word of the attribute: the figure on screen stands still, and one below it counts',
+		( word ) => {
+			run( figure( '120+', '', word ) + figure( '50%', '', word ) );
+			see( 1, 0 );
+			expect( [ shown( 0 ), shown( 1 ) ] ).toEqual( [ null, '0%' ] );
+			expect( frames ).toEqual( [] );
+		}
+	);
+
+	test( 'a page opened in a tab nobody looks at has its value, and counts once it is looked at', () => {
+		run( always( '120+' ) );
+		// No word from the observer and no frame, for as long as the tab is behind.
+		jest.advanceTimersByTime( 60000 );
+		expect( shown() ).toBeNull();
+		see( 1 );
+		now += 60000;
+		frame();
+		frame( 600 );
+		expect( shown() ).toBe( '60+' );
+	} );
+
+	test( 'in a closed tab of the page it counts when it is shown', () => {
+		lines = 0;
+		run( always( '120+' ) );
+		see( 0 );
+		lines = 1;
+		see( 1 );
+		frame();
+		frame( 600 );
+		expect( shown() ).toBe( '60+' );
+	} );
+
+	test.each( [
+		[ 'under reduced motion', '120+', () => ( reduced = true ) ],
+		[ 'on two lines', '1 300 000', () => ( lines = 2 ) ],
+		[ 'when it is not clearly a number', '24/7', () => {} ],
+	] )( 'the value is never covered %s', ( _when, value, prepare ) => {
+		prepare();
+		run( always( value ) );
+		expect( shown() ).toBeNull();
+		expect( observers ).toEqual( [] );
+	} );
+
+	test.each( [
+		[
+			'the page printed',
+			() => window.dispatchEvent( new window.Event( 'beforeprint' ) ),
+		],
+		[
+			'reduced motion switched on',
+			() => motionChanges.forEach( ( listener ) => listener() ),
+		],
+	] )( 'with %s before its first frame it has its value', ( _when, act ) => {
+		run( always( '120+' ) );
+		see( 1 );
+		act();
+		expect( shown() ).toBeNull();
+		expect( watched ).toEqual( [] );
 	} );
 } );
 
@@ -550,6 +669,19 @@ describe( 'a script that fails leaves the values, and says so', () => {
 		expect( () => run( twoFigures ) ).toThrow( TypeError );
 		expect( document.body.innerHTML ).toBe( twoFigures );
 		expect( observers ).toEqual( [] );
+	} );
+
+	test( 'as the figures on screen are covered, and the page opens', () => {
+		const html =
+			figure( '120+', '', 'always' ) + figure( '9', '', 'always' );
+		run( html );
+		const { attachShadow } = window.Element.prototype;
+		jest.spyOn( window.Element.prototype, 'attachShadow' )
+			.mockImplementationOnce( attachShadow )
+			.mockImplementation( fail );
+		expect( () => see( 1, 1 ) ).toThrow( 'broken' );
+		expect( document.body.innerHTML ).toBe( html );
+		expect( watched ).toEqual( [] );
 	} );
 
 	test( 'as the figures are covered', () => {
