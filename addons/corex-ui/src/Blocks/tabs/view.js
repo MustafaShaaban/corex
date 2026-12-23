@@ -171,6 +171,8 @@ import { phoneLine } from './phone';
 			expanded: true,
 			asTabs: staysTabs || media.matches,
 		};
+		// How far the list was scrolled for the chosen tab.
+		let placed = 0;
 		let movement = null;
 
 		parts.forEach( ( part, index ) => {
@@ -274,6 +276,7 @@ import { phoneLine } from './phone';
 
 			if ( media.matches ) {
 				revealChosen( list );
+				placed = list.scrollLeft;
 			}
 			phone?.draw();
 		}
@@ -411,11 +414,13 @@ import { phoneLine } from './phone';
 
 		draw();
 		// A tab set to open can stand past the end of a list that does not fit. A list in a closed place
-		// has no size to scroll by, and a late font moves its tabs: both are a tab changing its size.
+		// has no size to scroll by, and a late font moves its tabs: both are a tab changing its size. A
+		// list that a person has scrolled stays where they left it.
 		if ( state.selected > 0 && 'ResizeObserver' in window ) {
 			const observer = new window.ResizeObserver( () => {
-				if ( media.matches ) {
+				if ( media.matches && list.scrollLeft === placed ) {
 					revealChosen( list );
+					placed = list.scrollLeft;
 				}
 			} );
 			parts.forEach( ( { tab } ) => observer.observe( tab ) );

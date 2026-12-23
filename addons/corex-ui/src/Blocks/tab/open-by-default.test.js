@@ -170,6 +170,14 @@ describe( 'FR-045: "Open when the page loads"', () => {
 		] );
 	} );
 
+	// `setAttributes` changes every tab selected with this one.
+	test( 'turned on with several tabs selected, it is on for one', () => {
+		const { onChange, setAttributes } = toggle( 'first' );
+		onChange( true );
+
+		expect( setAttributes ).not.toHaveBeenCalled();
+	} );
+
 	test( 'turned on for a tab inside a panel, it leaves the tabs around it alone', () => {
 		mockBlocks.second.attributes.openByDefault = true;
 		toggle( 'insideToo' ).onChange( true );

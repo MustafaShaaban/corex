@@ -2457,7 +2457,12 @@ test( 'FR-045: in a wide list that does not fit it is in view when its place ope
 		( element ) =>
 			new Promise( ( resolve ) => {
 				element.scrollLeft = 0;
-				// Two frames: anything that watches sizes has had its say.
+				// A theme whose tab changes its size under the pointer.
+				const sheet = document.createElement( 'style' );
+				sheet.textContent =
+					'.corex-tabs__label { letter-spacing: 7px !important; }';
+				document.head.append( sheet );
+				// Two frames: what watches sizes has had its say.
 				window.requestAnimationFrame( () =>
 					window.requestAnimationFrame( resolve )
 				);

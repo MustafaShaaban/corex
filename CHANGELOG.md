@@ -183,7 +183,7 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   another block or inside a panel alone; where saved content has several, as after a copy, the first that prints opens. An
   address that names another tab, or something inside one, still wins. Opening it changes no address, moves no focus and
   does not scroll the page. Below the breakpoint it is the open section, or the chosen tab in view; tabs that advance start
-  from it; with scripts off every panel is shown in order, as before. The view script grows by 213 bytes, to 8,292. Tabs
+  from it; with scripts off every panel is shown in order, as before. The view script grows by 269 bytes, to 8,348. Tabs
   without it print the same bytes as before; tabs in the old shape offer it once they are converted. The new words have a
   first Arabic draft, waiting for review.
 - **Tabs can have a breakpoint of their own** (spec 136, FR-046). A theme whose long menu folds early sets

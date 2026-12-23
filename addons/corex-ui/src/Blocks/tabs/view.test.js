@@ -460,6 +460,21 @@ describe( 'criterion 10, FR-045: the tab set to open when the page loads', () =>
 			expect( open() ).toBe( 200 );
 		} );
 
+		test( 'the one brought into view is the chosen one, once a person has chosen another', () => {
+			load( tabsHtml( asking( 2 ) ) );
+			document.querySelectorAll( '[role="tab"]' )[ 1 ].click();
+
+			expect( open() ).toBe( 100 );
+		} );
+
+		test( 'a list that a person has scrolled stays where they left it', () => {
+			load( tabsHtml( asking( 2 ) ) );
+			open();
+			document.querySelector( '[role="tablist"]' ).scrollLeft = 30;
+
+			expect( open() ).toBe( 30 );
+		} );
+
 		test( 'FR-047: with none set, nothing is watched', () => {
 			load( tabsHtml( THREE ) );
 

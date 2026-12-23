@@ -4,7 +4,7 @@
  * One tab of a block opens with the page. So turning it on for a tab turns it off for the block's other
  * tabs, in one change of the store: one Undo takes all of it back. Tabs in another block, around this one
  * or inside a panel, are left alone. A copy of a set tab, or one moved here from another block, comes with
- * its setting; the page then opens the first, until it is turned on for one of them.
+ * its setting; the page then opens the first, until it is turned off for one of them.
  */
 import { store as blockEditorStore } from '@wordpress/block-editor';
 import { useDispatch, useSelect } from '@wordpress/data';

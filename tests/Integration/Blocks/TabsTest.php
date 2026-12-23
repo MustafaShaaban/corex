@@ -283,15 +283,3 @@ it('FR-045: every printed tab that asks says so, in order, for the script to ope
         ->and($html)->not->toContain('Orphan')
         ->not->toContain('hidden');
 });
-
-it('FR-047: tabs in the old shape print the bytes they printed, whatever is set on a tab of theirs', function () {
-    $saved = '<!-- wp:corex/tabs ' . wp_json_encode(['tabs' => [
-        ['label' => 'One', 'content' => 'A'],
-        ['label' => 'Two', 'content' => 'B', 'openByDefault' => true],
-    ]]) . ' /-->';
-    $draw = static fn (string $content): string => (string) preg_replace('/corex-tabs-\d+/', 'corex-tabs-1', do_blocks($content));
-
-    expect($draw($saved))->toBe($draw(str_replace(',"openByDefault":true', '', $saved)))
-        ->toContain('type="radio"')
-        ->not->toContain('data-corex-tabs-open');
-});

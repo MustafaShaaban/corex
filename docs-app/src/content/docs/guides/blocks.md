@@ -292,7 +292,7 @@ The first tab is the one that opens. To open another, turn on **Open when the pa
 panel (spec 136 slice 11a). It is off by default, and turning it on for one tab turns it off for the others of the
 same block. On a phone the same tab is the open section, and tabs that advance start from it. An address that ends in
 another tab's address, or in the anchor of something inside one, still opens that one. A copy of the tab, or one moved in
-from another block, keeps its setting: when two are set, the first opens, until you turn it on for one of them. The
+from another block, keeps its setting: when two are set, the first opens, until you turn it off for one of them. The
 editor shows every panel, so look at the page to see it.
 
 To keep the tabs as tabs on a phone, set **On a phone** in the tabs' side panel to **Tabs** (spec 136 slice
