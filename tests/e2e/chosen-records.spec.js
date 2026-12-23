@@ -154,7 +154,8 @@ test.beforeAll( async ( { browser } ) => {
 	}
 	const [ alpha, beta, gamma ] = site.posts.map( ( { id } ) => id );
 	for ( const [ name, content ] of Object.entries( {
-		pick: '',
+		// Not empty: WordPress opens its starter patterns over the inserter of an empty page.
+		pick: '<!-- wp:paragraph --><p>cx149 intro</p><!-- /wp:paragraph -->',
 		missing: loop( { corexChosen: [ gamma, alpha, beta ] } ),
 		empty: loop( { corexChosen: [] } ),
 		design: loop( { corexChosen: [ beta, gamma ] } ),
@@ -304,7 +305,7 @@ test.describe( 'chosen records in the editor', () => {
 		).toBeVisible();
 		await expect( page.getByLabel( 'Order by' ) ).toHaveCount( 0 );
 		await expect( page.getByLabel( 'Items per page' ) ).toHaveCount( 0 );
-		expect( ( await attributesOf( page ) ).query ).toMatchObject( {
+		expect( ( await attributesOf( page, 1 ) ).query ).toMatchObject( {
 			postType: 'post',
 			inherit: false,
 			corexChosen: [],

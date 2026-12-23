@@ -45,7 +45,7 @@ slice of both merges into `main` first, and each lane merges `origin/main` befor
 
 | Lane | Works in | DECISIONS | Now |
 |---|---|---|---|
-| Blackstone gaps (first) | `addons/corex-ui/`, `theme/`, `plugins/corex-blocks/`, specs 136 and 149, the gap table below, `main` | #749 to #769 | spec 149 slice 1, spec 138 slice 1, spec 136 slice 11b, a late heading font, spec 136 slices 10a, 10b and 11a, spec 149 slices 2 to 6, spec 150, the filters. Blackstone took `0e1634dbb4d5bfefacc918db675eb50209fc7098` on 2026-12-23 (#758), and takes its next commit after 11b and the record carousel |
+| Blackstone gaps (first) | `addons/corex-ui/`, `theme/`, `plugins/corex-blocks/`, specs 136 and 149, the gap table below, `main` | #749 to #769 | spec 149 slice 1 (#597) and spec 138 slice 1, then "What Blackstone needs first" below. Blackstone took `0e1634dbb4d5bfefacc918db675eb50209fc7098` on 2026-12-23 (#758) |
 | Revamp | `plugins/corex-config/`, the login and modes code of `plugins/corex-core/`, spec 124 | #771 to #789 | spec 124 complete; spec 154 (the product site, in its own repository), then spec 105 slice 6 |
 | Public hosts | specs 130 to 132 (ROADMAP section 13) | numbers already in their pull requests | the docs host |
 
@@ -122,6 +122,14 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
   - Then no release: the owner put `v0.49.0` on hold on 2026-12-22 (DECISIONS #758). Blackstone takes one fixed commit
     of `main`, chosen after spec 136 slice 9b with every check green on it. The next release is cut from `main`, not
     from `release/gap-line`, and needs his new go. Then spec 149 slices 1 to 6.
+  - **What Blackstone needs first** (the owner, 2026-12-23, passed on by the Blackstone planning session; it replaces every
+    earlier order of this lane). After #597 and spec 138 slice 1:
+    - *Home, first take:* spec 136 slice 11b (tabs on a phone), spec 149 slice 5 (count-up), spec 136 slices 10a and 10b
+      (accordion), spec 136 slice 11a (a tab open at first). Then one green commit of `main` is named for Blackstone.
+    - *Home, second take:* spec 149 slices 2 and 3 (carousel from records), 4 (ticker), 6 (reveal). Then the next commit.
+    - *The other pages:* spec 150 slices 1 to 3; spec 149 slices 7a, 7b and 8, then spec 156 slice 1; spec 138 slices 2 to
+      10 in its own table's order; spec 150 slices 4 to 6; spec 149 slice 9; spec 153's slices that need no drawing.
+    - Everything else waits, the late heading font included: Blackstone has a way around it.
   - Spec 135's G-055 slices 7 to 9 (#518) build only when the order above leaves a slot. Specs 149
     and 150 are written and wait on no drawing (DECISIONS #805). Spec 153 is written; its slices 5 and 9 wait on drawing 153-D1.
 - **G-048 joins wave 1 (spec 135 slice 6, after slice 5).** A child of the CoreX theme sees all of the parent's
