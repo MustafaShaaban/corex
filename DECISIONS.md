@@ -25247,13 +25247,17 @@ sentence is really drawn in, and the files a page in English asks for.
   the box around the line. On the wide page that box is `display: contents`, so nothing there changes and the focus is kept
   when the window crosses the breakpoint.
 - **The fade is a mask, not a colour laid over the line,** so it holds on any ground and takes no press. It leaves the
-  hairline whole, and the chosen tab with its ring too, wherever a person swipes that tab.
+  hairline whole, and the chosen tab with its ring too, wherever a person swipes that tab. Its colour is a system one,
+  never see-through, because a mask in a half see-through text colour would pale the whole line.
 - **The box is a container,** so the most a label takes can be `75cqi`. A container gives its parent no width, so tabs in a
   Stack or a Row take the full width there.
 - **The box comes back to the chosen tab when it or its line changes size** (the phone turned, a late font, a dialog opened
   around it), not while a person swipes.
 - **A script chooses the nearer label for a press between two.** Wider press areas would overlap where a theme narrows
   the gap.
+- **The tab list's own tokens have fallbacks now,** at the CoreX theme's values, because the line on a phone is drawn from
+  them. Where a theme defines those tokens nothing changes. One that defines none of them also gets the 24px gap, the
+  48px tab and the line under the chosen tab on the wide page; before, it drew none of the three.
 
 *Not chosen.* Padding under a label of three lines, whose text stands close to the line under it: the drawing has none.
 

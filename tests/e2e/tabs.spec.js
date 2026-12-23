@@ -1841,9 +1841,10 @@ for ( const mode of Object.keys( MODES ) ) {
 			if ( mode === 'dark' ) {
 				await showDarkVariation( page );
 			}
-			// The labels are thin: a solid line shows the fade's strength at every pixel.
+			// The labels are thin: a solid line shows the fade's strength at every pixel, which a see-through
+			// text colour does not change.
 			await page.addStyleTag( {
-				content: `.cx136-short .corex-tabs__list { background: ${
+				content: `.cx136-short { color: rgb(0 0 0 / 50%) !important; } .cx136-short .corex-tabs__list { background: ${
 					mode === 'dark' ? '#fff' : '#f00'
 				} !important; }`,
 			} );

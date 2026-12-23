@@ -4823,7 +4823,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/tabs/style.scss",
-      "selector_or_context": "lines 342: calc(var(--corex-tabs-chosen-left) - #{$ring}) 0;",
+      "selector_or_context": "lines 343: calc(var(--corex-tabs-chosen-left) - #{$ring}) 0;",
       "property": "--corex-tabs-chosen-left",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -4833,7 +4833,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/tabs/style.scss",
-      "selector_or_context": "lines 346: calc(var(--corex-tabs-chosen-width) + 2 * #{$ring}) 100%;",
+      "selector_or_context": "lines 347: calc(var(--corex-tabs-chosen-width) + 2 * #{$ring}) 100%;",
       "property": "--corex-tabs-chosen-width",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -4843,7 +4843,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/tabs/style.scss",
-      "selector_or_context": "lines 335: linear-gradient(90deg, transparent, currentcolor var(--corex-tabs-fade-left), currentcolor calc(100% - var(--corex-tabs-fade-right)), transparent),",
+      "selector_or_context": "lines 336: linear-gradient(90deg, transparent, canvastext var(--corex-tabs-fade-left), canvastext calc(100% - var(--corex-tabs-fade-right)), transparent),",
       "property": "--corex-tabs-fade-left",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -4853,7 +4853,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/tabs/style.scss",
-      "selector_or_context": "lines 335: linear-gradient(90deg, transparent, currentcolor var(--corex-tabs-fade-left), currentcolor calc(100% - var(--corex-tabs-fade-right)), transparent),",
+      "selector_or_context": "lines 336: linear-gradient(90deg, transparent, canvastext var(--corex-tabs-fade-left), canvastext calc(100% - var(--corex-tabs-fade-right)), transparent),",
       "property": "--corex-tabs-fade-right",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -4863,7 +4863,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/tabs/style.scss",
-      "selector_or_context": "lines 326, 330: --corex-tabs-fade-left: var(--corex-tabs-phone-fade); | --corex-tabs-fade-right: var(--corex-tabs-phone-fade);",
+      "selector_or_context": "lines 327, 331: --corex-tabs-fade-left: var(--corex-tabs-phone-fade); | --corex-tabs-fade-right: var(--corex-tabs-phone-fade);",
       "property": "--corex-tabs-phone-fade",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -4883,7 +4883,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/tabs/style.scss",
-      "selector_or_context": "lines 431: border-block-end: var(--wp--custom--border--width--strong) solid transparent;",
+      "selector_or_context": "lines 432: border-block-end: var(--wp--custom--border--width--strong) solid transparent;",
       "property": "--wp--custom--border--width--strong",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -4993,7 +4993,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/tabs/style.scss",
-      "selector_or_context": "lines 71, 126, 244, 251, 402: color: var(--wp--preset--color--ink);",
+      "selector_or_context": "lines 71, 126, 244, 251, 403: color: var(--wp--preset--color--ink);",
       "property": "--wp--preset--color--ink",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -5083,7 +5083,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/tabs/style.scss",
-      "selector_or_context": "lines 361: font-size: var(--wp--preset--font-size--sm);",
+      "selector_or_context": "lines 362: font-size: var(--wp--preset--font-size--sm);",
       "property": "--wp--preset--font-size--sm",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -5123,7 +5123,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/tabs/style.scss",
-      "selector_or_context": "lines 115, 351, 359, 360, 395: row-gap: var(--wp--preset--spacing--30); | padding-block: 0 var(--wp--preset--spacing--30); | padding-inline: var(--wp--preset--spacing--30);",
+      "selector_or_context": "lines 115, 352, 360, 361, 396: row-gap: var(--wp--preset--spacing--30); | padding-block: 0 var(--wp--preset--spacing--30); | padding-inline: var(--wp--preset--spacing--30);",
       "property": "--wp--preset--spacing--30",
       "owner": "ui-addon",
       "surface": "front-end",

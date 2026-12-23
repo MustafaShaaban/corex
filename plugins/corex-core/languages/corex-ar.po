@@ -15297,8 +15297,8 @@ msgstr "تبويبات Corex"
 # Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/tabs/block.json
 msgctxt "block description"
-msgid "Tabs that each hold any blocks: a tab list on wide screens, an accordion on phones, and every panel in order without JavaScript."
-msgstr "تبويبات يحتوي كلٌّ منها على أي مكوّنات: قائمة تبويبات على الشاشات العريضة، وأكورديون على الهواتف، وكل اللوحات بالترتيب دون JavaScript."
+msgid "Tabs that each hold any blocks: a tab list on wide screens, an accordion or tabs on phones, and every panel in order without JavaScript."
+msgstr "تبويبات يحتوي كلٌّ منها على أي مكوّنات: قائمة تبويبات على الشاشات العريضة، وأكورديون أو تبويبات على الهواتف، وكل اللوحات بالترتيب دون JavaScript."
 
 #: addons/corex-ui/src/Blocks/team/block.json
 msgctxt "block title"

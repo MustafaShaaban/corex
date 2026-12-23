@@ -123,7 +123,7 @@ category — all server-rendered, token-only, and RTL-correct:
 | `corex/cta` | A call-to-action banner — heading, supporting line, button |
 | `corex/team` | A responsive grid of team members — photo, name, role, bio |
 | `corex/gallery` | A responsive image gallery from the media library, with captions |
-| `corex/tabs` | Tabs that each hold any blocks: a tab list on wide screens, an accordion on phones, every panel in order without JavaScript |
+| `corex/tabs` | Tabs that each hold any blocks: a tab list on wide screens, an accordion or tabs on phones, every panel in order without JavaScript |
 | `corex/carousel` | A row of slides that each hold any blocks, one to six in view, moved by swipe, keyboard, arrows and dots; every slide in reach without JavaScript |
 | `corex/modal` | A button that opens a dialog holding any blocks; without JavaScript the content is in the page |
 | `corex/drawer` | A button that opens a panel on one side of the window, holding any blocks; without JavaScript the content is in the page |

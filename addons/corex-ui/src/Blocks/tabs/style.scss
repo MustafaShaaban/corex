@@ -321,7 +321,8 @@ $on-phone: ":where(.corex-tabs.is-phone-tabs)";
 // ends, which are the screen's left and right in both reading directions. The
 // mask has three layers: the fade, a strip that keeps the hairline whole, and
 // the chosen tab with its ring, whole wherever a person swipes it. A mask
-// takes no press, and holds on any ground.
+// takes no press, and holds on any ground. Only its strength counts, so its
+// colour is one that is never see-through, as a theme's text can be.
 .corex-tabs__scroll.has-more-left {
 	--corex-tabs-fade-left: var(--corex-tabs-phone-fade);
 }
@@ -332,9 +333,9 @@ $on-phone: ":where(.corex-tabs.is-phone-tabs)";
 
 .corex-tabs__scroll:is(.has-more-left, .has-more-right) {
 	mask-image:
-		linear-gradient(90deg, transparent, currentcolor var(--corex-tabs-fade-left), currentcolor calc(100% - var(--corex-tabs-fade-right)), transparent),
-		linear-gradient(currentcolor 0 0),
-		linear-gradient(currentcolor 0 0);
+		linear-gradient(90deg, transparent, canvastext var(--corex-tabs-fade-left), canvastext calc(100% - var(--corex-tabs-fade-right)), transparent),
+		linear-gradient(canvastext 0 0),
+		linear-gradient(canvastext 0 0);
 	mask-repeat: no-repeat;
 	mask-position:
 		0 0,

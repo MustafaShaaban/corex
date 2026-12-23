@@ -5,7 +5,7 @@
 	"title": "Corex Tabs",
 	"category": "corex",
 	"icon": "table-row-after",
-	"description": "Tabs that each hold any blocks: a tab list on wide screens, an accordion on phones, and every panel in order without JavaScript.",
+	"description": "Tabs that each hold any blocks: a tab list on wide screens, an accordion or tabs on phones, and every panel in order without JavaScript.",
 	"textdomain": "corex",
 	"attributes": {
 		"tabs": { "type": "array", "default": [] },

@@ -3,7 +3,7 @@
  * FR-047; design D-5), over jsdom. Below the theme's navigation breakpoint they are the wide page's tab
  * list, its roles and its keys, on a line inside a box that scrolls; tabs without the setting are the
  * accordion, with no such box. jsdom lays nothing out, so the tests that need boxes give the elements
- * theirs. The sizes, the fade and the touch are read in a browser by `tests/e2e/tabs-phone.spec.js`.
+ * theirs. The sizes, the fade and the touch are read in a browser by `tests/e2e/tabs.spec.js`.
  */
 const LABELS = [ 'One', 'Two', 'Three' ];
 const WIDTH = 60;
@@ -150,7 +150,9 @@ describe( 'FR-046: below the breakpoint, the tabs of the wide page', () => {
 			document.querySelectorAll( '[hidden] [aria-expanded]' ).length
 		);
 		expect(
-			document.querySelectorAll( '.corex-accordion__item' )
+			document.querySelectorAll(
+				'.corex-accordion__item, .corex-accordion__content'
+			)
 		).toHaveLength( 0 );
 	} );
 
@@ -332,14 +334,18 @@ describe( 'FR-046: a press between two labels', () => {
 	test.each( [
 		[ 'nearer the first', WIDTH + 8, 0 ],
 		[ 'nearer the second', WIDTH + 16, 1 ],
-	] )( '%s chooses it', ( _name, clientX, wanted ) => {
-		load( tabsHtml() );
-		tabs()[ 1 - wanted ].click();
-		box().scrollLeft = 0;
-		pressAt( clientX );
+	] )(
+		'%s chooses it, and gives it the focus as a press on it does',
+		( _name, clientX, wanted ) => {
+			load( tabsHtml() );
+			tabs()[ 1 - wanted ].click();
+			box().scrollLeft = 0;
+			pressAt( clientX );
 
-		expect( chosen() ).toBe( wanted );
-	} );
+			expect( chosen() ).toBe( wanted );
+			expect( document.activeElement ).toBe( tabs()[ wanted ] );
+		}
+	);
 
 	test( 'and past the last label, or on the wide page, chooses nothing', () => {
 		load( tabsHtml() );
