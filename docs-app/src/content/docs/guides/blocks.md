@@ -181,7 +181,7 @@ A **stat** can count up (spec 149): turn on **Count up** in its side panel. It i
 zero, in 1.2 seconds, when a visitor scrolls to it. A figure already on screen when the page opens stands still, and so does
 every figure for a visitor who asks for less motion, with scripts off and in print. Only a number counts, with a sign or a
 short unit if you like: `120+`, `1,300+`, `99.9%`, `$2.5M`, `٩٩٫٩٪`. Anything else, such as "24/7" or "Over 120 projects",
-is shown as you typed it. To count a figure that is already on screen when the page opens, such as one at the top of the page,
+is shown as you typed it. A number drawn by a gradient counts in its text colour, and has its gradient again at the end. To count a figure that is already on screen when the page opens, such as one at the top of the page,
 turn on **Also when the page opens**, which appears under **Count up**. A visitor may see the final value for a moment before
 that count, a little longer on a slow connection. The editor always shows the final value; look at the page to see the count. A theme sets the time,
 the easing and the share in view with the tokens `settings.custom.countUp.duration`, `easing` and `threshold`. A site's own

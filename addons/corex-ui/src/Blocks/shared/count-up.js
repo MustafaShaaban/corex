@@ -10,11 +10,13 @@
  * It never leaves a number that is not the value standing in sight: a figure in view as the script starts does not
  * count, one that shows less than half and stays there gets its value, and so does every figure under reduced motion,
  * in print, where the script fails, and where its value takes more than one line, which one running number cannot cover.
+ * A value drawn by a gradient counts in its own colour, and has its gradient again with the value.
  *
  * With `data-corex-count-up="always"` a figure in view as the script starts counts too, at once, whatever share of it is
  * in view, so no zero waits there. The browser draws its value first, for one frame at least: a figure can be the largest
  * thing on the screen, and one that is first drawn as the count ends would make the page as late as that.
  */
+import { giveGradients, isPlain, takeGradients } from './count-up-gradient';
 import { numberIn, signed } from './count-up-number';
 import { millisecondsOf, settingsOf, shareOf, startOnce } from './motion';
 
@@ -153,7 +155,7 @@ function leftShareOf( { direction, textAlign } ) {
  * Covers a text of the page with another of the same style, in the same place. The other is in a shadow tree, so the
  * page's own text never changes.
  *
- * The other can be wider than the value, in a face whose digits have many widths. The cover then grows as the text would
+ * The other can be wider than the value, whose digits it takes: they can have many widths. The cover then grows as the text would
  * by itself, moves aside at the edge of the page or of what clips the figure, and is cut where it has no room at all: it
  * never gives anything more to scroll.
  *
@@ -164,7 +166,7 @@ function leftShareOf( { direction, textAlign } ) {
  */
 function cover( text, clip ) {
 	const layer = span(
-		'position: absolute; inset: 0; overflow-x: clip; white-space: nowrap; text-indent: 0; text-align-last: auto; text-decoration: inherit; font-variant-numeric: tabular-nums; user-select: none; pointer-events: none'
+		'position: absolute; inset: 0; overflow-x: clip; white-space: nowrap; text-indent: 0; text-align-last: auto; text-decoration: inherit; user-select: none; pointer-events: none'
 	);
 	layer.setAttribute( 'aria-hidden', 'true' );
 	const running = document.createElement( 'span' );
@@ -265,13 +267,6 @@ function figureOf( host ) {
 	if ( from + text.length < number.end ) {
 		return null;
 	}
-	// A text drawn by its background is see-through, and so would the running number be.
-	const { webkitTextFillColor: fill } = window.getComputedStyle(
-		text.parentElement
-	);
-	if ( /^(transparent|rgba\(.*, 0\))$/.test( fill ) ) {
-		return null;
-	}
 	const before = text.data.slice( 0, number.start - from ).trimStart();
 	const after = text.data.slice( number.end - from ).trimEnd();
 	const printed = document.createRange();
@@ -315,10 +310,13 @@ function start() {
 	const counting = new Set();
 
 	// The value, as the page was printed: the end of every figure, counted or not.
-	function end( figure ) {
-		stopWaiting( figure );
-		counting.delete( figure );
-		figure.cover?.remove();
+	function end( figures ) {
+		giveGradients( figures );
+		figures.forEach( ( figure ) => {
+			stopWaiting( figure );
+			counting.delete( figure );
+			figure.cover?.remove();
+		} );
 	}
 
 	function stopWaiting( figure ) {
@@ -327,7 +325,7 @@ function start() {
 		observer.unobserve( figure.host );
 	}
 
-	const endAll = () => [ ...waiting.values(), ...counting ].forEach( end );
+	const endAll = () => end( [ ...waiting.values(), ...counting ] );
 
 	// What fails leaves no figure covered. The console still has the error.
 	const orEndAll =
@@ -341,24 +339,28 @@ function start() {
 			}
 		};
 
+	// Every figure is read before one is moved, so the page is laid out once for all of them. One with no place ends: its value
+	// has come to take two lines, or its gradient has come back.
+	function place( figures ) {
+		const places = figures.map(
+			( figure ) => isPlain( figure ) && figure.cover.measure()
+		);
+		end( figures.filter( ( _, at ) => ! places[ at ] ) );
+		places.filter( Boolean ).forEach( ( move ) => move() );
+
+		return figures.filter( ( _, at ) => places[ at ] );
+	}
+
 	const onFrame = orEndAll( ( now ) => {
+		const isOver = ( figure ) => now - figure.began >= figure.duration;
 		counting.forEach( ( figure ) => {
 			figure.began ??= now;
-			const elapsed = now - figure.began;
-			if ( elapsed < figure.duration ) {
-				figure.cover.write( figure.wordsAt( elapsed ) );
-			} else {
-				end( figure );
+			if ( ! isOver( figure ) ) {
+				figure.cover.write( figure.wordsAt( now - figure.began ) );
 			}
 		} );
-		// Every figure is measured before one is moved, so the page is laid out once for all of them.
-		const places = [ ...counting ].map( ( figure ) => [
-			figure,
-			figure.cover.measure(),
-		] );
-		places.forEach( ( [ figure, place ] ) =>
-			place ? place() : end( figure )
-		);
+		end( [ ...counting ].filter( isOver ) );
+		place( [ ...counting ] );
 		if ( counting.size > 0 ) {
 			window.requestAnimationFrame( onFrame );
 		}
@@ -372,40 +374,56 @@ function start() {
 		}
 	}
 
-	function onSeen( figure, share ) {
-		const isSeen = share >= SEEN;
+	function onSeen( shares ) {
+		const figures = [ ...shares.keys() ];
+		const isSeen = ( figure ) => shares.get( figure ) >= SEEN;
+		figures.forEach( ( figure ) => clearTimeout( figure.wait ) );
 		// Its first word comes as the script starts, once the browser has drawn the page.
-		const isOpening = ! figure.cover;
-		clearTimeout( figure.wait );
-		if ( isOpening && ( figure.isAlways || ! isSeen ) ) {
+		const opening = figures.filter( ( figure ) => ! figure.cover );
+		// Read each time: a gradient can come while a figure waits, as with a dark theme.
+		const plain = takeGradients(
+			figures.filter(
+				( figure ) =>
+					figure.cover || figure.isAlways || ! isSeen( figure )
+			)
+		);
+		const canCount = ( figure ) => plain.includes( figure );
+		end( figures.filter( ( figure ) => ! canCount( figure ) ) );
+		opening.filter( canCount ).forEach( ( figure ) => {
 			figure.cover = cover( figure.text, figure.clip );
 			figure.cover.write( figure.first );
-		}
-		if ( ! isSeen ) {
-			return;
-		}
-		// None for one in view as the script starts, or for a value that has come to take two lines.
-		const place = figure.cover?.measure();
-		if ( ! place ) {
-			end( figure );
-			return;
-		}
-		place();
-		if ( isOpening || share >= figure.threshold ) {
-			count( figure );
-		} else {
-			figure.wait = setTimeout( () => end( figure ), figure.duration );
-		}
+		} );
+		place(
+			figures.filter(
+				( figure ) => canCount( figure ) && isSeen( figure )
+			)
+		).forEach( ( figure ) => {
+			if (
+				opening.includes( figure ) ||
+				shares.get( figure ) >= figure.threshold
+			) {
+				count( figure );
+			} else {
+				figure.wait = setTimeout(
+					() => end( [ figure ] ),
+					figure.duration
+				);
+			}
+		} );
 	}
 
 	const observer = new window.IntersectionObserver(
 		orEndAll( ( entries ) =>
-			entries.forEach( ( { target, intersectionRatio } ) => {
-				const figure = waiting.get( target );
-				if ( figure ) {
-					onSeen( figure, intersectionRatio );
-				}
-			} )
+			onSeen(
+				new Map(
+					entries
+						.filter( ( { target } ) => waiting.has( target ) )
+						.map( ( { target, intersectionRatio } ) => [
+							waiting.get( target ),
+							intersectionRatio,
+						] )
+				)
+			)
 		),
 		{
 			threshold: [

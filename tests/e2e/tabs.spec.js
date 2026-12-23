@@ -2653,11 +2653,19 @@ async function visitWaiting(
 			page.locator( '[data-corex-tabs-named]' ).first()
 		).toBeAttached();
 	}
-	// The layout asks for the fonts, so it comes before the wait for them.
-	await page.evaluate( () => {
-		document.body.getBoundingClientRect();
-		return document.fonts.ready.then( () => {} );
-	} );
+	// The layout asks for the fonts, so it comes before the wait for them. What a font moved is only told
+	// with the next frame, so two frames pass before anything counts as the script's. A page with scripts off
+	// is never told of a frame.
+	await page.evaluate(
+		async ( frames ) => {
+			document.body.getBoundingClientRect();
+			await document.fonts.ready;
+			for ( let frame = 0; frame < frames; frame++ ) {
+				await new Promise( window.requestAnimationFrame );
+			}
+		},
+		scripts ? 2 : 0
+	);
 
 	const arrive = async () => {
 		// Only what the script moves: a font that came late moved the page before it.

@@ -10,6 +10,7 @@
 const figure = ( value, style = '', word = '' ) =>
 	`<p><span data-corex-count-up="${ word }"${ style && ` style="${ style }"` }>${ value }</span></p>`;
 
+const computedStyle = window.getComputedStyle.bind( window );
 let reduced;
 let motionChanges;
 let observers;
@@ -19,6 +20,10 @@ let now;
 let lines;
 let easings;
 let steps;
+// Whether a rule of the page's own beats the script's.
+let isBeaten;
+// Whether it beats only what takes the gradient away.
+let isGroundBeaten;
 
 const host = ( index = 0 ) =>
 	document.querySelectorAll( '[data-corex-count-up]' )[ index ];
@@ -26,6 +31,55 @@ const layer = ( index = 0 ) =>
 	host( index ).querySelector( '[aria-hidden="true"]' );
 // The running number a person sees over the value, or `null` when the value itself is shown.
 const shown = ( index = 0 ) => layer( index )?.shadowRoot.textContent ?? null;
+
+// What the script's rules say of an element while its gradient is away, or `undefined` with none.
+function ruleOf( element ) {
+	const mark = element.getAttribute( 'data-corex-count-up-plain' );
+
+	return ( document.adoptedStyleSheets ?? [] )
+		.map( ( { text } ) => text )
+		.join( '' )
+		.split( `="${ mark }"]{` )[ 1 ]
+		?.split( '}' )[ 0 ];
+}
+
+/**
+ * The computed style as a browser has it: with the rules of adopted sheets, and a text fill that is inherited. jsdom has
+ * neither.
+ *
+ * @param {Element} element An element.
+ * @return {Object} Its style.
+ */
+function styleOf( element ) {
+	const own = computedStyle( element );
+	const read = ( name, one = element ) =>
+		( ! isBeaten &&
+			! ( isGroundBeaten && name.startsWith( 'background' ) ) &&
+			ruleOf( one )?.match(
+				new RegExp( `(?:^|;)${ name }:(.*?)!important` )
+			)?.[ 1 ] ) ||
+		// What jsdom cannot read in a style.
+		computedStyle( one ).getPropertyValue( `--real-${ name }` ) ||
+		computedStyle( one ).getPropertyValue( name );
+	let fill = '';
+	for ( let one = element; one && ! fill; one = one.parentElement ) {
+		fill = read( '-webkit-text-fill-color', one );
+	}
+	const known = {
+		webkitTextFillColor:
+			fill === '' || fill === 'currentcolor' ? own.color : fill,
+		backgroundImage: read( 'background-image' ) || 'none',
+		backgroundColor: read( 'background-color' ),
+	};
+
+	return new Proxy( own, {
+		get( target, name ) {
+			const value = known[ name ] ?? target[ name ];
+
+			return typeof value === 'function' ? value.bind( target ) : value;
+		},
+	} );
+}
 
 function run( html ) {
 	document.body.innerHTML = html;
@@ -114,6 +168,16 @@ beforeEach( () => {
 			watched = watched.filter( ( one ) => one !== element );
 		}
 	};
+	document.adoptedStyleSheets = [];
+	window.CSSStyleSheet = class {
+		replaceSync( text ) {
+			this.text = text;
+		}
+	};
+	document.getAnimations = () => [];
+	window.getComputedStyle = styleOf;
+	isBeaten = false;
+	isGroundBeaten = false;
 	window.KeyframeEffect = class {
 		constructor( _target, _keyframes, timing ) {
 			if ( ! /^(linear|ease|cubic-bezier\()/.test( timing.easing ) ) {
@@ -417,13 +481,405 @@ describe( 'FR-042: what counts', () => {
 		expect( watched ).toEqual( [ host( 0 ), host( 2 ) ] );
 	} );
 
-	test( 'text drawn by its background has no colour of its own to count in', () => {
+	test( 'text with a see-through fill and no gradient has no colour to count in', () => {
 		run(
 			figure( '120+', '-webkit-text-fill-color: transparent' ) +
 				figure( '120+', '-webkit-text-fill-color: rgba(9, 9, 9, 0)' ) +
 				figure( '120+', '-webkit-text-fill-color: rgb(0, 0, 0)' )
 		);
+		see( 0, 0, 0 );
 		expect( watched ).toEqual( [ host( 2 ) ] );
+	} );
+
+	test.each( [
+		[ 'transparent', false ],
+		[ 'rgba(0, 0, 0, 0)', false ],
+		[ 'oklch(0.5 0.2 30 / 0)', false ],
+		// Faint is a site's own choice where there is no gradient.
+		[ 'rgba(0, 0, 0, 0.1)', true ],
+		[ 'color(srgb 1 0 0 / 0.05)', true ],
+		[ 'rgb(255, 255, 0)', true ],
+		[ 'color(srgb 0 0 0)', true ],
+	] )( 'in %s a number counts: %s', ( colour, isCounted ) => {
+		run( figure( '120+', `-webkit-text-fill-color: ${ colour }` ) );
+		see( 0 );
+		expect( shown() ).toBe( isCounted ? '0+' : null );
+	} );
+
+	test.each( [
+		'120<b style="-webkit-text-fill-color: transparent">M</b>',
+		'<i style="-webkit-text-fill-color: transparent"></i>120',
+	] )(
+		'a see-through part beside the number stops nothing: %s',
+		( value ) => {
+			run( figure( value ) );
+			see( 0 );
+			expect( shown() ).toBe( '0' );
+		}
+	);
+} );
+
+describe( 'FR-042a: a value drawn by a gradient counts in its own colour', () => {
+	const GRADIENT =
+		'background-image: linear-gradient(red, blue); background-clip: text;';
+	const SEE_THROUGH = '-webkit-text-fill-color: transparent; color: green';
+	const DRAWN = `${ GRADIENT } ${ SEE_THROUGH }`;
+
+	const isAsPrinted = ( html, { outerHTML } = {} ) => {
+		expect( outerHTML ?? document.body.innerHTML ).toBe( html );
+		expect(
+			document.querySelector( '[data-corex-count-up-plain]' )
+		).toBeNull();
+	};
+
+	test( 'the gradient is away while it waits at zero and while it counts, and comes back with the value', () => {
+		const html = figure( '120+', DRAWN );
+		run( html );
+		isAsPrinted( html );
+		see( 0 );
+		expect( shown() ).toBe( '0+' );
+		for ( const act of [ () => see( 1 ), frame, () => frame( 600 ) ] ) {
+			act();
+			expect( ruleOf( host() ) ).toContain(
+				'background-image:none!important'
+			);
+			expect( ruleOf( host() ) ).toContain(
+				'-webkit-text-fill-color:currentcolor!important'
+			);
+			expect( host().getAttribute( 'style' ) ).toBe( DRAWN );
+		}
+		expect( shown() ).toBe( '60+' );
+		frame( 600 );
+		isAsPrinted( html );
+	} );
+
+	test.each( [
+		[
+			'inside the element with the attribute',
+			figure( `<b style="${ DRAWN }">120+</b>` ),
+			'b',
+		],
+		[
+			'around it',
+			`<h2 style="${ GRADIENT }">${ figure( '120+', SEE_THROUGH ) } </h2>`,
+			'h2',
+		],
+	] )( 'the gradient can be on an element %s', ( _where, html, ground ) => {
+		counting( html );
+		expect( shown() ).toBe( '0+' );
+		expect( ruleOf( document.querySelector( ground ) ) ).toContain(
+			'background-image:none!important'
+		);
+		frame( 1200 );
+		isAsPrinted( html );
+	} );
+
+	test( 'a sign and a unit in elements of their own are not lost with the gradient', () => {
+		counting(
+			figure(
+				`<small style="${ SEE_THROUGH }">$</small>2.5<b style="-webkit-text-fill-color: red">M</b>`,
+				DRAWN
+			)
+		);
+		expect( ruleOf( host().querySelector( 'small' ) ) ).toBe(
+			'-webkit-text-fill-color:currentcolor!important;'
+		);
+		expect( ruleOf( host().querySelector( 'b' ) ) ).toBeUndefined();
+	} );
+
+	test( 'a gradient under a fill that hides it goes too: a see-through value would show it', () => {
+		counting( figure( '120+', GRADIENT ) );
+		expect( ruleOf( host() ) ).toBe( 'background-image:none!important;' );
+	} );
+
+	test( 'what else the element paints stays: only the layers its text cuts out go', () => {
+		counting(
+			figure(
+				'120+',
+				`background-image: linear-gradient(red, rgb(0, 0, 9)), url(box.png); background-clip: text, border-box; background-color: red; ${ SEE_THROUGH }`
+			)
+		);
+		expect( ruleOf( host() ) ).toMatch(
+			/^background-image:none,url\("?[^"]*box\.png"?\)!important;-webkit/
+		);
+	} );
+
+	test( 'a list of clips begins again for the images after it, and a bracket in a name ends nothing', () => {
+		counting(
+			figure(
+				'120+',
+				`--real-background-image: url(&quot;a),(b.png&quot;), linear-gradient(red, blue), url(c.png); background-clip: border-box, text; background-color: red; ${ SEE_THROUGH }`
+			)
+		);
+		expect( ruleOf( host() ) ).toMatch(
+			/^background-image:url\("[^"]*a\),\(b\.png"\),none,url\("?[^"]*c\.png"?\)!important;-webkit/
+		);
+	} );
+
+	test( 'what a sheet writes in the element (`::after`) is not lost, whatever fill the value has', () => {
+		counting(
+			figure( '<b style="-webkit-text-fill-color: red">120+</b>', DRAWN )
+		);
+		expect( ruleOf( host() ) ).toContain(
+			'-webkit-text-fill-color:currentcolor!important'
+		);
+	} );
+
+	test( 'a colour cut out by the text goes', () => {
+		counting(
+			figure(
+				'120+',
+				`background-color: red; background-clip: text; ${ SEE_THROUGH }`
+			)
+		);
+		expect( ruleOf( host() ) ).toContain(
+			'background-color:transparent!important'
+		);
+	} );
+
+	test.each( [
+		[
+			'its colour is see-through too',
+			figure(
+				'120+',
+				`${ GRADIENT } -webkit-text-fill-color: transparent; color: transparent`
+			),
+		],
+		[
+			'its colour is nearly see-through',
+			figure(
+				'120+',
+				`${ GRADIENT } -webkit-text-fill-color: transparent; color: rgba(0, 0, 0, 0.1)`
+			),
+		],
+		[
+			'its unit has no colour',
+			figure(
+				'120<b style="-webkit-text-fill-color: transparent; color: transparent">M</b>',
+				DRAWN
+			),
+		],
+		[
+			'the gradient draws more than the figure',
+			`<h2 style="${ GRADIENT }">${ figure( '120+', SEE_THROUGH ) } projects</h2>`,
+		],
+		[
+			'the background cut out by the text paints nothing',
+			figure(
+				'120+',
+				`background-image: none; background-clip: text; ${ SEE_THROUGH }`
+			),
+		],
+	] )( 'it stands at its value where %s', ( _why, html ) => {
+		run( html );
+		see( 0 );
+		expect( watched ).toEqual( [] );
+		isAsPrinted( html );
+	} );
+
+	test.each( [
+		[ 'a rule of the page wins', () => ( isBeaten = true ) ],
+		[
+			'a rule of the page keeps the gradient, not the fill,',
+			() => ( isGroundBeaten = true ),
+		],
+		[
+			'the browser makes no sheets',
+			() =>
+				( window.CSSStyleSheet = class {
+					constructor() {
+						throw new TypeError( 'Illegal constructor' );
+					}
+				} ),
+		],
+		[
+			'the browser adopts no sheets',
+			() => ( document.adoptedStyleSheets = undefined ),
+		],
+	] )(
+		'where %s only that figure stands at its value, and nothing of it is seen',
+		( _why, prepare ) => {
+			prepare();
+			const html = figure( '120+', DRAWN );
+			run( html + figure( '50%' ) );
+			see( 0, 0 );
+			expect( [ shown( 0 ), shown( 1 ) ] ).toEqual( [ null, '0%' ] );
+			expect( host().parentElement.outerHTML ).toBe( html );
+			expect( watched ).toEqual( [ host( 1 ) ] );
+		}
+	);
+
+	test.each( [
+		[
+			'takes the sheets of the page away',
+			() => ( document.adoptedStyleSheets = [] ),
+		],
+		[
+			'takes the mark away',
+			() => host().removeAttribute( 'data-corex-count-up-plain' ),
+		],
+	] )(
+		'where a site %s while it counts, that figure has its value at the next frame',
+		( _what, act ) => {
+			run( figure( '120+', DRAWN ) + figure( '50%' ) );
+			see( 0, 0 );
+			see( 1, 1 );
+			frame();
+			frame( 300 );
+			expect( shown() ).toBe( '30+' );
+			act();
+			frame( 300 );
+			expect( [ shown( 0 ), shown( 1 ) ] ).toEqual( [ null, '25%' ] );
+			isAsPrinted( figure( '120+', DRAWN ), host().parentElement );
+		}
+	);
+
+	test( 'a gradient that comes while the figure waits, as with a dark theme, is taken away before it is seen', () => {
+		run( figure( '120+', 'color: green' ) );
+		see( 0 );
+		expect( document.adoptedStyleSheets ).toEqual( [] );
+		host().setAttribute( 'style', DRAWN );
+		see( 1 );
+		frame();
+		frame( 600 );
+		expect( shown() ).toBe( '60+' );
+		expect( ruleOf( host() ) ).toContain(
+			'background-image:none!important'
+		);
+		frame( 600 );
+		isAsPrinted( figure( '120+', DRAWN ) );
+	} );
+
+	test( 'a theme’s transitions of what is taken away are ended at once, with those they start, and no other', () => {
+		let transitions = [];
+		const start = ( transitionProperty, target, then ) => {
+			const cancel = jest.fn( () => {
+				transitions = transitions.filter(
+					( one ) => one.cancel !== cancel
+				);
+				then?.();
+			} );
+			transitions.push( {
+				transitionProperty,
+				effect: { target },
+				cancel,
+			} );
+
+			return cancel;
+		};
+		const read = jest.fn( () => transitions );
+		document.getAnimations = read;
+		run(
+			figure( '<b>120+</b>', DRAWN ) +
+				figure( '9', DRAWN ) +
+				figure( '9', 'color: red' )
+		);
+		const fill = '-webkit-text-fill-color';
+		let inherited;
+		const others = [
+			start( 'opacity', host( 0 ) ),
+			start( 'background-color', host( 2 ) ),
+		];
+		const taken = [
+			start( 'background-image', host( 0 ) ),
+			start( 'background-color', host( 1 ) ),
+			start( fill, host( 0 ), () => {
+				inherited = start( fill, host( 0 ).querySelector( 'b' ) );
+			} ),
+		];
+		see( 0, 0, 0 );
+		[ ...taken, inherited ].forEach( ( cancel ) =>
+			expect( cancel ).toHaveBeenCalledTimes( 1 )
+		);
+		// Once for both figures, and again for what the first pass started and to see that none is left.
+		expect( read ).toHaveBeenCalledTimes( 3 );
+
+		see( 1, 1, 1 );
+		frame();
+		const back = start( fill, host( 1 ) );
+		frame( 1200 );
+		expect( back ).toHaveBeenCalledTimes( 1 );
+		others.forEach( ( cancel ) => expect( cancel ).not.toHaveBeenCalled() );
+		expect( read ).toHaveBeenCalledTimes( 5 );
+	} );
+
+	test.each( [
+		[
+			'the page printed',
+			() => window.dispatchEvent( new window.Event( 'beforeprint' ) ),
+		],
+		[
+			'reduced motion switched on',
+			() => motionChanges.forEach( ( listener ) => listener() ),
+		],
+		[
+			'the value come to take two lines',
+			() => {
+				lines = 2;
+				frame( 100 );
+			},
+		],
+		[
+			'an error in the middle of the count',
+			() => {
+				window.KeyframeEffect.prototype.getComputedTiming = () => {
+					throw new Error( 'broken' );
+				};
+				expect( () => frame( 100 ) ).toThrow( 'broken' );
+			},
+		],
+	] )( 'with %s every gradient is back', ( _when, act ) => {
+		const html = figure( '120+', DRAWN ) + figure( '9', DRAWN );
+		run( html );
+		see( 0, 0 );
+		see( 1 );
+		frame();
+		// One sheet for both.
+		expect( document.adoptedStyleSheets ).toHaveLength( 1 );
+		act();
+		// The second waits under the window still where only the first is on two lines.
+		see( 1, 1 );
+		isAsPrinted( html );
+	} );
+
+	test( 'a value a site replaces while it counts leaves no mark on what the gradient was on', () => {
+		run(
+			`<h2 style="${ GRADIENT }">${ figure( '120+', SEE_THROUGH ) }</h2>`
+		);
+		see( 0 );
+		see( 1 );
+		frame();
+		expect( ruleOf( document.querySelector( 'h2' ) ) ).toBeDefined();
+		lines = 0;
+		document.querySelector( 'h2' ).innerHTML = '<b>130+</b>';
+		frame( 300 );
+		isAsPrinted( `<h2 style="${ GRADIENT }"><b>130+</b></h2>` );
+	} );
+
+	test( 'the gradient is back before the running number goes, so no frame has a value with no colour', () => {
+		const html = figure( '120+', DRAWN );
+		counting( html );
+		const cover = layer().parentElement;
+		const remove = jest
+			.spyOn( cover, 'replaceWith' )
+			.mockImplementation( function ( ...given ) {
+				expect(
+					host().hasAttribute( 'data-corex-count-up-plain' )
+				).toBe( false );
+				window.Element.prototype.replaceWith.apply( this, given );
+			} );
+		frame( 1200 );
+		expect( remove ).toHaveBeenCalledTimes( 1 );
+	} );
+
+	test( 'a page’s own sheets stay where they are', () => {
+		const own = { text: '' };
+		document.adoptedStyleSheets = [ own ];
+		counting( figure( '120+', DRAWN ) );
+		expect( document.adoptedStyleSheets ).toEqual( [
+			own,
+			expect.any( window.CSSStyleSheet ),
+		] );
 	} );
 } );
 
@@ -445,7 +901,8 @@ describe( 'FR-043, FR-044: the value stays in the page, and the running number i
 		expect( style.position ).toBe( 'absolute' );
 		expect( style.userSelect ).toBe( 'none' );
 		expect( style.pointerEvents ).toBe( 'none' );
-		expect( style.fontVariantNumeric ).toBe( 'tabular-nums' );
+		// FR-042b: the value's own digits, so the number is not set in others as the count ends.
+		expect( style.fontVariantNumeric ).toBe( '' );
 		// The value holds its room, and is still read: it is see-through, not hidden.
 		expect( layer().previousElementSibling.textContent ).toBe( '120+' );
 		expect( layer().previousElementSibling.style.opacity ).toBe( '0' );
@@ -514,6 +971,7 @@ describe( 'FR-043, FR-044: the value stays in the page, and the running number i
 			jest.spyOn( window, 'getComputedStyle' ).mockReturnValue( {
 				direction: 'ltr',
 				width: '60px',
+				getPropertyValue: () => '',
 				...style,
 			} );
 			see( 1 );
@@ -600,6 +1058,7 @@ describe( 'FR-043, FR-044: the value stays in the page, and the running number i
 				direction: 'ltr',
 				textAlign: 'center',
 				width: '60px',
+				getPropertyValue: () => '',
 			} );
 			see( 1 );
 
