@@ -362,7 +362,7 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   records, count and look (spec 149, FR-007). The block's stylesheet loads where such a loop is, and nowhere else.
 - **A carousel of records or of images** (spec 149 slice 2, part of gap G-010; FR-010 to FR-013; DECISIONS #723, #834).
   `corex/carousel` takes its slides from one place: its own slides, one Query Loop, each record a slide, or one Gallery,
-  each image a slide. A new carousel asks which, and an undo asks again. The loop and the gallery are WordPress's own
+  each image a slide. A new carousel asks "What goes in this carousel?", and an undo asks again. The loop and the gallery are WordPress's own
   blocks, edited where they stand: the record picker, the page's own query, offsets and page links work as they do
   elsewhere, and an image keeps its alternative text, caption, link and larger view, which hands the focus back to an
   image in view. Their grid and columns give way to the carousel's "Slides per view", inside a carousel only. A loop with

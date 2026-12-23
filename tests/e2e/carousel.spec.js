@@ -446,6 +446,29 @@ for ( const arabic of [ false, true ] ) {
 	} );
 }
 
+test( "FR-036: a site's own width for a slide wins with one in view, and gives way to the count with more", async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, { url: made.page.link } );
+	// One class, as a site writes it; the carousel's own rule weighs two where the count sets the width.
+	await page.addStyleTag( {
+		content: '.corex-carousel__slide { flex-basis: 85% }',
+	} );
+	const share = ( name ) =>
+		page
+			.locator( `.${ name } .corex-carousel__slide` )
+			.first()
+			.evaluate(
+				( first ) =>
+					first.getBoundingClientRect().width /
+					first.closest( '.corex-carousel__viewport' ).clientWidth
+			);
+
+	expect( await share( 'cx136-work' ) ).toBeCloseTo( 0.85, 2 );
+	expect( await share( 'cx136-logos' ) ).toBeLessThan( 0.34 );
+	await context.close();
+} );
+
 test( 'FR-036: with scripts off every slide is present and the row scrolls', async ( {
 	browser,
 } ) => {
@@ -846,7 +869,7 @@ test( 'US6 criterion 3: in the editor each slide is edited where it stands, and 
 		)
 	).toHaveCount( 0 );
 
-	// Emptied, it asks where its slides come from (spec 149, FR-010): "Slides" starts it with two.
+	// Emptied, it asks where its slides come from (spec 149, FR-010): "My own slides" starts it with two.
 	await page.evaluate( () => {
 		const [ first ] = window.wp.data
 			.select( 'core/block-editor' )
@@ -859,6 +882,8 @@ test( 'US6 criterion 3: in the editor each slide is edited where it stands, and 
 		);
 		selectBlock( first.clientId );
 	} );
-	await work.getByRole( 'button', { name: 'Slides', exact: true } ).click();
+	await work
+		.getByRole( 'button', { name: 'My own slides', exact: true } )
+		.click();
 	await expect( slides ).toHaveCount( 2 );
 } );

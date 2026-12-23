@@ -96,11 +96,13 @@ jest.mock(
 			PanelBody: ( { children } ) => children,
 			Notice: ( { children } ) =>
 				mockElement( 'div', { className: 'notice' }, children ),
-			Placeholder: ( { children, instructions } ) =>
+			BaseControl: ( { children } ) =>
+				mockElement( 'div', { className: 'control' }, children ),
+			Placeholder: ( { children, label } ) =>
 				mockElement(
 					'div',
 					{ className: 'placeholder' },
-					instructions,
+					label,
 					children
 				),
 			Button: ( { children, onClick } ) =>
@@ -316,6 +318,20 @@ describe( 'User Story 6, criterion 3: every slide is in reach while editing', ()
 	} );
 } );
 
+test( 'pressing an arrow or a dot selects nothing, or on a phone the toolbar would move it from under the pointer', () => {
+	draw();
+	const buttons = all( '.corex-carousel__controls button' );
+	expect( buttons ).toHaveLength( 5 );
+	for ( const button of buttons ) {
+		const down = new window.MouseEvent( 'mousedown', {
+			bubbles: true,
+			cancelable: true,
+		} );
+		act( () => button.dispatchEvent( down ) );
+		expect( down.defaultPrevented ).toBe( true );
+	}
+} );
+
 describe( 'spec 149, FR-010: a carousel takes its slides from one place', () => {
 	const hold = ( ...names ) => {
 		mockStore.blocks = names.map( ( block ) => ( { name: block } ) );
@@ -327,7 +343,7 @@ describe( 'spec 149, FR-010: a carousel takes its slides from one place', () => 
 		draw();
 
 		expect( container.querySelector( '.placeholder' ).textContent ).toBe(
-			'Choose where its slides come from.SlidesQuery LoopGallery'
+			'What goes in this carousel?My own slidesPosts from the sitePictures'
 		);
 		expect( all( '.corex-carousel__controls' ) ).toHaveLength( 0 );
 		expect( allowed() ).toEqual( [
@@ -339,9 +355,9 @@ describe( 'spec 149, FR-010: a carousel takes its slides from one place', () => 
 	} );
 
 	test.each( [
-		[ 'Slides', [ 'corex/slide', 'corex/slide' ] ],
-		[ 'Query Loop', [ 'core/query' ] ],
-		[ 'Gallery', [ 'core/gallery' ] ],
+		[ 'My own slides', [ 'corex/slide', 'corex/slide' ] ],
+		[ 'Posts from the site', [ 'core/query' ] ],
+		[ 'Pictures', [ 'core/gallery' ] ],
 	] )( '"%s" puts it in and selects it', ( label, names ) => {
 		hold();
 		draw();
@@ -425,7 +441,8 @@ describe( 'spec 149, FR-010: a carousel takes its slides from one place', () => 
 	test( 'a second source is named in the side panel, and the first draws the carousel', async () => {
 		hold( 'corex/slide', 'corex/slide', 'core/query' );
 		draw();
-		expect( all( '.notice' ) ).toHaveLength( 1 );
+		// In a control's own element, so it stands as far from the setting under it as a setting does.
+		expect( all( '.control > .notice' ) ).toHaveLength( 1 );
 		expect( all( 'ul.corex-carousel__track' ) ).toHaveLength( 1 );
 
 		hold( 'core/query', 'core/query' );

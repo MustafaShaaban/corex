@@ -35,10 +35,11 @@ final class CarouselSources
 
     /**
      * The start of a record's content, and the end of an image's slide. Each is taken out before the carousel is
-     * drawn. An author cannot write them: `wp_kses_post` drops an element it does not know.
+     * drawn. An author cannot write them: `wp_kses_post` drops an element it does not know. The end is a whole element,
+     * since WordPress fills in an image's directives while it is there, and only in markup whose tags all close.
      */
     private const RECORD = '<corex-carousel-record>';
-    private const SLIDE_END = '<corex-slide-end>';
+    private const SLIDE_END = '<corex-slide-end></corex-slide-end>';
 
     /** What WordPress lays a Post Template out by, which would set columns and gaps the row does not have. */
     private const LAYOUT_CLASS = '/^(?:is-layout-|wp-container-|wp-block-post-template-is-layout-|columns-|is-flex-container$|has-native-responsive-grid$)/';
@@ -57,8 +58,9 @@ final class CarouselSources
         add_filter('render_block_data', [$this, 'prepare']);
         // After WordPress has given the gallery its id.
         add_filter('render_block_context', [$this, 'noteGallery'], 20, 2);
-        // WordPress draws each record as a copy of its Post Template under this name.
-        add_filter('render_block_core/null', [$this, 'record'], 10, 2);
+        // WordPress draws each record as a copy of its Post Template under this name. Last, so nothing put around what the
+        // record holds comes between it and its own element.
+        add_filter('render_block_core/null', [$this, 'record'], PHP_INT_MAX, 2);
         add_filter('render_block_' . self::TEMPLATE, [$this, 'records'], 10, 2);
         // Last, so all that WordPress and plugins put around an image is in its slide.
         add_filter('render_block_core/image', [$this, 'image'], PHP_INT_MAX, 3);
@@ -97,9 +99,9 @@ final class CarouselSources
         }
 
         $source = $inner[$first]['blockName'];
-        $parsedBlock = $this->keep($parsedBlock, static fn (array $block, int $index): bool => $source === self::SLIDES
+        $parsedBlock = $this->keep($parsedBlock, array_filter($inner, static fn (array $block, int $index): bool => $source === self::SLIDES
             ? ! in_array($block['blockName'] ?? null, [self::RECORDS, self::IMAGES], true)
-            : $index === $first);
+            : $index === $first, ARRAY_FILTER_USE_BOTH));
         if ($source === self::SLIDES) {
             return $parsedBlock;
         }
@@ -243,7 +245,7 @@ final class CarouselSources
     {
         // A page of records swapped in place would leave the script and the dots with the slides that were there.
         $loop['attrs']['enhancedPagination'] = false;
-        $loop['innerBlocks'] = $this->noteTemplate($loop['innerBlocks'], $note)[0];
+        $loop['innerBlocks'] = $this->noteTemplate($loop['innerBlocks'] ?? [], $note)[0];
 
         return $loop;
     }
@@ -258,15 +260,16 @@ final class CarouselSources
     private function noteTemplate(array $blocks, array $note): array
     {
         foreach ($blocks as $index => $block) {
-            if ($block['blockName'] === self::TEMPLATE) {
+            $name = $block['blockName'] ?? null;
+            if ($name === self::TEMPLATE) {
                 $blocks[$index] = [self::NOTE => $note] + $block;
 
                 return [$blocks, true];
             }
-            if ($block['blockName'] === self::RECORDS || $block['blockName'] === self::CAROUSEL) {
+            if ($name === self::RECORDS || $name === self::CAROUSEL) {
                 continue;
             }
-            [$inner, $isNoted] = $this->noteTemplate($block['innerBlocks'], $note);
+            [$inner, $isNoted] = $this->noteTemplate($block['innerBlocks'] ?? [], $note);
             if ($isNoted) {
                 $blocks[$index]['innerBlocks'] = $inner;
 
@@ -293,31 +296,24 @@ final class CarouselSources
     }
 
     /**
-     * The block with only the inner blocks to keep, and what stood between them.
+     * The block with only the inner blocks to keep, and what stood between them. A tree built by hand may have no place
+     * for a block it holds, which WordPress then does not draw, or a place for one it does not hold.
      *
-     * @param array<string,mixed>                     $parsedBlock
-     * @param callable(array<string,mixed>, int):bool $isKept
+     * @param array<string,mixed>            $parsedBlock
+     * @param array<int,array<string,mixed>> $kept        by their place among all it holds
      * @return array<string,mixed>
      */
-    private function keep(array $parsedBlock, callable $isKept): array
+    private function keep(array $parsedBlock, array $kept): array
     {
-        $blocks = [];
         $content = [];
         $index = 0;
-        foreach ($parsedBlock['innerContent'] as $chunk) {
-            if (is_string($chunk)) {
+        foreach ($parsedBlock['innerContent'] ?? [] as $chunk) {
+            if (is_string($chunk) || isset($kept[$index++])) {
                 $content[] = $chunk;
-                continue;
             }
-            $block = $parsedBlock['innerBlocks'][$index];
-            if ($isKept($block, $index)) {
-                $blocks[] = $block;
-                $content[] = null;
-            }
-            $index++;
         }
 
-        return ['innerBlocks' => $blocks, 'innerContent' => $content] + $parsedBlock;
+        return ['innerBlocks' => array_values($kept), 'innerContent' => $content] + $parsedBlock;
     }
 
     /** Whether a block is a carousel's gallery, or an image of one. */

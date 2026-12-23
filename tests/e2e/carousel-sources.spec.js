@@ -2,9 +2,10 @@
  * Spec 149, slice 2 (User Story 2, scenarios 1 and 2; FR-010 to FR-013): a carousel whose slides are the
  * records of a Query Loop or the images of a Gallery, as a browser draws it and as the editor does.
  *
- * A published page holds three carousels, three in view: "loop", the four posts of this spec, with a heading
+ * A published page holds four carousels, three in view: "loop", the four posts of this spec, with a heading
  * and page links beside its records; "gallery", five images that open WordPress's larger view, two with a
- * caption; and "none", a loop that finds nothing. Two drafts hold the same page and an empty carousel.
+ * caption; "none", a loop that finds nothing; and "caption", a gallery with words of its own. Two drafts
+ * hold the same page and an empty carousel.
  *
  * - each record, and each image, is a slide the arrows and the dots move to, at 375, 782 and 1280px, left to
  *   right and right to left, and with scripts off the row still scrolls;
@@ -56,7 +57,7 @@ const loop = ( queryId, search ) =>
 		},
 		`<div class="wp-block-query"><!-- wp:heading --><h2 class="wp-block-heading">Latest</h2><!-- /wp:heading --><!-- wp:post-template {"layout":{"type":"grid","columnCount":2}} --><!-- wp:post-featured-image {"isLink":true} /--><!-- wp:post-title {"isLink":true,"level":3} /--><!-- /wp:post-template --><!-- wp:query-no-results --><!-- wp:paragraph --><p>cx149 nothing here</p><!-- /wp:paragraph --><!-- /wp:query-no-results --><!-- wp:query-pagination --><!-- wp:query-pagination-numbers /--><!-- /wp:query-pagination --></div>`
 	);
-const gallery = ( pictures ) =>
+const gallery = ( pictures, words = '' ) =>
 	block(
 		'gallery',
 		{ linkTo: 'none' },
@@ -77,7 +78,10 @@ const gallery = ( pictures ) =>
 					}</figure>`
 				)
 			)
-			.join( '' ) }</figure>`
+			.join( '' ) }${
+			words &&
+			`<figcaption class="blocks-gallery-caption wp-element-caption">${ words }</figcaption>`
+		}</figure>`
 	);
 
 async function adminSession( browser ) {
@@ -164,6 +168,7 @@ test.beforeAll( async ( { browser } ) => {
 		carousel( 'loop', loop( 1491, 'cx149src' ) ),
 		carousel( 'gallery', gallery( pictures ) ),
 		carousel( 'none', loop( 1492, 'cx149-finds-nothing' ) ),
+		carousel( 'caption', gallery( pictures.slice( 0, 3 ), 'Our office' ) ),
 	].join( '' );
 	site.page = await admin.create( 'pages', {
 		title: 'cx149 carousel sources',
@@ -456,23 +461,51 @@ test( 'FR-010: an empty carousel offers its three sources, takes one, and an und
 	};
 	const undo = () =>
 		page.evaluate( () => window.wp.data.dispatch( 'core/editor' ).undo() );
-	await expect( choice( 'Slides' ) ).toBeVisible();
+	await expect( choice( 'My own slides' ) ).toBeVisible();
 	expect( await state() ).toEqual( empty );
 	expect( await isDirty( page ) ).toBe( false );
 
 	for ( const [ name, holds, takes ] of [
-		[ 'Slides', [ 'corex/slide', 'corex/slide' ], [ 'corex/slide' ] ],
-		[ 'Query Loop', [ 'core/query' ], [ 'core/query' ] ],
-		[ 'Gallery', [ 'core/gallery' ], [] ],
+		[
+			'My own slides',
+			[ 'corex/slide', 'corex/slide' ],
+			[ 'corex/slide' ],
+		],
+		[ 'Posts from the site', [ 'core/query' ], [ 'core/query' ] ],
+		[ 'Pictures', [ 'core/gallery' ], [] ],
 	] ) {
 		await choice( name ).click();
 		await expect.poll( state ).toEqual( { holds, takes } );
-		await expect( choice( 'Slides' ) ).toHaveCount( 0 );
+		await expect( choice( 'My own slides' ) ).toHaveCount( 0 );
 		await undo();
 		await expect.poll( state ).toEqual( empty );
 		await expect( choice( name ) ).toBeVisible();
 	}
 	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
+} );
+
+test( 'FR-011: on a phone the first press of an arrow in the canvas moves the row', async ( {
+	page,
+} ) => {
+	test.setTimeout( SLOW );
+	const canvas = await openInEditor( page, site.draft.id );
+	await page.setViewportSize( { width: 375, height: 800 } );
+	const root = canvas.locator( '.cx149-loop' );
+	await expect( root.locator( '.corex-carousel__dot' ) ).toHaveCount( 4, {
+		timeout: 60_000,
+	} );
+	const next = root.locator( '.corex-carousel__arrow--next' );
+	await next.scrollIntoViewIfNeeded();
+	await next.hover();
+	await page.mouse.down();
+	// A finger or a hand takes this long to let go; a toolbar shown meanwhile would move the canvas.
+	await page.waitForTimeout( 150 );
+	await page.mouse.up();
+	await expect
+		.poll( () =>
+			inView( root, '.corex-carousel__track', ':scope > .wp-block-post' )
+		)
+		.toEqual( [ 1, 2, 3 ] );
 } );
 
 test( 'FR-011: in the canvas the row of a loop and of a gallery stands as on the page', async ( {
@@ -507,19 +540,59 @@ test( 'FR-011: in the canvas the row of a loop and of a gallery stands as on the
 			.toEqual( [ count - 3, count - 2, count - 1 ] );
 	}
 
-	// The row stands as far under the heading beside it as on the page.
-	const gap = ( root ) =>
-		root.evaluate( ( element ) =>
+	// The row stands as far under the heading beside it, and the arrows as far under a gallery, as on the page.
+	const visitor = await visit( browser, baseURL );
+	const gap = async ( where, name, above, below ) => {
+		const root = where.locator( `.cx149-${ name }` );
+		// A picture keeps no space in the canvas until it is there.
+		await expect
+			.poll( () =>
+				root
+					.locator( '.corex-carousel__track img' )
+					.first()
+					.evaluate( ( image ) => image.naturalWidth )
+			)
+			.toBeGreaterThan( 0 );
+
+		return root.evaluate(
+			( element, [ first, second ] ) =>
+				Math.round(
+					element.querySelector( second ).getBoundingClientRect()
+						.top -
+						element.querySelector( first ).getBoundingClientRect()
+							.bottom
+				),
+			[ above, below ]
+		);
+	};
+	const heading = [ 'loop', 'h2', '.corex-carousel__track img' ];
+	const arrows = [ 'gallery', '.wp-block-image', '.corex-carousel__arrow' ];
+	expect( await gap( canvas, ...heading ) ).toBe(
+		await gap( visitor, ...heading )
+	);
+	// The gap between the parts of any carousel, whatever its slides come from.
+	const between = await visitor
+		.locator( '.cx149-gallery' )
+		.evaluate( ( root ) =>
 			Math.round(
-				element
-					.querySelector( '.corex-carousel__track img' )
-					.getBoundingClientRect().top -
-					element.querySelector( 'h2' ).getBoundingClientRect().bottom
+				parseFloat(
+					root.ownerDocument.defaultView.getComputedStyle( root )
+						.rowGap
+				)
 			)
 		);
-	const visitor = await visit( browser, baseURL );
-	expect( await gap( canvas.locator( '.cx149-loop' ) ) ).toBe(
-		await gap( visitor.locator( '.cx149-loop' ) )
+	expect( await gap( visitor, ...arrows ) ).toBe( between );
+	expect( await gap( canvas, ...arrows ) ).toBe( between );
+	// And under a gallery's own caption, which stands as far under the pictures.
+	const words = [ 'caption', '.blocks-gallery-caption' ];
+	for ( const where of [ visitor, canvas ] ) {
+		expect( await gap( where, ...words, '.corex-carousel__arrow' ) ).toBe(
+			between
+		);
+	}
+	const under = [ 'caption', '.wp-block-image', '.blocks-gallery-caption' ];
+	expect( await gap( canvas, ...under ) ).toBe(
+		await gap( visitor, ...under )
 	);
 	await visitor.context().close();
 

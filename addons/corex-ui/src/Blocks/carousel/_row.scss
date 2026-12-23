@@ -4,8 +4,11 @@
 // The gap between two slides.
 $gap: var(--wp--preset--spacing--30);
 
-// How wide a slide is where the carousel shows so many at once.
-$slide: calc((100% + #{$gap}) / var(--corex-carousel-per) - #{$gap});
+// How many slides the carousel shows at once, set by its class.
+$per: var(--corex-carousel-per, 1);
+
+// How wide a slide is.
+$slide: calc((100% + #{$gap}) / #{$per} - #{$gap});
 
 // What scrolls.
 @mixin scroller {

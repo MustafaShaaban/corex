@@ -78,13 +78,13 @@ export function refuseSlidesBesideSource() {
 export const CHOICES = [
 	{
 		source: SLIDE,
-		label: __( 'Slides', 'corex' ),
+		label: __( 'My own slides', 'corex' ),
 		// The fewest the arrows can move between.
 		create: () => [ createBlock( SLIDE ), createBlock( SLIDE ) ],
 	},
 	{
 		source: LOOP,
-		label: __( 'Query Loop', 'corex' ),
+		label: __( 'Posts from the site', 'corex' ),
 		create: () => [
 			createBlock(
 				LOOP,
@@ -124,7 +124,7 @@ export const CHOICES = [
 	},
 	{
 		source: GALLERY,
-		label: __( 'Gallery', 'corex' ),
+		label: __( 'Pictures', 'corex' ),
 		create: () => [ createBlock( GALLERY ) ],
 	},
 ];

@@ -24,6 +24,7 @@ import {
 	store as blockEditorStore,
 } from '@wordpress/block-editor';
 import {
+	BaseControl,
 	Button,
 	Notice,
 	PanelBody,
@@ -54,8 +55,8 @@ const MIN_PER_VIEW = 1;
 const MAX_PER_VIEW = 6;
 
 /**
- * The slide the editor is on: the one being edited, or the last one gone to. Pressing an arrow selects
- * the carousel itself before the press counts, so the slide is remembered, not read from the selection.
+ * The slide the editor is on: the one being edited, or the last one gone to. Reaching an arrow by keyboard
+ * selects the carousel itself, so the slide is remembered, not read from the selection.
  *
  * @param {string} clientId The carousel.
  * @return {{count: number, current: number, go: (index: number) => void}} How many slides there are,
@@ -107,7 +108,8 @@ function useSlides( clientId ) {
 }
 
 /**
- * A carousel with nothing in it: asks what its slides come from. A block dropped or pasted here answers too.
+ * A carousel with nothing in it: asks what its slides come from. The question is the label, as WordPress
+ * hides a placeholder's instructions where the block is narrow. A block dropped or pasted here answers too.
  *
  * @param {Object} props
  * @param {string} props.clientId  The carousel.
@@ -123,13 +125,7 @@ function EmptyCarousel( { clientId, className } ) {
 	return (
 		<section { ...innerBlocksProps }>
 			{ children }
-			<Placeholder
-				label={ __( 'Carousel', 'corex' ) }
-				instructions={ __(
-					'Choose where its slides come from.',
-					'corex'
-				) }
-			>
+			<Placeholder label={ __( 'What goes in this carousel?', 'corex' ) }>
 				{ CHOICES.map( ( { source, label, create } ) => (
 					<Button
 						key={ source }
@@ -260,12 +256,15 @@ function Edit( { attributes, setAttributes, clientId } ) {
 			<InspectorControls>
 				<PanelBody title={ __( 'Carousel', 'corex' ) }>
 					{ isMixed && (
-						<Notice status="warning" isDismissible={ false }>
-							{ __(
-								'A carousel takes its slides from one place. Visitors see the first only: remove the others.',
-								'corex'
-							) }
-						</Notice>
+						// The panel spaces what is a control, and this stands among them.
+						<BaseControl __nextHasNoMarginBottom>
+							<Notice status="warning" isDismissible={ false }>
+								{ __(
+									'This carousel holds more than one source of slides. Visitors see only the first: delete the others.',
+									'corex'
+								) }
+							</Notice>
+						</BaseControl>
 					) }
 					<RangeControl
 						__nextHasNoMarginBottom

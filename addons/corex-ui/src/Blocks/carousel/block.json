@@ -5,7 +5,7 @@
 	"title": "Corex Carousel",
 	"category": "corex",
 	"icon": "images-alt2",
-	"description": "A row of slides, the records of a Query Loop or the images of a Gallery, one to six in view, moved by swipe, keyboard, arrows and dots. Every slide stays in reach without JavaScript.",
+	"description": "A row of your own slides, of posts from the site or of pictures, one to six in view, moved by swipe, keyboard, arrows and dots. Every slide stays in reach without JavaScript.",
 	"textdomain": "corex",
 	"attributes": {
 		"slides": { "type": "array", "default": [], "items": { "type": "object" } },

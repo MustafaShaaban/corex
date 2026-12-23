@@ -63,7 +63,14 @@ $ring: calc(var(--wp--custom--focus--width) + var(--wp--custom--focus--offset));
 	@include row.slide;
 }
 
-.corex-carousel__track > .corex-carousel__slide {
+// One slide in view keeps the weight of the rule above, one class, and more
+// keep the two they always had, so a site's own rule for a slide wins where it
+// did.
+// A carousel of one inside one of more may match here: its width is the same.
+:where(
+	.corex-carousel:not(.corex-carousel--per-1) > .corex-carousel__viewport,
+	.corex-carousel:not(.corex-carousel--per-1) .corex-carousel__row > *
+) > .corex-carousel__track > .corex-carousel__slide {
 	flex-basis: row.$slide;
 }
 
@@ -75,6 +82,12 @@ $ring: calc(var(--wp--custom--focus--width) + var(--wp--custom--focus--offset));
 	grid-column: 1 / -1;
 	min-inline-size: 0;
 	max-inline-size: 100%;
+}
+
+// The arrows stand as far under a gallery as under any row: it brings no space
+// of its own.
+.corex-carousel > .wp-block-gallery {
+	margin-block-end: 0;
 }
 
 // An image fills its slide, whatever width the gallery's columns would give it,

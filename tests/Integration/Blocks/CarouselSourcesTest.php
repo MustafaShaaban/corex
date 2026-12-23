@@ -123,6 +123,7 @@ beforeEach(function () {
     Boot::app();
     $this->globalPost = $GLOBALS['post'] ?? null;
     $this->globalQuery = $GLOBALS['wp_query'];
+    $this->mainQuery = $GLOBALS['wp_the_query'] ?? null;
     $this->sticky = get_option('sticky_posts');
     // What a visitor's page draws: with an admin screen left by another test, WordPress puts no sticky post first.
     $this->screen = $GLOBALS['current_screen'] ?? null;
@@ -155,6 +156,7 @@ beforeEach(function () {
 afterEach(function () {
     $GLOBALS['post'] = $this->globalPost;
     $GLOBALS['wp_query'] = $this->globalQuery;
+    $GLOBALS['wp_the_query'] = $this->mainQuery;
     if ($this->screen !== null) {
         $GLOBALS['current_screen'] = $this->screen;
     }
@@ -305,6 +307,17 @@ describe('one Query Loop', function () {
             ->and($html)->toContain('<div class="corex-carousel__row alignwide">');
     });
 
+    it('FR-011: a plugin that wraps what a record holds leaves the name on its slide', function () {
+        ($this->record)('One');
+        $wrap = static fn (string $html, array $block): string => '<div class="cx149-wrap">' . $html . '</div>';
+        add_filter('render_block_core/null', $wrap, 20, 2);
+        $html = do_blocks(sourcesCarousel(sourcesLoop()));
+        remove_filter('render_block_core/null', $wrap, 20);
+
+        expect(sourcesSlides($html))->toBe([['tag' => 'li', 'label' => '1 of 1', 'index' => '0', 'text' => 'cx149 One']])
+            ->and(sourcesPage($html)->query('//li/div[@class="cx149-wrap"]')->length)->toBe(1);
+    });
+
     it('edge case: a carousel or a loop inside a record keeps to itself, and two carousels on a page do not mix', function () {
         ($this->record)('One');
         ($this->record)('Two');
@@ -357,6 +370,25 @@ describe('one Gallery', function () {
             ->and($page->query('.//button', $figures->item(0))->length)->toBe(1)
             ->and($page->query('//figure[@data-wp-interactive="core/gallery"]')->length)->toBe(1)
             ->and($metadata[$figures->item(1)->getAttribute('data-wp-key')]['order'])->toBe(1);
+    });
+
+    it('FR-012: WordPress fills in what an image leaves to the page as it does outside a carousel', function () {
+        // A plugin's directive on the image, which WordPress answers on the server.
+        $bind = static fn (string $html): string => str_replace('<img ', '<img data-wp-interactive="cx149" data-wp-context=\'{"words":"Filled"}\' data-wp-bind--title="context.words" ', $html);
+        add_filter('render_block_core/image', $bind, 5);
+        $gallery = sourcesGallery(sourcesImage(1, ['lightbox' => ['enabled' => true]]) . sourcesImage(2, ['lightbox' => ['enabled' => true]]));
+        $figures = static function (string $html): array {
+            preg_match_all('~<figure[^>]*wp-block-image.*?</figure>~s', $html, $found);
+
+            return preg_replace('/[0-9a-f]{13}/', 'ID', $found[0]);
+        };
+        $alone = $figures(do_blocks($gallery));
+        $inCarousel = $figures(do_blocks(sourcesCarousel($gallery)));
+        remove_filter('render_block_core/image', $bind, 5);
+
+        expect($alone)->toHaveCount(2)
+            ->and($alone[0])->toContain('title="Filled"')
+            ->and($inCarousel)->toBe($alone);
     });
 
     it('edge case: an image with no file is no slide, and a gallery with none prints nothing', function () {
@@ -412,6 +444,29 @@ describe('exactly one source', function () {
     ]);
 });
 
+it('FR-010: a carousel built by hand, whose tree is not as WordPress parses one, is drawn', function (Closure $change, int $slides) {
+    ($this->record)('One');
+    $tree = parse_blocks(sourcesCarousel(sourcesLoop([], ['before' => sourcesBlock('paragraph', [], '<p>Before</p>')])))[0];
+
+    expect(sourcesSlides(render_block($change($tree))))->toHaveCount($slides);
+})->with([
+    // WordPress draws a child where `innerContent` has a place for it, so none here.
+    'no innerContent' => [static fn (array $tree): array => array_diff_key($tree, ['innerContent' => 1]), 0],
+    'an empty innerContent' => [static fn (array $tree): array => ['innerContent' => []] + $tree, 0],
+    'more places than blocks' => [static fn (array $tree): array => ['innerContent' => [null, null, null]] + $tree, 1],
+    'blocks with no innerBlocks' => [static function (array $tree): array {
+        unset($tree['innerBlocks'][0]['innerBlocks'][0]['innerBlocks']);
+
+        return $tree;
+    }, 1],
+    'a loop with no innerBlocks' => [static function (array $tree): array {
+        unset($tree['innerBlocks'][0]['innerBlocks']);
+        $tree['innerBlocks'][0]['innerContent'] = ['<div class="wp-block-query"></div>'];
+
+        return $tree;
+    }, 0],
+]);
+
 describe('FR-013: loading', function () {
     it('the slides in view and the next take WordPress\'s own decision, and the rest are lazy', function () {
         $images = implode('', array_map(static fn (int $n): string => sourcesImage($n), range(1, 6)));
@@ -420,6 +475,32 @@ describe('FR-013: loading', function () {
         expect(sourcesLoading(do_blocks(sourcesCarousel(sourcesGallery($images), ['perView' => 3]))))->toBe([null, null, null, null, 'lazy', 'lazy'])
             ->and(sourcesLoading(do_blocks(sourcesCarousel($slides, ['perView' => 2]))))->toBe([null, null, null, 'lazy', 'lazy', 'lazy'])
             ->and(sourcesLoading(do_blocks(sourcesCarousel(sourcesGallery($images), ['perView' => 6]))))->toBe([null, null, null, null, null, null]);
+    });
+
+    it('through the page\'s own content the first slides get the decision they get outside a carousel', function () {
+        $page = (int) wp_insert_post(['post_type' => 'page', 'post_title' => 'cx149 page', 'post_status' => 'publish']);
+        $GLOBALS['wp_query'] = $GLOBALS['wp_the_query'] = new WP_Query(['page_id' => $page]);
+        $gallery = sourcesGallery(implode('', array_map(static fn (int $n): string => sourcesImage($n), range(1, 6))));
+        // The page's content, with WordPress's count of the images before it at none.
+        $decisions = static function (string $content): array {
+            wp_increase_content_media_count(-wp_increase_content_media_count(0));
+            wp_high_priority_element_flag(true);
+            the_post();
+            $tags = new WP_HTML_Tag_Processor(apply_filters('the_content', $content));
+            $GLOBALS['wp_query']->rewind_posts();
+            $found = [];
+            while ($tags->next_tag('IMG')) {
+                $found[] = [$tags->get_attribute('loading'), $tags->get_attribute('fetchpriority')];
+            }
+
+            return $found;
+        };
+        $alone = $decisions($gallery);
+        $inCarousel = $decisions(sourcesCarousel($gallery));
+
+        expect($alone[0])->toBe([null, 'high'])
+            ->and(array_slice($inCarousel, 0, 2))->toBe(array_slice($alone, 0, 2))
+            ->and(array_slice($inCarousel, 2))->toBe(array_fill(0, 4, ['lazy', null]));
     });
 
     it('a record past the next is lazy whatever WordPress decided for its picture', function () {
