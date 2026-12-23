@@ -46,7 +46,7 @@ slice of both merges into `main` first, and each lane merges `origin/main` befor
 | Lane | Works in | DECISIONS | Now |
 |---|---|---|---|
 | Blackstone gaps (first) | `addons/corex-ui/`, `theme/`, `plugins/corex-blocks/`, specs 136 and 149, the gap table below, `main` | #749 to #769 | spec 136 slice 9 (the hero), a fixed commit for Blackstone (#758), then spec 149 |
-| Revamp | `plugins/corex-config/`, the login and modes code of `plugins/corex-core/`, spec 124 | #771 to #789 | spec 124: slices 8 to 11 merged (#575, #584, #569, #592), 12 (docs) next |
+| Revamp | `plugins/corex-config/`, the login and modes code of `plugins/corex-core/`, spec 124 | #771 to #789 | spec 124 complete; spec 154 (the product site, in its own repository), then spec 105 slice 6 |
 | Public hosts | specs 130 to 132 (ROADMAP section 13) | numbers already in their pull requests | the docs host |
 
 The lanes meet at a `main` that can be tagged: then a wave ships from `main` and the line closes (#651, point 4). To
@@ -66,7 +66,7 @@ Branch `fix/email-log-retention`; the Arabic of its new strings awaits native re
 **The admin redesign, 2026-12-22 (spec 133, DECISIONS #795).** The owner approved the drawings of all sixteen CoreX screens.
 Spec 133 has 15 slices: colours and parts, then the frame, then the screens. Slice 1 is done (branch
 `feat/133-1-colours-and-parts`, DECISIONS #796). Next: slice 2, the frame. Its screens are the revamp
-lane's files too, so slice 12 (Security & mode) waits for spec 124 slices 8 to 11.
+lane's files too; slice 12 (Security & mode) waited for spec 124, which is complete.
 
 **Dependency advisories, 2026-12-22 (DECISIONS #749).** Six more turned "Validate dependency advisories" red: `fpdi` and
 `phpdotenv` (two each, both ship to sites), `semver` and `parse5` (build and test tooling). All closed with patched
@@ -274,45 +274,19 @@ and approved first, a spec ends in slices, and nothing merges without the review
   #484, #485). The tag waits for R2.1's
   native Arabic review and for the Muva and Perego sessions to read the client impact. The kit's components, blocks and templates need later
   specs, and the release order in the planning workspace needs a change request (not written from here).
-- **Spec 124, modes and login protection (R3.8)**: re-planned for the CoreX loop in twelve slices, server first
-  (DECISIONS #520 to #526; the 2026-10-26 code on `spec/124-modes-and-login` is a source to port from, not a base).
-  Slice 1 (Forms paused as a mode, one gate for Maintenance and Forms paused, the Assistant's chat kept open and its
-  hand-off refused, the abilities) is merged (#463, `4c30bc19`); chosen from the command line until slice 8's
-  mode cards. Slice 2 (`noindex` on development and staging sites, following the environment
-  rather than the mode; a mode change asks page-cache plugins to clear their pages) is merged (#465, `f6b45eb0`,
-  DECISIONS #625). Slice 3 (sign-in privacy: values keyed with the site's secret, old ones counted until they age
-  out, the account or "unknown username", one fingerprint on the panel and the notice, old lockout notices rewritten
-  by the first schema data step; DECISIONS #626, #627) is merged (#466). Slice 4 (the three login switches, read
-  from and written to the previous release's two keys; recovery without a command line; DECISIONS #628) is merged
-  (#467, `c83fa394`). Slice 5 (the login settings route saves only what a request changes and refuses with the range;
-  one shared trusted-proxy rule with the command line, no `/0`, at most 100, one spelling; writes one at a time under
-  a named lock; a stored `/0` list reported by Hardening; DECISIONS #629 and its 2026-11-13 amendment) is on
-  `spec/124-slice-5-login-settings-route`, merged (#468), and is not to be released before slice 10 (DECISIONS #628).
-  Slice 6 (the lockout release routes, `POST corex/v1/security/lockouts/{id}/release` and `.../release-all`: a
-  lockout named by its stored row, every active row of its username and network ended, its failures no longer
-  counted, recorded in the activity log by account or fingerprint; 409 when nothing is left to end; the panel drawn
-  on load from the same rows; DECISIONS #630) is merged (#469). Slice 7 (the flow block notices: the test-site
-  notice from the mail gate, the paused panel with the owner's message and back-by line, drawn after load from the
-  503 too; DECISIONS #650; design approved 2026-11-15, `design/handoffs/spec-124-slice-7-flow-notices.md`) is
-  merged (#482, `6207ba64`). Slice 10 (the Login Protection tab, the Lockouts panel's Release buttons, one set of
-  words for the Overview and the Operations summary; `design/handoffs/spec-124-slice-10-login-protection.md`) is
-  merged (#569). Slice 8 (the mode cards, what a mode does before it is applied, the two launch phrases, a history
-  that names what was overridden, the Setup Wizard's launch step and the command line on the same rules;
-  `design/handoffs/spec-124-slice-8-modes.md`) is built on `spec/124-slice-8-modes`, reviewed twice with the findings fixed (DECISIONS #774;
-  PR #575); it also rewrites the stale sentence that told a Staging owner search engines "should be discouraged". The owner's recorded rounds for slice 7 and for spec 134's
-  look and logo are in the review library (`.agent-review/`). Slice 9 (messages for visitors, the
-  maintenance page and its preview, a site's own page; `design/handoffs/spec-124-slice-9-messages.md`; DECISIONS #776)
-  is merged (#584). Slice 11 (hardening by mode; `design/handoffs/spec-124-slice-11-hardening.md`; DECISIONS #777) is
-  merged (#592). Slice 12, the docs, is next. Beside it, `fix/repeated-event-is-unread` (DECISIONS #779): a new submission, a
-  failed email or a lockout is unread again for whoever read or dismissed the earlier one.
+- **Spec 124, modes and login protection (R3.8), is complete on `main`**, unreleased: twelve slices (#463, #465 to #469,
+  #482, #584, #575, #569, #592 and the docs), DECISIONS #520 to #526, #625 to #630, #650, #772 to #774, #776, #777. Its
+  hand-offs are `design/handoffs/spec-124-*.md`, the public guide is `guides/operations-modes`, and the client impact is
+  in the changelog, slice by slice. The Arabic waits for the native review.
+- **A repeated notification is unread again** (spec 072, FR-011 amended; DECISIONS #779), on `fix/repeated-event-is-unread`: a
+  new submission, a failed email or a lockout returns to whoever read or dismissed the earlier one.
 - **Spec 129 slice 3** (CoreX Assistant: a time asked for once, a line the server writes, `required_if`), PR
   #456, DECISIONS #617 to #619: merged into `main` 2026-12-22 (`be500a50`), unreleased. Reviewed again 2026-12-22 and its findings fixed (a listener that fails no
   longer leaves the claim unsettled; older zone names; a `required_if` field written with a hyphen or a capital;
   the order of the answers).
-- **Three drawings approved by the owner (2026-12-22, DECISIONS #772):** spec 124 slice 10 (login protection; it
-  blocked a tag from `main`, #628) is merged (#569); then spec 124 slices 8, 9 and 11 (modes, messages for visitors,
-  hardening); then **spec 154**, the landing page of `corex.mustafashaaban.com`
-  (`specs/154-product-site/spec.md`). Measured for 154: the site cannot be committed here, because `sites/**` belongs to clients and no release
+- **Three drawings approved by the owner (2026-12-22, DECISIONS #772):** spec 124 slices 8 to 11
+  are merged; **spec 154**, the landing page of `corex.mustafashaaban.com` (`specs/154-product-site/spec.md`,
+  `design/handoffs/spec-154-product-site.md`), is next, in the private repository `corex-site` (DECISIONS #781). Measured for 154: the site cannot be committed here, because `sites/**` belongs to clients and no release
   may carry a file there, so it gets its own repository.
 - **Spec 130, the docs on their own host** (DECISIONS #620, #622, ROADMAP §13 "Public hosts"). Slice 1 is
   branch `spec/130-docs-own-host` (2026-11-12): the docs build reads its address from GitHub Pages and the
@@ -1045,9 +1019,8 @@ top of "In flight", with the table of every gap. It releases from `release/gap-l
 #651), so nothing below is loosened by it.
 
 The revamp comes first on `main`, in its release plan's order, under the CoreX loop (AGENTS.md). As of 2026-11-20 `main`
-holds R2.1, R2.2 (complete), R3.1, R3.2, R3.4, R3.9, R3.11 and spec 124 (R3.8) slices 1 to 7, all unreleased:
-1. Spec 124 slice 10 is merged (#569), so its hold on the tag is lifted (DECISIONS #628). Slices 8, 9 and 11 are next;
-   their drawings are approved (DECISIONS #772).
+holds R2.1, R2.2 (complete), R3.1, R3.2, R3.4, R3.8 (spec 124, complete), R3.9 and R3.11, all unreleased:
+1. Spec 124 no longer holds a tag (DECISIONS #628). Next in this lane: spec 154, then spec 105 slice 6.
 2. Before the tag: the owner's native Arabic review (`specs/121-tokens-and-type/arabic-review.md`, now with the
    drafts of 2026-11-16, 2026-11-20 and 2026-12-22); the owner's acceptance of what is visible (recorded review rounds are in
    the local review library, `.agent-review/`); the Muva and Perego sessions told the client impact (the

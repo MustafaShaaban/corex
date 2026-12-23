@@ -24697,6 +24697,17 @@ from it by the session that built it.
 *Not chosen.* A list of types in the repository: a client's own producer could not add to it. One rule for all, always
 unread: a dismissed readiness blocker would return whenever it was published again.
 
+## #781 -- The product site's repository is private, and holds a commit of `main`
+
+**Date:** 2026-12-23. **Spec:** 154. **Decided:** private by the owner ("Create it, private"); the rest by this session.
+
+- **`MustafaShaaban/corex-site` is private,** as the client sites are. The page is public either way.
+- **It starts from a commit of `main`, not from v0.48.1.** The page is built from the visitor kit's parts, which are on `main`
+  and in no release. The guide "Update CoreX in a client site" covers it: a full commit id works in place of a tag.
+- **The page still names a published release,** because its commands clone one (FR-050). It opens to the public when that
+  release holds what the page describes.
+- **The words and styles of the drawing are copied there,** not here: this repository keeps the hand-off alone.
+
 ## #790 -- The motion check leaves out the colour fade of WordPress 7.2's own toolbar icons
 
 **Date:** 2026-12-22. **Spec:** 116 (US-NFR-03, the Definition of Done's reduced motion). **Decided:** by the session that
