@@ -292,7 +292,7 @@ final class CorexAbilityCatalog
             self::ability(
                 CorexAbility::VIEW_SCREENS,
                 'See CoreX screens without changing them',
-                'Open Overview, Settings and Insights read-only.',
+                'Open Overview, Settings and Performance read-only.',
                 CorexAbility::GROUP_ADMIN,
                 CorexAbility::RISK_SENSITIVE,
                 false,

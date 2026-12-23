@@ -5,7 +5,7 @@ export function StudioTabs( { tabs, active, onChange } ) {
 	return (
 		<nav
 			className="corex-email-app__tabs"
-			aria-label={ __( 'Email Studio sections', 'corex' ) }
+			aria-label={ __( 'Email sections', 'corex' ) }
 			onFocus={ showWhole }
 		>
 			{ tabs.map( ( tab ) => (

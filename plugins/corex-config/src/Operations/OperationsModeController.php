@@ -136,7 +136,7 @@ final class OperationsModeController
             __('Access denied', 'corex'),
             $message,
             admin_url('admin.php?page=corex-operations-security'),
-            __('Back to Operations & Security', 'corex'),
+            __('Back to Security & mode', 'corex'),
         );
         exit;
     }

@@ -64,7 +64,7 @@ final class OverviewModel
      */
     private function insightsRow(?array $insights): array
     {
-        $label = __('Insights / PageSpeed', 'corex');
+        $label = __('Performance / PageSpeed', 'corex');
 
         if ($insights === null) {
             return $this->notCheckedIntegration($label);

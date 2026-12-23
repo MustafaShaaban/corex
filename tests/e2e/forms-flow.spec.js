@@ -11,7 +11,7 @@ const FLOW_SLUG = 'corex-e2e-flow';
 test.beforeEach( async ( { page } ) => {
 	await page.goto( '/wp-admin/admin.php?page=corex-forms' );
 	await expect(
-		page.getByRole( 'heading', { name: 'CoreX Forms & Flows' } )
+		page.getByRole( 'heading', { name: 'Forms & Flows', level: 1 } )
 	).toBeVisible();
 	// Wait for the catalog to have settled, not merely for a loading string to vanish. Code forms
 	// render from localised data with no request, so rows exist before the flows have arrived —

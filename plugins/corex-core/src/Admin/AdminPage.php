@@ -158,7 +158,7 @@ final class AdminPage
             . '<p class="corex-readonly-note__text" id="corex-readonly-note">'
             . sprintf(
                 /* translators: %s: the name of the CoreX ability that makes changes, e.g. "Manage settings". */
-                esc_html__('You can read this screen but not change it. Changes need “%s”, which site administrators hold and an owner can give in Access & Abilities.', 'corex'),
+                esc_html__('You can read this screen but not change it. Changes need “%s”, which site administrators hold and an owner can give on the Access screen.', 'corex'),
                 esc_html($name),
             )
             . '</p>' . $ask . '</section>';
@@ -193,32 +193,12 @@ final class AdminPage
      */
     private function breadcrumb(string $section): string
     {
-        $labels = [
-            'overview' => __('Overview', 'corex'),
-            'addons' => __('Add-ons', 'corex'),
-            'data-models' => __('Data', 'corex'),
-            'forms' => __('Forms & Flows', 'corex'),
-            'submissions' => __('Submissions', 'corex'),
-            'email' => __('Email Studio', 'corex'),
-            'operations-security' => __('Operations & Security', 'corex'),
-            'notifications' => __('Notifications', 'corex'),
-            'releases' => __('Releases', 'corex'),
-            'access' => __('Access & Abilities', 'corex'),
-            'blog-pro' => __('Blog Pro', 'corex'),
-            'settings' => __('Settings', 'corex'),
-            'insights' => __('Insights', 'corex'),
-            'setup' => __('Setup Wizard', 'corex'),
-            // The Guides screen has passed 'guides' since spec 084 and this map never learned it,
-            // so the one screen somebody opens *because they are lost* introduced itself as
-            // "Corex / Framework" while its own heading said Guides. Found by spec 097 widening the
-            // browser route matrix to every CoreX route, which is exactly the kind of gap a matrix
-            // that lists twelve of fourteen screens cannot find.
-            'guides' => __('Guides', 'corex'),
-            'assistant' => __('Assistant', 'corex'),
-            'option-page' => __('Options', 'corex'),
-        ];
+        // An options page belongs to the site, not to CoreX, so ScreenList does not name it.
+        $name = $section === 'option-page'
+            ? __('Options', 'corex')
+            : ScreenList::nameOf((string) self::pageSlugForSection($section));
 
-        return 'Corex / ' . ($labels[$section] ?? __('Framework', 'corex'));
+        return 'Corex / ' . ($name ?? __('Framework', 'corex'));
     }
 
     public function state(string $tone, string $title, string $message): string
@@ -419,7 +399,7 @@ final class AdminPage
 
         return $this->requestForm($section, $problem)
             . '<p class="corex-denied__reason">'
-            . esc_html__('Your request is tracked in CoreX Access & Abilities so an administrator can approve or deny it.', 'corex')
+            . esc_html__('Your request is tracked on the CoreX Access screen so an administrator can approve or deny it.', 'corex')
             . '</p>';
     }
 

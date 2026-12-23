@@ -34,7 +34,7 @@ describe( 'who is offered a permanent delete', () => {
 
 	it( 'is told why not, and what to do about it', () => {
 		expect( cannotDeleteReason() ).toMatch( /permission you do not have/ );
-		expect( cannotDeleteReason() ).toMatch( /Access & Abilities/ );
+		expect( cannotDeleteReason() ).toMatch( /Access screen/ );
 	} );
 } );
 

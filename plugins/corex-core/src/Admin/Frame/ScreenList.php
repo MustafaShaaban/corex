@@ -69,8 +69,11 @@ final class ScreenList
     /**
      * The name a CoreX screen shows, or null for a page that is not CoreX's own. The names carry a
      * context, because the menu's word is not always the one the same English has elsewhere.
+     *
+     * This is the only list of the names (FR-017): the rail, the browser's tab, the headings, the
+     * breadcrumb and the access screens all read it.
      */
-    public function nameOf(string $slug): ?string
+    public static function nameOf(string $slug): ?string
     {
         return match ($slug) {
             'corex-settings'            => _x('Overview', 'CoreX menu', 'corex'),
@@ -91,6 +94,14 @@ final class ScreenList
             'corex-guides'              => _x('Guides', 'CoreX menu', 'corex'),
             default                     => null,
         };
+    }
+
+    /** A screen's name, given its address or its section key; the key itself for one CoreX does not know. */
+    public static function titleOf(string $screen): string
+    {
+        $slug = array_search($screen, self::sections(), true);
+
+        return self::nameOf($slug === false ? $screen : $slug) ?? $screen;
     }
 
     /**

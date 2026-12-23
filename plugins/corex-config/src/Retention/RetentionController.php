@@ -112,7 +112,7 @@ final class RetentionController
             __('Access denied', 'corex'),
             __('You are not allowed to change retention, or your link expired.', 'corex'),
             admin_url('admin.php?page=corex-submissions'),
-            __('Back to Submissions', 'corex'),
+            __('Back to the Inbox', 'corex'),
         );
         exit;
     }

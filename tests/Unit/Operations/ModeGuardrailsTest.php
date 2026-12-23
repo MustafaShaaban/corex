@@ -75,8 +75,8 @@ it('says what each mode does with email, forms, search engines and analytics (US
         'analytics' => 'CoreX collects none',
     ]);
 })->with([
-    ['development', 'Kept in Email Studio, nothing is sent', 'Accepted', 'Kept out'],
-    ['staging', 'Kept in Email Studio, nothing is sent', 'Accepted', 'Kept out'],
+    ['development', 'Kept on the Email screen, nothing is sent', 'Accepted', 'Kept out'],
+    ['staging', 'Kept on the Email screen, nothing is sent', 'Accepted', 'Kept out'],
     ['production', 'Sent', 'Accepted', 'Allowed'],
     ['coming-soon', 'Sent', 'Accepted', 'Only the coming-soon page'],
     ['forms-paused', 'Sent', 'Closed to visitors', 'Allowed'],
@@ -92,7 +92,7 @@ it('says email is sent in Staging only when the mail gate would send it, and why
     expect($email['value'])->toBe('Sent')
         ->and($email['note'])->toBe('A mail provider and live delivery are set.')
         // Development keeps its email whatever the provider says.
-        ->and(guardrailValues($withProvider, 'development')['email'])->toBe('Kept in Email Studio, nothing is sent');
+        ->and(guardrailValues($withProvider, 'development')['email'])->toBe('Kept on the Email screen, nothing is sent');
 });
 
 it('does not claim nothing is sent while only CoreX mail is captured', function () {
@@ -105,7 +105,7 @@ it('does not claim nothing is sent while only CoreX mail is captured', function 
 it('names the lock beside the rows it decides, for every mode (US-OPS-01)', function () {
     [$email, , $search] = guardrails(['app.env' => 'staging'])->rows('production');
 
-    expect($email['value'])->toBe('Kept in Email Studio, nothing is sent')
+    expect($email['value'])->toBe('Kept on the Email screen, nothing is sent')
         ->and($email['note'])->toBe('Locked by APP_ENV')
         ->and($search['value'])->toBe('Kept out')
         ->and($search['note'])->toBe('Locked by APP_ENV');

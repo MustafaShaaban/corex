@@ -88,7 +88,7 @@ it('sends a new submission to that form’s rows, not to the inbox at large', fu
         ->and($action->label)->not->toBe('');
 
     // The body no longer tells somebody to go where the link now goes.
-    expect($published[0]->rendered['body'])->not->toContain('Open the Submission Inbox');
+    expect($published[0]->rendered['body'])->not->toContain('Open the Inbox');
 });
 
 it('sends an assigned submission to the submission itself', function () {

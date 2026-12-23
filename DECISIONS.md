@@ -25010,8 +25010,9 @@ Slices 6, 7b and 9b wait on no drawing, only on the slices before them.
 - **What the frame says about the site comes through `FrameSignals`.** corex-core draws the frame and corex-config answers
   it: the unread counts, the mode and the bell. The bell no longer comes through `corex_admin_header_actions`, which is
   now for add-ons and clients only and stands at the end of the heading's row.
-- **The menu title WordPress registers stays.** WordPress makes hook names from it and client code hangs on them. The word
-  a person sees is changed when the menu is drawn.
+- **The top item's registered title, COREX FRAMEWORK, stays.** WordPress makes every CoreX screen's hook name from it and
+  client code hangs on them. The word a person sees is changed when the menu is drawn. The entries under it are in no
+  hook name, so they have the new names.
 - **On a CoreX screen, CoreX is a plain link in WordPress's menu.** Its submenu is hidden by style, and on a touch screen
   WordPress opens a submenu instead of following the link, so the frame's script takes the submenu's mark off it.
 - **A client's page that draws the frame but is not one of CoreX's screens keeps the list in the page on a phone.** The

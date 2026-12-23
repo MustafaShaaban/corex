@@ -59,7 +59,7 @@ final class PreviewLinkController
                 __('Access denied', 'corex'),
                 __('You are not allowed to change the preview link, or your link expired.', 'corex'),
                 $this->screenUrl(),
-                __('Back to Operations & Security', 'corex'),
+                __('Back to Security & mode', 'corex'),
             ));
         }
 
@@ -105,7 +105,7 @@ final class PreviewLinkController
             . '</p>'
             . '<div class="corex-standalone__actions">'
             . '<a class="button button-primary" href="' . esc_url($this->screenUrl()) . '">'
-            . esc_html__('Back to Operations & Security', 'corex') . '</a></div>'
+            . esc_html__('Back to Security & mode', 'corex') . '</a></div>'
             . '</main>';
 
         return $this->page->document($title, $body, 'notice');

@@ -28,7 +28,7 @@ final class UnavailableSubmissionEmailGateway implements SubmissionEmailGateway
 
     public function reply(string $recipient, string $subject, string $htmlBody, ?ReplyConversation $within = null): MailResult
     {
-        throw new DomainException(__('Email Studio is required for submission replies.', 'corex'));
+        throw new DomainException(__('The CoreX Email add-on is required for submission replies.', 'corex'));
     }
 
     public function conversation(string $recipient, array $attemptIds): ReplyConversation
@@ -38,12 +38,12 @@ final class UnavailableSubmissionEmailGateway implements SubmissionEmailGateway
 
     public function preview(string $recipient, string $subject, string $htmlBody): array
     {
-        throw new DomainException(__('Email Studio is required for submission replies.', 'corex'));
+        throw new DomainException(__('The CoreX Email add-on is required for submission replies.', 'corex'));
     }
 
     public function resend(string $attemptId, string $recipient, array $context): MailResult
     {
-        throw new DomainException(__('Email Studio is required to resend submission email.', 'corex'));
+        throw new DomainException(__('The CoreX Email add-on is required to resend submission email.', 'corex'));
     }
 
     public function log(string $attemptId): ?array

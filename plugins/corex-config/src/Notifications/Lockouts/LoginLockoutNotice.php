@@ -121,12 +121,12 @@ final readonly class LoginLockoutNotice
     private static function accountBody(string $network): string
     {
         if ($network === '') {
-            return __('Review the attempts in Operations & Security.', 'corex');
+            return __('Review the attempts in Security & mode.', 'corex');
         }
 
         return sprintf(
             /* translators: %s: a short fingerprint of the network the attempts came from, never its address. */
-            __('The attempts came from the network with fingerprint %s. Review them in Operations & Security.', 'corex'),
+            __('The attempts came from the network with fingerprint %s. Review them in Security & mode.', 'corex'),
             $network,
         );
     }
@@ -136,14 +136,14 @@ final readonly class LoginLockoutNotice
         if ($network === '') {
             return sprintf(
                 /* translators: %s: a short fingerprint of the username that was typed, never the username. */
-                __('Username fingerprint %s. Review the attempts in Operations & Security.', 'corex'),
+                __('Username fingerprint %s. Review the attempts in Security & mode.', 'corex'),
                 $identity,
             );
         }
 
         return sprintf(
             /* translators: 1: a short fingerprint of the username that was typed, never the username. 2: a short fingerprint of the network the attempts came from, never its address. */
-            __('Username fingerprint %1$s, from the network with fingerprint %2$s. Review the attempts in Operations & Security.', 'corex'),
+            __('Username fingerprint %1$s, from the network with fingerprint %2$s. Review the attempts in Security & mode.', 'corex'),
             $identity,
             $network,
         );

@@ -54,8 +54,11 @@ function StudioContent( { tab, studio } ) {
 		<CorexLoadable
 			status={ studioStatus( studio.state ) }
 			skeleton={ <StudioSkeleton /> }
-			loadingLabel={ __( 'Loading Email Studio…', 'corex' ) }
-			errorMessage={ __( 'Email Studio could not be loaded.', 'corex' ) }
+			loadingLabel={ __( 'Loading Email…', 'corex' ) }
+			errorMessage={ __(
+				'The Email screen could not be loaded.',
+				'corex'
+			) }
 			onRetry={ () => studio.load() }
 		>
 			<StudioPanel tab={ tab } studio={ studio } config={ config } />

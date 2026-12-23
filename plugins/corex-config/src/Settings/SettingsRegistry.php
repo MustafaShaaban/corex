@@ -29,7 +29,7 @@ final class SettingsRegistry implements FieldSections
                     'brand.company_name' => [
                         'label' => __('Company name', 'corex'),
                         'type'  => 'text',
-                        'help'  => __('Used across the site chrome, footer, and the Setup Wizard brand step.', 'corex'),
+                        'help'  => __('Used across the site chrome, footer, and the brand step of Setup.', 'corex'),
                     ],
                     'brand.tagline' => [
                         'label' => __('Tagline', 'corex'),
@@ -106,7 +106,7 @@ final class SettingsRegistry implements FieldSections
                     'mail.reply.from_name' => [
                         'label' => __('Reply sender name', 'corex'),
                         'type'  => 'text',
-                        'help'  => __('The name a reply from the Submissions inbox is sent under. Leave blank for the From name above.', 'corex'),
+                        'help'  => __('The name a reply from the Inbox is sent under. Leave blank for the From name above.', 'corex'),
                     ],
                     'mail.reply.from_address' => [
                         'label' => __('Reply sender address', 'corex'),

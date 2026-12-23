@@ -114,7 +114,7 @@ final class VisitorMessagesController
             __('Access denied', 'corex'),
             __('You are not allowed to change the messages for visitors, or your link expired.', 'corex'),
             admin_url('admin.php?page=' . self::SCREEN . '&tab=environment'),
-            __('Back to Operations & Security', 'corex'),
+            __('Back to Security & mode', 'corex'),
         );
         exit;
     }

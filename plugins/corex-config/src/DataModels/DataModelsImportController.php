@@ -56,7 +56,7 @@ final class DataModelsImportController
                 __('Access denied', 'corex'),
                 __('You are not allowed to import, or your link expired.', 'corex'),
                 admin_url('admin.php?page=corex-data-models'),
-                __('Back to Data Models', 'corex'),
+                __('Back to Data', 'corex'),
             );
             exit;
         }

@@ -432,7 +432,7 @@ test( 'queries source records, opens detail, and exports them from one dialog', 
 	const errors = collectConsoleErrors( page );
 	await page.goto( '/wp-admin/admin.php?page=corex-data-models&tab=records' );
 	await expect(
-		page.getByRole( 'heading', { name: 'CoreX Data' } )
+		page.getByRole( 'heading', { name: 'Data', level: 1 } )
 	).toBeVisible();
 	// The list's own signal (spec 108). Waiting for "Loading records…" to be hidden passed when
 	// the sentence had never been drawn, which is every time now: a placeholder is drawn.
@@ -679,7 +679,7 @@ test( 'renders every Data workflow from declared source capabilities', async ( {
 	const errors = collectConsoleErrors( page );
 	await page.goto( '/wp-admin/admin.php?page=corex-data-models' );
 	await expect(
-		page.getByRole( 'heading', { name: 'CoreX Data' } )
+		page.getByRole( 'heading', { name: 'Data', level: 1 } )
 	).toBeVisible();
 	await expect(
 		page.locator( '.corex-data-models__card' ).first()

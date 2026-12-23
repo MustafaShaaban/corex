@@ -40,7 +40,7 @@ function HeldEmails( { emails } ) {
 								) }
 							</span>{ ' ' }
 							<a href={ heldEmailLink( email.capture_id ) }>
-								{ __( 'View in Email Studio', 'corex' ) }
+								{ __( 'View on the Email screen', 'corex' ) }
 							</a>
 						</li>
 					) ) }
@@ -70,7 +70,7 @@ export function TestTab( { busy, result, version, onRun } ) {
 			</p>
 			<p className="corex-flow-editor__note">
 				{ __(
-					'Emails are held, not sent: each one this test would send is kept in the Email Studio log, on every site, and nobody receives it.',
+					'Emails are held, not sent: each one this test would send is kept in the log on the Email screen, on every site, and nobody receives it.',
 					'corex'
 				) }
 			</p>

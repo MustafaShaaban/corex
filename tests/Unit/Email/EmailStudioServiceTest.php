@@ -530,7 +530,7 @@ it('says replies need the email add-on where it is absent', function () {
     $readiness = (new UnavailableSubmissionEmailGateway())->readiness();
     // And there is no email to show before sending where nothing would send one.
     expect(fn () => (new UnavailableSubmissionEmailGateway())->preview('sam@example.com', 'Re: Contact', '<p>Hello</p>'))
-        ->toThrow(DomainException::class, 'Email Studio is required');
+        ->toThrow(DomainException::class, 'The CoreX Email add-on is required');
 
     expect($readiness->mode)->toBe('unavailable')
         ->and($readiness->sendable())->toBeFalse()

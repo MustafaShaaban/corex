@@ -26,12 +26,12 @@ it('carries the label the author wrote, alongside the key', function () {
         'notifications.submission.new.action',
         'https://example.test/wp-admin/admin.php?page=corex-submissions',
         'corex_manage_submissions',
-        'Open the Submission Inbox',
+        'Open the Inbox',
     );
 
     expect($action->toArray())->toBe([
         'label_key' => 'notifications.submission.new.action',
-        'label'     => 'Open the Submission Inbox',
+        'label'     => 'Open the Inbox',
         'url'       => 'https://example.test/wp-admin/admin.php?page=corex-submissions',
         'ability'   => 'corex_manage_submissions',
     ]);

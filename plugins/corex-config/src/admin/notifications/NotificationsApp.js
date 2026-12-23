@@ -24,6 +24,7 @@ import { workingProps } from '../components/working.js';
 import NotificationItem from './NotificationItem.js';
 import NotificationSkeleton from './NotificationSkeleton.js';
 import PreferencesPanel from './PreferencesPanel.js';
+import { refreshUnread } from './unreadCount.js';
 
 /**
  * The severity refine, as CorexSelect takes them (DECISIONS #141 — a native <select> draws its open
@@ -181,6 +182,7 @@ export default function NotificationsApp() {
 				.then( ( results ) => {
 					// What did happen is shown; what did not is said.
 					load();
+					refreshUnread();
 					const failed = results.find(
 						( result ) => result.status === 'rejected'
 					);
@@ -234,7 +236,10 @@ export default function NotificationsApp() {
 			path: '/corex/v1/notifications/read-all',
 			method: 'POST',
 		} )
-			.then( load )
+			.then( () => {
+				load();
+				refreshUnread();
+			} )
 			// It used to fail in silence: the button did nothing, and nothing said so.
 			.catch( ( failure ) =>
 				setError(

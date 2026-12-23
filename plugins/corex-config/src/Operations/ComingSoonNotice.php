@@ -113,7 +113,7 @@ final class ComingSoonNotice
 
         if ($canChangeMode) {
             $links .= '<li><a href="' . esc_url($this->operationsUrl()) . '">'
-                . esc_html__('Open Operations & Security', 'corex') . '</a></li>';
+                . esc_html__('Open Security & mode', 'corex') . '</a></li>';
         }
 
         // `corex-admin` is the class CoreX's tokens are defined on; the bar brings its own palette
@@ -173,7 +173,7 @@ final class ComingSoonNotice
             $toolbar->add_node([
                 'parent' => self::TOOLBAR_NODE,
                 'id'     => self::TOOLBAR_NODE . '-operations',
-                'title'  => __('Open Operations & Security', 'corex'),
+                'title'  => __('Open Security & mode', 'corex'),
                 'href'   => $this->operationsUrl(),
             ]);
         }

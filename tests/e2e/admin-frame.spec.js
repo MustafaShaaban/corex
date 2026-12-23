@@ -98,6 +98,129 @@ test( 'FR-015: the first stop of the Tab key goes past both menus to the heading
 	await expect( page.locator( '#corex-page-title' ) ).toBeFocused();
 } );
 
+/**
+ * Files one notification for the signed-in administrator only, and answers its uuid.
+ * @param {string} title The title, which no other notification has.
+ */
+function fileNotification( title ) {
+	const login = process.env.COREX_ADMIN_USER || 'admin';
+
+	return wpEval( `
+$user = get_user_by( 'login', '${ login }' );
+echo \\Corex\\Boot::app()->container()->make( \\Corex\\Notifications\\NotificationService::class )->publish(
+	\\Corex\\Notifications\\Notification::create(
+		type: 'e2e.frame.unread',
+		category: 'system',
+		severity: 'information',
+		sourceModule: 'e2e',
+		titleKey: 'e2e.title',
+		messageKey: 'e2e.body',
+		rendered: array( 'title' => '${ title }', 'body' => 'Filed by a browser test.' ),
+		dedupKey: '${ title }',
+		recipient: \\Corex\\Notifications\\NotificationRecipient::forUser( $user->ID ),
+		occurredAt: new DateTimeImmutable( 'now' ),
+	)
+)->uuid;
+` );
+}
+
+/**
+ * Deletes what `fileNotification()` left: the row and what was recorded about reading it.
+ * @param {string} title The title, which no other notification has.
+ */
+function removeNotification( title ) {
+	return wpEval( `
+global $wpdb;
+$names = \\Corex\\Boot::app()->container()->make( \\Corex\\Database\\Schema\\Migrator::class );
+$table = $names->fullName( \\Corex\\Config\\Notifications\\NotificationTable::NAME );
+$state = $names->fullName( \\Corex\\Config\\Notifications\\NotificationUserStateTable::NAME );
+$id    = (int) $wpdb->get_var( $wpdb->prepare( "SELECT id FROM {$table} WHERE dedup_key = %s", '${ title }' ) );
+$wpdb->delete( $state, array( 'notification_id' => $id ) );
+echo $wpdb->delete( $table, array( 'id' => $id ) );
+` );
+}
+
+test( 'FR-013: reading a notification changes the bell and the rail to the same number', async ( {
+	page,
+} ) => {
+	const title = `Unread count ${ Date.now() }`;
+	const filed = fileNotification( title );
+	test.skip( ! filed, 'needs WP-CLI to file a notification' );
+
+	const bell = page.locator( '[data-corex-notification-bell]' );
+	const entry = page.locator(
+		'.corex-admin__nav-item[href$="page=corex-notifications"]'
+	);
+	const shown = () =>
+		page.evaluate( () => {
+			const number = ( within, badge ) =>
+				document.querySelector( `${ within } ${ badge }` )
+					?.textContent ?? '0';
+			return {
+				bell: number(
+					'[data-corex-notification-bell]',
+					'.corex-notification-bell__badge'
+				),
+				rail: number(
+					'.corex-admin__nav-item[href$="page=corex-notifications"]',
+					'.corex-admin__nav-count'
+				),
+			};
+		} );
+	// Asked of the server, because the badge stops at "99+".
+	const unread = () =>
+		page.evaluate(
+			async () =>
+				(
+					await window.wp.apiFetch( {
+						path: '/corex/v1/notifications/count',
+					} )
+				).data.unread
+		);
+	const drawn = ( count ) => ( count > 99 ? '99+' : String( count ) );
+
+	try {
+		await page.goto( '/wp-admin/admin.php?page=corex-notifications' );
+		await page
+			.locator( '.corex-notifications-screen__view', {
+				hasText: 'Updates',
+			} )
+			.click();
+		const card = page
+			.locator( '.corex-notification' )
+			.filter( { hasText: title } );
+		await expect( card ).toBeVisible();
+		const before = await unread();
+		expect( await shown() ).toEqual( {
+			bell: drawn( before ),
+			rail: drawn( before ),
+		} );
+
+		await card.getByRole( 'button', { name: 'Mark read' } ).click();
+
+		const after = before - 1;
+		await expect
+			.poll( shown )
+			.toEqual( { bell: drawn( after ), rail: drawn( after ) } );
+		await expect( bell ).toHaveAccessibleName(
+			after === 0 ? 'Notifications' : `Notifications, ${ after } unread`
+		);
+		const said = after === 0 ? '' : `, ${ after } unread`;
+		await expect( entry.locator( '.screen-reader-text' ) ).toHaveText(
+			after === 0 ? [] : [ said ]
+		);
+
+		// And the page as the server draws it next says the same.
+		await page.reload();
+		expect( await shown() ).toEqual( {
+			bell: drawn( after ),
+			rail: drawn( after ),
+		} );
+	} finally {
+		removeNotification( title );
+	}
+} );
+
 test.describe( 'FR-016: the list of screens on a phone', () => {
 	test.use( { viewport: PHONE } );
 

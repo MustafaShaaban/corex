@@ -73,7 +73,7 @@ final class BlogProController
     /** The base permission, for the routes about no one post: the authors table. */
     public function allowed(WP_REST_Request $request): bool|WP_Error
     {
-        return $this->answer($request, $this->permissions->canOpen(), __('You do not have permission to use Blog Pro.', 'corex'));
+        return $this->answer($request, $this->permissions->canOpen(), __('You do not have permission to use the Blog screen.', 'corex'));
     }
 
     public function mayWorkOnPost(WP_REST_Request $request): bool|WP_Error

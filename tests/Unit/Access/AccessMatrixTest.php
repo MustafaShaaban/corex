@@ -18,6 +18,7 @@ use Corex\Config\Access\AccessMatrix;
 
 beforeEach(function () {
     Functions\when('__')->returnArg();
+    Functions\when('_x')->returnArg();
     $this->matrix = new AccessMatrix();
     $this->total  = count(CorexAbilityCatalog::defaults()->all());
 });
@@ -77,7 +78,7 @@ it('names each row and its area for people, with the key kept for developers', f
     $row = gridRows($this->matrix, [])[CorexAbility::MANAGE_EMAIL];
 
     expect($row['label'])->toBe('Manage Email Studio')
-        ->and($row['groupLabel'])->toBe('Email Studio')
+        ->and($row['groupLabel'])->toBe('Email')
         ->and($row['riskLabel'])->toBe('Sensitive')
         ->and($row['key'])->toBe(CorexAbility::MANAGE_EMAIL);
 });
@@ -128,7 +129,7 @@ it('lists every CoreX ability by area with its risk in words', function () {
     $admin  = array_column($listed, null, 'key')[CorexAbility::MANAGE_ADMIN];
 
     expect($listed)->toHaveCount($this->total)
-        ->and(array_keys($groups))->toContain('Forms & Flows', 'Operations & Security')
+        ->and(array_keys($groups))->toContain('Forms & Flows', 'Security & mode')
         ->and($admin['riskLabel'])->toBe('Critical')
         ->and($admin['locked'])->toBeTrue();
 });

@@ -36,7 +36,7 @@ it('draws the chip, the sentence and the request for a screen whose ability can 
     expect($html)->toContain('corex-admin__chip--readonly')
         ->and($html)->toContain('data-corex-readonly="corex-readonly-note"')
         ->and($html)->toContain('id="corex-readonly-note"')
-        ->and($html)->toContain('Changes need “Manage settings”, which site administrators hold and an owner can give in Access & Abilities.')
+        ->and($html)->toContain('Changes need “Manage settings”, which site administrators hold and an owner can give on the Access screen.')
         ->and($html)->toContain('name="corex_access_request_nonce"');
 });
 

@@ -869,10 +869,10 @@
 			"check": "words",
 			"rule": "not-translated",
 			"screen": "corex-addons",
-			"signature": "callback form in the Submissions inbox",
+			"signature": "callback form in the Inbox",
 			"since": "2026-11-09",
 			"story": "US-ADD-08",
-			"note": "\"callback form in the Submissions inbox\" in ul.corex-addon-card__chips > li"
+			"note": "\"callback form in the Inbox\" in ul.corex-addon-card__chips > li"
 		},
 		{
 			"check": "words",
@@ -1463,10 +1463,10 @@
 			"check": "words",
 			"rule": "not-translated",
 			"screen": "corex-addons&tab=active",
-			"signature": "callback form in the Submissions inbox",
+			"signature": "callback form in the Inbox",
 			"since": "2026-11-09",
 			"story": "US-ADD-08",
-			"note": "\"callback form in the Submissions inbox\" in ul.corex-addon-card__chips > li"
+			"note": "\"callback form in the Inbox\" in ul.corex-addon-card__chips > li"
 		},
 		{
 			"check": "words",

@@ -325,7 +325,7 @@ for ( const colorScheme of [ 'light', 'dark' ] ) {
 			expect( chip.edge, chip.word ).toBeGreaterThanOrEqual( 3 );
 		}
 		await expect(
-			page.getByRole( 'heading', { name: 'Insights', exact: true } )
+			page.getByRole( 'heading', { name: 'Performance', level: 1 } )
 		).toBeVisible();
 	} );
 }

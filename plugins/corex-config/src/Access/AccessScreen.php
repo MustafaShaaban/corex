@@ -14,6 +14,7 @@ use Corex\Access\CorexAbilityCatalog;
 use Corex\Access\RoleAbilityStore;
 use Corex\Access\ScreenAbilities;
 use Corex\Admin\AdminPage;
+use Corex\Admin\Frame\ScreenList;
 use Corex\Config\AdminUi\ScreenAsset;
 use Corex\Multisite\PluginActivationInspector;
 use Corex\Security\Admin\AdminGuard;
@@ -61,8 +62,8 @@ final class AccessScreen
     {
         $this->hook = (string) add_submenu_page(
             'corex-settings',
-            __('CoreX Access & Abilities', 'corex'),
-            __('Access & Abilities', 'corex'),
+            ScreenList::titleOf('access'),
+            ScreenList::titleOf('access'),
             CorexAbility::MANAGE_ACCESS,
             self::SLUG,
             [$this, 'render'],
@@ -118,7 +119,7 @@ final class AccessScreen
 
         echo $this->page->open(
             'access',
-            __('CoreX Access & Abilities', 'corex'),
+            ScreenList::titleOf('access'),
             __('Who can use each CoreX screen: the CoreX abilities each role holds, the grants made to people, and every access event.', 'corex'),
             $this->tabsList()[$active],
         );

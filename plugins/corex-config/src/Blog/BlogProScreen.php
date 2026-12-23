@@ -11,6 +11,7 @@ namespace Corex\Config\Blog;
 defined('ABSPATH') || exit;
 
 use Corex\Admin\AdminPage;
+use Corex\Admin\Frame\ScreenList;
 use Corex\Config\AdminUi\ScreenAsset;
 use Corex\Security\Admin\AdminGuard;
 use DateTimeImmutable;
@@ -49,8 +50,8 @@ final class BlogProScreen
     {
         $this->hook = (string) add_submenu_page(
             'corex-settings',
-            __('CoreX Blog Pro', 'corex'),
-            __('Blog Pro', 'corex'),
+            ScreenList::titleOf('blog-pro'),
+            ScreenList::titleOf('blog-pro'),
             // Anyone WordPress lets edit posts (spec 112, FR-024); the routes check each post.
             BlogProPermissions::BASE,
             'corex-blog-pro',
@@ -96,7 +97,7 @@ final class BlogProScreen
 
         echo $this->page->open(
             'blog-pro',
-            __('CoreX Blog Pro', 'corex'),
+            ScreenList::titleOf('blog-pro'),
             __('Native publishing, comments and authors in one workflow.', 'corex'),
         );
         echo '<div id="corex-blog-pro-app" aria-live="polite"></div>';

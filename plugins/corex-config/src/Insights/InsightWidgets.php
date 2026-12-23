@@ -222,7 +222,7 @@ final class InsightWidgets
                 'title'    => __('No security events recorded', 'corex'),
                 // Only what is in fact recorded here; it named events that were not.
                 'message'  => __('CoreX records here operations-mode changes, refused visits to CoreX screens, sign-in lockouts and access-request decisions. None has happened since the date above.', 'corex'),
-                'ctaLabel' => __('Open Operations & Security', 'corex'),
+                'ctaLabel' => __('Open Security & mode', 'corex'),
                 'ctaHref'  => 'operations',
             ];
 

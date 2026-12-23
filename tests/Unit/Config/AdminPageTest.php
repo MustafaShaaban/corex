@@ -83,18 +83,19 @@ it('marks exactly the active screen as current in the rail', function () {
         ->and($html)->toContain('page=corex-submissions');
 });
 
-it('shows the breadcrumb label that matches the rail/menu for each section (spec 068 T181)', function (string $section, string $label) {
+it('names the screen in the breadcrumb by the name it has in the rail (spec 133, FR-017)', function (string $section, string $label) {
     $html = (new AdminPage())->open($section, 'Title', '');
 
-    // The mono breadcrumb kicker names the section; "Setup Wizard" must match the menu label,
-    // not the shorter "Setup" (a real rail/breadcrumb mismatch fixed in T181).
     expect($html)->toContain('Corex / ' . $label);
 })->with([
     'overview' => ['overview', 'Overview'],
-    'blog pro' => ['blog-pro', 'Blog Pro'],
-    'email studio' => ['email', 'Email Studio'],
-    'operations & security' => ['operations-security', 'Operations & Security'],
-    'setup wizard' => ['setup', 'Setup Wizard'],
+    'inbox' => ['submissions', 'Inbox'],
+    'blog' => ['blog-pro', 'Blog'],
+    'email' => ['email', 'Email'],
+    'performance' => ['insights', 'Performance'],
+    'security & mode' => ['operations-security', 'Security & mode'],
+    'updates' => ['releases', 'Updates'],
+    'setup' => ['setup', 'Setup'],
 ]);
 
 it('renders text-labelled universal states with appropriate live roles', function (string $tone, string $role) {
@@ -159,8 +160,8 @@ it('renders the denied surface as a labelled preview without publishing the audi
 });
 
 it('appends the crumb suffix to the breadcrumb kicker', function () {
-    $html = (new AdminPage())->open('access', 'CoreX Access & Abilities', '', 'Role matrix');
+    $html = (new AdminPage())->open('operations-security', 'Security & mode', '', 'Role matrix');
 
     // esc_html is shimmed as a pass-through here, so the raw ampersand is expected.
-    expect($html)->toContain('Corex / Access & Abilities / Role matrix');
+    expect($html)->toContain('Corex / Security & mode / Role matrix');
 });

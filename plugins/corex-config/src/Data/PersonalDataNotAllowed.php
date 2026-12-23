@@ -24,7 +24,7 @@ final class PersonalDataNotAllowed extends DomainException
     public static function inAnExport(): self
     {
         return new self(__(
-            'You are not allowed to export personal data. Export without those columns, or ask for the right on Access & Abilities.',
+            'You are not allowed to export personal data. Export without those columns, or ask for the right on the Access screen.',
             'corex',
         ));
     }
