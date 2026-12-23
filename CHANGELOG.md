@@ -154,8 +154,9 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   chooses the nearer one. Tabs that advance stand still there, with no Pause button. Two new tokens,
   `settings.custom.tabs.phoneFade` (2rem; `0px` turns the fade off) and `phoneLabelMax` (75cqi), and two elements with a
   class each, `corex-tabs__scroll` and `corex-tabs__list`, let a client theme draw the line its own way. Tabs at the
-  default print the same bytes as before; tabs in the old shape offer the setting once they are converted. The new words
-  have a first Arabic draft, waiting for review.
+  default print the same bytes as before; tabs in the old shape offer the setting once they are converted. A theme that
+  defines none of CoreX's spacing, control and border tokens now gets their CoreX values in the wide tab list too: 24px
+  between tabs, tabs 48px tall, a line under the chosen one. The new words have a first Arabic draft, waiting for review.
 - **A carousel slide holds any blocks** (spec 136 slice 7, gap G-004, US-BLK-03; FR-036, FR-039; DECISIONS #675,
   #750). `corex/carousel` holds a new child block, `corex/slide` ("Corex Slide"), which holds any blocks: a
   testimonial, an image, a logo, columns, text. The page's markup, the options (slides per view, autoplay, the
