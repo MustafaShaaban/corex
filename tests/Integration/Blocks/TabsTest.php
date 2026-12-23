@@ -230,3 +230,20 @@ it('FR-035: tabs set to advance print their seconds on the root, through WordPre
         ->and($rootOf(do_blocks(tabsTestBlock($tab, ['advance' => true, 'seconds' => 'soon']))))->toContain('data-corex-tabs-advance="5"')
         ->and($rootOf(do_blocks(tabsTestBlock($tab))))->toBe('<div class="corex-tabs wp-block-corex-tabs">');
 });
+
+it('FR-046, FR-047: "On a phone" reaches the root through WordPress; at its default, or as no choice of it, the bytes are the same', function () {
+    $tab = tabsTestTab('One', tabsTestParagraph('A'), ['fragment' => 'phone-one']);
+    $draw = static fn (array $attributes): string => (string) preg_replace('/phone-one-\d+/', 'phone-one', do_blocks(tabsTestBlock($tab, $attributes)));
+    $before = '<div class="corex-tabs wp-block-corex-tabs">';
+
+    $default = $draw([]);
+
+    expect($default)->toStartWith($before)
+        ->and($draw(['phone' => 'accordion']))->toBe($default)
+        ->and($draw(['phone' => 'carousel']))->toBe($default)
+        ->and($draw(['phone' => 'tabs']))->toBe(str_replace(
+            $before,
+            '<div class="corex-tabs wp-block-corex-tabs" data-corex-tabs-phone="tabs">',
+            $default,
+        ));
+});

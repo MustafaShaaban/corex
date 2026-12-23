@@ -1,8 +1,8 @@
 <?php
 
 /**
- * The tabs and their tabs, drawn (spec 136 slices 6a and 6b, User Story 5; FR-033, FR-034, FR-035,
- * FR-039).
+ * The tabs and their tabs, drawn (spec 136 slices 6a, 6b and 11b, User Story 5; FR-033, FR-034, FR-035,
+ * FR-039, FR-046, FR-047).
  *
  * Tabs that hold `corex/tab` blocks print their root around what the tabs drew. Each tab prints its
  * title, then its panel, whose `id` is the tab's fragment: with scripts off, every panel is shown
@@ -121,4 +121,37 @@ it('FR-035: tabs in the old shape never advance, whatever is set on them', funct
 
     expect((new TabsRenderer(new InnerContent()))->render($attributes, '', tabsBlock()))
         ->toBe((string) file_get_contents(TABS_OLD_SHAPE_FIXTURES . '/renderer.html'));
+});
+
+it('FR-047: tabs at the default on a phone print the bytes they printed before the setting', function (array $phone) {
+    $renderer = new TabsRenderer(new InnerContent());
+    $tabs = tabHtml('Overview', 'overview', '<p>One</p>');
+    $block = tabsBlock([(object) []]);
+
+    expect($renderer->render($phone, $tabs, $block))
+        ->toBe('<div class="corex-tabs">' . $tabs . '</div>')
+        ->and($renderer->render($phone + ['advance' => true, 'seconds' => 8], $tabs, $block))
+        ->toBe('<div class="corex-tabs" data-corex-tabs-advance="8">' . $tabs . '</div>');
+})->with([
+    'nothing set' => [[]],
+    'the default, saved' => [['phone' => 'accordion']],
+    'a word that is no choice' => [['phone' => 'Tabs"><script>']],
+    'another type' => [['phone' => true]],
+]);
+
+it('FR-046: tabs kept as tabs on a phone say so on the root, and nothing else changes', function () {
+    expect(tabsRoot(['phone' => 'tabs']))->toBe('<div class="corex-tabs" data-corex-tabs-phone="tabs">')
+        ->and(tabsRoot(['phone' => 'tabs', 'advance' => true, 'seconds' => 8]))
+        ->toBe('<div class="corex-tabs" data-corex-tabs-advance="8" data-corex-tabs-phone="tabs">');
+});
+
+it("FR-047: tabs in the old shape print today's markup, whatever is set for a phone", function () {
+    expect((new TabsRenderer(new InnerContent()))->render(['phone' => 'tabs'] + tabsOldShapeAttributes(), '', tabsBlock()))
+        ->toBe((string) file_get_contents(TABS_OLD_SHAPE_FIXTURES . '/renderer.html'));
+});
+
+it("FR-046: the fade's width and the most a label takes are the theme's tokens, with the approved drawing's defaults", function () {
+    $theme = json_decode((string) file_get_contents(__DIR__ . '/../../../theme/theme.json'), true);
+
+    expect($theme['settings']['custom']['tabs'] ?? null)->toBe(['phoneFade' => '2rem', 'phoneLabelMax' => '75cqi']);
 });

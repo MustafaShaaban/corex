@@ -2,9 +2,9 @@
   "generated_at": "source-controlled",
   "authority": "theme/theme.json",
   "summary": {
-    "definitions": 110,
-    "consumer_records": 1585,
-    "retained": 89,
+    "definitions": 112,
+    "consumer_records": 1592,
+    "retained": 91,
     "added": 10,
     "aliased": 11,
     "migration_batches": 5,
@@ -471,6 +471,18 @@
       "id": "spacing.80",
       "generated_property": "--wp--preset--spacing--80",
       "source_path": "theme/theme.json#settings.spacing.spacingSizes[8]",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "tabs.phoneFade",
+      "generated_property": "--wp--custom--tabs--phone-fade",
+      "source_path": "theme/theme.json#settings.custom.tabs.phoneFade",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "tabs.phoneLabelMax",
+      "generated_property": "--wp--custom--tabs--phone-label-max",
+      "source_path": "theme/theme.json#settings.custom.tabs.phoneLabelMax",
       "status": "retained-pending-contract-tests"
     },
     {

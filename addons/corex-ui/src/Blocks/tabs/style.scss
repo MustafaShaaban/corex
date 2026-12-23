@@ -9,7 +9,9 @@
  * breakpoint, and `is-accordion` below it, where the rows take the accordion block's look: its
  * sheet is part of this one, and the script gives the rows its classes. The tab list is the kit's
  * Tabs (design D-1, slice 6b): a hairline, a line under the chosen tab, a panel with no card; tabs
- * that advance have the kit's Pause button in the row.
+ * that advance have the kit's Pause button in the row. Tabs an editor kept as tabs on a phone are
+ * marked `is-phone-tabs` there: the same tab list, on a line inside a box that scrolls (design D-5,
+ * slice 11b).
  *
  * Tabs saved in the old shape (FR-039): a CSS-only disclosure, NO view JavaScript. Each tab is
  * `radio + label + panel`; the hidden radios share a name, so checking one (click the label, or
@@ -19,13 +21,19 @@
  */
 /* stylelint-enable @stylistic/max-line-length */
 @use "../accordion/style" as accordion;
+@use "../shared/own-ground" as own;
 @use "../shared/play-pause";
 
 // What a focus ring takes outside its element, from the focus tokens.
-$ring: calc(var(--wp--custom--focus--width) + var(--wp--custom--focus--offset));
+$ring-offset: var(--wp--custom--focus--offset, 2px); // corex-token-allow: fallback only
+$ring: calc(#{own.$focus-width} + #{$ring-offset});
 
-// The line under the chosen tab: two of the kit's hairlines.
-$line: calc(2 * var(--wp--custom--border--width--thin));
+// The kit's hairline, and the line under the chosen tab: two of them.
+$hairline: var(--wp--custom--border--width--thin, 1px); // corex-token-allow: fallback only
+$line: calc(2 * #{$hairline});
+
+// Tabs kept as tabs, below the breakpoint.
+$on-phone: ":where(.corex-tabs.is-phone-tabs)";
 
 .corex-tabs {
 	display: flex;
@@ -181,28 +189,33 @@ $line: calc(2 * var(--wp--custom--border--width--thin));
 // background, which stays while the tabs scroll, as wide as the block, under
 // the line of the chosen tab. No scrollbar is drawn, as in the design: the
 // arrow keys walk along, and beside the tab scrolled to there is always room
-// for the gap and a part of the next one, to press.
-.corex-tabs__list {
-	display: flex;
+// for the gap and a part of the next one, to press. On a phone it is the box
+// around the list that scrolls, by the same rule.
+.corex-tabs__list,
+.corex-tabs__scroll {
 	box-sizing: border-box;
-	gap: var(--wp--preset--spacing--40);
 	inline-size: calc(100% + #{$ring});
 	margin-block: calc(-1 * #{$ring});
 	margin-inline-start: calc(-1 * #{$ring});
 	padding-block: #{$ring};
 	padding-inline-start: #{$ring};
 	overflow: auto hidden;
-	scroll-padding-inline: var(--wp--preset--spacing--70);
+	scroll-padding-inline: #{own.$space-70};
 	scrollbar-width: none;
 	background-image: linear-gradient(var(--wp--preset--color--surface-strong, var(--wp--preset--color--border)) 0 0);
 	background-repeat: no-repeat;
 	background-position: center bottom;
 	background-origin: content-box;
-	background-size: 100% var(--wp--custom--border--width--thin);
+	background-size: 100% #{$hairline};
 
 	&::-webkit-scrollbar {
 		display: none;
 	}
+}
+
+.corex-tabs__list {
+	display: flex;
+	gap: #{own.$space-40};
 
 	&[hidden] {
 		display: none;
@@ -212,7 +225,7 @@ $line: calc(2 * var(--wp--custom--border--width--thin));
 .corex-tabs__list > .corex-tabs__label {
 	flex: none;
 	box-sizing: border-box;
-	min-block-size: var(--wp--custom--control--height);
+	min-block-size: var(--wp--custom--control--height, 3rem); // corex-token-allow: fallback only
 	margin: 0;
 	padding: 0;
 	border: 0;
@@ -242,6 +255,96 @@ $line: calc(2 * var(--wp--custom--border--width--thin));
 // The heading face is Latin only: an Arabic page's tabs take the Arabic one.
 :root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) .corex-tabs__list > .corex-tabs__label {
 	font-family: var(--wp--preset--font-family--arabic);
+}
+
+// The box around the list of tabs kept as tabs on a phone. On the wide page it
+// has no box of its own, so the list stands where it always did, in the row of
+// tabs that advance too. `./phone` writes where the chosen tab stands in it.
+.corex-tabs__scroll {
+	--corex-tabs-fade-left: 0%;
+	--corex-tabs-fade-right: 0%;
+	--corex-tabs-chosen-left: 0%;
+	--corex-tabs-chosen-width: 0%;
+
+	display: contents;
+}
+
+:where(.corex-tabs__bar) > .corex-tabs__scroll > .corex-tabs__list {
+	flex: 1 1 auto;
+	inline-size: auto;
+	min-inline-size: 0;
+}
+
+// Tabs kept as tabs on a phone (design D-5): the box scrolls, and the line in
+// it is as wide as its tabs, and never narrower than the box. So a theme can
+// give the whole line a ground, a border and a shadow, which move with the
+// tabs; the hairline is the box's, and stays. A label's width is measured from
+// the box, a container, because the line has no width of its own to give.
+#{$on-phone} {
+	--corex-tabs-phone-fade: var(--wp--custom--tabs--phone-fade, 2rem); /* corex-token-allow: fallback only */
+	--corex-tabs-phone-label-max: var(--wp--custom--tabs--phone-label-max, 75cqi);
+}
+
+// A container gives its parent no width to shrink around, as a Stack or a Row
+// does with what it holds.
+:where(.is-layout-flex) > #{$on-phone} {
+	inline-size: 100%;
+}
+
+#{$on-phone} .corex-tabs__scroll {
+	display: block;
+	flex: 1 1 auto;
+	min-inline-size: 0;
+	container-type: inline-size;
+}
+
+#{$on-phone} .corex-tabs__scroll > .corex-tabs__list {
+	inline-size: max-content;
+	min-inline-size: 100%;
+	margin: 0;
+	padding: 0;
+	overflow: visible;
+	background-image: none;
+
+	> .corex-tabs__label {
+		max-inline-size: var(--corex-tabs-phone-label-max);
+		overflow-wrap: anywhere;
+
+		// A browser may stop a line of a broken width a part of a pixel short.
+		&:last-child {
+			margin-inline-end: calc(#{$ring} + #{$hairline});
+		}
+	}
+}
+
+// The line fades at an end while more tabs are that way: `./phone` marks the
+// ends, which are the screen's left and right in both reading directions. The
+// mask has three layers: the fade, a strip that keeps the hairline whole, and
+// the chosen tab with its ring, whole wherever a person swipes it. A mask
+// takes no press, and holds on any ground. Only its strength counts, so its
+// colour is one that is never see-through, as a theme's text can be.
+.corex-tabs__scroll.has-more-left {
+	--corex-tabs-fade-left: var(--corex-tabs-phone-fade);
+}
+
+.corex-tabs__scroll.has-more-right {
+	--corex-tabs-fade-right: var(--corex-tabs-phone-fade);
+}
+
+.corex-tabs__scroll:is(.has-more-left, .has-more-right) {
+	mask-image:
+		linear-gradient(90deg, transparent, canvastext var(--corex-tabs-fade-left), canvastext calc(100% - var(--corex-tabs-fade-right)), transparent),
+		linear-gradient(canvastext 0 0),
+		linear-gradient(canvastext 0 0);
+	mask-repeat: no-repeat;
+	mask-position:
+		0 0,
+		0 100%,
+		calc(var(--corex-tabs-chosen-left) - #{$ring}) 0;
+	mask-size:
+		100% 100%,
+		100% calc(#{$ring} + #{$hairline}),
+		calc(var(--corex-tabs-chosen-width) + 2 * #{$ring}) 100%;
 }
 
 // Below the breakpoint: the accordion's rows, gap and chevron, one open.
@@ -281,8 +384,8 @@ $line: calc(2 * var(--wp--custom--border--width--thin));
 .corex-tabs__list > .corex-tabs__label:focus-visible,
 .corex-tabs__toggle:focus-visible,
 .corex-tabs > .corex-tabs__section > .corex-tabs__panel:focus-visible {
-	outline: var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);
-	outline-offset: var(--wp--custom--focus--offset);
+	outline: #{own.$focus-ring};
+	outline-offset: #{$ring-offset};
 }
 
 /* Editor: stack each tab's label + panel for editing. */
@@ -365,6 +468,17 @@ $line: calc(2 * var(--wp--custom--border--width--thin));
 				padding-block-end: $line;
 				border-block-end-width: 0;
 			}
+		}
+	}
+
+	// On a phone the hairline is the box's, and the line does not fade.
+	.corex-tabs.is-phone-tabs .corex-tabs__scroll {
+		background-image: linear-gradient(GrayText 0 0);
+		mask-image: none;
+		forced-color-adjust: none;
+
+		> .corex-tabs__list {
+			background-image: none;
 		}
 	}
 }
