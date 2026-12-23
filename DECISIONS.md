@@ -25324,8 +25324,8 @@ come back with every update. A flag on `make:site` that deletes them: one docume
   card left a large empty space beside it.
 - **What is given to a person is found in one pass.** The rule asked each submission for its owner in turn. It now puts
   the owners together once, in the Inbox, its unread count and the export too. With 2,000 submissions the Overview of such a
-  person took 4.5 s on the test site and takes 1.5 s. The flows of a person and the submissions of one owner are found in the same way: with 20,000
-  submissions of 24 fields, the page of a manager took 13.7 s and takes 2.8 s.
+  person took 4.5 s on the test site and takes 1.5 s. A person's flows and one owner's submissions are found the same
+  way: with 20,000 submissions of 24 fields the page of a manager took 13.7 s and takes 2.8 s.
 
 *Not chosen.* A cache of the figures: they are asked for by one person at a time, and a cached count beside a live inbox
 would contradict it.
