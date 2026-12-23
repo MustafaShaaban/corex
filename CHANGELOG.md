@@ -330,7 +330,8 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
 
 - **Overview and the Inbox open fast on a site with many submissions** (DECISIONS #821). With 500 submissions of a form
   defined in code, the open and unread ones were not counted in 12 seconds. They are counted in about 20 ms with 2,000.
-  The Inbox of someone who sees only what was given to them asks the same way.
+  The Inbox of someone who sees only what was given to them did not answer in 8 seconds with 2,000, and takes about half a
+  second.
 
 - **A notification of something that happened again has the button it has now.** Its words were brought up to date and its
   button kept the label and the address of the first time.

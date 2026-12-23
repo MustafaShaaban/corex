@@ -25159,7 +25159,8 @@ filter only). `WpSubmissionsReader` now asks that no other value is there, which
 2,000 submissions, with the same results. A test holds that the query joins no submission with all of its fields.
 
 Someone who does not manage submissions sees those given to them, to a team of theirs or to a role they hold. That choice
-between owners was written the same way, since spec 122, and is looked up by key too. The clean-up run of old submissions
+between owners was written the same way, since spec 122, and is looked up by key too: with 2,000 submissions, half of them
+theirs, the open ones took about half a second, and did not come in 8 seconds before. The clean-up run of old submissions
 still asks "no test mark, or not a test": it runs in the background on a bounded number of them.
 
 *Not chosen.* Writing the missing fields into old submissions: a migration on every client site for what a query can say.
