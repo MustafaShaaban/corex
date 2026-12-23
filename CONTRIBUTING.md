@@ -307,7 +307,8 @@ read can make it stale.
    node scripts/client-merge-check.mjs --client <the client repository's URL> --candidate <the release branch> --suite "<the client's test command>" --report client-merge-muva.md
    ```
 
-   It works on a throwaway clone and never writes to the repository it is given. A conflict in a file the client
+   It works on a throwaway clone and never writes to the repository it is given. A file the client deleted and may
+   (`clientMayRemove`) stays deleted, and the report names it. A conflict in a file the client
    records as a local edit, or a failing suite, stops the tag until that client's session has agreed.
 2. **The known failures.** Print the list into the release notes, under Client impact:
    `node scripts/quality-known-failures.mjs`.

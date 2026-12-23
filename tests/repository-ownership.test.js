@@ -301,21 +301,52 @@ describe( 'the map itself', () => {
 		);
 	} );
 
-	it( 'names the two files a client repository may delete, and no others', () => {
-		// Both act on whatever repository they are in and cannot be made conditional: Dependabot's
-		// configuration opens pull requests against framework-owned files, and CODEOWNERS asks
-		// the framework's reviewer to review a client's work (#239).
+	it( 'names the files a client repository may delete, and no others (G-071)', () => {
+		// The first two act on whatever repository they are in and cannot be made conditional:
+		// Dependabot's configuration opens pull requests against framework-owned files, and
+		// CODEOWNERS asks the framework's reviewer to review a client's work (#239). The rest are
+		// the assistant files CoreX is built with, which a client that uses no assistant, or its
+		// own, need not keep: no CoreX behaviour reads them (G-071).
 		const committed = loadOwnership( repositoryRoot );
 
 		expect( committed.clientMayRemove ).toEqual( [
 			'.github/dependabot.yml',
 			'.github/CODEOWNERS',
+			'.claude/**',
+			'.agents/**',
+			'.specify/**',
+			'CLAUDE.md',
+			'AGENTS.md',
 		] );
 		expect(
 			mayBeRemovedByClient( committed, '.github/dependabot.yml' )
 		).toBe( true );
 		expect(
 			mayBeRemovedByClient( committed, '.github/workflows/ci.yml' )
+		).toBe( false );
+	} );
+
+	it.each( [
+		'.claude/agents/corex-builder.md',
+		'.agents/skills/tdd/SKILL.md',
+		'.specify/extensions.yml',
+		'CLAUDE.md',
+		'AGENTS.md',
+	] )( 'lets a client delete %s (G-071)', ( file ) => {
+		expect(
+			mayBeRemovedByClient( loadOwnership( repositoryRoot ), file )
+		).toBe( true );
+	} );
+
+	it.each( [
+		'docs/AGENTS.md',
+		'docs/CLAUDE.md',
+		'sites/acme/AGENTS.md',
+		'sites/acme/.claude/settings.json',
+		'plugins/corex-core/.specify/notes.md',
+	] )( 'matches the assistant files at the root only, not %s', ( file ) => {
+		expect(
+			mayBeRemovedByClient( loadOwnership( repositoryRoot ), file )
 		).toBe( false );
 	} );
 
