@@ -482,7 +482,8 @@ left, keyboard only, with a screen reader.
   nothing else in the markup changes, and the stylesheet and script load only on pages that use it. A test MUST
   show that with corex-ui off no block turns invalid.
 - **FR-052**: A block MUST be hidden or moved only by the script, and only when it is out of view when the script
-  starts. A block in view at that moment MUST be shown as it is. With scripts off, under reduced motion, in print
+  starts; one inside another is held when the outer one is over (FR-053b), and only when it is out of view then. A block in
+  view at that moment MUST be shown as it is. With scripts off, under reduced motion, in print
   and in the editor's canvas, every block MUST be shown in its end state. FR-052a is the one exception to the
   first two sentences, and never to the third.
 - **FR-052a**: "Also when the page opens" MUST be off by default, and with it off nothing about a page changes. With it

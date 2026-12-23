@@ -165,7 +165,15 @@ beforeEach( () => {
 		const top = Number( this.dataset.top ?? 0 ) + ( isMoving ? 24 : 0 );
 		const height = Number( this.dataset.height ?? 100 );
 
-		return { top, height, bottom: top + height };
+		const left = Number( this.dataset.left ?? 0 );
+
+		return {
+			top,
+			height,
+			bottom: top + height,
+			left,
+			right: left + Number( this.dataset.width ?? 1000 ),
+		};
 	};
 	prototype.getClientRects = function () {
 		return this.closest( '[data-top="none"]' ) ? [] : [ {} ];
@@ -563,6 +571,20 @@ describe( 'no block is held where nothing can tell of it (review of slice 6)', (
 		expect( states() ).toEqual( [ 'moving', 'held' ] );
 	} );
 
+	test( 'but not one a row still has out of sight at its side', () => {
+		run(
+			`<div style="overflow-y: auto" data-content="210" data-height="210" data-width="1000">${ block(
+				1500
+			) }${ block( 1500 ) }</div>`
+		);
+		hosts().forEach( ( host ) => ( host.dataset.top = 790 ) );
+		hosts()[ 1 ].dataset.left = 1000;
+		document.documentElement.scrollTop = PAGE - WINDOW;
+		scroll();
+
+		expect( states() ).toEqual( [ 'moving', 'held' ] );
+	} );
+
 	test( 'but not one in a box that has more to scroll', () => {
 		run(
 			`<div style="overflow-y: auto" data-content="900" data-height="210">${ block(
@@ -826,12 +848,23 @@ describe( 'FR-053a: shown at once', () => {
 		expect( states() ).toEqual( [ 'shown', 'held', 'held' ] );
 	} );
 
-	test( 'when the address comes to name something in it', () => {
+	test( 'when the address comes to name something in it, and the page goes to where that is then', () => {
+		const wentWith = [];
+		window.Element.prototype.scrollIntoView = function () {
+			wentWith.push( [ this.id, states() ] );
+		};
 		page();
+		const change = () =>
+			window.dispatchEvent( new window.Event( 'hashchange' ) );
 		window.location.hash = '#there%20%C3%A9';
-		window.dispatchEvent( new window.Event( 'hashchange' ) );
+		change();
+		// Nothing of it is held now: a person who comes back to it is left where the browser puts them.
+		change();
 
 		expect( states() ).toEqual( [ 'held', 'shown', 'shown' ] );
+		expect( wentWith ).toEqual( [
+			[ 'there \u00e9', [ 'held', 'shown', 'shown' ] ],
+		] );
 	} );
 
 	test( 'when the address named it from the start', () => {

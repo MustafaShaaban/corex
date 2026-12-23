@@ -156,6 +156,18 @@ const isAtEnd = ( scroller ) =>
 	scroller.scrollTop + viewOf( scroller ) >= scroller.scrollHeight - 1;
 
 /**
+ * @param {Element} element  An element.
+ * @param {Element} scroller What it scrolls in.
+ * @return {boolean} Whether it is out of sight at its side, as in a row that scrolls sideways.
+ */
+function isAside( element, scroller ) {
+	const box = scroller.getBoundingClientRect();
+	const { left, right } = element.getBoundingClientRect();
+
+	return left >= box.right || right <= box.left;
+}
+
+/**
  * How far an element can go down with all of it still in what cuts it off, and before what it scrolls in has more to scroll.
  *
  * @param {Element} element An element.
@@ -362,12 +374,14 @@ function start() {
 		holdNext();
 	} );
 
-	const endAround = ( target ) =>
-		end(
-			[ ...left, ...busy.values() ].filter( ( { host } ) =>
-				host.contains( target )
-			)
+	function endAround( target ) {
+		const parts = [ ...left, ...busy.values() ].filter( ( { host } ) =>
+			host.contains( target )
 		);
+		end( parts );
+
+		return parts.length > 0;
+	}
 
 	// What tells that a part is reached: its top, or a share of it.
 	function watch( { element, threshold } ) {
@@ -527,15 +541,18 @@ function start() {
 			reach(
 				[ ...held ]
 					.map( ( { element } ) => element )
-					.filter(
-						( element ) =>
+					.filter( ( element ) => {
+						const around =
+							placeOf( element ).scroller ??
+							document.documentElement;
+
+						return (
 							scroller.contains( element ) &&
 							! isAhead( element ) &&
-							isAtEnd(
-								placeOf( element ).scroller ??
-									document.documentElement
-							)
-					)
+							isAtEnd( around ) &&
+							! isAside( element, around )
+						);
+					} )
 					.map( ( element ) => ( {
 						target: element,
 						boundingClientRect: element.getBoundingClientRect(),
@@ -573,13 +590,21 @@ function start() {
 		holdNext();
 		hosts.filter( isOpening ).forEach( finishOpening );
 
-		const endNamed = orShowAll( () => endAround( named() ) );
-		endNamed();
+		endAround( named() );
 		endAround( document.body.ownerDocument.activeElement );
 		document.addEventListener( 'focusin', ( { target } ) =>
 			endAround( target )
 		);
-		window.addEventListener( 'hashchange', endNamed );
+		window.addEventListener(
+			'hashchange',
+			orShowAll( () => {
+				const target = named();
+				if ( endAround( target ) ) {
+					// The browser went to where it was held.
+					target.scrollIntoView();
+				}
+			} )
+		);
 		// A box that scrolls tells only those that listen before it does.
 		document.addEventListener( 'scroll', orShowAll( sweep ), {
 			capture: true,
