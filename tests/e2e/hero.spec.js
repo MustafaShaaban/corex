@@ -1356,9 +1356,7 @@ for ( const [ name, { of, viewport } ] of Object.entries( {
 				prepare: async ( opened ) => {
 					await onFastConnection( opened );
 					// A font of the theme's that comes late can move the words by itself, video or not.
-					await opened.route( /\.woff2/, ( route ) =>
-						route.abort()
-					);
+					await opened.route( /\.woff2/, ( route ) => route.abort() );
 					await opened.route( SMALL_POSTER, ( route ) =>
 						route.fulfill( {
 							contentType: 'image/jpeg',
