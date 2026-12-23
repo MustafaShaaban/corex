@@ -55,16 +55,16 @@ final class EverydayScreenGuides
                 [
                     new GuideStep(
                         __('In the CoreX menu, choose Overview.', 'corex'),
-                        __('The screen opens with the site\'s current state: what is set up, what is not, and anything that needs attention.', 'corex'),
+                        __('The heading says how the site stands and how many things need you. The four boxes under it are site health, the mode, login protection and add-ons; choose one to open its screen.', 'corex'),
                         screenshot: new GuideScreenshot('overview', __('The Overview screen reporting the current state of the site.', 'corex')),
                     ),
                     new GuideStep(
-                        __('Read anything marked as needing attention first.', 'corex'),
-                        __('These are real checks against this install. A quiet screen means the site genuinely is in good shape, not that nothing was looked at.', 'corex'),
+                        __('Start with Needs you.', 'corex'),
+                        __('It lists what waits for you, each with a link to where it is settled. When something could not be checked it says so, so an empty list means that everything was looked at.', 'corex'),
                     ),
                     new GuideStep(
-                        __('Follow the link on any item you do not understand.', 'corex'),
-                        __('Each one takes you to the screen where it can be fixed, rather than leaving you to work out where that is.', 'corex'),
+                        __('Choose 7, 30 or 90 days.', 'corex'),
+                        __('Submissions, forms, email and refused sign-ins are then counted for those days. Spam, tests and deleted submissions are left out. To see one form, choose it on the Submissions card.', 'corex'),
                     ),
                 ],
             ));

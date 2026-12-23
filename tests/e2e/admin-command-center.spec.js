@@ -14,12 +14,16 @@ test( 'Overview projects real readiness, activity, and command-center counts', a
 } ) => {
 	const errors = collectConsoleErrors( page );
 	await page.goto( '/wp-admin/admin.php?page=corex-settings' );
-	await expect(
-		page.getByRole( 'heading', { name: 'Overview', level: 1 } )
-	).toBeVisible();
+	// The heading says how the site stands; the screen's name is the line above it (spec 133).
+	await expect( page.locator( '#corex-page-title' ) ).not.toBeEmpty();
+	await expect( page.locator( '.corex-admin__header' ) ).toContainText(
+		'Overview'
+	);
 
 	// Real projections — no fabricated placeholders.
-	await expect( page.getByText( 'Launch readiness' ) ).toBeVisible();
+	await expect(
+		page.getByRole( 'heading', { name: 'Launch checklist' } )
+	).toBeVisible();
 	await expect( page.locator( '.corex-overview__tile' ) ).toHaveCount( 4 );
 	await expect( page.getByText( 'Read-only' ) ).toHaveCount( 0 );
 	await expect(
@@ -35,13 +39,8 @@ test( 'Overview projects real readiness, activity, and command-center counts', a
 } );
 
 test( 'Overview tiles hold four evenly pitched columns', async ( { page } ) => {
-	// The tiles were an auto-fit grid, so the track count changed with the viewport and the row
-	// re-flowed to three or five unevenly-sized tiles at ordinary widths. The approved capture
-	// ("Corex Admin Overview.dc.html") specifies repeat(4,1fr); four fixed tracks hold that shape.
-	//
-	// Note this deliberately does NOT assert alignment with the card grids below: those are
-	// 1.15fr/1fr, so their gutter sits at ~53.5% while four equal tiles divide at 50%. The capture
-	// specifies both, so the offset is the design, not a defect.
+	// Four fixed tracks, as the approved board draws them (spec 133): an auto-fit grid would re-flow
+	// to three or five uneven tiles at ordinary widths.
 	await page.setViewportSize( { width: 1440, height: 900 } );
 	await page.goto( '/wp-admin/admin.php?page=corex-settings' );
 	await expect( page.locator( '.corex-overview__tile' ) ).toHaveCount( 4 );
@@ -97,8 +96,12 @@ test( 'every CoreX route highlights the correct rail item under its own name', a
 		}
 		await expect( active ).toContainText( name );
 		// FR-017: the heading and the browser tab say the same one name. Settings' heading is the
-		// name of its page that is open.
-		if ( ( await pages.count() ) === 0 ) {
+		// name of its page that is open, and the Overview's is how the site stands, under its name.
+		if ( slug === 'corex-settings' ) {
+			await expect(
+				page.locator( '.corex-admin__header' )
+			).toContainText( name );
+		} else if ( ( await pages.count() ) === 0 ) {
 			await expect(
 				page.locator( '#corex-page-title' ),
 				`${ slug } heading`

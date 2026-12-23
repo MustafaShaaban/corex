@@ -14,8 +14,10 @@
 declare(strict_types=1);
 
 use Corex\Boot;
-use Corex\Config\Overview\OverviewFacts;
+use Corex\Config\Overview\Facts\OverviewReader;
+use Corex\Config\Overview\Facts\PerformanceFacts;
 use Corex\Config\Overview\OverviewRenderer;
+use Corex\Config\Overview\OverviewTileFacts;
 use Corex\Config\Security\LoginProtection\LoginProtectionSettingsStore;
 
 beforeEach(function () {
@@ -36,7 +38,7 @@ afterEach(function () {
 it('spec 124 FR-013, scenario 7: says login protection from the switches in force, in either stored shape', function (array $stored, string $line) {
     ($this->answer)(LoginProtectionSettingsStore::OPTION, $stored);
 
-    $facts = Boot::app()->container()->make(OverviewFacts::class)->gather([]);
+    $facts = Boot::app()->container()->make(OverviewTileFacts::class)->gather(time());
 
     expect($facts['login']->line)->toBe($line);
 })->with([
@@ -48,17 +50,18 @@ it('spec 124 FR-013, scenario 7: says login protection from the switches in forc
 ]);
 
 it('reads the latest PageSpeed run, a failed one stored by an earlier release included', function () {
-    ($this->answer)('corex_insights', ['performance' => ['latest' => [
+    $check = [
         'provider' => 'performance', 'label' => 'Performance', 'score' => 50, 'grade' => 'D', 'status' => 'recommended',
         'summary' => 'PageSpeed cannot crawl a local or private URL. Test a public URL instead.',
         'metrics' => [], 'recommendations' => ['PageSpeed cannot crawl a local or private URL. Test a public URL instead.'],
         'checkedAt' => 1700000000,
-    ]]]);
+    ];
+    ($this->answer)('corex_insights', ['performance' => ['latest' => $check, 'history' => [$check]]]);
 
-    $latest = Boot::app()->container()->make(OverviewFacts::class)->gather([])['insights']['latest'];
+    $performance = Boot::app()->container()->make(PerformanceFacts::class)->gather();
 
-    expect($latest['status'])->toBe('failed')
-        ->and($latest['score'])->toBeNull();
+    expect($performance['lastFailed'])->toBeTrue()
+        ->and($performance['score'])->toBeNull();
 });
 
 it('draws a brand with no logo as pending, linked to the Brand settings', function () {
@@ -66,7 +69,8 @@ it('draws a brand with no logo as pending, linked to the Brand settings', functi
     ($this->answer)('corex_brand_company_name', 'Acme Trading');
     ($this->answer)('corex_brand_logo_url', '');
 
-    $html = Boot::app()->container()->make(OverviewRenderer::class)->render([]);
+    $container = Boot::app()->container();
+    $html      = $container->make(OverviewRenderer::class)->render($container->make(OverviewReader::class)->open('', '', current_datetime()));
 
     expect($html)->toContain('<a href="' . esc_url(admin_url('admin.php?page=corex-settings-config&corex_tab=brand')) . '">Brand set</a>')
         ->and($html)->toContain('No admin logo')

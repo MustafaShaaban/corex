@@ -287,409 +287,1041 @@
 }
 
 /* ==========================================================================
-   Overview readiness dashboard (spec 064) — the single cohesive grid that
-   replaces the previously stacked panels. Dense, aligned, no dead canvas.
-   Tokens + logical properties only; status by class + text, never colour.
+   The Overview (spec 133, FR-030 to FR-037), as the approved boards draw it:
+   the site's state, what needs the person, and the facts in cards. Status is
+   an icon and a word, never a colour alone; every place in a chart runs from
+   the inline start, so Arabic reads from the right.
    ========================================================================== */
+
+/* The rows follow the room they have, not the window: two menus can stand
+   beside them, and larger text needs the same room sooner. */
 .corex-admin .corex-overview {
-	display: flex;
-	flex-direction: column;
-	gap: var(--corex-admin-space-md);
-}
-
-.corex-admin .corex-overview__env {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: var(--corex-admin-space-sm);
-	padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);
-	margin-block-end: 0;
-	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-border);
-}
-
-.corex-admin .corex-overview__env.is-success {
-	border-inline-start-color: var(--corex-admin-success);
-}
-
-.corex-admin .corex-overview__env.is-warning {
-	border-inline-start-color: var(--corex-admin-warning);
-}
-
-.corex-admin .corex-overview__env.is-info {
-	border-inline-start-color: var(--corex-admin-info);
-}
-
-.corex-admin .corex-overview__env-badge {
-	font-family: var(--corex-admin-font-mono);
-	font-size: var(--corex-admin-font-xs);
-	font-weight: 600;
-	text-transform: uppercase;
-	letter-spacing: var(--corex-admin-letter-wide);
-	color: var(--corex-admin-text);
-}
-
-.corex-admin .corex-overview__env-detail {
-	color: var(--corex-admin-text-muted);
+	container: corex-overview / inline-size;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--corex-admin-page-gap);
 	font-size: var(--corex-admin-font-sm);
 }
 
-.corex-admin .corex-overview__env-version {
-	margin-inline-start: auto;
+.corex-admin .corex-overview :is(p, ul, h2, h3) {
+	margin: 0;
+	padding: 0;
 }
 
-/* Four fixed tracks, per the approved capture ("Corex Admin Overview.dc.html":
-   repeat(4,1fr)). auto-fit resolved to a different track count at almost every
-   width, so the tile edges wandered independently of the two-column card grids
-   below and the screen read as three unrelated column systems. Fixed tracks put
-   every second tile boundary on the card gutter. */
+.corex-admin .corex-overview :is(ul, li) {
+	list-style: none;
+}
+
+.corex-admin .corex-overview li {
+	margin: 0;
+}
+
+.corex-admin .corex-overview a:not([class*="button"]):not(.corex-overview__tile) {
+	text-decoration: underline;
+	text-underline-offset: 0.1875rem;
+}
+
+.corex-admin .corex-overview :is(a, summary):focus-visible {
+	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
+	outline-offset: var(--corex-admin-focus-offset);
+	box-shadow: none;
+}
+
+.corex-admin .corex-overview__icon {
+	flex: none;
+	inline-size: 1.125rem;
+	block-size: 1.125rem;
+	fill: none;
+	stroke: currentcolor;
+	stroke-width: 1.75;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.corex-admin .corex-overview .corex-overview__small,
+.corex-admin .corex-overview__muted {
+	color: var(--corex-admin-text-muted);
+	font-size: var(--corex-admin-font-xs);
+	line-height: var(--corex-admin-line-base);
+	overflow-wrap: anywhere;
+}
+
+.corex-admin .corex-overview__note {
+	max-inline-size: 60ch;
+	color: var(--corex-admin-text-muted);
+}
+
+/* The period, in the page's header */
+.corex-admin .corex-overview-period {
+	display: inline-flex;
+	flex-wrap: wrap;
+	max-inline-size: 100%;
+	box-sizing: border-box;
+	padding: 0.1875rem;
+	background: var(--corex-admin-surface-raised);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
+	border-radius: var(--corex-admin-space-xs);
+}
+
+.corex-admin .corex-overview-period a[href]:not([class*="button"]) {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 2rem;
+	padding-inline: var(--corex-admin-space-sm);
+	border-radius: var(--corex-admin-radius-sm);
+	color: var(--corex-admin-text-muted);
+	font-family: var(--corex-admin-font-display);
+	font-size: 0.8125rem; /* corex-token-allow: the drawn size, between two steps */
+	font-weight: 600;
+	line-height: var(--corex-admin-line-tight);
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.corex-admin .corex-overview-period a[href]:not([class*="button"]):is(:hover, [aria-current]) {
+	color: var(--corex-admin-text);
+}
+
+.corex-admin .corex-overview-period a[aria-current] {
+	background: var(--corex-admin-track);
+}
+
+.corex-admin .corex-overview-period a:focus-visible {
+	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
+	outline-offset: var(--corex-admin-focus-offset);
+	box-shadow: none;
+}
+
+/* The state of the site: one strip of four links */
 .corex-admin .corex-overview__tiles {
 	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: var(--corex-admin-space-md);
-}
-
-@media (min-width: 60rem) { /* corex-token-allow: responsive breakpoint */
-
-	/* Matches the breakpoint where the card grids below go two-up, so the tile
-	   row and the cards change shape together rather than at separate widths. */
-	.corex-admin .corex-overview__tiles {
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-	}
-}
-
-.corex-admin .corex-overview__tile {
-	padding: var(--corex-admin-space-md);
-	background: var(--corex-admin-surface-raised);
+	grid-template-columns: repeat(4, minmax(0, 1fr));
+	gap: var(--corex-admin-border-width);
+	overflow: hidden;
+	background: var(--corex-admin-border);
 	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
 	border-radius: var(--corex-admin-radius-md);
 }
 
-.corex-admin .corex-overview__tile-label {
-	margin: 0;
-	color: var(--corex-admin-text-muted);
-	font-family: var(--corex-admin-font-mono);
-	font-size: var(--corex-admin-font-xs);
-	text-transform: uppercase;
-	letter-spacing: var(--corex-admin-letter-wide);
+.corex-admin .corex-overview__tiles > li {
+	display: grid;
 }
 
-.corex-admin .corex-overview__tile-value {
-	margin: var(--corex-admin-space-2xs) 0 0;
-	color: var(--corex-admin-text);
-	font-family: var(--corex-admin-font-display);
-	font-size: var(--corex-admin-font-lg);
-	font-weight: 600;
-}
-
-.corex-admin .corex-overview__tile-detail {
-	margin: 0;
-	color: var(--corex-admin-text-muted);
-	font-size: var(--corex-admin-font-xs);
-}
-
-/* The state tiles (spec 118): a tile is a column, its link at its foot, so the
-   four links line up whatever each tile has to say. */
-.corex-admin .corex-overview__tile {
+.corex-admin .corex-overview .corex-overview__tile[data-tile][class] {
 	display: flex;
 	flex-direction: column;
-	gap: var(--corex-admin-space-2xs);
+	gap: 0.375rem;
 	min-inline-size: 0;
+	padding: var(--corex-admin-space-md) 1.125rem;
+	background: var(--corex-admin-surface-raised);
+	color: var(--corex-admin-text);
+	text-decoration: none;
+}
+
+.corex-admin .corex-overview .corex-overview__tile[data-tile][href]:hover {
+	background: var(--corex-admin-surface-alt);
+}
+
+/* Inside the strip: outside it the ring would be cut off. */
+.corex-admin .corex-overview .corex-overview__tile[data-tile]:focus-visible {
+	outline-offset: calc(-1 * var(--corex-admin-focus-width));
 }
 
 .corex-admin .corex-overview__tile-label {
-	display: flex;
-	align-items: center;
-	gap: var(--corex-admin-space-xs);
+	color: var(--corex-admin-text-subtle);
+	font-family: var(--corex-admin-font-mono);
+	font-size: var(--corex-admin-font-xs);
+	font-weight: 500;
+	line-height: var(--corex-admin-line-base);
+	letter-spacing: var(--corex-admin-letter-wide);
+	text-transform: uppercase;
 }
 
-/* Letter spacing breaks the joins between Arabic letters, and the mono face
-   has none. */
 [dir="rtl"] .corex-admin .corex-overview__tile-label {
 	font-family: var(--corex-admin-font-body);
 	letter-spacing: 0;
 }
 
-.corex-admin .corex-overview__tile.is-success .corex-overview__tile-icon {
-	color: var(--corex-admin-success);
-}
-
-.corex-admin .corex-overview__tile.is-warning .corex-overview__tile-icon {
-	color: var(--corex-admin-warning);
-}
-
-.corex-admin .corex-overview__tile.is-info .corex-overview__tile-icon {
-	color: var(--corex-admin-info);
-}
-
-.corex-admin .corex-overview__tile-meta {
-	margin: 0;
-	color: var(--corex-admin-text-muted);
-	font-size: var(--corex-admin-font-xs);
-}
-
-.corex-admin .corex-overview__tile-link {
-	margin-block-start: auto;
-	padding-block-start: var(--corex-admin-space-xs);
-	font-size: var(--corex-admin-font-sm);
-}
-
-/* The readiness card is as tall as its rows (US-OVR-02): stretched to the
-   column beside it, it drew an empty band under its last row. */
-.corex-admin .corex-overview__readiness {
-	align-self: start;
-}
-
-.corex-admin .corex-overview__readiness .corex-checklist__group-head:first-of-type {
-	margin-block-start: var(--corex-admin-space-md);
-}
-
-/* The forms card's three numbers, each a link to the inbox it counted. */
-.corex-admin .corex-overview__numbers {
-	display: grid;
-	grid-template-columns: repeat(3, minmax(0, 1fr));
-	gap: var(--corex-admin-space-sm);
-	margin: 0;
-	padding: 0;
-	list-style: none;
-}
-
-.corex-admin .corex-overview__number {
+.corex-admin .corex-overview__tile-value {
 	display: flex;
-	flex-direction: column;
-	gap: var(--corex-admin-space-2xs);
-	min-block-size: var(--corex-admin-touch-target);
-	padding: var(--corex-admin-space-sm);
-	color: var(--corex-admin-text);
-	text-decoration: none;
-	background: var(--corex-admin-surface);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
-	border-radius: var(--corex-admin-radius-sm);
-}
-
-.corex-admin .corex-overview__number:hover {
-	border-color: var(--corex-admin-chart);
-}
-
-.corex-admin .corex-overview__number-value {
+	gap: var(--corex-admin-space-xs);
 	font-family: var(--corex-admin-font-display);
-	font-size: var(--corex-admin-font-xl);
-	font-weight: 600;
+	font-size: var(--corex-admin-font-lg);
+	font-weight: 700;
 	line-height: var(--corex-admin-line-tight);
 }
 
-.corex-admin .corex-overview__number-label {
+.corex-admin .corex-overview__tile-detail {
 	color: var(--corex-admin-text-muted);
 	font-size: var(--corex-admin-font-xs);
+	line-height: var(--corex-admin-line-base);
+	overflow-wrap: anywhere;
 }
 
-.corex-admin .corex-overview__src-access {
-	color: var(--corex-admin-text-muted);
-	font-size: var(--corex-admin-font-xs);
-	white-space: nowrap;
+.corex-admin .corex-overview__tile .corex-overview__icon {
+	margin-block-start: calc((var(--corex-admin-line-tight) * 1em - 1.125rem) / 2);
+	color: var(--corex-admin-field-edge);
 }
 
-.corex-admin .corex-overview__footnote {
-	margin-block: var(--corex-admin-space-sm) 0;
-	font-size: var(--corex-admin-font-xs);
+.corex-admin .corex-overview__tile.is-success .corex-overview__icon {
+	color: var(--corex-admin-success);
 }
 
-.corex-admin .corex-overview__reference {
-	font-family: var(--corex-admin-font-mono);
+.corex-admin .corex-overview__tile.is-info .corex-overview__icon {
+	color: var(--corex-admin-info);
 }
 
-.corex-admin .corex-overview__grid {
+.corex-admin .corex-overview__tile.is-warning .corex-overview__icon {
+	color: var(--corex-admin-warning);
+}
+
+/* The rows of cards. The columns come from the cards a row holds, so a card
+   the person does not have leaves no hole. */
+.corex-admin .corex-overview__row {
 	display: grid;
-	gap: var(--corex-admin-space-md);
-
-	/* The capture specifies `align-items: start`, and at the content volume it
-	   was drawn with (a 3-row data card) that reads identically to this.
-	   Against real data it does not: this install renders 7 data sources, so
-	   the right column runs ~260px past the readiness card and leaves a block
-	   of dead canvas beside it — the exact thing this grid's own brief forbids
-	   ("no dead canvas", above). Stretching keeps the drawn column ratios
-	   while holding that promise. */
-	align-items: stretch;
+	grid-auto-columns: minmax(0, 1fr);
+	grid-auto-flow: column;
+	gap: var(--corex-admin-page-gap);
 }
 
-.corex-admin .corex-overview__grid--primary {
-	grid-template-columns: 1.15fr 1fr;
+/* What needs the person is read first and set beside the submissions. */
+.corex-admin .corex-overview__row--lead {
+	grid-template-columns: minmax(0, 1fr) minmax(17rem, 24%);
 }
 
-.corex-admin .corex-overview__grid--secondary {
-	grid-template-columns: 1fr 1.15fr;
+.corex-admin .corex-overview__row--lead > :first-child {
+	grid-area: 1 / 2;
 }
 
-.corex-admin .corex-overview__col {
-	display: flex;
-	flex-direction: column;
-	gap: var(--corex-admin-space-md);
+.corex-admin .corex-overview__row--lead > :last-child {
+	grid-area: 1 / 1;
+}
+
+.corex-admin .corex-overview__row--lead > :only-child {
+	grid-column: 1 / -1;
 }
 
 .corex-admin .corex-overview__card {
-	padding: var(--corex-admin-space-card);
-	background: var(--corex-admin-surface-raised);
-	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
-	border-radius: var(--corex-admin-radius-md);
-	margin-block-end: 0;
+	display: flex;
+	flex-direction: column;
+	gap: var(--corex-admin-space-md);
+	min-inline-size: 0;
+	margin: 0;
 }
 
-.corex-admin .corex-overview__card--compact {
-	padding: var(--corex-admin-space-md);
+.corex-admin .corex-overview__card--failed {
+	align-items: flex-start;
+}
+
+.corex-admin :is(.corex-overview__activity, .corex-overview__readiness) {
+	gap: var(--corex-admin-space-sm);
+}
+
+.corex-admin .corex-overview__data {
+	gap: var(--corex-admin-space-xs);
 }
 
 .corex-admin .corex-overview__card-head {
 	display: flex;
 	flex-wrap: wrap;
-	align-items: baseline;
+	align-items: center;
 	justify-content: space-between;
-	gap: var(--corex-admin-space-sm);
-	margin-block-end: var(--corex-admin-space-md);
+	gap: var(--corex-admin-space-2xs) var(--corex-admin-space-sm);
 }
 
 .corex-admin .corex-overview__card-head h2 {
-	margin: 0;
 	font-family: var(--corex-admin-font-display);
-	font-size: var(--corex-admin-font-lg);
+	font-size: var(--corex-admin-font-md);
+	font-weight: 700;
+	line-height: var(--corex-admin-line-tight);
 }
 
-.corex-admin .corex-overview__link {
-	font-size: var(--corex-admin-font-sm);
-	white-space: nowrap;
+.corex-admin .corex-overview__card-head .corex-overview__count {
+	color: var(--corex-admin-text-muted);
+	font-size: var(--corex-admin-font-xs);
 }
 
-.corex-admin .corex-overview__sources,
-.corex-admin .corex-overview__integrations {
-	list-style: none;
-	margin: 0;
-	padding: 0;
+.corex-admin .corex-overview :is(.corex-overview__action, .corex-overview__link) {
+	font-size: var(--corex-admin-font-xs);
+	font-weight: 600;
+}
+
+/* What needs the person */
+.corex-admin .corex-overview__needs-you {
+	gap: var(--corex-admin-space-sm);
+	padding-block-end: var(--corex-admin-space-xs);
+}
+
+.corex-admin .corex-overview__needs > li {
+	display: flex;
+	gap: var(--corex-admin-space-sm);
+	padding-block: 0.875rem;
+	border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border);
+}
+
+.corex-admin .corex-overview__needs .corex-overview__icon {
+	margin-block-start: 0.125rem;
+	color: var(--corex-admin-warning);
+}
+
+.corex-admin .corex-overview__needs .is-danger .corex-overview__icon {
+	color: var(--corex-admin-error);
+}
+
+.corex-admin .corex-overview__needs .is-info .corex-overview__icon {
+	color: var(--corex-admin-info);
+}
+
+.corex-admin .corex-overview__needs div {
 	display: flex;
 	flex-direction: column;
+	align-items: flex-start;
 	gap: var(--corex-admin-space-2xs);
-}
-
-.corex-admin .corex-overview__big {
-	margin: 0;
-	font-family: var(--corex-admin-font-display);
-	font-size: var(--corex-admin-font-2xl);
-	font-weight: 600;
-	color: var(--corex-admin-text);
-}
-
-.corex-admin .corex-overview__muted {
-	color: var(--corex-admin-text-muted);
-	font-size: var(--corex-admin-font-sm);
-}
-
-.corex-admin .corex-overview__sources li,
-.corex-admin .corex-overview__integration {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: var(--corex-admin-space-sm);
-	padding-block: var(--corex-admin-space-xs);
-	border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);
-}
-
-.corex-admin .corex-overview__sources li:last-child,
-.corex-admin .corex-overview__integration:last-child {
-	border-block-end: 0;
-}
-
-.corex-admin .corex-overview__src-name {
-	flex: 1;
 	min-inline-size: 0;
-	font-family: var(--corex-admin-font-mono);
-	font-size: var(--corex-admin-font-sm);
+}
+
+.corex-admin .corex-overview__needs strong {
+	font-weight: 600;
 	overflow-wrap: anywhere;
 }
 
-.corex-admin .corex-overview__src-count {
-	font-family: var(--corex-admin-font-display);
+.corex-admin .corex-overview__needs a {
+	margin-block-start: 0.125rem;
 	font-weight: 600;
 }
 
-.corex-admin .corex-overview__integration-note {
-	text-align: end;
-	font-size: var(--corex-admin-font-sm);
-	color: var(--corex-admin-text-muted);
+.corex-admin .corex-overview .corex-overview__button {
+	display: inline-flex;
+	align-items: center;
+	min-block-size: 2.25rem;
+	padding: var(--corex-admin-space-2xs) var(--corex-admin-space-md);
+	background: var(--corex-admin-action);
+	border-radius: var(--corex-admin-radius-sm);
+	color: var(--corex-admin-action-ink);
+	font-family: var(--corex-admin-font-display);
+	line-height: var(--corex-admin-line-tight);
+	text-decoration: none;
 }
 
-.corex-admin .corex-overview__integration.is-success .corex-overview__integration-note {
+.corex-admin .corex-overview .corex-overview__button:hover {
+	background: var(--corex-admin-action-hover);
+}
+
+/* Numbers */
+.corex-admin .corex-overview .corex-overview__sum {
+	display: flex;
+	flex-direction: column;
+	gap: 0.125rem;
+}
+
+.corex-admin .corex-overview__sum strong {
+	font-family: var(--corex-admin-font-display);
+	font-size: 2rem;
+	font-weight: 700;
+	line-height: 1.1;
+}
+
+.corex-admin :is(.corex-overview__number, .corex-overview__inbox strong, .corex-overview__delivery strong) {
+	font-family: var(--corex-admin-font-display);
+	font-size: var(--corex-admin-font-lg);
+	font-weight: 700;
+	line-height: var(--corex-admin-line-tight);
+}
+
+/* Submissions */
+.corex-admin .corex-overview__filter {
+	display: flex;
+	align-items: center;
+	min-inline-size: 0;
+	gap: var(--corex-admin-space-xs);
+}
+
+.corex-admin .corex-overview__select {
+	position: relative;
+	display: inline-flex;
+	flex: 0 1 9.375rem;
+	min-inline-size: 0;
+}
+
+/* One arrow, the drawn one. */
+.corex-admin .corex-overview__select select {
+	inline-size: 100%;
+	margin: 0;
+	background-image: none;
+	text-overflow: ellipsis;
+}
+
+.corex-admin .corex-overview__select .corex-overview__icon {
+	position: absolute;
+	inset-block: 0;
+	inset-inline-end: 0.625rem;
+	inline-size: 1rem;
+	block-size: 1rem;
+	margin-block: auto;
+	color: var(--corex-admin-text-muted);
+	pointer-events: none;
+}
+
+.corex-admin .corex-overview__shown {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: var(--corex-admin-space-md);
+	transition: opacity var(--corex-admin-motion-fast) ease;
+}
+
+.corex-admin [aria-busy="true"] > .corex-overview__shown {
+	opacity: 0.5;
+}
+
+.corex-admin .corex-overview__problem {
+	color: var(--corex-admin-error);
+	font-weight: 600;
+}
+
+.corex-admin .corex-overview__figures {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: flex-end;
+	justify-content: space-between;
+	gap: var(--corex-admin-space-sm) var(--corex-admin-space-lg);
+}
+
+/* The numbers and the note under them take their places in the figures. */
+.corex-admin .corex-overview__inbox {
+	display: contents;
+}
+
+.corex-admin .corex-overview__inbox > p {
+	flex: 1 0 100%;
+}
+
+.corex-admin .corex-overview__inbox ul {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--corex-admin-space-lg);
+}
+
+.corex-admin .corex-overview .corex-overview__inbox a[href] {
+	display: flex;
+	flex-direction: column;
+	gap: 0.125rem;
+	color: var(--corex-admin-text);
+	text-decoration: none;
+}
+
+.corex-admin .corex-overview__inbox a span {
+	color: var(--corex-admin-link);
+	font-size: var(--corex-admin-font-xs);
+	line-height: var(--corex-admin-line-base);
+	text-decoration: underline;
+	text-underline-offset: 0.1875rem;
+}
+
+/* As tall as it is drawn, and taller beside a longer list. */
+.corex-admin .corex-overview__chart {
+	display: grid;
+	flex: 1 0 18.75rem;
+	box-sizing: border-box;
+	padding-block: 1.625rem;
+	padding-inline: 1.75rem var(--corex-admin-space-xs);
+}
+
+.corex-admin .corex-overview__plot {
+	position: relative;
+}
+
+.corex-admin .corex-overview__plot svg {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	overflow: visible;
+}
+
+[dir="rtl"] .corex-admin .corex-overview__plot svg {
+	transform: scaleX(-1);
+}
+
+.corex-admin .corex-overview__area {
+	fill: var(--corex-admin-chart);
+	fill-opacity: 0.12;
+}
+
+.corex-admin .corex-overview__line {
+	fill: none;
+	stroke: var(--corex-admin-chart);
+	stroke-width: 2;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+.corex-admin .corex-overview__grid-line {
+	position: absolute;
+	inset-inline: 0;
+	border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border);
+}
+
+.corex-admin .corex-overview :is(.corex-overview__grid-line > span, .corex-overview__date) {
+	position: absolute;
+	color: var(--corex-admin-text-subtle);
+	font-size: var(--corex-admin-font-xs);
+	line-height: var(--corex-admin-line-tight);
+	white-space: nowrap;
+}
+
+.corex-admin .corex-overview__grid-line > span {
+	inset-block-start: -0.5rem;
+	inset-inline-end: calc(100% + var(--corex-admin-space-xs));
+}
+
+.corex-admin .corex-overview__peak,
+.corex-admin .corex-overview__point {
+	position: absolute;
+	box-sizing: content-box;
+	inline-size: 0.625rem;
+	block-size: 0.625rem;
+	margin-block-start: -0.4375rem;
+	margin-inline-start: -0.4375rem;
+	background: var(--corex-admin-chart);
+	border: 0.125rem solid var(--corex-admin-surface-raised);
+	border-radius: var(--corex-admin-radius-pill);
+}
+
+.corex-admin .corex-overview__peak > span {
+	position: absolute;
+	inset-block-end: calc(100% + 0.25rem);
+	inset-inline-start: 50%;
+	font-size: var(--corex-admin-font-xs);
+	font-weight: 600;
+	line-height: var(--corex-admin-line-tight);
+	white-space: nowrap;
+	transform: translateX(-50%);
+}
+
+.corex-admin .corex-overview__date {
+	inset-block-start: calc(100% + 0.5625rem);
+}
+
+/* Centred under its day, but for the first and today, which end the line. */
+.corex-admin .corex-overview__date:not(.is-first, .is-last) {
+	transform: translateX(-50%);
+}
+
+[dir="rtl"] .corex-admin .corex-overview__peak > span,
+[dir="rtl"] .corex-admin .corex-overview__date:not(.is-first, .is-last) {
+	transform: translateX(50%);
+}
+
+.corex-admin .corex-overview__peak.is-at-start > span {
+	inset-inline-start: 0;
+	transform: none;
+}
+
+.corex-admin .corex-overview__peak.is-at-end > span {
+	inset-inline: auto 0;
+	transform: none;
+}
+
+.corex-admin .corex-overview__date.is-last {
+	inset-inline-end: 0;
+}
+
+/* One line while it fits; what is unfolded takes a line of its own. */
+.corex-admin .corex-overview__foot {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: var(--corex-admin-space-sm) var(--corex-admin-space-lg);
+}
+
+.corex-admin .corex-overview__foot > details[open] {
+	flex: 1 0 100%;
+	min-inline-size: 0;
+}
+
+/* What a card keeps folded: the table under a chart, the rest of a list */
+.corex-admin .corex-overview__more > summary {
+	inline-size: fit-content;
+	color: var(--corex-admin-link);
+	cursor: pointer;
+	font-size: var(--corex-admin-font-xs);
+	font-weight: 600;
+	line-height: var(--corex-admin-line-base);
+	list-style: none;
+	text-decoration: underline;
+	text-underline-offset: 0.1875rem;
+}
+
+.corex-admin .corex-overview__more > summary::-webkit-details-marker {
+	display: none;
+}
+
+.corex-admin .corex-overview__more[open] > summary {
+	margin-block-end: var(--corex-admin-space-sm);
+}
+
+.corex-admin .corex-overview__scroll {
+	max-block-size: 20rem;
+	overflow: auto;
+}
+
+.corex-admin .corex-overview__scroll:focus-visible {
+	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
+	outline-offset: calc(-1 * var(--corex-admin-focus-width));
+}
+
+.corex-admin .corex-overview__table {
+	inline-size: 100%;
+	border-collapse: collapse;
+}
+
+.corex-admin .corex-overview__table :is(th, td) {
+	padding: var(--corex-admin-space-xs);
+	border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);
+	font-weight: 400;
+	text-align: start;
+}
+
+.corex-admin .corex-overview__table thead th {
+	position: sticky;
+	inset-block-start: 0;
+	background: var(--corex-admin-surface-raised);
+	color: var(--corex-admin-text-muted);
+	font-size: var(--corex-admin-font-xs);
+	font-weight: 600;
+}
+
+.corex-admin .corex-overview__table :is(td, thead th:last-child) {
+	font-variant-numeric: tabular-nums;
+	text-align: end;
+}
+
+/* By form */
+.corex-admin .corex-overview__forms,
+.corex-admin .corex-overview__forms tbody {
+	display: grid;
+	gap: 0.875rem;
+}
+
+/* Its headings are for a screen reader, and take no room. */
+.corex-admin .corex-overview__forms thead {
+	position: absolute;
+}
+
+.corex-admin .corex-overview__forms thead th {
+	padding: 0;
+}
+
+.corex-admin .corex-overview__forms tbody tr {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: 0.375rem var(--corex-admin-space-sm);
+}
+
+.corex-admin .corex-overview__forms tbody :is(th, td) {
+	padding: 0;
+	font-weight: 400;
+	text-align: start;
+	overflow-wrap: anywhere;
+}
+
+.corex-admin .corex-overview__forms tbody td:not(.corex-overview__share) {
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+}
+
+.corex-admin .corex-overview__share {
+	grid-column: 1 / -1;
+	overflow: hidden;
+	block-size: 0.5rem;
+	background: var(--corex-admin-track);
+	border-radius: var(--corex-admin-space-2xs);
+}
+
+.corex-admin .corex-overview__share > span {
+	display: block;
+	block-size: 100%;
+	min-inline-size: 0.125rem;
+	background: var(--corex-admin-chart);
+	border-radius: inherit;
+}
+
+/* Email delivery */
+.corex-admin .corex-overview__split {
+	display: flex;
+	gap: 0.125rem;
+	overflow: hidden;
+	block-size: 0.75rem;
+	border-radius: var(--corex-admin-space-2xs);
+}
+
+.corex-admin .corex-overview__split > span {
+	flex: 1 0 0.5rem;
+	background: var(--corex-admin-success);
+}
+
+.corex-admin .corex-overview__split > .is-failed {
+	background: var(--corex-admin-error);
+}
+
+.corex-admin .corex-overview__delivery {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--corex-admin-space-sm) var(--corex-admin-space-lg);
+}
+
+.corex-admin .corex-overview__delivery > li {
+	display: flex;
+	flex-direction: column;
+	gap: var(--corex-admin-space-2xs);
+}
+
+.corex-admin .corex-overview__delivery .corex-overview__small {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3125rem;
+}
+
+.corex-admin .corex-overview__delivery .corex-overview__icon {
+	inline-size: 0.8125rem;
+	block-size: 0.8125rem;
+}
+
+.corex-admin .corex-overview__delivery .is-sent .corex-overview__icon {
 	color: var(--corex-admin-success);
 }
 
-.corex-admin .corex-overview__integration.is-warning .corex-overview__integration-note {
-	color: var(--corex-admin-warning);
+.corex-admin .corex-overview__delivery .is-failed .corex-overview__icon {
+	color: var(--corex-admin-error);
 }
 
-.corex-admin .corex-overview__empty {
-	padding: var(--corex-admin-space-lg);
-	text-align: center;
-	border: var(--corex-admin-border-width) dashed var(--corex-admin-border);
-	border-radius: var(--corex-admin-radius-md);
-}
-
-.corex-admin .corex-overview__empty p {
-	margin: 0;
-}
-
-.corex-admin .corex-overview__events {
+/* Sign-ins refused: a day with no record has no bar, a day with none a base */
+.corex-admin .corex-overview__days {
 	display: flex;
-	flex-direction: column;
-	gap: var(--corex-admin-space-xs);
+	align-items: flex-end;
+	gap: 0.125rem;
+	block-size: 2.75rem;
+}
+
+.corex-admin .corex-overview__days > span {
+	flex: 1 1 0;
+	min-block-size: 0.1875rem;
+	background: var(--corex-admin-field-edge);
+	border-start-start-radius: 0.125rem;
+	border-start-end-radius: 0.125rem;
+}
+
+.corex-admin .corex-overview__days.is-dense {
+	gap: var(--corex-admin-border-width);
+}
+
+.corex-admin .corex-overview__days > .is-busiest {
+	background: var(--corex-admin-error);
+}
+
+.corex-admin .corex-overview__days > .is-unrecorded {
+	background: none;
+}
+
+/* The launch checklist, as rows of what is left to do */
+.corex-admin .corex-overview .corex-checklist__progress {
 	margin: 0;
-	padding: 0;
-	list-style: none;
+	background: var(--corex-admin-track);
 }
 
-/* A unitless line height: the one inherited from wp-admin's body is a
-   fixed length, which at 200% text is shorter than the letters, so a
-   wrapped summary ran onto its time. */
-.corex-admin .corex-overview__event {
-	display: grid;
-	gap: var(--corex-admin-space-2xs);
-	padding-block: var(--corex-admin-space-xs);
-	line-height: var(--corex-admin-line-normal);
-	border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);
+.corex-admin .corex-overview .corex-checklist__progress > span {
+	background: var(--corex-admin-chart);
 }
 
-.corex-admin .corex-overview__event:last-child {
+.corex-admin .corex-overview .corex-checklist__row {
+	padding: var(--corex-admin-space-sm) 0;
+	border-block: var(--corex-admin-border-width) solid var(--corex-admin-border);
 	border-block-end: 0;
 }
 
-.corex-admin .corex-overview__event-summary {
-	font-size: var(--corex-admin-font-sm);
+.corex-admin .corex-overview .corex-checklist__label a[href] {
 	color: var(--corex-admin-text);
 }
 
-.corex-admin .corex-overview__event.is-warning .corex-overview__event-summary {
-	color: var(--corex-admin-warning);
-}
-
-.corex-admin .corex-overview__event-target {
-	font-family: var(--corex-admin-font-mono);
+.corex-admin .corex-overview .corex-checklist__note {
+	grid-column: 1;
 	font-size: var(--corex-admin-font-xs);
-	color: var(--corex-admin-text-muted);
 }
 
-/* Muted, not subtle: a time is text and needs 4.5:1, which subtle
-   (about 3:1) is not. */
-.corex-admin .corex-overview__event-time {
+.corex-admin .corex-overview .corex-state-chip {
+	grid-row: 1 / span 2;
+	grid-column: 2;
+}
+
+.corex-admin .corex-overview .corex-state-chip:last-child {
+	grid-row: 1;
+}
+
+.corex-admin .corex-overview__checks-group + .corex-overview__checks-group {
+	margin-block-start: var(--corex-admin-space-sm);
+}
+
+.corex-admin .corex-overview__checks-group h3 {
+	margin-block-end: var(--corex-admin-space-xs);
+	color: var(--corex-admin-text-muted);
 	font-size: var(--corex-admin-font-xs);
-	color: var(--corex-admin-text-muted);
+	font-weight: 600;
 }
 
-@media (max-width: 60rem) {
+/* Recent activity */
+.corex-admin .corex-overview .corex-overview__events a[href] {
+	color: var(--corex-admin-text);
+	text-decoration-color: transparent;
+}
 
-	.corex-admin .corex-overview__grid--primary,
-	.corex-admin .corex-overview__grid--secondary {
-		grid-template-columns: 1fr;
+.corex-admin .corex-overview .corex-overview__events a[href]:is(:hover, :focus-visible) {
+	text-decoration-color: currentcolor;
+}
+
+.corex-admin .corex-overview__events > li {
+	display: flex;
+	justify-content: space-between;
+	gap: var(--corex-admin-space-md);
+	padding-block: 0.625rem;
+	border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border);
+	overflow-wrap: anywhere;
+}
+
+.corex-admin .corex-overview__events > li > time {
+	flex: none;
+	padding-block-start: 0.125rem;
+	white-space: nowrap;
+}
+
+/* Performance: the heading and the score beside the line of the last checks */
+.corex-admin .corex-overview__performance {
+	display: grid;
+	grid-template-columns: fit-content(60%) minmax(0, 1fr);
+	align-content: start;
+	gap: 0.375rem var(--corex-admin-space-card);
+}
+
+.corex-admin .corex-overview__performance > :is(p, .corex-overview__foot) {
+	grid-column: 1 / -1;
+	margin-block-start: 0.625rem;
+}
+
+.corex-admin .corex-overview__score {
+	display: contents;
+}
+
+.corex-admin .corex-overview__score > .corex-overview__sum {
+	grid-column: 1;
+}
+
+.corex-admin .corex-overview__checks {
+	grid-row: 1 / span 2;
+	grid-column: 2;
+	align-self: center;
+	min-inline-size: 0;
+}
+
+.corex-admin .corex-overview .corex-overview__checks > p {
+	padding-block-start: var(--corex-admin-space-2xs);
+	text-align: end;
+}
+
+.corex-admin .corex-overview__score-line {
+	display: grid;
+	box-sizing: border-box;
+	block-size: 4rem;
+	padding: 0.375rem;
+}
+
+.corex-admin .corex-overview__point {
+	inline-size: 0.5rem;
+	block-size: 0.5rem;
+	margin-block-start: -0.375rem;
+	margin-inline-start: -0.375rem;
+}
+
+/* Your data */
+.corex-admin .corex-overview__sources > li {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto 4.5rem;
+	align-items: baseline;
+	gap: var(--corex-admin-space-md);
+	padding-block: var(--corex-admin-space-xs);
+}
+
+.corex-admin .corex-overview__sources > li + li {
+	border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border);
+}
+
+.corex-admin .corex-overview .corex-overview__sources a[href] {
+	color: var(--corex-admin-text);
+	overflow-wrap: anywhere;
+}
+
+.corex-admin .corex-overview__sources strong {
+	font-variant-numeric: tabular-nums;
+	font-weight: 600;
+}
+
+.corex-admin .corex-overview__sources > li > :last-child {
+	justify-self: end;
+	text-align: end;
+}
+
+.corex-admin .corex-overview a[href]:not(.corex-overview__button, .corex-overview__tile):hover,
+.corex-admin .corex-overview__inbox a:hover span,
+.corex-admin .corex-overview__more > summary:hover {
+	color: var(--corex-admin-link-hover);
+}
+
+/* Arabic is set one weight lighter, as it is drawn. */
+[dir="rtl"] .corex-admin :is(.corex-overview__card-head h2, .corex-overview__tile-value, .corex-overview__sum strong, .corex-overview__number, .corex-overview__inbox strong, .corex-overview__delivery strong) {
+	font-weight: 600;
+}
+
+@container corex-overview (max-width: 45rem) {
+
+	.corex-admin .corex-overview__tiles {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.corex-admin .corex-overview__row {
+		grid-template-columns: minmax(0, 1fr);
+		grid-auto-flow: row;
+	}
+
+	.corex-admin .corex-overview__row--lead > :is(:first-child, :last-child) {
+		grid-area: auto;
 	}
 }
 
-/* Operations Mode: maintenance tone on the Overview env badge (spec 065). */
-.corex-admin .corex-overview__env.is-danger {
-	border-inline-start-color: var(--corex-admin-error);
+/* Text at twice its size on a phone: one thing under another. */
+@container corex-overview (max-width: 16rem) {
+
+	.corex-admin .corex-overview :is(.corex-overview__tiles, .corex-overview__performance, .corex-overview__sources > li, .corex-checklist__row) {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.corex-admin .corex-overview :is(.corex-overview__checks, .corex-state-chip, .corex-state-chip:last-child) {
+		grid-row: auto;
+		grid-column: 1;
+	}
+
+	.corex-admin .corex-overview .corex-state-chip,
+	.corex-admin .corex-overview__sources > li > :last-child {
+		justify-self: start;
+		text-align: start;
+	}
+
+	.corex-admin .corex-overview__sources > li {
+		gap: var(--corex-admin-space-2xs);
+	}
+
+	.corex-admin .corex-overview__events > li {
+		flex-direction: column;
+		gap: var(--corex-admin-space-2xs);
+	}
+}
+
+@media (max-width: 782px) { /* corex-token-allow: WordPress admin breakpoint */
+	.corex-admin .corex-overview-period a[href]:not([class*="button"]) {
+		min-block-size: 2.375rem;
+	}
+
+	.corex-admin .corex-overview .corex-overview__tile[data-tile][class] {
+		padding: 0.875rem;
+		padding-block-start: var(--corex-admin-space-md);
+	}
+
+	.corex-admin .corex-overview__tile-value {
+		font-size: 1.125rem;
+	}
+
+	.corex-admin .corex-overview .corex-overview__button {
+		min-block-size: var(--corex-admin-control-height);
+	}
+
+	.corex-admin .corex-overview__chart {
+		flex-basis: 12.5rem;
+	}
+
+	/* Room for a finger around the word, taken back outside it, so the card
+	   keeps the height it is drawn with. Two lines of them stay apart. */
+	.corex-admin .corex-overview__foot {
+		row-gap: calc(2 * var(--corex-admin-space-sm));
+	}
+
+	.corex-admin .corex-overview__more > summary,
+	.corex-admin .corex-overview__foot .corex-overview__action > a {
+		display: inline-block;
+		padding-block: var(--corex-admin-space-sm);
+		margin-block: calc(-1 * var(--corex-admin-space-sm));
+	}
+
+	.corex-admin .corex-overview__more[open] > summary {
+		margin-block-end: 0;
+	}
+
+	.corex-admin .corex-overview .corex-overview__inbox a[href] {
+		min-block-size: 2.5rem;
+	}
+
+	/* The first day and today: the ones between would run into each other. */
+	.corex-admin .corex-overview__date:not(.is-first, .is-last) {
+		display: none;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+	.corex-admin .corex-overview__shown {
+		transition: none;
+	}
+}
+
+/* A forced-colours mode repaints every ground, and here the ground is the bar,
+   the edge or the chosen period. */
+@media (forced-colors: active) {
+
+	.corex-admin :is(.corex-overview__share, .corex-overview__split, .corex-overview__days) > span:not(.is-unrecorded),
+	.corex-admin .corex-overview .corex-checklist__progress > span,
+	.corex-admin :is(.corex-overview__peak, .corex-overview__point) {
+		forced-color-adjust: none;
+		background: CanvasText;
+	}
+
+	.corex-admin .corex-overview__peak > span {
+		color: CanvasText;
+	}
+
+	.corex-admin .corex-overview .corex-overview__split > .is-failed,
+	.corex-admin .corex-overview .corex-overview__days > .is-busiest {
+		background: Highlight;
+	}
+
+	.corex-admin .corex-overview-period a[href][aria-current]:not([class*="button"]) {
+		forced-color-adjust: none;
+		background: Highlight;
+		color: HighlightText;
+	}
+
+	.corex-admin .corex-overview__share,
+	.corex-admin .corex-overview .corex-checklist__progress {
+		box-shadow: none;
+		outline: var(--corex-admin-border-width) solid CanvasText;
+		outline-offset: calc(-1 * var(--corex-admin-border-width));
+	}
+
+	.corex-admin .corex-overview__tiles > li,
+	.corex-admin .corex-overview .corex-overview__button {
+		border: var(--corex-admin-border-width) solid;
+	}
+
+	/* The system draws the select's own. */
+	.corex-admin .corex-overview__select .corex-overview__icon {
+		display: none;
+	}
 }
 
 /* ==========================================================================

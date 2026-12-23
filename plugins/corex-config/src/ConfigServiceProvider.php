@@ -450,23 +450,23 @@ final class ConfigServiceProvider extends ServiceProvider
         $this->container->singleton(JobRunner::class);
         $this->container->singleton(JobController::class);
 
-        // The Overview (spec 064, cards since spec 118): each card reads its own facts and is drawn on
-        // its own. Optional forms/provisioning deps resolve lazily inside the cards (Principle IX).
-        // Built when the Overview is drawn, so a card that cannot even be built fails as its card.
+        // The Overview (spec 064, cards since spec 118, layout since spec 133): each card is drawn on
+        // its own. What an optional add-on gives is read through the container (Principle IX).
         $this->container->singleton(
             \Corex\Config\Overview\OverviewRenderer::class,
             static fn (ContainerInterface $c): \Corex\Config\Overview\OverviewRenderer => new \Corex\Config\Overview\OverviewRenderer(
-                $c->make(\Corex\Config\Operations\OperationsMode::class),
-                $c->make(\Corex\Config\Operations\OperationsModeStore::class),
                 $c->make(\Corex\Config\Overview\OverviewCardFailure::class),
                 [
-                    'tiles'        => $c->make(\Corex\Config\Overview\Cards\TilesCard::class),
-                    'readiness'    => $c->make(\Corex\Config\Overview\Cards\ReadinessCard::class),
-                    'forms'        => $c->make(\Corex\Config\Overview\Cards\FormsCard::class),
-                    'data'         => $c->make(\Corex\Config\Overview\Cards\DataSourcesCard::class),
-                    'attention'    => $c->make(\Corex\Config\Overview\Cards\AttentionCard::class),
-                    'integrations' => $c->make(\Corex\Config\Overview\Cards\IntegrationsCard::class),
-                    'activity'     => $c->make(\Corex\Config\Overview\Cards\ActivityCard::class),
+                    'tiles'       => $c->make(\Corex\Config\Overview\Cards\TilesCard::class),
+                    'needs'       => $c->make(\Corex\Config\Overview\Cards\NeedsYouCard::class),
+                    'submissions' => $c->make(\Corex\Config\Overview\Cards\SubmissionsCard::class),
+                    'forms'       => $c->make(\Corex\Config\Overview\Cards\FormsCard::class),
+                    'email'       => $c->make(\Corex\Config\Overview\Cards\EmailCard::class),
+                    'signIns'     => $c->make(\Corex\Config\Overview\Cards\SignInsCard::class),
+                    'readiness'   => $c->make(\Corex\Config\Overview\Cards\ReadinessCard::class),
+                    'activity'    => $c->make(\Corex\Config\Overview\Cards\ActivityCard::class),
+                    'performance' => $c->make(\Corex\Config\Overview\Cards\PerformanceCard::class),
+                    'data'        => $c->make(\Corex\Config\Overview\Cards\DataSourcesCard::class),
                 ],
             ),
         );
@@ -658,6 +658,14 @@ final class ConfigServiceProvider extends ServiceProvider
         $this->container->singleton(
             \Corex\Config\Submissions\UnreadSubmissions::class,
             static fn (ContainerInterface $c): WpSubmissionsReader => $c->make(WpSubmissionsReader::class),
+        );
+        $this->container->singleton(
+            \Corex\Config\Submissions\SubmissionFigures::class,
+            static fn (ContainerInterface $c): WpSubmissionsReader => $c->make(WpSubmissionsReader::class),
+        );
+        $this->container->singleton(
+            \Corex\Config\Overview\Facts\SignInRefusals::class,
+            \Corex\Config\Overview\Facts\WpSignInRefusals::class,
         );
         $this->container->singleton(
             SubmissionWorkflowStore::class,
