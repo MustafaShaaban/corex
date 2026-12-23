@@ -10,10 +10,17 @@
  * It never leaves a number that is not the value standing in sight: a figure in view as the script starts does not
  * count, one that shows less than half and stays there gets its value, and so does every figure under reduced motion,
  * in print, where the script fails, and where its value takes more than one line, which one running number cannot cover.
+ *
+ * With `data-corex-count-up="always"` a figure in view as the script starts counts too, at once, whatever share of it is
+ * in view, so no zero waits there. The browser draws its value first, for one frame at least: a figure can be the largest
+ * thing on the screen, and one that is first drawn as the count ends would make the page as late as that.
  */
 import { numberIn, signed } from './count-up-number';
 
-const FIGURE = '[data-corex-count-up]';
+const ATTRIBUTE = 'data-corex-count-up';
+
+/** The attribute's one word: the figure counts in view as the page opens too. */
+const ALWAYS = 'always';
 
 /** CoreX's own values (design 149-D3), where a theme sets none, or one that cannot be read. */
 const DURATION = 1200;
@@ -313,6 +320,7 @@ function figureOf( host ) {
 		clip: clipOf( text ),
 		duration,
 		threshold: shareOf( setting( style, 'threshold' ) ),
+		isAlways: host.getAttribute( ATTRIBUTE ) === ALWAYS,
 		wordsAt,
 		// Read before anything is covered: a browser that cannot ease a count fails here, and the page has its values.
 		first: wordsAt( 0 ),
@@ -325,7 +333,7 @@ function start() {
 		return;
 	}
 	const waiting = new Map();
-	document.querySelectorAll( FIGURE ).forEach( ( host ) => {
+	document.querySelectorAll( `[${ ATTRIBUTE }]` ).forEach( ( host ) => {
 		const figure = figureOf( host );
 		if ( figure ) {
 			waiting.set( host, figure );
@@ -396,23 +404,24 @@ function start() {
 
 	function onSeen( figure, share ) {
 		const isSeen = share >= SEEN;
+		// Its first word comes as the script starts, once the browser has drawn the page.
+		const isOpening = ! figure.cover;
 		clearTimeout( figure.wait );
-		if ( ! figure.cover && ! isSeen ) {
+		if ( isOpening && ( figure.isAlways || ! isSeen ) ) {
 			figure.cover = cover( figure.text, figure.clip );
 			figure.cover.write( figure.first );
-			return;
 		}
 		if ( ! isSeen ) {
 			return;
 		}
-		// None for its first word, as the script starts, or for a value that has come to take two lines.
+		// None for one in view as the script starts, or for a value that has come to take two lines.
 		const place = figure.cover?.measure();
 		if ( ! place ) {
 			end( figure );
 			return;
 		}
 		place();
-		if ( share >= figure.threshold ) {
+		if ( isOpening || share >= figure.threshold ) {
 			count( figure );
 		} else {
 			figure.wait = setTimeout( () => end( figure ), figure.duration );

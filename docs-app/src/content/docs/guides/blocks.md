@@ -178,10 +178,12 @@ truth). Rich text (bold, italic, links) is preserved safely with `wp_kses_post`.
 (pricing features, team members, gallery images) are added and removed as inline rows.
 
 A **stat** can count up (spec 149): turn on **Count up** in its side panel. It is off by default. The value then counts from
-zero, in 1.2 seconds, when a visitor scrolls to it. A figure already in view when the page opens stands still, and so does
+zero, in 1.2 seconds, when a visitor scrolls to it. A figure already on screen when the page opens stands still, and so does
 every figure for a visitor who asks for less motion, with scripts off and in print. Only a number counts, with a sign or a
 short unit if you like: `120+`, `1,300+`, `99.9%`, `$2.5M`, `٩٩٫٩٪`. Anything else, such as "24/7" or "Over 120 projects",
-is shown as you typed it. The editor always shows the final value; look at the page to see the count. A theme sets the time,
+is shown as you typed it. To count a figure that is already on screen when the page opens, such as one at the top of the page,
+turn on **Also when the page opens**, which appears under **Count up**. A visitor may see the final value for a moment before
+that count, a little longer on a slow connection. The editor always shows the final value; look at the page to see the count. A theme sets the time,
 the easing and the share in view with the tokens `settings.custom.countUp.duration`, `easing` and `threshold`. A site's own
 block can count too: see "Figures that count up" in `addons/corex-ui/README.md`.
 
@@ -287,6 +289,13 @@ and End go to the first and the last, and choosing a tab changes the address wit
 browser's history. Below the breakpoint they are an accordion, one section open at a time. With
 scripts off every panel is shown under its label, in order. A tab with no label is shown in the editor
 so it can be filled, and is not printed.
+
+The first tab is the one that opens. To open another, turn on **Open when the page loads** in that tab's side
+panel (spec 136 slice 11a). It is off by default, and turning it on for one tab turns it off for the others of the
+same block. On a phone the same tab is the open section, and tabs that advance start from it. An address that ends in
+another tab's address, or in the anchor of something inside one, still opens that one. A copy of the tab, or one moved in
+from another block, keeps its setting: when two are set, the first opens, until you turn it off for one of them. The
+editor shows every panel, so look at the page to see it.
 
 To keep the tabs as tabs on a phone, set **On a phone** in the tabs' side panel to **Tabs** (spec 136 slice
 11b). It is **Accordion** unless you change it. A phone is any screen narrower than the breakpoint. The tabs

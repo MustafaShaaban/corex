@@ -11,7 +11,8 @@
 		"value": { "type": "string", "default": "" },
 		"label": { "type": "string", "default": "" },
 		"description": { "type": "string", "default": "" },
-		"countUp": { "type": "boolean", "default": false }
+		"countUp": { "type": "boolean", "default": false },
+		"countUpAlways": { "type": "boolean", "default": false }
 	},
 	"supports": {
 		"html": false,

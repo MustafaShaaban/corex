@@ -355,6 +355,7 @@ describe( 'FR-039: tabs saved in the old shape', () => {
 		expect( mockReplaceInnerBlocks ).toHaveBeenCalledWith( 't1', [
 			{
 				name: 'corex/tab',
+				// FR-047: none is set to open when the page loads, so the first opens, as before.
 				attributes: { label: 'Overview', fragment: 'overview' },
 				innerBlocks: [
 					{

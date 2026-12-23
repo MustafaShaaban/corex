@@ -43,14 +43,15 @@ final class StatRenderer implements BlockRenderer
 
         if ($value !== '') {
             $isCounted = ($attributes['countUp'] ?? false) === true;
+            $isAlways  = ($attributes['countUpAlways'] ?? false) === true;
             $html .= sprintf(
                 '<span class="corex-stat__value"%s>%s</span>',
-                $isCounted ? ' ' . CountUp::ATTRIBUTE : '',
+                $isCounted ? CountUp::mark($isAlways) : '',
                 wp_kses_post($value),
             );
 
             if ($isCounted) {
-                $this->countUp->load();
+                $this->countUp->load($isAlways);
             }
         }
 
