@@ -10,6 +10,7 @@ namespace Corex\Blocks;
 
 defined('ABSPATH') || exit;
 
+use Corex\Blocks\ChosenRecords\ChosenRecordsQuery;
 use Corex\Blocks\Connectors\ConnectorRegistry;
 use Corex\Blocks\Languages\LanguageSource;
 use Corex\Blocks\Languages\WordPressLanguageSource;
@@ -68,9 +69,17 @@ final class BlocksServiceProvider extends ServiceProvider
 
         $this->container->singleton(ConnectorRegistry::class);
 
+        // One list for the add-ons whose retired list blocks became Query Loops (spec 149, FR-007).
+        $this->container->singleton(QueryLoopStyles::class);
+
         // The site's languages, for the language switcher (spec 137, FR-029): WordPress alone until a
         // site or a later spec binds another source here.
         $this->container->singleton(LanguageSource::class, WordPressLanguageSource::class);
+
+        $this->container->singleton(
+            BlocksEditor::class,
+            static fn (): BlocksEditor => new BlocksEditor(dirname(__DIR__) . '/corex-blocks.php'),
+        );
 
         $this->container->singleton(
             SampleBlocks::class,
@@ -95,6 +104,12 @@ final class BlocksServiceProvider extends ServiceProvider
 
         // Sample content in shipped patterns: hidden from visitors, labelled for editors (spec 115).
         $this->container->make(SampleBlocks::class)->register();
+
+        // A Query Loop of records chosen by hand, on the page and in the editor's canvas (spec 149, #722).
+        $this->container->make(ChosenRecordsQuery::class)->register();
+        add_action('enqueue_block_editor_assets', function (): void {
+            $this->container->make(BlocksEditor::class)->enqueue();
+        });
 
         // The newsletter signup's editor draws the page's note when the add-on is off (spec 136, FR-018).
         // Made only in the block editor, so no other request builds its renderer.
