@@ -214,7 +214,7 @@ state, and pagination. The sharing and newsletter blocks require the CoreX Email
 
 ## Performance (CoreX → Performance)
 
-The **CoreX → Performance** screen shows the designed widget set. Two are **runnable result cards** —
+The **CoreX → Performance** screen shows the designed widget set. Two are **runnable result cards**:
 **Performance** (Google PageSpeed Insights / Lighthouse) and **Readiness** (the site's agent-readiness: HTTPS, an
 `llms.txt`, a sitemap, agent-permitting robots, exposed MCP abilities) — each with a **Run check** button; every
 result is **scored, graded (A–F), cached, and history-kept**. Below them, five **informational widgets** render
