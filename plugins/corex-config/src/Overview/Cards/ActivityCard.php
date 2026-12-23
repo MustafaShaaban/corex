@@ -10,9 +10,11 @@ namespace Corex\Config\Overview\Cards;
 
 defined('ABSPATH') || exit;
 
-use Corex\Activity\ActivityEvent;
 use Corex\Activity\ActivityService;
 use Corex\Config\Activity\ActivitySentences;
+use Corex\Config\Overview\Drawing\DayWords;
+use Corex\Config\Overview\Drawing\OverviewCardMarkup;
+use Corex\Config\Overview\Facts\OverviewReading;
 use Corex\Config\Overview\OverviewCard;
 use Corex\Support\DateTime\AdminDateTime;
 
@@ -20,7 +22,7 @@ use Corex\Support\DateTime\AdminDateTime;
  * Recent activity, as sentences (spec 118, US-OVR-07): who did what, in words, with a link to what
  * it was done to while that can still be opened. The card has no link to a list: the only list
  * CoreX has is of refused visits, which is not this, and a link to it called "Audit log" said it
- * was (TC-OVR-07-05). The time is in the admin's date format.
+ * was (TC-OVR-07-05). The time is short; the whole of it is in its title (spec 133).
  */
 final class ActivityCard implements OverviewCard
 {
@@ -28,6 +30,8 @@ final class ActivityCard implements OverviewCard
         private readonly ActivityService $activity,
         private readonly ActivitySentences $sentences,
         private readonly AdminDateTime $dateTime,
+        private readonly OverviewCardMarkup $markup,
+        private readonly DayWords $words,
     ) {
     }
 
@@ -41,17 +45,13 @@ final class ActivityCard implements OverviewCard
         return __('Recent activity', 'corex');
     }
 
-    public function render(array $settingValues): string
+    public function render(OverviewReading $reading): string
     {
         $events = $this->activity->query([], 1, 5);
-        $head   = '<section class="corex-surface corex-overview__card corex-overview__activity" data-card="activity">'
-            . '<header class="corex-overview__card-head"><h2>' . esc_html($this->title()) . '</h2></header>';
-
         if ($events === []) {
-            return $head . '<div class="corex-overview__empty"><p>'
-                . esc_html__('No recent framework events yet.', 'corex') . '</p><p class="corex-overview__muted">'
-                . esc_html__('Activity appears here as forms, data, access, and security events occur.', 'corex')
-                . '</p></div></section>';
+            return $this->markup->card($this, '<p class="corex-overview__note">'
+                . esc_html__('No recent framework events yet.', 'corex') . '</p><p class="corex-overview__small">'
+                . esc_html__('Activity appears here as forms, data, access, and security events occur.', 'corex') . '</p>');
         }
 
         $rows = '';
@@ -60,22 +60,13 @@ final class ActivityCard implements OverviewCard
             $text = $said['href'] !== ''
                 ? '<a href="' . esc_url($said['href']) . '">' . esc_html($said['text']) . '</a>'
                 : esc_html($said['text']);
-            $when = $this->dateTime->format(
-                $event->occurredAt->getTimestamp(),
-                AdminDateTime::FULL,
-                __('Not recorded', 'corex'),
-            );
-
-            $rows .= '<li class="corex-overview__event is-' . esc_attr($this->tone($event->outcome)) . '">'
-                . '<span class="corex-overview__event-summary">' . $text . '</span>'
-                . $when->toHtml('corex-overview__event-time') . '</li>';
+            $time = $event->occurredAt->getTimestamp();
+            $full = $this->dateTime->format($time, AdminDateTime::FULL, __('Not recorded', 'corex'));
+            $rows .= '<li><span>' . $text . '</span>'
+                . '<time class="corex-overview__small" datetime="' . esc_attr($full->machine) . '" title="' . esc_attr($full->human) . '">'
+                . esc_html($this->words->moment($time, $reading->period->today)) . '</time></li>';
         }
 
-        return $head . '<ul class="corex-overview__events">' . $rows . '</ul></section>';
-    }
-
-    private function tone(string $outcome): string
-    {
-        return in_array($outcome, [ActivityEvent::OUTCOME_FAILURE, ActivityEvent::OUTCOME_DENIED], true) ? 'warning' : 'neutral';
+        return $this->markup->card($this, '<ul class="corex-overview__events">' . $rows . '</ul>', '', 'corex-overview__activity');
     }
 }

@@ -1,11 +1,11 @@
 <?php
 
 /**
- * The Overview's forms card counts open, assigned and unread submissions (spec 118, US-OVR-05).
+ * The Overview counts open, assigned and unread submissions (spec 118, US-OVR-05; spec 133, FR-032).
  *
  * Ten submissions: four new, two in progress, one closed, one spam, one marked as a test and one in
  * the trash; two of the new ones are the viewer's; three of the open ones were never read. The card
- * reads Open 6, Assigned to you 2, Unread 3, and the inbox asked with each number's filter answers
+ * reads Open 6, Yours 2, Unread 3, and the inbox asked with each number's filter answers
  * the same. Every submission query in this file is narrowed to the ten it inserted, so the
  * developer's own submissions change nothing.
  *
@@ -15,7 +15,8 @@
 declare(strict_types=1);
 
 use Corex\Boot;
-use Corex\Config\Overview\Cards\FormsCard;
+use Corex\Config\Overview\Cards\SubmissionsCard;
+use Corex\Config\Overview\Facts\OverviewReader;
 use Corex\Config\Submissions\SubmissionInboxQuery;
 use Corex\Config\Submissions\SubmissionQueryService;
 use Corex\Tests\Support\AdminScreen;
@@ -80,25 +81,35 @@ function formsCardSubmission(string $status, bool $read, int $owner, array $meta
     ]);
 }
 
+/** The list of the three numbers, as the Submissions card draws it. */
+function inboxNumbersCard(): string
+{
+    $container = Boot::app()->container();
+    $html      = $container->make(SubmissionsCard::class)->render($container->make(OverviewReader::class)->open('', '', current_datetime()));
+    preg_match('/<div class="corex-overview__inbox">.*?<\/ul>/s', $html, $list);
+
+    return $list[0] ?? '';
+}
+
 /** @return array<string,string> label => number, as the card draws them */
 function formsCardNumbers(string $html): array
 {
-    preg_match_all('/number-value">([^<]+)<\/span><span class="corex-overview__number-label">([^<]+)</', $html, $found, PREG_SET_ORDER);
+    preg_match_all('/<strong>([^<]+)<\/strong><span>([^<]+)</', $html, $found, PREG_SET_ORDER);
 
     return array_column($found, 1, 2);
 }
 
 it('counts open, assigned and unread submissions, leaving out tests, the trash and spam', function () {
-    $numbers = formsCardNumbers(Boot::app()->container()->make(FormsCard::class)->render([]));
+    $numbers = formsCardNumbers(inboxNumbersCard());
 
-    expect($numbers)->toBe(['Open' => '6', 'Assigned to you' => '2', 'Unread' => '3']);
+    expect($numbers)->toBe(['Open' => '6', 'Yours' => '2', 'Unread' => '3']);
 });
 
 it('links each number to the inbox with the filter it counted, and the inbox counts the same', function () {
-    $html    = Boot::app()->container()->make(FormsCard::class)->render([]);
+    $html    = inboxNumbersCard();
     $queries = Boot::app()->container()->make(SubmissionQueryService::class);
 
-    preg_match_all('/class="corex-overview__number" href="([^"]+)"/', $html, $links);
+    preg_match_all('/<li><a href="([^"]+)"/', $html, $links);
     $totals = array_map(function (string $href) use ($queries): int {
         parse_str((string) parse_url(html_entity_decode($href), PHP_URL_QUERY), $query);
         unset($query['page']);

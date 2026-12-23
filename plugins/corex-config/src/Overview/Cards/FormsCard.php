@@ -10,35 +10,19 @@ namespace Corex\Config\Overview\Cards;
 
 defined('ABSPATH') || exit;
 
-use Corex\Access\CorexAbility;
+use Corex\Config\Overview\Drawing\DayTable;
+use Corex\Config\Overview\Drawing\OverviewCardMarkup;
+use Corex\Config\Overview\Facts\InboxReach;
+use Corex\Config\Overview\Facts\OverviewReading;
 use Corex\Config\Overview\OverviewCard;
-use Corex\Config\Submissions\SubmissionInboxQuery;
-use Corex\Config\Submissions\SubmissionQueryService;
-use Corex\Container\ContainerInterface;
-use Corex\Forms\Catalog\FormCatalog;
-use Corex\Multisite\PluginActivationInspector;
-use Corex\Security\Admin\AdminGuard;
 
-/**
- * The Overview's Forms & Flows card (spec 118, US-OVR-05): whether the inbox needs the viewer
- * today. Three numbers, Open (new or in progress), Assigned to you and Unread (open and not read),
- * each counted by the inbox's own query, so tests, the trash and spam are left out exactly as the
- * inbox leaves them out, and each links to the inbox with that filter.
- *
- * The forms add-on is optional (Principle IX): with it off the card says so. Its catalog is read
- * through the container for the same reason. A count that fails is not caught here: the card then
- * says "Could not load" (US-OVR-06).
- */
+/** The submissions of the period by form, the busiest first (spec 133, FR-034, FR-050). */
 final class FormsCard implements OverviewCard
 {
-    public const FORMS_PLUGIN = 'corex-forms/corex-forms.php';
+    private const SHOWN = 5;
 
-    public function __construct(
-        private readonly SubmissionQueryService $queries,
-        private readonly AdminGuard $guard,
-        private readonly PluginActivationInspector $plugins,
-        private readonly ContainerInterface $container,
-    ) {
+    public function __construct(private readonly OverviewCardMarkup $markup)
+    {
     }
 
     public function key(): string
@@ -48,83 +32,56 @@ final class FormsCard implements OverviewCard
 
     public function title(): string
     {
-        return __('Forms & Flows', 'corex');
+        return __('By form', 'corex');
     }
 
-    public function render(array $settingValues): string
+    public function render(OverviewReading $reading): string
     {
-        if (! $this->plugins->isActive(self::FORMS_PLUGIN)) {
-            return $this->card(
-                '<p class="corex-overview__muted">' . esc_html__('Forms are off.', 'corex') . '</p>',
-                'admin.php?page=corex-addons',
-                __('Open Add-ons', 'corex'),
-            );
+        $facts = $reading->submissions();
+        // The Submissions card says that the add-on is off.
+        if ($facts['state'] !== InboxReach::READY) {
+            return '';
         }
 
-        /** @var FormCatalog $catalog */
-        $catalog = $this->container->make(FormCatalog::class);
-        $forms   = count($catalog->all());
-        $pill    = '<span class="corex-overview__pill">' . esc_html(sprintf(
-            /* translators: %s: number of forms. */
-            _n('%s form', '%s forms', $forms, 'corex'),
-            number_format_i18n($forms),
-        )) . '</span>';
-
-        if (! $this->guard->authorized(CorexAbility::MANAGE_SUBMISSIONS)) {
-            return $this->card(
-                '<p class="corex-overview__muted">' . esc_html__('Submission numbers are shown to people who may open the Inbox.', 'corex') . '</p>',
-                'admin.php?page=corex-forms',
-                __('Open Forms & Flows', 'corex'),
-                $pill,
-            );
+        $forms = $facts['forms'];
+        $link  = $this->markup->screenLink('corex-forms', __('Open Forms & Flows', 'corex'));
+        if ($forms === []) {
+            return $this->markup->card($this, '<p class="corex-overview__note">'
+                . esc_html__('No form received anything in this period.', 'corex') . '</p>' . $this->markup->foot($link));
         }
 
-        $actor = get_current_user_id();
-        if ($this->count($actor, []) === 0) {
-            return $this->card(
-                '<p class="corex-overview__muted">' . esc_html__('No submissions yet.', 'corex') . '</p>',
-                'admin.php?page=corex-forms',
-                __('Open Forms & Flows', 'corex'),
-                $pill,
-            );
-        }
+        $most = max(array_column($forms, 'count'));
+        $rest = array_slice($forms, self::SHOWN);
 
-        return $this->card($this->numbers($actor), 'admin.php?page=corex-submissions', __('Open the inbox', 'corex'), $pill);
+        return $this->markup->card($this, $this->table(array_slice($forms, 0, self::SHOWN), $most, $this->title())
+            . $this->markup->foot($rest === [] ? '' : DayTable::folded(sprintf(
+                /* translators: %s: how many forms received something, more than five. */
+                _n('Show all %s form', 'Show all %s forms', count($forms), 'corex'),
+                number_format_i18n(count($forms)),
+            ), $this->table($rest, $most, __('The other forms', 'corex'))), $link));
     }
 
     /**
-     * Open, Assigned to you and Unread, each a link to the inbox with the filter it counted.
+     * The roles are written out because rows laid out as a grid lose them in some browsers.
+     *
+     * @param list<array{slug:string,title:string,count:int}> $forms
      */
-    private function numbers(int $actor): string
+    private function table(array $forms, int $most, string $name): string
     {
-        $numbers = [
-            ['label' => __('Open', 'corex'), 'filter' => ['status' => SubmissionInboxQuery::OPEN]],
-            ['label' => __('Assigned to you', 'corex'), 'filter' => ['status' => SubmissionInboxQuery::OPEN, 'owner' => 'user:' . $actor]],
-            ['label' => __('Unread', 'corex'), 'filter' => ['status' => SubmissionInboxQuery::OPEN, 'unread' => '1']],
-        ];
-
-        $items = '';
-        foreach ($numbers as $number) {
-            $href   = add_query_arg(['page' => 'corex-submissions'] + $number['filter'], admin_url('admin.php'));
-            $items .= '<li><a class="corex-overview__number" href="' . esc_url($href) . '">'
-                . '<span class="corex-overview__number-value">' . esc_html(number_format_i18n($this->count($actor, $number['filter']))) . '</span>'
-                . '<span class="corex-overview__number-label">' . esc_html($number['label']) . '</span></a></li>';
+        $rows = '';
+        foreach ($forms as $form) {
+            $rows .= '<tr role="row"><th role="rowheader" scope="row" translate="no">' . esc_html($form['title']) . '</th><td role="cell">'
+                . esc_html(number_format_i18n($form['count'])) . '</td><td class="corex-overview__share" aria-hidden="true"><span style="inline-size:'
+                . number_format($form['count'] / max(1, $most) * 100, 2, '.', '') . '%"></span></td></tr>';
         }
 
-        return '<ul class="corex-overview__numbers">' . $items . '</ul>';
+        return '<table class="corex-overview__forms" role="table" aria-label="' . esc_attr($name) . '"><thead role="rowgroup">'
+            . '<tr role="row">' . $this->heading(__('Form', 'corex')) . $this->heading(__('Submissions', 'corex')) . '</tr></thead><tbody role="rowgroup">' . $rows . '</tbody></table>';
     }
 
-    /** @param array<string,string> $filter */
-    private function count(int $actor, array $filter): int
+    /** Its words are hidden one by one: a hidden row of them lies over the first form in large text. */
+    private function heading(string $words): string
     {
-        return (int) $this->queries->query($actor, SubmissionInboxQuery::from($filter + ['per_page' => 1]))['total'];
-    }
-
-    private function card(string $body, string $link, string $linkText, string $pill = ''): string
-    {
-        return '<section class="corex-surface corex-overview__card corex-overview__card--compact" data-card="forms">'
-            . '<header class="corex-overview__card-head"><h2>' . esc_html($this->title()) . '</h2>' . $pill . '</header>'
-            . $body
-            . '<p><a href="' . esc_url(admin_url($link)) . '">' . esc_html($linkText) . '</a></p></section>';
+        return '<th role="columnheader" scope="col"><span class="screen-reader-text">' . esc_html($words) . '</span></th>';
     }
 }

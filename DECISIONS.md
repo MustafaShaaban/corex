@@ -25300,6 +25300,36 @@ come back with every update. A flag on `make:site` that deletes them: one docume
 
 *Not chosen.* Moving the focus to the menu's button: the person is working elsewhere.
 
+## #827 -- The Overview says what needs the person, and never a number it could not read
+
+**Date:** 2026-12-23. **Decided** by the session that builds spec 133, slice 4 (FR-030 to FR-036, FR-050).
+
+- **The heading is a sentence, not the screen's name.** The approved drawing has it, so FR-017 (a screen's heading is its
+  name) has one exception. The name stands above it with CoreX's version.
+- **A failed question is not a zero.** A count that could not be read, a day before the record began and an add-on that is
+  off are each said in words. The heading says "Nothing needs you" only when every check could be made. For that, CoreX's
+  update check now records that its source gave no answer, and the activity record throws when it cannot be read, where
+  both answered as if there were nothing.
+- **Spam, tests and deleted submissions are not in the figures**, and the card says so when any was deleted. The change
+  in percent is shown only when nothing of the two periods was deleted or came before the first submission. Today is not
+  over, so the earlier period is counted up to the same time of its own last day.
+- **The form filter names only the forms a person has work in**, unless they manage every submission, as the Inbox does
+  (spec 122, FR-013).
+- **Every failed email is counted, the ones CoreX has no log of too.** Email Studio lists only what it sent, so the card
+  says how many are not in its log, and the link does not lead to a shorter list without a word.
+- **The Attention required card is gone, and so is the Integrations card.** The bell is on the same screen with the same
+  list. What the other card warned of (captcha keys, the From address, login protection) is in "Needs you"; that they are
+  in order is on their own screens.
+- **The launch checklist shows five open checks**, and the rest under them. A new site has most of the list open, and the
+  card left a large empty space beside it.
+- **What is given to a person is found in one pass.** The rule asked each submission for its owner in turn. It now puts
+  the owners together once, in the Inbox, its unread count and the export too. With 2,000 submissions the Overview of such a
+  person took 4.5 s on the test site and takes 1.5 s. A person's flows and one owner's submissions are found the same
+  way: with 20,000 submissions of 24 fields the page of a manager took 13.7 s and takes 2.8 s.
+
+*Not chosen.* A cache of the figures: they are asked for by one person at a time, and a cached count beside a live inbox
+would contradict it.
+
 ## #830 -- Spec 136 slice 10a: an accordion item open with the page, and an accordion that always keeps one open
 
 **Date:** 2026-12-23. **Spec:** 136, slice 10a (FR-041, FR-042, FR-044), part of gap G-056. #827 to #829 belong to other open work.

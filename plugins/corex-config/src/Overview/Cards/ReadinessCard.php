@@ -14,6 +14,9 @@ use Corex\Access\CorexAbility;
 use Corex\Admin\Frame\ScreenList;
 use Corex\Config\Operations\OperationsModeStore;
 use Corex\Config\Operations\ProductionReadinessSnapshotFactory;
+use Corex\Config\Overview\Drawing\DayTable;
+use Corex\Config\Overview\Drawing\OverviewCardMarkup;
+use Corex\Config\Overview\Facts\OverviewReading;
 use Corex\Config\Overview\OverviewCard;
 use Corex\Config\Readiness\ChecklistMarkup;
 use Corex\Config\Readiness\LaunchChecklist;
@@ -22,14 +25,17 @@ use Corex\Multisite\PluginActivationInspector;
 use DateTimeImmutable;
 
 /**
- * The Overview's launch readiness: the one checklist (spec 118, US-OVR-01/02) as a to-do list. Its
- * groups, each row with a chip that says Done, Pending, Blocked or Could not check, open rows
- * linked to their fix, and a header with "N of M", a progress bar and, while the kit add-on is
- * active, a link to the Setup Wizard. In Development and Staging the checks that matter only on a live
- * site are a group of their own, in no count (spec 124, FR-018).
+ * The Overview's launch checklist (spec 118, US-OVR-01/02) as a to-do list: "N of M done", a bar,
+ * and only what is open, each row linked to its fix with a chip that says Pending, Blocked or Could
+ * not check. The rest is folded under it in its groups (spec 133). While the kit add-on is active it
+ * links to the Setup Wizard. In Development and Staging the checks that matter only on a live site
+ * are a group of their own, in no count (spec 124, FR-018).
  */
 final class ReadinessCard implements OverviewCard
 {
+    /** How many open checks stand on the card; the others are folded under them. */
+    private const SHOWN = 5;
+
     public const WIZARD_PLUGIN = 'corex-kit-company/corex-kit-company.php';
 
     public function __construct(
@@ -38,6 +44,7 @@ final class ReadinessCard implements OverviewCard
         private readonly ChecklistMarkup $markup,
         private readonly PluginActivationInspector $plugins,
         private readonly OperationsModeStore $mode,
+        private readonly OverviewCardMarkup $card,
     ) {
     }
 
@@ -48,10 +55,10 @@ final class ReadinessCard implements OverviewCard
 
     public function title(): string
     {
-        return __('Launch readiness', 'corex');
+        return __('Launch checklist', 'corex');
     }
 
-    public function render(array $settingValues): string
+    public function render(OverviewReading $reading): string
     {
         $launch = $this->checklist->forMode(
             $this->readiness->fromCurrentSite(new DateTimeImmutable('now')),
@@ -59,20 +66,69 @@ final class ReadinessCard implements OverviewCard
             $this->mode->current(),
         );
 
-        $groups = '';
+        $open    = [];
+        $settled = '';
+        $others  = 0;
+        $later   = '';
         foreach ($launch['groups'] as $group) {
-            $groups .= '<h3 class="corex-checklist__group-head"><span>' . esc_html($group['title']) . '</span>'
-                . ($group['count'] === '' ? '' : '<span class="corex-checklist__group-count">' . esc_html($group['count']) . '</span>')
-                . '</h3>'
-                . $this->markup->rows($group['rows']);
+            if ($group['key'] === LaunchChecklist::GROUP_BEFORE_LIVE) {
+                $later = $this->group($group['title'], $group['rows']);
+                continue;
+            }
+            $open     = [...$open, ...array_filter($group['rows'], $this->isOpen(...))];
+            $closed   = array_values(array_filter($group['rows'], fn (array $row): bool => ! $this->isOpen($row)));
+            $others  += count($closed);
+            $settled .= $this->group($group['title'], $closed);
         }
 
-        return '<section class="corex-surface corex-overview__card corex-overview__readiness" data-card="readiness">'
-            . '<header class="corex-overview__card-head"><h2>' . esc_html($this->title()) . '</h2>'
-            . '<span class="corex-overview__count">' . esc_html($launch['count']) . '</span>'
-            . $this->wizardLink() . '</header>'
-            . $this->markup->progress($this->title(), $launch['done'], $launch['total'], $launch['count'])
-            . $groups . '</section>';
+        $count = sprintf(
+            /* translators: 1: checks done, 2: all checks. */
+            _n('%1$s of %2$s done', '%1$s of %2$s done', $launch['total'], 'corex'),
+            number_format_i18n($launch['done']),
+            number_format_i18n($launch['total']),
+        );
+
+        return $this->card->card(
+            $this,
+            $this->markup->progress($this->title(), $launch['done'], $launch['total'], $count)
+                . ($open === []
+                    ? '<p class="corex-overview__note">' . esc_html__('Everything on the list is done.', 'corex') . '</p>'
+                    : $this->markup->rows(array_slice($open, 0, self::SHOWN)))
+                . $later
+                . $this->card->foot($this->rest(array_slice($open, self::SHOWN)), $settled === '' ? '' : DayTable::folded(sprintf(
+                    /* translators: %s: how many checks are done, or not needed on this site. */
+                    _n('Show the other %s', 'Show the other %s', $others, 'corex'),
+                    number_format_i18n($others),
+                ), $settled), $this->wizardLink()),
+            '<span class="corex-overview__count">' . esc_html($count) . '</span>',
+            'corex-overview__readiness',
+        );
+    }
+
+    /**
+     * A site just started has most of the list to do, and the first few are enough to begin with.
+     *
+     * @param list<array{key:string,label:string,chip:string,word:string,note:string,href:string}> $rows
+     */
+    private function rest(array $rows): string
+    {
+        return $rows === [] ? '' : DayTable::folded(sprintf(
+            /* translators: %s: how many more checks are left to do. */
+            _n('Show %s more to do', 'Show %s more to do', count($rows), 'corex'),
+            number_format_i18n(count($rows)),
+        ), $this->markup->rows($rows));
+    }
+
+    /** @param array{chip:string} $row */
+    private function isOpen(array $row): bool
+    {
+        return ! in_array($row['chip'], ['done', 'inapplicable'], true);
+    }
+
+    /** @param list<array{key:string,label:string,chip:string,word:string,note:string,href:string}> $rows */
+    private function group(string $title, array $rows): string
+    {
+        return $rows === [] ? '' : '<div class="corex-overview__checks-group"><h3>' . esc_html($title) . '</h3>' . $this->markup->rows($rows) . '</div>';
     }
 
     private function wizardLink(): string
@@ -82,7 +138,6 @@ final class ReadinessCard implements OverviewCard
             return '';
         }
 
-        return '<a class="corex-overview__link" href="' . esc_url(admin_url('admin.php?page=corex-setup')) . '">'
-            . esc_html(ScreenList::titleOf('setup')) . ' &rarr;</a>';
+        return $this->card->link('admin.php?page=corex-setup', ScreenList::titleOf('setup'));
     }
 }

@@ -12,12 +12,14 @@ defined('ABSPATH') || exit;
 
 use Corex\Config\Submissions\SubmissionAccessScope;
 use Corex\Config\Submissions\SubmissionExportSource;
+use Corex\Config\Submissions\SubmissionFigures;
 use Corex\Config\Submissions\SubmissionInboxQuery;
 use Corex\Config\Submissions\SubmissionWorkflowStore;
 use Corex\Config\Submissions\UnreadSubmissions;
 use Corex\Config\Retention\AnonymizedMeta;
 use Corex\Config\Retention\SubmissionRetentionStore;
 use DomainException;
+use RuntimeException;
 use WP_Query;
 
 /**
@@ -25,7 +27,7 @@ use WP_Query;
  * (newest first, paginated) and reads their `corex_form_slug` + `corex_field_*` meta. The
  * row-shaping lives in SubmissionsSource; this is the only class here that touches WP_Query.
  */
-final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflowStore, SubmissionExportSource, SubmissionRetentionStore, UnreadSubmissions
+final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflowStore, SubmissionExportSource, SubmissionRetentionStore, UnreadSubmissions, SubmissionFigures
 {
     /**
      * The answers a row reads the sender from when the submission holds no projection of them:
@@ -267,6 +269,7 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
     {
         $found = $this->found($this->inboxArgs($query), [
             ...$this->noOtherValue($this->inboxFields($query)),
+            ...$this->ownedBy($query->owner),
             ...$this->scopeConditions($scope),
         ]);
 
@@ -292,6 +295,124 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
             ...$this->noOtherValue(self::NOT_A_TEST + self::NOT_READ),
             ...$this->scopeConditions($scope),
         ]));
+    }
+
+    public function countByDay(SubmissionAccessScope $scope, string $from, string $before, string $form = ''): array
+    {
+        global $wpdb;
+
+        $rows = $this->figures("SELECT DATE(post_date) AS counted, COUNT(*) AS total FROM {$wpdb->posts} WHERE " . implode(' AND ', [
+            "post_status = 'private'",
+            $wpdb->prepare('post_date >= %s AND post_date < %s', $from, $before),
+            ...$this->figureConditions($scope, $form),
+        ]) . ' GROUP BY DATE(post_date) ORDER BY counted');
+
+        return array_map('intval', array_column($rows, 'total', 'counted'));
+    }
+
+    public function countByForm(SubmissionAccessScope $scope, string $from, string $before): array
+    {
+        global $wpdb;
+
+        $rows = $this->figures("SELECT COALESCE(field.value, '') AS counted, COUNT(*) AS total FROM {$wpdb->posts}"
+            . $this->withField('corex_form_slug') . ' WHERE ' . implode(' AND ', [
+                "post_status = 'private'",
+                $wpdb->prepare('post_date >= %s AND post_date < %s', $from, $before),
+                ...$this->figureConditions($scope),
+            ]) . ' GROUP BY counted ORDER BY total DESC, counted ASC');
+
+        return array_map('intval', array_column($rows, 'total', 'counted'));
+    }
+
+    public function countWaiting(SubmissionAccessScope $scope, string $before): array
+    {
+        global $wpdb;
+
+        $open  = ['corex_submission_status' => SubmissionInboxQuery::OPEN_STATUSES];
+        [$row] = $this->figures("SELECT COUNT(*) AS total, SUM(COALESCE(field.value, '') IN ('', 'none')) AS unowned"
+            . " FROM {$wpdb->posts}" . $this->withField('corex_owner_type') . ' WHERE ' . implode(' AND ', [
+                "post_type = 'corex_submission'",
+                "post_status = 'private'",
+                $wpdb->prepare('post_date < %s', $before),
+                ...$this->noOtherValue(self::NOT_A_TEST + $open),
+                ...$this->scopeConditions($scope),
+            ]));
+
+        return ['total' => (int) $row['total'], 'unowned' => (int) $row['unowned']];
+    }
+
+    public function kept(SubmissionAccessScope $scope, string $from, string $form = ''): array
+    {
+        global $wpdb;
+
+        [$row] = $this->figures('SELECT DATE(MIN(post_date)) AS first, '
+            . $wpdb->prepare("SUM(post_status = 'trash' AND post_date >= %s) AS trashed", $from)
+            . " FROM {$wpdb->posts} WHERE " . implode(' AND ', [
+                "post_status IN ('private', 'trash')",
+                ...$this->figureConditions($scope, $form),
+            ]));
+
+        return ['first' => $row['first'] === null ? null : (string) $row['first'], 'trashed' => (int) $row['trashed']];
+    }
+
+    /**
+     * A field beside each submission, as `field.value`, null where it has none. It is read once for
+     * all of them and by its name, never by going through the fields of one submission after another,
+     * which took ten times as long with 2,000 submissions of 24 fields. One value for each, cut to
+     * the length of a slug, so nothing is counted twice and the database groups it in memory.
+     */
+    private function withField(string $key): string
+    {
+        global $wpdb;
+
+        return $wpdb->prepare(
+            " LEFT JOIN (SELECT post_id, MIN(LEFT(meta_value, 200)) AS value FROM {$wpdb->postmeta}"
+            . " WHERE meta_key = %s GROUP BY post_id) field ON field.post_id = {$wpdb->posts}.ID",
+            $key,
+        );
+    }
+
+    /**
+     * The submissions the Overview counts. Spam is left out here and not by the Inbox's whole list,
+     * which shows a submission marked as spam with its status: the Inbox leaves it out of what is
+     * open, and a chart of what people sent has the same reason to.
+     *
+     * @return list<string> prepared SQL conditions on the posts table
+     */
+    private function figureConditions(SubmissionAccessScope $scope, string $form = ''): array
+    {
+        global $wpdb;
+
+        $holds = "EXISTS (SELECT 1 FROM {$wpdb->postmeta} held WHERE held.post_id = {$wpdb->posts}.ID"
+            . ' AND held.meta_key = %s AND held.meta_value = %s)';
+
+        return [
+            "post_type = 'corex_submission'",
+            ...$this->noOtherValue(self::NOT_A_TEST),
+            $wpdb->prepare('NOT ' . $holds, 'corex_submission_status', 'spam'),
+            ...($form === '' ? [] : [$wpdb->prepare($holds, 'corex_form_slug', $form)]),
+            ...$this->scopeConditions($scope),
+        ];
+    }
+
+    /**
+     * The rows of a count. One the database refused is an error and never a zero, which a chart
+     * would draw as a quiet month.
+     *
+     * @param string $sql prepared
+     *
+     * @return list<array<string,string|null>>
+     */
+    private function figures(string $sql): array
+    {
+        global $wpdb;
+
+        $rows = $wpdb->get_results($sql, ARRAY_A);
+        if (! is_array($rows) || $wpdb->last_error !== '') {
+            throw new RuntimeException('CoreX could not count the submissions.');
+        }
+
+        return $rows;
     }
 
     public function findInbox(int $id, SubmissionAccessScope $scope): ?array
@@ -535,10 +656,6 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
         if (! in_array($query->status, ['', 'new', SubmissionInboxQuery::OPEN], true)) {
             $clauses[] = ['key' => 'corex_submission_status', 'value' => $query->status, 'compare' => '='];
         }
-        if ($query->owner !== '') {
-            [$ownerType, $ownerKey] = explode(':', $query->owner, 2);
-            $clauses[] = $this->ownerClause($ownerType, $ownerKey);
-        }
         if ($query->search !== '') {
             $clauses[] = $query->senderOnly
                 ? $this->anyOf($this->senderKeys(), $query->search)
@@ -547,13 +664,17 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
         return $clauses;
     }
 
-    /** @return array<string,mixed> */
-    private function ownerClause(string $type, string $key): array
+    /** @return list<string> the owner asked for, as `type:key`, as a prepared SQL condition on the posts table */
+    private function ownedBy(string $owner): array
     {
-        return ['relation' => 'AND',
-            ['key' => 'corex_owner_type', 'value' => $type, 'compare' => '='],
-            ['key' => 'corex_owner_key', 'value' => $key, 'compare' => '='],
-        ];
+        global $wpdb;
+
+        if ($owner === '') {
+            return [];
+        }
+
+        return ["{$wpdb->posts}.ID IN (SELECT held.post_id FROM {$this->assignments()} WHERE "
+            . $wpdb->prepare('held.owner_type = %s AND held.owner_key = %s)', ...explode(':', $owner, 2))];
     }
 
     /**
@@ -598,6 +719,10 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
      * That this person may see the submission: it was given to them, to a team of theirs or to a role
      * they hold.
      *
+     * The owners are put together once for the whole question. Asked of each submission in turn,
+     * they took three to four times as long with 2,000 of them (spec 133, slice 4). An owner's key
+     * is an ID or a slug, so the cut is only to let the database group them in memory.
+     *
      * @return list<string> prepared SQL conditions on the posts table, none for who manages them all
      */
     private function scopeConditions(SubmissionAccessScope $scope): array
@@ -608,19 +733,23 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
             return [];
         }
 
-        $conditions = [
-            "EXISTS (SELECT 1 FROM {$wpdb->postmeta} type"
-            . " INNER JOIN {$wpdb->postmeta} owner ON owner.post_id = type.post_id AND owner.meta_key = 'corex_owner_key'"
-            . " WHERE type.post_id = {$wpdb->posts}.ID AND type.meta_key = 'corex_owner_type'"
-            . ' AND (' . implode(' OR ', $this->ownerConditions($scope)) . '))',
-        ];
-        if ($scope->flowsOnly) {
+        $where = '(' . implode(' OR ', $this->ownerConditions($scope)) . ')'
             // An assigned-only inbox holds flow submissions only (spec 122, FR-013).
-            $conditions[] = "EXISTS (SELECT 1 FROM {$wpdb->postmeta} flow WHERE flow.post_id = {$wpdb->posts}.ID"
-                . " AND flow.meta_key = 'corex_flow_id' AND CAST(flow.meta_value AS UNSIGNED) > 0)";
-        }
+            . ($scope->flowsOnly ? ' AND CAST(held.flow_id AS UNSIGNED) > 0' : '');
 
-        return $conditions;
+        return ["{$wpdb->posts}.ID IN (SELECT held.post_id FROM {$this->assignments()} WHERE {$where})"];
+    }
+
+    /** Each submission's owner and flow, read in one pass: a join for each field multiplies. */
+    private function assignments(): string
+    {
+        global $wpdb;
+
+        $value = static fn (string $key): string => "MIN(CASE WHEN meta_key = '{$key}' THEN LEFT(meta_value, 201) END)";
+
+        return "(SELECT post_id, {$value('corex_owner_type')} AS owner_type, {$value('corex_owner_key')} AS owner_key,"
+            . " {$value('corex_flow_id')} AS flow_id FROM {$wpdb->postmeta}"
+            . " WHERE meta_key IN ('corex_owner_type', 'corex_owner_key', 'corex_flow_id') GROUP BY post_id) held";
     }
 
     /**
@@ -634,27 +763,24 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
     {
         global $wpdb;
 
-        $joins = ["INNER JOIN {$wpdb->postmeta} flow ON flow.post_id = p.ID AND flow.meta_key = 'corex_flow_id'"];
         $where = [
             "p.post_type = 'corex_submission'",
             "p.post_status IN ('private', 'trash')",
-            'CAST(flow.meta_value AS UNSIGNED) > 0',
+            'CAST(held.flow_id AS UNSIGNED) > 0',
         ];
         if (! $scope->manageAll) {
-            $joins[] = "INNER JOIN {$wpdb->postmeta} type ON type.post_id = p.ID AND type.meta_key = 'corex_owner_type'";
-            $joins[] = "INNER JOIN {$wpdb->postmeta} owner ON owner.post_id = p.ID AND owner.meta_key = 'corex_owner_key'";
             $where[] = '(' . implode(' OR ', $this->ownerConditions($scope)) . ')';
         }
 
         return array_map('intval', $wpdb->get_col(
-            "SELECT DISTINCT CAST(flow.meta_value AS UNSIGNED) FROM {$wpdb->posts} p "
-            . implode(' ', $joins) . ' WHERE ' . implode(' AND ', $where),
+            "SELECT DISTINCT CAST(held.flow_id AS UNSIGNED) FROM {$this->assignments()}"
+            . " INNER JOIN {$wpdb->posts} p ON p.ID = held.post_id WHERE " . implode(' AND ', $where),
         ));
     }
 
     /**
-     * The scope's owners, a user, their teams and their roles, as prepared SQL conditions on the
-     * `type` and `owner` joins of the meta table.
+     * The scope's owners, a user, their teams and their roles, as prepared SQL conditions on
+     * {@see assignments()}.
      *
      * @return list<string>
      */
@@ -662,12 +788,12 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
     {
         global $wpdb;
 
-        $conditions = [$wpdb->prepare("(type.meta_value = 'user' AND owner.meta_value = %s)", (string) $scope->actorId)];
-        foreach (['team' => $scope->teamKeys, 'role' => $scope->roleKeys] as $type => $keys) {
+        $conditions = [$wpdb->prepare("(held.owner_type = 'user' AND held.owner_key = %s)", (string) $scope->actorId)];
+        foreach (['team' => $scope->teamKeys, 'role' => $scope->roleKeys] as $kind => $keys) {
             if ($keys !== []) {
                 $conditions[] = $wpdb->prepare(
-                    '(type.meta_value = %s AND owner.meta_value IN (' . implode(', ', array_fill(0, count($keys), '%s')) . '))',
-                    $type,
+                    '(held.owner_type = %s AND held.owner_key IN (' . implode(', ', array_fill(0, count($keys), '%s')) . '))',
+                    $kind,
                     ...$keys,
                 );
             }

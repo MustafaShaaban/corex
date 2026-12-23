@@ -13,6 +13,8 @@ defined('ABSPATH') || exit;
 use Corex\Config\Data\CategorisedDataSource;
 use Corex\Config\Data\DataRegistry;
 use Corex\Config\Data\DataSource;
+use Corex\Config\Overview\Drawing\OverviewCardMarkup;
+use Corex\Config\Overview\Facts\OverviewReading;
 use Corex\Config\Overview\OverviewCard;
 use Corex\Config\Readiness\ChecklistMarkup;
 use Corex\Data\DataSourceCapabilities;
@@ -29,7 +31,7 @@ final class DataSourcesCard implements OverviewCard
 {
     private const DATA_SCREEN = 'admin.php?page=corex-data-models&tab=records';
 
-    public function __construct(private readonly DataRegistry $data)
+    public function __construct(private readonly DataRegistry $data, private readonly OverviewCardMarkup $markup)
     {
     }
 
@@ -40,10 +42,10 @@ final class DataSourcesCard implements OverviewCard
 
     public function title(): string
     {
-        return __('Data sources', 'corex');
+        return __('Your data', 'corex');
     }
 
-    public function render(array $settingValues): string
+    public function render(OverviewReading $reading): string
     {
         $rows = '';
         foreach ($this->data->all() as $source) {
@@ -53,16 +55,16 @@ final class DataSourcesCard implements OverviewCard
         }
 
         $body = $rows === ''
-            ? '<p class="corex-overview__muted">' . esc_html__('No data yet. Form submissions, newsletter subscribers and job applications appear here once your site receives them.', 'corex') . '</p>'
+            ? '<p class="corex-overview__note">' . esc_html__('No data yet. Form submissions, newsletter subscribers and job applications appear here once your site receives them.', 'corex') . '</p>'
             : '<ul class="corex-overview__sources">' . $rows . '</ul>';
 
-        return '<section class="corex-surface corex-overview__card corex-overview__card--compact" data-card="data">'
-            . '<header class="corex-overview__card-head"><h2>' . esc_html($this->title()) . '</h2>'
-            . '<a class="corex-overview__link" href="' . esc_url(admin_url(self::DATA_SCREEN)) . '">'
-            . esc_html__('Open Data', 'corex') . ' &rarr;</a></header>'
-            . $body
-            . '<p class="corex-overview__muted corex-overview__footnote">'
-            . esc_html__('CoreX\'s own records, such as the activity log, are on the Data screen.', 'corex') . '</p></section>';
+        return $this->markup->card(
+            $this,
+            $body . '<p class="corex-overview__small">'
+                . esc_html__('CoreX\'s own records, such as the activity log, are on the Data screen.', 'corex') . '</p>',
+            '<a class="corex-overview__link" href="' . esc_url(admin_url(self::DATA_SCREEN)) . '">' . esc_html__('Open Data', 'corex') . '</a>',
+            'corex-overview__data',
+        );
     }
 
     /** A source that does not say which group it is in is listed with the records, as on the Data screen. */
@@ -76,13 +78,13 @@ final class DataSourcesCard implements OverviewCard
         $href = add_query_arg(['source' => $source->key()], admin_url(self::DATA_SCREEN));
 
         try {
-            $count = '<span class="corex-overview__src-count">' . esc_html(number_format_i18n($source->total())) . '</span>'
-                . '<span class="corex-overview__src-access">' . esc_html($this->access($source)) . '</span>';
+            $count = '<strong>' . esc_html(number_format_i18n($source->total())) . '</strong>'
+                . '<span class="corex-overview__small">' . esc_html($this->access($source)) . '</span>';
         } catch (\Throwable) {
             $count = ChecklistMarkup::chip('unavailable', __('Could not load', 'corex'));
         }
 
-        return '<li><a class="corex-overview__src-name" href="' . esc_url($href) . '">' . esc_html($source->label()) . '</a>'
+        return '<li><a href="' . esc_url($href) . '">' . esc_html($source->label()) . '</a>'
             . $count . '</li>';
     }
 

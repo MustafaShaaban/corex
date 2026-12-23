@@ -16,7 +16,8 @@ consistently across the admin. Every read is scoped to the current user: you onl
 - **The admin-toolbar entry** — on non-CoreX screens (and the front end), the WordPress toolbar carries a
   *Notifications* entry with your unread count. It never appears at the same time as the CoreX bell — on a CoreX
   screen the bell owns that surface.
-- **The Overview card** — the CoreX Overview shows a compact *Attention required* card next to Recent Activity.
+- **The Overview** has no notifications card of its own. Its *Needs you* card lists what is waiting now, read when the
+  page opens, whether or not a notification was raised for it.
 - **The Dashboard Command Center** — a widget on the WordPress dashboard (see below).
 
 Access to the full Notifications screen requires the **Manage notifications** ability
@@ -128,8 +129,8 @@ Leaving these modes raises it again if the check is still not met. The change is
 shows the checklist is opened, such as Security & mode, which a mode change returns to.
 
 Unread **Export finished** and **Background job failed** notifications of the same kind of job are shown as one item,
-"3 exports finished", with the time of the latest and each member listed with its own link. The bell and the
-Overview count the group once, and marking it read, dismissing it or resolving it applies to every member. Grouping
+"3 exports finished", with the time of the latest and each member listed with its own link. The bell
+counts the group once, and marking it read, dismissing it or resolving it applies to every member. Grouping
 is a way of showing: each notification is still stored and kept on its own. A notification that asks for a decision
 (an access request, an assignment, a failed email to a person, a readiness blocker) is never grouped.
 

@@ -177,8 +177,7 @@ function admin_chips(): array
         '.corex-inbox__status', '.corex-inbox__row-button em', '.corex-addons__philosophy-tag', '.corex-addon-card__chips li',
         '.corex-access__chip', '.corex-access__window', '.corex-access__origin', '.corex-email-app__badge',
         '.corex-flow-list__state', '.corex-flow-list__source', '.corex-data-models__access',
-        '.corex-data-models__capabilities span', '.corex-data__qb', '.corex-overview__env-version', '.corex-overview__count',
-        '.corex-overview__pill', '.corex-opsec__mode-pill', '.corex-mode__now', '.corex-security__count', '.corex-blog-pro__flag',
+        '.corex-data-models__capabilities span', '.corex-data__qb', '.corex-opsec__mode-pill', '.corex-mode__now', '.corex-security__count', '.corex-blog-pro__flag',
     ];
 }
 

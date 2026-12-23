@@ -64,6 +64,8 @@ final class AdminPage
      *                                                                  header, a sentence saying which ability
      *                                                                  makes changes and how to ask for it, and
      *                                                                  the content marked for the read-only script
+     * @param string                                            $eyebrowNote muted words after the eyebrow, as the
+     *                                                                  Overview's version (spec 133)
      */
     public function open(
         string $section,
@@ -72,13 +74,15 @@ final class AdminPage
         string $eyebrow = '',
         array $subnav = [],
         bool $readOnly = false,
+        string $eyebrowNote = '',
     ): string {
         $descriptionHtml = $description === ''
             ? ''
             : '<p class="corex-admin__description">' . esc_html($description) . '</p>';
 
         $above = $eyebrow === '' ? $this->rail->groupOf($section) : $eyebrow;
-        $eyebrowHtml = $above === '' ? '' : '<p class="corex-admin__eyebrow">' . esc_html($above) . '</p>';
+        $eyebrowHtml = $above === '' ? '' : '<p class="corex-admin__eyebrow">' . esc_html($above)
+            . ($eyebrowNote === '' ? '' : ' <span class="corex-admin__eyebrow-note">' . esc_html($eyebrowNote) . '</span>') . '</p>';
 
         // Appearance (System/Light/Dark) is the person's choice, or the site's setting for whoever has
         // not chosen (spec 133, FR-020). It is surfaced through a filter so this presentation class stays decoupled from the config layer. 'system' adds no attribute

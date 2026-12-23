@@ -201,7 +201,7 @@ It has a page of its own: [Coming soon mode](coming-soon.md).
 
 There is one launch checklist. The Overview, every tab of this screen, the readiness notifications,
 the CoreX widget on the WordPress Dashboard and the Setup screen's launch step all read it, so a check
-has the same state everywhere at the same moment. On a live site the counts agree too: "4 of 14" on the
+has the same state everywhere at the same moment. On a live site the counts agree too: "4 of 14 done" on the
 Overview is "4 of 14 ready" here. In Development and Staging the Overview counts fewer, as below.
 
 It has two groups:
@@ -225,7 +225,7 @@ site is in Development or Staging they are listed under **Before going live**, e
 | Place | In Development and Staging | In every other mode |
 |---|---|---|
 | **Hardening** tab | The other four checks and their count, then "Before going live" with no count | All seven checks and their count |
-| Overview, **Launch readiness** | A "Before going live" group, left out of the card's count and bar | Two groups, all counted |
+| Overview, **Launch checklist** | A "Before going live" group, left out of the card's count and bar | What is left to do, all counted; the first five are shown and the rest open under them |
 | Overview tab, **Hardening warnings** | Counts the four, and notes "2 more to settle before going live, not counted now" | Counts all seven |
 | Performance, **AI and agent readiness** | Missing HTTPS reads "Not yet, needed before going live" and is not in the score | Missing HTTPS lowers the score |
 | Performance, **SEO & indexing readiness** | "Kept out by Staging for now", or "Discouraged (Settings › Reading)"; neither is a warning | A discouraged site is a warning |
