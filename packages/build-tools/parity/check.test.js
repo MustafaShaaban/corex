@@ -172,6 +172,41 @@ describe( 'FR-012: a block that holds blocks, drawn by the editor', () => {
 
 	afterEach( () => fs.rmSync( folder, { recursive: true, force: true } ) );
 
+	test( 'spec 149: a fixture of `also` is compared too, with the child blocks it holds and what it does not say', () => {
+		const metadata = {
+			name: 'corex/probe-source',
+			attributes: { note: { type: 'string' } },
+		};
+		const edit = [
+			"const [ first ] = require( '@wordpress/data' ).useSelect( ( select ) => select( 'core/block-editor' ).getBlocks() );",
+			"return h( first ? 'ul' : 'p', { className: 'corex-probe' }, h( 'i', { className: 'corex-probe__' + props.attributes.note } ) );",
+		].join( ' ' );
+		const tree = ( tag ) => [
+			{
+				tag,
+				classes: [ 'corex-probe' ],
+				children: [ { tag: 'i', classes: [ 'corex-probe__note' ] } ],
+			},
+		];
+		const fixture = ( tag ) => ( {
+			prefix: 'corex-probe',
+			attributes: { note: 'note' },
+			tree: tree( 'p' ),
+			also: [
+				{
+					case: 'with a child',
+					innerBlocks: [ { name: 'corex/probe-child' } ],
+					tree: tree( tag ),
+				},
+			],
+		} );
+
+		expect( probe( metadata, edit, fixture( 'ul' ) ) ).toBe( '' );
+		const problem = probe( metadata, edit, fixture( 'ol' ) );
+		expect( problem ).toContain( 'corex/probe-source (with a child)' );
+		expect( problem ).not.toContain( 'corex/probe-source:' );
+	} );
+
 	test( 'the element that holds the child blocks is compared, and the children are not drawn', () => {
 		expect(
 			probe(

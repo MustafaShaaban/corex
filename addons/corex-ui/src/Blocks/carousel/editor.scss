@@ -1,0 +1,45 @@
+@use "row";
+
+// The row of a Query Loop's records or a Gallery's images in the canvas (spec
+// 149, FR-011, FR-029a). WordPress draws the loop and the gallery there, so the
+// element that holds the records or the images is both what scrolls and what
+// holds the slides, which the page keeps apart (`style.scss`). `track.js` puts
+// its class on it.
+
+.wp-block-corex-carousel ul.wp-block-post-template.corex-carousel__track {
+	display: flex;
+	flex-wrap: nowrap;
+	gap: row.$gap;
+
+	@include row.scroller;
+
+	> .wp-block-post {
+		flex: 0 0 row.$slide;
+		margin: 0;
+
+		@include row.slide;
+	}
+}
+
+// The gallery's own caption is in the same element as its images: under them,
+// on a line of its own.
+.wp-block-corex-carousel .wp-block-gallery.corex-carousel__track:has(> .wp-block-image) {
+	display: grid;
+	grid-auto-columns: row.$slide;
+	grid-auto-flow: column;
+	grid-template-rows: auto auto;
+	gap: row.$gap;
+
+	@include row.scroller;
+
+	> .wp-block-image {
+		grid-row: 1;
+		min-inline-size: 100%;
+		scroll-snap-align: start;
+	}
+
+	> :not(.wp-block-image) {
+		grid-row: 2;
+		grid-column: 1 / span var(--corex-carousel-per);
+	}
+}

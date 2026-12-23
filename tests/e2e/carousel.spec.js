@@ -839,8 +839,14 @@ test( 'US6 criterion 3: in the editor each slide is edited where it stands, and 
 	await expect.poll( () => inView( work ) ).toEqual( [ 3 ] );
 	await expect( dots ).toHaveCount( 4 );
 
-	// Emptied, it starts again with two slides, so it never stands with none. Selected, it has no "+"
-	// of the editor's over a slide.
+	// Selected, it has no "+" of the editor's over a slide.
+	await expect(
+		partsOf( work ).viewport.locator(
+			':scope > .corex-carousel__track > .block-list-appender'
+		)
+	).toHaveCount( 0 );
+
+	// Emptied, it asks where its slides come from (spec 149, FR-010): "Slides" starts it with two.
 	await page.evaluate( () => {
 		const [ first ] = window.wp.data
 			.select( 'core/block-editor' )
@@ -853,10 +859,6 @@ test( 'US6 criterion 3: in the editor each slide is edited where it stands, and 
 		);
 		selectBlock( first.clientId );
 	} );
+	await work.getByRole( 'button', { name: 'Slides', exact: true } ).click();
 	await expect( slides ).toHaveCount( 2 );
-	await expect(
-		partsOf( work ).viewport.locator(
-			':scope > .corex-carousel__track > .block-list-appender'
-		)
-	).toHaveCount( 0 );
 } );

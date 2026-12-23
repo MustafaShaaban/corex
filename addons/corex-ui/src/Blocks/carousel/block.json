@@ -5,7 +5,7 @@
 	"title": "Corex Carousel",
 	"category": "corex",
 	"icon": "images-alt2",
-	"description": "A row of slides that each hold any blocks, one to six in view, moved by swipe, keyboard, arrows and dots. Every slide stays in reach without JavaScript.",
+	"description": "A row of slides, the records of a Query Loop or the images of a Gallery, one to six in view, moved by swipe, keyboard, arrows and dots. Every slide stays in reach without JavaScript.",
 	"textdomain": "corex",
 	"attributes": {
 		"slides": { "type": "array", "default": [], "items": { "type": "object" } },
@@ -13,7 +13,7 @@
 		"autoplay": { "type": "boolean", "default": false },
 		"label": { "type": "string", "default": "" }
 	},
-	"allowedBlocks": [ "corex/slide" ],
+	"allowedBlocks": [ "corex/slide", "core/query", "core/gallery" ],
 	"supports": {
 		"html": false,
 		"anchor": true,
@@ -22,6 +22,7 @@
 		"color": { "background": true, "text": true }
 	},
 	"editorScript": "file:./index.js",
+	"editorStyle": "file:./index.css",
 	"viewScript": "file:./view.js",
 	"style": "file:./style-index.css",
 	"corex": { "renderer": "Corex\\Ui\\Blocks\\CarouselRenderer", "editor": "in-place" }

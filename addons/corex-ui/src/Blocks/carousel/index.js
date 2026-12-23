@@ -7,8 +7,12 @@
  * nothing moves by itself; the arrows and the dots go to a slide by selecting it, which scrolls it
  * into view, so every slide stays in reach. The block saves its inner blocks only; `CarouselRenderer`
  * prints the page. A carousel saved before it held blocks migrates when it is opened (`./deprecated`).
+ *
+ * In place of slides it may hold one Query Loop or one Gallery (spec 149, FR-010; `./sources`), edited
+ * where it stands as anywhere else (`./track`). With nothing in it, it asks which.
  */
 import './style.scss';
+import './editor.scss';
 
 import { createBlock, registerBlockType } from '@wordpress/blocks';
 import {
@@ -20,7 +24,10 @@ import {
 	store as blockEditorStore,
 } from '@wordpress/block-editor';
 import {
+	Button,
+	Notice,
 	PanelBody,
+	Placeholder,
 	RangeControl,
 	TextControl,
 	ToggleControl,
@@ -33,8 +40,16 @@ import { __ } from '@wordpress/i18n';
 import metadata from './block.json';
 import { CarouselControls } from './controls';
 import { savedAsText } from './deprecated';
+import {
+	CHOICES,
+	SLIDE,
+	allowedBeside,
+	holdsMore,
+	refuseSlidesBesideSource,
+	sourceOf,
+} from './sources';
+import { markTracks, useDrawnRow } from './track';
 
-const SLIDE = 'corex/slide';
 const MIN_PER_VIEW = 1;
 const MAX_PER_VIEW = 6;
 
@@ -91,22 +106,62 @@ function useSlides( clientId ) {
 	};
 }
 
-function Edit( { attributes, setAttributes, clientId } ) {
-	const { autoplay, label } = attributes;
-	const perView = Math.max(
-		MIN_PER_VIEW,
-		Math.min( MAX_PER_VIEW, Math.trunc( attributes.perView ) || 0 )
+/**
+ * A carousel with nothing in it: asks what its slides come from. A block dropped or pasted here answers too.
+ *
+ * @param {Object} props
+ * @param {string} props.clientId  The carousel.
+ * @param {string} props.className Its classes.
+ */
+function EmptyCarousel( { clientId, className } ) {
+	const { replaceInnerBlocks } = useDispatch( blockEditorStore );
+	const { children, ...innerBlocksProps } = useInnerBlocksProps(
+		useBlockProps( { className } ),
+		{ allowedBlocks: allowedBeside( null ), renderAppender: false }
 	);
+
+	return (
+		<section { ...innerBlocksProps }>
+			{ children }
+			<Placeholder
+				label={ __( 'Carousel', 'corex' ) }
+				instructions={ __(
+					'Choose where its slides come from.',
+					'corex'
+				) }
+			>
+				{ CHOICES.map( ( { source, label, create } ) => (
+					<Button
+						key={ source }
+						__next40pxDefaultSize
+						variant="secondary"
+						onClick={ () =>
+							replaceInnerBlocks( clientId, create(), true )
+						}
+					>
+						{ label }
+					</Button>
+				) ) }
+			</Placeholder>
+		</section>
+	);
+}
+
+/**
+ * A carousel of slides of its own.
+ *
+ * @param {Object} props
+ * @param {string} props.clientId  The carousel.
+ * @param {string} props.className Its classes.
+ */
+function SlidesCarousel( { clientId, className } ) {
 	const { count, current, go } = useSlides( clientId );
 	const { insertBlock } = useDispatch( blockEditorStore );
-	const blockProps = useBlockProps( {
-		className: `corex-carousel corex-carousel--per-${ perView }`,
-	} );
+	const blockProps = useBlockProps( { className } );
 	const trackProps = useInnerBlocksProps(
 		{ className: 'corex-carousel__track' },
 		{
-			allowedBlocks: [ SLIDE ],
-			template: [ [ SLIDE ], [ SLIDE ] ],
+			allowedBlocks: allowedBeside( SLIDE ),
 			defaultBlock: { name: SLIDE },
 			directInsert: true,
 			orientation: 'horizontal',
@@ -128,8 +183,90 @@ function Edit( { attributes, setAttributes, clientId } ) {
 					</ToolbarButton>
 				</ToolbarGroup>
 			</BlockControls>
+			<section { ...blockProps }>
+				<div className="corex-carousel__viewport">
+					<ul { ...trackProps } />
+				</div>
+				{ /* The page prints a carousel only with a slide in it, so there is always one dot. */ }
+				<CarouselControls
+					count={ Math.max( 1, count ) }
+					current={ current }
+					onGo={ go }
+				/>
+			</section>
+		</>
+	);
+}
+
+/**
+ * A carousel of the records of a Query Loop or the images of a Gallery. The arrows and the dots move the
+ * row; with no record or image there is nothing to move, as on the page.
+ *
+ * @param {Object} props
+ * @param {string} props.className Its classes.
+ * @param {string} props.source    The block it takes its slides from.
+ */
+function SourceCarousel( { className, source } ) {
+	const { ref, count, current, go } = useDrawnRow();
+	const { children, ...innerBlocksProps } = useInnerBlocksProps(
+		useBlockProps( { className, ref } ),
+		{ allowedBlocks: allowedBeside( source ), renderAppender: false }
+	);
+
+	return (
+		<section { ...innerBlocksProps }>
+			{ children }
+			{ count > 0 && (
+				<CarouselControls
+					count={ count }
+					current={ current }
+					onGo={ go }
+				/>
+			) }
+		</section>
+	);
+}
+
+/**
+ * @param {string|null} source What a carousel takes its slides from.
+ * @return {import('react').ComponentType} The component that draws it.
+ */
+function carouselOf( source ) {
+	if ( source === null ) {
+		return EmptyCarousel;
+	}
+
+	return source === SLIDE ? SlidesCarousel : SourceCarousel;
+}
+
+function Edit( { attributes, setAttributes, clientId } ) {
+	const { autoplay, label } = attributes;
+	const perView = Math.max(
+		MIN_PER_VIEW,
+		Math.min( MAX_PER_VIEW, Math.trunc( attributes.perView ) || 0 )
+	);
+	const { source, isMixed } = useSelect(
+		( select ) => {
+			const blocks = select( blockEditorStore ).getBlocks( clientId );
+
+			return { source: sourceOf( blocks ), isMixed: holdsMore( blocks ) };
+		},
+		[ clientId ]
+	);
+	const Carousel = carouselOf( source );
+
+	return (
+		<>
 			<InspectorControls>
 				<PanelBody title={ __( 'Carousel', 'corex' ) }>
+					{ isMixed && (
+						<Notice status="warning" isDismissible={ false }>
+							{ __(
+								'A carousel takes its slides from one place. Visitors see the first only: remove the others.',
+								'corex'
+							) }
+						</Notice>
+					) }
 					<RangeControl
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize
@@ -163,20 +300,17 @@ function Edit( { attributes, setAttributes, clientId } ) {
 					/>
 				</PanelBody>
 			</InspectorControls>
-			<section { ...blockProps }>
-				<div className="corex-carousel__viewport">
-					<ul { ...trackProps } />
-				</div>
-				{ /* The page prints a carousel only with a slide in it, so there is always one dot. */ }
-				<CarouselControls
-					count={ Math.max( 1, count ) }
-					current={ current }
-					onGo={ go }
-				/>
-			</section>
+			<Carousel
+				clientId={ clientId }
+				className={ `corex-carousel corex-carousel--per-${ perView }` }
+				source={ source }
+			/>
 		</>
 	);
 }
+
+markTracks();
+refuseSlidesBesideSource();
 
 registerBlockType( metadata.name, {
 	edit: Edit,

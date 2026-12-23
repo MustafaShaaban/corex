@@ -282,6 +282,54 @@ describe( 'carousel view: the marked dot, with several slides in view', () => {
 	} );
 } );
 
+describe( 'spec 149, FR-012: a slide that takes the focus comes into view, as when a larger view closes', () => {
+	/**
+	 * @param {Element} root  The carousel.
+	 * @param {number}  index The slide whose content takes the focus.
+	 */
+	function focusIn( root, index ) {
+		const button = document.createElement( 'button' );
+		slidesOf( root )[ index ].append( button );
+		button.focus( { preventScroll: true } );
+	}
+
+	test.each( [
+		[ 'left to right', false, 1 ],
+		[ 'right to left', true, -1 ],
+	] )( 'by the shortest way, %s', ( _name, rtl, sign ) => {
+		const root = setup( { slides: 5, perView: 3, rtl } );
+		focusIn( root, 4 );
+		expect( rowOf( root ).scrollLeft ).toBe( sign * 2 * SLIDE );
+		focusIn( root, 1 );
+		expect( rowOf( root ).scrollLeft ).toBe( sign * SLIDE );
+	} );
+
+	test( 'and one in view leaves the row where it is', () => {
+		const root = setup( { slides: 5, perView: 3 } );
+		focusIn( root, 2 );
+		expect( rowOf( root ).scrollTo ).not.toHaveBeenCalled();
+	} );
+} );
+
+test( 'spec 149, FR-011: the row and the slides are found wherever the source puts them', () => {
+	document.body.innerHTML = buildMarkup();
+	const root = document.querySelector( '[data-corex-carousel]' );
+	const row = rowOf( root );
+	layOut( root );
+	// A loop's own element around the row, and in it, before the records, a carousel of its own.
+	const loop = document.createElement( 'div' );
+	row.replaceWith( loop );
+	loop.innerHTML = buildMarkup( { slides: 2 } );
+	loop.append( row );
+	const inner = loop.querySelector( '[data-corex-carousel]' );
+	layOut( inner );
+	wire();
+
+	control( root, 'next' ).click();
+	expect( row.scrollLeft ).toBe( SLIDE );
+	expect( rowOf( inner ).scrollTo ).not.toHaveBeenCalled();
+} );
+
 describe( 'carousel view: autoplay', () => {
 	test( 'opt-in autoplay advances on a timer', () => {
 		jest.useFakeTimers();

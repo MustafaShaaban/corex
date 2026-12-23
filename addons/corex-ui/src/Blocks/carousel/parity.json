@@ -39,5 +39,86 @@
 				}
 			]
 		}
+	],
+	"also": [
+		{
+			"case": "the records of a Query Loop",
+			"needs": [ "post" ],
+			"innerBlocks": [
+				{
+					"name": "core/query",
+					"attributes": {
+						"queryId": 1,
+						"query": { "perPage": 1, "offset": 0, "postType": "post", "order": "desc", "orderBy": "date", "sticky": "exclude", "inherit": false }
+					},
+					"innerBlocks": [
+						{
+							"name": "core/post-template",
+							"attributes": {},
+							"innerBlocks": [ { "name": "core/post-title", "attributes": {} } ]
+						}
+					]
+				}
+			],
+			"tree": [
+				{
+					"tag": "section",
+					"classes": [ "corex-carousel", "corex-carousel--per-3" ],
+					"children": [
+						{
+							"tag": "div",
+							"classes": [ "corex-carousel__controls" ],
+							"children": [
+								{ "tag": "button", "classes": [ "corex-carousel__arrow", "corex-carousel__arrow--prev" ] },
+								{
+									"tag": "div",
+									"classes": [ "corex-carousel__dots" ],
+									"children": [ { "tag": "button", "classes": [ "corex-carousel__dot" ] } ]
+								},
+								{ "tag": "button", "classes": [ "corex-carousel__arrow", "corex-carousel__arrow--next" ] }
+							]
+						}
+					]
+				}
+			]
+		},
+		{
+			"case": "the images of a Gallery",
+			"innerBlocks": [
+				{
+					"name": "core/gallery",
+					"attributes": {},
+					"innerContent": [ "<figure class=\"wp-block-gallery has-nested-images columns-default is-cropped\">", null, "</figure>" ],
+					"innerBlocks": [
+						{
+							"name": "core/image",
+							"attributes": {},
+							"innerHTML": "<figure class=\"wp-block-image\"><img src=\"https://example.test/partner.jpg\" alt=\"A partner\"/></figure>"
+						}
+					]
+				}
+			],
+			"tree": [
+				{
+					"tag": "section",
+					"classes": [ "corex-carousel", "corex-carousel--per-3" ],
+					"children": [
+						{
+							"tag": "div",
+							"classes": [ "corex-carousel__controls" ],
+							"children": [
+								{ "tag": "button", "classes": [ "corex-carousel__arrow", "corex-carousel__arrow--prev" ] },
+								{
+									"tag": "div",
+									"classes": [ "corex-carousel__dots" ],
+									"children": [ { "tag": "button", "classes": [ "corex-carousel__dot" ] } ]
+								},
+								{ "tag": "button", "classes": [ "corex-carousel__arrow", "corex-carousel__arrow--next" ] }
+							]
+						}
+					]
+				}
+			]
+		}
 	]
 }

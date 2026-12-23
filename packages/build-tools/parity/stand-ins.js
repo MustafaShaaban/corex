@@ -14,8 +14,8 @@
  *   nothing, because they draw outside the block or only when asked;
  * - `Button` draws a button with its class, `aria-*` and `data-*` attributes;
  * - `useSelect` reads stores that hold no records yet, as the editor's do before they have
- *   loaded: every selector answers `undefined`. `@wordpress/core-data`'s `store` is its
- *   descriptor, named `core`.
+ *   loaded: every selector answers `undefined`, but `getBlocks`, which answers the child blocks the
+ *   fixture holds (`innerBlocks`). `@wordpress/core-data`'s `store` is its descriptor, named `core`.
  *
  * `registerBlockType` records the settings, so a test takes `edit` with `registeredBlock()`.
  *
@@ -28,6 +28,16 @@
  */
 
 const registered = new Map();
+
+/** The child blocks of the block being drawn. */
+let heldBlocks = [];
+
+/**
+ * @param {Array<Object>} children The child blocks `getBlocks` answers from now on.
+ */
+function holdBlocks( children ) {
+	heldBlocks = children;
+}
 
 const nothing = () => null;
 const childrenOnly = ( { children } ) => children ?? null;
@@ -156,7 +166,13 @@ function components() {
 
 function data() {
 	// A store whose every selector answers nothing, as a store that has not loaded its records.
-	const emptyStore = new Proxy( {}, { get: () => () => undefined } );
+	const emptyStore = new Proxy(
+		{},
+		{
+			get: ( _store, selector ) => () =>
+				selector === 'getBlocks' ? heldBlocks : undefined,
+		}
+	);
 
 	return moduleOf( {
 		useSelect: ( mapSelect ) =>
@@ -221,4 +237,4 @@ function registeredBlock( name ) {
 	return registered.get( name );
 }
 
-module.exports = { standIns, installStandIns, registeredBlock };
+module.exports = { standIns, holdBlocks, installStandIns, registeredBlock };

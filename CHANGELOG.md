@@ -350,6 +350,13 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   never lists more than a visitor sees.
 - **"Replace with a Query Loop"** in the toolbar of `corex/posts` and `corex/projects` writes a Query Loop with the same
   records, count and look (spec 149, FR-007). The block's stylesheet loads where such a loop is, and nowhere else.
+- **A carousel of records or of images** (spec 149 slice 2, part of gap G-010; FR-010 to FR-013; DECISIONS #723, #834).
+  `corex/carousel` takes its slides from one place: its own slides, one Query Loop, each record a slide, or one Gallery,
+  each image a slide. A new carousel asks which, and an undo asks again. The loop and the gallery are WordPress's own
+  blocks, edited where they stand: the record picker, the page's own query, offsets and page links work as they do
+  elsewhere, and an image keeps its alternative text, caption, link and larger view, which hands the focus back to an
+  image in view. Their grid and columns give way to the carousel's "Slides per view", inside a carousel only. A loop with
+  no records shows its "No results" and no controls. The new words have a first Arabic draft, waiting for review.
 - **Figures count up** (spec 149 slice 5, part of gap G-012; FR-040 to FR-046; design 149-D3; DECISIONS #727, #828).
   `corex/stat` has a setting, "Count up", off by default: the value counts from zero in 1.2 seconds, once, when half of it
   has come into view, and keeps its prefix, suffix, decimals, grouping and digits, Latin or Arabic-Indic. The page holds the final
@@ -367,6 +374,11 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   read is missing. The merge check before a tag keeps deleted what a client deleted and may. No CoreX behaviour changes.
 
 ### Changed
+
+- **A carousel's pictures out of sight load lazily** (spec 149 slice 2, FR-013). Past the slides in view and the next one, an
+  image whose size is known gets `loading="lazy"`, and its width and height where the page had left them out. This is the
+  only change to what a saved carousel prints. The parity helper of `@corex/build-tools` takes more than one fixture for a
+  block: `also` in `parity.json`.
 
 - **`corex/posts` and `corex/projects` are retired** (spec 149 slice 1, FR-007, FR-008; DECISIONS #722). They are out of
   the inserter; a page saved with one prints what it printed, and nothing converts by itself. The "Latest news" pattern,
@@ -570,6 +582,9 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
 
 ### Client impact
 
+- **A carousel of records or of images** (spec 149 slice 2). No upgrade step, and no stored data changes. Muva and Perego
+  run no carousel, and nothing changes for Mizzey unless a page has one: its pictures further along the row then load as
+  they come near. A new carousel starts with a question, not with two empty slides.
 - **Tabs' own breakpoint, and Escape on a mega menu panel** (spec 136 FR-046; G-074). No upgrade step, and no stored data
   changes. Muva, Perego and Mizzey: nothing changes. A site whose tabs should not fold with its menu sets
   `settings.custom.tabs.breakpoint` in its theme; a site with a mega menu gets the Escape fix with the update.
