@@ -132,7 +132,7 @@ it('FR-034a: one line of script marks the tab the address names, at the end of t
         ->and($line['src'])->toBeFalse()
         ->and($line['atEnd'])->toBeTrue()
         ->and($line['js'])->toHaveCount(1)
-        ->and($line['js'][0])->toContain('corexTabsNamed');
+        ->and($line['js'][0])->toContain('corexTabsNamed')->toContain('corex-wait');
 });
 
 it('FR-034a: the sheet never keeps a block\'s size from depending on what it holds, so no layout can lose the tabs', function () {
@@ -154,4 +154,12 @@ it('FR-034a: every rule of the sheet asks for the wait, so none is left when it 
         '@container style(--corex-wait-as: row) {',
         '@container style(--corex-wait-as: rows) {',
     ]);
+});
+
+it('FR-034a: Firefox does not wait, since it keeps a style query\'s rules after the animation that turned them on', function () {
+    // No browser test can hold this: the browser suite runs in Chromium only.
+    $sheet = (string) file_get_contents(dirname(__DIR__, 3) . '/addons/corex-ui/src/Blocks/tabs/waiting.scss');
+
+    expect($sheet)->toMatch('/@supports not \(-moz-appearance: none\) \{(?:(?!\n\}).)*animation: 1ms 5s backwards corex-wait/s')
+        ->and(substr_count($sheet, 'backwards corex-wait'))->toBe(1);
 });

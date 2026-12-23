@@ -10,11 +10,13 @@
  *
  * The page waits, not each block: one animation on the page's root moves
  * nothing, and says `--corex-wait: on` for five seconds. Every other rule here
- * asks for it, so when the time is up all of them are gone at once, and with a
- * script that never comes the page is what it is with scripts off. Nothing
- * starts it again, and tabs put on the page later do not wait. The wait is the
- * animation's delay, which a theme's reduced-motion reset of durations leaves
- * alone. With scripts off, on paper, and in a browser that does not know what
+ * asks for it, so when it is over all of them are gone at once, and with a
+ * script that never comes the page is what it is with scripts off. The tabs'
+ * script ends it as soon as they are drawn. Nothing starts it again, and tabs
+ * put on the page later do not wait. The wait is the animation's delay, which a
+ * theme's reduced-motion reset of durations leaves alone; where a site holds
+ * every animation still, the line of script `TabsWaiting` prints ends it. With
+ * scripts off, on paper, and in a browser that does not know what
  * this uses, none of it applies.
  *
  * No rule may make a block's size not depend on what it holds (`contain`,
@@ -44,9 +46,13 @@ $far: 9999%;
 
 @keyframes corex-wait {
 
-	0%,
-	to {
+	0% {
 		--corex-wait: on;
+	}
+
+	// Said, so that a site that keeps the end of every animation keeps no wait.
+	to {
+		--corex-wait: off;
 	}
 }
 
@@ -59,11 +65,6 @@ $far: 9999%;
 		// A site's own animation of the page's root wins, and then nothing waits.
 		:where(:root) {
 			animation: 1ms 5s backwards corex-wait; // corex-token-allow: nothing moves, it only waits
-		}
-
-		// A site that holds every animation still must not make the wait last.
-		:root {
-			animation-play-state: running !important;
 		}
 	}
 }

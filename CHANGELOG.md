@@ -474,7 +474,7 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   that moves the page twice:** when the panels come back, and when it arrives. Firefox does not wait, and still jumps as before: it keeps the
   waiting rules after their time (measured in 155), which would leave panels hidden. So does a browser without style queries. With
   scripts off, on paper and in the editor nothing changes, and the tabs' markup is the same. A page with tabs that hold
-  blocks carries 5.2 KB of style more (1.1 KB compressed) and one line of inline script, which marks the tab the address names. Where a
+  blocks carries 5.2 KB of style more (1.1 KB compressed) and one line of inline script, which marks the tab the address names and ends the wait. Where a
   site's content policy refuses it, such an address may still move the page. Tabs in the old shape load neither. In `corex-core`,
   `NavigationBreakpoint::width()` takes several tokens and reads the first that is a width, and space around a token no longer
   makes it fall back, for the menu too.

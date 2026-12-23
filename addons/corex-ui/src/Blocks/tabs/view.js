@@ -472,6 +472,13 @@ import './waiting.scss';
 		document
 			.querySelectorAll( '.corex-tabs' )
 			.forEach( ( root ) => enhance( root, media ) );
+		// Nothing waits for this script now (`waiting.scss`).
+		document.documentElement
+			.getAnimations()
+			.filter(
+				( { animationName } ) => animationName === 'corex-wait'
+			)
+			.forEach( ( wait ) => wait.cancel() );
 	}
 
 	if ( document.readyState !== 'loading' ) {

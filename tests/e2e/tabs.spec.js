@@ -2911,20 +2911,33 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 	} );
 }
 
-test( 'FR-034a: a site that holds every animation still gets every panel back', async ( {
+test( 'FR-034a: whatever a site does to every animation, each panel comes back', async ( {
 	browser,
 } ) => {
-	const { context, page } = await visitWaiting( browser, { refused: true } );
-	await page.addStyleTag( {
-		content: '* { animation-play-state: paused !important; }',
-	} );
+	const visits = await Promise.all(
+		[
+			'* { animation-play-state: paused !important; }',
+			'@layer site { * { animation-play-state: paused !important; } }',
+			'* { animation-fill-mode: both !important; }',
+			'* { animation-iteration-count: infinite !important; }',
+			'* { animation-delay: 60s !important; }',
+		].map( async ( content ) => {
+			const visited = await visitWaiting( browser, { refused: true } );
+			await visited.page.addStyleTag( { content } );
 
-	await expect
-		.poll( () => shownPanels( page.locator( '.cx136-waits-three' ) ), {
-			timeout: 10_000,
+			return { ...visited, content };
 		} )
-		.toEqual( [ true, true, true ] );
-	await context.close();
+	);
+
+	for ( const { context, page, content } of visits ) {
+		await expect
+			.poll(
+				() => shownPanels( page.locator( '.cx136-waits-three' ) ),
+				{ timeout: 10_000, message: content }
+			)
+			.toEqual( [ true, true, true ] );
+		await context.close();
+	}
 } );
 
 test( 'FR-034a: on paper every panel is there, the script come or not', async ( {

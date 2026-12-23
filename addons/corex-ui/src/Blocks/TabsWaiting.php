@@ -36,7 +36,11 @@ final class TabsWaiting
     /** Marks every tab, one in another too, that holds what the address names, found as `tabs/view.js` finds it. */
     private const MARK_NAMED = '(e=>{try{e=decodeURIComponent(e)}catch{}'
         . 'for(e=e&&document.getElementById(e);e=e&&e.closest(".corex-tabs__section");e=e.parentNode)'
-        . 'e.dataset.corexTabsNamed=""})(location.hash.slice(1))';
+        . 'e.dataset.corexTabsNamed=""})(location.hash.slice(1));';
+
+    /** The wait is an animation, which a site can hold still: five seconds are the most in any case. */
+    private const END_WAIT = 'setTimeout(()=>document.documentElement.getAnimations()'
+        . '.forEach(e=>"corex-wait"===e.animationName&&e.cancel()),5e3)';
 
     /**
      * @param string $folder Where the build writes the tabs' files.
@@ -83,7 +87,7 @@ final class TabsWaiting
     private function registerLine(string $version): void
     {
         wp_register_script(self::HANDLE, false, [], $version, true);
-        wp_add_inline_script(self::HANDLE, self::MARK_NAMED);
+        wp_add_inline_script(self::HANDLE, self::MARK_NAMED . self::END_WAIT);
     }
 
     private function registerStyle(string $file, string $version): void

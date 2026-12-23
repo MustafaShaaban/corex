@@ -25535,7 +25535,8 @@ first takes room and the row of tabs keeps its own; with scripts off every panel
   the panel that will open is shown. It loads only where tabs that hold blocks are drawn on a page, never in the editor.
 - **The page waits once, for five seconds.** One animation on the page's root says `--corex-wait: on`, and every rule asks for it with a style
   query. When it ends nothing is left of any of them, and nothing starts it again, so a script that is blocked, fails or never comes loses
-  no panel. One that comes later than that moves the page twice.
+  no panel. One that comes later than that moves the page twice. The tabs' script ends the wait as soon as the tabs are drawn, and the line of inline script
+  ends it at five seconds where a site holds every animation still.
 - **Firefox does not wait,** and jumps as before, like a browser without style queries. Firefox 155 keeps a style query's rules after the animation that
   turned them on is over, so a panel would stay hidden.
 - **Losing the tabs is worse than a jump.** No rule may keep their size from depending on what they hold: in a flex column, a float or a table cell

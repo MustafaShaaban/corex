@@ -74,11 +74,13 @@ inline script marks the tab the address names.
 
 - **The page waits five seconds, once, from when it opens.** One animation on the page's root says so (`--corex-wait: on`), and
   every rule asks for it. When it ends none of them is left: the page is the one of scripts off, tabs inside tabs included.
-  Tabs added to a page after that do not wait. Tabs added within those seconds, after the view script has run, show one panel until they end.
+  The view script ends the wait as soon as the tabs are drawn, so tabs added to the page later do not wait.
 - **A script that comes after the five seconds moves the page twice:** when every panel comes back, and when it arrives.
 - **Some browsers do not wait,** and jump when the script arrives, as before: those without style queries, and Firefox, which
   keeps a style query's rules after the animation that turned them on is over (measured in Firefox 155).
-- **A site can turn it off** with an animation of its own on `html`. Pausing every animation does not make the wait last.
+- **A site can turn it off** with an animation of its own on `html`. Pausing or lengthening every animation does not make the wait
+  last: the line of inline script ends it too.
+- **Without the view script, an address that names something below the tabs** is reached at once, and then pushed down as the panels come back.
 - **No rule may keep the tabs' size from depending on what they hold** (`contain`, `container-type`): in a flex column, a
   float or a table cell they would be 0 px wide.
 - **The row is drawn from the theme's tokens.** A theme that gives `corex-tabs__label` another height in CSS, or `phoneLabelMax` another
