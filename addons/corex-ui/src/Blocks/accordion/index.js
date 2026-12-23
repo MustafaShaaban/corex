@@ -5,9 +5,10 @@
  * In place: the editor draws the accordion's root as the element that holds its accordion items,
  * as the page does, and each item is edited where it stands. The block saves its inner blocks only;
  * `AccordionRenderer` prints the page. Its settings are "Open one at a time" (off by default; the
- * page gives the items one `name`, so the browser keeps one open, with or without scripts) and the
- * questions' heading level (none by default), which reaches the items as block context. An
- * accordion saved before it held blocks migrates when it is opened (`./deprecated`).
+ * page gives the items one `name`, so the browser keeps one open, with or without scripts), with it
+ * "Always keep one open" (off by default; FR-042, `./view.js`), and the questions' heading level (none
+ * by default), which reaches the items as block context. An accordion saved before it held blocks
+ * migrates when it is opened (`./deprecated`).
  */
 import './style.scss';
 
@@ -40,7 +41,7 @@ function headingLevels() {
 }
 
 function Edit( { attributes, setAttributes } ) {
-	const { oneOpen, headingLevel } = attributes;
+	const { oneOpen, keepOneOpen, headingLevel } = attributes;
 	const innerBlocksProps = useInnerBlocksProps(
 		useBlockProps( { className: 'corex-accordion' } ),
 		{
@@ -67,6 +68,20 @@ function Edit( { attributes, setAttributes } ) {
 							setAttributes( { oneOpen: value } )
 						}
 					/>
+					{ oneOpen && (
+						<ToggleControl
+							__nextHasNoMarginBottom
+							label={ __( 'Always keep one open', 'corex' ) }
+							help={ __(
+								'Pressing the open question leaves it open. The first item opens with the page, unless another is set to. Without JavaScript, a visitor can still close it.',
+								'corex'
+							) }
+							checked={ !! keepOneOpen }
+							onChange={ ( value ) =>
+								setAttributes( { keepOneOpen: value } )
+							}
+						/>
+					) }
 					<SelectControl
 						__nextHasNoMarginBottom
 						__next40pxDefaultSize

@@ -17,6 +17,7 @@ use Corex\Container\ContainerInterface;
 use Corex\Foundation\ServiceProvider;
 use Corex\Support\Config\ConfigInterface;
 use Corex\Ui\Blocks\AccordionGroups;
+use Corex\Ui\Blocks\AccordionViewScript;
 use Corex\Ui\Blocks\BlockStyles;
 use Corex\Ui\Blocks\CountUp;
 use Corex\Ui\Blocks\HeroImage;
@@ -106,6 +107,9 @@ final class UiServiceProvider extends ServiceProvider
 
         // "Open one at a time": an accordion's items learn its name as block context (spec 136, FR-031).
         $this->container->make(AccordionGroups::class)->register();
+
+        // Before the blocks are registered: only an accordion that always keeps one open loads its script (FR-042).
+        $this->container->make(AccordionViewScript::class)->register();
 
         // Tabs saved in the old shape load no script, as before (spec 136, FR-039).
         $this->container->make(TabsViewScript::class)->register();

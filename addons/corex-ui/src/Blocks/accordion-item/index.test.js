@@ -1,5 +1,5 @@
 /**
- * Jest: the accordion item's editor (spec 136 slice 5, User Story 4; FR-030, FR-032).
+ * Jest: the accordion item's editor (spec 136 slices 5 and 10a, User Story 4; FR-030, FR-032, FR-041).
  *
  * An item exists only inside an accordion. Its question is typed in place, in the `summary`, as a
  * heading of the accordion's level or as plain text; its answer holds any blocks. The item is
@@ -10,6 +10,7 @@ import metadata from './block.json';
 
 const RichTextMock = () => null;
 const InnerBlocksContent = () => null;
+const ToggleControlMock = () => null;
 const innerBlocksOptions = [];
 
 jest.mock( '@wordpress/blocks', () => ( { registerBlockType: jest.fn() } ), {
@@ -30,8 +31,17 @@ jest.mock(
 			},
 			InnerBlocks,
 			RichText: RichTextMock,
+			InspectorControls: ( { children } ) => children,
 		};
 	},
+	{ virtual: true }
+);
+jest.mock(
+	'@wordpress/components',
+	() => ( {
+		PanelBody: ( { children } ) => children,
+		ToggleControl: ToggleControlMock,
+	} ),
 	{ virtual: true }
 );
 jest.mock( '@wordpress/i18n', () => ( { __: ( s ) => s } ), {
@@ -60,10 +70,14 @@ const byType = ( type ) => ( node ) => node.type === type;
 
 const [ name, config ] = registerBlockType.mock.calls[ 0 ];
 
-function draw( { question = 'What is CoreX?', context = {} } = {} ) {
+function draw( {
+	question = 'What is CoreX?',
+	openByDefault = false,
+	context = {},
+} = {} ) {
 	const setAttributes = jest.fn();
 	const element = config.edit( {
-		attributes: { question },
+		attributes: { question, openByDefault },
 		setAttributes,
 		context,
 	} );
@@ -165,5 +179,41 @@ describe( 'FR-030: an accordion item', () => {
 			'aria-hidden': 'true',
 			focusable: 'false',
 		} );
+	} );
+} );
+
+describe( 'FR-041: "Open when the page loads"', () => {
+	const toggle = ( options ) => {
+		const { element, setAttributes } = draw( options );
+		const [ { props } ] = collect( element, byType( ToggleControlMock ) );
+
+		return { ...props, setAttributes };
+	};
+
+	test( 'is off by default and sets openByDefault', () => {
+		expect( metadata.attributes.openByDefault ).toEqual( {
+			type: 'boolean',
+			default: false,
+		} );
+		const { label, checked, onChange, setAttributes } = toggle();
+
+		expect( label ).toBe( 'Open when the page loads' );
+		expect( [
+			checked,
+			toggle( { openByDefault: true } ).checked,
+		] ).toEqual( [ false, true ] );
+		onChange( true );
+		expect( setAttributes ).toHaveBeenCalledWith( { openByDefault: true } );
+	} );
+
+	test( 'the canvas keeps every item open either way, so the help says it is seen on the page', () => {
+		[ false, true ].forEach( ( openByDefault ) => {
+			const [ details ] = collect(
+				draw( { openByDefault } ).element,
+				byType( 'details' )
+			);
+			expect( details.props.open ).toBe( true );
+		} );
+		expect( toggle().help ).toContain( 'on the page, not here' );
 	} );
 } );

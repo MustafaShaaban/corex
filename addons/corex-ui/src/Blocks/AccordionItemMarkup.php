@@ -15,7 +15,7 @@ defined('ABSPATH') || exit;
  * operable from the keyboard with no script. The question sits in the `<summary>`, as a heading of
  * the accordion's level or, with none, as plain text in a `span`; the kit's chevron follows it. A
  * `name` shared by the items of one accordion lets only one of them be open at a time, which the
- * browser does by itself.
+ * browser does by itself. An item open when the page loads has the `open` attribute (FR-041).
  *
  * Drawn for an accordion item (`AccordionItemRenderer`) and for each item of an accordion saved in
  * the old shape (`AccordionRenderer`), so both print the same markup.
@@ -52,12 +52,13 @@ final class AccordionItemMarkup
      *                           its caller passed through `wp_kses_post`; nothing for no answer
      * @param int    $level      the heading level of the question, 0 for plain text
      * @param string $name       the name shared by the items of one accordion, '' for none
+     * @param bool   $open       whether it is open when the page loads
      */
-    public function item(string $question, string $answerHtml, int $level = 0, string $name = ''): string
+    public function item(string $question, string $answerHtml, int $level = 0, string $name = '', bool $open = false): string
     {
         $level = $this->level($level);
         $tag = $level === 0 ? 'span' : 'h' . $level;
-        $html = '<details class="corex-accordion__item"' . ($name === '' ? '' : ' name="' . esc_attr($name) . '"') . '>'
+        $html = '<details class="corex-accordion__item"' . ($name === '' ? '' : ' name="' . esc_attr($name) . '"') . ($open ? ' open' : '') . '>'
             . '<summary class="corex-accordion__summary">'
             . '<' . $tag . ' class="corex-accordion__question">' . wp_kses_post($question) . '</' . $tag . '>'
             . self::CHEVRON

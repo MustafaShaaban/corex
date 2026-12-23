@@ -1,20 +1,22 @@
 /**
- * Corex Accordion item: one question and its answer, inside an accordion (spec 136 slice 5, User
- * Story 4; FR-030, FR-032).
+ * Corex Accordion item: one question and its answer, inside an accordion (spec 136 slices 5 and 10a,
+ * User Story 4; FR-030, FR-032, FR-041).
  *
  * In place, with the page's elements: a `details` with the question typed in its `summary` (as a
  * heading of the accordion's level, or plain text) beside the kit's chevron, and the answer, which
  * holds any blocks. The editor draws the item open and keeps it open when its question is pressed or
- * a space is typed in it, so the answer stays in reach. The block saves its inner blocks only;
- * `AccordionItemRenderer` prints the page.
+ * a space is typed in it, so the answer stays in reach. "Open when the page loads" is for the page
+ * alone, off by default. The block saves its inner blocks only; `AccordionItemRenderer` prints the page.
  */
 import { registerBlockType } from '@wordpress/blocks';
 import {
 	useBlockProps,
 	useInnerBlocksProps,
 	InnerBlocks,
+	InspectorControls,
 	RichText,
 } from '@wordpress/block-editor';
+import { PanelBody, ToggleControl } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 import metadata from './block.json';
 import { chevron } from '../accordion/chevron';
@@ -49,30 +51,50 @@ function Edit( { attributes, setAttributes, context } ) {
 	);
 
 	return (
-		<details { ...blockProps }>
-			<summary
-				className="corex-accordion__summary"
-				// The question's text field takes the focus; the summary is no stop of its own.
-				tabIndex={ -1 }
-				onClick={ keepOpen }
-				onKeyUp={ keepOpen }
-			>
-				<RichText
-					tagName={ questionTag(
-						context?.[ 'corex/accordionHeadingLevel' ]
-					) }
-					className="corex-accordion__question"
-					value={ attributes.question }
-					onChange={ ( question ) => setAttributes( { question } ) }
-					placeholder={ __( 'Question', 'corex' ) }
-					aria-label={ __( 'Question', 'corex' ) }
-					allowedFormats={ [ 'core/bold', 'core/italic' ] }
-					withoutInteractiveFormatting
-				/>
-				{ chevron }
-			</summary>
-			<div { ...innerBlocksProps } />
-		</details>
+		<>
+			<InspectorControls>
+				<PanelBody title={ __( 'Accordion item settings', 'corex' ) }>
+					<ToggleControl
+						__nextHasNoMarginBottom
+						label={ __( 'Open when the page loads', 'corex' ) }
+						help={ __(
+							'You see it on the page, not here. In an accordion that opens one at a time, only the first item set to this opens.',
+							'corex'
+						) }
+						checked={ !! attributes.openByDefault }
+						onChange={ ( openByDefault ) =>
+							setAttributes( { openByDefault } )
+						}
+					/>
+				</PanelBody>
+			</InspectorControls>
+			<details { ...blockProps }>
+				<summary
+					className="corex-accordion__summary"
+					// The question's text field takes the focus; the summary is no stop of its own.
+					tabIndex={ -1 }
+					onClick={ keepOpen }
+					onKeyUp={ keepOpen }
+				>
+					<RichText
+						tagName={ questionTag(
+							context?.[ 'corex/accordionHeadingLevel' ]
+						) }
+						className="corex-accordion__question"
+						value={ attributes.question }
+						onChange={ ( question ) =>
+							setAttributes( { question } )
+						}
+						placeholder={ __( 'Question', 'corex' ) }
+						aria-label={ __( 'Question', 'corex' ) }
+						allowedFormats={ [ 'core/bold', 'core/italic' ] }
+						withoutInteractiveFormatting
+					/>
+					{ chevron }
+				</summary>
+				<div { ...innerBlocksProps } />
+			</details>
+		</>
 	);
 }
 

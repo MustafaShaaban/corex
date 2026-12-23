@@ -25353,3 +25353,18 @@ would contradict it.
 
 *Not chosen.* Changing the page's own text, which a screen reader and a copy would get. A currency code, as in "EGP 5M": it cannot be
 told from a word, as in "TOP 10". A value on two lines, or one drawn by a gradient: one running number cannot cover it.
+
+## #830 -- Spec 136 slice 10a: an accordion item open with the page, and an accordion that always keeps one open
+
+**Date:** 2026-12-23. **Spec:** 136, slice 10a (FR-041, FR-042, FR-044), part of gap G-056. #827 to #829 belong to other open work.
+
+- **The accordion settles which item is open, from what its items printed.** An item does not know what the others ask, and one
+  with no question prints nothing, so it never counts. Where one opens at a time, the first that asks opens.
+- **The script refuses only a press.** Enter and Space reach a question as a click. A link to something inside a closed answer, a
+  search in the page and a site's own script open and close items as before, and the item open afterwards is the one held. A
+  site's script that closes the last one is respected, not undone.
+- **The script is taken off the block type and loaded for each accordion that has the setting on.** WordPress would load it for every accordion.
+- **The settings are `openByDefault` on the item and `keepOneOpen` on the accordion,** both off.
+
+*Not chosen.* Opening an item again when something other than a press closed it: a site's script and CoreX's would work
+against each other.

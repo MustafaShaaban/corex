@@ -1,5 +1,5 @@
 /**
- * Jest: the accordion's editor (spec 136 slice 5, User Story 4; FR-030, FR-031, FR-032, FR-039).
+ * Jest: the accordion's editor (spec 136 slices 5 and 10a, User Story 4; FR-030, FR-031, FR-032, FR-039, FR-042).
  *
  * The accordion holds accordion items, and only them, and saves its inner blocks; its settings are
  * "Open one at a time" (off by default) and the questions' heading level (none by default). An
@@ -182,6 +182,40 @@ describe( 'FR-031, FR-032: the settings', () => {
 	} );
 } );
 
+describe( 'FR-042: "Always keep one open"', () => {
+	const toggles = ( attributes, setAttributes ) =>
+		collect( draw( attributes, setAttributes ), ToggleControlMock ).map(
+			( { props } ) => props
+		);
+
+	test( 'is off by default and offered only with "Open one at a time" on', () => {
+		expect( metadata.attributes.keepOneOpen ).toEqual( {
+			type: 'boolean',
+			default: false,
+		} );
+		expect( toggles( {} ).map( ( { label } ) => label ) ).toEqual( [
+			'Open one at a time',
+		] );
+		expect(
+			toggles( { keepOneOpen: true } ).map( ( { label } ) => label )
+		).toEqual( [ 'Open one at a time' ] );
+		expect(
+			toggles( { oneOpen: true } ).map( ( { label } ) => label )
+		).toEqual( [ 'Open one at a time', 'Always keep one open' ] );
+	} );
+
+	test( 'sets keepOneOpen, and says what happens without JavaScript', () => {
+		const setAttributes = jest.fn();
+		const [ , off ] = toggles( { oneOpen: true }, setAttributes );
+		const [ , on ] = toggles( { oneOpen: true, keepOneOpen: true } );
+
+		expect( [ off.checked, on.checked ] ).toEqual( [ false, true ] );
+		expect( off.help ).toContain( 'Without JavaScript' );
+		off.onChange( true );
+		expect( setAttributes ).toHaveBeenCalledWith( { keepOneOpen: true } );
+	} );
+} );
+
 describe( 'FR-039: an accordion saved in the old shape migrates when opened', () => {
 	const [ legacy ] = config.deprecated;
 	const OLD = {
@@ -214,6 +248,9 @@ describe( 'FR-039: an accordion saved in the old shape migrates when opened', ()
 		} );
 		expect( legacy.attributes.oneOpen ).toEqual(
 			metadata.attributes.oneOpen
+		);
+		expect( legacy.attributes.keepOneOpen ).toEqual(
+			metadata.attributes.keepOneOpen
 		);
 		expect( legacy.supports ).toEqual( metadata.supports );
 	} );
@@ -301,6 +338,20 @@ describe( 'FR-039: an accordion saved in the old shape migrates when opened', ()
 				innerBlocks: [],
 			},
 		] );
+	} );
+
+	test( 'FR-042: keeps its settings, "Always keep one open" too', () => {
+		const [ attributes ] = legacy.migrate( {
+			...OLD,
+			oneOpen: true,
+			keepOneOpen: true,
+		} );
+
+		expect( attributes ).toEqual( {
+			items: [],
+			oneOpen: true,
+			keepOneOpen: true,
+		} );
 	} );
 
 	test( 'brings nothing alive that the page left out, and keeps a line break the space it printed as', () => {

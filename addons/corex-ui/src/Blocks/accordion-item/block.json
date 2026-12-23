@@ -9,7 +9,8 @@
 	"description": "One question and its answer, which holds any blocks.",
 	"textdomain": "corex",
 	"attributes": {
-		"question": { "type": "string", "default": "" }
+		"question": { "type": "string", "default": "" },
+		"openByDefault": { "type": "boolean", "default": false }
 	},
 	"usesContext": [ "corex/accordionHeadingLevel", "corex/accordionName" ],
 	"supports": {

@@ -1,8 +1,8 @@
 <?php
 
 /**
- * The accordion through WordPress (spec 136 slice 5, User Story 4; FR-030, FR-031, FR-032, FR-039,
- * FR-040; TC-BLK-02-01 to 03 and 06 as far as markup reaches; the browser cases are in
+ * The accordion through WordPress (spec 136 slices 5 and 10a, User Story 4; FR-030, FR-031, FR-032, FR-039
+ * to FR-042, FR-044; TC-BLK-02-01 to 03 and 06 as far as markup reaches; the browser cases are in
  * `tests/e2e/accordion.spec.js`).
  *
  * The new shape, an accordion holding accordion items whose answers hold any blocks, and the old
@@ -45,7 +45,7 @@ function accordionTestParagraph(string $text): string
 /**
  * Every `details` of the markup, in order, each with its attributes and the tag of its question.
  *
- * @return list<array{class:string,name:?string,id:?string,question:string}>
+ * @return list<array{class:string,name:?string,id:?string,open:bool,question:string}>
  */
 function accordionTestItems(string $html): array
 {
@@ -57,6 +57,7 @@ function accordionTestItems(string $html): array
                 'class' => (string) $tags->get_attribute('class'),
                 'name' => $tags->get_attribute('name'),
                 'id' => $tags->get_attribute('id'),
+                'open' => $tags->get_attribute('open') !== null,
                 'question' => '',
             ];
         } elseif ($tags->has_class('corex-accordion__question') && $items !== []) {
@@ -224,4 +225,121 @@ it("FR-040: the hidden sample accordion loads no style sheet for a visitor; an e
 
     expect($visitor)->toBeFalse()
         ->and($editor)->toBeTrue();
+});
+
+/** What a page printed for two items before slice 10a, written out; the name is the accordion's own. */
+function accordionBefore(string $name, string $itemClass): string
+{
+    $item = static fn (string $question, string $answer): string => '<details class="corex-accordion__item' . $itemClass . '"'
+        . ($name === '' ? '' : ' name="' . $name . '"') . '><summary class="corex-accordion__summary">'
+        . '<h3 class="corex-accordion__question">' . $question . '</h3>'
+        . '<svg class="corex-accordion__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+        . '<path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></svg>'
+        . '</summary><div class="corex-accordion__content">' . $answer . '</div></details>';
+
+    return '<div class="corex-accordion wp-block-corex-accordion">' . $item('Q1', 'A1') . $item('Q2', 'A2') . '</div>';
+}
+
+it('FR-044: with the settings off, or saved as off, an accordion prints the same bytes as before, in both shapes', function (array $accordion, array $item) {
+    $old = ['items' => [['title' => 'Q1', 'content' => 'A1'], ['title' => 'Q2', 'content' => 'A2']]];
+    $items = accordionTestItem('Q1', 'A1', $item) . accordionTestItem('Q2', 'A2', $item);
+
+    foreach ([[], ['oneOpen' => true]] as $oneOpen) {
+        $settings = ['headingLevel' => 3] + $oneOpen + $accordion;
+        $new = do_blocks(accordionTestBlock($items, $settings));
+        $fromOld = do_blocks('<!-- wp:corex/accordion ' . wp_json_encode($old + $settings) . ' /-->');
+
+        expect($new)->toBe(accordionBefore((string) accordionTestItems($new)[0]['name'], ' wp-block-corex-accordion-item'))
+            ->and($fromOld)->toBe(accordionBefore((string) accordionTestItems($fromOld)[0]['name'], ''));
+    }
+})->with([
+    'not saved' => [[], []],
+    'saved as off' => [['keepOneOpen' => false], ['openByDefault' => false]],
+]);
+
+it('FR-041: an item set to open when the page loads is printed open; with "Open one at a time" off, every one that asks is', function () {
+    $open = ['openByDefault' => true];
+    $html = do_blocks(accordionTestBlock(accordionTestItem('Q1', '') . accordionTestItem('Q2', '', $open) . accordionTestItem('Q3', '', $open)));
+
+    expect(array_column(accordionTestItems($html), 'open'))->toBe([false, true, true]);
+});
+
+it('FR-041: with "Open one at a time" on, only the first printed item that asks is open', function () {
+    $open = ['openByDefault' => true];
+    $html = do_blocks(accordionTestBlock(
+        // Asks, but has no question, so it is not printed and does not count.
+        accordionTestItem('', '', $open) . accordionTestItem('Q1', '') . accordionTestItem('Q2', '', $open) . accordionTestItem('Q3', '', $open),
+        ['oneOpen' => true],
+    ));
+
+    expect(array_column(accordionTestItems($html), 'open'))->toBe([false, true, false])
+        ->and($html)->not->toContain('data-corex-accordion-keep-open');
+});
+
+it('FR-042: an accordion that always keeps one open prints its first item open when none asks, and the one that asks otherwise', function () {
+    $keep = ['oneOpen' => true, 'keepOneOpen' => true];
+    $none = do_blocks(accordionTestBlock(accordionTestItem('', '') . accordionTestItem('Q1', '') . accordionTestItem('Q2', ''), $keep));
+    $second = do_blocks(accordionTestBlock(accordionTestItem('Q1', '') . accordionTestItem('Q2', '', ['openByDefault' => true]), $keep));
+    $old = do_blocks('<!-- wp:corex/accordion ' . wp_json_encode($keep + ['items' => [['title' => 'Q1', 'content' => 'A'], ['title' => 'Q2', 'content' => 'A']]]) . ' /-->');
+
+    expect(array_column(accordionTestItems($none), 'open'))->toBe([true, false])
+        ->and(array_column(accordionTestItems($second), 'open'))->toBe([false, true])
+        ->and(array_column(accordionTestItems($old), 'open'))->toBe([true, false])
+        ->and($none)->toMatch('~^<div class="corex-accordion[^"]*"[^>]* data-corex-accordion-keep-open~');
+});
+
+it('FR-042: an item something else hides from the page does not count: the first that prints is open', function () {
+    $hide = static fn (string $html): string => str_contains($html, 'Hidden question') ? '' : $html;
+    add_filter('render_block_corex/accordion-item', $hide);
+    try {
+        $html = do_blocks(accordionTestBlock(
+            accordionTestItem('Hidden question', '', ['openByDefault' => true]) . accordionTestItem('Q1', '') . accordionTestItem('Q2', ''),
+            ['oneOpen' => true, 'keepOneOpen' => true],
+        ));
+    } finally {
+        remove_filter('render_block_corex/accordion-item', $hide);
+    }
+
+    expect(array_column(accordionTestItems($html), 'open'))->toBe([true, false]);
+});
+
+it('FR-042: without "Open one at a time" the setting is ignored', function () {
+    $two = accordionTestItem('Q1', '') . accordionTestItem('Q2', '');
+
+    expect(do_blocks(accordionTestBlock($two, ['keepOneOpen' => true])))->toBe(do_blocks(accordionTestBlock($two)));
+});
+
+it('FR-042: an accordion inside an answer follows its own settings, and a Details block there stays as it was saved', function () {
+    $open = ['openByDefault' => true];
+    $native = '<!-- wp:details {"showContent":true} --><details class="wp-block-details" open><summary>Native</summary></details><!-- /wp:details -->';
+    $free = accordionTestBlock(accordionTestItem('Free 1', '', $open) . accordionTestItem('Free 2', '', $open));
+    $kept = accordionTestBlock(accordionTestItem('Kept 1', '') . accordionTestItem('Kept 2', ''), ['oneOpen' => true, 'keepOneOpen' => true]);
+    $html = do_blocks(accordionTestBlock(
+        accordionTestItem('Outer 1', $free . $native . $kept) . accordionTestItem('Outer 2', '', $open),
+        ['oneOpen' => true, 'keepOneOpen' => true],
+    ));
+
+    // Document order: Outer 1, Free 1, Free 2, the Details block, Kept 1, Kept 2, Outer 2.
+    expect(array_column(accordionTestItems($html), 'open'))->toBe([false, true, true, true, true, false, true])
+        ->and(substr_count($html, 'data-corex-accordion-keep-open'))->toBe(2);
+});
+
+it('FR-042: only an accordion that always keeps one open, and prints something, loads the view script', function () {
+    $handle = generate_block_asset_handle('corex/accordion', 'viewScript');
+    $two = accordionTestItem('Q1', '', ['openByDefault' => true]) . accordionTestItem('Q2', '');
+    $isLoaded = static function (string $items, array $attributes) use ($handle): bool {
+        wp_dequeue_script($handle);
+        do_blocks(accordionTestBlock($items, $attributes));
+
+        return wp_script_is($handle, 'enqueued');
+    };
+    $keep = ['oneOpen' => true, 'keepOneOpen' => true];
+
+    expect($isLoaded($two, []))->toBeFalse()
+        ->and($isLoaded($two, ['oneOpen' => true]))->toBeFalse()
+        ->and($isLoaded($two, ['keepOneOpen' => true]))->toBeFalse()
+        ->and($isLoaded(accordionTestItem('', ''), $keep))->toBeFalse()
+        ->and($isLoaded($two, $keep))->toBeTrue()
+        ->and(wp_scripts()->registered[$handle]->src)->toEndWith('/accordion/view.js');
+    wp_dequeue_script($handle);
 });
