@@ -70,13 +70,18 @@ final class FormsCard implements OverviewCard
     {
         $rows = '';
         foreach ($forms as $form) {
-            $rows .= '<tr role="row"><th role="rowheader" scope="row">' . esc_html($form['title']) . '</th><td role="cell">'
+            $rows .= '<tr role="row"><th role="rowheader" scope="row" translate="no">' . esc_html($form['title']) . '</th><td role="cell">'
                 . esc_html(number_format_i18n($form['count'])) . '</td><td class="corex-overview__share" aria-hidden="true"><span style="inline-size:'
                 . number_format($form['count'] / max(1, $most) * 100, 2, '.', '') . '%"></span></td></tr>';
         }
 
-        return '<table class="corex-overview__forms" role="table" aria-label="' . esc_attr($name) . '"><thead role="rowgroup" class="screen-reader-text">'
-            . '<tr role="row"><th role="columnheader" scope="col">' . esc_html__('Form', 'corex') . '</th><th role="columnheader" scope="col">'
-            . esc_html__('Submissions', 'corex') . '</th></tr></thead><tbody role="rowgroup">' . $rows . '</tbody></table>';
+        return '<table class="corex-overview__forms" role="table" aria-label="' . esc_attr($name) . '"><thead role="rowgroup">'
+            . '<tr role="row">' . $this->heading(__('Form', 'corex')) . $this->heading(__('Submissions', 'corex')) . '</tr></thead><tbody role="rowgroup">' . $rows . '</tbody></table>';
+    }
+
+    /** Its words are hidden one by one: a hidden row of them lies over the first form in large text. */
+    private function heading(string $words): string
+    {
+        return '<th role="columnheader" scope="col"><span class="screen-reader-text">' . esc_html($words) . '</span></th>';
     }
 }

@@ -904,6 +904,15 @@
 	gap: 0.875rem;
 }
 
+/* Its headings are for a screen reader, and take no room. */
+.corex-admin .corex-overview__forms thead {
+	position: absolute;
+}
+
+.corex-admin .corex-overview__forms thead th {
+	padding: 0;
+}
+
 .corex-admin .corex-overview__forms tbody tr {
 	display: grid;
 	grid-template-columns: minmax(0, 1fr) auto;
@@ -1238,8 +1247,14 @@
 	}
 
 	/* Room for a finger around the word, taken back outside it, so the card
-	   keeps the height it is drawn with. */
-	.corex-admin .corex-overview__more > summary {
+	   keeps the height it is drawn with. Two lines of them stay apart. */
+	.corex-admin .corex-overview__foot {
+		row-gap: calc(2 * var(--corex-admin-space-sm));
+	}
+
+	.corex-admin .corex-overview__more > summary,
+	.corex-admin .corex-overview__foot .corex-overview__action > a {
+		display: inline-block;
 		padding-block: var(--corex-admin-space-sm);
 		margin-block: calc(-1 * var(--corex-admin-space-sm));
 	}
