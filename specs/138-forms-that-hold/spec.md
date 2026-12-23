@@ -147,7 +147,7 @@ a question only when it applies.
 - **FR-003b**: When the second request is refused too, the visitor reads "This page has been open for a long time. Copy your
   message, reload the page and send it again." and every answer stays.
 - **FR-003d**: A page older than the 24 hours in which an earlier version of a flow still counts (DECISIONS #470) is judged by the live version. When
-  that refuses a field, or a protection, that the sent version did not have, and at any age when the live version asks for a protection that the page's version lacked, the answer MUST say so with a reason of its own, and the visitor reads "This form has changed. Copy
+  that refuses a field that the sent version did not have, or when, at any age, the live version asks for a protection that the page's version lacked, the answer MUST say so with a reason of its own, `reason: "form_changed"`, and the visitor reads "This form has changed. Copy
   your message and reload the page.", never an error on a field that is not there.
 - **FR-004**: The routes, the parameters and the answers of today stay as they are, so a client's own script is not touched. A new reason is an
   extra field of an answer, never a changed one.
@@ -269,14 +269,16 @@ a question only when it applies.
   name, so the declaration learns to carry the two numbers.
 - **FR-070a**: A route that sends an email to a typed address MUST also be limited by that address (three an hour by
   default): newsletter, the account's reset, a booking request, a job application, and a flow or a code form with a confirmation to the submitter, by the field that the confirmation goes to. Over the limit the
-  submission is stored and only the confirmation is left out. No answer tells which limit was met. The count is taken in one step, not read and then written: a test sends several requests at once and no
-  more than the limit pass.
+  submission is stored and only the confirmation is left out. No answer tells which limit was met. The count is taken in one step, not read and then written as `ThrottleMiddleware` does today: in the persistent object cache where the
+  site has one (`wp_cache_add`, `wp_cache_incr`), otherwise in one row of the options table with a single `INSERT ... ON DUPLICATE KEY UPDATE`, which the daily run clears. A test sends several requests at once over HTTP and no
+  more than the limit pass. The limit by visitor uses the same count.
 - **FR-070b**: A test MUST list every CoreX route with a method other than GET that a signed-out request passes, and fail on one without a limit, `throttle` or a named one of its own. Two are
   exempt by name, because they store and send nothing: `corex/v1/nonce` and `blog/share-click`. The routes for any signed-in person (profile, sessions, access requests, notifications)
   are listed in the same test and are outside FR-070.
 - **FR-071**: The newsletter, bookings, careers and account routes MUST NOT begin to ask for a nonce. For a signed-out visitor it proves nothing, and a client's own script that posts without
   one would stop working. WordPress already treats a signed-in request without a nonce as signed out. The routes that ask for one today go on asking (#659 holds: a form never depends on the
-  nonce that was printed). Principle VII's "nonces enforced" is read here as: a route declares what it needs, and what a signed-out visitor's route needs is a limit.
+  nonce that was printed). This changes nothing that the routes do today. Principle VII says "nonces enforced" without naming a signed-out visitor's route: slice 3 MUST bring that as a clarification of the constitution itself,
+  a PATCH with its line in DECISIONS, for the owner to accept, and merges only after it. A spec does not read the constitution anew.
 - **FR-072**: reCAPTCHA MUST load when a visitor first touches a protected form (focus, press or key), and at the latest when it is sent, never with the page. The
   scripts of Turnstile and hCaptcha load without blocking the page. An event before loading can hold it back; spec 145 uses it. Slice 12 compares the scores of both ways on the test site before
   it is merged, since a script that loads late has seen less; the threshold does not change by itself.
@@ -313,7 +315,7 @@ a question only when it applies.
 - **SC-002**: With a nonce that WordPress accepts a form makes one request, as today.
 - **SC-003**: The table of conditions gives the same answer in PHP and in JavaScript for every case.
 - **SC-004**: With no theme support and no new setting, a page with one form is byte for byte today's, except `dir="ltr"` on an email, the signed time, the field that
-  FR-080 needs, and the captcha's script tags. A second copy of a form also has ids of its own (FR-013).
+  FR-080 needs, the script tag of the small helper (FR-003), and the captcha's script tags. A second copy of a form also has ids of its own (FR-013).
 - **SC-005**: A page with a protected form asks Google for nothing before the form is touched.
 - **SC-006**: No route of CoreX that a signed-out visitor can write through is without a rate limit, but for the two that FR-070b names.
 - **SC-007**: 138-D1 holds at 320, 375 and 1280px, light and dark, left to right and right to left: no sideways scroll, text at 4.5 to 1,

@@ -124,7 +124,7 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
     of `main`, chosen after spec 136 slice 9b with every check green on it. The next release is cut from `main`, not
     from `release/gap-line`, and needs his new go. Then spec 149 slices 1 to 6.
   - Spec 135's G-055 slices 7 to 9 (#518) build only when the order above leaves a slot. Specs 149
-    and 150 are written and wait on no drawing (DECISIONS #805). Spec 153 is not written.
+    and 150 are written and wait on no drawing (DECISIONS #805). Spec 153 is written; its slices 5 and 9 wait on drawing 153-D1.
 - **G-048 joins wave 1 (spec 135 slice 6, after slice 5).** A child of the CoreX theme sees all of the parent's
   patterns and templates and cannot hide them. Correction to the gap as written: a child does not repeat the
   parent's custom templates unless it declares its own `customTemplates` list. The slice adds an opt-in setting
