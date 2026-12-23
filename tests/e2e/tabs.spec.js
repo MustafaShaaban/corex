@@ -2647,6 +2647,12 @@ async function visitWaiting(
 	await expect(
 		page.getByText( 'After around.', { exact: true } )
 	).toBeVisible();
+	if ( hash ) {
+		// The line that marks the tab stands at the page's very end, which can come later.
+		await expect(
+			page.locator( '[data-corex-tabs-named]' ).first()
+		).toBeAttached();
+	}
 	// The layout asks for the fonts, so it comes before the wait for them.
 	await page.evaluate( () => {
 		document.body.getBoundingClientRect();
