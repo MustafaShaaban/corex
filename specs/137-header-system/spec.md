@@ -316,7 +316,8 @@ its scrolled look, so that the header matches my design without copying the head
 - **FR-015**: A view script that loads only where the item renders MUST give the behaviour of User Story 3:
   opening after about 150ms of rest and closing after a short delay, a click or a tap that opens and closes,
   closing when focus leaves, Down, Up, Home and End among the panel's links and buttons, Escape that closes and
-  returns focus, one panel open at a time. Hover applies to a mouse only.
+  returns focus, one panel open at a time. Hover applies to a mouse only. (Amended 2026-12-23, G-074: with the focus outside the
+  item Escape also closes the panel, and leaves the focus where it is.)
 - **FR-016**: Without the script a panel MUST open while the pointer or the focus is inside its item.
 - **FR-017**: The trigger MUST show a caret that turns when open and mirrors in right-to-left pages. Under reduced
   motion nothing animates.

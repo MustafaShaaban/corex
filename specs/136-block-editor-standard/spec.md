@@ -251,7 +251,7 @@ US-BLK-01, its criteria as written:
 4. Each tab has a stable address fragment: a link with it opens that tab, and choosing a tab updates the address
    without adding a history step.
 5. Below the navigation breakpoint the tabs show as an accordion with the same content, one section open at a
-   time.
+   time. (Amended 2026-12-23: below the tabs' own breakpoint, where a theme sets one; FR-046.)
 6. With scripts off, every panel is shown under its tab's title, in order.
 7. Two tab blocks on one page work independently.
 8. Tabs saved before the change keep their labels and text.
@@ -489,7 +489,9 @@ network log shows no request for the video; the LCP entry is the poster.
   - With scripts off every panel is shown in order, as today. The canvas shows every panel too, so the setting's help
     says it is seen on the page.
 - **FR-046**: The tabs MUST offer "On a phone": "Accordion", the default and today's behaviour, or "Tabs". A phone is any
-  width below the theme's navigation breakpoint, and the setting's help says so. With "Tabs", below the breakpoint:
+  width below the theme's navigation breakpoint, and the setting's help says so. (Amended 2026-12-23: a theme can give
+  tabs a breakpoint of their own, `settings.custom.tabs.breakpoint`, which is then the one meant here.) With "Tabs", below
+  the breakpoint:
   - The tab list, its roles and its keys are those of the wide page (User Story 5, criteria 2 to 4): Left and Right,
     reversed right to left, Home and End, and Tab into the panel. No heading or button of the accordion is announced.
   - The tabs stand on one line that scrolls sideways by touch. The page MUST NOT scroll sideways. The chosen tab is

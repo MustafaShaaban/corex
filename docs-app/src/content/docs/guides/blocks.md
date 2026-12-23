@@ -261,7 +261,9 @@ address is made from the label while the tab is new, keeps the letters of any la
 label gives an Arabic address), and is kept when the label changes later; it is shown, and can be
 written, in the tab's side panel (**Tab address**). Two tabs with the same address get a number added
 on the page (`pricing-2`). On the page the tabs are a tab list at and above the theme's navigation
-breakpoint (782px in the CoreX theme): the arrow keys move between tabs (reversed right to left), Home
+breakpoint (782px in the CoreX theme), or a width of their own that a client theme sets in `theme.json` as
+`settings.custom.tabs.breakpoint` (a number of `px`, at least `600px`; it suits a site whose long menu folds
+early, since its tabs need less room): the arrow keys move between tabs (reversed right to left), Home
 and End go to the first and the last, and choosing a tab changes the address without a step in the
 browser's history. Below the breakpoint they are an accordion, one section open at a time. With
 scripts off every panel is shown under its label, in order. A tab with no label is shown in the editor

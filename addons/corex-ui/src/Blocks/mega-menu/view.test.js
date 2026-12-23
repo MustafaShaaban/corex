@@ -3,7 +3,8 @@
  *
  * A panel opens after about 150ms of a mouse resting on its item and closes a short delay after the
  * mouse leaves; a click or a tap opens and closes it; it closes when focus leaves the item, on a click
- * outside and on Escape, which returns focus to the trigger; Down, Up, Home and End move among the
+ * outside and on Escape, which returns focus to the trigger when it is inside the item, and leaves it
+ * where it is when it is elsewhere (gap G-074; WCAG 2.2, 1.4.13); Down, Up, Home and End move among the
  * panel's links and buttons; Left, Right, Home and End move among the menu's items, mirrored in a
  * right-to-left page; one panel is open at a time. Inside an opened phone menu the item is a group
  * that starts collapsed and opens on a tap, one group of either kind at a time (slice 4, FR-025).
@@ -394,6 +395,155 @@ describe( 'US-NAV-04 criterion 3: arrow keys, Home, End and Escape', () => {
 
 		key( products.trigger, 'ArrowRight' );
 		expect( document.activeElement ).toBe( services.trigger );
+	} );
+} );
+
+describe( 'G-074, WCAG 2.2 1.4.13: Escape while the focus is outside the item', () => {
+	const after = () => document.querySelector( '.after' );
+
+	function hover( part ) {
+		pointer( part.item, 'pointerenter' );
+		jest.advanceTimersByTime( 200 );
+	}
+
+	test( 'closes a panel the mouse opened, at once, and leaves the focus and the key alone', () => {
+		const { services } = setup();
+		after().focus();
+		hover( services );
+		expect( isOpen( services ) ).toBe( true );
+
+		const escape = key( after(), 'Escape' );
+
+		expect( isClosed( services ) ).toBe( true );
+		expect( document.activeElement ).toBe( after() );
+		expect( escape.defaultPrevented ).toBe( false );
+	} );
+
+	test( 'closes it with nothing focused, and gives the focus to nothing', () => {
+		const { services } = setup();
+		hover( services );
+
+		key( document.body, 'Escape' );
+
+		expect( isClosed( services ) ).toBe( true );
+		expect( document.activeElement ).toBe( document.body );
+	} );
+
+	test( 'closes it with the focus on another item of the menu', () => {
+		const { services, products } = setup();
+		products.trigger.focus();
+		hover( services );
+
+		key( products.trigger, 'Escape' );
+
+		expect( isClosed( services ) ).toBe( true );
+		expect( document.activeElement ).toBe( products.trigger );
+	} );
+
+	test( 'it opens again only when the mouse has left and come back', () => {
+		const { services } = setup();
+		hover( services );
+		key( document.body, 'Escape' );
+
+		jest.advanceTimersByTime( 1000 );
+		expect( isClosed( services ) ).toBe( true );
+
+		pointer( services.item, 'pointerleave' );
+		hover( services );
+		expect( isOpen( services ) ).toBe( true );
+	} );
+
+	test( 'cancels a hover that is about to open a panel', () => {
+		const { services } = setup();
+		pointer( services.item, 'pointerenter' );
+		jest.advanceTimersByTime( 100 );
+
+		key( document.body, 'Escape' );
+		jest.advanceTimersByTime( 1000 );
+
+		expect( isClosed( services ) ).toBe( true );
+	} );
+
+	test( 'cancels it with the focus on the closed trigger the mouse has just reached', () => {
+		const { services } = setup();
+		services.trigger.focus();
+		pointer( services.item, 'pointerenter' );
+		jest.advanceTimersByTime( 100 );
+
+		key( services.trigger, 'Escape' );
+		jest.advanceTimersByTime( 1000 );
+
+		expect( isClosed( services ) ).toBe( true );
+		expect( document.activeElement ).toBe( services.trigger );
+	} );
+
+	test( 'cancels it too when the same Escape closes the panel that holds the focus', () => {
+		const { services, products } = setup();
+		key( services.trigger, 'ArrowDown' );
+		pointer( products.item, 'pointerenter' );
+		jest.advanceTimersByTime( 100 );
+
+		key( services.links[ 0 ], 'Escape' );
+		jest.advanceTimersByTime( 1000 );
+
+		expect( isClosed( services ) ).toBe( true );
+		expect( isClosed( products ) ).toBe( true );
+		expect( document.activeElement ).toBe( services.trigger );
+	} );
+
+	test( 'closes a panel a click opened, when the click gave the trigger no focus (Safari)', () => {
+		const { services } = setup();
+		services.trigger.click();
+		expect( isOpen( services ) ).toBe( true );
+
+		key( document.body, 'Escape' );
+
+		expect( isClosed( services ) ).toBe( true );
+		expect( document.activeElement ).toBe( document.body );
+	} );
+
+	test( 'an Escape something else handled closes nothing', () => {
+		const { services } = setup();
+		after().addEventListener(
+			'keydown',
+			( event ) => event.preventDefault(),
+			{ once: true }
+		);
+		hover( services );
+
+		key( after(), 'Escape' );
+
+		expect( isOpen( services ) ).toBe( true );
+	} );
+
+	test.each( [ 'altKey', 'ctrlKey', 'metaKey', 'isComposing' ] )(
+		'an Escape with %s closes nothing',
+		( name ) => {
+			const { services } = setup();
+			hover( services );
+
+			key( after(), 'Escape', { [ name ]: true } );
+
+			expect( isOpen( services ) ).toBe( true );
+		}
+	);
+
+	test( 'another key closes nothing', () => {
+		const { services } = setup();
+		hover( services );
+
+		key( document.body, 'a' );
+
+		expect( isOpen( services ) ).toBe( true );
+	} );
+
+	test( "a group open in the phone menu is left to the phone menu's own Escape", () => {
+		const { services } = setup( { phoneMenu: true } );
+		services.trigger.click();
+
+		key( document.body, 'Escape' );
+
+		expect( isOpen( services ) ).toBe( true );
 	} );
 } );
 
