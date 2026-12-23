@@ -62,6 +62,10 @@ final class OpenScreens
      */
     public function url(string $slug): string
     {
+        if (preg_match('#^https?://#i', $slug) === 1) {
+            return $slug;
+        }
+
         $isAddress = str_contains($slug, '.php') && get_plugin_page_hook($slug, self::PARENT) === null;
 
         return admin_url($isAddress ? $slug : 'admin.php?page=' . $slug);

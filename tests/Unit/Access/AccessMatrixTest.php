@@ -77,7 +77,7 @@ it('keeps an ordinary role editable except for the locked ability', function () 
 it('names each row and its area for people, with the key kept for developers', function () {
     $row = gridRows($this->matrix, [])[CorexAbility::MANAGE_EMAIL];
 
-    expect($row['label'])->toBe('Manage Email Studio')
+    expect($row['label'])->toBe('Manage email')
         ->and($row['groupLabel'])->toBe('Email')
         ->and($row['riskLabel'])->toBe('Sensitive')
         ->and($row['key'])->toBe(CorexAbility::MANAGE_EMAIL);
@@ -140,7 +140,7 @@ it('lists each Deny stored for a role that administers the site, and only those'
         'editor'        => [CorexAbility::MANAGE_BLOG => AccessPolicy::EFFECT_DENY],
     ]);
 
-    expect($ignored)->toBe([['role' => 'Administrator', 'ability' => 'Manage Email Studio']]);
+    expect($ignored)->toBe([['role' => 'Administrator', 'ability' => 'Manage email']]);
 });
 
 it('says how the person holds each CoreX ability they hold', function () {

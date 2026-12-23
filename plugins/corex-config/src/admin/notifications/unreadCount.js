@@ -9,7 +9,7 @@
 import { __, _n, sprintf } from '@wordpress/i18n';
 import apiFetch from '@wordpress/api-fetch';
 
-const CAP = 99;
+import { drawnCount, showOnRail } from '../railCount.js';
 
 // The answer of an earlier request must not replace the answer of a later one.
 let latest = 0;
@@ -33,12 +33,7 @@ export function showUnread( count ) {
 		document.querySelector( '[data-corex-notification-bell]' ),
 		count
 	);
-	showOnRail(
-		document.querySelector(
-			'.corex-admin__nav-item[href$="page=corex-notifications"]'
-		),
-		count
-	);
+	showOnRail( 'corex-notifications', count );
 }
 
 function showOnBell( bell, count ) {
@@ -48,28 +43,8 @@ function showOnBell( bell, count ) {
 	bell.querySelector( '.corex-notification-bell__badge' )?.remove();
 	bell.setAttribute( 'aria-label', bellLabel( count ) );
 	if ( count > 0 ) {
-		bell.append( drawn( 'corex-notification-bell__badge', count ) );
+		bell.append( drawnCount( 'corex-notification-bell__badge', count ) );
 	}
-}
-
-function showOnRail( entry, count ) {
-	if ( ! entry ) {
-		return;
-	}
-	entry
-		.querySelectorAll( '.corex-admin__nav-count, .screen-reader-text' )
-		.forEach( ( part ) => part.remove() );
-	if ( count < 1 ) {
-		return;
-	}
-	const said = document.createElement( 'span' );
-	said.className = 'screen-reader-text';
-	said.textContent = sprintf(
-		/* translators: read after a screen's name, as in "Inbox, 3 unread". %s: how many are unread. */
-		_n( ', %s unread', ', %s unread', count, 'corex' ),
-		String( count )
-	);
-	entry.append( drawn( 'corex-admin__nav-count', count ), said );
 }
 
 function bellLabel( count ) {
@@ -87,19 +62,4 @@ function bellLabel( count ) {
 		),
 		count
 	);
-}
-
-/**
- * The number as it is seen. What a screen reader hears is said beside it, in full.
- *
- * @param {string} className The badge's class.
- * @param {number} count     Unread notifications.
- */
-function drawn( className, count ) {
-	const badge = document.createElement( 'span' );
-	badge.className = className;
-	badge.setAttribute( 'aria-hidden', 'true' );
-	badge.textContent = count > CAP ? `${ CAP }+` : String( count );
-
-	return badge;
 }

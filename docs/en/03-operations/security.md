@@ -204,14 +204,14 @@ applied, and listed on the Access screen's Overview.
 | Settings (and the captcha test) | Manage settings |
 | Forms & Flows | Manage forms and flows |
 | Inbox | Manage submissions (saving retention: Manage settings; applying it: Run dangerous actions) |
-| Email | Manage Email Studio |
+| Email | Manage email |
 | Data | Manage data or Manage data models |
-| Security & mode (and the login protection settings) | Manage operations and security |
+| Security & mode (and the login protection settings) | Manage security and mode |
 | Access | Manage access |
-| Blog | Manage Blog Pro; each post and comment then follows WordPress's own permission |
+| Blog | Manage the blog; each post and comment then follows WordPress's own permission |
 | Setup | Manage setup |
 | Notifications | Manage notifications |
-| Updates | Install releases |
+| Updates | Install updates |
 | Guides | Anyone signed in; each guide follows its screen |
 
 Switching the operating mode to Production, Maintenance or Forms paused also needs **Run dangerous actions**. In Settings → Mail,
@@ -222,7 +222,7 @@ Two abilities reach further than their screen's name says. Weigh them before all
 
 - **Manage setup** runs the Setup screen, whose kit activates CoreX plugins and add-ons and can set the site's front
   page.
-- **Manage Email Studio** lists the captured emails and sends test mail from the site's address. A captured
+- **Manage email** lists the captured emails and sends test mail from the site's address. A captured
   email's content is shown only to site administrators.
 
 ### What only a site administrator may change
@@ -235,7 +235,7 @@ hold, and decide other people's access requests. Four changes need site administ
 - any change to a role the person making it holds;
 - deciding (approving or denying) one's own access request.
 
-The Critical abilities are Access CoreX admin, Manage access, Manage operations and security, Install releases and
+The Critical abilities are Access CoreX admin, Manage access, Manage security and mode, Install updates and
 Run dangerous actions. Anyone else is refused with a sentence saying a site administrator does it, and the refusal is
 listed on the Audit log tab.
 
@@ -244,7 +244,7 @@ their own ability: a "Read only" chip in the header, a sentence naming the abili
 changes, and every control marked unavailable, saying why when focused. No role holds it until an owner allows it.
 Every save such a person sends anyway, to a route or a form, is refused and counted in the audit log. It does not open
 Security & mode, which shows the login policy, the trusted proxies and locked-out accounts by name: that screen
-needs "Manage operations and security".
+needs "Manage security and mode".
 
 A person who holds abilities but not "Access CoreX admin" sees a CoreX menu holding only the screens they may open.
 

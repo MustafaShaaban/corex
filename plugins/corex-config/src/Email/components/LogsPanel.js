@@ -3,7 +3,7 @@ import {
 	PendingControl,
 	workingProps,
 } from '../../admin/components/working.js';
-import { __, _x, sprintf } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import CorexTime from '../../admin/components/CorexTime.js';
 import { Field } from './shared.js';
 
@@ -282,7 +282,7 @@ function CapturesList( { captures } ) {
 								<strong dir="auto">{ capture.subject }</strong>
 								<span>
 									{ capture.path ||
-										_x( 'Email', 'CoreX menu', 'corex' ) }
+										__( 'Not recorded', 'corex' ) }
 								</span>
 							</span>
 							<span>{ capture.to.join( ', ' ) }</span>

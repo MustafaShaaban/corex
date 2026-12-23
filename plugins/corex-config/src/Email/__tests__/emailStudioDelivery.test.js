@@ -1,6 +1,6 @@
 /**
  * Choosing how the whole site delivers mail stays with site administration (spec 117, US-EML-20):
- * a holder of "Manage Email Studio" who is not a site administrator is told so, and is not sent to
+ * a holder of "Manage email" who is not a site administrator is told so, and is not sent to
  * a setting they cannot change.
  */
 import { createRoot } from '@wordpress/element';

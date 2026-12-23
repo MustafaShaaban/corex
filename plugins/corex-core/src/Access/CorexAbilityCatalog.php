@@ -197,7 +197,7 @@ final class CorexAbilityCatalog
             ),
             self::ability(
                 CorexAbility::MANAGE_EMAIL,
-                'Manage Email Studio',
+                'Manage email',
                 'Configure, test, and inspect CoreX email.',
                 CorexAbility::GROUP_EMAIL,
                 CorexAbility::RISK_SENSITIVE,
@@ -208,7 +208,7 @@ final class CorexAbilityCatalog
             ),
             self::ability(
                 CorexAbility::MANAGE_BLOG,
-                'Manage Blog Pro',
+                'Manage the blog',
                 'Configure editorial and analytics workflows.',
                 CorexAbility::GROUP_BLOG,
                 CorexAbility::RISK_SENSITIVE,
@@ -219,7 +219,7 @@ final class CorexAbilityCatalog
             ),
             self::ability(
                 CorexAbility::MANAGE_OPERATIONS,
-                'Manage operations and security',
+                'Manage security and mode',
                 'Configure operating modes, security, and recovery.',
                 CorexAbility::GROUP_OPERATIONS,
                 CorexAbility::RISK_CRITICAL,
@@ -232,7 +232,7 @@ final class CorexAbilityCatalog
             // code with what is uploaded (spec 107, D13).
             self::ability(
                 CorexAbility::MANAGE_RELEASES,
-                'Install releases',
+                'Install updates',
                 'Install a release of the site from the admin, and go back to the one before.',
                 CorexAbility::GROUP_OPERATIONS,
                 CorexAbility::RISK_CRITICAL,

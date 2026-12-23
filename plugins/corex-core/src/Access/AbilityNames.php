@@ -111,19 +111,19 @@ final class AbilityNames
                 __('Take personal data out of the site in an exported file.', 'corex'),
             ],
             CorexAbility::MANAGE_EMAIL => [
-                __('Manage Email Studio', 'corex'),
+                __('Manage email', 'corex'),
                 __('Configure, test, and inspect CoreX email.', 'corex'),
             ],
             CorexAbility::MANAGE_BLOG => [
-                __('Manage Blog Pro', 'corex'),
+                __('Manage the blog', 'corex'),
                 __('Configure editorial and analytics workflows.', 'corex'),
             ],
             CorexAbility::MANAGE_OPERATIONS => [
-                __('Manage operations and security', 'corex'),
+                __('Manage security and mode', 'corex'),
                 __('Configure operating modes, security, and recovery.', 'corex'),
             ],
             CorexAbility::MANAGE_RELEASES => [
-                __('Install releases', 'corex'),
+                __('Install updates', 'corex'),
                 __('Install a release of the site from the admin, and go back to the one before.', 'corex'),
             ],
             CorexAbility::RUN_DANGEROUS_ACTIONS => [

@@ -25140,6 +25140,9 @@ footer: a second editor to keep.
 - **A client's page that draws the frame but is not one of CoreX's screens keeps the list in the page on a phone.** The
   script that opens the list from a button is loaded on CoreX's own screens.
 - **At 200% text the list at the side takes at most 32% of the width,** so the page keeps its room.
+- **Four abilities are renamed with the screens,** as the map has them: Manage email, Manage the blog, Manage security and
+  mode, Install updates. Their keys stay. They were drawn with the Access screen, whose slice comes later, but would have
+  named screens that no longer exist.
 - **"More" is المزيد in Arabic.** The map has no Arabic for that group. It awaits the native review with the others.
 
 *Not chosen.* A second list of names for the headings: two lists of the same names drift apart.
@@ -25154,5 +25157,9 @@ every one of its fields, and the joins multiply. Measured on MySQL with 24 field
 were not counted in 12 seconds, and Overview asks for them on every load (unreleased; v0.48.1 has it in the Inbox's "New"
 filter only). `WpSubmissionsReader` now asks that no other value is there, which is looked up by key: 12 to 26 ms with
 2,000 submissions, with the same results. A test holds that the query joins no submission with all of its fields.
+
+Someone who does not manage submissions sees those given to them, to a team of theirs or to a role they hold. That choice
+between owners was written the same way, since spec 122, and is looked up by key too. The clean-up run of old submissions
+still asks "no test mark, or not a test": it runs in the background on a bounded number of them.
 
 *Not chosen.* Writing the missing fields into old submissions: a migration on every client site for what a query can say.

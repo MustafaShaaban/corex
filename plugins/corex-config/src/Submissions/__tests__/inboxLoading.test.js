@@ -72,6 +72,7 @@ const failed = ( message ) => ( {
 // Which request is which. The screen's addresses start where its configured base ends, and
 // here that base is empty.
 const theList = ( call ) => call.method === 'get' && call.url.startsWith( '?' );
+const theUnreadTotal = ( call ) => call.url === '?unread=1&per_page=1';
 const theSubmission = ( call ) =>
 	call.method === 'get' && /^\/\d+$/.test( call.url );
 const aChange = ( call ) => call.method !== 'get';
@@ -166,6 +167,28 @@ afterEach( () => {
 	act( () => root.unmount() );
 	document.body.innerHTML = '';
 	delete window.Corex;
+} );
+
+describe( 'the number beside Inbox in the menu', () => {
+	const INBOX = 'corex-submissions';
+	const beside = () =>
+		document.querySelector( `[href$="${ INBOX }"]` ).textContent;
+
+	it( 'is the total still unread once a submission has been read', async () => {
+		document.body.insertAdjacentHTML(
+			'afterbegin',
+			`<a class="corex-admin__nav-item" href="/wp-admin/admin.php?page=${ INBOX }"><span class="corex-admin__nav-name">Inbox</span><span class="corex-admin__nav-count" aria-hidden="true">4</span><span class="screen-reader-text">, 4 unread</span></a>`
+		);
+		await openSalma();
+		await answer(
+			theSubmission,
+			ok( { submission: { ...submission, read_at: null } } )
+		);
+		await answer( aChange, ok( { submission } ) );
+		await answer( theUnreadTotal, ok( { items: [], total: 3 } ) );
+
+		expect( beside() ).toBe( 'Inbox3, 3 unread' );
+	} );
 } );
 
 describe( 'the list', () => {

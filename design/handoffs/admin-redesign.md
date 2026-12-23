@@ -231,6 +231,12 @@ Found while slice 1 was reviewed, and not part of it.
 - **Each screen's own slice.** A table as cards on a phone, and four or more tabs as one select.
 - **The Inbox's slice.** The focus ring of a row is thinner around its checkbox, because that cell lies above the row's
   edge. Older than slice 1.
+  The page also says "Inbox" twice, as the page's title and as the list's.
+- **Overview's slice.** At 200% text its four tiles stay in one row.
+- **The slice of Security & mode.** With very large text on a phone, a check's name is squeezed by its label, and the
+  cards' headings do not grow.
+- **The slice of Forms & Flows.** The list of field types shows the code's own keys ("email", "multi-select"), in
+  English in both languages. It needs names.
 - **Email Studio's slice.** In Arabic the HTML and plain-text fields of a template are laid out right to left, which
   scrambles the code in them. They need `dir="ltr"`. Older than slice 1.
 

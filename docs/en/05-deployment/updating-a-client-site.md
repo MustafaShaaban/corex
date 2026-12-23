@@ -354,7 +354,9 @@ site.
 | Account | Settings | Settings |
 | Account | Guides | Guides |
 
-- Page addresses, abilities and settings are unchanged, so bookmarks and role grants keep working.
+- Page addresses, abilities and settings are unchanged, so bookmarks and role grants keep working. Four abilities are shown
+  by a new name: Manage email (was Manage Email Studio), Manage the blog (Manage Blog Pro), Manage security and mode
+  (Manage operations and security) and Install updates (Install releases).
 - The notification bell moved to the bar at the top of each CoreX screen. What your code adds with
   `corex_admin_header_actions` now stands at the end of the heading's row.
 - Code that draws CoreX's frame takes `AdminPage` from the container. One made with `new AdminPage()` has no bell, mode

@@ -78,7 +78,9 @@ it('finds a submission with no status among the new and the open ones', function
 
 // With 500 submissions of a form defined in code the open ones were not counted in twelve seconds:
 // each "absent, or this value" was a join of a submission with every field it has.
-it('joins no submission with all of its fields', function () {
+it('joins no submission with all of its fields', function (SubmissionAccessScope $scope) {
+    global $wpdb;
+
     $asked = '';
     $record = function (string $sql) use (&$asked): string {
         $asked = $sql;
@@ -86,8 +88,12 @@ it('joins no submission with all of its fields', function () {
         return $sql;
     };
     add_filter('posts_request', $record);
-    $this->reader->queryInbox(SubmissionInboxQuery::from(['status' => 'open', 'unread' => '1']), new SubmissionAccessScope(1, true));
+    $this->reader->queryInbox(SubmissionInboxQuery::from(['status' => 'open', 'unread' => '1']), $scope);
     remove_filter('posts_request', $record);
 
-    expect($asked)->toContain('NOT EXISTS')->not->toContain('JOIN');
-});
+    // Nothing stands between the table's name and the conditions: no join.
+    expect($asked)->toContain('NOT EXISTS')->toMatch('/FROM ' . $wpdb->posts . '\s+WHERE/');
+})->with([
+    'a manager of every submission' => [fn () => new SubmissionAccessScope(1, true)],
+    'a member of a team, with a role' => [fn () => new SubmissionAccessScope(987654, false, ['cx-unread-team'], ['editor'], flowsOnly: true)],
+]);

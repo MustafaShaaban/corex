@@ -127,7 +127,7 @@ final class EmailStudioController
         ]);
     }
 
-    /** Email Studio opens for the holders of "Manage Email Studio" (spec 117, US-EML-20). */
+    /** Email Studio opens for the holders of "Manage email" (spec 117, US-EML-20). */
     public function canManage(): bool
     {
         return $this->abilities->allows(CorexAbility::MANAGE_EMAIL, 'corex-email-studio');
@@ -743,7 +743,7 @@ final class EmailStudioController
 
     /**
      * A captured email's content is shown only to site administrators (DECISIONS #429). Anyone else
-     * who holds "Manage Email Studio" reads what it was, to whom and when, and is told the rest is
+     * who holds "Manage email" reads what it was, to whom and when, and is told the rest is
      * not theirs to open.
      */
     private function opensCapturedContent(): bool

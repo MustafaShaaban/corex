@@ -127,8 +127,8 @@ The scratch site is a clean WordPress made for the capture, never a copy of a re
 2. Link this repository's `theme/` as `wp-content/themes/corex` and activate it. Link and activate
    `corex-core` first, then `corex-config`, `corex-blocks`, `corex-forms` and the add-ons `corex-ui`,
    `corex-email` and `corex-kit-company`.
-3. Apply the Company kit at Minimal, which makes its pages and sets its Home as the front page, with the
-   Setup Wizard or with this command, which reads the same in Bash and in PowerShell (run it from this
+3. Apply the Company kit at Minimal, which makes its pages and sets its Home as the front page, on the
+   **CoreX → Setup** screen or with this command, which reads the same in Bash and in PowerShell (run it from this
    repository, with the WordPress folder as `--path`):
 
    ```bash

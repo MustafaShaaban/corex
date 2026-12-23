@@ -19764,10 +19764,10 @@ msgid "Take personal data out of the site in an exported file."
 msgstr "إخراج البيانات الشخصية من الموقع في ملف مُصدَّر."
 
 
-# Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-core/src/Access/AbilityNames.php:112
-msgid "Manage Email Studio"
-msgstr "إدارة استوديو البريد"
+msgid "Manage email"
+msgstr "إدارة البريد"
 
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
@@ -19776,10 +19776,10 @@ msgid "Configure, test, and inspect CoreX email."
 msgstr "ضبط بريد CoreX واختباره وفحصه."
 
 
-# Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-core/src/Access/AbilityNames.php:116
-msgid "Manage Blog Pro"
-msgstr "إدارة المدونة الاحترافية"
+msgid "Manage the blog"
+msgstr "إدارة المدونة"
 
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
@@ -19788,10 +19788,10 @@ msgid "Configure editorial and analytics workflows."
 msgstr "ضبط سير عمل التحرير والتحليلات."
 
 
-# Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-core/src/Access/AbilityNames.php:120
-msgid "Manage operations and security"
-msgstr "إدارة التشغيل والأمان"
+msgid "Manage security and mode"
+msgstr "إدارة الأمان والوضع"
 
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
@@ -19800,10 +19800,10 @@ msgid "Configure operating modes, security, and recovery."
 msgstr "ضبط أوضاع التشغيل والأمان والاسترداد."
 
 
-# Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-core/src/Access/AbilityNames.php:124
-msgid "Install releases"
-msgstr "تثبيت الإصدارات"
+msgid "Install updates"
+msgstr "تثبيت التحديثات"
 
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md

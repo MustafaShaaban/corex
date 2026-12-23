@@ -345,7 +345,9 @@ framework	FAIL	1 drifted	0 accepted exceptions	baseline v1.2.3 <commit>
 | الحساب | الإعدادات | Settings | Settings |
 | الحساب | الأدلة | Guides | Guides |
 
-- لم تتغير عناوين الصفحات ولا الصلاحيات ولا الإعدادات، فتبقى الإشارات المرجعية وصلاحيات الأدوار تعمل.
+- لم تتغير عناوين الصفحات ولا الصلاحيات ولا الإعدادات، فتبقى الإشارات المرجعية وصلاحيات الأدوار تعمل. وأربع صلاحيات
+  تظهر باسم جديد: Manage email (كانت Manage Email Studio)، وManage the blog (كانت Manage Blog Pro)، وManage security
+  and mode (كانت Manage operations and security)، وInstall updates (كانت Install releases).
 - انتقل جرس الإشعارات إلى الشريط العلوي في كل شاشة من شاشات CoreX. وما يضيفه الكود لديك عبر
   `corex_admin_header_actions` صار في نهاية صف العنوان.
 - الكود الذي يرسم إطار CoreX يأخذ `AdminPage` من الحاوية (container). فالنسخة المصنوعة بـ `new AdminPage()` بلا جرس ولا وضع ولا

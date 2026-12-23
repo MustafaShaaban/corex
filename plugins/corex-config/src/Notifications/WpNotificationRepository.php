@@ -67,6 +67,7 @@ final class WpNotificationRepository implements NotificationRepository
                 'resolved_at'        => null,
                 'resolution_reason'  => null,
                 'rendered_json'      => $this->json($notification->rendered),
+                'action_json'        => $this->actionJson($notification),
             ], ['id' => $existing->id]);
 
             $this->showAsNew((int) $existing->id);
@@ -98,7 +99,7 @@ final class WpNotificationRepository implements NotificationRepository
             'environment'        => $notification->environment,
             'actor_id'           => $notification->actorId,
             'recipient_json'     => $this->json($notification->recipient->toArray()),
-            'action_json'        => $notification->action !== null ? $this->json($notification->action->toArray()) : null,
+            'action_json'        => $this->actionJson($notification),
             'metadata_json'      => $this->json($notification->metadata),
         ]);
 
@@ -356,7 +357,7 @@ final class WpNotificationRepository implements NotificationRepository
         global $wpdb;
 
         $words  = $this->json($notification->rendered);
-        $action = $notification->action !== null ? $this->json($notification->action->toArray()) : '';
+        $action = (string) $this->actionJson($notification);
 
         // One statement that changes nothing when the words are already these, so an evaluation that
         // finds the same condition in the same language writes nothing.
@@ -370,6 +371,11 @@ final class WpNotificationRepository implements NotificationRepository
             $words,
             $action,
         ));
+    }
+
+    private function actionJson(Notification $notification): ?string
+    {
+        return $notification->action !== null ? $this->json($notification->action->toArray()) : null;
     }
 
     public function pruneOlderThan(DateTimeImmutable $cutoff, int $limit = 500): int
