@@ -25256,3 +25256,25 @@ sentence is really drawn in, and the files a page in English asks for.
   the gap.
 
 *Not chosen.* Padding under a label of three lines, whose text stands close to the line under it: the drawing has none.
+
+## #825 -- A client repository may leave out the assistant files
+
+**Date:** 2026-12-23. **Decided** by the session that builds the Blackstone gap programme. Gap G-071.
+
+`.claude/`, `.agents/`, `.specify/` and the root `CLAUDE.md` and `AGENTS.md` are what CoreX is built with by coding
+assistants. Nothing a site runs reads them, nor do `make:*`, the site's workflow or `build:dist`. They join
+`clientMayRemove` in `.github/repository-ownership.json`, so a client that does not want them deletes them with no drift
+and no recorded exception. Editing one is still drift.
+
+- **The framework's own repository still needs them.** Jest knows which repository it is in and accepts their absence in a
+  client's only. Pest does not: it skips a check whose file is absent, so Jest holds that CoreX itself has each such file.
+- **An update can bring some back:** with a conflict when the release changed or moved one, and with none when it adds
+  one. The update guide gives one command for all three, run after each merge.
+- **The merge check before a tag** (`scripts/client-merge-check.mjs`) does the same with a conflict: it keeps deleted what
+  the client deleted and may, names it in the report and runs the suites. Without that, every release that touched one
+  of these files would have stopped at a client that left them out. Any other conflict still stops the tag.
+- **`specs/constitution.md` then points to a file that is not there,** and a site's generated `AGENTS.md` cites a root one
+  that is gone. Both are read by people and assistants only; a client that works with an assistant keeps the files.
+
+*Not chosen.* Leaving them out of what a client gets: the client repository is a merge of the framework's, so they would
+come back with every update. A flag on `make:site` that deletes them: one documented command does the same.
