@@ -1,11 +1,12 @@
 /**
  * The records blocks' editors (spec 136, FR-019, User Story 2 scenario 3; DECISIONS #671, #673).
  *
- * Posts, breadcrumbs, jobs and a chosen `corex/form` preview their server render inside the
+ * Posts, projects, breadcrumbs, jobs and a chosen `corex/form` preview their server render inside the
  * block's wrapper, inert (WordPress's Disabled), with their own words for loading and for an empty
  * render, drawn by `records-states.js`. How those states draw is that file's own test
- * (`addons/corex-ui/src/Blocks/shared/records-states.test.js`); the careers and forms packages build
- * on their own and hold copies of it, which must not drift from it.
+ * (`addons/corex-ui/src/Blocks/shared/records-states.test.js`); the careers, portfolio and forms
+ * packages build on their own and hold copies of it, which must not drift from it. The portfolio kit
+ * holds a copy of `replace-with-query-loop.js` for the same reason (spec 149, FR-007).
  */
 const fs = require( 'fs' );
 const path = require( 'path' );
@@ -31,6 +32,8 @@ jest.mock(
 	() => ( {
 		useBlockProps: ( props ) => props || {},
 		InspectorControls: () => null,
+		BlockControls: () => null,
+		store: 'core/block-editor',
 	} ),
 	{ virtual: true }
 );
@@ -46,6 +49,7 @@ jest.mock(
 		SelectControl: () => null,
 		TextControl: () => null,
 		TextareaControl: () => null,
+		ToolbarButton: () => null,
 	} ),
 	{ virtual: true }
 );
@@ -57,6 +61,9 @@ jest.mock(
 	() => ( { useState: ( init ) => [ init, () => {} ], useEffect: () => {} } ),
 	{ virtual: true }
 );
+jest.mock( '@wordpress/data', () => ( { useDispatch: () => ( {} ) } ), {
+	virtual: true,
+} );
 jest.mock( '@wordpress/api-fetch', () => () => new Promise( () => {} ), {
 	virtual: true,
 } );
@@ -67,10 +74,19 @@ jest.mock(
 );
 
 const ROOT = path.resolve( __dirname, '..' );
-const SHARED = 'addons/corex-ui/src/Blocks/shared/records-states.js';
+const SHARED = 'addons/corex-ui/src/Blocks/shared/';
+const KIT = 'addons/corex-kit-portfolio/src/Blocks/shared/';
 const COPIES = [
-	'addons/corex-careers/blocks/shared/records-states.js',
-	'plugins/corex-forms/src/Block/blocks/records-states.js',
+	[
+		'addons/corex-careers/blocks/shared/records-states.js',
+		'records-states.js',
+	],
+	[
+		'plugins/corex-forms/src/Block/blocks/records-states.js',
+		'records-states.js',
+	],
+	[ `${ KIT }records-states.js`, 'records-states.js' ],
+	[ `${ KIT }replace-with-query-loop.js`, 'replace-with-query-loop.js' ],
 ];
 
 /** Each records editor: its folder, attributes to draw with, and its words. */
@@ -81,6 +97,13 @@ const RECORDS = [
 		{ count: 3 },
 		'Loading posts…',
 		'No posts to show.',
+	],
+	[
+		'corex/projects',
+		'addons/corex-kit-portfolio/src/Blocks/projects',
+		{ count: 6 },
+		'Loading projects…',
+		'No projects to show.',
 	],
 	[
 		'corex/breadcrumbs',
@@ -165,9 +188,12 @@ describe( 'FR-019: a records block previews its server render, inert, with its o
 		}
 	);
 
-	test.each( COPIES )( '%s is the same file as the shared one', ( copy ) => {
-		expect( fs.readFileSync( path.join( ROOT, copy ), 'utf8' ) ).toBe(
-			fs.readFileSync( path.join( ROOT, SHARED ), 'utf8' )
-		);
-	} );
+	test.each( COPIES )(
+		'%s is the same file as the shared one',
+		( copy, shared ) => {
+			expect( fs.readFileSync( path.join( ROOT, copy ), 'utf8' ) ).toBe(
+				fs.readFileSync( path.join( ROOT, SHARED, shared ), 'utf8' )
+			);
+		}
+	);
 } );

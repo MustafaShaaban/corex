@@ -30,3 +30,18 @@ no per-provider change.
 block's asset URLs and reports a **failing** Site Health / `wp corex doctor` status — naming the offending
 blocks — if any URL embeds a filesystem path, so a misconfigured mount is diagnosed in seconds instead of
 showing up as a blank editor panel.
+
+## Chosen records (spec 149)
+
+"Chosen records" is a variation of WordPress's Query Loop that lists the records an editor picks by hand, in order.
+
+| Part | What it does |
+|---|---|
+| `src/editor/chosen-records/` | The variation, the panel to choose with, and the canvas's query. Built to `build/editor` |
+| `ChosenRecords\ChosenRecords` | The one rule for what a list shows: whole ids, each once, the first 100, published, without a password, of the loop's post type |
+| `ChosenRecords\ChosenRecordsQuery` | Applies that rule to the page's loop (`query_loop_block_query_vars`) and to the REST request the canvas makes (`rest_{type}_query`, only when it carries `corexChosen`) |
+| `QueryLoopStyles` | Loads a retired list block's stylesheet with the Query Loop that took its place, by the loop's class |
+
+The choice is `query.corexChosen` in the block's attributes. `corex_chosen_records` filters the ids (ids, post type, the
+block or `null` over REST); what it returns passes the same rule. Other plug-ins' conditions on the query are kept.
+`query.corexLockPostType` hides the post type choice from an editor, for a pattern. See the docs site's Blocks guide.

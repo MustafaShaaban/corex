@@ -27,6 +27,8 @@ jest.mock(
 	() => ( {
 		useBlockProps: () => ( {} ),
 		InspectorControls: ( { children } ) => children,
+		BlockControls: ( { children } ) => children,
+		store: 'core/block-editor',
 	} ),
 	{ virtual: true }
 );
@@ -39,9 +41,13 @@ jest.mock(
 		Placeholder: PlaceholderMock,
 		Spinner: () => null,
 		Notice: () => null,
+		ToolbarButton: () => null,
 	} ),
 	{ virtual: true }
 );
+jest.mock( '@wordpress/data', () => ( { useDispatch: () => ( {} ) } ), {
+	virtual: true,
+} );
 jest.mock( '@wordpress/i18n', () => ( { __: ( s ) => s } ), { virtual: true } );
 jest.mock( '@wordpress/server-side-render', () => ServerSideRenderMock, {
 	virtual: true,

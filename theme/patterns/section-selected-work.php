@@ -4,7 +4,7 @@
  * Title: Selected Work
  * Slug: corex/section-selected-work
  * Categories: corex
- * Description: A section header and a grid of recent portfolio projects (the dynamic corex/projects block — real projects, or an honest empty state), plus a link to the full projects archive.
+ * Description: A section header and a grid of recent portfolio projects (a Query Loop: real projects, or an honest empty state), plus a link to the full projects archive.
  * Block Types: core/post-content
  *
  * @package Corex
@@ -28,7 +28,26 @@ defined('ABSPATH') || exit;
 	</div>
 	<!-- /wp:group -->
 
-	<!-- wp:corex/projects {"count":6} /-->
+	<?php // Without the portfolio kit there are no projects, and WordPress would list the blog in their place. ?>
+	<?php if (post_type_exists('corex_project')) : ?>
+	<!-- wp:query {"query":{"perPage":6,"pages":0,"offset":0,"postType":"corex_project","order":"desc","orderBy":"date","author":"","search":"","exclude":[],"sticky":"ignore","inherit":false},"className":"corex-projects"} -->
+	<div class="wp-block-query corex-projects">
+		<!-- wp:post-template -->
+		<!-- wp:group {"tagName":"article","className":"corex-projects__item"} -->
+		<article class="wp-block-group corex-projects__item">
+			<!-- wp:post-featured-image {"sizeSlug":"medium","className":"corex-projects__thumb"} /-->
+			<!-- wp:post-title {"level":3,"isLink":true,"className":"corex-projects__title"} /-->
+		</article>
+		<!-- /wp:group -->
+		<!-- /wp:post-template -->
+		<!-- wp:query-no-results -->
+		<!-- wp:paragraph {"className":"corex-projects__empty"} -->
+		<p class="corex-projects__empty"><?php echo esc_html__('No projects yet.', 'corex'); ?></p>
+		<!-- /wp:paragraph -->
+		<!-- /wp:query-no-results -->
+	</div>
+	<!-- /wp:query -->
+	<?php endif; ?>
 
 	<!-- wp:buttons -->
 	<div class="wp-block-buttons">

@@ -1513,7 +1513,7 @@
     },
     {
       "path": "addons/corex-kit-portfolio/src/Blocks/projects/style.scss",
-      "selector_or_context": "lines 33, 38: color: var(--wp--preset--color--ink);",
+      "selector_or_context": "lines 57, 62: color: var(--wp--preset--color--ink);",
       "property": "--wp--preset--color--ink",
       "owner": "other-addon",
       "surface": "front-end",
@@ -1523,7 +1523,7 @@
     },
     {
       "path": "addons/corex-kit-portfolio/src/Blocks/projects/style.scss",
-      "selector_or_context": "lines 20: background-color: var(--wp--preset--color--surface);",
+      "selector_or_context": "lines 44: background-color: var(--wp--preset--color--surface);",
       "property": "--wp--preset--color--surface",
       "owner": "other-addon",
       "surface": "front-end",
@@ -1533,7 +1533,7 @@
     },
     {
       "path": "addons/corex-kit-portfolio/src/Blocks/projects/style.scss",
-      "selector_or_context": "lines 32: font-size: var(--wp--preset--font-size--lg);",
+      "selector_or_context": "lines 56: font-size: var(--wp--preset--font-size--lg);",
       "property": "--wp--preset--font-size--lg",
       "owner": "other-addon",
       "surface": "front-end",
@@ -1543,7 +1543,7 @@
     },
     {
       "path": "addons/corex-kit-portfolio/src/Blocks/projects/style.scss",
-      "selector_or_context": "lines 19: gap: var(--wp--preset--spacing--30);",
+      "selector_or_context": "lines 43: gap: var(--wp--preset--spacing--30);",
       "property": "--wp--preset--spacing--30",
       "owner": "other-addon",
       "surface": "front-end",
@@ -1553,7 +1553,7 @@
     },
     {
       "path": "addons/corex-kit-portfolio/src/Blocks/projects/style.scss",
-      "selector_or_context": "lines 21: padding: var(--wp--preset--spacing--40);",
+      "selector_or_context": "lines 45: padding: var(--wp--preset--spacing--40);",
       "property": "--wp--preset--spacing--40",
       "owner": "other-addon",
       "surface": "front-end",
@@ -1563,7 +1563,7 @@
     },
     {
       "path": "addons/corex-kit-portfolio/src/Blocks/projects/style.scss",
-      "selector_or_context": "lines 13: gap: var(--wp--preset--spacing--50);",
+      "selector_or_context": "lines 14: gap: var(--wp--preset--spacing--50);",
       "property": "--wp--preset--spacing--50",
       "owner": "other-addon",
       "surface": "front-end",
@@ -4033,7 +4033,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/posts/style.scss",
-      "selector_or_context": "lines 18: border-radius: var(--wp--custom--radius--md);",
+      "selector_or_context": "lines 42: border-radius: var(--wp--custom--radius--md);",
       "property": "--wp--custom--radius--md",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -4043,7 +4043,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/posts/style.scss",
-      "selector_or_context": "lines 24, 29: color: var(--wp--preset--color--ink);",
+      "selector_or_context": "lines 48, 53: color: var(--wp--preset--color--ink);",
       "property": "--wp--preset--color--ink",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -4053,7 +4053,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/posts/style.scss",
-      "selector_or_context": "lines 16: background-color: var(--wp--preset--color--surface);",
+      "selector_or_context": "lines 40: background-color: var(--wp--preset--color--surface);",
       "property": "--wp--preset--color--surface",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -4063,7 +4063,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/posts/style.scss",
-      "selector_or_context": "lines 23: font-size: var(--wp--preset--font-size--lg);",
+      "selector_or_context": "lines 47: font-size: var(--wp--preset--font-size--lg);",
       "property": "--wp--preset--font-size--lg",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -4073,7 +4073,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/posts/style.scss",
-      "selector_or_context": "lines 17: box-shadow: var(--wp--preset--shadow--md);",
+      "selector_or_context": "lines 41: box-shadow: var(--wp--preset--shadow--md);",
       "property": "--wp--preset--shadow--md",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -4083,7 +4083,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/posts/style.scss",
-      "selector_or_context": "lines 11, 15: gap: var(--wp--preset--spacing--50); | padding: var(--wp--preset--spacing--50);",
+      "selector_or_context": "lines 12, 39: gap: var(--wp--preset--spacing--50); | padding: var(--wp--preset--spacing--50);",
       "property": "--wp--preset--spacing--50",
       "owner": "ui-addon",
       "surface": "front-end",

@@ -12,6 +12,7 @@ defined('ABSPATH') || exit;
 
 use Corex\Blocks\BlockMap;
 use Corex\Blocks\DynamicBlockRegistrar;
+use Corex\Blocks\QueryLoopStyles;
 use Corex\Container\ContainerInterface;
 use Corex\Foundation\ServiceProvider;
 use Corex\Support\Config\ConfigInterface;
@@ -94,6 +95,9 @@ final class UiServiceProvider extends ServiceProvider
 
         // Tabs saved in the old shape load no script, as before (spec 136, FR-039).
         $this->container->make(TabsViewScript::class)->register();
+
+        // `corex/posts` is retired: the Query Loop in its place keeps its look (spec 149, FR-007).
+        $this->container->make(QueryLoopStyles::class)->add('corex-posts', 'corex/posts');
 
         // Every page, and every entry of a REST answer, has a first hero (spec 136, FR-053).
         $this->container->make(HeroPriority::class)->register();
