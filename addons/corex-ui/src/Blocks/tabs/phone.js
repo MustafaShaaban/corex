@@ -6,8 +6,8 @@
  * `has-more-right`), and says where the chosen tab stands, so the style's fade leaves that tab whole.
  * It brings the chosen tab back into view when the box or the line changes size: the phone turned, a
  * font arriving late, or a closed dialog, answer or tab around them opened. A press between two labels
- * chooses the nearer one and focuses it, as a press on it does, since a short label is narrower than a
- * finger.
+ * chooses the nearer one, since a short label is narrower than a finger. It leaves the focus alone: a
+ * browser draws the ring on what a script focuses, and a press draws none.
  *
  * Every place is measured on the screen, so it holds in both reading directions.
  */
@@ -81,10 +81,7 @@ export function phoneLine( { box, line, chosen, onPhone, reveal } ) {
 			const distances = away.map( ( { before, after } ) =>
 				Math.max( before, after, 0 )
 			);
-			const nearest =
-				tabs[ distances.indexOf( Math.min( ...distances ) ) ];
-			nearest.focus( { preventScroll: true } );
-			nearest.click();
+			tabs[ distances.indexOf( Math.min( ...distances ) ) ].click();
 		}
 	}
 

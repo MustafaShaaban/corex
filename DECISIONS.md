@@ -25259,7 +25259,9 @@ sentence is really drawn in, and the files a page in English asks for.
   them. Where a theme defines those tokens nothing changes. One that defines none of them also gets the 24px gap, the
   48px tab and the line under the chosen tab on the wide page; before, it drew none of the three.
 
-*Not chosen.* Padding under a label of three lines, whose text stands close to the line under it: the drawing has none.
+*Not chosen.* Padding under a label of three lines. Its text stands 1.3px above the line under the chosen tab, and looks
+wrong; the drawing has no value for it, and one would also move labels of two lines, so it is a question for the owner.
+Moving the focus to a tab chosen by a press between two: a mouse press would then draw the ring.
 
 ## #825 -- A client repository may leave out the assistant files
 

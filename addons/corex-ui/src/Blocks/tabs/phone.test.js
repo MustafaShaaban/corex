@@ -335,7 +335,7 @@ describe( 'FR-046: a press between two labels', () => {
 		[ 'nearer the first', WIDTH + 8, 0 ],
 		[ 'nearer the second', WIDTH + 16, 1 ],
 	] )(
-		'%s chooses it, and gives it the focus as a press on it does',
+		'%s chooses it, and draws no focus ring',
 		( _name, clientX, wanted ) => {
 			load( tabsHtml() );
 			tabs()[ 1 - wanted ].click();
@@ -343,7 +343,7 @@ describe( 'FR-046: a press between two labels', () => {
 			pressAt( clientX );
 
 			expect( chosen() ).toBe( wanted );
-			expect( document.activeElement ).toBe( tabs()[ wanted ] );
+			expect( document.activeElement ).toBe( document.body );
 		}
 	);
 
