@@ -102,6 +102,7 @@ function rectOf() {
 }
 
 beforeEach( () => {
+	document.documentElement.getAnimations = () => [];
 	listeners = [];
 	observers = [];
 	rtl = false;
