@@ -54,19 +54,23 @@ const columns = ( ...cells ) =>
 
 /** The figures of the band, half way through a straight count, and at the end. */
 const BAND = {
-	en: [ '120+', '1,300+', '99.9%', '<strong>50</strong>+' ],
-	ar: [ '+١٢٠', '١٬٣٠٠', '٩٩٫٩٪', '<strong>٥٠</strong>+' ],
+	en: [ '120+', '1,300+', '99.9%', '50+' ],
+	ar: [ '+١٢٠', '١٬٣٠٠', '٩٩٫٩٪', '٥٠+' ],
 };
 const FIRST = {
 	en: [ '0+', '0+', '0.0%', '0' ],
 	ar: [ '+٠', '٠', '٠٫٠٪', '٠' ],
 };
-const text = ( html ) => html.replace( /<[^>]+>/g, '' );
+// As the page holds them: the last figure's number is in an element of its own.
+const markupOf = ( language ) =>
+	BAND[ language ].map( ( value, at ) =>
+		at === 3 ? `<strong>${ value.slice( 0, -1 ) }</strong>+` : value
+	);
 
 const figuresOf = ( language ) =>
 	[
 		SPACE,
-		columns( ...BAND[ language ].map( ( value ) => stat( value ) ) ),
+		columns( ...markupOf( language ).map( ( value ) => stat( value ) ) ),
 		// A value that takes two lines, values that are no number, a link, and a site's own markup.
 		block(
 			'html',
@@ -289,7 +293,7 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 			const printed = await figures.evaluateAll( ( all ) =>
 				all.map( ( one ) => one.textContent )
 			);
-			expect( printed ).toEqual( BAND[ language ].map( text ) );
+			expect( printed ).toEqual( BAND[ language ] );
 			await expect
 				.poll( () => running( figures ) )
 				.toEqual( FIRST[ language ] );
@@ -333,7 +337,7 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 				await figures.evaluateAll( ( all ) =>
 					all.map( ( one ) => one.innerHTML )
 				)
-			).toEqual( BAND[ language ] );
+			).toEqual( markupOf( language ) );
 			expect( await places( page ) ).toEqual( before );
 			await context.close();
 		} );
@@ -616,7 +620,7 @@ test( 'US4 criterion 2, FR-046: under reduced motion, and with scripts off, the 
 			more,
 		} );
 		const figures = page.locator( '.cu149-band .corex-stat__value' );
-		await expect( figures ).toHaveText( BAND.en.map( text ) );
+		await expect( figures ).toHaveText( BAND.en );
 		await expect(
 			page.locator( '[data-corex-count-up] [aria-hidden]' )
 		).toHaveCount( 0 );
