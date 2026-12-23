@@ -171,8 +171,8 @@ import { phoneLine } from './phone';
 			expanded: true,
 			asTabs: staysTabs || media.matches,
 		};
-		// How far the list was scrolled for the chosen tab.
-		let placed = 0;
+		const inList = keepInView( list );
+		const inBox = box && keepInView( box );
 		let movement = null;
 
 		parts.forEach( ( part, index ) => {
@@ -224,7 +224,8 @@ import { phoneLine } from './phone';
 				line: list,
 				chosen: () => parts[ state.selected ].tab,
 				onPhone: () => ! media.matches,
-				reveal: () => revealChosen( box ),
+				reveal: inBox.reveal,
+				revealAgain: inBox.revealAgain,
 			} );
 
 		function draw() {
@@ -275,8 +276,7 @@ import { phoneLine } from './phone';
 			} );
 
 			if ( media.matches ) {
-				revealChosen( list );
-				placed = list.scrollLeft;
+				inList.reveal();
 			}
 			phone?.draw();
 		}
@@ -312,6 +312,34 @@ import { phoneLine } from './phone';
 			} else if ( after > 0 ) {
 				scroller.scrollLeft += after;
 			}
+		}
+
+		/**
+		 * Brings the chosen tab into view, and again when a size has changed, unless a person has scrolled
+		 * since. When its tabs become narrower the browser itself pulls a scroller in to its new end: that
+		 * is no person.
+		 *
+		 * @param {Element} scroller What scrolls: the list, or the box around it on a phone.
+		 * @return {{reveal: () => void, revealAgain: () => void}} The two.
+		 */
+		function keepInView( scroller ) {
+			let placed = 0;
+
+			function reveal() {
+				revealChosen( scroller );
+				placed = scroller.scrollLeft;
+			}
+
+			function revealAgain() {
+				const at = Math.abs( scroller.scrollLeft );
+				const end = scroller.scrollWidth - scroller.clientWidth;
+				const isPulledIn = at < Math.abs( placed ) && at > end - 1;
+				if ( scroller.scrollLeft === placed || isPulledIn ) {
+					reveal();
+				}
+			}
+
+			return { reveal, revealAgain };
 		}
 
 		/**
@@ -418,9 +446,8 @@ import { phoneLine } from './phone';
 		// list that a person has scrolled stays where they left it.
 		if ( state.selected > 0 && 'ResizeObserver' in window ) {
 			const observer = new window.ResizeObserver( () => {
-				if ( media.matches && list.scrollLeft === placed ) {
-					revealChosen( list );
-					placed = list.scrollLeft;
+				if ( media.matches ) {
+					inList.revealAgain();
 				}
 			} );
 			parts.forEach( ( { tab } ) => observer.observe( tab ) );

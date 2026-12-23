@@ -470,7 +470,12 @@ describe( 'criterion 10, FR-045: the tab set to open when the page loads', () =>
 		test( 'a list that a person has scrolled stays where they left it', () => {
 			load( tabsHtml( asking( 2 ) ) );
 			open();
-			document.querySelector( '[role="tablist"]' ).scrollLeft = 30;
+			const list = document.querySelector( '[role="tablist"]' );
+			Object.defineProperties( list, {
+				scrollWidth: { value: 300 },
+				clientWidth: { value: 100 },
+			} );
+			list.scrollLeft = 30;
 
 			expect( open() ).toBe( 30 );
 		} );

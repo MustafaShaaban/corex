@@ -25437,6 +25437,8 @@ picture of a fixed pixel size: the theme's sizes follow the reader's text size.
   turns it off for one of them.
 - **On a wide page the list brings the chosen tab into view when a tab changes size** (a closed place opened, a late font), unless
   a person has scrolled the list. Without this the tab that opened could be out of sight. Tabs with none set are not watched.
+- **The same now holds for the line of tabs on a phone** (slice 11b, #824), which came back to the chosen tab on every change of
+  size, whoever had scrolled it. A list that the browser itself pulls in, as its tabs become narrower, is not one a person scrolled.
 - **The layout shift of a late script stays.** Every panel is printed (FR-034), so content moves when the script runs after the first
   paint, with or without this setting. It moves most for a set tab whose first panel is taller than the window. Measured on
   static pages with a script 400ms late: 0.25 to 0.45 at 1280px, where the first tab shifts 0.01 to 0.02, and 0.31 to 0.70 more

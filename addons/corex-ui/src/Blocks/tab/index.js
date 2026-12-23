@@ -81,7 +81,7 @@ function Edit( { attributes, setAttributes, isSelected, clientId } ) {
 						__nextHasNoMarginBottom
 						label={ __( 'Open when the page loads', 'corex' ) }
 						help={ __(
-							'You see it on the page, not here. Turning it on turns it off for the other tabs of this block. When a copy leaves two tabs set to this, the first one opens.',
+							'You see it on the page, not here. Turning it on turns it off for the other tabs of this block. If you copy a tab and two end up set to this, the first one opens.',
 							'corex'
 						) }
 						checked={ !! openByDefault }

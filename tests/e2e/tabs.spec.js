@@ -2409,7 +2409,28 @@ test( 'FR-045: crossing the breakpoint keeps the tab that opened, both ways', as
 	await context.close();
 } );
 
-test( 'FR-045, FR-046: among tabs kept as tabs on a phone it is the chosen one, in view, and the page stands still', async ( {
+/**
+ * Makes every tab another width, as a late font does.
+ *
+ * @param {import('@playwright/test').Page} page
+ * @param {number}                          pixels Between the letters of a label.
+ */
+async function spaceLabels( page, pixels ) {
+	await page.addStyleTag( {
+		content: `.corex-tabs__label { letter-spacing: ${ pixels }px !important; }`,
+	} );
+	// Two frames: what watches sizes has had its say.
+	await page.evaluate(
+		() =>
+			new Promise( ( resolve ) =>
+				window.requestAnimationFrame( () =>
+					window.requestAnimationFrame( resolve )
+				)
+			)
+	);
+}
+
+test( 'FR-045, FR-046: among tabs kept as tabs on a phone it is the chosen one, in view, and the page stands still; a person who scrolls the line is left alone', async ( {
 	browser,
 } ) => {
 	const { context, page } = await visitOpening( browser, {
@@ -2421,6 +2442,17 @@ test( 'FR-045, FR-046: among tabs kept as tabs on a phone it is the chosen one, 
 	expect( measured.chosen ).toBe( 5 );
 	expectInView( measured );
 	expect( await page.evaluate( () => window.scrollY ) ).toBe( 0 );
+
+	for ( const spacing of [ 6, 0, 6 ] ) {
+		await spaceLabels( page, spacing );
+		expectInView( await onPhone( root ) );
+	}
+	const box = root.locator( '.corex-tabs__scroll' );
+	await box.evaluate( ( element ) => {
+		element.scrollLeft = 0;
+	} );
+	await spaceLabels( page, 7 );
+	expect( await box.evaluate( ( element ) => element.scrollLeft ) ).toBe( 0 );
 	await context.close();
 } );
 
@@ -2445,27 +2477,19 @@ test( 'FR-045: in a wide list that does not fit it is in view when its place ope
 
 	await page.getByRole( 'tab', { name: 'Holder' } ).click();
 	await expect.poll( isInView ).toBe( true );
-	await page.addStyleTag( {
-		content: '.corex-tabs__label { letter-spacing: 6px; }',
-	} );
-	await expect.poll( isInView ).toBe( true );
+	// Wider, narrower, where the browser pulls the list in to its new end, and wider again.
+	for ( const spacing of [ 6, 0, 6 ] ) {
+		await spaceLabels( page, spacing );
+		expect( await isInView() ).toBe( true );
+	}
 	expect( await list.evaluate( ( element ) => element.scrollLeft ) ).not.toBe(
 		0
 	);
 
-	await list.evaluate(
-		( element ) =>
-			new Promise( ( resolve ) => {
-				element.scrollLeft = 0;
-				// A theme whose tab changes its size under the pointer.
-				const sheet = document.createElement( 'style' );
-				sheet.textContent =
-					'.corex-tabs__label { letter-spacing: 7px !important; }';
-				document.head.append( sheet );
-				// Two frames: what watches sizes has had its say.
-				window.requestAnimationFrame( () =>
-					window.requestAnimationFrame( resolve )
-				);
+	await list.evaluate( ( element ) => {
+		element.scrollLeft = 0;
+	} );
+	await spaceLabels( page, 7 );
 			} )
 	);
 	expect( await list.evaluate( ( element ) => element.scrollLeft ) ).toBe(
