@@ -1,7 +1,28 @@
 {
   "generated_at": "source-controlled",
-  "count": 115,
+  "count": 118,
   "properties": [
+    {
+      "id": "accordion.pictureGap",
+      "source_path": "theme/theme.json#settings.custom.accordion.pictureGap",
+      "generated_property": "--wp--custom--accordion--picture-gap",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "accordion.pictureRadius",
+      "source_path": "theme/theme.json#settings.custom.accordion.pictureRadius",
+      "generated_property": "--wp--custom--accordion--picture-radius",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "accordion.pictureSize",
+      "source_path": "theme/theme.json#settings.custom.accordion.pictureSize",
+      "generated_property": "--wp--custom--accordion--picture-size",
+      "unique": true,
+      "status": "observed"
+    },
     {
       "id": "border.width.strong",
       "source_path": "theme/theme.json#settings.custom.border.width.strong",

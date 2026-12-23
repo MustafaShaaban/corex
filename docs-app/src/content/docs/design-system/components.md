@@ -43,7 +43,7 @@ Accessible tabs that hold any blocks: an accordion on a phone unless the editor 
 without JavaScript. **Use** to group peer content. **Don't use** to hide essential content.
 
 ### Accordion — `corex/accordion`
-Native `<details>` disclosure, accessible, no JS. **Use** for FAQs / progressive disclosure. **Don't use** when
+Native `<details>` disclosure, accessible, no JS unless it always keeps one open. **Use** for FAQs / progressive disclosure. **Don't use** when
 all content should be visible at once.
 
 ### Pagination / Dropdown menu — core blocks
