@@ -879,10 +879,15 @@ test( 'FR-053: a row scrolled sideways moves no card that has not come up', asyn
 			behavior: 'instant',
 		} );
 	} );
-	// Two and a half of 500px are in sight.
-	await expect
-		.poll( are, { timeout: 10_000 } )
-		.toEqual( [ 'shown', 'shown', 'shown', 'held' ] );
+	const inSight = await page.locator( '.rv149-row' ).evaluate( ( row ) => {
+		const { right } = row.getBoundingClientRect();
+
+		return [ ...row.children ].map( ( card ) =>
+			card.getBoundingClientRect().left < right ? 'shown' : 'held'
+		);
+	} );
+	expect( new Set( inSight ) ).toEqual( new Set( [ 'shown', 'held' ] ) );
+	await expect.poll( are, { timeout: 10_000 } ).toEqual( inSight );
 	await context.close();
 } );
 
