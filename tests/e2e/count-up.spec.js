@@ -5,7 +5,7 @@
  * One published page holds the figures of the design between two tall spaces, in Latin and in Arabic digits, values that
  * do not count, a value with a link in it, a site's own markup, and values of every alignment; another holds them where they are not seen at first:
  * a tab, an answer, a dialog and a slide. A third has a figure with the setting off, a fourth figures that count as the page
- * opens too, and a draft is for the editor. Time
+ * opens too, a fifth figures drawn by a gradient, each with a twin that has none, and a draft is for the editor. Time
  * stands still until a test moves it, but for the layout shift, which is read as the page runs. Which values count, and
  * what each shows on the way, is `count-up-number.test.js`'s; what the script does when, `count-up.test.js`'s.
  *
@@ -165,6 +165,68 @@ const OPENING = [
 	SPACE,
 ].join( '' );
 
+/** Where a site puts the class that draws a value by a gradient, in a figure's markup. */
+const DRAWN = {
+	'on the element with the attribute': ( name ) =>
+		`<span data-corex-count-up class="${ name }">1,300+</span>`,
+	'inside it': ( name ) =>
+		`<span data-corex-count-up><b class="${ name }">1,300+</b></span>`,
+	'around it': ( name ) =>
+		`<strong class="${ name }"><span data-corex-count-up>1,300+</span></strong>`,
+	'with a sign and a unit of their own': ( name ) =>
+		`<span data-corex-count-up class="${ name }"><small>$</small>2.5<b>M</b></span>`,
+};
+const rowOf = ( name, markup ) =>
+	`<div class="cu149-row ${ name }">${ markup }</div>`;
+// The theme moves every change slowly, and nothing of that may be seen.
+const GRADIENT = [
+	SPACE,
+	block(
+		'html',
+		{},
+		`<style>
+			.cu149-row { block-size: 80px; font-size: 48px; line-height: 80px; white-space: nowrap; color: rgb(0, 90, 60); }
+			.cu149-row, .cu149-row * { transition: all 2s; }
+			.cu149-drawn {
+				background-image: linear-gradient(90deg, rgb(255, 0, 0), rgb(0, 0, 255));
+				-webkit-background-clip: text;
+				background-clip: text;
+				-webkit-text-fill-color: transparent;
+			}
+		</style>${ Object.values( DRAWN )
+			.map(
+				( markup ) =>
+					rowOf( 'cu149-with', markup( 'cu149-drawn' ) ) +
+					rowOf( 'cu149-twin', markup( 'cu149-none' ) )
+			)
+			.join( '' ) }`
+	),
+	// The gradient draws a sentence, which would lose it with the figure.
+	block(
+		'html',
+		{},
+		rowOf(
+			'cu149-sentence',
+			'<span class="cu149-drawn"><span data-corex-count-up>120+</span> projects</span>'
+		)
+	),
+	SPACE,
+	// Digits of many widths, in the theme's face: a running number is wider than a value of ones.
+	block(
+		'html',
+		{},
+		`<div class="cu149-own">${ [ 'start', 'center', 'end' ]
+			.map( ( align ) =>
+				rowOf(
+					'',
+					`<p style="margin:0;text-align:${ align }"><span data-corex-count-up>11,111+</span></p>`
+				)
+			)
+			.join( '' ) }</div>`
+	),
+	SPACE,
+].join( '' );
+
 const made = {};
 
 async function adminSession( browser ) {
@@ -203,6 +265,7 @@ test.beforeAll( async ( { browser } ) => {
 		SPACE + stat( '120+', { countUp: undefined } ) + SPACE
 	);
 	made.open = await create( 'cu149-open', 'publish', OPENING );
+	made.gradient = await create( 'cu149-gradient', 'publish', GRADIENT );
 	made.draft = await create(
 		'cu149 editor',
 		'draft',
@@ -626,6 +689,99 @@ for ( const isDark of [ false, true ] ) {
 		await context.close();
 	} );
 }
+
+test( 'FR-042a: a value drawn by a gradient counts as one with none, and is then drawn as with no script', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.gradient.link,
+	} );
+	const still = await visit( browser, {
+		url: made.gradient.link,
+		isMoving: true,
+		more: { javaScriptEnabled: false },
+	} );
+	const figures = valuesOf( page, '.cu149-with' );
+	const sentence = valuesOf( page, '.cu149-sentence' );
+	// Whether two rows are the same picture, to the pixel.
+	const isSame = async ( one, other ) =>
+		( await one.screenshot() ).equals( await other.screenshot() );
+	const areAsTheirTwins = async () => {
+		for ( const [ index, where ] of Object.keys( DRAWN ).entries() ) {
+			const [ row, twin ] = [ '.cu149-with', '.cu149-twin' ].map(
+				( name ) => page.locator( name ).nth( index )
+			);
+			expect( await isSame( row, twin ), where ).toBe( true );
+		}
+	};
+	await page.evaluate( () => document.fonts.ready );
+	await bringIntoView( page, figures, [ '0+', '0+', '0+', '0.0' ] );
+	await areAsTheirTwins();
+	await page.clock.runFor( DURATION / 4 );
+	const [ number ] = await running( figures );
+	expect( number ).toMatch( /^[1-9][\d,]*\+$/ );
+	await areAsTheirTwins();
+	expect( await running( sentence ) ).toEqual( [ null ] );
+
+	await page.clock.runFor( DURATION );
+	expect( await running( figures ) ).toEqual( [ null, null, null, null ] );
+	await still.page.evaluate( () => document.fonts.ready );
+	for ( const name of [ '.cu149-with', '.cu149-sentence' ] ) {
+		for ( const [ index, row ] of (
+			await page.locator( name ).all()
+		).entries() ) {
+			const printed = still.page.locator( name ).nth( index );
+			expect( await isSame( row, printed ), `${ name } ${ index }` ).toBe(
+				true
+			);
+			expect( await row.innerHTML() ).toBe( await printed.innerHTML() );
+		}
+	}
+	await still.context.close();
+	await context.close();
+} );
+
+test( 'FR-042b: a number counts in the digits of its value, and never moves or scrolls the page as its width changes', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.gradient.link,
+		more: { viewport: PHONE },
+	} );
+	await page.evaluate( () => document.fonts.ready );
+	const figures = valuesOf( page, '.cu149-own' );
+	const before = await places( page );
+	await bringIntoView( page, figures, [ '0+', '0+', '0+' ] );
+	for ( let step = 0; step < 8; step++ ) {
+		const drawn = await standing( figures );
+		expect( drawn ).toHaveLength( 3 );
+		for ( const { words, apart, outside } of drawn ) {
+			expect( Math.abs( apart ), words ).toBeLessThan( 0.5 );
+			expect( outside, words ).toBeLessThan( 0.5 );
+		}
+		expect(
+			await figures.evaluateAll( ( all ) =>
+				all.map( ( one ) => {
+					const [ value, number ] = [
+						one,
+						one.querySelector( '[aria-hidden="true"]' ).shadowRoot
+							.firstElementChild,
+					].map(
+						( element ) =>
+							window.getComputedStyle( element )
+								.fontVariantNumeric
+					);
+
+					return value === number;
+				} )
+			)
+		).toEqual( [ true, true, true ] );
+		expect( await sideways( page ) ).toBe( 0 );
+		expect( await places( page ) ).toEqual( before );
+		await page.clock.runFor( DURATION / 8 - 5 );
+	}
+	await context.close();
+} );
 
 test( 'US4 criterion 3, FR-043: during the count a screen reader has each value once, whole, and no number in between', async ( {
 	browser,

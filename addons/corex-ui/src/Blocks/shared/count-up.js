@@ -10,11 +10,13 @@
  * It never leaves a number that is not the value standing in sight: a figure in view as the script starts does not
  * count, one that shows less than half and stays there gets its value, and so does every figure under reduced motion,
  * in print, where the script fails, and where its value takes more than one line, which one running number cannot cover.
+ * A value drawn by a gradient counts in its own colour, and has its gradient again with the value.
  *
  * With `data-corex-count-up="always"` a figure in view as the script starts counts too, at once, whatever share of it is
  * in view, so no zero waits there. The browser draws its value first, for one frame at least: a figure can be the largest
  * thing on the screen, and one that is first drawn as the count ends would make the page as late as that.
  */
+import { dresserOf, plainLooksOf } from './count-up-gradient';
 import { numberIn, signed } from './count-up-number';
 import { millisecondsOf, settingsOf, shareOf, startOnce } from './motion';
 
@@ -153,7 +155,7 @@ function leftShareOf( { direction, textAlign } ) {
  * Covers a text of the page with another of the same style, in the same place. The other is in a shadow tree, so the
  * page's own text never changes.
  *
- * The other can be wider than the value, in a face whose digits have many widths. The cover then grows as the text would
+ * The other can be wider than the value, whose digits it takes: they can have many widths. The cover then grows as the text would
  * by itself, moves aside at the edge of the page or of what clips the figure, and is cut where it has no room at all: it
  * never gives anything more to scroll.
  *
@@ -164,7 +166,7 @@ function leftShareOf( { direction, textAlign } ) {
  */
 function cover( text, clip ) {
 	const layer = span(
-		'position: absolute; inset: 0; overflow-x: clip; white-space: nowrap; text-indent: 0; text-align-last: auto; text-decoration: inherit; font-variant-numeric: tabular-nums; user-select: none; pointer-events: none'
+		'position: absolute; inset: 0; overflow-x: clip; white-space: nowrap; text-indent: 0; text-align-last: auto; text-decoration: inherit; user-select: none; pointer-events: none'
 	);
 	layer.setAttribute( 'aria-hidden', 'true' );
 	const running = document.createElement( 'span' );
@@ -265,11 +267,8 @@ function figureOf( host ) {
 	if ( from + text.length < number.end ) {
 		return null;
 	}
-	// A text drawn by its background is see-through, and so would the running number be.
-	const { webkitTextFillColor: fill } = window.getComputedStyle(
-		text.parentElement
-	);
-	if ( /^(transparent|rgba\(.*, 0\))$/.test( fill ) ) {
+	const plainLooks = plainLooksOf( host, text );
+	if ( ! plainLooks ) {
 		return null;
 	}
 	const before = text.data.slice( 0, number.start - from ).trimStart();
@@ -288,6 +287,7 @@ function figureOf( host ) {
 		host,
 		text,
 		clip: clipOf( text ),
+		plain: dresserOf( plainLooks ),
 		duration,
 		threshold: shareOf( setting( 'threshold' ), THRESHOLD ),
 		isAlways: host.getAttribute( ATTRIBUTE ) === ALWAYS,
@@ -318,7 +318,10 @@ function start() {
 	function end( figure ) {
 		stopWaiting( figure );
 		counting.delete( figure );
-		figure.cover?.remove();
+		if ( figure.cover ) {
+			figure.cover.remove();
+			figure.plain.drop();
+		}
 	}
 
 	function stopWaiting( figure ) {
@@ -380,6 +383,7 @@ function start() {
 		if ( isOpening && ( figure.isAlways || ! isSeen ) ) {
 			figure.cover = cover( figure.text, figure.clip );
 			figure.cover.write( figure.first );
+			figure.plain.wear();
 		}
 		if ( ! isSeen ) {
 			return;

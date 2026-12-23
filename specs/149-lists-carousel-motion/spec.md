@@ -463,6 +463,13 @@ left, keyboard only, with a screen reader.
   - FR-042 to FR-044 and FR-046 hold.
 - **FR-042**: The count MUST keep the value's prefix, suffix, decimals, grouping and digit script (Latin or
   Arabic-Indic). A value that is not a number with an optional prefix and suffix MUST NOT count.
+- **FR-042a** (added 2026-12-23, #837, gap G-080; it amends #828): A value drawn by a gradient that its text cuts out
+  (`background-clip: text`), with a see-through text fill and a visible `color`, MUST count in that `color` and have its gradient
+  again with the value. While it waits at zero and while it counts, nothing the text cuts out may be seen; a border and the other backgrounds stay.
+  Neither change may show a transition of the theme's. Every way a count ends MUST bring the gradient back and leave the page's markup as it was. A
+  value whose `color` is see-through too, or whose gradient also draws words beside the figure, MUST NOT count.
+- **FR-042b** (added 2026-12-23, #837): The running number MUST take the value's own digits. `corex/stat` sets digits of one width on
+  its value, and keeps them.
 - **FR-043**: A screen reader MUST hear the final value only; the changing numbers MUST be hidden from it.
 - **FR-044**: The figure MUST keep the final value's width while counting, so nothing around it moves (layout shift
   0 in the test).

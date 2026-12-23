@@ -374,13 +374,18 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   moves. It does not count in view as the page opens, under reduced motion, in print, or for a value that is not clearly one
   number. A site's own block uses the same script, by the handle `corex-count-up` and the attribute `data-corex-count-up`.
   Three new tokens, `settings.custom.countUp.duration`, `easing` and `threshold`. A stat at the default prints the same bytes
-  as before, and the script (6.4 KB, 3.1 KB compressed) loads only on a page with a figure that counts. The new words have a first
+  as before, and the script (8.4 KB, 3.9 KB compressed) loads only on a page with a figure that counts. The new words have a first
   Arabic draft, waiting for review.
 - **A figure on screen as the page opens can count up too** (follow-up to spec 149 slice 5, gap G-012; FR-041a; DECISIONS #833).
   `corex/stat` has a second setting under "Count up", "Also when the page opens", off by default. A visitor sees the final value
   for a moment first, a little longer on a slow connection. A site's own block asks for it with `data-corex-count-up="always"`.
   On a page with such a figure, in a block theme, the script loads from the head, still deferred; on every other page nothing changes. The new
   words have a first Arabic draft, waiting for review.
+- **A figure drawn by a gradient counts up in its colour** (gap G-080; spec 149, FR-042a, FR-042b; DECISIONS #837). A value with
+  `background-clip: text` and a see-through text fill stood still. It now counts in its own `color`, and has its gradient again
+  at the end. With a see-through `color`, or where the gradient draws other words too, it still stands at its value. Every figure now counts in the
+  digits of its value, not in digits of one width, so the number is not set in others as the count ends. `corex/stat` keeps
+  its digits of one width.
 - **Blocks reveal as a visitor scrolls to them** (spec 149 slice 6, closes gap G-012; FR-050 to FR-055; design 149-D3; DECISIONS
   #726, #768, #835). WordPress's Group, Cover, Columns, Media and Text, Image, Gallery and Query Loop, and CoreX's blocks, have a
   "Reveal" panel, off by default: "Fade", or "Fade and rise", for the block or its inner blocks one after another, and "Also when
@@ -917,6 +922,12 @@ brought back (DECISIONS #793 and #794).
     - **Perego** has `corex-ui` off on its live site, so nothing changes.
     - **Mizzey** is not on this line.
     - **Any other site** can turn it on for a stat, or write `data-corex-count-up="always"` in a block of its own.
+  - **A figure drawn by a gradient counts up in its colour (G-080).** No saved content changes and there is no upgrade step.
+    - **Muva** runs no corex-ui block: nothing changes.
+    - **Perego** has `corex-ui` off on its live site, so nothing changes.
+    - **Mizzey** is not on this line.
+    - **Any other site** that uses `data-corex-count-up` on a value drawn by a gradient: it now counts, so check its `color`. A figure
+      of its own that should count in digits of one width sets `font-variant-numeric: tabular-nums` on the value.
   - **Spec 149 slice 2, a carousel of records or of images (G-010).** No saved content changes and there is no upgrade step.
     - **Muva** runs no corex-ui block: nothing changes.
     - **Perego** has `corex-ui` off on its live site, so nothing changes.
