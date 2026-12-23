@@ -3,20 +3,19 @@
  * Tokens and logical properties only.
  */
 
-/* How the library stands, with its button at the end of the row. The row has
-   the button's height from the start: the button comes with the script.
-   While it runs: what runs, how far, and the way to stop it. */
+/* How the library stands, with its button at the end of the row, or under the
+   words where they would have too little room beside it. While it runs: what
+   runs, how far, and the way to stop it, each on a line of its own. */
 .corex-admin .corex-media-conversion__run {
-	display: grid;
-	grid-template-columns: minmax(0, 1fr) auto;
+	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: var(--corex-admin-space-sm);
-	min-block-size: var(--corex-admin-control-height);
 }
 
-.corex-admin .corex-media-conversion__run > :not(.corex-media-conversion__summary, [data-corex-conversion-start]) {
-	grid-column: 1 / -1;
-	justify-self: start;
+.corex-admin .corex-media-conversion__title,
+.corex-admin .corex-media-conversion__title:not([hidden]) ~ .corex-media-conversion__summary {
+	flex-basis: 100%;
 }
 
 .corex-admin .corex-media-conversion__title {
@@ -56,7 +55,16 @@
 
 	.corex-admin .corex-media-conversion__run > .corex-media-conversion__progress {
 		border: var(--corex-admin-border-width) solid CanvasText;
-		appearance: auto;
+	}
+
+	.corex-admin .corex-media-conversion__progress::-webkit-progress-value {
+		background: Highlight;
+		forced-color-adjust: none;
+	}
+
+	.corex-admin .corex-media-conversion__progress::-moz-progress-bar {
+		background: Highlight;
+		forced-color-adjust: none;
 	}
 }
 
@@ -64,7 +72,22 @@
 	display: none;
 }
 
+/* The button comes with the script. Its room is there from the start, so the
+   card does not move when it does. */
+.corex-admin .corex-media-conversion__title[hidden] ~ [data-corex-conversion-start][hidden] {
+	display: inline-flex;
+	visibility: hidden;
+}
+
+/* With large text on a phone its words take two lines. */
+.corex-admin .corex-media-conversion__run > .button {
+	max-inline-size: 100%;
+	white-space: normal;
+}
+
 .corex-admin .corex-media-conversion__summary {
+	flex: 1 1 11.5rem;
+	min-inline-size: 0;
 	margin: 0;
 	color: var(--corex-admin-text);
 	font-size: var(--corex-admin-font-sm);

@@ -421,6 +421,34 @@ describe( 'the save bar', () => {
 		);
 	} );
 
+	it( 'follows a logo address written or cleared by hand', () => {
+		page(
+			'<div class="corex-media"><img class="corex-media-preview" src="" alt="" hidden />' +
+				'<button type="button" class="corex-media-remove" data-target="logo" hidden>Remove</button>' +
+				'<span class="corex-media__placeholder">No logo set</span>' +
+				'<input id="logo" class="corex-media__url" value="" data-corex-saved="" /></div>'
+		);
+		const address = document.getElementById( 'logo' );
+		const write = ( value ) => {
+			address.value = value;
+			address.dispatchEvent( new Event( 'change', { bubbles: true } ) );
+		};
+		const hidden = ( part ) =>
+			document.querySelector( '.corex-media' + part ).hidden;
+
+		write( 'https://site.test/logo.png' );
+		expect( document.querySelector( '.corex-media-preview' ).src ).toBe(
+			'https://site.test/logo.png'
+		);
+		expect( hidden( '__placeholder' ) ).toBe( true );
+		expect( hidden( '-remove' ) ).toBe( false );
+
+		write( '' );
+		expect( hidden( '-preview' ) ).toBe( true );
+		expect( hidden( '__placeholder' ) ).toBe( false );
+		expect( hidden( '-remove' ) ).toBe( true );
+	} );
+
 	it( 'opens nothing for "Choose a page", which is not a page', () => {
 		document.body.innerHTML =
 			'<form data-corex-settings-chooser><select><option value="">Choose a page</option><option>media</option></select></form>' +

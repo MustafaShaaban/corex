@@ -545,6 +545,36 @@ test.describe( 'the save bar covers nothing (WCAG 2.4.11)', () => {
 		} );
 	}
 
+	test( 'nor when it is taller, saying that a save failed', async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width: 375, height: 667 } );
+		await page.goto( `${ PAGE }&section=general` );
+		await page.locator( '#brand_tagline' ).fill( 'Not saved' );
+		await page.route(
+			( url ) => url.toString().includes( 'page=corex-settings-config' ),
+			( route ) =>
+				route.request().method() === 'POST'
+					? route.fulfill( { status: 500, body: 'failure' } )
+					: route.continue()
+		);
+		await page.getByRole( 'button', { name: SAVE } ).click();
+		await expect(
+			page.locator( '[data-corex-savebar-error]' )
+		).toBeVisible();
+		await page.locator( '.corex-admin h1' ).evaluate( ( title ) => {
+			title.tabIndex = -1;
+			title.focus();
+		} );
+		const stops = await tabThrough( page );
+		expect( stops.length ).toBeGreaterThan( 4 );
+		expect(
+			stops
+				.filter( ( { under } ) => under > 0 )
+				.map( ( { name } ) => name )
+		).toEqual( [] );
+	} );
+
 	test( 'on a low window it is part of the page', async ( { page } ) => {
 		await page.setViewportSize( { width: 812, height: 375 } );
 		await page.goto( `${ PAGE }&section=general` );
@@ -679,6 +709,33 @@ test.describe( 'at phone width', () => {
 			)
 		).toBeLessThanOrEqual( 0 );
 	} );
+} );
+
+test.describe( 'at phone width with the text at 200%', () => {
+	test.use( { viewport: { width: 375, height: 812 } } );
+
+	for ( const [ section, words ] of [
+		[ 'retention', '.corex-kept-records tbody td' ],
+		[ 'media', '.corex-media-conversion__summary' ],
+	] ) {
+		test( `${ section }: what stands beside a name or a button goes under it, and can be read`, async ( {
+			page,
+		} ) => {
+			await page.goto( `${ PAGE }&section=${ section }` );
+			await page.addStyleTag( { content: 'html { font-size: 200%; }' } );
+			for ( const line of await page.locator( words ).all() ) {
+				expect( ( await line.boundingBox() ).width ).toBeGreaterThan(
+					200
+				);
+			}
+			for ( const button of await page
+				.locator( '.corex-settings-page .button:visible' )
+				.all() ) {
+				const box = await button.boundingBox();
+				expect( box.x + box.width ).toBeLessThanOrEqual( 375 );
+			}
+		} );
+	}
 } );
 
 test.describe( 'the Media library can be converted from the admin', () => {

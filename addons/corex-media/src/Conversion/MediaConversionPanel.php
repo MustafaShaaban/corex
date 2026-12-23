@@ -90,8 +90,8 @@ final class MediaConversionPanel
     /** Why the library cannot be converted: nothing to press is drawn with it. */
     private function unavailable(string $reason): string
     {
-        return '<div class="corex-state corex-state--info corex-settings-notice">'
-            . '<span class="dashicons dashicons-info-outline" aria-hidden="true"></span>'
+        return '<div class="corex-state corex-state--warning corex-settings-notice">'
+            . '<span class="dashicons dashicons-warning" aria-hidden="true"></span>'
             . '<div class="corex-settings-notice__words"><p class="corex-settings-notice__lead">' . esc_html($reason) . '</p></div></div>';
     }
 

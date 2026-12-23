@@ -236,6 +236,23 @@
 		control.dispatchEvent( new Event( 'change', { bubbles: true } ) );
 	}
 
+	/**
+	 * What was typed, where it is a web address, and nothing where it is anything else.
+	 *
+	 * @param {string} typed what a person wrote
+	 * @return {string} the address, or an empty string
+	 */
+	function webAddress( typed ) {
+		try {
+			const address = new URL( typed.trim() );
+			return [ 'http:', 'https:' ].includes( address.protocol )
+				? address.href
+				: '';
+		} catch {
+			return '';
+		}
+	}
+
 	function initMedia() {
 		document.addEventListener( 'click', function ( event ) {
 			const selectBtn = event.target.closest( '.corex-media-select' );
@@ -276,6 +293,13 @@
 					changed( target );
 				}
 				setPreview( target, '' );
+			}
+		} );
+
+		// An address written or cleared by hand: the frame shows that one, once it is whole.
+		document.addEventListener( 'change', function ( event ) {
+			if ( event.target.matches( '.corex-media__url' ) ) {
+				setPreview( event.target, webAddress( event.target.value ) );
 			}
 		} );
 	}
