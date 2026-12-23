@@ -22169,8 +22169,9 @@ msgstr "إعدادات عنصر الأكورديون"
 
 # Drafted 2026-12-23 (spec 136 slice 10a); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/accordion-item/index.js
+#: addons/corex-ui/src/Blocks/tab/index.js
 msgid "Open when the page loads"
-msgstr "مفتوح عند تحميل الصفحة"
+msgstr "يُفتح عند تحميل الصفحة"
 
 # Drafted 2026-12-23 (spec 136 slice 10a); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/accordion-item/index.js
@@ -22250,6 +22251,11 @@ msgstr "رابط إلى هذه الصفحة ينتهي بـ #%s يفتح هذا 
 #: addons/corex-ui/src/Blocks/tab/index.js
 msgid "Made from the label when the tab is new, and kept when the label changes. A link to this page that ends in it opens this tab."
 msgstr "يُنشأ من التسمية عندما يكون التبويب جديدًا، ويبقى كما هو عند تغيير التسمية. رابط إلى هذه الصفحة ينتهي به يفتح هذا التبويب."
+
+# Drafted 2026-12-23 (spec 136 slice 11a); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/tab/index.js
+msgid "You see it on the page, not here. Turning it on turns it off for the other tabs of this block. If you copy a tab and two end up set to this, the first one opens."
+msgstr "يظهر أثره في الصفحة، لا هنا في المحرّر. تفعيله لهذا التبويب يُعطّله في بقية تبويبات هذا المكوّن. وإذا نُسخ تبويب فصار الخيار مفعّلًا في تبويبين، يُفتح الأول منهما."
 
 # Drafted 2026-12-13 (spec 136 slice 6a); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/tabs/legacy.js

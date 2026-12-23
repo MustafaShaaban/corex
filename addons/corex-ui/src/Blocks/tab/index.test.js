@@ -4,7 +4,8 @@
  * A tab exists only inside tabs. Its label is typed in place, in its title, and its panel holds any
  * blocks. Its fragment follows the label while the tab is new and is kept once the tab has been
  * left; the inspector shows it and lets it be written. A tab with no label is drawn so it can be
- * filled. It declares no anchor: its fragment is the `id` of its panel (FR-004).
+ * filled. It declares no anchor: its fragment is the `id` of its panel (FR-004). "Open when the page
+ * loads" (slice 11a) has its own test: `open-by-default.test.js`.
  */
 import metadata from './block.json';
 
@@ -33,6 +34,7 @@ jest.mock(
 			InnerBlocks,
 			RichText: RichTextMock,
 			InspectorControls: ( { children } ) => children,
+			store: {},
 		};
 	},
 	{ virtual: true }
@@ -42,7 +44,13 @@ jest.mock(
 	() => ( {
 		PanelBody: ( { children } ) => children,
 		TextControl: TextControlMock,
+		ToggleControl: () => null,
 	} ),
+	{ virtual: true }
+);
+jest.mock(
+	'@wordpress/data',
+	() => ( { useSelect: () => ( {} ), useDispatch: () => ( {} ) } ),
 	{ virtual: true }
 );
 jest.mock(
@@ -117,6 +125,7 @@ describe( 'FR-033: a tab', () => {
 		expect( metadata.attributes ).toEqual( {
 			label: { type: 'string', default: '' },
 			fragment: { type: 'string', default: '' },
+			openByDefault: { type: 'boolean', default: false },
 		} );
 	} );
 

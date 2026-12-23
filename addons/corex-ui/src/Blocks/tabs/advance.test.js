@@ -14,8 +14,8 @@ const THREE = [
 ];
 
 /**
- * @param {Array<Array<string>>} tabs      Each tab's label, fragment and panel markup.
- * @param {number|null}          [seconds] The seconds, or null for tabs that do not advance.
+ * @param {Array<Array<string|boolean>>} tabs      Each tab's label, fragment and panel markup, and whether it asks to open.
+ * @param {number|null}                  [seconds] The seconds, or null for tabs that do not advance.
  * @return {string} The markup `TabsRenderer` prints.
  */
 function tabsHtml( tabs, seconds = SECONDS ) {
@@ -24,8 +24,10 @@ function tabsHtml( tabs, seconds = SECONDS ) {
 
 	return `<div class="corex-tabs"${ advance }>${ tabs
 		.map(
-			( [ label, id, panel = '<p>Text</p>' ] ) =>
-				`<div class="corex-tabs__section"><div class="corex-tabs__title">${ label }</div>` +
+			( [ label, id, panel = '<p>Text</p>', open = false ] ) =>
+				`<div class="corex-tabs__section"${
+					open ? ' data-corex-tabs-open' : ''
+				}><div class="corex-tabs__title">${ label }</div>` +
 				`<div class="corex-tabs__panel" id="${ id }">${ panel }</div></div>`
 		)
 		.join( '' ) }</div>`;
@@ -133,6 +135,23 @@ describe( 'it moves', () => {
 				( section ) => section.hidden
 			)
 		).toEqual( [ false, true, true ] );
+	} );
+
+	test( 'FR-045: from the tab set to open when the page loads, and round from there', () => {
+		load(
+			tabsHtml( [
+				[ 'Plan', 'plan' ],
+				[ 'Design', 'design', '<p>Text</p>', true ],
+				[ 'Build', 'build' ],
+			] )
+		);
+		const seen = [ chosen() ];
+		for ( let step = 0; step < 3; step++ ) {
+			pass( SECONDS );
+			seen.push( chosen() );
+		}
+
+		expect( seen ).toEqual( [ 1, 2, 0, 1 ] );
 	} );
 
 	test( 'only when the page says so: without the attribute nothing moves, and the markup has no bar and no button', () => {

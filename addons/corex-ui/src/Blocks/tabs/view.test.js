@@ -10,8 +10,8 @@
 /**
  * The markup `TabsRenderer` and `TabRenderer` print.
  *
- * @param {Array<Array<string>>} tabs  Each tab's label, fragment and panel markup.
- * @param {string}               [dir] The block's direction, when it has one.
+ * @param {Array<Array<string|boolean>>} tabs  Each tab's label, fragment and panel markup, and whether it asks to open.
+ * @param {string}                       [dir] The block's direction, when it has one.
  * @return {string} The tabs.
  */
 function tabsHtml( tabs, dir ) {
@@ -21,8 +21,10 @@ function tabsHtml( tabs, dir ) {
 		}>` +
 		tabs
 			.map(
-				( [ label, id, panel = '<p>Text</p>' ] ) =>
-					`<div class="corex-tabs__section wp-block-corex-tab"><div class="corex-tabs__title">${ label }</div>` +
+				( [ label, id, panel = '<p>Text</p>', open = false ] ) =>
+					`<div class="corex-tabs__section wp-block-corex-tab"${
+						open ? ' data-corex-tabs-open' : ''
+					}><div class="corex-tabs__title">${ label }</div>` +
 					`<div class="corex-tabs__panel" id="${ id }">${ panel }</div></div>`
 			)
 			.join( '' ) +
@@ -322,6 +324,202 @@ describe( 'criterion 4: each tab has a stable address fragment', () => {
 		);
 
 		expect( shown( roots()[ 0 ] ) ).toEqual( [ false, true ] );
+	} );
+} );
+
+describe( 'criterion 10, FR-045: the tab set to open when the page loads', () => {
+	const asking = ( ...indexes ) =>
+		THREE.map( ( [ label, id, panel = '<p>Text</p>' ], index ) => [
+			label,
+			id,
+			panel,
+			indexes.includes( index ),
+		] );
+	const tabsState = ( root ) =>
+		tabsOf( root ).map( ( tab ) => [
+			tab.getAttribute( 'aria-selected' ),
+			tab.tabIndex,
+		] );
+
+	test.each( [
+		[ 'none asks: the first', [], 0 ],
+		[ 'one asks', [ 2 ], 2 ],
+		[ 'several ask, as after a copy: the first of them', [ 1, 2 ], 1 ],
+	] )( '%s', ( _, indexes, chosen ) => {
+		load( tabsHtml( asking( ...indexes ) ) );
+		const [ root ] = roots();
+		const expected = THREE.map( ( _tab, index ) => index === chosen );
+
+		expect( shown( root ) ).toEqual( expected );
+		expect( tabsState( root ) ).toEqual(
+			expected.map( ( is ) => [ String( is ), is ? 0 : -1 ] )
+		);
+	} );
+
+	test( 'opening it leaves the address, the focus and the scroll as they were', () => {
+		load( tabsHtml( asking( 2 ) ) );
+
+		expect( window.history.replaceState ).not.toHaveBeenCalled();
+		expect( window.location.hash ).toBe( '' );
+		expect( document.activeElement ).toBe( document.body );
+		expect(
+			window.HTMLElement.prototype.scrollIntoView
+		).not.toHaveBeenCalled();
+	} );
+
+	test.each( [
+		[ 'a tab', '#overview' ],
+		[ 'something inside one', '#inside-overview' ],
+	] )( 'an address that names %s wins', ( _, hash ) => {
+		const tabs = asking( 2 );
+		tabs[ 0 ][ 2 ] = '<h3 id="inside-overview">Inside</h3>';
+		load( tabsHtml( tabs ), { hash } );
+
+		expect( shown( roots()[ 0 ] ) ).toEqual( [ true, false, false ] );
+	} );
+
+	test( 'an address that names nothing here leaves it open', () => {
+		load( tabsHtml( asking( 1 ) ) + '<p id="below">Below</p>', {
+			hash: '#below',
+		} );
+
+		expect( shown( roots()[ 0 ] ) ).toEqual( [ false, true, false ] );
+	} );
+
+	test( 'an address changed on the open page to one with no tab changes nothing, as today', () => {
+		load( tabsHtml( asking( 1 ) ) );
+		tabsOf( roots()[ 0 ] )[ 2 ].click();
+		window.history.replaceState( null, '', '/page/' );
+		window.dispatchEvent( new window.HashChangeEvent( 'hashchange' ) );
+
+		expect( shown( roots()[ 0 ] ) ).toEqual( [ false, false, true ] );
+	} );
+
+	test( 'below the breakpoint it is the open section, and crossing keeps it, both ways', () => {
+		load( tabsHtml( asking( 1 ) ), { desktop: false } );
+		const [ root ] = roots();
+		const expanded = () =>
+			sectionsOf( root ).map( ( section ) =>
+				section
+					.querySelector( 'button' )
+					.getAttribute( 'aria-expanded' )
+			);
+
+		expect( shown( root ) ).toEqual( [ false, true, false ] );
+		expect( expanded() ).toEqual( [ 'false', 'true', 'false' ] );
+		resize( true );
+		expect( shown( root ) ).toEqual( [ false, true, false ] );
+		resize( false );
+		expect( expanded() ).toEqual( [ 'false', 'true', 'false' ] );
+	} );
+
+	describe( 'on a wide page whose list does not fit', () => {
+		let observers;
+		let place;
+
+		// Each tab is as wide as the list, one after another, once the place they are in is drawn.
+		function rectOf() {
+			const index = [ ...this.parentElement.children ].indexOf( this );
+			const isTab = this.matches( '[role="tab"]' );
+			const list = document.querySelector( '[role="tablist"]' );
+			const left = isTab ? index * place - ( list?.scrollLeft ?? 0 ) : 0;
+
+			return { left, right: left + place, width: place };
+		}
+
+		beforeEach( () => {
+			observers = [];
+			place = 0;
+			window.ResizeObserver = class {
+				constructor( callback ) {
+					observers.push( callback );
+				}
+				observe() {}
+			};
+			jest.spyOn(
+				window.HTMLElement.prototype,
+				'getBoundingClientRect'
+			).mockImplementation( rectOf );
+		} );
+
+		afterEach( () => {
+			jest.restoreAllMocks();
+			delete window.ResizeObserver;
+		} );
+
+		const open = () => {
+			place = 100;
+			observers.forEach( ( callback ) => callback() );
+
+			return document.querySelector( '[role="tablist"]' ).scrollLeft;
+		};
+
+		test( 'it is brought into view when its place opens, or a late font moves it', () => {
+			load( tabsHtml( asking( 2 ) ) );
+
+			expect( open() ).toBe( 200 );
+		} );
+
+		test( 'the one brought into view is the chosen one, once a person has chosen another', () => {
+			load( tabsHtml( asking( 2 ) ) );
+			document.querySelectorAll( '[role="tab"]' )[ 1 ].click();
+
+			expect( open() ).toBe( 100 );
+		} );
+
+		test( 'a list that a person has scrolled stays where they left it', () => {
+			load( tabsHtml( asking( 2 ) ) );
+			open();
+			const list = document.querySelector( '[role="tablist"]' );
+			Object.defineProperties( list, {
+				scrollWidth: { value: 300 },
+				clientWidth: { value: 100 },
+			} );
+			list.scrollLeft = 30;
+
+			expect( open() ).toBe( 30 );
+		} );
+
+		test( 'FR-047: with none set, nothing is watched', () => {
+			load( tabsHtml( THREE ) );
+
+			expect( observers ).toEqual( [] );
+		} );
+
+		test( 'below the breakpoint its list, which is not drawn, is left alone', () => {
+			load( tabsHtml( asking( 2 ) ), { desktop: false } );
+
+			expect( open() ).toBe( 0 );
+		} );
+	} );
+
+	test( 'tabs inside a panel answer for themselves: they do not open their holder, nor it them', () => {
+		const inner = ( ...asks ) =>
+			tabsHtml( [
+				[ 'Monthly', 'monthly', '', asks.includes( 0 ) ],
+				[ 'Yearly', 'yearly', '', asks.includes( 1 ) ],
+			] );
+		load(
+			tabsHtml( [
+				[ 'Overview', 'overview' ],
+				[ 'Pricing', 'pricing', inner( 1 ) ],
+			] )
+		);
+		expect( roots().map( shown ) ).toEqual( [
+			[ true, false ],
+			[ false, true ],
+		] );
+
+		load(
+			tabsHtml( [
+				[ 'Overview', 'overview' ],
+				[ 'Pricing', 'pricing', inner(), true ],
+			] )
+		);
+		expect( roots().map( shown ) ).toEqual( [
+			[ false, true ],
+			[ true, false ],
+		] );
 	} );
 } );
 

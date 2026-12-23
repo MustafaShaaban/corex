@@ -10,7 +10,8 @@
 	"textdomain": "corex",
 	"attributes": {
 		"label": { "type": "string", "default": "" },
-		"fragment": { "type": "string", "default": "" }
+		"fragment": { "type": "string", "default": "" },
+		"openByDefault": { "type": "boolean", "default": false }
 	},
 	"supports": {
 		"html": false,

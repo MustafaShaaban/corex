@@ -8,7 +8,8 @@
  * any other run of characters one hyphen, lower case where the script has case, so an Arabic label
  * gives an Arabic fragment. A fragment already printed in this request gets a number added (`-2`,
  * `-3`), so two tabs with the same label, in one block or two, differ. A tab with no label prints
- * nothing and takes no fragment.
+ * nothing and takes no fragment. A tab set to open when the page loads says so on its section (slice 11a;
+ * FR-045); one that is not prints the bytes it printed before the setting (FR-047).
  *
  * @package Corex\Tests\Unit\Ui
  */
@@ -110,6 +111,32 @@ it('FR-033: a number added never repeats a fragment printed before it', function
         ->and($fragments->claim('overview'))->toBe('overview')
         ->and($fragments->claim('overview'))->toBe('overview-3')
         ->and($fragments->claim('overview-2'))->toBe('overview-2-2');
+});
+
+it('FR-047: a tab not set to open when the page loads prints the bytes it printed before the setting', function (array $off) {
+    $html = (new TabRenderer(new TabFragments()))
+        ->render(['label' => 'Overview', 'fragment' => 'overview'] + $off, '<p>Intro.</p>', (object) []);
+
+    expect($html)->toBe(tabTestHtml('Overview', 'overview', '<p>Intro.</p>'));
+})->with([
+    'nothing set' => [[]],
+    'off, saved' => [['openByDefault' => false]],
+    'emptied' => [['openByDefault' => null]],
+]);
+
+it('FR-045: a tab set to open when the page loads says so on its section, and nothing is hidden or marked open', function () {
+    $html = (new TabRenderer(new TabFragments()))
+        ->render(['label' => 'Overview', 'fragment' => 'overview', 'openByDefault' => true], '<p>Intro.</p>', (object) []);
+
+    expect($html)->toBe(str_replace(
+        '<div class="corex-tabs__section">',
+        '<div class="corex-tabs__section" data-corex-tabs-open>',
+        tabTestHtml('Overview', 'overview', '<p>Intro.</p>'),
+    ));
+});
+
+it('FR-045: a tab with no label prints nothing, set to open or not', function () {
+    expect((new TabRenderer(new TabFragments()))->render(['label' => ' ', 'openByDefault' => true], '<p>A</p>', (object) []))->toBe('');
 });
 
 it('FR-061: the new markup holds no colour, size or inline style', function () {
