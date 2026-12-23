@@ -10,6 +10,8 @@ namespace Corex\Foundation;
 
 defined('ABSPATH') || exit;
 
+use Corex\Admin\Frame\FrameSignals;
+use Corex\Admin\Frame\NoFrameSignals;
 use Corex\Container\ContainerInterface;
 use Corex\Http\ClientAddress;
 use Corex\Http\EnvelopeResponder;
@@ -36,6 +38,8 @@ final class HttpServiceProvider extends ServiceProvider
         $this->container->singleton(ClientAddress::class, RemoteAddress::class);
         // No check on the add-ons' public forms until corex-captcha replaces it (spec 115).
         $this->container->singleton(FormChallenge::class, NoFormChallenge::class);
+        // The admin frame says nothing about the site until corex-config replaces it (spec 133).
+        $this->container->singleton(FrameSignals::class, NoFrameSignals::class);
     }
 
     public function boot(): void
@@ -118,6 +122,16 @@ final class HttpServiceProvider extends ServiceProvider
             $assets . '/js/corex-read-only.js',
             [],
             $this->assetVersion('js/corex-read-only.js'),
+            true,
+        );
+
+        // The skip link and the phone menu of the admin frame (spec 133). Registered only;
+        // CorexAdminAssets enqueues it on CoreX screens.
+        wp_register_script(
+            'corex-admin-frame',
+            $assets . '/js/corex-admin-frame.js',
+            [],
+            $this->assetVersion('js/corex-admin-frame.js'),
             true,
         );
     }

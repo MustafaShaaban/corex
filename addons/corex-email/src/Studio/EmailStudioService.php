@@ -352,9 +352,9 @@ final class EmailStudioService
     private function pathName(EmailDispatchMetadata $metadata): string
     {
         return $this->paths?->current() ?? match ($metadata->source) {
-            'test'   => __('Email Studio: test send', 'corex'),
-            'resend' => __('Email Studio: sent again', 'corex'),
-            default  => __('Email Studio: routed email', 'corex'),
+            'test'   => __('Email: test send', 'corex'),
+            'resend' => __('Email: sent again', 'corex'),
+            default  => __('Email: routed email', 'corex'),
         };
     }
 

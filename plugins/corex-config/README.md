@@ -126,7 +126,7 @@ operation. Every write first returns an exact, actor-bound five-minute preview a
 scope can be the current query, selected rows, or all accessible rows; columns are explicit and personal-data fields
 require acknowledgement.
 
-**Corex → Data Models** uses the same capability catalog for schema inspection and records, plus CSV upload/mapping/
+**CoreX → Data** uses the same capability catalog for schema inspection and records, plus CSV upload/mapping/
 dry-run/commit, rejection reports, export history/downloads, and provider-declared migration apply/rollback. Imports
 write only accepted rows from the confirmed checksum. Migration previews show the exact plan and create a provider
 snapshot before queueing. Unsupported actions are omitted rather than presented as dead controls.
@@ -156,9 +156,9 @@ Each managed table becomes a `TableDataSource` (key `table-<name>`). The `$wpdb`
 **bounded** (`LIMIT/OFFSET`); the row/column shaping is the pure, unit-tested `TableDataSource`. It is **opt-in**:
 Corex never enumerates arbitrary database tables.
 
-## Submissions Inbox (Corex → Submissions)
+## Inbox (CoreX → Inbox)
 
-The Submissions Inbox is the operational workspace over persisted flow responses. It provides permission-scoped
+The Inbox is the operational workspace over persisted flow responses. It provides permission-scoped
 search, flow/status/owner/date filters, marked-test visibility, page selection, unread state, ownership, and the six
 workflow statuses: New, In Progress, Replied, Closed, Spam, and Archived. Opening a row shows submitted values, hidden
 and UTM metadata, consent and flow-version snapshots, spam/retention/export state, internal notes, related email
@@ -183,24 +183,24 @@ and stays due. A submission is due while it
 is older than the window and has not been anonymized; a run takes at most 500 due submissions, oldest first, and skips
 those its operation has nothing left to do for — an anonymized one for every operation, an archived one for Archive.
 
-## Email Studio (Corex → Email Studio)
+## Email (CoreX → Email)
 
-The Email Studio is gated on the optional CoreX Email add-on. When active, its REST-backed React client provides
+The Email screen, Email Studio, is gated on the optional CoreX Email add-on. When active, its REST-backed React client provides
 **Overview / Templates / Layouts / Partials / Variables / Routing / Preview / Plain text / Test send / Delivery logs / Health**.
 It creates editable templates, saves immutable draft revisions, activates a selected revision, revises layouts
 and partials, binds triggers with recipient and optional reply-to rules, renders desktop/mobile/RTL sample previews,
 captures or delivers tests according to the environment policy, and shows persisted captures and typed delivery
 attempts with retry lineage.
 
-All reads require `manage_options`; mutations additionally require the REST nonce localized into the screen. HTML
+All reads require the ability "Manage email" (`corex_manage_email`); mutations additionally require the REST nonce localized into the screen. HTML
 variables are escaped, unsafe executable content and injected headers are rejected, preview iframes are sandboxed,
 and styles use the shared CoreX admin tokens with logical properties. Development never reaches a live transport;
 Production requires the matching configured provider plus deliberate live activation. When CoreX Email is inactive,
 the screen shows a direct Add-ons activation path and does not instantiate add-on services.
 
-## Blog Pro (Corex → Blog Pro)
+## Blog (CoreX → Blog)
 
-Blog Pro is a functional workspace over **native WordPress posts**. Its REST-backed React client renders
+The Blog screen, Blog Pro, is a functional workspace over **native WordPress posts**. Its REST-backed React client renders
 **Analytics / Native posts / Editorial workflow / Moderation queue / Authors / Sharing** from live state, with
 no invented figures. Analytics are **first-party and consent-aware**: visitor identity is hashed (no raw IP or user
 agent stored) and reading events are retained for 180 days. The editorial workflow maps explicit states
@@ -212,9 +212,9 @@ The native front end ships complete templates in `theme/`: `single.html` renders
 related-posts query; `index.html` and `archive.html` render a responsive post grid with excerpts, a no-results
 state, and pagination. The sharing and newsletter blocks require the CoreX Email and CoreX Newsletter add-ons.
 
-## Insights screen (Corex → Insights)
+## Performance (CoreX → Performance)
 
-A **Corex → Insights** screen shows the designed widget set. Two are **runnable result cards** —
+The **CoreX → Performance** screen shows the designed widget set. Two are **runnable result cards**:
 **Performance** (Google PageSpeed Insights / Lighthouse) and **Readiness** (the site's agent-readiness: HTTPS, an
 `llms.txt`, a sitemap, agent-permitting robots, exposed MCP abilities) — each with a **Run check** button; every
 result is **scored, graded (A–F), cached, and history-kept**. Below them, five **informational widgets** render

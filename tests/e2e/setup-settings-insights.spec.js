@@ -13,8 +13,8 @@ test( 'Insights renders the full designed widget set from real state', async ( {
 	const errors = collectConsoleErrors( page );
 	await page.goto( '/wp-admin/admin.php?page=corex-insights' );
 	await expect(
-		// Titled "Insights" since spec 118 (US-INS-02).
-		page.getByRole( 'heading', { name: 'Insights', exact: true } )
+		// The screen is called Performance since spec 133 (FR-017).
+		page.getByRole( 'heading', { name: 'Performance', level: 1 } )
 	).toBeVisible();
 
 	// Two runnable providers (run-cards) + the five informational widgets.
@@ -104,7 +104,7 @@ test( 'Setup Wizard walks the nine-step flow with real kit and demo levels', asy
 	const errors = collectConsoleErrors( page );
 	await page.goto( '/wp-admin/admin.php?page=corex-setup' );
 	await expect(
-		page.getByRole( 'heading', { name: 'CoreX Setup Wizard' } )
+		page.getByRole( 'heading', { name: 'Setup', level: 1 } )
 	).toBeVisible();
 
 	// The nine-step stepper mounted (JS took over from the server fallback).

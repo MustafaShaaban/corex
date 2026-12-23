@@ -31,18 +31,18 @@ namespaces: `app`, `query`, `security`, `theme`, `features`, `updates`.
 
 ## The settings UI
 
-`corex-config` registers a top-level **Corex** admin menu with a server-rendered settings
+`corex-config` registers a top-level **CoreX** admin menu with a server-rendered settings
 screen (brand / mail / forms / captcha). It persists each field to the `corex_*` option
 the Config option layer reads — so a saved setting flows into the framework with no extra
 wiring.
 
-Two companion screens sit under the same **Corex** menu (all share the `AdminGuard`
+Two companion screens sit under the same **CoreX** menu (all share the `AdminGuard`
 capability + nonce check):
 
 - **Add-ons** — enable/disable each Corex add-on (its plugin **and** its feature flag,
   together), dependency-aware (it refuses a toggle that would break a dependency, e.g.
   disabling `corex-ui` while a kit needs it).
-- **Setup Wizard** — pick a starter kit and apply it: it enables the kit’s flags, activates its modules,
+- **Setup** — pick a starter kit and apply it: it enables the kit’s flags, activates its modules,
   and **creates the kit’s pages** (a composed front page + About/Contact, etc.) idempotently. The seeded
   pages are tracked so `wp corex reset` removes exactly them.
 - **Data** — a DataViews table of your form **submissions** (and any registered Corex custom-table source),
@@ -50,8 +50,8 @@ capability + nonce check):
   appear automatically**: mark a Corex-managed table *managed* (register a `ManagedTable` with the
   `ManagedTables` registry) and it shows up here like a post-type list — no admin code, opt-in, with prepared +
   bounded queries (spec 038).
-- **Insights** — performance (PageSpeed/Lighthouse) + agent-readiness cards with a Run button (see
-  [Insights](./insights.md)).
+- **Performance** — performance (PageSpeed/Lighthouse) + agent-readiness cards with a Run button (see
+  [Performance](./insights.md)).
 
 ## Feature flags
 
@@ -96,6 +96,6 @@ cannot be reached. The site key is checked when the widget loads for a visitor. 
 saved the button is not offered, and the field says what is needed. The secret is used only in the
 outbound probe and **never** appears in a response or on screen.
 
-Insights similarly has a per-provider **Run check** button. A PageSpeed run that could not complete
+The Performance screen similarly has a per-provider **Run check** button. A PageSpeed run that could not complete
 (a local address, a quota, a refused key, no answer) says **Could not run** with the reason and a
 **Retry** button, and has no score or grade.

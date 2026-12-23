@@ -89,7 +89,7 @@ final class LoginLockoutNotificationProducer implements NotificationProducer
                 'notifications.security.lockout.action',
                 add_query_arg(['page' => 'corex-operations-security'], admin_url('admin.php')),
                 CorexAbility::MANAGE_OPERATIONS,
-                __('Review in Operations & Security', 'corex'),
+                __('Review in Security & mode', 'corex'),
             ),
         );
     }

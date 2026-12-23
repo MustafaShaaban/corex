@@ -231,7 +231,7 @@ final class EmailTemplateRepository
     {
         $record = $this->store->find($id);
         if ($record === null || $record['type'] !== $type) {
-            throw new DomainException(__('Email Studio record was not found.', 'corex'));
+            throw new DomainException(__('The email record was not found.', 'corex'));
         }
 
         return $record;

@@ -57,7 +57,7 @@ Each profile records its package shape, build commands, dependencies, secrets, a
 | [`aws-ec2-rds.md`](./aws-ec2-rds.md) | AWS EC2 + RDS (manual) | ✅ D5 |
 | [`cpanel-shared-hosting.md`](./cpanel-shared-hosting.md) | cPanel shared hosting (no-symlink strategy) | ✅ D6 |
 | [`first-installation-by-hand.md`](./first-installation-by-hand.md) | A host with no command line: the one installation done by hand | ✅ spec 107 |
-| [`releases-from-the-admin.md`](./releases-from-the-admin.md) | A host with no command line: every release after it, from CoreX → Releases | ✅ spec 107 |
+| [`releases-from-the-admin.md`](./releases-from-the-admin.md) | A host with no command line: every release after it, from CoreX → Updates | ✅ spec 107 |
 | [`releases-from-your-machine.md`](./releases-from-your-machine.md) | The same releases in one command on your machine (`npm run release:push`), signed in with an Application Password | ✅ spec 123 |
 | [`ci-cd.md`](./ci-cd.md) | CI/CD wiring per target | ✅ D6 |
 | [`secrets-backups-zero-downtime.md`](./secrets-backups-zero-downtime.md) | Cross-cutting operations | ✅ D6 |

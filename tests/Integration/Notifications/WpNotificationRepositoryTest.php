@@ -22,6 +22,7 @@ use Corex\Config\Notifications\NotificationUserStateTable;
 use Corex\Config\Notifications\WpNotificationRepository;
 use Corex\Database\Schema\Migrator;
 use Corex\Notifications\Notification;
+use Corex\Notifications\NotificationAction;
 use Corex\Notifications\NotificationCategory;
 use Corex\Notifications\NotificationQuery;
 use Corex\Notifications\NotificationRecipient;
@@ -55,8 +56,12 @@ afterEach(function () {
     NotificationRows::forgetPrefixed(REPOSITORY_TEST_DEDUP);
 });
 
-function makeNotification(NotificationRecipient $recipient, string $key = 'contact', bool $isCondition = false): Notification
-{
+function makeNotification(
+    NotificationRecipient $recipient,
+    string $key = 'contact',
+    bool $isCondition = false,
+    ?NotificationAction $action = null,
+): Notification {
     return Notification::create(
         type: 'submission.new',
         category: NotificationCategory::SUBMISSIONS,
@@ -68,6 +73,7 @@ function makeNotification(NotificationRecipient $recipient, string $key = 'conta
         dedupKey: REPOSITORY_TEST_DEDUP . $key,
         recipient: $recipient,
         occurredAt: new DateTimeImmutable('now'),
+        action: $action,
         isCondition: $isCondition,
     );
 }
@@ -89,6 +95,19 @@ it('merges a repeat by dedup key into one record with an incremented count', fun
     expect($second->occurrences)->toBe(2);
     // Only one row exists for that dedup key.
     expect(NotificationRows::countPrefixed(REPOSITORY_TEST_DEDUP . 'contact'))->toBe(1);
+});
+
+// A form has one row for good, so a button kept from the first event would name a screen by its old name.
+it('gives an event that happens again the button it has now', function () {
+    $mine = NotificationRecipient::forUser($this->actor);
+    foreach (['Open the Submission Inbox', 'Open the Inbox'] as $label) {
+        $stored = $this->repo->upsertByDedupKey(makeNotification(
+            $mine,
+            action: NotificationAction::to('notifications.open', 'https://example.test/', label: $label),
+        ));
+    }
+
+    expect($this->repo->findForActor((int) $stored->id, $this->actor, $this->allow)['action']['label'])->toBe('Open the Inbox');
 });
 
 it('returns a user-targeted notification to that user only, never to others', function () {

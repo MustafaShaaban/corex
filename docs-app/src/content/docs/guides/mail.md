@@ -48,7 +48,7 @@ Delivery is **best-effort and never throws** — failures are logged, not fatal.
 - **Log** — each send is recorded to the `corex_email_log` CPT.
 - **Conversation** — an email sent by Email Studio, or through `Corex\Mail\Mailer`, leaves
   under a `Message-ID` CoreX chose (`Corex\Mail\MessageId`), on a site whose address has a
-  host name to make one of. A reply from the Submissions inbox can name the email it answers
+  host name to make one of. A reply from the Inbox can name the email it answers
   (`In-Reply-To`, `References`), which is what a mail program reads to show it under that one.
 
 ## A finished message with its own plain text
@@ -73,7 +73,7 @@ $mailer->send(new MailRequest(
 `plainText` is optional and the last argument, so a request built without it is sent as it
 always was: CoreX adds no text part of its own to a finished message. An empty value, or one of
 spaces only, counts as none. It is kept through the mail queue, and on a development or staging
-site the captured email keeps it: **Email Studio → Delivery logs → Show the email** shows both.
+site the captured email keeps it: **Email → Delivery logs → Show the email** shows both.
 
 ## Emails an owner designs, sent by your code
 
@@ -99,7 +99,7 @@ activity log records it.
 
 ## Replies that continue your own confirmation
 
-The Submissions inbox offers to send a reply "in the conversation they already have" when
+The Inbox offers to send a reply "in the conversation they already have" when
 CoreX has a record of an email it sent that person for that submission. A flow's own
 confirmation is recorded by the flow. A site that sends its confirmation itself tells CoreX
 so, where it sends it:
@@ -162,7 +162,7 @@ What this cannot promise:
 
 ## Inspect email state in wp-admin
 
-**Corex → Email Studio** is available when the CoreX Email add-on is active. A template's **Preview** is drawn by
+**CoreX → Email** is available when the CoreX Email add-on is active. A template's **Preview** is drawn by
 the server, by the code that sends it, from the draft being edited: its layout, partials and the frame, with a
 sample value for every variable, shown at 600 and 375 pixels and right to left. **Plain text** shows the
 plain-text version that is sent. **Test send** sends exactly that email to one address, with "[Test]" before its
@@ -183,7 +183,7 @@ version** puts one back as CoreX ships it, as a new version.
 ## The sender of a reply
 
 `mail.reply.from_name`, `mail.reply.from_address` and `mail.reply.reply_to` name who a reply from
-the Submissions inbox is from and where an answer to it goes. Each falls back to its general
+the Inbox is from and where an answer to it goes. Each falls back to its general
 counterpart (`mail.from.name`, `mail.from.address`, `mail.reply_to`). They are set under
 **CoreX → Settings → Mail**, or as any config value is. No other email reads them.
 

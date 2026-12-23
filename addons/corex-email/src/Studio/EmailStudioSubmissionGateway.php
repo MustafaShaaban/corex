@@ -76,8 +76,8 @@ final readonly class EmailStudioSubmissionGateway implements RecipientAwareSubmi
             DeliveryPolicy::NO_PROVIDER => __('Replies are not being delivered: no delivery provider is chosen in CoreX → Settings → Mail.', 'corex'),
             DeliveryPolicy::LIVE_OFF => __('Replies are not being delivered: live delivery is switched off in CoreX → Settings → Mail.', 'corex'),
             DeliveryPolicy::UNKNOWN_ENVIRONMENT => __('Replies are not being delivered: this site does not say whether it is a production, staging or development site, so its email is held back.', 'corex'),
-            DeliveryPolicy::DEVELOPMENT => __('This is a development site. A reply is kept in Email Studio and is not delivered to the person who wrote.', 'corex'),
-            DeliveryPolicy::STAGING_CAPTURE => __('This is a staging site with live delivery off. A reply is kept in Email Studio and is not delivered to the person who wrote.', 'corex'),
+            DeliveryPolicy::DEVELOPMENT => __('This is a development site. A reply is kept on the Email screen and is not delivered to the person who wrote.', 'corex'),
+            DeliveryPolicy::STAGING_CAPTURE => __('This is a staging site with live delivery off. A reply is kept on the Email screen and is not delivered to the person who wrote.', 'corex'),
             default => '',
         };
     }

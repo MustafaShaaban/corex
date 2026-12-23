@@ -685,7 +685,7 @@
 			`<p><a class="button" href="${ escape(
 				sectionUrl( 'corex-operations-security' )
 			) }&amp;tab=environment">${ escape(
-				__( 'Open Operations & Security', 'corex' )
+				__( 'Open Security & mode', 'corex' )
 			) }</a></p>`
 		);
 	}

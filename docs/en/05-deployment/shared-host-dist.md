@@ -247,7 +247,7 @@ are there as soon as the upload is complete and the plugins are active.
 > **On a host with no command line, do not upload over the running site.** Extracting or
 > copying a package over the release before it adds and overwrites and removes nothing, so
 > files the new release no longer ships stay on the site. Build with `--zip` and install the
-> package from **CoreX → Releases**, which replaces each folder whole, runs the database step
+> package from **CoreX → Updates**, which replaces each folder whole, runs the database step
 > and keeps the previous release: [Releases from the admin](./releases-from-the-admin.md). The
 > list below is for a host that is deployed to by a pipeline or over SFTP.
 
@@ -262,7 +262,7 @@ are there as soon as the upload is complete and the plugins are active.
 
 ## Rollback checklist
 
-A release installed from **CoreX → Releases** is left from the same screen, or through its
+A release installed from **CoreX → Updates** is left from the same screen, or through its
 recovery link: [the way back](./releases-from-the-admin.md#the-way-back). Otherwise:
 
 1. Re-deploy the previous release's `dist/` artifact (excluding runtime files).

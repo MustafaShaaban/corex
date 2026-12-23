@@ -17,7 +17,7 @@ use Corex\Access\CorexAbility;
  * for the post or comment in question, and never more. The screen and every route ask this one
  * class, so a control is hidden exactly when the route would refuse it (DECISIONS #159).
  *
- * - Blog Pro opens for the holders of "Manage Blog Pro" (spec 117; site administrators hold it), and
+ * - Blog Pro opens for the holders of "Manage the blog" (spec 117; site administrators hold it), and
  *   for each post and comment WordPress's own permission still decides what they may do with it.
  * - A post's figures, share controls and held comments, and moving it between editorial states,
  *   need permission to edit that post; moving it to Published or Scheduled also needs permission

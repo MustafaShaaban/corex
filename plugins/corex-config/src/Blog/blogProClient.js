@@ -46,7 +46,7 @@ export async function blogRequest( config, path, options = {} ) {
 	if ( ! response.ok || envelope?.ok === false ) {
 		throw new Error(
 			envelope?.message ||
-				__( 'CoreX could not reach Blog Pro.', 'corex' )
+				__( 'CoreX could not load the Blog screen.', 'corex' )
 		);
 	}
 

@@ -136,6 +136,11 @@ body.corex-admin-screen {
 	   sized by eye. */
 	--corex-admin-touch-target: 2.75rem;
 	--corex-admin-content-max: 82.5rem;
+
+	/* The frame of every screen (spec 133): the rail's width and the top bar's
+	   height. */
+	--corex-admin-rail-size: 14.5rem;
+	--corex-admin-bar-size: 3.75rem;
 	--corex-admin-measure: 68ch;
 	--corex-admin-page-min-height: calc(100vh - 7rem);
 	--corex-admin-login-inline-size: min(25rem, calc(100% - 2rem));

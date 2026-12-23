@@ -12,6 +12,7 @@ defined('ABSPATH') || exit;
 
 use Corex\Access\CorexAbility;
 use Corex\Admin\AdminPage;
+use Corex\Admin\Frame\ScreenList;
 use Corex\Config\AdminUi\ScreenAsset;
 
 /**
@@ -50,8 +51,8 @@ final class ReleasesScreen
 
         $this->hook = (string) add_submenu_page(
             'corex-settings',
-            __('CoreX Releases', 'corex'),
-            __('Releases', 'corex'),
+            ScreenList::titleOf('releases'),
+            ScreenList::titleOf('releases'),
             CorexAbility::MANAGE_RELEASES,
             self::SLUG,
             [$this, 'render'],
@@ -69,7 +70,7 @@ final class ReleasesScreen
 
         echo $this->page->open(
             'releases',
-            __('Releases', 'corex'),
+            ScreenList::titleOf('releases'),
             __('See which release this site is running, and give it a new one.', 'corex'),
         ) . '<div id="corex-releases-app" class="corex-releases"></div>' . $this->page->close();
     }

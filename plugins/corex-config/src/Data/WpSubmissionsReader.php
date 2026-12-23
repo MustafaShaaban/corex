@@ -14,6 +14,7 @@ use Corex\Config\Submissions\SubmissionAccessScope;
 use Corex\Config\Submissions\SubmissionExportSource;
 use Corex\Config\Submissions\SubmissionInboxQuery;
 use Corex\Config\Submissions\SubmissionWorkflowStore;
+use Corex\Config\Submissions\UnreadSubmissions;
 use Corex\Config\Retention\AnonymizedMeta;
 use Corex\Config\Retention\SubmissionRetentionStore;
 use DomainException;
@@ -24,7 +25,7 @@ use WP_Query;
  * (newest first, paginated) and reads their `corex_form_slug` + `corex_field_*` meta. The
  * row-shaping lives in SubmissionsSource; this is the only class here that touches WP_Query.
  */
-final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflowStore, SubmissionExportSource, SubmissionRetentionStore
+final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflowStore, SubmissionExportSource, SubmissionRetentionStore, UnreadSubmissions
 {
     /**
      * The answers a row reads the sender from when the submission holds no projection of them:
@@ -34,12 +35,18 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
     private const NAME_ANSWERS = ['name', 'full_name', 'first_name'];
     private const EMAIL_ANSWERS = ['email', 'email_address'];
 
+    /** A submission somebody sent: a form defined in code writes no field that says so. */
+    private const NOT_A_TEST = ['corex_is_test' => ['0']];
+
+    /** Marking a submission unread empties the field; one never opened has none. */
+    private const NOT_READ = ['corex_read_at' => ['']];
+
     /**
      * @return list<array{id:int,date:string,form:string,fields:array<string,mixed>}>
      */
     public function page(int $page, int $perPage): array
     {
-        $query = new WP_Query([
+        $query = $this->found([
             'post_type'      => 'corex_submission',
             'post_status'    => 'private',
             'posts_per_page' => min(max($perPage, 1), 100),
@@ -47,8 +54,7 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
             'orderby'        => 'date',
             'order'          => 'DESC',
             'no_found_rows'  => false,
-            'meta_query'     => $this->nonTestClause(),
-        ]);
+        ], $this->noOtherValue(self::NOT_A_TEST));
 
         $rows = [];
         foreach ($query->posts as $post) {
@@ -73,13 +79,12 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
 
     public function total(): int
     {
-        $query = new WP_Query([
+        $query = $this->found([
             'post_type'      => 'corex_submission',
             'post_status'    => 'private',
             'posts_per_page' => 1,
             'fields'         => 'ids',
-            'meta_query'     => $this->nonTestClause(),
-        ]);
+        ], $this->noOtherValue(self::NOT_A_TEST));
 
         return (int) $query->found_posts;
     }
@@ -146,7 +151,7 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
      */
     public function query(DataQuery $query): array
     {
-        $found = new WP_Query($this->args($query, false));
+        $found = $this->found($this->args($query, false), $this->noOtherValue(self::NOT_A_TEST));
 
         $rows = [];
         foreach (self::thePostsOf($found) as $post) {
@@ -177,7 +182,7 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
         $args['fields']         = 'ids';
         $args['posts_per_page'] = 1;
 
-        return (int) (new WP_Query($args))->found_posts;
+        return (int) $this->found($args, $this->noOtherValue(self::NOT_A_TEST))->found_posts;
     }
 
     /**
@@ -199,7 +204,7 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
      */
     public function fieldKeys(int $sample): array
     {
-        $query = new WP_Query([
+        $query = $this->found([
             'post_type'      => 'corex_submission',
             'post_status'    => 'private',
             'posts_per_page' => min(max($sample, 1), 100),
@@ -207,8 +212,7 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
             'order'          => 'DESC',
             'fields'         => 'ids',
             'no_found_rows'  => true,
-            'meta_query'     => $this->nonTestClause(),
-        ]);
+        ], $this->noOtherValue(self::NOT_A_TEST));
 
         // One query for every sampled submission's meta, where reading each in turn was one query
         // each. A query for ids alone does not load meta, and an export asks for these keys with
@@ -261,7 +265,10 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
 
     public function queryInbox(SubmissionInboxQuery $query, SubmissionAccessScope $scope): array
     {
-        $found = new WP_Query($this->inboxArgs($query, $scope));
+        $found = $this->found($this->inboxArgs($query), [
+            ...$this->noOtherValue($this->inboxFields($query)),
+            ...$this->scopeConditions($scope),
+        ]);
 
         return [
             'items' => array_map(
@@ -270,6 +277,21 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
             ),
             'total' => (int) $found->found_posts,
         ];
+    }
+
+    /**
+     * The total {@see queryInbox()} gives for unread submissions, without reading one of them.
+     */
+    public function countUnread(SubmissionAccessScope $scope): int
+    {
+        global $wpdb;
+
+        return (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->posts} WHERE " . implode(' AND ', [
+            "post_type = 'corex_submission'",
+            "post_status = 'private'",
+            ...$this->noOtherValue(self::NOT_A_TEST + self::NOT_READ),
+            ...$this->scopeConditions($scope),
+        ]));
     }
 
     public function findInbox(int $id, SubmissionAccessScope $scope): ?array
@@ -380,10 +402,9 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
             'orderby'        => 'date',
             'order'          => $query->sortColumn === 'date' && $query->sortDir === 'asc' ? 'ASC' : 'DESC',
             'no_found_rows'  => false,
-            'meta_query'     => $this->nonTestClause(),
         ];
 
-        $metaQuery = ['relation' => 'AND', $this->nonTestClause()];
+        $metaQuery = ['relation' => 'AND'];
         if ($query->search !== '') {
             $metaQuery[] = $this->searchClause($query->search);
         }
@@ -396,17 +417,79 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
         return $args;
     }
 
-    /** @return array<string,mixed> */
-    private function nonTestClause(): array
+    /**
+     * The submissions these arguments find, among those that meet every condition given.
+     *
+     * What a submission does not hold, and who it was given to, are conditions of our own and not a
+     * `meta_query`. WordPress writes "absent, or this value", and a choice between owners, as joins of
+     * a submission with every one of its fields. Two or three such joins multiply: with 500
+     * submissions the open ones were not counted in twelve seconds. These are looked up by key.
+     *
+     * @param array<string,mixed> $args
+     * @param list<string>        $conditions prepared SQL conditions on the posts table
+     */
+    private function found(array $args, array $conditions): WP_Query
     {
-        return ['relation' => 'OR',
-            ['key' => 'corex_is_test', 'compare' => 'NOT EXISTS'],
-            ['key' => 'corex_is_test', 'value' => '0', 'compare' => '='],
-        ];
+        $query = new WP_Query();
+        $where = static fn (string $sql, WP_Query $running): string => $running === $query && $conditions !== []
+            ? $sql . ' AND ' . implode(' AND ', $conditions)
+            : $sql;
+
+        add_filter('posts_where', $where, 10, 2);
+        try {
+            $query->query($args);
+        } finally {
+            remove_filter('posts_where', $where);
+        }
+
+        return $query;
+    }
+
+    /**
+     * That each field is absent or holds one of the values given: no other value is there.
+     *
+     * @param array<string,list<string>> $fields
+     *
+     * @return list<string> prepared SQL conditions on the posts table
+     */
+    private function noOtherValue(array $fields): array
+    {
+        global $wpdb;
+
+        $conditions = [];
+        foreach ($fields as $key => $values) {
+            $conditions[] = $wpdb->prepare(
+                "NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} other WHERE other.post_id = {$wpdb->posts}.ID"
+                . ' AND other.meta_key = %s AND other.meta_value NOT IN (' . implode(', ', array_fill(0, count($values), '%s')) . '))',
+                $key,
+                ...$values,
+            );
+        }
+
+        return $conditions;
+    }
+
+    /**
+     * The fields a query leaves out submissions by, whether they are absent or hold a value.
+     *
+     * @return array<string,list<string>>
+     */
+    private function inboxFields(SubmissionInboxQuery $query): array
+    {
+        $statuses = match ($query->status) {
+            SubmissionInboxQuery::OPEN => SubmissionInboxQuery::OPEN_STATUSES,
+            'new' => ['new'],
+            default => [],
+        };
+
+        return ($query->includeTest ? [] : self::NOT_A_TEST)
+            + ($query->unread ? self::NOT_READ : [])
+            // A submission nobody has worked on has no status, and is new.
+            + ($statuses === [] ? [] : ['corex_submission_status' => $statuses]);
     }
 
     /** @return array<string,mixed> */
-    private function inboxArgs(SubmissionInboxQuery $query, SubmissionAccessScope $scope): array
+    private function inboxArgs(SubmissionInboxQuery $query): array
     {
         $args = [
             'post_type' => 'corex_submission',
@@ -416,7 +499,7 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
             'orderby' => 'date',
             'order' => 'DESC',
             'no_found_rows' => false,
-            'meta_query' => $this->inboxMetaQuery($query, $scope),
+            'meta_query' => $this->inboxMetaQuery($query),
         ];
 
         $dateQuery = [];
@@ -436,16 +519,10 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
     }
 
     /** @return array<string,mixed> */
-    private function inboxMetaQuery(SubmissionInboxQuery $query, SubmissionAccessScope $scope): array
+    private function inboxMetaQuery(SubmissionInboxQuery $query): array
     {
         $clauses = ['relation' => 'AND'];
 
-        if (! $query->includeTest) {
-            $clauses[] = ['relation' => 'OR',
-                ['key' => 'corex_is_test', 'compare' => 'NOT EXISTS'],
-                ['key' => 'corex_is_test', 'value' => '0', 'compare' => '='],
-            ];
-        }
         if ($query->flowId > 0) {
             $clauses[] = ['key' => 'corex_flow_id', 'value' => $query->flowId, 'compare' => '=', 'type' => 'NUMERIC'];
         }
@@ -454,17 +531,9 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
         if ($query->formSlug !== '') {
             $clauses[] = ['key' => 'corex_form_slug', 'value' => $query->formSlug, 'compare' => '='];
         }
-        if ($query->status !== '') {
-            $clauses[] = $query->status === SubmissionInboxQuery::OPEN
-                ? ['relation' => 'OR', ...array_map($this->statusClause(...), SubmissionInboxQuery::OPEN_STATUSES)]
-                : $this->statusClause($query->status);
-        }
-        if ($query->unread) {
-            // Marking a submission unread empties the field; one never opened has none.
-            $clauses[] = ['relation' => 'OR',
-                ['key' => 'corex_read_at', 'compare' => 'NOT EXISTS'],
-                ['key' => 'corex_read_at', 'value' => '', 'compare' => '='],
-            ];
+        // The statuses a submission may have without holding one are in {@see inboxFields()}.
+        if (! in_array($query->status, ['', 'new', SubmissionInboxQuery::OPEN], true)) {
+            $clauses[] = ['key' => 'corex_submission_status', 'value' => $query->status, 'compare' => '='];
         }
         if ($query->owner !== '') {
             [$ownerType, $ownerKey] = explode(':', $query->owner, 2);
@@ -473,24 +542,7 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
         if ($query->search !== '') {
             $clauses[] = $this->searchClause($query->search);
         }
-        if (! $scope->manageAll) {
-            $clauses[] = $this->scopeClause($scope);
-        }
-
         return $clauses;
-    }
-
-    /** @return array<string,mixed> */
-    private function statusClause(string $status): array
-    {
-        if ($status !== 'new') {
-            return ['key' => 'corex_submission_status', 'value' => $status, 'compare' => '='];
-        }
-
-        return ['relation' => 'OR',
-            ['key' => 'corex_submission_status', 'compare' => 'NOT EXISTS'],
-            ['key' => 'corex_submission_status', 'value' => 'new', 'compare' => '='],
-        ];
     }
 
     /** @return array<string,mixed> */
@@ -526,25 +578,33 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
         )];
     }
 
-    /** @return array<string,mixed> */
-    private function scopeClause(SubmissionAccessScope $scope): array
+    /**
+     * That this person may see the submission: it was given to them, to a team of theirs or to a role
+     * they hold.
+     *
+     * @return list<string> prepared SQL conditions on the posts table, none for who manages them all
+     */
+    private function scopeConditions(SubmissionAccessScope $scope): array
     {
-        $allowed = ['relation' => 'OR', $this->ownerClause('user', (string) $scope->actorId)];
-        foreach ($scope->teamKeys as $key) {
-            $allowed[] = $this->ownerClause('team', $key);
-        }
-        foreach ($scope->roleKeys as $key) {
-            $allowed[] = $this->ownerClause('role', $key);
-        }
-        if (! $scope->flowsOnly) {
-            return $allowed;
+        global $wpdb;
+
+        if ($scope->manageAll) {
+            return [];
         }
 
-        // An assigned-only inbox holds flow submissions only (spec 122, FR-013).
-        return ['relation' => 'AND',
-            ['key' => 'corex_flow_id', 'value' => 0, 'compare' => '>', 'type' => 'UNSIGNED'],
-            $allowed,
+        $conditions = [
+            "EXISTS (SELECT 1 FROM {$wpdb->postmeta} type"
+            . " INNER JOIN {$wpdb->postmeta} owner ON owner.post_id = type.post_id AND owner.meta_key = 'corex_owner_key'"
+            . " WHERE type.post_id = {$wpdb->posts}.ID AND type.meta_key = 'corex_owner_type'"
+            . ' AND (' . implode(' OR ', $this->ownerConditions($scope)) . '))',
         ];
+        if ($scope->flowsOnly) {
+            // An assigned-only inbox holds flow submissions only (spec 122, FR-013).
+            $conditions[] = "EXISTS (SELECT 1 FROM {$wpdb->postmeta} flow WHERE flow.post_id = {$wpdb->posts}.ID"
+                . " AND flow.meta_key = 'corex_flow_id' AND CAST(flow.meta_value AS UNSIGNED) > 0)";
+        }
+
+        return $conditions;
     }
 
     /**
@@ -577,8 +637,8 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
     }
 
     /**
-     * The scope's owners as prepared SQL conditions on the `type` and `owner` meta joins: the
-     * same user, team and role matches as {@see scopeClause()}.
+     * The scope's owners, a user, their teams and their roles, as prepared SQL conditions on the
+     * `type` and `owner` joins of the meta table.
      *
      * @return list<string>
      */

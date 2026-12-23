@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace Corex\Config\Insights;
 
 use Corex\Admin\AdminPage;
+use Corex\Admin\Frame\ScreenList;
 use Corex\Config\Access\ScreenAccess;
 use Corex\Config\AdminUi\ScreenAsset;
 use Corex\Security\Admin\AdminGuard;
@@ -43,8 +44,8 @@ final class InsightsScreen
     {
         $this->hook = (string) add_submenu_page(
             'corex-settings',
-            __('CoreX Insights', 'corex'),
-            __('Insights', 'corex'),
+            ScreenList::titleOf('insights'),
+            ScreenList::titleOf('insights'),
             $this->access->menuCapability('corex-insights'),
             'corex-insights',
             [$this, 'render'],
@@ -62,7 +63,7 @@ final class InsightsScreen
 
         echo $this->page->open(
             'insights',
-            __('Insights', 'corex'),
+            ScreenList::titleOf('insights'),
             __('Run performance and release-readiness checks. Environment-gated results remain explicitly gated.', 'corex'),
             readOnly: $this->access->readOnly('corex-insights'),
         ) . '<div id="corex-insights-app" class="corex-insights"></div>' . $this->page->close();

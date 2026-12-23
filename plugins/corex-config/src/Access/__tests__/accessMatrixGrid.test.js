@@ -44,7 +44,7 @@ const matrix = {
 		},
 		{
 			key: 'corex_manage_email',
-			label: 'Manage Email Studio',
+			label: 'Manage email',
 			description: 'Configure, test, and inspect CoreX email.',
 			group: 'email-studio',
 			groupLabel: 'Email Studio',
@@ -103,7 +103,7 @@ it( 'opens on a grid of abilities by area and roles, each cell in words', () => 
 	const areas = [
 		...container.querySelectorAll( '.corex-access__grid-area th' ),
 	].map( ( th ) => th.textContent );
-	const email = rowOf( 'Manage Email Studio' );
+	const email = rowOf( 'Manage email' );
 
 	expect( areas ).toEqual( [ 'CoreX admin', 'Email Studio' ] );
 	expect(
@@ -123,7 +123,7 @@ it( 'opens on a grid of abilities by area and roles, each cell in words', () => 
 
 it( 'explains a locked cell and an ignored Deny to whoever focuses or points at it', () => {
 	const locked = rowOf( 'Access CoreX admin' ).querySelectorAll( 'td' )[ 1 ];
-	const admin = rowOf( 'Manage Email Studio' ).querySelector( 'td' );
+	const admin = rowOf( 'Manage email' ).querySelector( 'td' );
 	const why = locked.querySelector( '.corex-access__why' );
 
 	expect( why.getAttribute( 'tabindex' ) ).toBe( '0' );
@@ -190,7 +190,7 @@ it( 'shows an applied change as the state it resolves to', () => {
 
 it( 'names each cell by its role, for the list the grid folds into at a phone width', () => {
 	const roleNames = [
-		...rowOf( 'Manage Email Studio' ).querySelectorAll(
+		...rowOf( 'Manage email' ).querySelectorAll(
 			'.corex-access__cell-role'
 		),
 	].map( ( name ) => name.textContent );

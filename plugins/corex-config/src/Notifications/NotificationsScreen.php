@@ -12,6 +12,7 @@ defined('ABSPATH') || exit;
 
 use Corex\Access\CorexAbility;
 use Corex\Admin\AdminPage;
+use Corex\Admin\Frame\ScreenList;
 use Corex\Security\Admin\AdminGuard;
 
 /**
@@ -39,8 +40,8 @@ final class NotificationsScreen
     {
         $this->hook = (string) add_submenu_page(
             'corex-settings',
-            __('CoreX Notifications', 'corex'),
-            __('Notifications', 'corex'),
+            ScreenList::titleOf('notifications'),
+            ScreenList::titleOf('notifications'),
             CorexAbility::MANAGE_NOTIFICATIONS,
             'corex-notifications',
             [$this, 'render'],
@@ -58,7 +59,7 @@ final class NotificationsScreen
 
         echo $this->page->open(
             'notifications',
-            __('Notifications', 'corex'),
+            ScreenList::titleOf('notifications'),
             __('Everything CoreX needs your attention on — filter, review, and clear.', 'corex'),
         ) . '<div id="corex-notifications-app" class="corex-notifications-screen"></div>' . $this->page->close();
     }

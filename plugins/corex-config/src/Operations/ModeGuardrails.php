@@ -90,7 +90,7 @@ final class ModeGuardrails
         return [
             $decision === MailDecision::Refuse
                 ? __('Refused, nothing is sent', 'corex')
-                : __('Kept in Email Studio, nothing is sent', 'corex'),
+                : __('Kept on the Email screen, nothing is sent', 'corex'),
             implode(' ', $lock),
         ];
     }

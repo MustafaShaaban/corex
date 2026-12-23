@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace Corex\Config\Security;
 
 use Corex\Admin\AdminPage;
+use Corex\Admin\Frame\ScreenList;
 use Corex\Config\Access\ScreenAccess;
 use Corex\Config\AdminUi\ScreenAsset;
 use Corex\Config\Operations\ModeChangeResult;
@@ -84,8 +85,8 @@ final class OperationsSecurityScreen
     {
         $this->hook = (string) add_submenu_page(
             'corex-settings',
-            __('CoreX Operations & Security', 'corex'),
-            __('Operations & Security', 'corex'),
+            ScreenList::titleOf('operations-security'),
+            ScreenList::titleOf('operations-security'),
             $this->access->menuCapability(self::SLUG),
             'corex-operations-security',
             [$this, 'render'],
@@ -200,7 +201,7 @@ final class OperationsSecurityScreen
 
         echo $this->page->open(
             'operations-security',
-            __('CoreX Operations & Security', 'corex'),
+            ScreenList::titleOf('operations-security'),
             __('The operating mode, WordPress hardening status, and security posture for this site.', 'corex'),
         );
 
@@ -212,7 +213,7 @@ final class OperationsSecurityScreen
             'corex-operations-security',
             $this->sections(),
             $active,
-            __('Operations sections', 'corex'),
+            __('Security & mode sections', 'corex'),
         );
 
         echo $this->statusNotice();
@@ -405,7 +406,7 @@ final class OperationsSecurityScreen
 
         return '<section class="corex-surface corex-opsec__summary">'
             . '<p class="corex-admin__eyebrow">' . esc_html__('AT A GLANCE', 'corex') . '</p>'
-            . '<h2>' . esc_html__('Operations summary', 'corex') . '</h2>'
+            . '<h2>' . esc_html__('Security & mode summary', 'corex') . '</h2>'
             . $this->environmentConflictNotice()
             . '<ul class="corex-opsec__summary-list">' . $items . '</ul>'
             . '</section>';

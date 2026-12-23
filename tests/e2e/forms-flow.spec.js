@@ -11,7 +11,7 @@ const FLOW_SLUG = 'corex-e2e-flow';
 test.beforeEach( async ( { page } ) => {
 	await page.goto( '/wp-admin/admin.php?page=corex-forms' );
 	await expect(
-		page.getByRole( 'heading', { name: 'CoreX Forms & Flows' } )
+		page.getByRole( 'heading', { name: 'Forms & Flows', level: 1 } )
 	).toBeVisible();
 	// Wait for the catalog to have settled, not merely for a loading string to vanish. Code forms
 	// render from localised data with no request, so rows exist before the flows have arrived —
@@ -84,9 +84,7 @@ test( 'creates publishes tests and submits a persisted flow without console erro
 		// Field type is a CorexSelect now (spec 069) — an in-DOM listbox rather than a native
 		// <select>, so it is opened and picked rather than driven with selectOption().
 		await page.getByRole( 'combobox', { name: 'Field type' } ).click();
-		await page
-			.getByRole( 'option', { name: 'Email', exact: true } )
-			.click();
+		await page.getByRole( 'option', { name: /^email$/i } ).click();
 		await page.getByRole( 'button', { name: 'Add field' } ).click();
 		await page
 			.getByLabel( 'Label', { exact: true } )
@@ -100,6 +98,10 @@ test( 'creates publishes tests and submits a persisted flow without console erro
 		name: 'Publish',
 		exact: true,
 	} );
+	// The flow's own state decides what comes next, so the editor has to have loaded it.
+	await expect(
+		publish.or( page.getByRole( 'button', { name: 'Unpublish' } ) )
+	).toBeVisible();
 	if ( await publish.isVisible().catch( () => false ) ) {
 		await expect( publish ).toBeEnabled();
 		await publish.click();

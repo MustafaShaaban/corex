@@ -41,6 +41,47 @@ same control as **Corex → Settings**: text/email/url/password inputs, a **medi
 checkboxes. Saving verifies the page's **capability** and a **per-page nonce**, sanitises each value by its type,
 and stores it.
 
+## Where a page stands in the CoreX menu
+
+The CoreX screens show a list of screens at their side, in the groups Work, Insights, Site and Account (Overview
+stands first, alone). A page you add under `corex-settings`, with an `OptionPage` or with `add_submenu_page()`,
+appears there under **More**, with a neutral icon and its menu label. The filter `corex_admin_screens` places it
+somewhere else.
+
+The filter takes and returns a list keyed by page slug. Each entry has all three of:
+
+| Key | Value |
+|---|---|
+| `group` | `work`, `insights`, `site`, `account` or `more` |
+| `icon` | `overview`, `submissions`, `forms`, `mail`, `data`, `blog`, `assistant`, `insights`, `notifications`, `security`, `releases`, `setup`, `addons`, `access`, `settings`, `guides` or `option-page` (the neutral one) |
+| `order` | A whole number (an `int`, not a string). CoreX's own screens use 10, 20, 30 and so on within each group. |
+
+An entry with a missing or unknown value is treated as if it were not there: the page is under More.
+
+A client's page, placed after CoreX's own screens in Work:
+
+```php
+add_action('admin_menu', static function (): void {
+    add_submenu_page('corex-settings', 'Bookings', 'Bookings', 'manage_options', 'acme-bookings', 'acme_render_bookings');
+}, 20);
+
+add_filter('corex_admin_screens', static function (array $screens): array {
+    $screens['acme-bookings'] = ['group' => 'work', 'icon' => 'data', 'order' => 70];
+
+    return $screens;
+});
+```
+
+The slug of an `OptionPage` in the menu is `corex-page-` followed by its own slug, so the `billing` page above is
+`corex-page-billing`.
+
+The filter only arranges. It cannot add a screen, and it cannot show one the person may not open: register the page
+with WordPress, with the capability it needs, as usual. Overview cannot be moved. WordPress's own menu is not
+regrouped by it.
+
+The list is part of the frame CoreX draws round its screens, which an `OptionPage` has. A page you render yourself
+is listed there, but does not get the frame.
+
 ## Read the values
 
 Field keys are ordinary `Config` dot-keys, so anywhere in your app:

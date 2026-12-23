@@ -32,13 +32,11 @@ const { STORAGE_STATE } = require( './global-setup' );
  * other tests pass perfectly well on a clean install. Excluding whole files threw away real
  * coverage — security-access.spec.js has one environment-dependent test and a dozen good ones.
  *
- * Three tests are left, with two causes, neither traced to its root (the entries say what was
- * ruled out):
- *   - the block editor: whichever spec opens it first in a fresh CI browser does not see the
- *     inserter. The server is ruled out: the job has run on PHP's built-in server and on nginx
- *     with php-fpm, which it uses now, and the two behave identically;
- *   - the flow builder, which times out mid-interaction and has not been shown to be
- *     environmental.
+ * Two tests are left, with one cause, not traced to its root (the entries say what was ruled out):
+ * whichever spec opens the block editor first in a fresh CI browser does not see the inserter. The
+ * server is ruled out: the job has run on PHP's built-in server and on nginx with php-fpm, which it
+ * uses now, and the two behave identically.
+ *
  * Nothing is excluded for a missing fixture any more: the job seeds what those specs needed.
  *
  * Treat every reason here as a hypothesis until CI disproves it. This list was once eleven entries
@@ -67,10 +65,6 @@ const CANNOT_RUN_ON_A_FRESH_INSTALL = [
 	// The editor works — smoke.spec.js clicks that inserter successfully whenever it is not first.
 	'the block editor loads with no console errors',
 	'a corex block is recognised in the editor inserter',
-	// The flow builder times out mid-interaction (locator.click, 60s) even on nginx, where the
-	// block editor itself now works. Not diagnosed further — unlike the editor specs, this one has
-	// not been shown to be environmental, so it may be a real slow path worth its own look.
-	'creates publishes tests and submits a persisted flow without console errors',
 ];
 
 /** The one spec that changes what the whole site serves, and so runs in a project of its own. */

@@ -122,10 +122,10 @@
 			"check": "words",
 			"rule": "not-translated",
 			"screen": "corex-access&tab=matrix",
-			"signature": "Install releases",
+			"signature": "Install updates",
 			"since": "2026-10-22",
 			"story": "US-ACC-05",
-			"note": "\"Install releases\" in table.corex-access__matrix > tbody > tr > th"
+			"note": "\"Install updates\" in table.corex-access__matrix > tbody > tr > th"
 		},
 		{
 			"check": "words",
@@ -140,10 +140,10 @@
 			"check": "words",
 			"rule": "not-translated",
 			"screen": "corex-access&tab=matrix",
-			"signature": "Manage Blog Pro",
+			"signature": "Manage the blog",
 			"since": "2026-10-22",
 			"story": "US-ACC-05",
-			"note": "\"Manage Blog Pro\" in table.corex-access__matrix > tbody > tr > th"
+			"note": "\"Manage the blog\" in table.corex-access__matrix > tbody > tr > th"
 		},
 		{
 			"check": "words",
@@ -167,10 +167,10 @@
 			"check": "words",
 			"rule": "not-translated",
 			"screen": "corex-access&tab=matrix",
-			"signature": "Manage Email Studio",
+			"signature": "Manage email",
 			"since": "2026-10-22",
 			"story": "US-ACC-05",
-			"note": "\"Manage Email Studio\" in table.corex-access__matrix > tbody > tr > th"
+			"note": "\"Manage email\" in table.corex-access__matrix > tbody > tr > th"
 		},
 		{
 			"check": "words",
@@ -194,10 +194,10 @@
 			"check": "words",
 			"rule": "not-translated",
 			"screen": "corex-access&tab=matrix",
-			"signature": "Manage operations and security",
+			"signature": "Manage security and mode",
 			"since": "2026-10-22",
 			"story": "US-ACC-05",
-			"note": "\"Manage operations and security\" in table.corex-access__matrix > tbody > tr > th"
+			"note": "\"Manage security and mode\" in table.corex-access__matrix > tbody > tr > th"
 		},
 		{
 			"check": "words",
@@ -869,10 +869,10 @@
 			"check": "words",
 			"rule": "not-translated",
 			"screen": "corex-addons",
-			"signature": "callback form in the Submissions inbox",
+			"signature": "callback form in the Inbox",
 			"since": "2026-11-09",
 			"story": "US-ADD-08",
-			"note": "\"callback form in the Submissions inbox\" in ul.corex-addon-card__chips > li"
+			"note": "\"callback form in the Inbox\" in ul.corex-addon-card__chips > li"
 		},
 		{
 			"check": "words",
@@ -1463,10 +1463,10 @@
 			"check": "words",
 			"rule": "not-translated",
 			"screen": "corex-addons&tab=active",
-			"signature": "callback form in the Submissions inbox",
+			"signature": "callback form in the Inbox",
 			"since": "2026-11-09",
 			"story": "US-ADD-08",
-			"note": "\"callback form in the Submissions inbox\" in ul.corex-addon-card__chips > li"
+			"note": "\"callback form in the Inbox\" in ul.corex-addon-card__chips > li"
 		},
 		{
 			"check": "words",
@@ -2187,15 +2187,6 @@
 			"since": "2026-10-22",
 			"story": "US-SET-08",
 			"note": "On 9 screens, e.g. \"Media\" in button[type=button][role=tab].corex-settings-tab"
-		},
-		{
-			"check": "phone",
-			"rule": "rail-not-folded",
-			"screen": "*",
-			"signature": ".corex-admin__nav",
-			"since": "2026-10-22",
-			"story": "US-SHL-04",
-			"note": "On 34 screens, e.g. 15 rail controls before the heading"
 		},
 		{
 			"check": "forms",

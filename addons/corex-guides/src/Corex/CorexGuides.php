@@ -73,9 +73,9 @@ final class CorexGuides
                 __('New form submissions appear at the top of the list.', 'corex'),
                 [
                     new GuideStep(
-                        __('In the Corex menu, choose Submissions.', 'corex'),
+                        __('In the Corex menu, choose Inbox.', 'corex'),
                         __('The inbox opens, listing every message with the newest first.', 'corex'),
-                        screenshot: new GuideScreenshot('submissions-inbox', __('The Submissions inbox listing recent messages.', 'corex')),
+                        screenshot: new GuideScreenshot('submissions-inbox', __('The Inbox listing recent messages.', 'corex')),
                     ),
                     new GuideStep(
                         __('Select a row.', 'corex'),
@@ -176,9 +176,9 @@ final class CorexGuides
                 __('Your site records every message it tried to send.', 'corex'),
                 [
                     new GuideStep(
-                        __('In the Corex menu, choose Email Studio, then the Delivery tab.', 'corex'),
+                        __('In the Corex menu, choose Email, then the Delivery tab.', 'corex'),
                         __('A list of recent messages appears, each with what happened to it.', 'corex'),
-                        screenshot: new GuideScreenshot('email-delivery', __('The Email Studio delivery log.', 'corex')),
+                        screenshot: new GuideScreenshot('email-delivery', __('The delivery log on the Email screen.', 'corex')),
                     ),
                     new GuideStep(
                         __('Find the message by the recipient’s address.', 'corex'),
@@ -207,7 +207,7 @@ final class CorexGuides
                 '',
                 [
                     new GuideStep(
-                        __('In the Corex menu, choose Insights.', 'corex'),
+                        __('In the Corex menu, choose Performance.', 'corex'),
                         __('Recent page timings appear, slowest first.', 'corex'),
                     ),
                     new GuideStep(
@@ -215,7 +215,7 @@ final class CorexGuides
                         __('One slow page usually points at that page’s content; every page being slow points at the site or the server.', 'corex'),
                     ),
                     new GuideStep(
-                        __('If everything is slow, open Operations & Security and check the cache status.', 'corex'),
+                        __('If everything is slow, open Security & mode and check the cache status.', 'corex'),
                         __('A cache that is off or empty explains site-wide slowness more often than anything else.', 'corex'),
                     ),
                 ],

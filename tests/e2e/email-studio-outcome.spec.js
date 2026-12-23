@@ -10,7 +10,7 @@ const { test, expect } = require( '@playwright/test' );
 const { collectConsoleErrors } = require( './helpers' );
 
 const OUTCOMES =
-	/^(Delivered for real|Captured: nothing leaves this site|Captured: CoreX mail stays on this site|Blocked: nothing is sent|Blocked: Email Studio sends nothing)$/;
+	/^(Delivered for real|Captured: nothing leaves this site|Captured: CoreX mail stays on this site|Blocked: nothing is sent|Blocked: the Email screen sends nothing)$/;
 
 const TABS = [
 	'Overview',

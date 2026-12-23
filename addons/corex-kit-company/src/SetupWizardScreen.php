@@ -10,6 +10,7 @@ namespace Corex\Kit;
 
 use Corex\Access\CorexAbility;
 use Corex\Admin\AdminPage;
+use Corex\Admin\Frame\ScreenList;
 use Corex\Kit\Provisioning\KitAppliedRecord;
 use Corex\Security\Admin\AdminGuard;
 
@@ -46,8 +47,8 @@ final class SetupWizardScreen
     {
         $this->hook = (string) add_submenu_page(
             'corex-settings',
-            __('Corex Setup', 'corex'),
-            __('Setup Wizard', 'corex'),
+            ScreenList::titleOf('setup'),
+            ScreenList::titleOf('setup'),
             CorexAbility::MANAGE_SETUP,
             'corex-setup',
             [$this, 'render'],
@@ -106,7 +107,7 @@ final class SetupWizardScreen
 
         echo $this->page->open(
             'setup',
-            __('CoreX Setup Wizard', 'corex'),
+            ScreenList::titleOf('setup'),
             __('Choose a starter kit, review its modules, then apply the plan.', 'corex'),
         );
 

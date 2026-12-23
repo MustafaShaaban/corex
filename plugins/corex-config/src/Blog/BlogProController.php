@@ -73,7 +73,7 @@ final class BlogProController
     /** The base permission, for the routes about no one post: the authors table. */
     public function allowed(WP_REST_Request $request): bool|WP_Error
     {
-        return $this->answer($request, $this->permissions->canOpen(), __('You do not have permission to use Blog Pro.', 'corex'));
+        return $this->answer($request, $this->permissions->canOpen(), __('You do not have permission to use the Blog screen.', 'corex'));
     }
 
     public function mayWorkOnPost(WP_REST_Request $request): bool|WP_Error
@@ -105,7 +105,7 @@ final class BlogProController
 
     /**
      * A refusal names what is not allowed (spec 112, FR-025); a missing nonce is refused as before.
-     * A refusal for want of "Manage Blog Pro" is recorded in the access audit (spec 117, FR-005);
+     * A refusal for want of "Manage the blog" is recorded in the access audit (spec 117, FR-005);
      * one WordPress's own permission for a post or comment decides is not an access refusal.
      */
     private function answer(WP_REST_Request $request, bool $allowed, string $refusal): bool|WP_Error

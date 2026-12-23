@@ -157,7 +157,7 @@ it('counts a refused route in the access audit under the screen it belongs to', 
         ->and($entries[0])->toMatchArray(['kind' => 'action', 'section' => 'corex-email-studio', 'count' => 2]);
 });
 
-it('opens Email Studio and its routes for a person granted "Manage Email Studio"', function () {
+it('opens Email Studio and its routes for a person granted "Manage email"', function () {
     (new WP_User($this->people['subscriber']))->add_cap(CorexAbility::MANAGE_EMAIL);
     wp_set_current_user($this->people['subscriber']);
 
@@ -194,7 +194,7 @@ it('lets the view ability read Insights, and refuses and records a change and Op
         ->and($logged['corex-operations-security']['kind'] ?? null)->toBe('action');
 });
 
-it('needs "Manage Blog Pro" for Blog Pro, which an editor no longer holds by default', function () {
+it('needs "Manage the blog" for Blog Pro, which an editor no longer holds by default', function () {
     wp_set_current_user($this->people['editor']);
     expect(screenRoute('GET', 'blog/authors')->get_status())->toBe(403);
 
@@ -527,7 +527,7 @@ it('counts refused flow, activity and Blog Pro routes in the access audit under 
 /*
  * A captured email's content is shown only to site administrators (DECISIONS #429).
  */
-it('withholds a captured email\'s content from a holder of "Manage Email Studio" who is not a site administrator, and refuses them the capture switch', function () {
+it('withholds a captured email\'s content from a holder of "Manage email" who is not a site administrator, and refuses them the capture switch', function () {
     $capture = Boot::app()->container()->make(\Corex\Email\Capture\CapturedEmailRepository::class)->capture(new \Corex\Email\Message\EmailMessage(
         ['someone@example.test'],
         [],
@@ -748,7 +748,7 @@ function modeSwitchAnswer(string $mode, array $fields = []): string
     return 'returned';
 }
 
-it('switches to Staging with "Manage operations and security" alone, and refuses Production and Maintenance without "Run dangerous actions" (FR-003)', function () {
+it('switches to Staging with "Manage security and mode" alone, and refuses Production and Maintenance without "Run dangerous actions" (FR-003)', function () {
     $keptMode = get_option(OperationsModeStore::OPTION, null);
     $keptLog  = get_option('corex_operations_mode_log', null);
     (new WP_User($this->people['subscriber']))->add_cap(CorexAbility::MANAGE_OPERATIONS);
