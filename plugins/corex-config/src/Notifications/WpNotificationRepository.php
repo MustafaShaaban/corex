@@ -50,6 +50,13 @@ final class WpNotificationRepository implements NotificationRepository
         global $wpdb;
 
         $existing = $this->findByDedupKey($notification->dedupKey);
+        if ($existing !== null && $notification->isCondition && $existing->resolvedAt === null) {
+            // Still so, which is not another occurrence: only what it says is brought up to date.
+            $this->rewordByDedupKey($notification);
+
+            return $existing;
+        }
+
         if ($existing !== null) {
             // Record another occurrence and reopen if it had been resolved (FR-011, FR-010).
             $merged = $existing->withOccurrence($notification->latestOccurredAt);
@@ -62,9 +69,7 @@ final class WpNotificationRepository implements NotificationRepository
                 'rendered_json'      => $this->json($notification->rendered),
             ], ['id' => $existing->id]);
 
-            if ($existing->resolvedAt !== null) {
-                $this->showAsNew((int) $existing->id);
-            }
+            $this->showAsNew((int) $existing->id);
 
             return $merged;
         }
@@ -309,7 +314,12 @@ final class WpNotificationRepository implements NotificationRepository
 
     public function dismiss(int $notificationId, int $actorId): bool
     {
-        return $this->setState($notificationId, $actorId, ['dismissed_at' => $this->date(new DateTimeImmutable('now'))]);
+        // Dismissing supersedes an earlier snooze ({@see NotificationStatus::derive()}). Kept, the snooze
+        // would hold back the next event, which this person did not ask to be told of later.
+        return $this->setState($notificationId, $actorId, [
+            'dismissed_at'  => $this->date(new DateTimeImmutable('now')),
+            'snoozed_until' => null,
+        ]);
     }
 
     public function snooze(int $notificationId, int $actorId, DateTimeImmutable $until): bool
@@ -508,8 +518,9 @@ final class WpNotificationRepository implements NotificationRepository
     }
 
     /**
-     * A condition that ended and came back is news to everyone, whatever they did with the last one
-     * (DECISIONS #777). A snooze holds until its time, which the person chose.
+     * An event that happened again, or a condition that ended and came back, is news to everyone,
+     * whatever they did with the last one (DECISIONS #777, #779). A snooze holds until its time,
+     * which the person chose.
      */
     private function showAsNew(int $notificationId): void
     {
