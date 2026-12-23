@@ -15,10 +15,15 @@ use Corex\Blocks\BlockRenderer;
 /**
  * Renders a single statistic — a prominent value, a label, and an optional supporting
  * line — as accessible, escaped, token-styled markup. Empty value AND label render
- * nothing (graceful default).
+ * nothing (graceful default). With "Count up" on, the value is marked for the script that
+ * counts to it (spec 149, {@see CountUp}).
  */
 final class StatRenderer implements BlockRenderer
 {
+    public function __construct(private readonly CountUp $countUp)
+    {
+    }
+
     /**
      * @param array<string,mixed> $attributes
      */
@@ -37,7 +42,16 @@ final class StatRenderer implements BlockRenderer
         $html = '<div class="corex-stat">';
 
         if ($value !== '') {
-            $html .= sprintf('<span class="corex-stat__value">%s</span>', wp_kses_post($value));
+            $isCounted = ($attributes['countUp'] ?? false) === true;
+            $html .= sprintf(
+                '<span class="corex-stat__value"%s>%s</span>',
+                $isCounted ? ' ' . CountUp::ATTRIBUTE : '',
+                wp_kses_post($value),
+            );
+
+            if ($isCounted) {
+                $this->countUp->load();
+            }
         }
 
         if ($label !== '') {

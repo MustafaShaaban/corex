@@ -19,6 +19,7 @@ use Corex\Support\Config\ConfigInterface;
 use Corex\Ui\Blocks\AccordionGroups;
 use Corex\Ui\Blocks\AccordionViewScript;
 use Corex\Ui\Blocks\BlockStyles;
+use Corex\Ui\Blocks\CountUp;
 use Corex\Ui\Blocks\HeroPriority;
 use Corex\Ui\Blocks\HeroVideo;
 use Corex\Ui\Blocks\MegaMenuArea;
@@ -59,6 +60,14 @@ final class UiServiceProvider extends ServiceProvider
         $this->container->singleton(HeroVideo::class);
 
         $this->container->singleton(
+            CountUp::class,
+            static fn (): CountUp => new CountUp(
+                dirname(__DIR__) . '/build/count-up.asset.php',
+                plugins_url('build/count-up.js', dirname(__DIR__) . '/corex-ui.php'),
+            ),
+        );
+
+        $this->container->singleton(
             UiManifest::class,
             // Block metadata lives under the (case-exact) Blocks/ dir alongside the renderers;
             // BlockMap scans only */block.json, so the .php classes are ignored. The exact case
@@ -88,6 +97,7 @@ final class UiServiceProvider extends ServiceProvider
         add_action('init', [$this, 'registerBlocks']);
         add_action('init', [$this, 'registerPatterns']);
         add_action('init', [$this, 'registerBlockStyles']);
+        add_action('init', [$this, 'registerCountUp']);
 
         // The hero and call-to-action buttons get a real address when drawn, or are not drawn (spec 115).
         $this->container->make(ActionLinks::class)->register();
@@ -124,6 +134,14 @@ final class UiServiceProvider extends ServiceProvider
     public function registerBlockStyles(): void
     {
         $this->container->make(BlockStyles::class)->register();
+    }
+
+    /**
+     * Register the count-up script by its handle, for `corex/stat` and any block of a site's (spec 149, FR-045).
+     */
+    public function registerCountUp(): void
+    {
+        $this->container->make(CountUp::class)->register();
     }
 
     /**
