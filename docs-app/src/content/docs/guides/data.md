@@ -8,7 +8,7 @@ filters, sortable fields, pagination, detail view, selected-row actions, and exp
 exclude marked flow tests where the submissions source declares that policy.
 
 The generic Data workspace is useful for schema-level record operations. For assignment, status, notes, email,
-timeline, personal-data classes, and retention, use the dedicated [Submissions Inbox](/guides/submissions/).
+timeline, personal-data classes, and retention, use the dedicated [Inbox](/guides/submissions/).
 
 ## Source behavior
 

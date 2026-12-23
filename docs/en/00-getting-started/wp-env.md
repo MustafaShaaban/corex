@@ -174,7 +174,7 @@ The WordPress version is trunk's on the day you start it, so yours is later. If 
 `Error: 'corex' is not a registered wp command.`, `vendor/autoload.php` is missing: run step 3.
 
 Open **http://localhost:8888** (site) and **http://localhost:8888/wp-admin/**: the wp-env default admin is
-`admin` / `password`. CoreX's screens are under **COREX FRAMEWORK** in the admin menu.
+`admin` / `password`. CoreX's screens are under **CoreX** in the admin menu.
 
 ## Everyday commands
 

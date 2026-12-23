@@ -157,6 +157,36 @@ client's own tests.
 9. **Run the framework's suites and the client's**, compare the public pages with how they were,
    and open a pull request. `corex-baseline.json` is often the only file under `sites/` that changes.
 
+## The admin menu's new names and groups
+
+The release that brings CoreX's new admin frame renames screens and regroups the menu. Tell the people who use the
+site.
+
+| Group | Screen | Was |
+|---|---|---|
+| (no group) | Overview | Overview |
+| Work | Inbox | Submissions |
+| Work | Forms & Flows | Forms & Flows |
+| Work | Email | Email Studio |
+| Work | Data | Data |
+| Work | Blog | Blog Pro |
+| Work | Assistant | Assistant |
+| Insights | Performance | Insights |
+| Insights | Notifications | Notifications |
+| Site | Security & mode | Operations & Security |
+| Site | Updates | Releases |
+| Site | Setup | Setup Wizard |
+| Account | Add-ons | Add-ons |
+| Account | Access | Access & Abilities |
+| Account | Settings | Settings |
+| Account | Guides | Guides |
+
+- Page addresses, abilities and settings are unchanged, so bookmarks and role grants keep working.
+- The notification bell moved to the bar at the top of each CoreX screen. What your code adds with
+  `corex_admin_header_actions` now stands at the end of the heading's row.
+- A page you added with `add_submenu_page('corex-settings', ...)` appears under **More**, unless you place it with the
+  [`corex_admin_screens` filter](/guides/option-pages/#where-a-page-stands-in-the-corex-menu).
+
 ## When the merge conflicts
 
 A conflict in a framework-owned path means it was edited in this repository. Take the framework's

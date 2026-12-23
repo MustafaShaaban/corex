@@ -30,8 +30,8 @@ it beside each field as "Personal data:" and a kind.
 Two rules have no exception:
 
 - **Every answer of a form submission is personal data.** An address or a phone number is
-  contact details; any other answer is what a person wrote. The same holds in the Submissions
-  inbox.
+  contact details; any other answer is what a person wrote. The same holds in the
+  Inbox.
 - **A column nobody classified is treated as personal data.** It is shown as "data nobody has
   classified yet". A table your site declares is in this state until it says otherwise (below).
 
@@ -42,7 +42,7 @@ The columns that hold personal data need a right of their own, **Export personal
 (`corex_export_personal_data`).
 
 - An administrator holds it.
-- Anybody else is given it on **CoreX → Access & Abilities**, like any other ability.
+- Anybody else is given it on **CoreX → Access**, like any other ability.
 - Managing data, data models or submissions does not carry it.
 
 A person without the right still exports. The dialog offers them the other columns and says how
@@ -51,7 +51,7 @@ many it is not offering, and the route refuses a personal column from them whate
 A person with the right is asked to confirm before the export starts. The confirmation names
 the kinds of personal data in the columns they chose.
 
-The Submissions inbox asks for the same right. A site that already decides this in code keeps
+The Inbox asks for the same right. A site that already decides this in code keeps
 the last word: the filter `corex_submission_export_personal_data` still receives the answer and
 may change it.
 

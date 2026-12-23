@@ -6,7 +6,7 @@ consistently across the admin. Every read is scoped to the current user: you onl
 
 ## Where notifications appear
 
-- **The header bell** — on every CoreX screen, the shell header shows a bell with your real unread count (capped
+- **The bell** — on every CoreX screen, the bar at the top shows a bell with your real unread count (capped
   visually at `99+`, with the true count in its accessible label). It is keyboard operable and opens a drawer.
 - **The drawer** — opens from the bell: a modal dialog listing your notifications as the same items the full
   screen shows, minus the management controls — a glance keeps each record's own primary action and
@@ -14,14 +14,14 @@ consistently across the admin. Every read is scoped to the current user: you onl
 - **The Notifications screen** (`CoreX → Notifications`) — the full center: the three views below, severity and
   category filters, an *assigned to me* toggle, pagination, and a Preferences tab.
 - **The admin-toolbar entry** — on non-CoreX screens (and the front end), the WordPress toolbar carries a
-  *Notifications* entry with your unread count. It never appears at the same time as the header bell — on a CoreX
+  *Notifications* entry with your unread count. It never appears at the same time as the CoreX bell — on a CoreX
   screen the bell owns that surface.
 - **The Overview card** — the CoreX Overview shows a compact *Attention required* card next to Recent Activity.
 - **The Dashboard Command Center** — a widget on the WordPress dashboard (see below).
 
 Access to the full Notifications screen requires the **Manage notifications** ability
 (`corex_manage_notifications`). Administrators hold it automatically; grant it to others through
-`CoreX → Access & Abilities`.
+`CoreX → Access`.
 
 ### Views
 
@@ -66,7 +66,7 @@ screen cannot tell you different things about the same record.
 
 A notification that is about somewhere carries the address. The **title is a link** and there is a button
 beside it; both go to the same place. A new submission opens the inbox already filtered to that form, an
-assignment opens the submission itself, a failed job opens Operations & Security. The card as a whole is
+assignment opens the submission itself, a failed job opens Security & mode. The card as a whole is
 deliberately *not* the click target — it holds Mark read, Snooze and Dismiss, and controls nested inside a link
 behave badly for both a pointer and a screen reader.
 
@@ -108,7 +108,7 @@ read or dismissed the earlier one; a snooze still holds until its time.
 In Development and Staging the checks that matter only on a live site (HTTPS, debug output hidden, search indexing
 allowed) raise no notification, and one raised earlier is resolved and moves to History.
 Leaving these modes raises it again if the check is still not met. The change is made the next time a screen that
-shows the checklist is opened, such as Operations & Security, which a mode change returns to.
+shows the checklist is opened, such as Security & mode, which a mode change returns to.
 
 Unread **Export finished** and **Background job failed** notifications of the same kind of job are shown as one item,
 "3 exports finished", with the time of the latest and each member listed with its own link. The bell and the
@@ -124,7 +124,7 @@ inbox to be told of.
 
 - **One item per form.** The key is `submission.new:<form slug>`, and each further submission of that form adds to
   the item's count. A notification a site publishes itself under the same key adds to the same item.
-- **The form is named** as the Submissions inbox's form filter names it, and the item's link opens the inbox on that
+- **The form is named** as the Inbox's form filter names it, and the item's link opens the inbox on that
   form's rows.
 - **`submission.email_failed`** (key `submission.email_failure:<form slug>`) is raised when the form's own
   notification email was tried and did not go. For a form registered in code that is known only if the listener that

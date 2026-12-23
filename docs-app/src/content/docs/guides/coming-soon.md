@@ -30,7 +30,7 @@ The home path with nothing on it that WordPress acts on. `/?utm_source=launch` i
 
 ## Turn it on and off
 
-Open **CoreX → Operations & Security → Environment & Maintenance**, choose **Coming soon**, tick
+Open **CoreX → Security & mode → Environment & Maintenance**, choose **Coming soon**, tick
 the acknowledgement, and apply. To launch, choose **Production** and type `PRODUCTION`, or
 `GO LIVE ANYWAY` when a launch check still blocks it.
 
@@ -49,7 +49,7 @@ and it exits with status 1.
 
 Anybody who can edit posts sees a bar on every front-end page — *"Coming soon is on. Visitors see
 the coming-soon page, not this site."* — with a link to view the page as a visitor does, and, for
-somebody who can change the mode, a link to Operations & Security. It cannot be dismissed. In the
+somebody who can change the mode, a link to Security & mode. It cannot be dismissed. In the
 admin the same message is in the toolbar.
 
 ## The preview link

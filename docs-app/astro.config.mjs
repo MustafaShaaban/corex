@@ -149,7 +149,7 @@ export default defineConfig( {
 						{ label: 'User guides', slug: 'guides/user-guides' },
 						{ label: 'Forms & Flows', slug: 'guides/forms-flows' },
 						{
-							label: 'Submissions Inbox',
+							label: 'Inbox',
 							slug: 'guides/submissions',
 						},
 						{ label: 'Code-defined forms', slug: 'guides/forms' },
@@ -233,12 +233,12 @@ export default defineConfig( {
 							label: 'Send email (Corex Mail)',
 							slug: 'guides/mail',
 						},
-						{ label: 'Email Studio', slug: 'guides/email-studio' },
+						{ label: 'Email', slug: 'guides/email-studio' },
 						{
 							label: "A site's own email design",
 							slug: 'guides/email-design',
 						},
-						{ label: 'Blog Pro', slug: 'guides/blog-pro' },
+						{ label: 'Blog', slug: 'guides/blog-pro' },
 						{
 							label: 'Model · Controller · Service',
 							slug: 'guides/mvc',
@@ -248,7 +248,7 @@ export default defineConfig( {
 							slug: 'guides/updates',
 						},
 						{
-							label: 'Insights (performance & readiness)',
+							label: 'Performance and readiness',
 							slug: 'guides/insights',
 						},
 					],

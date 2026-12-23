@@ -6,7 +6,7 @@ description: A chat on every public page that answers from the site's own conten
 The optional **CoreX Assistant** add-on (spec 129) puts a round chat button on every public page. A visitor
 asks a question and gets a short answer drawn from your site's own content, with links to your pages. When it
 cannot help (a price, a timeline, a person), it opens a callback form inside the chat, where the visitor can also
-pick a time; the request arrives in **Submissions** like any CoreX form.
+pick a time; the request arrives in the **Inbox** like any CoreX form.
 
 It runs on the free tiers of four AI services asked in turn: when one's free limit is spent, the next answers.
 Two paid services (OpenAI and Anthropic's Claude) can be added as a last resort, with a daily cap. The chat says
@@ -150,7 +150,7 @@ starts with that offset, listed as `UTC+02:00`, until the owner picks a city.
 Each requested time is claimed once. When two visitors send the same time, the first request is stored and the
 second is answered 422 with `errors.slot` set to `slot_taken`; the chat then says that someone has just asked for
 that time, lists the times still open and chooses none. A time is offered again as soon as its request is moved to
-the trash or deleted in the Submissions inbox (or by retention), and taken again if the request is restored while
+the trash or deleted in the Inbox (or by retention), and taken again if the request is restored while
 the time is still free. A request nothing stored (a `corex_assistant_callback_listeners` filter without
 `StoreSubmissionListener`) hides no time, and a time whose request died before it was stored is offered again
 after 15 minutes. Claims are rows named `corex_assistant_slot_<seconds>` in the options table, never autoloaded;

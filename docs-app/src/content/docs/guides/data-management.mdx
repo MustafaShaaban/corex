@@ -3,8 +3,8 @@ title: Data management and adapters
 description: Query, mutate, import, export, and migrate registered CoreX data sources through explicit capabilities.
 ---
 
-Open **CoreX → Data** for record work and **CoreX → Data Models** for schemas, imports, export history, and migrations.
-Both screens consume the same actor-scoped source catalog, so a control appears only when the source declares the
+Open **CoreX → Data** for record work, schemas, imports, export history, and migrations.
+Every part of the screen consumes the same actor-scoped source catalog, so a control appears only when the source declares the
 operation, supplies its required adapter, and the current actor has the mapped ability.
 
 ## Work with records
@@ -23,7 +23,7 @@ not copied record values.
 
 ## Import CSV safely
 
-On **Data Models → Import**, upload a CSV of at most 2 MB, 5,000 rows, and 200 columns. CoreX maps exact field names,
+On **Data → Import**, upload a CSV of at most 2 MB, 5,000 rows, and 200 columns. CoreX maps exact field names,
 declared aliases, and explicit choices; unknown columns can be rejected or deliberately ignored. The dry run validates
 required, email, select, and length rules and persists immutable accepted and rejected rows.
 
@@ -88,5 +88,5 @@ families are:
 - create/history/download routes under `/{source}/exports`;
 - catalog, preview, apply, and rollback routes under `/migrations`.
 
-For team workflow around form responses, use the [Submissions Inbox](/guides/submissions/). For the lower-level query
+For team workflow around form responses, use the [Inbox](/guides/submissions/). For the lower-level query
 builder used in application code, see [Queries](/guides/queries/).

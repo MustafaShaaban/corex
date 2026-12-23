@@ -322,6 +322,36 @@ framework	FAIL	1 drifted	0 accepted exceptions	baseline v1.2.3 <commit>
     الخط العربي: القائمة التي يصرّح بها قالب العميل تبقى على القيم القديمة إلى أن يعدّلها أحد، ولا يوجد فحص
     يذكر ذلك.
 
+## الأسماء والمجموعات الجديدة في قائمة الإدارة
+
+الإصدار الذي يأتي بإطار لوحة الإدارة الجديد يغيّر أسماء شاشات ويعيد تجميع القائمة. أخبر من يستخدمون الموقع.
+
+| المجموعة | الشاشة | بالإنجليزية | اسمها السابق |
+|---|---|---|---|
+| (بلا مجموعة) | نظرة عامة | Overview | Overview |
+| العمل | الوارد | Inbox | Submissions |
+| العمل | النماذج والمسارات | Forms & Flows | Forms & Flows |
+| العمل | البريد | Email | Email Studio |
+| العمل | البيانات | Data | Data |
+| العمل | المدونة | Blog | Blog Pro |
+| العمل | المساعد | Assistant | Assistant |
+| المؤشرات | الأداء | Performance | Insights |
+| المؤشرات | الإشعارات | Notifications | Notifications |
+| الموقع | الأمان والوضع | Security & mode | Operations & Security |
+| الموقع | التحديثات | Updates | Releases |
+| الموقع | الإعداد الأولي | Setup | Setup Wizard |
+| الحساب | الإضافات | Add-ons | Add-ons |
+| الحساب | الصلاحيات | Access | Access & Abilities |
+| الحساب | الإعدادات | Settings | Settings |
+| الحساب | الأدلة | Guides | Guides |
+
+- لم تتغير عناوين الصفحات ولا الصلاحيات ولا الإعدادات، فتبقى الإشارات المرجعية وصلاحيات الأدوار تعمل.
+- انتقل جرس الإشعارات إلى الشريط العلوي في كل شاشة من شاشات CoreX. وما يضيفه الكود لديك عبر
+  `corex_admin_header_actions` صار في نهاية صف العنوان.
+- الصفحة التي أضفتها بـ `add_submenu_page('corex-settings', ...)` تظهر تحت **المزيد** (More) ما لم تضعها في مكان آخر
+  بمرشّح `corex_admin_screens`، وهو موصوف في
+  [Custom option pages](../../../docs-app/src/content/docs/guides/option-pages.md#where-a-page-stands-in-the-corex-menu).
+
 ## عند تعارض الدمج
 
 التعارض في مسار يملكه الإطار معناه أن هذا المسار عُدِّل في هذا المستودع. خذ نسخة الإطار:

@@ -256,7 +256,7 @@ What to know when you build on it:
   its own (no CoreX Mail, the template not active or not drawable, or the designed email
   failed or was refused), those filters apply as always. A designed email kept on a
   development or staging site counts as sent, so WordPress sends no real one there.
-- Change the designed emails' words in Email Studio → Templates; **Reset to shipped
+- Change the designed emails' words in Email → Templates; **Reset to shipped
   version** puts one back.
 - A reset asked for at `wp-login.php` itself is not changed.
 - The link's address ends in `?corex_reset_login=…&corex_reset_key=…`. The page takes both

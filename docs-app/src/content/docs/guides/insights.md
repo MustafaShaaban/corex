@@ -1,9 +1,9 @@
 ---
-title: Insights — performance & readiness
-description: The Corex → Insights dashboard — a PageSpeed/Lighthouse performance card and an agent-readiness card, each run on demand.
+title: Performance and readiness
+description: "The CoreX → Performance screen: a PageSpeed/Lighthouse performance card and an agent-readiness card, each run on demand."
 ---
 
-**Corex → Insights** is an admin dashboard with two result cards, each with a **Run check** button:
+**CoreX → Performance** is an admin dashboard with two result cards, each with a **Run check** button:
 
 - **Performance** — Google **PageSpeed Insights / Lighthouse**: a 0–100 performance score, the Core Web Vitals
   (LCP, INP, CLS, FCP, TBT), and the highest-impact opportunities to fix.
@@ -16,7 +16,7 @@ see whether a change helped.
 
 ## Run a check
 
-Open **Corex → Insights** and click **Run check** on a card. The button calls a capability- and nonce-gated REST
+Open **CoreX → Performance** and click **Run check** on a card. The button calls a capability- and nonce-gated REST
 endpoint that runs the provider server-side, stores the result, and re-renders the card with the score, metrics,
 and recommendations — plus when it was last checked.
 
