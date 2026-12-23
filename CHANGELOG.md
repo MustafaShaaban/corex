@@ -157,6 +157,11 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   default print the same bytes as before; tabs in the old shape offer the setting once they are converted. A theme that
   defines none of CoreX's spacing, control and border tokens now gets their CoreX values in the wide tab list too: 24px
   between tabs, tabs 48px tall, a line under the chosen one. The new words have a first Arabic draft, waiting for review.
+- **Tabs can have a breakpoint of their own** (spec 136, FR-046). A theme whose long menu folds early sets
+  `settings.custom.tabs.breakpoint` in its `theme.json`, a width in px and never below 600px, and its tabs keep the wide
+  form down to there: the accordion, tabs kept on a phone and tabs that advance all follow it. A theme that sets none, or
+  one that cannot be read, has what it had: the navigation breakpoint, then 782px. The help of "On a phone" says so, with
+  a new Arabic draft, waiting for review.
 - **A carousel slide holds any blocks** (spec 136 slice 7, gap G-004, US-BLK-03; FR-036, FR-039; DECISIONS #675,
   #750). `corex/carousel` holds a new child block, `corex/slide` ("Corex Slide"), which holds any blocks: a
   testimonial, an image, a logo, columns, text. The page's markup, the options (slides per view, autoplay, the
@@ -365,6 +370,11 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
 
 ### Fixed
 
+- **Escape closes a mega menu panel the mouse opened, wherever the focus is** (gap G-074, spec 137, US-NAV-04; WCAG 2.2,
+  1.4.13). It worked only with the focus inside the menu item. With the focus elsewhere the panel now closes at once, a
+  hover about to open one is cancelled, the focus stays where it is, and the panel opens again only when the mouse leaves
+  and comes back. A panel opened by a click closes the same way, as in Safari, where a click gives a button no focus. The
+  phone menu is unchanged.
 - **An Arabic sentence is drawn in one font.** IBM Plex Sans Arabic was limited to Arabic letters, on the site and in
   the admin, so a sentence's spaces, digits, full stops and Latin names came from a system font, a different one on
   each computer, and lines broke in other places. The whole sentence is now in IBM Plex Sans Arabic, and a page in
@@ -508,6 +518,9 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
 
 ### Client impact
 
+- **Tabs' own breakpoint, and Escape on a mega menu panel** (spec 136 FR-046; G-074). No upgrade step, and no stored data
+  changes. Muva, Perego and Mizzey: nothing changes. A site whose tabs should not fold with its menu sets
+  `settings.custom.tabs.breakpoint` in its theme; a site with a mega menu gets the Escape fix with the update.
 - **The assistant files are optional in a client repository** (G-071). Muva, Perego and Mizzey: nothing runs
   differently and there is no upgrade step. A repository that uses no assistant may `git rm` `.claude`, `.agents`,
   `.specify`, `CLAUDE.md` and `AGENTS.md`. A later release may bring some back, with a conflict or without one: the

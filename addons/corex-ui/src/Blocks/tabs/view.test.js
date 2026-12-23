@@ -1,7 +1,8 @@
 /**
  * Jest: the tabs as a visitor's browser makes them (spec 136 slice 6a, User Story 5 criteria 2 to 7;
  * FR-033, FR-034), over jsdom. The page prints every panel under its title; this script turns them
- * into a tab list at and above the theme's navigation breakpoint, and an accordion below it.
+ * into a tab list at and above the tabs' breakpoint (the theme's navigation breakpoint, unless the
+ * theme gives tabs their own), and an accordion below it.
  * `matchMedia` is stubbed (jsdom has none), so the tests say which side of the breakpoint they are on.
  * The same cases run in a browser in `tests/e2e/tabs.spec.js`.
  */
@@ -46,14 +47,17 @@ let query;
  * @param {Object}  [options]
  * @param {boolean} [options.desktop] Whether the window is at or above the breakpoint.
  * @param {string}  [options.hash]    The address's fragment on load.
- * @param {string}  [options.token]   The theme's breakpoint token.
+ * @param {string}  [options.token]   The theme's navigation breakpoint token; '' for none.
+ * @param {string}  [options.own]     The theme's breakpoint token for tabs; '' for none.
  */
-function load( html, { desktop = true, hash = '', token = '782px' } = {} ) {
+function load(
+	html,
+	{ desktop = true, hash = '', token = '782px', own = '' } = {}
+) {
 	document.body.innerHTML = html;
-	document.documentElement.style.setProperty(
-		'--wp--custom--nav--breakpoint',
-		token
-	);
+	const { style } = document.documentElement;
+	style.setProperty( '--wp--custom--nav--breakpoint', token );
+	style.setProperty( '--wp--custom--tabs--breakpoint', own );
 	window.history.replaceState( null, '', `/page/${ hash }` );
 	window.history.replaceState.mockClear();
 	wide = desktop;
@@ -321,8 +325,8 @@ describe( 'criterion 4: each tab has a stable address fragment', () => {
 	} );
 } );
 
-describe( 'criterion 5: below the navigation breakpoint, an accordion with one section open', () => {
-	test( "the breakpoint is the theme's token", () => {
+describe( 'criterion 5: below the breakpoint, an accordion with one section open', () => {
+	test( "the breakpoint is the theme's navigation token", () => {
 		load( tabsHtml( THREE ), { token: '900px' } );
 
 		expect( query ).toBe( '(min-width: 900px)' );
@@ -334,6 +338,25 @@ describe( 'criterion 5: below the navigation breakpoint, an accordion with one s
 		load( tabsHtml( THREE ), { token: '320px' } );
 		expect( query ).toBe( '(min-width: 600px)' );
 	} );
+
+	test.each( [
+		[ "the tabs' own wins over the menu's", '782px', '1224px', 782 ],
+		[ 'it wins when it is the wider too', '1024px', '782px', 1024 ],
+		[ 'a decimal width is taken', '899.5px', '1224px', 899.5 ],
+		[ "one under 600px is WordPress's 600px", '320px', '1224px', 600 ],
+		[ "one in em is not read: the menu's", '64em', '1224px', 1224 ],
+		[ "a bare number is not read: the menu's", '782', '1224px', 1224 ],
+		[ "without one, the menu's", '', '1224px', 1224 ],
+		[ "neither can be read: CoreX's 782px", '64em', '80em', 782 ],
+		[ "neither is set: CoreX's 782px", '', '', 782 ],
+	] )(
+		'FR-046: tabs can have a breakpoint of their own; %s',
+		( _, own, token, width ) => {
+			load( tabsHtml( THREE ), { own, token } );
+
+			expect( query ).toBe( `(min-width: ${ width }px)` );
+		}
+	);
 
 	test( 'the titles are buttons that open and close their panels, the first open, the tab list hidden', () => {
 		load( tabsHtml( THREE ), { desktop: false } );

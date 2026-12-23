@@ -25260,7 +25260,8 @@ sentence is really drawn in, and the files a page in English asks for.
   48px tab and the line under the chosen tab on the wide page; before, it drew none of the three.
 
 *Not chosen.* Padding under a label of three lines. Its text stands 1.3px above the line under the chosen tab, and looks
-wrong; the drawing has no value for it, and one would also move labels of two lines, so it is a question for the owner.
+wrong; the drawing has no value for it, and one would also move labels of two lines, so labels stay as drawn (decided
+2026-12-23).
 Moving the focus to a tab chosen by a press between two: a mouse press would then draw the ring.
 
 ## #825 -- A client repository may leave out the assistant files
@@ -25284,3 +25285,17 @@ and no recorded exception. Editing one is still drift.
 
 *Not chosen.* Leaving them out of what a client gets: the client repository is a merge of the framework's, so they would
 come back with every update. A flag on `make:site` that deletes them: one documented command does the same.
+
+## #826 -- Tabs can have a breakpoint of their own, and Escape closes a mega menu panel wherever the focus is
+
+**Date:** 2026-12-23. **Specs:** 136 (FR-046), 137 (US-NAV-04, FR-015). Gap G-074. Both found on Blackstone's header.
+
+- **`settings.custom.tabs.breakpoint` is read before `nav.breakpoint`,** by the same rules. A site measures the second for its
+  menu, and tabs need less room. The CoreX theme does not set the first: its value would win over a client's
+  `nav.breakpoint`, and change tabs that follow it today.
+- **Escape with the focus outside the item closes the panel,** opened by the mouse or by a click, cancels a hover about to
+  open one, and leaves the focus alone (WCAG 2.2, 1.4.13). In Safari a click gives a button no focus, so a panel opened by
+  a click had the same fault.
+- **That Escape is not taken** (no `preventDefault`), so a dialog over the panel closes on the same press.
+
+*Not chosen.* Moving the focus to the menu's button: the person is working elsewhere.

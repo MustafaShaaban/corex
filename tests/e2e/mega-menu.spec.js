@@ -377,6 +377,33 @@ test( 'SC-002, US-NAV-04 criteria 3 and 5: each panel opens by the keyboard; arr
 	}
 } );
 
+test( 'G-074, WCAG 2.2 1.4.13: Escape closes a panel the mouse opened, leaves the focus where it is, and the panel opens again only when the mouse comes back', async ( {
+	page,
+} ) => {
+	await openHeader( page );
+	const items = megaItems( page );
+	const [ services ] = items;
+	const work = page
+		.locator( HEADER )
+		.getByRole( 'link', { name: 'Work', exact: true } );
+
+	await work.focus();
+	await services.trigger.hover();
+	await expectOnlyOpen( items, services );
+
+	await page.keyboard.press( 'Escape' );
+	await expectOnlyOpen( items, null );
+	await expect( work ).toBeFocused();
+
+	// The mouse still rests on the item: well past the delay, nothing opens.
+	await page.waitForTimeout( OPEN_DELAY * 3 );
+	await expectOnlyOpen( items, null );
+
+	await page.mouse.move( 5, 880 );
+	await services.trigger.hover();
+	await expectOnlyOpen( items, services );
+} );
+
 test( 'US-NAV-04 criterion 2: the focus order runs from a trigger into its panel, and leaving the panel closes it', async ( {
 	page,
 } ) => {

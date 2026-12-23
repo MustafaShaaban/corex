@@ -5,8 +5,8 @@
  *
  * Tabs that hold blocks (spec 136, FR-033, FR-034): each tab is its title, then its panel. With
  * scripts off, and in the editor, every panel is shown under its title, in order. The view script
- * marks the root `is-tabs` (a tab list, one panel shown) at and above the theme's navigation
- * breakpoint, and `is-accordion` below it, where the rows take the accordion block's look: its
+ * marks the root `is-tabs` (a tab list, one panel shown) at and above the tabs' breakpoint,
+ * and `is-accordion` below it, where the rows take the accordion block's look: its
  * sheet is part of this one, and the script gives the rows its classes. The tab list is the kit's
  * Tabs (design D-1, slice 6b): a hairline, a line under the chosen tab, a panel with no card; tabs
  * that advance have the kit's Pause button in the row. Tabs an editor kept as tabs on a phone are

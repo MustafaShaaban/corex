@@ -1,6 +1,6 @@
 /**
  * Jest: tabs an editor kept as tabs on a phone (spec 136 slice 11b, User Story 5 criterion 11; FR-046,
- * FR-047; design D-5), over jsdom. Below the theme's navigation breakpoint they are the wide page's tab
+ * FR-047; design D-5), over jsdom. Below the breakpoint they are the wide page's tab
  * list, its roles and its keys, on a line inside a box that scrolls; tabs without the setting are the
  * accordion, with no such box. jsdom lays nothing out, so the tests that need boxes give the elements
  * theirs. The sizes, the fade and the touch are read in a browser by `tests/e2e/tabs.spec.js`.

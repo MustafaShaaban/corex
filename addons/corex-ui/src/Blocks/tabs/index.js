@@ -6,7 +6,7 @@
  * does, and each tab's label and blocks are edited where they stand; tabs are added, moved and removed
  * as blocks. The block saves its inner blocks only; `TabsRenderer` prints the page, every panel under
  * its title, and the view script (`./view.js`, loaded only where the block is) makes them tabs, or an
- * accordion below the theme's navigation breakpoint. Tabs saved before they held blocks are shown as
+ * accordion below the tabs' breakpoint (`./view.js` says which). Tabs saved before they held blocks are shown as
  * they are until an editor presses "Convert" (`./legacy`).
  *
  * Two settings, in the sidebar: "On a phone", the accordion (the default) or tabs there too; and
@@ -71,7 +71,7 @@ function BlockTabs( { attributes, setAttributes } ) {
 						__next40pxDefaultSize
 						label={ __( 'On a phone', 'corex' ) }
 						help={ __(
-							"A phone is any screen narrower than the theme's navigation breakpoint, 782 pixels in the CoreX theme. Accordion shows every label, one under another. Tabs keeps them on one line that a visitor swipes. You see it on the page, not here.",
+							'A phone is any screen narrower than the width the theme sets for tabs, or for its menu when it sets none: 782 pixels in the CoreX theme. Accordion shows every label, one under another. Tabs keeps them on one line that a visitor swipes. You see it on the page, not here.',
 							'corex'
 						) }
 						value={ phone }

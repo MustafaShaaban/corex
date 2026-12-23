@@ -24,9 +24,9 @@
     {
       "path": "addons/corex-ui/README.md",
       "lines": [
-        63,
-        83,
-        84
+        64,
+        84,
+        85
       ],
       "topics": [
         "brand.json",
@@ -275,7 +275,8 @@
     {
       "path": "docs-app/src/content/docs/guides/blocks.md",
       "lines": [
-        40
+        40,
+        256
       ],
       "topics": [
         "theme-authority"
