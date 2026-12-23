@@ -127,8 +127,8 @@ plain text: a blank line starts a new paragraph, and a line break is kept.
 
 The section says, before anything is typed, when a reply from this site will not reach the person who wrote:
 
-- **Replies are not being delivered.** A production site delivers a reply only when **CoreX → Settings → Mail** has a
-  **Delivery provider** chosen and **Enable live delivery** ticked. Until both are set the section says which is
+- **Replies are not being delivered.** A production site delivers a reply only when **CoreX → Settings → Email & forms** has a
+  **Delivery provider** chosen and **Enable live delivery** on. Until both are set the section says which is
   missing and **Send reply** is off. Somebody who may change CoreX settings gets a link, **Open Mail settings**;
   anybody else is told who can change it. What was typed stays in the box.
 - **A reply is kept and not delivered.** A development site, and a staging site with live delivery off, keeps a reply
@@ -161,7 +161,7 @@ kept email records who it was for and where an answer goes, not who it was from:
 ### Who a reply is from
 
 A reply leaves from the site's general sender unless the site names one for replies, under **CoreX → Settings →
-Mail**:
+Email & forms**, in **Replies**:
 
 - **Reply sender name**: the name a reply is sent under. Blank, the general **From name**.
 - **Reply sender address**: the address it is sent from. Blank, the general **From address**. It has to be a
@@ -173,7 +173,7 @@ Each is used alone or with the others. A name with no address anywhere is sent o
 sends from. The settings are read by a reply and by a reply sent again; no other email reads them.
 
 A transport plugin set to force a From address or name ("Force From") replaces what is set here, as it does the
-general sender. The Mail settings say so when one is.
+general sender. The settings say so when one is.
 
 An address that is not one is not saved, and the settings screen says which field was not changed and why; what was
 there before stays. The rest of the form is saved.
@@ -275,7 +275,9 @@ Downloads pass through the authorized Inbox endpoint rather than exposing a publ
 
 ## Retention
 
-Set the age window under **Submission retention**. The panel shows how many responses are currently due: older than the
+Set the age window under **Submission retention** in the Inbox, or as **Keep for days** on **CoreX → Settings → Data
+retention**, which holds the trash period too and lists how long CoreX keeps everything else. The two are one setting.
+In the Inbox, set it and apply it in one place. The panel shows how many responses are currently due: older than the
 window and still holding their personal data. The count excludes marked tests by default and stops at 500, the size of
 one run. After confirming, choose one operation:
 

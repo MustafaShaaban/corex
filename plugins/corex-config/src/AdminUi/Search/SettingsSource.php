@@ -57,8 +57,9 @@ final class SettingsSource implements SearchSource
             if ($state === SettingsSectionState::Disabled) {
                 continue;
             }
-            foreach ($this->shownOn($page, $sections) as $key => $label) {
-                $setting = SearchText::under($where, $label);
+            foreach ($this->shownOn($page, $sections) as $key => ['label' => $label, 'card' => $card]) {
+                // A short name such as "Logo" is told apart by the card it is on.
+                $setting = SearchText::under(SearchText::under($where, $card), $label);
                 $result  = new SearchResult('setting-' . $key, $setting, $this->addressOf($page, $key));
                 if (SearchText::matches($label, $query)) {
                     $named[] = $result;
@@ -77,21 +78,30 @@ final class SettingsSource implements SearchSource
      *
      * @param array<string,array{fields:array<string,array{label:string,show_for?:array{key:string,values:list<string>}}>}> $sections
      *
-     * @return array<string,string> label by key
+     * @return array<string,array{label:string,card:string}> its name and its card's, by key
      */
     private function shownOn(SettingsPage $page, array $sections): array
     {
         $labels = [];
-        foreach ($page->sections as $section) {
-            foreach ($sections[$section]['fields'] ?? [] as $key => $field) {
-                $for = $field['show_for'] ?? null;
-                if ($for === null || in_array($this->values->state($for['key'], 'select')->shown, $for['values'], true)) {
-                    $labels[(string) $key] = $field['label'];
+        foreach ($page->cards as $card) {
+            // The card of an add-on that is missing or off has nothing to change.
+            if ($this->states->forCard($page, $card) !== SettingsSectionState::Normal || ! $this->chosen($card->showFor)) {
+                continue;
+            }
+            foreach ($this->pages->fieldsOf($card, $sections) as $key => $field) {
+                if ($this->chosen($field['show_for'] ?? null)) {
+                    $labels[(string) $key] = ['label' => (string) $field['label'], 'card' => $card->title];
                 }
             }
         }
 
         return $labels;
+    }
+
+    /** @param array{key:string,values:list<string>}|null $showFor */
+    private function chosen(?array $showFor): bool
+    {
+        return $showFor === null || in_array($this->values->state($showFor['key'], 'select')->shown, $showFor['values'], true);
     }
 
     private function addressOf(SettingsPage $page, string $key): string

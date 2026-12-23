@@ -95,6 +95,7 @@ function settingsWithEnv(string $dir, string $env, array $network = []): array
         $container->make(SettingsStore::class),
         $locks,
         $container->make(SettingsDiagnostics::class),
+        $container->make(\Corex\Config\Retention\SubmissionPeriods::class),
     );
     $providers = new ProviderSetup($config);
     $states    = new SettingsSectionStates(
@@ -146,7 +147,7 @@ it('counts captcha keys set in .env, and never draws the secret', function () {
     $this->store->delete('captcha.secret');
     ['renderer' => $renderer] = settingsWithEnv($this->dir, "CAPTCHA_SITE_KEY=env-site-key\nCAPTCHA_SECRET=env-secret-never-shown\n");
 
-    $page = drawWith($renderer, 'captcha');
+    $page = drawWith($renderer, 'email');
 
     expect($page)->not->toContain('is missing')
         ->and($page)->toContain('Set in .env')

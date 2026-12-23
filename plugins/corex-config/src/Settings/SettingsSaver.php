@@ -10,6 +10,7 @@ namespace Corex\Config\Settings;
 
 defined('ABSPATH') || exit;
 
+use Corex\Config\Retention\SubmissionPeriods;
 use Corex\Support\Config\Truthy;
 
 /**
@@ -34,6 +35,7 @@ final class SettingsSaver
         private readonly SettingsStore $store,
         private readonly SettingsActivity $activity,
         private readonly SettingsSanitizer $sanitizer,
+        private readonly SubmissionPeriods $periods,
     ) {
     }
 
@@ -86,7 +88,7 @@ final class SettingsSaver
         $sections = $this->registry->sections();
         $fields   = [];
 
-        foreach ($page->sections as $sectionKey) {
+        foreach ($page->sections() as $sectionKey) {
             if (! isset($sections[$sectionKey]) || ! $this->states->editable($sectionKey)) {
                 continue;
             }
@@ -162,7 +164,9 @@ final class SettingsSaver
             return ['name' => $name, 'label' => (string) ($field['label'] ?? $key), 'type' => $type, 'typed' => $raw];
         }
 
-        if (! $this->sanitizer->shouldPreserve($value, $type)) {
+        if ($this->periods->owns($key)) {
+            $this->periods->set($key, (int) $value);
+        } elseif (! $this->sanitizer->shouldPreserve($value, $type)) {
             $this->store->save($key, $value);
         }
 

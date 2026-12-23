@@ -5,8 +5,8 @@
  * Settings in the rail, a save bar that knows about unsaved changes and puts them back, the
  * question before leaving, a save that lands on its page and is not sent again on reload, a refused
  * value kept in its field, a save that did not go through said and its edits kept, switches that
- * read On or Off and answer Space, a saved secret removed with a confirmation, a page whose add-on
- * is off pointing to its card, and a page that works without scripts.
+ * read On or Off and answer Space, a saved secret removed with a confirmation, a card whose add-on
+ * is off, the retention periods, and a page that works without scripts (spec 133, FR-030 to FR-041).
  *
  * ENVIRONMENT-GATED: needs a running site at COREX_BASE_URL and `npx playwright install`. The
  * steps that set or read a stored value go through WP-CLI (`wpEval`); without it they are skipped.
@@ -15,6 +15,9 @@ const { test, expect } = require( '@playwright/test' );
 const { collectConsoleErrors, wpEval } = require( './helpers' );
 
 const PAGE = '/wp-admin/admin.php?page=corex-settings-config';
+
+/** The save button, which names its page: Save media, Save data retention. */
+const SAVE = /^Save /;
 
 /** WordPress's plugin functions, which a WP-CLI eval does not load by itself. */
 const PLUGIN_API = "require_once ABSPATH . 'wp-admin/includes/plugin.php'; ";
@@ -52,18 +55,17 @@ test.describe( 'each Settings page saves on its own', () => {
 
 		const pages = page.locator( '.corex-admin__subnav' );
 		await expect( pages.getByRole( 'link' ) ).toHaveText( [
-			'General and appearance',
-			'Email',
-			'Captcha',
+			'Brand & appearance',
+			'Email & forms',
 			'Media',
-			'Insights',
-			'Guides',
+			'Performance checks',
+			'Data retention',
 			'Advanced',
 		] );
 		await expect( pages.locator( '[aria-current="page"]' ) ).toHaveText(
-			'Email'
+			'Email & forms'
 		);
-		await expect( page.locator( 'h1' ) ).toHaveText( 'Email' );
+		await expect( page.locator( 'h1' ) ).toHaveText( 'Email & forms' );
 		expect( errors ).toEqual( [] );
 	} );
 
@@ -77,17 +79,15 @@ test.describe( 'each Settings page saves on its own', () => {
 
 		await expect( bar ).toContainText( 'No changes' );
 		await expect(
-			bar.getByRole( 'button', { name: 'Save changes' } )
+			bar.getByRole( 'button', { name: SAVE } )
 		).toBeDisabled();
 		await expect(
 			bar.getByRole( 'button', { name: 'Discard' } )
 		).toBeDisabled();
 
 		await tagline.fill( `${ before } and more` );
-		await expect( bar ).toContainText( 'Unsaved changes' );
-		await expect(
-			bar.getByRole( 'button', { name: 'Save changes' } )
-		).toBeEnabled();
+		await expect( bar ).toContainText( '1 unsaved change' );
+		await expect( bar.getByRole( 'button', { name: SAVE } ) ).toBeEnabled();
 
 		await bar.getByRole( 'button', { name: 'Discard' } ).click();
 		await expect( tagline ).toHaveValue( before );
@@ -101,18 +101,41 @@ test.describe( 'each Settings page saves on its own', () => {
 		const tagline = page.locator( '#brand_tagline' );
 		await tagline.fill( 'Not saved yet' );
 
-		let asked = false;
-		page.once( 'dialog', ( dialog ) => {
-			asked = dialog.type() === 'beforeunload';
-			dialog.dismiss();
-		} );
-		await page
+		const media = page
 			.locator( '.corex-admin__subnav' )
-			.getByRole( 'link', { name: 'Media' } )
-			.click( { noWaitAfter: true } );
-		await expect.poll( () => asked ).toBe( true );
-		await expect( page ).toHaveURL( /page=corex-settings-config$/ );
+			.getByRole( 'link', { name: 'Media' } );
+		const question = page.getByRole( 'dialog', {
+			name: 'Leave without saving?',
+		} );
+
+		await media.click();
+		const stay = question.getByRole( 'button', { name: 'Stay here' } );
+		await expect( stay ).toBeFocused();
+		await stay.click();
+		await expect( question ).toBeHidden();
+		await expect( media ).toBeFocused();
 		await expect( tagline ).toHaveValue( 'Not saved yet' );
+
+		// Leaving on purpose goes there, and the browser does not ask a second time.
+		await media.click();
+		await question
+			.getByRole( 'button', { name: 'Leave without saving' } )
+			.click();
+		await expect( page ).toHaveURL( /section=media$/ );
+	} );
+
+	test( 'closing the tab with unsaved changes is the browser asking', async ( {
+		page,
+	} ) => {
+		await page.goto( PAGE );
+		await page.locator( '#brand_tagline' ).fill( 'Not saved yet' );
+		let asked = '';
+		page.once( 'dialog', ( dialog ) => {
+			asked = dialog.type();
+			dialog.accept();
+		} );
+		await page.reload();
+		expect( asked ).toBe( 'beforeunload' );
 	} );
 
 	test( 'a save lands on its page, says so, and a reload sends nothing again', async ( {
@@ -123,7 +146,7 @@ test.describe( 'each Settings page saves on its own', () => {
 		const typed = `Saved by the browser suite ${ Date.now() }`;
 		await page.locator( '#brand_tagline' ).fill( typed );
 
-		await page.getByRole( 'button', { name: 'Save changes' } ).click();
+		await page.getByRole( 'button', { name: SAVE } ).click();
 		await expect( page ).toHaveURL( /section=general$/ );
 		await expect( page.locator( '.corex-toast' ) ).toContainText(
 			'Settings saved.'
@@ -197,7 +220,7 @@ test.describe( 'each Settings page saves on its own', () => {
 
 			await page.goto( insights );
 			await expect( page.locator( '.corex-toast' ) ).toContainText(
-				'Cloudflare API token was removed.'
+				'API token was removed.'
 			);
 			await page.goto( general );
 			await expect( page.locator( '.corex-toast' ) ).toContainText(
@@ -214,7 +237,7 @@ test.describe( 'each Settings page saves on its own', () => {
 	} ) => {
 		await page.goto( `${ PAGE }&section=general` );
 		await page.locator( '#brand_email' ).fill( 'sales@' );
-		await page.getByRole( 'button', { name: 'Save changes' } ).click();
+		await page.getByRole( 'button', { name: SAVE } ).click();
 
 		const toast = page.locator( '.corex-toast' );
 		await expect( toast ).toHaveAttribute( 'role', 'alert' );
@@ -222,7 +245,7 @@ test.describe( 'each Settings page saves on its own', () => {
 		await expect( toast ).toContainText( 'sales@' );
 		await expect( page.locator( '#brand_email' ) ).toHaveValue( 'sales@' );
 		await expect( page.locator( '[data-corex-savebar]' ) ).toContainText(
-			'Unsaved changes'
+			'1 unsaved change'
 		);
 	} );
 
@@ -239,7 +262,7 @@ test.describe( 'each Settings page saves on its own', () => {
 					: route.continue()
 		);
 
-		await page.getByRole( 'button', { name: 'Save changes' } ).click();
+		await page.getByRole( 'button', { name: SAVE } ).click();
 		await expect(
 			page.locator( '[data-corex-savebar-error]' )
 		).toContainText( 'did not go through' );
@@ -289,35 +312,32 @@ test.describe( 'a saved secret can be removed', () => {
 		await expect( page.locator( 'body' ) ).not.toContainText(
 			'e2e-token-to-remove'
 		);
-		const field = page
-			.locator( 'tr' )
-			.filter( { has: page.locator( '#insights_cloudflare_token' ) } );
+		const field = page.locator(
+			'#corex-setting-insights_cloudflare_token'
+		);
 		await expect( field ).toContainText( 'A value is saved' );
 
-		let question = '';
-		page.once( 'dialog', ( dialog ) => {
-			question = dialog.message();
-			dialog.accept();
-		} );
 		await field.getByRole( 'button', { name: 'Remove' } ).click();
-		expect( question ).toContain( 'security scan stops' );
+		const question = page.getByRole( 'dialog', {
+			name: 'Remove the saved value?',
+		} );
+		await expect( question ).toContainText( 'security scan stops' );
+		await question.getByRole( 'button', { name: 'Remove' } ).click();
 		await expect( field ).toContainText( 'Removed when you save.' );
 
-		await page.getByRole( 'button', { name: 'Save changes' } ).click();
+		await page.getByRole( 'button', { name: SAVE } ).click();
 		await expect( page.locator( '.corex-toast' ) ).toContainText(
-			'Cloudflare API token was removed.'
+			'API token was removed.'
 		);
 		await expect(
-			page
-				.locator( 'tr' )
-				.filter( { has: page.locator( '#insights_cloudflare_token' ) } )
+			page.locator( '#corex-setting-insights_cloudflare_token' )
 		).toContainText( 'No value saved' );
 		expect( storedOption( 'corex_insights_cloudflare_token' ) ).toBe( '' );
 	} );
 } );
 
-test.describe( 'a page whose add-on is off', () => {
-	test( 'says so, shows its fields read-only and links to the add-on card', async ( {
+test.describe( 'a card whose add-on is off', () => {
+	test( 'says so, is read-only and links to the add-on, and the rest of its page still saves', async ( {
 		page,
 	} ) => {
 		const was = wpEval(
@@ -331,20 +351,26 @@ test.describe( 'a page whose add-on is off', () => {
 		);
 
 		try {
+			// The address Guides had as a page of its own (spec 133, FR-033).
 			await page.goto( `${ PAGE }&section=guides` );
-			await expect(
-				page.locator( '.corex-settings-addon-off' )
-			).toContainText(
+			await expect( page ).toHaveURL(
+				/section=email#corex-settings-card-guides$/
+			);
+			const card = page.locator( '#corex-settings-card-guides' );
+			await expect( card ).toContainText(
 				'Corex Guides is off. These settings apply when it is on.'
 			);
 			await expect(
 				page.locator( '#guides_support_email' )
 			).toHaveAttribute( 'readonly', '' );
-			await expect( page.locator( '[data-corex-savebar]' ) ).toHaveCount(
-				0
-			);
+			await expect(
+				page.locator( '#mail_from_name' )
+			).not.toHaveAttribute( 'readonly', '' );
+			await expect(
+				page.locator( '[data-corex-savebar]' )
+			).toBeVisible();
 
-			await page.getByRole( 'link', { name: 'Open Add-ons' } ).click();
+			await card.getByRole( 'link', { name: 'Open Add-ons' } ).click();
 			await expect( page ).toHaveURL(
 				/page=corex-addons#corex-addon-corex-guides$/
 			);
@@ -362,6 +388,70 @@ test.describe( 'a page whose add-on is off', () => {
 	} );
 } );
 
+test.describe( 'data retention', () => {
+	test( 'the periods save here, and one out of range is refused', async ( {
+		page,
+	} ) => {
+		const was = storedOption( 'corex_retention_submissions_days' );
+		test.skip( was === null, 'needs WP-CLI to put the period back' );
+		try {
+			await page.goto( `${ PAGE }&section=retention` );
+			const days = page.getByLabel( 'Keep for days', { exact: true } );
+			await days.fill( '3649' );
+			await page.getByRole( 'button', { name: SAVE } ).click();
+			await expect( page.locator( '.corex-toast' ) ).toContainText(
+				'Settings saved.'
+			);
+			await expect( days ).toHaveValue( '3649' );
+
+			await days.evaluate( ( field ) => {
+				field.form.noValidate = true;
+			} );
+			await days.fill( '99999' );
+			await page.getByRole( 'button', { name: SAVE } ).click();
+			await expect( page.locator( '.corex-toast' ) ).toContainText(
+				'was not changed'
+			);
+			await expect( days ).toHaveAttribute( 'aria-invalid', 'true' );
+			expect( storedOption( 'corex_retention_submissions_days' ) ).toBe(
+				'3649'
+			);
+		} finally {
+			restoreOption( 'corex_retention_submissions_days', was );
+		}
+	} );
+
+	test( 'Apply it now asks to be confirmed, and answers on this page (FR-041)', async ( {
+		page,
+	} ) => {
+		const was = storedOption( 'corex_retention_submissions_days' );
+		test.skip( was === null, 'needs WP-CLI to put the period back' );
+		try {
+			restoreOption( 'corex_retention_submissions_days', '1' );
+			await page.goto( `${ PAGE }&section=retention` );
+			const apply = page.locator( '#corex-settings-card-apply' );
+			const confirm = apply.getByRole( 'checkbox', { name: /^Confirm/ } );
+			test.skip(
+				( await confirm.count() ) === 0,
+				'needs a submission older than a day'
+			);
+			// A long label beside it must not squash the box.
+			const box = await confirm.boundingBox();
+			expect( Math.round( box.width ) ).toBe( Math.round( box.height ) );
+
+			// Not confirmed: nothing is changed, and the page says why.
+			await apply
+				.getByRole( 'button', { name: 'Apply retention now' } )
+				.click();
+			await expect( page ).toHaveURL( /section=retention/ );
+			await expect( apply ).toContainText( /confirm/i );
+			await expect( apply.locator( '[class*="notice"]' ) ).toBeVisible();
+		} finally {
+			restoreOption( 'corex_retention_submissions_days', was );
+		}
+	} );
+} );
+
 test.describe( 'without scripts', () => {
 	test.use( { javaScriptEnabled: false } );
 
@@ -371,7 +461,7 @@ test.describe( 'without scripts', () => {
 		const before = storedOption( 'corex_brand_address' );
 		await page.goto( `${ PAGE }&section=general` );
 		await page.locator( '#brand_address' ).fill( 'No-script Street 1' );
-		await page.getByRole( 'button', { name: 'Save changes' } ).click();
+		await page.getByRole( 'button', { name: SAVE } ).click();
 
 		// The save's id stays in the address here: taking it out is the script's job.
 		await expect( page ).toHaveURL(
@@ -391,16 +481,15 @@ test.describe( 'without scripts', () => {
 test.describe( 'at phone width', () => {
 	test.use( { viewport: { width: 375, height: 812 } } );
 
-	test( 'no page scrolls sideways, and the pages are a row of their own', async ( {
+	test( 'no page scrolls sideways, and the Section list opens each page', async ( {
 		page,
 	} ) => {
 		for ( const section of [
 			'general',
 			'email',
-			'captcha',
 			'media',
 			'insights',
-			'guides',
+			'retention',
 			'advanced',
 		] ) {
 			await page.goto( `${ PAGE }&section=${ section }` );
@@ -410,7 +499,17 @@ test.describe( 'at phone width', () => {
 					document.documentElement.clientWidth
 			);
 			expect( overflow, section ).toBeLessThanOrEqual( 0 );
+			await expect(
+				page.getByRole( 'combobox', { name: 'Section' } )
+			).toHaveValue( section );
 		}
+
+		// Without a pointer the choice waits for Open, so arrowing through the list goes nowhere.
+		const list = page.getByRole( 'combobox', { name: 'Section' } );
+		await list.selectOption( 'retention' );
+		await expect( page ).toHaveURL( /section=advanced$/ );
+		await page.getByRole( 'button', { name: 'Open', exact: true } ).click();
+		await expect( page.locator( 'h1' ) ).toHaveText( 'Data retention' );
 	} );
 } );
 
@@ -426,7 +525,7 @@ test.describe( 'the Media library can be converted from the admin', () => {
 		);
 
 		await panel
-			.getByRole( 'button', { name: 'Convert existing library' } )
+			.getByRole( 'button', { name: 'Convert the library' } )
 			.click();
 		await expect(
 			panel.locator( '[data-corex-conversion-summary]' )

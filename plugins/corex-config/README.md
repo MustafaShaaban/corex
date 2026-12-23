@@ -63,12 +63,14 @@ read when the page opens; a number that could not be read is said to be missing,
 
 ## Settings dashboard
 
-A top-level **Corex** admin menu → **Settings**, a set of pages listed under Settings in the CoreX rail (spec 119,
-`SettingsPages`): **General and appearance** (Brand, Dashboard widgets), **Email** (Mail, Forms), **Captcha**,
-**Media**, **Insights**, **Guides**, **Advanced**. Each page has its own address
-(`admin.php?page=corex-settings-config&section=<page>`; the older `&corex_tab=<section>` still resolves) and is a
-form of its own with a save bar: "No changes", "Unsaved changes" or "All changes saved", Discard without a reload,
-and a question before leaving with unsaved changes. Each field is a Config dot-key, so saving persists to the
+A top-level **Corex** admin menu → **Settings**, a set of pages listed under Settings in the CoreX rail (specs 119
+and 133, `SettingsPages`): **Brand & appearance** (`general`), **Email & forms** (`email`), **Media** (`media`),
+**Performance checks** (`insights`), **Data retention** (`retention`), **Advanced** (`advanced`). A page is a list of
+cards (`SettingsCard`): the fields it names, plus any other field of the registry sections it ends, so a field a
+client adds is always drawn. Each page has its own address (`admin.php?page=corex-settings-config&section=<page>`);
+an older `section=captcha`, `section=guides` or `corex_tab=<section>` redirects to the card that holds it now. A page
+is a form of its own with a save bar: "No changes", "2 unsaved changes" or "All changes saved", Discard without a
+reload, and a question before leaving with unsaved changes. Each field is a Config dot-key, so saving persists to the
 prefixed option the **Config engine reads** — the framework consumes settings with no extra wiring (e.g. saving
 `mail.from.address` is what `WpMailDriver` reads).
 
@@ -80,14 +82,17 @@ prefixed option the **Config engine reads** — the framework consumes settings 
   shows the value in force, cannot be edited, says where it is set, and is never written.
 - **Secrets** are write-only; an empty field keeps the stored value, and a saved one can be removed (a confirmed
   Remove, recorded as `settings.secret_removed` in the activity log, never with the value).
-- **Providers** (`ProviderSetup`, `ProviderTestService`): Captcha and Insights say which key is missing and what that
+- **Providers** (`ProviderSetup`, `ProviderTestService`): Captcha and Performance checks say which key is missing and what that
   stops; PageSpeed and Cloudflare have **Test connection** (`POST corex/v1/settings/providers/{pagespeed|cloudflare}/test`),
   and the latest test of each provider, the captcha one included, is remembered by a fingerprint of the values it
   used, never the key.
-- **Add-on pages** (Captcha, Media, Guides) follow their add-on: absent, the page leaves the navigation; off, its
-  fields are read-only with **Open Add-ons** to its card.
+- **What belongs to an add-on** follows it: the Media page, and the cards for captcha and Guides on Email & forms.
+  Absent, it is not shown; off, its fields are read-only with **Open Add-ons**, and a save never writes them.
+- **Data retention** saves both submission periods through `SubmissionPeriods` and refuses a number out of range by
+  name. **Apply it now** posts to the Inbox's own `corex_retention_prune` handler. The table of everything else reads
+  each period from the store that prunes by it (`KeptRecords`).
 - An add-on draws a panel under its section through the `corex_settings_section_extra` filter (Media's
-  **Convert existing library**).
+  **Convert the library**).
 
 **Advanced** is a read-only system-diagnostics read-out (PHP/WordPress/environment/memory/multisite); Operations,
 Data Sources, and Design Tokens keep their dedicated screens rather than being duplicated here.

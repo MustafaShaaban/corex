@@ -196,3 +196,13 @@ it('applies the policy for the holder of "Run dangerous actions" (FR-004)', func
 
     expect(pruneRedirectQuery(['corex_retention_action' => 'trash'])['corex_status'] ?? null)->toBe('retention-pruned');
 });
+
+it('returns to Settings when the form says so, and only by its fixed word (spec 133, FR-041)', function (string $return, array $screen) {
+    $query = pruneRedirectQuery(['corex_retention_action' => 'delete-everything', 'corex_return' => $return]);
+
+    expect($query)->toBe($screen + ['corex_status' => 'retention-invalid']);
+})->with([
+    'the Settings form' => ['settings', ['page' => 'corex-settings-config', 'section' => 'retention']],
+    'an address'        => ['https://example.org/', ['page' => 'corex-submissions']],
+    'another screen'    => ['corex-addons', ['page' => 'corex-submissions']],
+]);

@@ -1,0 +1,636 @@
+/**
+ * The six Settings pages (spec 133, FR-030 to FR-041), as the approved boards
+ * draw them: a card's name beside its fields, one save bar, and every state
+ * said in words. Loaded on the Settings screen only.
+ */
+
+/* The cards follow the room they have, not the window. */
+.corex-admin .corex-settings-page,
+.corex-admin .corex-settings-apply {
+	container: corex-settings / inline-size;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	gap: var(--corex-admin-space-md);
+}
+
+.corex-admin :is(.corex-settings-page, .corex-settings-dialog) :is(h2, h3, p, dl, dd) {
+	margin: 0;
+}
+
+.corex-admin :is(.corex-settings-page, .corex-settings-chooser, .corex-settings-dialog) [hidden] {
+	display: none;
+}
+
+.corex-admin .corex-settings-card {
+	display: grid;
+	grid-template-columns: 13rem minmax(0, 1fr);
+	gap: var(--corex-admin-space-xl, 2rem);
+	box-sizing: border-box;
+	max-inline-size: 60rem;
+	padding: var(--corex-admin-space-lg);
+	background: var(--corex-admin-surface-raised);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
+	border-radius: var(--corex-admin-radius-md);
+	scroll-margin-block-start: var(--corex-admin-space-2xl);
+}
+
+.corex-admin .corex-settings-card__head,
+.corex-admin .corex-settings-extra {
+	display: grid;
+	align-content: start;
+	gap: var(--corex-admin-space-xs);
+	min-inline-size: 0;
+}
+
+.corex-admin .corex-settings-card__head h2 {
+	color: var(--corex-admin-text);
+	font-family: var(--corex-admin-font-display);
+	font-size: var(--corex-admin-font-md);
+	line-height: var(--corex-admin-line-tight);
+}
+
+.corex-admin .corex-settings-card__head p,
+.corex-admin .corex-settings-card__more {
+	color: var(--corex-admin-text-muted);
+	font-size: var(--corex-admin-font-sm);
+}
+
+.corex-admin .corex-settings-card :is(.corex-settings-card__more, .corex-field-help) a[href] {
+	text-decoration: underline;
+}
+
+.corex-admin .corex-settings-card__body,
+.corex-admin .corex-settings-fields {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr);
+	align-content: start;
+	gap: 1.25rem var(--corex-admin-space-md);
+	min-inline-size: 0;
+}
+
+.corex-admin .corex-settings-fields {
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+/* What a client's plugin adds stands in a panel of its own, unless it already
+   draws a card. */
+.corex-admin .corex-settings-extra:not(:has(> .corex-settings-card)) {
+	box-sizing: border-box;
+	max-inline-size: 60rem;
+	padding: var(--corex-admin-space-lg);
+	background: var(--corex-admin-surface-raised);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
+	border-radius: var(--corex-admin-radius-md);
+}
+
+/* A setting: its name, its control, and what it means */
+.corex-admin .corex-field {
+	display: grid;
+	grid-column: 1 / -1;
+	grid-template-columns: minmax(0, 1fr);
+	align-content: start;
+	justify-items: start;
+	gap: var(--corex-admin-space-xs);
+	min-inline-size: 0;
+	scroll-margin-block: 6rem;
+}
+
+.corex-admin .corex-field--half {
+	grid-column: auto;
+}
+
+.corex-admin .corex-field > label:not(.corex-switch),
+.corex-admin .corex-field__label,
+.corex-admin .corex-field__words > label {
+	color: var(--corex-admin-text);
+	font-size: var(--corex-admin-font-sm);
+	font-weight: 600;
+}
+
+.corex-admin .corex-field :is(input:not([type="checkbox"], [type="radio"], [type="color"]), select, textarea, .corex-select) {
+	box-sizing: border-box;
+	inline-size: 100%;
+	max-inline-size: 100%;
+	margin: 0;
+}
+
+.corex-admin .corex-field input[type="number"] {
+	max-inline-size: 10rem;
+}
+
+.corex-admin .corex-field [aria-invalid="true"] {
+	border-color: var(--corex-admin-error);
+}
+
+.corex-admin .corex-field--toggle {
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: var(--corex-admin-space-md);
+	min-block-size: var(--corex-admin-touch-target);
+}
+
+.corex-admin .corex-field--toggle > :not(.corex-field__words, .corex-switch) {
+	grid-column: 1 / -1;
+}
+
+.corex-admin .corex-field__words {
+	display: grid;
+	gap: var(--corex-admin-space-2xs);
+}
+
+.corex-admin .corex-field-help,
+.corex-admin .corex-provider-status {
+	color: var(--corex-admin-text-muted);
+	font-size: var(--corex-admin-font-xs);
+	font-weight: 400;
+	line-height: var(--corex-admin-line-base);
+	overflow-wrap: anywhere;
+}
+
+.corex-admin .corex-field-error {
+	color: var(--corex-admin-error);
+	font-size: var(--corex-admin-font-sm);
+	font-weight: 600;
+	overflow-wrap: anywhere;
+}
+
+/* A value set in .env, by the network or for site administrators */
+.corex-admin .corex-field-lock {
+	display: flex;
+	gap: var(--corex-admin-space-xs);
+	color: var(--corex-admin-text-muted);
+	font-size: var(--corex-admin-font-xs);
+	font-weight: 600;
+}
+
+.corex-admin .corex-field-lock .dashicons {
+	flex: none;
+	inline-size: 1rem;
+	block-size: 1rem;
+	font-size: var(--corex-admin-font-md);
+}
+
+.corex-admin .corex-secret-state,
+.corex-admin .corex-secret-remove__note {
+	color: var(--corex-admin-text-muted);
+	font-size: var(--corex-admin-font-xs);
+}
+
+.corex-admin .corex-secret-remove {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--corex-admin-space-xs);
+}
+
+.corex-admin .corex-secret-remove__note {
+	color: var(--corex-admin-warning);
+	font-weight: 600;
+}
+
+/* A few choices, side by side: radio buttons underneath */
+.corex-admin .corex-segmented {
+	display: inline-flex;
+	flex-wrap: wrap;
+	box-sizing: border-box;
+	max-inline-size: 100%;
+	padding: 0.1875rem;
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
+	border-radius: var(--corex-admin-space-xs);
+}
+
+.corex-admin .corex-segmented__option {
+	position: relative;
+	display: grid;
+}
+
+.corex-admin .corex-segmented__option input[type="radio"] {
+	position: absolute;
+	inset: 0;
+	inline-size: 100%;
+	block-size: 100%;
+	margin: 0;
+	appearance: none;
+	background: transparent;
+	border: 0;
+	border-radius: var(--corex-admin-radius-sm);
+	box-shadow: none;
+	cursor: pointer;
+}
+
+.corex-admin .corex-segmented__option input[type="radio"]::before {
+	content: none;
+}
+
+.corex-admin .corex-segmented__option span {
+	display: grid;
+	place-items: center;
+	min-block-size: 2rem;
+	padding-inline: var(--corex-admin-space-md);
+	color: var(--corex-admin-text-muted);
+	border: var(--corex-admin-border-width) solid transparent;
+	border-radius: var(--corex-admin-radius-sm);
+	font-size: var(--corex-admin-font-sm);
+	font-weight: 600;
+}
+
+.corex-admin .corex-segmented__option input:checked + span {
+	color: var(--corex-admin-text);
+	background: var(--corex-admin-track);
+}
+
+/* The logo */
+.corex-admin .corex-media,
+.corex-admin .corex-media__controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--corex-admin-space-sm);
+}
+
+.corex-admin .corex-media,
+.corex-admin .corex-media__url {
+	inline-size: 100%;
+}
+
+.corex-admin .corex-media__controls {
+	flex: 1 1 14rem;
+	min-inline-size: 0;
+}
+
+.corex-admin .corex-media__frame {
+	display: grid;
+	place-items: center;
+	align-self: start;
+	box-sizing: border-box;
+	min-block-size: 4rem;
+	inline-size: 7rem;
+	padding: var(--corex-admin-space-sm);
+	background: var(--corex-admin-surface);
+	border: var(--corex-admin-border-width) dashed var(--corex-admin-border-strong);
+	border-radius: var(--corex-admin-radius-md);
+}
+
+.corex-admin .corex-media__placeholder {
+	color: var(--corex-admin-text-muted);
+	font-size: var(--corex-admin-font-xs);
+	text-align: center;
+}
+
+.corex-admin .corex-media-preview {
+	max-inline-size: 100%;
+	max-block-size: 3rem;
+	block-size: auto;
+}
+
+/* What the page has to say, and an add-on that is off */
+.corex-admin .corex-section-notice,
+.corex-admin .corex-driver-notice__msg,
+.corex-admin .corex-savebar__error {
+	box-sizing: border-box;
+	max-inline-size: 60rem;
+	padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);
+	color: var(--corex-admin-text);
+	background: var(--corex-admin-surface-raised);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
+	border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-info);
+	border-radius: var(--corex-admin-radius-md);
+	font-size: var(--corex-admin-font-sm);
+}
+
+.corex-admin :is(.corex-section-notice--disabled, .corex-section-notice--configuration-needed) {
+	border-inline-start-color: var(--corex-admin-warning);
+}
+
+.corex-admin :is(.corex-section-notice--hidden, .corex-section-notice--error, .corex-savebar__error) {
+	border-inline-start-color: var(--corex-admin-error);
+}
+
+.corex-admin .corex-section-notice--success {
+	border-inline-start-color: var(--corex-admin-success);
+}
+
+.corex-admin .corex-settings-addon-off {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--corex-admin-space-sm);
+}
+
+/* A provider: how its last test went, and the way to test it */
+.corex-admin .corex-provider-test {
+	display: grid;
+	justify-items: start;
+	gap: var(--corex-admin-space-sm);
+}
+
+.corex-admin :is(.corex-provider-test__standing, .corex-provider-test__actions) {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--corex-admin-space-sm);
+}
+
+.corex-admin .corex-provider-test__result {
+	font-size: var(--corex-admin-font-sm);
+}
+
+.corex-admin .corex-standing {
+	display: inline-flex;
+	align-items: center;
+	gap: var(--corex-admin-space-xs);
+	min-block-size: 1.5rem;
+	padding-inline: var(--corex-admin-space-sm);
+	color: var(--corex-admin-text);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
+	border-radius: var(--corex-admin-radius-pill);
+	font-size: var(--corex-admin-font-xs);
+	font-weight: 600;
+}
+
+.corex-admin .corex-standing::before {
+	content: "";
+	border: 0.25rem solid var(--corex-admin-warning);
+	border-radius: var(--corex-admin-radius-pill);
+}
+
+.corex-admin .corex-standing[data-corex-standing="worked"]::before {
+	border-color: var(--corex-admin-success);
+}
+
+.corex-admin .corex-standing[data-corex-standing="failed"]::before {
+	border-color: var(--corex-admin-error);
+}
+
+/* Facts to read, and how long each record is kept */
+.corex-admin .corex-settings-facts > div {
+	display: grid;
+	grid-template-columns: 8.75rem minmax(0, 1fr);
+	gap: var(--corex-admin-space-md);
+	padding-block: 0.625rem;
+	border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border);
+	font-size: var(--corex-admin-font-sm);
+	overflow-wrap: anywhere;
+}
+
+.corex-admin .corex-settings-facts > div:first-child {
+	border-block-start: 0;
+}
+
+.corex-admin .corex-settings-facts dt {
+	color: var(--corex-admin-text-muted);
+}
+
+.corex-admin .corex-kept-records {
+	inline-size: 100%;
+	border-collapse: collapse;
+	font-size: var(--corex-admin-font-sm);
+}
+
+.corex-admin .corex-kept-records :is(th, td) {
+	padding-block: 0.625rem;
+	padding-inline: 0 var(--corex-admin-space-md);
+	border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border);
+	text-align: start;
+	vertical-align: top;
+}
+
+.corex-admin .corex-kept-records tbody tr:last-child > * {
+	border-block-end: 0;
+}
+
+.corex-admin .corex-kept-records thead th {
+	color: var(--corex-admin-text-muted);
+	font-size: var(--corex-admin-font-xs);
+}
+
+.corex-admin .corex-kept-records tbody th {
+	color: var(--corex-admin-text);
+	font-weight: 600;
+}
+
+.corex-admin .corex-kept-records a {
+	display: inline-block;
+	min-block-size: 1.5rem;
+}
+
+.corex-admin .corex-retention-check {
+	display: flex;
+	grid-column: 1 / -1;
+	align-items: center;
+	gap: var(--corex-admin-space-xs);
+	min-block-size: 1.5rem;
+}
+
+.corex-admin .corex-retention-check input {
+	flex: none;
+}
+
+/* The save bar stays in view at the foot of the window */
+.corex-admin .corex-savebar {
+	position: sticky;
+	inset-block-end: 0;
+	z-index: 20;
+	margin-inline: calc(-1 * var(--corex-admin-space-sm));
+	padding: var(--corex-admin-space-sm);
+	background: var(--corex-admin-surface);
+	border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
+}
+
+.corex-admin .corex-settings-savebar__inner,
+.corex-admin .corex-savebar__actions,
+.corex-admin .corex-savebar__status {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--corex-admin-space-xs);
+}
+
+.corex-admin .corex-settings-savebar__inner {
+	justify-content: space-between;
+	max-inline-size: 60rem;
+}
+
+.corex-admin .corex-savebar__status {
+	font-size: var(--corex-admin-font-sm);
+	font-weight: 600;
+}
+
+/* A tick while nothing waits, a dot while something does. */
+.corex-admin .corex-savebar__dot {
+	flex: none;
+	box-sizing: border-box;
+	inline-size: 0.4375rem;
+	block-size: 0.75rem;
+	margin-inline: 0.25rem;
+	border: solid var(--corex-admin-success);
+	border-width: 0 0.125rem 0.125rem 0;
+	transform: rotate(45deg);
+}
+
+.corex-admin .corex-savebar[data-state="dirty"] .corex-savebar__dot {
+	inline-size: 0.625rem;
+	block-size: 0.625rem;
+	border: 0.3125rem solid var(--corex-admin-warning);
+	border-radius: var(--corex-admin-radius-pill);
+}
+
+/* Without scripts the line cannot follow an edit: it shows only what is true
+   when the page arrives, which is "All changes saved" right after a save. */
+.no-js .corex-admin .corex-savebar[data-state="clean"] .corex-savebar__status {
+	visibility: hidden;
+}
+
+.corex-admin .corex-savebar__error {
+	flex-basis: 100%;
+	order: -1;
+}
+
+/* The toast sits above the save bar, not over it. */
+.corex-admin--settings .corex-toast {
+	inset-block-end: calc(var(--corex-admin-space-2xl) * 2);
+}
+
+/* A question before something is lost */
+.corex-admin .corex-settings-dialog {
+	box-sizing: border-box;
+	inline-size: min(30rem, calc(100% - var(--corex-admin-space-xl, 2rem)));
+	padding: 1.25rem;
+	color: var(--corex-admin-text);
+	background: var(--corex-admin-surface-raised);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
+	border-radius: var(--corex-admin-radius-md);
+	box-shadow: var(--corex-admin-shadow-md);
+}
+
+.corex-admin .corex-settings-dialog::backdrop {
+	background: rgb(0 0 0 / 60%); /* corex-token-allow: the shade behind a dialog */
+}
+
+.corex-admin .corex-settings-dialog[open] {
+	display: grid;
+	gap: var(--corex-admin-space-sm);
+}
+
+.corex-admin .corex-settings-dialog h2 {
+	color: var(--corex-admin-text);
+	font-size: var(--corex-admin-font-md);
+}
+
+.corex-admin .corex-settings-dialog__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: var(--corex-admin-space-xs);
+}
+
+/* The phone's list of pages */
+.corex-admin .corex-settings-chooser {
+	display: none;
+	grid-template-columns: minmax(0, 1fr) auto;
+	gap: var(--corex-admin-space-xs);
+	margin-block-end: var(--corex-admin-space-md);
+}
+
+.corex-admin .corex-settings-chooser label {
+	grid-column: 1 / -1;
+	font-size: var(--corex-admin-font-sm);
+	font-weight: 600;
+}
+
+.corex-admin .corex-settings-chooser select {
+	inline-size: 100%;
+	max-inline-size: none;
+	margin: 0;
+}
+
+/* A touch opens the page chosen; the button is there for the keyboard. */
+.corex-admin .corex-settings-chooser[data-corex-ready] button:not(:focus) {
+	position: absolute;
+	inline-size: 1px;
+	block-size: 1px;
+	padding: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+@container corex-settings (max-width: 44rem) {
+
+	.corex-admin .corex-settings-card {
+		grid-template-columns: minmax(0, 1fr);
+		gap: var(--corex-admin-space-md);
+	}
+}
+
+@container corex-settings (max-width: 30rem) {
+
+	.corex-admin .corex-settings-card,
+	.corex-admin .corex-settings-extra:not(:has(> .corex-settings-card)) {
+		padding: var(--corex-admin-space-md);
+	}
+
+	.corex-admin .corex-settings-fields {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.corex-admin .corex-settings-facts > div {
+		grid-template-columns: 6.75rem minmax(0, 1fr);
+	}
+
+	.corex-admin .corex-savebar__actions {
+		inline-size: 100%;
+	}
+
+	.corex-admin .corex-savebar__actions .button {
+		flex: 1 1 auto;
+	}
+
+	.corex-admin .corex-savebar__actions .button-primary {
+		flex-grow: 2;
+	}
+
+	/* The table reads as a list: a name, then what happens to it. */
+	.corex-admin .corex-kept-records thead {
+		display: none;
+	}
+
+	.corex-admin .corex-kept-records tr {
+		display: grid;
+		gap: var(--corex-admin-space-2xs);
+		padding-block: 0.625rem;
+		border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border);
+	}
+
+	.corex-admin .corex-kept-records tbody tr:last-child {
+		border-block-end: 0;
+	}
+
+	.corex-admin .corex-kept-records tbody tr > * {
+		padding: 0;
+		border: 0;
+	}
+}
+
+@media (max-width: 782px) {
+
+	.corex-admin .corex-settings-chooser {
+		display: grid;
+	}
+
+	/* Held to the foot of a small window, the bar would cover the field being
+	   typed into. */
+	.corex-admin .corex-savebar {
+		position: static;
+	}
+
+	.corex-admin .corex-segmented__option span {
+		min-block-size: 2.375rem;
+	}
+}
+
+@media (forced-colors: active) {
+
+	.corex-admin .corex-segmented__option input:checked + span {
+		border-color: Highlight;
+	}
+}

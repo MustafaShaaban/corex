@@ -1569,15 +1569,6 @@
 		},
 		{
 			"check": "accessibility",
-			"rule": "link-in-text-block",
-			"screen": "corex-settings-config&section=insights",
-			"signature": "a.corex-field-help__link",
-			"since": "2026-10-22",
-			"story": "US-NFR-03",
-			"note": "Links must be distinguishable without relying on color: #insights_cloudflare_account_id-help > .corex-field-help__link[rel=\"noopener noreferrer\"][target=\"_blank\"]"
-		},
-		{
-			"check": "accessibility",
 			"rule": "aria-progressbar-name",
 			"screen": "corex-setup",
 			"signature": "div[role=progressbar].corex-setup__progress",

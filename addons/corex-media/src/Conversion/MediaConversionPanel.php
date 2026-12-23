@@ -77,18 +77,18 @@ final class MediaConversionPanel
         $run    = $this->conversion->status();
 
         return sprintf(
-            '<div class="corex-media-conversion" data-corex-media-conversion data-available="%1$s">'
-            . '<h3 class="corex-media-conversion__title">%2$s</h3>'
-            . '<p class="corex-field-help">%3$s</p>%4$s'
+            '<section class="corex-settings-card corex-media-conversion" aria-labelledby="corex-media-conversion-title" data-corex-media-conversion data-available="%1$s">'
+            . '<div class="corex-settings-card__head"><h2 id="corex-media-conversion-title">%12$s</h2><p>%3$s</p></div>'
+            . '<div class="corex-settings-card__body">%4$s'
             . '<p class="corex-media-conversion__actions">'
             . '<button type="button" class="button" data-corex-conversion-start hidden%5$s>%2$s</button>'
             . '<button type="button" class="button" data-corex-conversion-cancel hidden>%6$s</button></p>'
             . '<progress class="corex-media-conversion__progress" data-corex-conversion-progress max="%7$d" value="%8$d"%9$s></progress>'
             . '<p class="corex-media-conversion__summary" role="status" data-corex-conversion-summary>%10$s</p>'
-            . '%11$s</div>',
+            . '%11$s</div></section>',
             $reason === '' ? '1' : '0',
-            esc_html__('Convert existing library', 'corex'),
-            esc_html__('Writes a WebP copy of each JPEG and PNG already in the Media library. Originals are kept, and images that already have a WebP copy are skipped.', 'corex'),
+            esc_html__('Convert the library', 'corex'),
+            esc_html__('Writes a WebP copy of each JPEG and PNG. The originals are kept, and images that have a copy are skipped.', 'corex'),
             $reason === '' ? '' : '<p class="corex-section-notice corex-section-notice--configuration-needed">' . esc_html($reason) . '</p>',
             $reason === '' ? '' : ' disabled',
             esc_html__('Cancel', 'corex'),
@@ -97,6 +97,7 @@ final class MediaConversionPanel
             $run === null || ! $run['active'] ? ' hidden' : '',
             esc_html($run === null ? __('Not run yet.', 'corex') : (string) $run['summary']),
             $this->failures($run['failures'] ?? []),
+            esc_html__('Images already in the library', 'corex'),
         );
     }
 

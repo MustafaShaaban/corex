@@ -4,14 +4,16 @@
  *  - Media picker (spec 032): "Select/Change image" opens the WordPress media frame and writes
  *    the chosen address into the field and its preview; "Remove" clears it.
  *  - Save bar (spec 119, US-SET-01): every control carries its stored value in
- *    `data-corex-saved`. The bar reads "No changes", "Unsaved changes" or "All changes saved",
- *    Discard puts every control back without a reload, and leaving with unsaved changes asks
- *    first. Discard is the form's reset button and Save its submit button, so both work without
+ *    `data-corex-saved`. The bar reads "No changes", how many changes wait, or "All changes
+ *    saved", Discard puts every control back without a reload, and leaving with unsaved changes
+ *    asks first (spec 133, FR-034): in the page's own dialog for a link of the page, in the
+ *    browser's for everything else. Discard is the form's reset button and Save its submit button, so both work without
  *    this script.
  *  - Remove a saved secret (US-SET-15): the box to tick becomes a "Remove" button that asks for
  *    confirmation, naming what stops working.
  *  - Test connection (US-SET-03): PageSpeed and Cloudflare keys are tested on the server; the
  *    answer is said in a live region and the "Last tested" line is brought up to date.
+ *  - The phone's Section list opens a page as it is chosen (spec 133, FR-006).
  *  - Driver-aware rows, the accessible selects and the save toast, as before.
  */
 ( function () {
@@ -29,6 +31,11 @@
 	 * @return {string} its value
 	 */
 	function currentValue( control ) {
+		// A set of choices drawn as buttons keeps its stored value on the set.
+		if ( control.getAttribute( 'role' ) === 'radiogroup' ) {
+			const chosen = control.querySelector( 'input:checked' );
+			return chosen ? chosen.value : '';
+		}
 		return control.type === 'checkbox'
 			? ( control.checked && '1' ) || '0'
 			: control.value;
@@ -44,23 +51,76 @@
 		return Array.prototype.slice
 			.call( form.querySelectorAll( '[data-corex-saved]' ) )
 			.filter( function ( control ) {
-				return ! control.disabled && ! control.readOnly;
+				return (
+					! control.disabled &&
+					! control.readOnly &&
+					! control.querySelector( 'input:disabled' )
+				);
 			} );
 	}
 
 	/**
-	 * Whether anything on the page differs from what is stored.
+	 * Puts a control back to the value that is stored.
+	 *
+	 * @param {HTMLElement} control a control with a stored value
+	 */
+	function restore( control ) {
+		const saved = control.getAttribute( 'data-corex-saved' );
+		if ( control.getAttribute( 'role' ) === 'radiogroup' ) {
+			control.querySelectorAll( 'input' ).forEach( function ( choice ) {
+				choice.checked = choice.value === saved;
+			} );
+		} else if ( control.type === 'checkbox' ) {
+			control.checked = saved === '1';
+		} else {
+			control.value = saved;
+		}
+	}
+
+	/**
+	 * How many settings on the page differ from what is stored.
 	 *
 	 * @param {HTMLFormElement} form the page's form
-	 * @return {boolean} true with unsaved changes
+	 * @return {number} the changes a save would write
 	 */
-	function hasChanges( form ) {
-		return trackedControls( form ).some( function ( control ) {
+	function countChanges( form ) {
+		return trackedControls( form ).filter( function ( control ) {
 			return (
 				currentValue( control ) !==
 				control.getAttribute( 'data-corex-saved' )
 			);
-		} );
+		} ).length;
+	}
+
+	/**
+	 * A question in the page's own dialog. The way that changes nothing has the focus, Escape is
+	 * that answer too, and the browser puts the focus back where it was.
+	 *
+	 * @param {string}   key  the dialog's name
+	 * @param {Function} go   what to do when the answer is yes
+	 * @param {string}   body the dialog's text, where it depends on what was asked
+	 * @return {boolean} false where the page has no such dialog to ask with
+	 */
+	function ask( key, go, body ) {
+		const dialog = document.getElementById( 'corex-settings-' + key );
+		if ( ! dialog || typeof dialog.showModal !== 'function' ) {
+			return false;
+		}
+		if ( body ) {
+			dialog.querySelector( '#' + dialog.id + '-text' ).textContent =
+				body;
+		}
+		dialog.querySelector( '[data-corex-dialog-stay]' ).onclick =
+			function () {
+				dialog.close();
+			};
+		dialog.querySelector( '[data-corex-dialog-go]' ).onclick = function () {
+			dialog.close();
+			go();
+		};
+		dialog.showModal();
+
+		return true;
 	}
 
 	function mediaContainer( el ) {
@@ -169,6 +229,15 @@
 	 * first. Ticked, it says the value goes when the page is saved, with a way to keep it.
 	 */
 	function initSecretRemoval( form ) {
+		const remove = document.querySelector(
+			'#corex-settings-remove [data-corex-dialog-go]'
+		);
+		const keep = document.querySelector(
+			'#corex-settings-remove [data-corex-dialog-stay]'
+		);
+		if ( ! remove || ! keep ) {
+			return;
+		}
 		form.querySelectorAll( '[data-corex-secret-remove]' ).forEach(
 			function ( wrap ) {
 				const box = wrap.querySelector( 'input[type="checkbox"]' );
@@ -193,27 +262,30 @@
 
 				function show() {
 					button.textContent = box.checked
-						? text( 'keep', 'Keep it' )
-						: text( 'remove', 'Remove' );
+						? keep.textContent
+						: remove.textContent;
 					note.textContent = box.checked
 						? text( 'removing', 'Removed when you save.' )
 						: '';
 				}
 
-				button.addEventListener( 'click', function () {
-					if ( ! box.checked ) {
-						const question = text(
-							'confirm',
-							'Remove the saved value? %s'
-						).replace( '%s', effect ? effect.textContent : '' );
-						// eslint-disable-next-line no-alert -- the browser's own dialog is read by every screen reader.
-						if ( ! window.confirm( question ) ) {
-							return;
-						}
-					}
+				function toggle() {
 					box.checked = ! box.checked;
 					changed( box );
 					show();
+				}
+
+				button.addEventListener( 'click', function () {
+					if (
+						box.checked ||
+						! ask(
+							'remove',
+							toggle,
+							effect ? effect.textContent : ''
+						)
+					) {
+						toggle();
+					}
 				} );
 
 				// Discard unticks the box; the button follows.
@@ -239,17 +311,30 @@
 		const discard = bar.querySelector( '[data-corex-discard]' );
 		const error = bar.querySelector( '[data-corex-savebar-error]' );
 		let justSaved = bar.getAttribute( 'data-state' ) === 'saved';
+		let changes = [];
+		try {
+			changes = JSON.parse( bar.getAttribute( 'data-text-dirty' ) );
+		} catch {
+			changes = [];
+		}
 		let submitting = false;
 
 		function update() {
-			const dirty = hasChanges( form );
+			const count = countChanges( form );
+			const dirty = count > 0;
 			let state = justSaved ? 'saved' : 'clean';
 			if ( dirty ) {
 				state = 'dirty';
 			}
 			bar.setAttribute( 'data-state', state );
 			if ( words ) {
-				words.textContent = bar.getAttribute( 'data-text-' + state );
+				const said = dirty
+					? changes[ Math.min( count, changes.length ) - 1 ]
+					: bar.getAttribute( 'data-text-' + state );
+				// Said once: typing on in one field changes nothing in the line.
+				if ( said && words.textContent !== said ) {
+					words.textContent = said;
+				}
 			}
 			save.disabled = ! dirty;
 			discard.disabled = ! dirty;
@@ -269,12 +354,7 @@
 		form.addEventListener( 'reset', function ( event ) {
 			event.preventDefault();
 			trackedControls( form ).forEach( function ( control ) {
-				const saved = control.getAttribute( 'data-corex-saved' );
-				if ( control.type === 'checkbox' ) {
-					control.checked = saved === '1';
-				} else {
-					control.value = saved;
-				}
+				restore( control );
 				if ( control.classList.contains( 'corex-media__url' ) ) {
 					restorePreview( control );
 				}
@@ -327,16 +407,115 @@
 		} );
 
 		window.addEventListener( 'beforeunload', function ( event ) {
-			if ( submitting || ! form.isConnected || ! hasChanges( form ) ) {
+			if ( submitting || ! form.isConnected || ! countChanges( form ) ) {
 				return undefined;
 			}
 			event.preventDefault();
-			event.returnValue = bar.getAttribute( 'data-text-leave' );
+			event.returnValue = '';
 
 			return event.returnValue;
 		} );
 
+		// A link of this page is asked about here, where the question can say what is lost. A link
+		// that opens elsewhere, and one within the page, leave nothing.
+		document.addEventListener( 'click', function ( event ) {
+			const link = event.target.closest( 'a[href]' );
+			if (
+				! link ||
+				event.defaultPrevented ||
+				event.button !== 0 ||
+				event.ctrlKey ||
+				event.metaKey ||
+				event.shiftKey ||
+				event.altKey ||
+				( link.target && link.target !== '_self' ) ||
+				link.hasAttribute( 'download' ) ||
+				! /^https?:$/.test( link.protocol ) ||
+				link.href.split( '#' )[ 0 ] ===
+					window.location.href.split( '#' )[ 0 ] ||
+				! form.isConnected ||
+				! countChanges( form )
+			) {
+				return;
+			}
+			const asked = ask( 'leave', function () {
+				submitting = true;
+				window.location.assign( link.href );
+			} );
+			if ( asked ) {
+				event.preventDefault();
+			}
+		} );
+
+		initChooser( form, function () {
+			submitting = true;
+		} );
+
 		update();
+	}
+
+	/**
+	 * The mark beside a provider's name follows the test that just ran.
+	 *
+	 * @param {HTMLElement}        panel the provider's part of the page
+	 * @param {{worked: boolean}=} data  what the server found
+	 */
+	function markStanding( panel, data ) {
+		const mark = panel.querySelector( '[data-corex-standing]' );
+		if ( ! mark || ! data || typeof data.worked !== 'boolean' ) {
+			return;
+		}
+		const standing = data.worked ? 'worked' : 'failed';
+		mark.setAttribute( 'data-corex-standing', standing );
+		mark.textContent = mark.getAttribute( 'data-text-' + standing );
+	}
+
+	/**
+	 * The phone's Section list: choosing a page opens it, and with unsaved changes asks first and
+	 * goes back to the page shown when the answer is to stay.
+	 *
+	 * @param {HTMLFormElement=} form    the page's form, when it has one
+	 * @param {() => void}       leaving called when the person chose to leave
+	 */
+	function initChooser( form, leaving ) {
+		const chooser = document.querySelector(
+			'[data-corex-settings-chooser]'
+		);
+		const select = chooser && chooser.querySelector( 'select' );
+		if ( ! select ) {
+			return;
+		}
+		chooser.setAttribute( 'data-corex-ready', '' );
+		const shown = select.value;
+		// Arrow keys change a closed list at once in some browsers, so the button stays for
+		// whoever is on a keyboard, and only a choice made by pointer or touch opens the page.
+		let pointed = false;
+		select.addEventListener( 'pointerdown', function () {
+			pointed = true;
+		} );
+		select.addEventListener( 'keydown', function () {
+			pointed = false;
+		} );
+		select.addEventListener( 'change', function () {
+			if ( pointed && select.value !== shown ) {
+				chooser.requestSubmit();
+			}
+		} );
+		chooser.addEventListener( 'submit', function ( event ) {
+			if ( ! form || ! countChanges( form ) ) {
+				return;
+			}
+			const wanted = select.value;
+			const asked = ask( 'leave', function () {
+				leaving();
+				select.value = wanted;
+				chooser.submit();
+			} );
+			if ( asked ) {
+				event.preventDefault();
+				select.value = shown;
+			}
+		} );
 	}
 
 	/**
@@ -381,6 +560,7 @@
 						)
 						.then( function ( res ) {
 							const envelope = ( res && res.envelope ) || {};
+							markStanding( panel, envelope.data );
 							result.textContent = envelope.message || '';
 							if (
 								status &&
@@ -459,7 +639,12 @@
 				const field = document.getElementById(
 					line.getAttribute( 'data-corex-refused' )
 				);
-				if ( field ) {
+				// The page draws its own line at the field (spec 133, FR-034); this one is for a
+				// field drawn without.
+				if (
+					field &&
+					field.getAttribute( 'aria-invalid' ) !== 'true'
+				) {
 					field.setAttribute( 'aria-invalid', 'true' );
 					field.setAttribute(
 						'aria-describedby',
@@ -515,6 +700,8 @@
 	function initPage() {
 		const form = document.querySelector( '[data-corex-settings-page]' );
 		if ( ! form ) {
+			// A page with nothing to save, or one that is not available: its list still works.
+			initChooser( null, function () {} );
 			return;
 		}
 		initSecretRemoval( form );
@@ -530,6 +717,6 @@
 
 	// Exported for unit tests (no effect in the browser, where there is no CommonJS module).
 	if ( typeof module !== 'undefined' && module.exports ) {
-		module.exports = { currentValue, hasChanges, trackedControls };
+		module.exports = { currentValue, countChanges, trackedControls };
 	}
 } )();

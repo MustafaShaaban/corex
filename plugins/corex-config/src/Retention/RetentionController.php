@@ -10,6 +10,7 @@ namespace Corex\Config\Retention;
 
 use Corex\Access\CorexAbility;
 use Corex\Admin\StandalonePage;
+use Corex\Config\Settings\SettingsPages;
 use Corex\Config\Submissions\SubmissionAccessPolicy;
 use Corex\Config\Submissions\SubmissionTrashRetention;
 use Corex\Security\Admin\AdminGuard;
@@ -21,7 +22,7 @@ defined('ABSPATH') || exit;
  * `admin_post` handlers gated by the shared {@see AdminGuard} (capability + nonce). Pruning additionally
  * requires the confirmation box — it never deletes without an explicit preview + confirm — and an
  * action the form offers; anything else is refused before the retention service is reached. PRG redirects
- * back to the Submissions Inbox with a status and, after a prune, the action that ran, how many
+ * back to the screen the form was on, the Submissions Inbox or Settings' Data retention, with a status and, after a prune, the action that ran, how many
  * submissions it handled and how many it left because a file could not be removed, which is all the
  * screen has to report the result from.
  */
@@ -30,6 +31,10 @@ final class RetentionController
     public const SAVE_ACTION  = 'corex_retention_save';
     public const PRUNE_ACTION = 'corex_retention_prune';
     public const NONCE        = 'corex_retention_nonce';
+
+    /** The post field that says the form was the Settings page's, and the one value it takes (spec 133). */
+    public const RETURN_FIELD       = 'corex_return';
+    public const RETURN_TO_SETTINGS = 'settings';
 
     public function __construct(
         private readonly AdminGuard $guard,
@@ -122,7 +127,13 @@ final class RetentionController
      */
     private function redirect(string $status, array $outcome = []): void
     {
-        $args = ['page' => 'corex-submissions', 'corex_status' => $status] + $outcome;
+        // A fixed word chooses the screen; an address is never taken from the request.
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified before any redirect.
+        $fromSettings = ($_POST[self::RETURN_FIELD] ?? '') === self::RETURN_TO_SETTINGS;
+        $screen       = $fromSettings
+            ? ['page' => SettingsPages::SCREEN, 'section' => 'retention']
+            : ['page' => 'corex-submissions'];
+        $args         = $screen + ['corex_status' => $status] + $outcome;
 
         wp_safe_redirect(add_query_arg($args, admin_url('admin.php')));
         exit;

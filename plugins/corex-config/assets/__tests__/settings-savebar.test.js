@@ -5,12 +5,37 @@
 
 const BAR =
 	'<div class="corex-savebar" data-corex-savebar data-state="clean" data-text-clean="No changes"' +
-	' data-text-dirty="Unsaved changes" data-text-saved="All changes saved" data-text-leave="Leave?"' +
+	' data-text-saved="All changes saved"' +
+	` data-text-dirty='["1 unsaved change","2 unsaved changes"]'` +
 	' data-text-failed="The save did not go through.">' +
 	'<p><span data-corex-savebar-text>No changes</span></p>' +
 	'<p data-corex-savebar-error hidden></p>' +
 	'<button type="reset" data-corex-discard>Discard</button>' +
-	'<button type="submit" data-corex-save>Save changes</button></div>';
+	'<button type="submit" data-corex-save>Save changes</button></div>' +
+	[ 'leave', 'remove' ]
+		.map(
+			( key ) =>
+				`<dialog id="corex-settings-${ key }"><p id="corex-settings-${ key }-text"></p>` +
+				'<button type="button" data-corex-dialog-stay>Keep it</button>' +
+				'<button type="button" data-corex-dialog-go>Remove</button></dialog>'
+		)
+		.join( '' );
+
+// jsdom draws no dialogs: open and closed are all these tests need of one.
+window.HTMLDialogElement.prototype.showModal = function () {
+	this.open = true;
+};
+window.HTMLDialogElement.prototype.close = function () {
+	this.open = false;
+};
+
+function answer( key, how ) {
+	document
+		.querySelector(
+			`#corex-settings-${ key } [data-corex-dialog-${ how }]`
+		)
+		.click();
+}
 
 function page( fields, state = 'clean' ) {
 	document.body.innerHTML =
@@ -37,7 +62,6 @@ function type( input, value ) {
 
 afterEach( () => {
 	document.body.innerHTML = '';
-	delete window.confirm;
 } );
 
 describe( 'the save bar', () => {
@@ -51,14 +75,14 @@ describe( 'the save bar', () => {
 		expect( discard.disabled ).toBe( true );
 	} );
 
-	it( 'reads "Unsaved changes" after an edit, and "No changes" when it is typed back', () => {
+	it( 'counts what changed after an edit, and "No changes" when it is typed back', () => {
 		const { words, save } = page(
 			'<input id="brand_tagline" value="Old" data-corex-saved="Old" />'
 		);
 		const input = document.getElementById( 'brand_tagline' );
 
 		type( input, 'New' );
-		expect( words.textContent ).toBe( 'Unsaved changes' );
+		expect( words.textContent ).toBe( '1 unsaved change' );
 		expect( save.disabled ).toBe( false );
 
 		type( input, 'Old' );
@@ -90,7 +114,7 @@ describe( 'the save bar', () => {
 			'saved'
 		);
 
-		expect( words.textContent ).toBe( 'Unsaved changes' );
+		expect( words.textContent ).toBe( '1 unsaved change' );
 	} );
 
 	it( 'reads "All changes saved" after a save, until the next edit', () => {
@@ -101,7 +125,7 @@ describe( 'the save bar', () => {
 		expect( words.textContent ).toBe( 'All changes saved' );
 
 		type( document.getElementById( 'brand_tagline' ), 'New' );
-		expect( words.textContent ).toBe( 'Unsaved changes' );
+		expect( words.textContent ).toBe( '1 unsaved change' );
 	} );
 
 	it( 'puts a logo removed from the field back on Discard, preview included', () => {
@@ -180,6 +204,118 @@ describe( 'the save bar', () => {
 		expect( leave() ).toBe( true );
 	} );
 
+	it( 'counts each changed setting once, a choice of buttons included (spec 133, FR-034)', () => {
+		const { form, words } = page(
+			'<input id="a" value="Old" data-corex-saved="Old" />' +
+				'<div id="look" role="radiogroup" data-corex-saved="dark">' +
+				'<input type="radio" id="look-dark" name="look" value="dark" checked />' +
+				'<input type="radio" id="look-light" name="look" value="light" /></div>'
+		);
+		type( document.getElementById( 'a' ), 'N' );
+		type( document.getElementById( 'a' ), 'New' );
+		expect( words.textContent ).toBe( '1 unsaved change' );
+
+		document.getElementById( 'look-light' ).click();
+		expect( words.textContent ).toBe( '2 unsaved changes' );
+
+		form.dispatchEvent( new Event( 'reset', { cancelable: true } ) );
+		expect( document.getElementById( 'look-dark' ).checked ).toBe( true );
+		expect( words.textContent ).toBe( 'No changes' );
+	} );
+
+	it( 'asks in the page before a link leaves it, only with changes (spec 133, FR-034)', () => {
+		page( '<input id="a" value="Old" data-corex-saved="Old" />' );
+		document.body.insertAdjacentHTML(
+			'beforeend',
+			'<a id="away" href="http://site.test/other">Other</a>' +
+				'<a id="tab" target="_blank" href="http://site.test/other">New tab</a>'
+		);
+		// Whether the script held the link; jsdom follows none.
+		const held = ( id ) => {
+			let was;
+			window.addEventListener(
+				'click',
+				( event ) => {
+					was = event.defaultPrevented;
+					event.preventDefault();
+				},
+				{ once: true }
+			);
+			document.getElementById( id ).click();
+
+			return was;
+		};
+		const dialog = document.getElementById( 'corex-settings-leave' );
+
+		expect( held( 'away' ) ).toBe( false );
+		type( document.getElementById( 'a' ), 'New' );
+		expect( held( 'tab' ) ).toBe( false );
+		expect( held( 'away' ) ).toBe( true );
+		expect( dialog.open ).toBe( true );
+
+		answer( 'leave', 'stay' );
+		expect( dialog.open ).toBe( false );
+		expect( document.getElementById( 'a' ).value ).toBe( 'New' );
+	} );
+
+	it( 'opens the page chosen in the Section list, and asks first with changes (spec 133, FR-006)', () => {
+		document.body.innerHTML = '';
+		const { form } = page(
+			'<input id="a" value="Old" data-corex-saved="Old" />'
+		);
+		form.insertAdjacentHTML(
+			'beforebegin',
+			'<form data-corex-settings-chooser><select><option>general</option><option>media</option></select></form>'
+		);
+		// Drawn above the form on the real page, so it is there before the script runs.
+		jest.isolateModules( () => {
+			require( '../settings.js' );
+		} );
+		const chooser = document.querySelector(
+			'[data-corex-settings-chooser]'
+		);
+		const select = chooser.querySelector( 'select' );
+		chooser.submit = jest.fn();
+		chooser.requestSubmit = () =>
+			chooser.dispatchEvent(
+				new Event( 'submit', { cancelable: true } )
+			);
+		type( document.getElementById( 'a' ), 'New' );
+
+		// By keyboard the list only changes: the button opens the page.
+		select.value = 'media';
+		select.dispatchEvent( new Event( 'change' ) );
+		expect(
+			document.getElementById( 'corex-settings-leave' ).open
+		).toBeFalsy();
+
+		select.dispatchEvent( new Event( 'pointerdown' ) );
+		select.dispatchEvent( new Event( 'change' ) );
+		expect( select.value ).toBe( 'general' );
+		expect( chooser.submit ).not.toHaveBeenCalled();
+
+		answer( 'leave', 'go' );
+		expect( select.value ).toBe( 'media' );
+		expect( chooser.submit ).toHaveBeenCalled();
+	} );
+
+	it( 'opens the page chosen on a page with nothing to save (spec 133, FR-006)', () => {
+		document.body.innerHTML =
+			'<form data-corex-settings-chooser><select><option>advanced</option><option>media</option></select></form>';
+		jest.isolateModules( () => {
+			require( '../settings.js' );
+		} );
+		const chooser = document.querySelector(
+			'[data-corex-settings-chooser]'
+		);
+		const select = chooser.querySelector( 'select' );
+		chooser.requestSubmit = jest.fn();
+		select.dispatchEvent( new Event( 'pointerdown' ) );
+		select.value = 'media';
+		select.dispatchEvent( new Event( 'change' ) );
+		expect( chooser.requestSubmit ).toHaveBeenCalled();
+	} );
+
 	it( 'says a save that did not go through, and keeps the edit', async () => {
 		const { form } = page(
 			'<input id="brand_tagline" name="brand_tagline" value="Old" data-corex-saved="Old" />'
@@ -212,27 +348,27 @@ describe( 'removing a saved secret', () => {
 
 	it( 'asks first, naming what stops, and marks the page unsaved once confirmed', () => {
 		const { words } = page( SECRET );
-		window.confirm = jest.fn( () => true );
 		const button = document.querySelector( '.corex-secret-remove__button' );
 
 		expect( button.textContent ).toBe( 'Remove' );
 		button.click();
+		expect(
+			document.getElementById( 'corex-settings-remove-text' ).textContent
+		).toBe( 'The captcha check stops.' );
+		answer( 'remove', 'go' );
 
-		expect( window.confirm ).toHaveBeenCalledWith(
-			'Remove the saved value? The captcha check stops.'
-		);
 		expect(
 			document.getElementById( 'captcha_secret-remove' ).checked
 		).toBe( true );
-		expect( words.textContent ).toBe( 'Unsaved changes' );
+		expect( words.textContent ).toBe( '1 unsaved change' );
 		expect( button.textContent ).toBe( 'Keep it' );
 	} );
 
 	it( 'removes nothing when the question is answered no', () => {
 		const { words } = page( SECRET );
-		window.confirm = jest.fn( () => false );
 
 		document.querySelector( '.corex-secret-remove__button' ).click();
+		answer( 'remove', 'stay' );
 
 		expect(
 			document.getElementById( 'captcha_secret-remove' ).checked
