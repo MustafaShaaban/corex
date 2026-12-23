@@ -2413,11 +2413,11 @@ test( 'FR-045: crossing the breakpoint keeps the tab that opened, both ways', as
  * Makes every tab another width, as a late font does.
  *
  * @param {import('@playwright/test').Page} page
- * @param {number}                          pixels Between the letters of a label.
+ * @param {number}                          spacing Between the letters of a label.
  */
-async function spaceLabels( page, pixels ) {
+async function spaceLabels( page, spacing ) {
 	await page.addStyleTag( {
-		content: `.corex-tabs__label { letter-spacing: ${ pixels }px !important; }`,
+		content: `.corex-tabs__label { letter-spacing: ${ spacing }px !important; }`,
 	} );
 	// Two frames: what watches sizes has had its say.
 	await page.evaluate(
@@ -2490,7 +2490,7 @@ test( 'FR-045: in a wide list that does not fit it is in view when its place ope
 		element.scrollLeft = 0;
 	} );
 	await spaceLabels( page, 7 );
-			} )
+	expect( await list.evaluate( ( element ) => element.scrollLeft ) ).toBe(
 		0
 	);
 	await context.close();
