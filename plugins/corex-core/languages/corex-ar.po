@@ -22177,6 +22177,31 @@ msgctxt "block description"
 msgid "One question and its answer, which holds any blocks."
 msgstr "سؤال واحد وجوابه، ويحتوي الجواب على أي مكوّنات."
 
+# Drafted 2026-12-23 (spec 136 slice 10a); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/accordion/index.js
+msgid "Always keep one open"
+msgstr "إبقاء سؤال واحد مفتوحًا دائمًا"
+
+# Drafted 2026-12-23 (spec 136 slice 10a); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/accordion/index.js
+msgid "Pressing the open question leaves it open. The first item opens with the page, unless another is set to. Without JavaScript, a visitor can still close it."
+msgstr "الضغط على السؤال المفتوح يتركه مفتوحًا. يُفتح العنصر الأول مع الصفحة، ما لم يُضبط عنصر غيره على ذلك. ودون JavaScript، يظل بإمكان الزائر إغلاقه."
+
+# Drafted 2026-12-23 (spec 136 slice 10a); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/accordion-item/index.js
+msgid "Accordion item settings"
+msgstr "إعدادات عنصر الأكورديون"
+
+# Drafted 2026-12-23 (spec 136 slice 10a); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/accordion-item/index.js
+msgid "Open when the page loads"
+msgstr "مفتوح عند تحميل الصفحة"
+
+# Drafted 2026-12-23 (spec 136 slice 10a); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/accordion-item/index.js
+msgid "You see it on the page, not here. In an accordion that opens one at a time, only the first item set to this opens."
+msgstr "ترى ذلك في الصفحة، لا هنا. وفي الأكورديون الذي يفتح سؤالًا واحدًا في كل مرة، يُفتح أول عنصر ضُبط على ذلك فقط."
+
 # Drafted 2026-11-24 (spec 136 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Patterns/PatternLibrary.php
 msgid "Describe what you offer and who it is for, in a sentence or two."

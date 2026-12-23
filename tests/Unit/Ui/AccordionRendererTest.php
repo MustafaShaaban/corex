@@ -9,6 +9,10 @@
  * `summary`, as a heading of the accordion's level or as plain text, then the kit's chevron, then its
  * answer. "Open one at a time" is the `name` of `details`, the same for every item of one accordion.
  *
+ * Slice 10a (FR-041, FR-042, FR-044) adds an item open when the page loads and an accordion that always
+ * keeps one open. Which item of an accordion that holds items is open is read from what the items drew,
+ * with WordPress's own tag processor, so those cases are in `tests/Integration/Blocks/AccordionTest.php`.
+ *
  * @package Corex\Tests\Unit\Ui
  */
 
@@ -18,7 +22,9 @@ use Brain\Monkey\Functions;
 use Corex\Ui\Blocks\AccordionGroups;
 use Corex\Ui\Blocks\AccordionItemMarkup;
 use Corex\Ui\Blocks\AccordionItemRenderer;
+use Corex\Ui\Blocks\AccordionOpenItem;
 use Corex\Ui\Blocks\AccordionRenderer;
+use Corex\Ui\Blocks\AccordionViewScript;
 use Corex\Ui\Blocks\InnerContent;
 
 beforeEach(function () {
@@ -26,7 +32,21 @@ beforeEach(function () {
     Functions\when('wp_kses_post')->returnArg();
     $this->ids = 0;
     Functions\when('wp_unique_id')->alias(fn (string $prefix = ''): string => $prefix . (string) ++$this->ids);
+    $this->scripts = [];
+    Functions\when('wp_enqueue_script')->alias(function (string $handle): void {
+        $this->scripts[] = $handle;
+    });
 });
+
+function accordionRenderer(): AccordionRenderer
+{
+    return new AccordionRenderer(
+        new AccordionItemMarkup(new InnerContent()),
+        new InnerContent(),
+        new AccordionOpenItem(),
+        new AccordionViewScript(),
+    );
+}
 
 /** What the item markup draws for a question, as a string to compare. */
 function accordionItemHtml(string $question, string $answer = '', string $tag = 'span', string $name = ''): string
@@ -111,7 +131,7 @@ it('FR-031: an item takes the name its accordion gives it, so one opens at a tim
 });
 
 it('FR-030: an accordion that holds items prints its root around what they drew', function () {
-    $renderer = new AccordionRenderer(new AccordionItemMarkup(new InnerContent()), new InnerContent());
+    $renderer = accordionRenderer();
     $items = accordionItemHtml('Q1', '<p>A1</p>') . "\n" . accordionItemHtml('Q2', '<p>A2</p>');
 
     expect($renderer->render([], $items, accordionBlock([(object) [], (object) []])))
@@ -121,7 +141,7 @@ it('FR-030: an accordion that holds items prints its root around what they drew'
 });
 
 it('FR-039: an accordion saved in the old shape is drawn from its items in the new markup, keeping every question and answer', function () {
-    $html = (new AccordionRenderer(new AccordionItemMarkup(new InnerContent()), new InnerContent()))->render([
+    $html = accordionRenderer()->render([
         'items' => [
             ['title' => 'What is Corex?', 'content' => 'A WordPress framework.'],
             ['title' => 'Title only', 'content' => ''],
@@ -138,20 +158,20 @@ it('FR-039: an accordion saved in the old shape is drawn from its items in the n
 });
 
 it('FR-039: an old accordion with nothing in it prints nothing', function () {
-    $renderer = new AccordionRenderer(new AccordionItemMarkup(new InnerContent()), new InnerContent());
+    $renderer = accordionRenderer();
 
     expect($renderer->render(['items' => []], '', accordionBlock()))->toBe('')
         ->and($renderer->render([], '', accordionBlock()))->toBe('');
 });
 
 it('FR-039: an old accordion saved as delimited text prints nothing; only the editor migrates it (DECISIONS #683)', function () {
-    $html = (new AccordionRenderer(new AccordionItemMarkup(new InnerContent()), new InnerContent()))->render(['items' => "Q | A\nTitle only"], '', accordionBlock());
+    $html = accordionRenderer()->render(['items' => "Q | A\nTitle only"], '', accordionBlock());
 
     expect($html)->toBe('');
 });
 
 it('FR-031, FR-032: an old accordion takes the heading level and one name for all its items', function () {
-    $html = (new AccordionRenderer(new AccordionItemMarkup(new InnerContent()), new InnerContent()))->render([
+    $html = accordionRenderer()->render([
         'items' => [['title' => 'Q1', 'content' => 'A1'], ['title' => 'Q2', 'content' => 'A2']],
         'oneOpen' => true,
         'headingLevel' => 4,
@@ -197,4 +217,94 @@ it('FR-031: leaves the context of every other block as it is', function () {
     expect($groups->context(['postId' => 1], ['blockName' => 'core/paragraph'], $accordion))->toBe(['postId' => 1])
         ->and($groups->context(['postId' => 1], ['blockName' => 'corex/accordion-item'], $group))->toBe(['postId' => 1])
         ->and($groups->context(['postId' => 1], ['blockName' => 'corex/accordion-item'], null))->toBe(['postId' => 1]);
+});
+
+/** What an accordion printed before slice 10a, written out: two items, a heading level, a shared name. */
+const ACCORDION_BEFORE = '<div class="corex-accordion">'
+    . '<details class="corex-accordion__item" name="corex-accordion-1"><summary class="corex-accordion__summary">'
+    . '<h3 class="corex-accordion__question">Q1</h3><svg class="corex-accordion__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+    . '<path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></svg>'
+    . '</summary><div class="corex-accordion__content">A1</div></details>'
+    . '<details class="corex-accordion__item" name="corex-accordion-1"><summary class="corex-accordion__summary">'
+    . '<h3 class="corex-accordion__question">Q2</h3><svg class="corex-accordion__icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+    . '<path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></svg>'
+    . '</summary><div class="corex-accordion__content">A2</div></details>'
+    . '</div>';
+
+it('FR-044: with the settings off, or saved as off, an accordion in the old shape prints the same bytes as before', function (array $settings) {
+    $html = accordionRenderer()->render($settings + [
+        'items' => [['title' => 'Q1', 'content' => 'A1'], ['title' => 'Q2', 'content' => 'A2']],
+        'oneOpen' => true,
+        'headingLevel' => 3,
+    ], '', accordionBlock());
+
+    expect($html)->toBe(ACCORDION_BEFORE)
+        ->and($this->scripts)->toBe([]);
+})->with(['not saved' => [[]], 'saved as off' => [['keepOneOpen' => false]]]);
+
+it('FR-044: with the settings off, or saved as off, an accordion that holds items prints the same bytes as before', function (array $item, array $accordion) {
+    $items = new AccordionItemRenderer(new AccordionItemMarkup(new InnerContent()));
+    $context = ['corex/accordionHeadingLevel' => 3, 'corex/accordionName' => 'corex-accordion-1'];
+    $drawn = $items->render(['question' => 'Q1'] + $item, 'A1', accordionBlock([], $context))
+        . $items->render(['question' => 'Q2'] + $item, 'A2', accordionBlock([], $context));
+
+    expect(accordionRenderer()->render($accordion, $drawn, accordionBlock([(object) [], (object) []])))->toBe(ACCORDION_BEFORE)
+        ->and($this->scripts)->toBe([]);
+})->with([
+    'not saved' => [[], []],
+    'saved as off' => [['openByDefault' => false], ['keepOneOpen' => false]],
+]);
+
+it('FR-041: an item set to open when the page loads is printed open, with its name or without one', function () {
+    $renderer = new AccordionItemRenderer(new AccordionItemMarkup(new InnerContent()));
+    $item = ['question' => 'Q', 'openByDefault' => true];
+
+    expect($renderer->render($item, '', accordionBlock()))->toStartWith('<details class="corex-accordion__item" open>')
+        ->and($renderer->render($item, '', accordionBlock([], ['corex/accordionName' => 'corex-accordion-4'])))
+        ->toStartWith('<details class="corex-accordion__item" name="corex-accordion-4" open>');
+});
+
+it('FR-041: with "Open one at a time" off, every item that asks is open: the accordion prints what its items drew', function () {
+    $items = '<details class="corex-accordion__item" open></details><details class="corex-accordion__item" open></details>';
+
+    expect(accordionRenderer()->render([], $items, accordionBlock([(object) []])))->toBe('<div class="corex-accordion">' . $items . '</div>');
+});
+
+it('FR-042: an old accordion that always keeps one open prints its first item open, says so on its root and loads the script', function () {
+    $html = accordionRenderer()->render([
+        'items' => [['title' => '', 'content' => 'Skipped'], ['title' => 'Q1', 'content' => 'A1'], ['title' => 'Q2', 'content' => 'A2']],
+        'oneOpen' => true,
+        'keepOneOpen' => true,
+    ], '', accordionBlock());
+
+    expect($html)->toStartWith('<div class="corex-accordion" data-corex-accordion-keep-open><details class="corex-accordion__item" name="corex-accordion-1" open>')
+        ->and(substr_count($html, ' open>'))->toBe(1)
+        ->and($html)->toContain('<details class="corex-accordion__item" name="corex-accordion-1"><summary')
+        ->and($this->scripts)->toBe(['corex-accordion-view-script']);
+});
+
+it('FR-042: "Always keep one open" is ignored without "Open one at a time", in both shapes', function () {
+    $item = '<details class="corex-accordion__item"></details>';
+    $old = accordionRenderer()->render(['items' => [['title' => 'Q', 'content' => '']], 'keepOneOpen' => true], '', accordionBlock());
+
+    expect(accordionRenderer()->render(['keepOneOpen' => true], $item, accordionBlock([(object) []])))->toBe('<div class="corex-accordion">' . $item . '</div>')
+        ->and($old)->toBe('<div class="corex-accordion">' . accordionItemHtml('Q') . '</div>')
+        ->and($this->scripts)->toBe([]);
+});
+
+it('FR-042: an accordion that prints nothing loads no script', function () {
+    $settings = ['oneOpen' => true, 'keepOneOpen' => true];
+
+    expect(accordionRenderer()->render($settings, " \n", accordionBlock([(object) []])))->toBe('')
+        ->and(accordionRenderer()->render($settings, '', accordionBlock()))->toBe('')
+        ->and($this->scripts)->toBe([]);
+});
+
+it("FR-042: WordPress is given no view script of CoreX's to load for every accordion, and keeps a site's; other blocks keep theirs", function () {
+    $script = new AccordionViewScript();
+    $tabs = ['view_script_handles' => ['corex-tabs-view-script']];
+
+    expect($script->keepScript(['title' => 'Accordion', 'view_script_handles' => ['site-a', 'corex-accordion-view-script', 'site-b']], 'corex/accordion'))
+        ->toBe(['title' => 'Accordion', 'view_script_handles' => ['site-a', 'site-b']])
+        ->and($script->keepScript($tabs, 'corex/tabs'))->toBe($tabs);
 });

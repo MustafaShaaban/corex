@@ -13,7 +13,7 @@ defined('ABSPATH') || exit;
 use Corex\Blocks\BlockRenderer;
 
 /**
- * Renders `corex/accordion` (spec 136, FR-030 to FR-032, FR-039): questions that open to show their
+ * Renders `corex/accordion` (spec 136, FR-030 to FR-032, FR-039, FR-041, FR-042): questions that open to show their
  * answers, as native `<details>`/`<summary>`, accessible and operable from the keyboard with no script.
  *
  * An accordion holds `corex/accordion-item` blocks, which draw themselves; this prints the root around
@@ -23,12 +23,17 @@ use Corex\Blocks\BlockRenderer;
  * `Title | Content` per line, never reaches this: block.json types `items` as an array, so WordPress
  * drops the string before render and only the editor migrates it (DECISIONS #683). Nothing to show
  * renders nothing.
+ *
+ * One that opens one item at a time can always keep one open: one of its items is printed open, the
+ * root says so with an attribute, and only then does the view script load (`accordion/view.js`).
  */
 final class AccordionRenderer implements BlockRenderer
 {
     public function __construct(
         private readonly AccordionItemMarkup $markup,
         private readonly InnerContent $inner,
+        private readonly AccordionOpenItem $openItem,
+        private readonly AccordionViewScript $script,
     ) {
     }
 
@@ -37,26 +42,45 @@ final class AccordionRenderer implements BlockRenderer
      */
     public function render(array $attributes, string $content, object $block): string
     {
-        if ($this->inner->holdsBlocks($block)) {
-            return trim($content) === '' ? '' : '<div class="corex-accordion">' . $content . '</div>';
-        }
+        $isOneOpen = ! empty($attributes['oneOpen']);
+        $keepsOneOpen = $isOneOpen && ! empty($attributes['keepOneOpen']);
 
-        $items = is_array($attributes['items'] ?? null) ? $this->parse($attributes['items']) : [];
+        $holdsItems = $this->inner->holdsBlocks($block);
+        $items = $holdsItems ? $content : $this->oldItems($attributes, $isOneOpen, $keepsOneOpen);
 
-        if ($items === []) {
+        if (trim($items) === '') {
             return '';
         }
 
-        $level = $this->markup->level($attributes['headingLevel'] ?? 0);
-        $name = empty($attributes['oneOpen']) ? '' : wp_unique_id('corex-accordion-');
-        $html = '<div class="corex-accordion">';
-
-        // Title and content were inline RichText (spec 029): the answer is passed through wp_kses_post.
-        foreach ($items as [$title, $body]) {
-            $html .= $this->markup->item($title, $body === '' ? '' : wp_kses_post($body), $level, $name);
+        if ($holdsItems && $isOneOpen) {
+            $items = $this->openItem->one($items, $keepsOneOpen);
         }
 
-        return $html . '</div>';
+        if ($keepsOneOpen) {
+            $this->script->load();
+        }
+
+        return '<div class="corex-accordion"' . ($keepsOneOpen ? ' data-corex-accordion-keep-open' : '') . '>' . $items . '</div>';
+    }
+
+    /**
+     * The items of an accordion in the old shape, drawn from its `items`.
+     *
+     * @param array<string,mixed> $attributes
+     */
+    private function oldItems(array $attributes, bool $isOneOpen, bool $keepsOneOpen): string
+    {
+        $items = is_array($attributes['items'] ?? null) ? $this->parse($attributes['items']) : [];
+        $level = $this->markup->level($attributes['headingLevel'] ?? 0);
+        $name = $isOneOpen && $items !== [] ? wp_unique_id('corex-accordion-') : '';
+        $html = '';
+
+        // Title and content were inline RichText (spec 029): the answer is passed through wp_kses_post.
+        foreach ($items as $index => [$title, $body]) {
+            $html .= $this->markup->item($title, $body === '' ? '' : wp_kses_post($body), $level, $name, $keepsOneOpen && $index === 0);
+        }
+
+        return $html;
     }
 
     /**
