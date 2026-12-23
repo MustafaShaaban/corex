@@ -14,6 +14,7 @@ use Corex\Config\Submissions\SubmissionAccessScope;
 use Corex\Config\Submissions\SubmissionExportSource;
 use Corex\Config\Submissions\SubmissionInboxQuery;
 use Corex\Config\Submissions\SubmissionWorkflowStore;
+use Corex\Config\Submissions\UnreadSubmissions;
 use Corex\Config\Retention\AnonymizedMeta;
 use Corex\Config\Retention\SubmissionRetentionStore;
 use DomainException;
@@ -24,7 +25,7 @@ use WP_Query;
  * (newest first, paginated) and reads their `corex_form_slug` + `corex_field_*` meta. The
  * row-shaping lives in SubmissionsSource; this is the only class here that touches WP_Query.
  */
-final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflowStore, SubmissionExportSource, SubmissionRetentionStore
+final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflowStore, SubmissionExportSource, SubmissionRetentionStore, UnreadSubmissions
 {
     /**
      * The answers a row reads the sender from when the submission holds no projection of them:
@@ -270,6 +271,38 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
             ),
             'total' => (int) $found->found_posts,
         ];
+    }
+
+    /**
+     * The total {@see queryInbox()} gives for unread submissions, without its cost. WordPress writes
+     * "has no such field, or an empty one" as joins on every field of every submission, which is
+     * slow for a number drawn on each screen.
+     */
+    public function countUnread(SubmissionAccessScope $scope): int
+    {
+        global $wpdb;
+
+        $joins = '';
+        $where = [
+            "p.post_type = 'corex_submission'",
+            "p.post_status = 'private'",
+            "NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} test WHERE test.post_id = p.ID"
+                . " AND test.meta_key = 'corex_is_test' AND test.meta_value <> '0')",
+            "NOT EXISTS (SELECT 1 FROM {$wpdb->postmeta} seen WHERE seen.post_id = p.ID"
+                . " AND seen.meta_key = 'corex_read_at' AND seen.meta_value <> '')",
+        ];
+        if (! $scope->manageAll) {
+            $joins   = $this->ownerJoins();
+            $where[] = '(' . implode(' OR ', $this->ownerConditions($scope)) . ')';
+        }
+        if (! $scope->manageAll && $scope->flowsOnly) {
+            $where[] = "EXISTS (SELECT 1 FROM {$wpdb->postmeta} flow WHERE flow.post_id = p.ID"
+                . " AND flow.meta_key = 'corex_flow_id' AND CAST(flow.meta_value AS UNSIGNED) > 0)";
+        }
+
+        return (int) $wpdb->get_var(
+            "SELECT COUNT(DISTINCT p.ID) FROM {$wpdb->posts} p {$joins} WHERE " . implode(' AND ', $where),
+        );
     }
 
     public function findInbox(int $id, SubmissionAccessScope $scope): ?array
@@ -565,8 +598,7 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
             'CAST(flow.meta_value AS UNSIGNED) > 0',
         ];
         if (! $scope->manageAll) {
-            $joins[] = "INNER JOIN {$wpdb->postmeta} type ON type.post_id = p.ID AND type.meta_key = 'corex_owner_type'";
-            $joins[] = "INNER JOIN {$wpdb->postmeta} owner ON owner.post_id = p.ID AND owner.meta_key = 'corex_owner_key'";
+            $joins[] = $this->ownerJoins();
             $where[] = '(' . implode(' OR ', $this->ownerConditions($scope)) . ')';
         }
 
@@ -574,6 +606,14 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
             "SELECT DISTINCT CAST(flow.meta_value AS UNSIGNED) FROM {$wpdb->posts} p "
             . implode(' ', $joins) . ' WHERE ' . implode(' AND ', $where),
         ));
+    }
+
+    private function ownerJoins(): string
+    {
+        global $wpdb;
+
+        return "INNER JOIN {$wpdb->postmeta} type ON type.post_id = p.ID AND type.meta_key = 'corex_owner_type'"
+            . " INNER JOIN {$wpdb->postmeta} owner ON owner.post_id = p.ID AND owner.meta_key = 'corex_owner_key'";
     }
 
     /**

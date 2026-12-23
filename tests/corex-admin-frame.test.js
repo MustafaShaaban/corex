@@ -6,6 +6,8 @@ let widthChanged;
 
 function page() {
 	document.body.innerHTML = `
+		<div id="adminmenu"><li id="toplevel_page_corex-settings" class="wp-has-submenu wp-menu-open">
+			<a class="wp-has-submenu" href="#overview">CoreX</a></li></div>
 		<div id="wpwrap"><a class="screen-reader-shortcut" href="#wpbody-content">Skip to main content</a>
 			<a class="corex-skip-link" href="#corex-page-title">Skip to content</a>
 			<aside class="corex-admin__rail" id="corex-admin-rail">
@@ -42,6 +44,7 @@ function expectClosed() {
 }
 
 beforeEach( () => {
+	document.body.className = 'corex-admin-screen';
 	window.matchMedia = jest.fn( () => ( {
 		matches: true,
 		addEventListener: ( type, listener ) => {
@@ -55,6 +58,13 @@ beforeEach( () => {
 it( 'puts "Skip to content" first in the page, before WordPress\'s own links (FR-015)', () => {
 	expect( document.querySelector( 'a' ).className ).toBe( 'corex-skip-link' );
 	expect( document.querySelectorAll( '.corex-skip-link' ) ).toHaveLength( 1 );
+} );
+
+it( 'leaves CoreX in the menu of WordPress a plain link, since its submenu is hidden (FR-012)', () => {
+	const item = document.getElementById( 'toplevel_page_corex-settings' );
+
+	expect( item.className ).toBe( 'wp-menu-open' );
+	expect( item.querySelector( 'a' ).className ).toBe( '' );
 } );
 
 it( 'opens the list from the button, says so, and moves into it (FR-016)', () => {

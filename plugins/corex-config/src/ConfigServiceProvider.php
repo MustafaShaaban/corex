@@ -647,6 +647,10 @@ final class ConfigServiceProvider extends ServiceProvider
             static fn (ContainerInterface $c): WpSubmissionsReader => $c->make(WpSubmissionsReader::class),
         );
         $this->container->singleton(
+            \Corex\Config\Submissions\UnreadSubmissions::class,
+            static fn (ContainerInterface $c): WpSubmissionsReader => $c->make(WpSubmissionsReader::class),
+        );
+        $this->container->singleton(
             SubmissionWorkflowStore::class,
             static fn (ContainerInterface $c): WpSubmissionsReader => $c->make(WpSubmissionsReader::class),
         );

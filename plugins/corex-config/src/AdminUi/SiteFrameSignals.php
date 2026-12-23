@@ -16,8 +16,8 @@ use Corex\Admin\Frame\ModeBadge;
 use Corex\Config\Notifications\NotificationBell;
 use Corex\Config\Operations\OperationsMode;
 use Corex\Config\Operations\OperationsModeStore;
-use Corex\Config\Submissions\SubmissionInboxQuery;
-use Corex\Config\Submissions\SubmissionQueryService;
+use Corex\Config\Submissions\SubmissionAccessPolicy;
+use Corex\Config\Submissions\UnreadSubmissions;
 use Corex\Security\Admin\AdminGuard;
 use Throwable;
 
@@ -32,7 +32,8 @@ final class SiteFrameSignals implements FrameSignals
     private const MODE_SCREEN = 'admin.php?page=corex-operations-security&tab=environment';
 
     public function __construct(
-        private readonly SubmissionQueryService $submissions,
+        private readonly UnreadSubmissions $submissions,
+        private readonly SubmissionAccessPolicy $inbox,
         private readonly NotificationBell $bell,
         private readonly OperationsModeStore $modes,
         private readonly OperationsMode $describer,
@@ -73,15 +74,15 @@ final class SiteFrameSignals implements FrameSignals
     }
 
     /**
-     * The query leaves test and trashed submissions out by itself. It refuses a person who may not
-     * see the inbox, and that person's count is nothing, as is one that could not be read.
+     * A person who may not see the inbox has no scope in it, and their count is nothing, as is one
+     * that could not be read.
      */
     private function unreadSubmissions(): int
     {
         try {
-            $query = SubmissionInboxQuery::from(['unread' => '1', 'per_page' => 1]);
+            $scope = $this->inbox->scopeFor(get_current_user_id());
 
-            return $this->submissions->query(get_current_user_id(), $query)['total'];
+            return $scope === null ? 0 : $this->submissions->countUnread($scope);
         } catch (Throwable) {
             return 0;
         }

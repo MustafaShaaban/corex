@@ -31,7 +31,8 @@ final class Rail
     public function render(string $section, array $subnav = []): string
     {
         $labels  = $this->open->all() ?? array_fill_keys($this->screens->slugs(), '');
-        $slugs   = array_keys($labels);
+        // PHP makes an integer of a key like '2026', and a page's address is a string.
+        $slugs   = array_map('strval', array_keys($labels));
         $current = $this->open->current($section, $slugs);
 
         $nav = '';
@@ -78,7 +79,7 @@ final class Rail
             . '<span class="corex-admin__nav-icon corex-admin__nav-icon--%4$s" aria-hidden="true"></span>'
             . '<span class="corex-admin__nav-name">%5$s</span>%6$s</a>%7$s',
             $isCurrent ? ' is-active' : '',
-            esc_url(admin_url('admin.php?page=' . $slug)),
+            esc_url($this->open->url($slug)),
             $isCurrent ? $current : '',
             esc_attr($icon),
             esc_html($name),

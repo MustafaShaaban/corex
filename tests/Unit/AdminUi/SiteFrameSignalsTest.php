@@ -15,31 +15,27 @@ use Corex\Config\Operations\OperationsMode;
 use Corex\Config\Operations\OperationsModeStore;
 use Corex\Config\Submissions\SubmissionAccessPolicy;
 use Corex\Config\Submissions\SubmissionAccessScope;
-use Corex\Config\Submissions\SubmissionInboxQuery;
-use Corex\Config\Submissions\SubmissionInboxReader;
-use Corex\Config\Submissions\SubmissionQueryService;
+use Corex\Config\Submissions\UnreadSubmissions;
 use Corex\Security\Admin\AdminGuard;
 use Corex\Tests\Support\RecordingNotificationService;
 
-/** An inbox whose unread, visible submissions number seven, and everything else nothing. */
-function frameInbox(): SubmissionInboxReader
+/** An inbox with seven unread submissions for the person signed in, and none for anybody else. */
+function frameInbox(): UnreadSubmissions
 {
-    return new class() implements SubmissionInboxReader {
-        public function queryInbox(SubmissionInboxQuery $query, SubmissionAccessScope $scope): array
+    return new class() implements UnreadSubmissions {
+        public function countUnread(SubmissionAccessScope $scope): int
         {
-            $counted = $query->unread === true && ! $query->includeTest && ! $query->trashed;
-
-            return ['items' => [], 'total' => $counted ? 7 : 0];
+            return $scope->actorId === 3 ? 7 : 0;
         }
+    };
+}
 
-        public function flowIdsIn(SubmissionAccessScope $scope): array
+function unreadableInbox(): UnreadSubmissions
+{
+    return new class() implements UnreadSubmissions {
+        public function countUnread(SubmissionAccessScope $scope): int
         {
-            return [];
-        }
-
-        public function findInbox(int $id, SubmissionAccessScope $scope): ?array
-        {
-            return null;
+            throw new RuntimeException('The database is away.');
         }
     };
 }
@@ -58,13 +54,14 @@ function frameInboxPolicy(bool $maySee): SubmissionAccessPolicy
     };
 }
 
-function siteFrameSignals(bool $seesInbox = true, int $notifications = 0): SiteFrameSignals
+function siteFrameSignals(bool $seesInbox = true, int $notifications = 0, ?UnreadSubmissions $inbox = null): SiteFrameSignals
 {
     $service = new RecordingNotificationService();
     $service->unreadCount = $notifications;
 
     return new SiteFrameSignals(
-        new SubmissionQueryService(frameInbox(), frameInboxPolicy($seesInbox)),
+        $inbox ?? frameInbox(),
+        frameInboxPolicy($seesInbox),
         new NotificationBell($service),
         new OperationsModeStore(new OperationsMode()),
         new OperationsMode(),
@@ -84,12 +81,16 @@ beforeEach(function () {
     Functions\when('get_option')->justReturn('production');
 });
 
-it('counts the unread submissions the person may see, without tests and trash (FR-013)', function () {
+it('counts the unread submissions of the person signed in (FR-013)', function () {
     expect(siteFrameSignals()->unreadOn('corex-submissions'))->toBe(7);
 });
 
 it('counts nothing for a person who may not see the inbox (FR-013)', function () {
     expect(siteFrameSignals(seesInbox: false)->unreadOn('corex-submissions'))->toBe(0);
+});
+
+it('opens the screen without a number when the inbox cannot be read (FR-013)', function () {
+    expect(siteFrameSignals(inbox: unreadableInbox())->unreadOn('corex-submissions'))->toBe(0);
 });
 
 it('gives Notifications the number the bell shows (FR-013)', function () {

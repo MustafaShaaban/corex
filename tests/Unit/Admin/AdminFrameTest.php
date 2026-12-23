@@ -97,6 +97,30 @@ it('lists the open screens by the map, not by the submenu\'s order (FR-010)', fu
         ->and($html)->not->toContain('corex-rail-insights');
 });
 
+it('lists no screen for a person whose menu holds none (FR-010, FR-011)', function () {
+    $GLOBALS['menu']    = [['Posts', 'edit_posts', 'edit.php']];
+    $GLOBALS['submenu'] = ['edit.php' => [['All posts', 'edit_posts', 'edit.php']]];
+
+    expect((new AdminPage())->open('option-page', 'Bakery hours', ''))->not->toContain('corex-admin__nav-item');
+});
+
+it('links a list of records placed in the menu to its own address', function () {
+    Functions\when('get_plugin_page_hook')->justReturn(null);
+    openedAt('corex-settings', [
+        ['Overview', 'cap', 'corex-settings'],
+        ['Menus', 'cap', 'edit.php?post_type=bakery_menu'],
+    ]);
+
+    expect((new AdminPage())->open('overview', 'Overview', ''))
+        ->toContain('href="http://example.test/wp-admin/edit.php?post_type=bakery_menu"');
+});
+
+it('draws a page whose address is a number', function () {
+    openedAt('2026', [['Overview', 'cap', 'corex-settings'], ['This year', 'cap', '2026']]);
+
+    expect((new AdminPage())->open('option-page', 'This year', ''))->toMatch('/page=2026" aria-current="page"/');
+});
+
 it('marks the page at this address only, though two pages are drawn the same way (FR-010, user story 5)', function () {
     openedAt('bakery-hours', [
         ['Overview', 'cap', 'corex-settings'],

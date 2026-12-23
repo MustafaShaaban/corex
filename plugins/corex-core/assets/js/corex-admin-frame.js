@@ -1,19 +1,28 @@
 /**
- * The frame around every CoreX admin screen (spec 133, FR-015 and FR-016).
+ * The frame around every CoreX admin screen (spec 133, FR-012, FR-015 and FR-016).
  *
- * Two things the page cannot do by itself: "Skip to content" stands first in the page, before
- * WordPress's own menu, and on a phone the list of screens opens from a button and closes again.
+ * What the page cannot do by itself: "Skip to content" stands first in the page, before WordPress's
+ * own menu, CoreX in that menu is a plain link, and on a phone the list of screens opens from a
+ * button and closes again.
  *
  * Without this script the list is printed in the page above the content and the button stays
  * hidden, so nothing here is needed to reach a screen.
  */
 ( function () {
-	const NARROW = '(max-width: 782px), (max-width: 48em)';
+	const NARROW = '(max-width: 782px)';
 
 	const skip = document.querySelector( '.corex-skip-link' );
 	if ( skip ) {
 		document.body.prepend( skip );
 	}
+
+	// The stylesheet hides CoreX's submenu in WordPress's menu here. On a touch screen WordPress
+	// opens a submenu instead of following its link, so an item that kept one would do nothing.
+	document
+		.querySelectorAll(
+			'.corex-admin-screen #toplevel_page_corex-settings, .corex-admin-screen #toplevel_page_corex-settings > a'
+		)
+		.forEach( ( part ) => part.classList.remove( 'wp-has-submenu' ) );
 
 	const rail = document.getElementById( 'corex-admin-rail' );
 	const button = document.querySelector( '.corex-admin__menu-open' );

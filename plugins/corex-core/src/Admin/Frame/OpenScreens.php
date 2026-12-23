@@ -22,7 +22,8 @@ final class OpenScreens
 
     /**
      * Each open screen's address and the label its menu entry was registered with, or null when
-     * there is no admin menu to read (a unit test, or a page drawn outside wp-admin).
+     * there is no admin menu to read (a unit test, or a page drawn outside wp-admin). A person who
+     * may open none of them gets none, not null.
      *
      * @return array<string,string>|null
      */
@@ -52,7 +53,18 @@ final class OpenScreens
             }
         }
 
-        return null;
+        return is_array($menu) ? [] : null;
+    }
+
+    /**
+     * Where a screen of the menu opens. What is placed in it without a page of its own, such as the
+     * list of a post type (`edit.php?post_type=...`), is an address already.
+     */
+    public function url(string $slug): string
+    {
+        $isAddress = str_contains($slug, '.php') && get_plugin_page_hook($slug, self::PARENT) === null;
+
+        return admin_url($isAddress ? $slug : 'admin.php?page=' . $slug);
     }
 
     /**

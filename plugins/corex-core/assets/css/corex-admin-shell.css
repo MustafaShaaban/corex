@@ -2374,9 +2374,11 @@ body.corex-admin-screen .corex-admin__shell {
 		outline-color: var(--corex-admin-rail-focus);
 	}
 
-	/* With scripts on, the list is a panel over the page. It starts under
+	/* With the frame's script, which CoreX loads on the screens it knows as its
+	   own, the list is a panel over the page. A client's page that only uses this
+	   stylesheet keeps the list in the page. It starts under
 	   WordPress's own bar, and reaches the top when that has scrolled away. */
-	.js .corex-admin__rail {
+	.js .corex-admin-screen .corex-admin__rail {
 		position: fixed;
 		inset-block: 0;
 		inset-inline-start: 0;
@@ -2388,12 +2390,12 @@ body.corex-admin-screen .corex-admin__shell {
 		box-shadow: 0 0 0 100vmax var(--corex-admin-overlay);
 	}
 
-	.js .corex-admin__rail:not(.is-open) {
+	.js .corex-admin-screen .corex-admin__rail:not(.is-open) {
 		display: none;
 	}
 
-	.js .corex-admin__menu-open,
-	.js .corex-admin__menu-close {
+	.js .corex-admin-screen .corex-admin__menu-open,
+	.js .corex-admin-screen .corex-admin__menu-close {
 		display: inline-flex;
 		flex: none;
 		align-items: center;
@@ -2408,7 +2410,7 @@ body.corex-admin-screen .corex-admin__shell {
 		cursor: pointer;
 	}
 
-	.js .corex-admin__menu-close {
+	.js .corex-admin-screen .corex-admin__menu-close {
 		position: absolute;
 		inset-block-start: calc(var(--wp-admin--admin-bar--height, 46px) + 0.625rem);
 		inset-inline-end: 0.625rem;
@@ -2419,7 +2421,7 @@ body.corex-admin-screen .corex-admin__shell {
 		block-size: 1.125rem;
 	}
 
-	.js .corex-admin__brand--bar {
+	.js .corex-admin-screen .corex-admin__brand--bar {
 		display: flex;
 		grid-area: 1 / 2;
 		padding-inline: 0;
