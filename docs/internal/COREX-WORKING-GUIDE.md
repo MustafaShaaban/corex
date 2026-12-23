@@ -219,7 +219,7 @@ composer install && npm install && npm run build
 ### C.2 — Apply a client brand (the design intake — see Framework doc §10)
 1. Put the client's palette, fonts, and scale into `theme/theme.json`.
 2. For per-site variants, create `brand.json` with overrides.
-3. Self-host fonts (variable + unicode-range subset).
+3. Self-host fonts (variable, chosen by the page's language).
 4. Run `wp corex brand:apply`.
 
 ### C.3 — Add a feature
