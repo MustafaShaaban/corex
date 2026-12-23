@@ -25261,7 +25261,7 @@ sentence is really drawn in, and the files a page in English asks for.
 
 *Not chosen.* Padding under a label of three lines. Its text stands 1.3px above the line under the chosen tab, and looks
 wrong; the drawing has no value for it, and one would also move labels of two lines, so labels stay as drawn (decided
-2026-12-23).
+2026-12-23 by the session that plans Blackstone, under the owner's standing delegation of routine choices).
 Moving the focus to a tab chosen by a press between two: a mouse press would then draw the ring.
 
 ## #825 -- A client repository may leave out the assistant files

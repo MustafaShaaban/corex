@@ -251,7 +251,7 @@ US-BLK-01, its criteria as written:
 4. Each tab has a stable address fragment: a link with it opens that tab, and choosing a tab updates the address
    without adding a history step.
 5. Below the navigation breakpoint the tabs show as an accordion with the same content, one section open at a
-   time.
+   time. (Amended 2026-12-23: below the tabs' own breakpoint, where a theme sets one; FR-046.)
 6. With scripts off, every panel is shown under its tab's title, in order.
 7. Two tab blocks on one page work independently.
 8. Tabs saved before the change keep their labels and text.

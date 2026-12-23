@@ -464,6 +464,19 @@ describe( 'G-074, WCAG 2.2 1.4.13: Escape while the focus is outside the item', 
 		expect( isClosed( services ) ).toBe( true );
 	} );
 
+	test( 'cancels it with the focus on the closed trigger the mouse has just reached', () => {
+		const { services } = setup();
+		services.trigger.focus();
+		pointer( services.item, 'pointerenter' );
+		jest.advanceTimersByTime( 100 );
+
+		key( services.trigger, 'Escape' );
+		jest.advanceTimersByTime( 1000 );
+
+		expect( isClosed( services ) ).toBe( true );
+		expect( document.activeElement ).toBe( services.trigger );
+	} );
+
 	test( 'cancels it too when the same Escape closes the panel that holds the focus', () => {
 		const { services, products } = setup();
 		key( services.trigger, 'ArrowDown' );
@@ -489,7 +502,7 @@ describe( 'G-074, WCAG 2.2 1.4.13: Escape while the focus is outside the item', 
 		expect( document.activeElement ).toBe( document.body );
 	} );
 
-	test( 'an Escape something else handled, or one with a modifier, closes nothing', () => {
+	test( 'an Escape something else handled closes nothing', () => {
 		const { services } = setup();
 		after().addEventListener(
 			'keydown',
@@ -499,11 +512,21 @@ describe( 'G-074, WCAG 2.2 1.4.13: Escape while the focus is outside the item', 
 		hover( services );
 
 		key( after(), 'Escape' );
-		expect( isOpen( services ) ).toBe( true );
 
-		key( after(), 'Escape', { altKey: true } );
 		expect( isOpen( services ) ).toBe( true );
 	} );
+
+	test.each( [ 'altKey', 'ctrlKey', 'metaKey', 'isComposing' ] )(
+		'an Escape with %s closes nothing',
+		( name ) => {
+			const { services } = setup();
+			hover( services );
+
+			key( after(), 'Escape', { [ name ]: true } );
+
+			expect( isOpen( services ) ).toBe( true );
+		}
+	);
 
 	test( 'another key closes nothing', () => {
 		const { services } = setup();

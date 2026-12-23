@@ -228,8 +228,8 @@
 	}
 
 	/**
-	 * Escape with the focus outside an item: its panel closes, however it was opened, or the hover about
-	 * to open it is cancelled, and the focus stays where it is. The key is not taken (no
+	 * An Escape no item took: with the focus outside an item its panel closes, however it was opened, a
+	 * hover about to open one is cancelled, and the focus stays where it is. The key is not taken (no
 	 * `preventDefault`): a dialog or a search field open over the panel closes on the same press, and
 	 * the browser would keep a dialog open if it were.
 	 *
@@ -239,12 +239,13 @@
 		if (
 			event.key !== 'Escape' ||
 			event.defaultPrevented ||
+			event.isComposing ||
 			isShortcut( event )
 		) {
 			return;
 		}
 		menus.forEach( function ( menu ) {
-			if ( ! hasFocus( menu ) && ! inPhoneMenu( menu ) ) {
+			if ( ! inPhoneMenu( menu ) ) {
 				setOpen( menu, false );
 			}
 		} );

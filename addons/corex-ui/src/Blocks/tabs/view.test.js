@@ -344,6 +344,7 @@ describe( 'criterion 5: below the breakpoint, an accordion with one section open
 		[ 'it wins when it is the wider too', '1024px', '782px', 1024 ],
 		[ 'a decimal width is taken', '899.5px', '1224px', 899.5 ],
 		[ "one under 600px is WordPress's 600px", '320px', '1224px', 600 ],
+		[ "zero is a width too: WordPress's 600px", '0px', '1224px', 600 ],
 		[ "one in em is not read: the menu's", '64em', '1224px', 1224 ],
 		[ "a bare number is not read: the menu's", '782', '1224px', 1224 ],
 		[ "without one, the menu's", '', '1224px', 1224 ],
