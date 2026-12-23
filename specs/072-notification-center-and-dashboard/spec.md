@@ -226,7 +226,10 @@ services, and never appears for users who can see no underlying data.
 - **FR-010**: Dismissed (a user hid it) MUST be distinct from resolved (the condition ended); for a
   shared condition-based notification, one user reading or dismissing MUST NOT resolve it globally.
 - **FR-011**: Repeated occurrences MUST update one active notification via a stable deduplication key,
-  incrementing an occurrence count and preserving first/latest occurrence.
+  incrementing an occurrence count and preserving first/latest occurrence. An event that happens again is
+  unread again for each person who read or dismissed the earlier one. A condition that is only said again
+  while it is open is not another occurrence, and what each person did with it holds until it is resolved. A
+  snooze holds until its time in both cases (amended 2026-12-23, DECISIONS #779).
 - **FR-012**: A direct action MUST navigate to the owning screen; the drawer MUST NOT perform dangerous
   mutations.
 

@@ -278,6 +278,8 @@ and approved first, a spec ends in slices, and nothing merges without the review
   #482, #584, #575, #569, #592 and the docs), DECISIONS #520 to #526, #625 to #630, #650, #772 to #774, #776, #777. Its
   hand-offs are `design/handoffs/spec-124-*.md`, the public guide is `guides/operations-modes`, and the client impact is
   in the changelog, slice by slice. The Arabic waits for the native review.
+- **A repeated notification is unread again** (spec 072, FR-011 amended; DECISIONS #779), on `fix/repeated-event-is-unread`: a
+  new submission, a failed email or a lockout returns to whoever read or dismissed the earlier one.
 - **Spec 129 slice 3** (CoreX Assistant: a time asked for once, a line the server writes, `required_if`), PR
   #456, DECISIONS #617 to #619: merged into `main` 2026-12-22 (`be500a50`), unreleased. Reviewed again 2026-12-22 and its findings fixed (a listener that fails no
   longer leaves the claim unsettled; older zone names; a `required_if` field written with a hyphen or a capital;

@@ -9,10 +9,14 @@
 declare(strict_types=1);
 
 use Corex\Config\Submissions\SubmissionAccessScope;
+use Corex\Config\Submissions\SubmissionAssignedEvent;
 use Corex\Config\Submissions\SubmissionAssignment;
 use Corex\Config\Submissions\SubmissionTimelineStore;
 use Corex\Config\Submissions\SubmissionWorkflowService;
 use Corex\Config\Submissions\SubmissionWorkflowStore;
+use Corex\Events\EventDispatcher;
+use Corex\Events\ListenerProvider;
+use Corex\Support\BootLogger;
 
 function workflowStore(array $record): SubmissionWorkflowStore
 {
@@ -124,6 +128,26 @@ it('assigns an eligible owner and records the previous and next assignment', fun
         ->and($timeline->events[0]['stage'])->toBe('assignment')
         ->and($timeline->events[0]['summary']['to'])->toBe('team:sales');
 });
+
+it('says of an assignment whether the submission was already theirs', function (string $ownerKey, bool $alreadyTheirs) {
+    $listeners = new ListenerProvider();
+    $assigned  = [];
+    $listeners->listen(SubmissionAssignedEvent::class, static function (object $event) use (&$assigned): void {
+        $assigned[] = $event;
+    });
+    $service = new SubmissionWorkflowService(
+        workflowStore([...workflowRecord(), 'owner_type' => 'user', 'owner_key' => $ownerKey]),
+        timelineStore(),
+        new EventDispatcher($listeners, new BootLogger(false)),
+    );
+
+    $service->assign(new SubmissionAccessScope(7, true), 12, new SubmissionAssignment('user', '5'), '2026-07-04T12:00:00+00:00');
+
+    expect(array_column($assigned, 'alreadyTheirs'))->toBe([$alreadyTheirs]);
+})->with([
+    'somebody else had it' => ['4', false],
+    'it was already theirs' => ['5', true],
+]);
 
 it('adds an attributed team note and records a note event without its personal body', function () {
     $timeline = timelineStore();
