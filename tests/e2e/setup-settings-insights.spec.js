@@ -221,13 +221,13 @@ test( 'Settings refuses a reply sender address that is not one, says so until di
 			'aria-invalid',
 			'true'
 		);
-		const itsLine = refused.locator(
-			'[data-corex-refused="mail_reply_from_address"]'
-		);
-		await expect( field( 'mail_reply_from_address' ) ).toHaveAttribute(
-			'aria-describedby',
-			new RegExp( `(^| )${ await itsLine.getAttribute( 'id' ) }( |$)` )
-		);
+		// By the line under it, which says why; the notice above names it for the page.
+		await expect(
+			field( 'mail_reply_from_address' )
+		).toHaveAccessibleDescription( /Not an email address\./ );
+		await expect(
+			refused.locator( '[data-corex-refused="mail_reply_from_address"]' )
+		).toBeVisible();
 		await expect( field( 'mail_reply_from_name' ) ).not.toHaveAttribute(
 			'aria-invalid',
 			'true'

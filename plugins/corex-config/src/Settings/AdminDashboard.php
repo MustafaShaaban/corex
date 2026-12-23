@@ -356,7 +356,8 @@ final class AdminDashboard
      */
     private function pageChooser(string $current): string
     {
-        $options = '';
+        // Where no page is shown, the list says so: a browser would otherwise show the first one as chosen.
+        $options = $current === '' ? '<option value="">' . esc_html__('Choose a page', 'corex') . '</option>' : '';
         foreach ($this->pages->all() as $page) {
             if ($this->states->forPage($page) !== SettingsSectionState::Hidden) {
                 $options .= sprintf('<option value="%1$s"%2$s>%3$s</option>', esc_attr($page->key), selected($page->key, $current, false), esc_html($page->title));

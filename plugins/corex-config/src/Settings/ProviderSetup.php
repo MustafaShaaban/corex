@@ -61,14 +61,6 @@ final class ProviderSetup
         return in_array($this->text('captcha.driver'), self::KEYED_CAPTCHAS, true) && ! $this->captchaNeedsSetup();
     }
 
-    /** What the PageSpeed key's absence means; empty with a key. */
-    public function pageSpeedNeed(): string
-    {
-        return $this->text('insights.psi.key') === ''
-            ? __('No PageSpeed key is saved, so performance checks share Google\'s keyless quota and are refused when it runs out.', 'corex')
-            : '';
-    }
-
     /** The half of the Cloudflare pair that is missing, when only one half is set. */
     public function cloudflareNeed(): string
     {

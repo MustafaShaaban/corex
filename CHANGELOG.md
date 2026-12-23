@@ -385,6 +385,8 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
 
 ### Fixed
 
+- **A CoreX select reads out its field's help and error.** The button drawn over a native select had its name but not what
+  describes it, so a screen reader said neither why a value was refused nor what the field is for (spec 133 slice 6).
 - **Escape closes a mega menu panel the mouse opened, wherever the focus is** (gap G-074, spec 137, US-NAV-04; WCAG 2.2,
   1.4.13). It worked only with the focus inside the menu item. With the focus elsewhere the panel now closes at once, a
   hover about to open one is cancelled, the focus stays where it is, and the panel opens again only when the mouse leaves

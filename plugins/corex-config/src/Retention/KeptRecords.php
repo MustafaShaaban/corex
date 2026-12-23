@@ -50,7 +50,7 @@ final class KeptRecords
                 'label' => $store['label'],
                 'days'  => $store['enabled'] ? $store['retentionDays'] : 0,
                 // Each entry goes by the date it was written with, and those are written with a year.
-                'note'  => $store['key'] === 'activity' ? __('(a year for work on submissions, exports and updates)', 'corex') : '',
+                'note'  => $store['key'] === 'activity' ? __('After a year for work on submissions, exports and updates.', 'corex') : '',
                 'link'  => $store['key'] === 'login_attempts' && $this->access->opens(self::SECURITY)
                     ? admin_url('admin.php?page=' . self::SECURITY)
                     : '',

@@ -54,7 +54,6 @@ final class SettingsRegistry implements FieldSections
                         'half' => true,
                         'label' => __('Button words', 'corex'),
                         'type'  => 'text',
-                        'help'  => __('The call-to-action button label used by kit patterns (e.g. "Get a quote").', 'corex'),
                     ],
                     'brand.primary_action_link' => [
                         'half' => true,
@@ -76,6 +75,7 @@ final class SettingsRegistry implements FieldSections
                     'brand.login_url' => [
                         'label' => __('Sign-in logo link', 'corex'),
                         'type'  => 'url',
+                        'placeholder' => 'https://example.com/',
                         'help'  => __('Where that logo takes people, not the sign-in address. Blank means the home page.', 'corex'),
                     ],
                     'brand.footer_text' => [
@@ -141,7 +141,7 @@ final class SettingsRegistry implements FieldSections
                     ],
                     'mail.live_delivery' => [
                         'half' => true,
-                        'label' => __('Enable live delivery', 'corex'),
+                        'label' => __('Live delivery', 'corex'),
                         'type'  => 'checkbox',
                         'site_admin' => true,
                         'help'  => __('Production mail remains blocked unless a matching provider is also selected.', 'corex'),
@@ -186,7 +186,7 @@ final class SettingsRegistry implements FieldSections
                             'turnstile' => 'Cloudflare Turnstile',
                             'hcaptcha'  => 'hCaptcha',
                         ],
-                        'help' => __('Choose a provider, Honeypot (no keys), or None to disable. reCAPTCHA scores a visitor without showing anything; Turnstile and hCaptcha show their widget above a protected form’s button.', 'corex'),
+                        'help' => __('Honeypot needs no keys. None turns the check off.', 'corex'),
                     ],
                     'captcha.site_key' => [
                         'half' => true,
@@ -255,7 +255,7 @@ final class SettingsRegistry implements FieldSections
                     'captcha.allowed_hostnames' => [
                         'label'     => __('Allowed hostnames', 'corex'),
                         'type'      => 'text',
-                        'help'      => __('Comma-separated exact hostnames a verification may originate from (e.g. example.com, staging.example.com). Leave blank to allow this site’s own host only. Matched exactly, never by partial match. The secret key never reaches the browser.', 'corex'),
+                        'help'      => __('Exact names, separated by commas. Blank allows this site’s own host only.', 'corex'),
                         'show_for'  => ['key' => 'captcha.driver', 'values' => ['recaptcha']],
                     ],
                 ],

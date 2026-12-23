@@ -171,8 +171,9 @@ final class SettingsForm
             $toggle ? '<div class="corex-field__words">' . $label . $help . '</div>' . $control : $label . $control . $help,
             $locked ? $this->siteAdministrationNote($name) : '',
             $fieldState->error === '' ? '' : sprintf(
-                '<p class="corex-field-error" id="%1$s-error">%2$s</p>',
+                '<p class="corex-field-error" id="%1$s-error">%2$s%3$s</p>',
                 esc_attr($name),
+                SettingsNotice::icon('error'),
                 esc_html($fieldState->error),
             ),
         );
@@ -277,13 +278,15 @@ final class SettingsForm
     {
         $out = '';
         foreach ([
-            'none'     => __('Captcha is off: no provider is chosen.', 'corex'),
-            'honeypot' => __('Honeypot adds a hidden field that only bots fill in. It needs no keys.', 'corex'),
+            'none'     => [__('Captcha is off: no provider is chosen.', 'corex'), ''],
+            'honeypot' => [__('Honeypot adds a hidden field that only bots fill in.', 'corex'), __('It needs no keys.', 'corex')],
         ] as $driver => $message) {
-            $out .= sprintf(
-                '<p class="corex-driver-notice__msg"%1$s>%2$s</p>',
-                $this->condition(['key' => 'captcha.driver', 'values' => [$driver]], $state),
-                esc_html($message),
+            $out .= SettingsNotice::draw(
+                'info',
+                $message[0],
+                $message[1],
+                class: 'corex-driver-notice__msg',
+                attrs: $this->condition(['key' => 'captcha.driver', 'values' => [$driver]], $state),
             );
         }
 
@@ -341,15 +344,26 @@ final class SettingsForm
     {
         $text = isset($field['help']) ? esc_html($field['help']) : '';
 
-        if (isset($field['help_url']) && $field['help_url'] !== '') {
-            $linkText = esc_html($field['help_link'] ?? __('Reference', 'corex'));
-            $text    .= ' <a class="corex-field-help__link" href="' . esc_url($field['help_url'])
-                . '" target="_blank" rel="noopener noreferrer">' . $linkText
-                . ' <span aria-hidden="true">&#8599;</span><span class="screen-reader-text">'
-                . esc_html__('(opens in a new tab)', 'corex') . '</span></a>';
+        $link = $this->reference($field);
+
+        return $link === '' ? $text : $text . ' ' . $link;
+    }
+
+    /**
+     * The official page a field's help points to, in a new tab: where its key comes from.
+     *
+     * @param array{help_url?:string,help_link?:string} $field
+     */
+    public function reference(array $field): string
+    {
+        if (($field['help_url'] ?? '') === '') {
+            return '';
         }
 
-        return $text;
+        return '<a class="corex-field-help__link" href="' . esc_url($field['help_url'])
+            . '" target="_blank" rel="noopener noreferrer">' . esc_html($field['help_link'] ?? __('Reference', 'corex'))
+            . ' <span aria-hidden="true">&#8599;</span><span class="screen-reader-text">'
+            . esc_html__('(opens in a new tab)', 'corex') . '</span></a>';
     }
 
     private function sectionNotice(?SettingsSectionState $state): string

@@ -25349,6 +25349,14 @@ would contradict it.
   person back to Settings; an address is never read from the request. The number of due submissions is said only to a person
   who may change them all, and as "500 or more" when the count stopped there.
 - **"Everything else" is read from what deletes each record.** The drawing's rows were examples.
+- **A switch is off only if the page drew it for changing.** The form names the switches it drew. Without that, an add-on
+  turned on, or CoreX updated, while the page was open would have its switches turned off by the next save.
+- **A refused value is said in the page, above the cards, not in a toast.** On a phone the toast covered the field to put
+  right. The save bar stays at the bottom on a phone, as drawn, and scrolls with the page when the window is low or the
+  text is doubled, where it would cover the fields.
+- **`corex_media_can_write_webp`** is a new filter: the media add-on answers whether this server can write WebP, so
+  Settings shows one word for it without reading the add-on's sentence.
+- **"Allowed hostnames" is shown for reCAPTCHA only**, not for Turnstile as drawn, because only the reCAPTCHA check reads it.
 - **Not built, because CoreX does not have it:** "Say that a person wrote it" and "Sign with the name of whoever replied"
   (spec 106, not built), and a test email with its last result, which Email Studio has. The card links there.
 

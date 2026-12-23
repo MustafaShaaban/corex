@@ -36,13 +36,24 @@
 		const failures = panel.querySelector(
 			'[data-corex-conversion-failures]'
 		);
+		const title = panel.querySelector( '[data-corex-conversion-title]' );
 		const active = isActive( run );
 		const available = panel.getAttribute( 'data-available' ) === '1';
 
+		// The button that was pressed gives way to the other one, and the focus goes with it.
+		const held = [ start, cancel ].includes(
+			panel.ownerDocument.activeElement
+		);
 		start.hidden = active;
 		start.disabled = ! available;
 		cancel.hidden = ! active;
 		progress.hidden = ! active;
+		if ( title ) {
+			title.hidden = ! active;
+		}
+		if ( held ) {
+			( active ? cancel : start ).focus();
+		}
 
 		if ( run ) {
 			progress.max = Math.max( 1, run.total );
@@ -70,7 +81,14 @@
 	function init() {
 		const config = window.corexMediaConversion;
 		const panel = document.querySelector( '[data-corex-media-conversion]' );
-		if ( ! config || ! panel || ! window.Corex || ! window.Corex.api ) {
+		// A library that cannot be converted has a notice here, and nothing to press.
+		if (
+			! config ||
+			! panel ||
+			! panel.querySelector( '[data-corex-conversion-start]' ) ||
+			! window.Corex ||
+			! window.Corex.api
+		) {
 			return;
 		}
 

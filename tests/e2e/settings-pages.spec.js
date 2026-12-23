@@ -89,9 +89,13 @@ test.describe( 'each Settings page saves on its own', () => {
 		await expect( bar ).toContainText( '1 unsaved change' );
 		await expect( bar.getByRole( 'button', { name: SAVE } ) ).toBeEnabled();
 
-		await bar.getByRole( 'button', { name: 'Discard' } ).click();
+		const discard = bar.getByRole( 'button', { name: 'Discard' } );
+		await discard.click();
 		await expect( tagline ).toHaveValue( before );
 		await expect( bar ).toContainText( 'No changes' );
+		// It has nothing left to do, and still has the focus: whoever pressed it is not lost.
+		await expect( discard ).toBeDisabled();
+		await expect( discard ).toBeFocused();
 	} );
 
 	test( 'leaving with unsaved changes asks first, and staying keeps the edit', async ( {
@@ -243,6 +247,19 @@ test.describe( 'each Settings page saves on its own', () => {
 		await expect( toast ).toHaveAttribute( 'role', 'alert' );
 		await expect( toast ).toContainText( 'Contact email was not changed' );
 		await expect( toast ).toContainText( 'sales@' );
+		await expect( toast ).toBeFocused();
+		// In the page above the cards, not over the field it is about.
+		const said = await toast.boundingBox();
+		const card = await page
+			.locator( '.corex-settings-card' )
+			.first()
+			.boundingBox();
+		expect( said.y + said.height ).toBeLessThanOrEqual( card.y );
+		expect(
+			await toast.evaluate(
+				( node ) => window.getComputedStyle( node ).position
+			)
+		).toBe( 'static' );
 		await expect( page.locator( '#brand_email' ) ).toHaveValue( 'sales@' );
 		await expect( page.locator( '[data-corex-savebar]' ) ).toContainText(
 			'1 unsaved change'
@@ -269,6 +286,15 @@ test.describe( 'each Settings page saves on its own', () => {
 		await expect( page.locator( '#brand_tagline' ) ).toHaveValue(
 			'Kept through a failure'
 		);
+		await expect(
+			page.getByRole( 'button', { name: SAVE } )
+		).toBeFocused();
+
+		// Discard leaves nothing to save, so nothing that failed to.
+		await page.getByRole( 'button', { name: 'Discard' } ).click();
+		await expect(
+			page.locator( '[data-corex-savebar-error]' )
+		).toBeHidden();
 	} );
 } );
 
@@ -278,7 +304,7 @@ test.describe( 'on/off settings are switches', () => {
 	} ) => {
 		await page.goto( `${ PAGE }&section=email` );
 		const live = page.getByRole( 'switch', {
-			name: 'Enable live delivery',
+			name: 'Live delivery',
 		} );
 		const word = page
 			.locator( '.corex-switch' )
@@ -316,6 +342,9 @@ test.describe( 'a saved secret can be removed', () => {
 			'#corex-setting-insights_cloudflare_token'
 		);
 		await expect( field ).toContainText( 'A value is saved' );
+
+		// The box to tick is for a page without scripts; here the button stands in for it.
+		await expect( field.locator( 'input[type="checkbox"]' ) ).toBeHidden();
 
 		await field.getByRole( 'button', { name: 'Remove' } ).click();
 		const question = page.getByRole( 'dialog', {
@@ -445,9 +474,105 @@ test.describe( 'data retention', () => {
 				.click();
 			await expect( page ).toHaveURL( /section=retention/ );
 			await expect( apply ).toContainText( /confirm/i );
-			await expect( apply.locator( '[class*="notice"]' ) ).toBeVisible();
+			await expect(
+				apply.locator( '.corex-settings-notice' )
+			).toBeVisible();
 		} finally {
 			restoreOption( 'corex_retention_submissions_days', was );
+		}
+	} );
+} );
+
+/**
+ * Every control of the form Tab reaches before the save bar, and how far each lies under it.
+ *
+ * @param {Object} page The page the form is on.
+ */
+async function tabThrough( page ) {
+	const stops = [];
+	for ( let press = 0; press < 80; press++ ) {
+		await page.keyboard.press( 'Tab' );
+		const stop = await page
+			.locator( ':focus' )
+			.first()
+			.evaluate( ( at ) => {
+				const bar = at.ownerDocument.querySelector(
+					'[data-corex-savebar]'
+				);
+				return {
+					inForm: Boolean( at.closest( '.corex-settings-form' ) ),
+					inBar: bar.contains( at ),
+					name: at.id || at.textContent.trim(),
+					under:
+						at.getBoundingClientRect().bottom -
+						bar.getBoundingClientRect().top,
+				};
+			} );
+		if ( stop.inBar ) {
+			break;
+		}
+		if ( stop.inForm ) {
+			stops.push( stop );
+		}
+	}
+	return stops;
+}
+
+test.describe( 'the save bar covers nothing (WCAG 2.4.11)', () => {
+	for ( const [ width, height ] of [
+		[ 1280, 900 ],
+		[ 1280, 700 ],
+		[ 375, 812 ],
+	] ) {
+		test( `no control has the focus under the bar at ${ width }x${ height }`, async ( {
+			page,
+		} ) => {
+			await page.setViewportSize( { width, height } );
+			for ( const section of [ 'general', 'email', 'insights' ] ) {
+				await page.goto( `${ PAGE }&section=${ section }` );
+				await page.locator( '.corex-admin h1' ).evaluate( ( title ) => {
+					title.tabIndex = -1;
+					title.focus();
+				} );
+				const stops = await tabThrough( page );
+				expect( stops.length, section ).toBeGreaterThan( 4 );
+				expect(
+					stops
+						.filter( ( { under } ) => under > 0 )
+						.map( ( { name } ) => `${ section }: ${ name }` )
+				).toEqual( [] );
+			}
+		} );
+	}
+
+	test( 'on a low window it is part of the page', async ( { page } ) => {
+		await page.setViewportSize( { width: 812, height: 375 } );
+		await page.goto( `${ PAGE }&section=general` );
+		const bar = page.locator( '[data-corex-savebar]' );
+		expect(
+			await bar.evaluate(
+				( node ) => window.getComputedStyle( node ).position
+			)
+		).toBe( 'static' );
+	} );
+} );
+
+test.describe( 'the appearance control', () => {
+	test( 'takes a click at the edge of an option as that option', async ( {
+		page,
+	} ) => {
+		await page.goto( `${ PAGE }&section=general` );
+		const options = page.locator( '.corex-segmented__option' );
+		await options.first().scrollIntoViewIfNeeded();
+		for ( let index = 0; index < ( await options.count() ); index++ ) {
+			const option = options.nth( index );
+			const box = await option.boundingBox();
+			for ( const x of [ box.x + 1, box.x + box.width - 1.5 ] ) {
+				// From another option each time, so that a click that does nothing is seen.
+				await options.nth( ( index + 1 ) % 3 ).click();
+				await page.mouse.click( x, box.y + box.height / 2 );
+				await expect( option.locator( 'input' ) ).toBeChecked();
+			}
 		}
 	} );
 } );
@@ -504,12 +629,55 @@ test.describe( 'at phone width', () => {
 			).toHaveValue( section );
 		}
 
+		// A page that is not there has no name in the list to stand on.
+		await page.goto( `${ PAGE }&section=no-such-page` );
+		const none = page.getByRole( 'combobox', { name: 'Section' } );
+		await expect( none ).toHaveValue( '' );
+		await expect( none.locator( 'option:checked' ) ).toHaveText(
+			'Choose a page'
+		);
+		await page.goto( `${ PAGE }&section=advanced` );
+
 		// Without a pointer the choice waits for Open, so arrowing through the list goes nowhere.
 		const list = page.getByRole( 'combobox', { name: 'Section' } );
+		await list.focus();
 		await list.selectOption( 'retention' );
 		await expect( page ).toHaveURL( /section=advanced$/ );
-		await page.getByRole( 'button', { name: 'Open', exact: true } ).click();
+		// Open is out of sight until the keyboard reaches it; then it is as tall as the list.
+		await page.keyboard.press( 'Tab' );
+		const open = page.getByRole( 'button', { name: 'Open', exact: true } );
+		await expect( open ).toBeFocused();
+		const button = await open.boundingBox();
+		expect( button.width ).toBeGreaterThan( 40 );
+		expect( button.height ).toBe( ( await list.boundingBox() ).height );
+		await page.keyboard.press( 'Enter' );
 		await expect( page.locator( 'h1' ) ).toHaveText( 'Data retention' );
+	} );
+
+	test( 'the bar stays in reach, and its buttons wrap when the text is at 200%', async ( {
+		page,
+	} ) => {
+		await page.goto( `${ PAGE }&section=general` );
+		const bar = page.locator( '[data-corex-savebar]' );
+		const edge = async () => {
+			const box = await bar.boundingBox();
+			return Math.round( box.y + box.height );
+		};
+		expect( await edge() ).toBe( 812 );
+
+		await page.addStyleTag( { content: 'html { font-size: 200%; }' } );
+		// That large it would cover the fields, so it waits at the end of the page.
+		await expect( bar ).toHaveCSS( 'position', 'static' );
+		const save = page.getByRole( 'button', { name: SAVE } );
+		await save.scrollIntoViewIfNeeded();
+		const box = await save.boundingBox();
+		expect( box.x ).toBeGreaterThanOrEqual( 0 );
+		expect( box.x + box.width ).toBeLessThanOrEqual( 375 );
+		expect(
+			await save.evaluate(
+				( node ) => node.scrollWidth - node.clientWidth
+			)
+		).toBeLessThanOrEqual( 0 );
 	} );
 } );
 

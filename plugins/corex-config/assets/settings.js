@@ -98,7 +98,7 @@
 	 *
 	 * @param {string}     key  the dialog's name
 	 * @param {() => void} go   what to do when the answer is yes
-	 * @param {string}   body the dialog's text, where it depends on what was asked
+	 * @param {string}     body the dialog's text, where it depends on what was asked
 	 * @return {boolean} false where the page has no such dialog to ask with
 	 */
 	function ask( key, go, body ) {
@@ -123,6 +123,41 @@
 		return true;
 	}
 
+	/**
+	 * Whether a button does nothing for now. It is never `disabled`, which would drop the focus of
+	 * whoever just pressed it: it stays where it is, says it is unavailable, and does nothing.
+	 *
+	 * @param {HTMLElement} button      a button of the page
+	 * @param {boolean}     unavailable whether it does nothing for now
+	 */
+	function setUnavailable( button, unavailable ) {
+		if ( unavailable ) {
+			button.setAttribute( 'aria-disabled', 'true' );
+		} else {
+			button.removeAttribute( 'aria-disabled' );
+		}
+	}
+
+	function isUnavailable( button ) {
+		return button.getAttribute( 'aria-disabled' ) === 'true';
+	}
+
+	/**
+	 * A line that is in a live region as the page arrives is not read out. It is taken out and put
+	 * back a moment later, which is a change, and is.
+	 *
+	 * @param {HTMLElement} region the live region
+	 * @param {() => void}  put    puts its line back
+	 */
+	function sayAgain( region, put ) {
+		region.style.minBlockSize = region.offsetHeight + 'px';
+		region.textContent = '';
+		window.setTimeout( function () {
+			put();
+			region.style.minBlockSize = '';
+		}, 150 );
+	}
+
 	function mediaContainer( el ) {
 		return el ? el.closest( '.corex-media' ) : null;
 	}
@@ -133,14 +168,38 @@
 			return;
 		}
 		const preview = box.querySelector( '.corex-media-preview' );
-		const placeholder = box.querySelector( '.corex-media__placeholder' );
-		const hasUrl = !! url;
 		if ( preview ) {
 			preview.src = url || '';
-			preview.hidden = ! hasUrl;
 		}
-		if ( placeholder ) {
-			placeholder.hidden = hasUrl;
+		showLogo( box, !! url );
+	}
+
+	/**
+	 * What the logo's box shows with an image and without one: the image and its "Remove", or the
+	 * empty frame's icon and "No logo set".
+	 *
+	 * @param {HTMLElement} box  the field's box
+	 * @param {boolean}     held whether there is an image
+	 */
+	function showLogo( box, held ) {
+		const show = {
+			'.corex-media-preview': held,
+			'.corex-media-remove': held,
+			'.corex-media__icon': ! held,
+			'.corex-media__placeholder': ! held,
+		};
+		const remove = box.querySelector( '.corex-media-remove' );
+		// "Remove" goes with the image it removed: whoever pressed it is taken to the button beside.
+		const pressed = remove && remove === remove.ownerDocument.activeElement;
+		Object.keys( show ).forEach( function ( part ) {
+			const node = box.querySelector( part );
+			if ( node ) {
+				node.hidden = ! show[ part ];
+			}
+		} );
+		const select = box.querySelector( '.corex-media-select' );
+		if ( pressed && ! held && select ) {
+			select.focus();
 		}
 	}
 
@@ -165,10 +224,7 @@
 		}
 		const again = drawn.cloneNode( false );
 		preview.replaceWith( again );
-		const placeholder = box.querySelector( '.corex-media__placeholder' );
-		if ( placeholder ) {
-			placeholder.hidden = ! again.hidden;
-		}
+		showLogo( box, ! again.hidden );
 	}
 
 	/**
@@ -312,6 +368,7 @@
 		const save = bar.querySelector( '[data-corex-save]' );
 		const discard = bar.querySelector( '[data-corex-discard]' );
 		const error = bar.querySelector( '[data-corex-savebar-error]' );
+		const failed = bar.querySelector( '[data-corex-savebar-failed]' );
 		let justSaved = bar.getAttribute( 'data-state' ) === 'saved';
 		let changes = [];
 		try {
@@ -320,6 +377,8 @@
 			changes = [];
 		}
 		let submitting = false;
+		// On its way: an edit made meanwhile must not open a second save.
+		let saving = false;
 
 		function update() {
 			const count = countChanges( form );
@@ -338,8 +397,15 @@
 					words.textContent = said;
 				}
 			}
-			save.disabled = ! dirty;
-			discard.disabled = ! dirty;
+			setUnavailable( save, saving || ! dirty );
+			setUnavailable( discard, saving || ! dirty );
+		}
+
+		function hideError() {
+			if ( error ) {
+				error.hidden = true;
+				error.textContent = '';
+			}
 		}
 
 		function edited() {
@@ -355,6 +421,10 @@
 		// typed.
 		form.addEventListener( 'reset', function ( event ) {
 			event.preventDefault();
+			if ( saving ) {
+				return;
+			}
+			hideError();
 			trackedControls( form ).forEach( function ( control ) {
 				restore( control );
 				if ( control.classList.contains( 'corex-media__url' ) ) {
@@ -369,15 +439,18 @@
 		// lost connection) says so and leaves every edit where it was. One that goes through is
 		// answered with a redirect to the page, which is then opened as the browser would.
 		form.addEventListener( 'submit', function ( event ) {
+			if ( isUnavailable( save ) ) {
+				event.preventDefault();
+				return;
+			}
 			if ( ! window.fetch || ! window.FormData ) {
 				submitting = true;
 				return;
 			}
 			event.preventDefault();
-			if ( error ) {
-				error.hidden = true;
-			}
-			save.disabled = true;
+			hideError();
+			saving = true;
+			update();
 			save.setAttribute( 'data-corex-working', 'true' );
 
 			window
@@ -398,11 +471,11 @@
 					window.location.assign( form.action );
 				} )
 				.catch( function () {
+					saving = false;
 					save.removeAttribute( 'data-corex-working' );
-					if ( error ) {
-						error.textContent =
-							bar.getAttribute( 'data-text-failed' );
+					if ( error && failed ) {
 						error.hidden = false;
+						error.appendChild( failed.content.cloneNode( true ) );
 					}
 					update();
 				} );
@@ -453,7 +526,13 @@
 			submitting = true;
 		} );
 
-		update();
+		if ( justSaved && words && ! countChanges( form ) ) {
+			setUnavailable( save, true );
+			setUnavailable( discard, true );
+			sayAgain( words, update );
+		} else {
+			update();
+		}
 	}
 
 	/**
@@ -469,7 +548,12 @@
 		}
 		const standing = data.worked ? 'worked' : 'failed';
 		mark.setAttribute( 'data-corex-standing', standing );
-		mark.textContent = mark.getAttribute( 'data-text-' + standing );
+		mark.classList.remove( 'is-inapplicable', 'is-pending' );
+		mark.classList.toggle( 'is-done', data.worked );
+		mark.classList.toggle( 'is-blocked', ! data.worked );
+		mark.lastElementChild.textContent = mark.getAttribute(
+			'data-text-' + standing
+		);
 	}
 
 	/**
@@ -499,11 +583,17 @@
 			pointed = false;
 		} );
 		select.addEventListener( 'change', function () {
-			if ( pointed && select.value !== shown ) {
+			if ( pointed && select.value && select.value !== shown ) {
 				chooser.requestSubmit();
 			}
 		} );
 		chooser.addEventListener( 'submit', function ( event ) {
+			// "Choose a page" is not one.
+			if ( ! select.value ) {
+				event.preventDefault();
+				select.focus();
+				return;
+			}
 			if ( ! form || ! countChanges( form ) ) {
 				return;
 			}
@@ -546,7 +636,10 @@
 				);
 
 				button.addEventListener( 'click', function () {
-					button.disabled = true;
+					if ( isUnavailable( button ) ) {
+						return;
+					}
+					setUnavailable( button, true );
 					button.setAttribute( 'aria-busy', 'true' );
 					button.setAttribute( 'data-corex-working', 'true' );
 					result.textContent = text( 'testing', 'Testing…' );
@@ -563,14 +656,15 @@
 						.then( function ( res ) {
 							const envelope = ( res && res.envelope ) || {};
 							markStanding( panel, envelope.data );
-							result.textContent = envelope.message || '';
-							if (
-								status &&
-								envelope.data &&
-								envelope.data.status
-							) {
-								status.textContent = envelope.data.status;
+							// Said once: in the line the page keeps, or here when there is none.
+							const kept =
+								status && envelope.data && envelope.data.status;
+							if ( kept ) {
+								status.textContent = kept;
 							}
+							result.textContent = kept
+								? ''
+								: envelope.message || '';
 						} )
 						.catch( function () {
 							result.textContent = text(
@@ -579,7 +673,7 @@
 							);
 						} )
 						.then( function () {
-							button.disabled = false;
+							setUnavailable( button, false );
 							button.removeAttribute( 'aria-busy' );
 							button.removeAttribute( 'data-corex-working' );
 						} );
@@ -699,6 +793,27 @@
 		}
 	}
 
+	/**
+	 * What an action came to, in the page as it arrives: one that stopped something has the focus,
+	 * as a refused setting has, and one that worked is read out.
+	 */
+	function initOutcome() {
+		const outcome = document.querySelector( '[data-corex-arrived]' );
+		if ( ! outcome ) {
+			return;
+		}
+		if ( outcome.getAttribute( 'role' ) === 'alert' ) {
+			outcome.focus();
+			return;
+		}
+		const parts = Array.prototype.slice.call( outcome.childNodes );
+		sayAgain( outcome, function () {
+			parts.forEach( function ( part ) {
+				outcome.appendChild( part );
+			} );
+		} );
+	}
+
 	function initPage() {
 		const form = document.querySelector( '[data-corex-settings-page]' );
 		if ( ! form ) {
@@ -715,6 +830,7 @@
 	initSelects();
 	initConditionalRows();
 	initPage();
+	initOutcome();
 	initToast();
 
 	// Exported for unit tests (no effect in the browser, where there is no CommonJS module).

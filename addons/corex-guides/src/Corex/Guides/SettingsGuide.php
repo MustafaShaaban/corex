@@ -165,7 +165,7 @@ final class SettingsGuide
                     __('This chooses how mail physically leaves. Disabled means nothing is sent.', 'corex'),
                 ),
                 new GuideStep(
-                    __('Enable live delivery — the switch that lets real email out.', 'corex'),
+                    __('Live delivery: the switch that lets real email out.', 'corex'),
                     __('Off by default, deliberately. Until both this and a provider are set, the site composes email without sending it, which is what you want while building.', 'corex'),
                     warning: __('Turn this on only after you have sent yourself a test and it arrived. Switching it on with a misconfigured sender means real people get nothing and nobody tells you.', 'corex'),
                 ),
@@ -223,7 +223,7 @@ final class SettingsGuide
             [
                 new GuideStep(
                     __('Can write WebP: read this line first.', 'corex'),
-                    __('It reports what your server can actually do. If it says WebP is unsupported, nothing below has any effect and the fix is with your host.', 'corex'),
+                    __('It reports what your server can actually do. If it says "Cannot write WebP", nothing below has any effect and the fix is with your host.', 'corex'),
                 ),
                 new GuideStep(
                     __('Convert uploads to WebP — the main switch.', 'corex'),

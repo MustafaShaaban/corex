@@ -9,6 +9,7 @@ declare(strict_types=1);
 namespace Corex\Config\Retention;
 
 use Corex\Access\CorexAbility;
+use Corex\Config\Settings\SettingsNotice;
 use Corex\Config\Submissions\SubmissionAccessPolicy;
 use Corex\Security\Admin\AdminGuard;
 
@@ -73,7 +74,7 @@ final class RetentionCards
         // Those marked as a test count only when the person asks for them.
         $any  = $due['willPrune'] || $this->retention->preview(true)['willPrune'];
         $body = match (true) {
-            ! $due['enabled'] => $this->sentence(__('Retention is off; submissions are kept indefinitely.', 'corex'), ''),
+            ! $due['enabled'] => SettingsNotice::draw('info', __('Retention is off; submissions are kept indefinitely.', 'corex')),
             ! $any            => $this->sentence(
                 /* translators: %d: how many days a submission is kept. */
                 sprintf(_n('No submission is past its %d day today.', 'No submission is past its %d days today.', $due['days'], 'corex'), $due['days']),
@@ -130,8 +131,8 @@ final class RetentionCards
 
     private function sentence(string $first, string $then): string
     {
-        return '<p class="corex-retention-standing"><strong>' . esc_html($first) . '</strong>'
-            . ($then === '' ? '' : ' ' . esc_html($then)) . '</p>';
+        return '<div class="corex-retention-standing"><p>' . esc_html($first) . '</p>'
+            . ($then === '' ? '' : '<p class="corex-field-help">' . esc_html($then) . '</p>') . '</div>';
     }
 
     private function controls(): string
@@ -141,16 +142,18 @@ final class RetentionCards
             . '<select id="corex-retention-action" name="corex_retention_action" form="%1$s"><option value="archive">%3$s</option>'
             . '<option value="trash">%4$s</option><option value="anonymize">%5$s</option></select></div>'
             . '<label class="corex-retention-check"><input type="checkbox" name="corex_include_test" value="1" form="%1$s" /> <span>%6$s</span></label>'
-            . '<label class="corex-retention-check"><input type="checkbox" name="corex_confirm" value="1" form="%1$s" /> <span>%7$s</span></label>'
-            . '<p><button type="submit" class="button" form="%1$s">%8$s</button></p></div>',
+            . '<label class="corex-retention-check"><input type="checkbox" name="corex_confirm" value="1" form="%1$s" aria-describedby="corex-retention-confirm-help" /> <span>%7$s</span></label>'
+            . '<p class="corex-field-help corex-retention-confirm__help" id="corex-retention-confirm-help">%9$s</p></div>'
+            . '<p><button type="submit" class="button button-primary" form="%1$s">%8$s</button></p>',
             esc_attr(self::FORM),
             esc_html__('What to do with them', 'corex'),
             esc_html__('Archive', 'corex'),
             esc_html__('Move to trash', 'corex'),
             esc_html__('Anonymize personal data', 'corex'),
             esc_html__('Include marked-test submissions', 'corex'),
-            esc_html__('Confirm applying the selected action to the due submissions. Anonymizing also deletes the files people uploaded and cannot be undone. An export made earlier keeps its copy until it expires.', 'corex'),
+            esc_html__('Confirm applying the action to the due submissions.', 'corex'),
             esc_html__('Apply retention now', 'corex'),
+            esc_html__('Anonymizing also deletes the files people uploaded and cannot be undone. An export made earlier keeps its copy until it expires.', 'corex'),
         );
     }
 
@@ -163,11 +166,11 @@ final class RetentionCards
                 esc_html($record['label']),
                 esc_html($record['days'] > 0
                     /* translators: %d: a number of days. */
-                    ? trim(sprintf(_n('%d day', '%d days', $record['days'], 'corex'), $record['days']) . ' ' . $record['note'])
-                    : __('Until somebody deletes it', 'corex')),
-                $record['link'] !== ''
-                    ? sprintf('<a href="%1$s">%2$s</a>', esc_url($record['link']), esc_html__('Set in Security & mode', 'corex'))
-                    : ($record['days'] > 0 ? esc_html__('Removed automatically', 'corex') : esc_html__('Not removed automatically', 'corex')),
+                    ? sprintf(_n('%d day', '%d days', $record['days'], 'corex'), $record['days'])
+                    : __('Until deleted', 'corex')),
+                ($record['days'] > 0 ? esc_html__('Removed automatically.', 'corex') : esc_html__('Not removed automatically.', 'corex'))
+                    . ($record['note'] === '' ? '' : ' ' . esc_html($record['note']))
+                    . ($record['link'] === '' ? '' : sprintf(' <a href="%1$s">%2$s</a>', esc_url($record['link']), esc_html__('Set in Security & mode', 'corex'))),
             );
         }
 

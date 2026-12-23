@@ -19046,11 +19046,6 @@ msgid "The site key is missing, so the provider's check cannot load on your form
 msgstr "مفتاح الموقع مفقود، لذا لا يمكن تحميل تحقق المزوّد في نماذجك، وترفض النماذج المحمية ما يرسله الزوار."
 
 
-# Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
-#: plugins/corex-config/src/Settings/ProviderSetup.php:68
-msgid "No PageSpeed key is saved, so performance checks share Google's keyless quota and are refused when it runs out."
-msgstr "لم يُحفظ مفتاح PageSpeed، لذا تتشارك فحوص الأداء حصة Google العامة بلا مفتاح، وتُرفض حين تنفد."
-
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Settings/ProviderSetup.php:79
@@ -25082,8 +25077,8 @@ msgstr[5] "%d يوم"
 
 # Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Retention/RetentionCards.php
-msgid "Until somebody deletes it"
-msgstr "حتى يحذفها شخص ما"
+msgid "Until deleted"
+msgstr "حتى تُحذف"
 
 # Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Retention/RetentionCards.php
@@ -25884,3 +25879,93 @@ msgstr "(سنة لما يخص العمل على الرسائل والتصدير 
 #: plugins/corex-config/src/Retention/KeptRecords.php
 msgid "Call requests"
 msgstr "طلبات الاتصال"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-media/src/Conversion/MediaConversionPanel.php
+msgid "Converting"
+msgstr "جارٍ التحويل"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-media/src/Conversion/MediaConversionPanel.php
+msgid "Images converted"
+msgstr "الصور المحوَّلة"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/KeptRecords.php
+msgid "After a year for work on submissions, exports and updates."
+msgstr "وبعد سنة لما يخص العمل على الإرسالات والتصدير والتحديثات."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/RetentionCards.php
+msgid "Confirm applying the action to the due submissions."
+msgstr "أؤكّد تطبيق الإجراء على الرسائل المستحقة."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/RetentionCards.php
+msgid "Anonymizing also deletes the files people uploaded and cannot be undone. An export made earlier keeps its copy until it expires."
+msgstr "إخفاء الهوية يحذف أيضًا الملفات التي رفعها الناس ولا يمكن التراجع عنه. ويحتفظ أي تصدير سابق بنسخته حتى تنتهي مدّته."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/RetentionCards.php
+msgid "Removed automatically."
+msgstr "تُحذف تلقائيًا."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/RetentionCards.php
+msgid "Not removed automatically."
+msgstr "لا تُحذف تلقائيًا."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/AdminDashboard.php
+msgid "Choose a page"
+msgstr "اختر صفحة"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsForm.php
+msgid "Honeypot adds a hidden field that only bots fill in."
+msgstr "يضيف Honeypot حقلًا مخفيًا لا تملؤه إلا البرامج الآلية."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsForm.php
+msgid "It needs no keys."
+msgstr "ولا يحتاج إلى مفاتيح."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsPageRenderer.php
+msgid "Cannot write WebP"
+msgstr "لا يستطيع كتابة WebP"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Live delivery"
+msgstr "الإرسال الفعلي"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Honeypot needs no keys. None turns the check off."
+msgstr "لا يحتاج Honeypot إلى مفاتيح. واختيار «لا شيء» يوقف الفحص."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
+msgid "Exact names, separated by commas. Blank allows this site’s own host only."
+msgstr "أسماء مطابقة تمامًا، تفصل بينها فواصل. وتركه فارغًا يسمح بنطاق هذا الموقع وحده."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsSaveBar.php
+msgid "The save did not go through, so nothing was changed."
+msgstr "لم يكتمل الحفظ، فلم يتغيّر شيء."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsSaveBar.php
+msgid "Your edits are still here: try again."
+msgstr "تعديلاتك ما زالت هنا: حاول مرة أخرى."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "Live delivery: the switch that lets real email out."
+msgstr "الإرسال الفعلي: المفتاح الذي يسمح بخروج البريد الحقيقي."
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
+msgid "It reports what your server can actually do. If it says \"Cannot write WebP\", nothing below has any effect and the fix is with your host."
+msgstr "يذكر ما يستطيع خادمك فعله حقًا. فإن قال «لا يستطيع كتابة WebP» فلا أثر لأي شيء أسفله، والحل عند شركة الاستضافة."

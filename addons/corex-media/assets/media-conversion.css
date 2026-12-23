@@ -3,19 +3,61 @@
  * Tokens and logical properties only.
  */
 
-.corex-admin .corex-media-conversion__actions {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--corex-admin-space-xs);
-	margin: 0;
+/* How the library stands, with its button at the end of the row. The row has
+   the button's height from the start: the button comes with the script.
+   While it runs: what runs, how far, and the way to stop it. */
+.corex-admin .corex-media-conversion__run {
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) auto;
+	align-items: center;
+	gap: var(--corex-admin-space-sm);
+	min-block-size: var(--corex-admin-control-height);
 }
 
-.corex-admin .corex-media-conversion__progress {
+.corex-admin .corex-media-conversion__run > :not(.corex-media-conversion__summary, [data-corex-conversion-start]) {
+	grid-column: 1 / -1;
+	justify-self: start;
+}
+
+.corex-admin .corex-media-conversion__title {
+	margin: 0;
+	color: var(--corex-admin-text);
+	font-size: var(--corex-admin-font-sm);
+	font-weight: 600;
+}
+
+.corex-admin .corex-media-conversion__run > .corex-media-conversion__progress {
 	display: block;
 	inline-size: 100%;
-	max-inline-size: 28rem;
-	block-size: var(--corex-admin-space-xs);
+	block-size: 0.625rem;
+	border: 0;
+	border-radius: var(--corex-admin-radius-pill);
+	background: var(--corex-admin-border);
 	accent-color: var(--corex-admin-chart);
+	appearance: none;
+	overflow: hidden;
+}
+
+/* A browser's own bar is thinner than its box. One rule for each engine: a
+   list with a part an engine does not know is dropped whole. */
+.corex-admin .corex-media-conversion__progress::-webkit-progress-bar {
+	background: transparent;
+}
+
+.corex-admin .corex-media-conversion__progress::-webkit-progress-value {
+	background: var(--corex-admin-chart);
+}
+
+.corex-admin .corex-media-conversion__progress::-moz-progress-bar {
+	background: var(--corex-admin-chart);
+}
+
+@media (forced-colors: active) {
+
+	.corex-admin .corex-media-conversion__run > .corex-media-conversion__progress {
+		border: var(--corex-admin-border-width) solid CanvasText;
+		appearance: auto;
+	}
 }
 
 .corex-admin .corex-media-conversion [hidden] {

@@ -100,17 +100,19 @@ final class SettingsSaveReport
             );
         }
 
-        // It can be given focus, which the page's script does when it loads: an alert already in
-        // a page as it arrives is not reliably read out.
+        // A notice in the page, above the cards (spec 133): held to the window it covered the field to
+        // put right. It can be given focus, which the page's script does when it loads: an alert already
+        // in a page as it arrives is not reliably read out.
         return sprintf(
-            '<div class="corex-toast corex-toast--warning" role="alert" tabindex="-1" data-corex-toast data-corex-toast-stays>'
-            . '<div class="corex-toast__messages">%1$s%2$s<p class="corex-toast__message">%3$s</p></div>'
+            '<div class="corex-toast corex-toast--warning corex-settings-refused" role="alert" tabindex="-1" data-corex-toast data-corex-toast-stays>'
+            . '%5$s<div class="corex-toast__messages">%1$s%2$s<p class="corex-toast__message corex-settings-refused__rest">%3$s</p></div>'
             . '<button type="button" class="corex-toast__dismiss" data-corex-toast-dismiss aria-label="%4$s">&times;</button>'
             . '</div>',
             $lines,
             $removed,
             esc_html__('Everything else was saved.', 'corex'),
             esc_attr__('Dismiss', 'corex'),
+            SettingsNotice::icon('warning'),
         );
     }
 

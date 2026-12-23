@@ -78,6 +78,27 @@ it('leaves out the card of an add-on that is not there, reads the card of one th
         ->and(get_option('corex_guides_support_email'))->toBe('help@example.com');
 });
 
+it('says once that an add-on is off, and draws no card of it that has only that to say (US-SET-07)', function (string $page, string $name): void {
+    $html = SettingsScreen::draw($page, null, []);
+
+    expect(substr_count($html, $name . ' is off. These settings apply when it is on.'))->toBe(1);
+})->with([
+    'two media cards'   => ['media', 'Corex Media'],
+    'two captcha cards' => ['email', 'Corex Captcha'],
+]);
+
+it('says a refused value above the cards, once, with its field named and a way to dismiss it (US-SET-03)', function (): void {
+    $result = SettingsScreen::save('email', ['mail_from_address' => 'answers@acme'], [SETTINGS_CARDS_CAPTCHA]);
+    $html   = SettingsScreen::draw('email', $result, [SETTINGS_CARDS_CAPTCHA]);
+    $said   = (int) strpos($html, 'data-corex-toast');
+
+    expect(substr_count($html, 'data-corex-toast '))->toBe(1)
+        ->and($said)->toBeGreaterThan(0)
+        ->toBeLessThan((int) strpos($html, 'class="corex-settings-card'))
+        ->and($html)->toContain('data-corex-refused="mail_from_address"')
+        ->toContain('data-corex-toast-dismiss');
+});
+
 it('writes nothing of another page (FR-034)', function (): void {
     update_option('corex_mail_from_name', 'Kept');
     SettingsScreen::save('general', ['mail_from_name' => 'Written from elsewhere']);

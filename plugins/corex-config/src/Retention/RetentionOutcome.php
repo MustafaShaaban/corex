@@ -8,6 +8,8 @@ declare(strict_types=1);
 
 namespace Corex\Config\Retention;
 
+use Corex\Config\Settings\SettingsNotice;
+
 defined('ABSPATH') || exit;
 
 /** What a run of the submissions' retention did, said on the Settings page it was asked from (spec 133). */
@@ -23,7 +25,7 @@ final class RetentionOutcome
         // phpcs:enable
 
         return match ($status) {
-            'retention-confirm' => $this->message('error', __('Confirm the retention action before applying it.', 'corex')),
+            'retention-confirm' => $this->message('warning', __('Confirm the retention action before applying it.', 'corex')),
             'retention-invalid' => $this->message('error', __('That is not a valid retention action. Nothing was changed.', 'corex')),
             'retention-pruned'  => $this->message($left > 0 ? 'error' : 'success', trim($this->done($action, $count) . ' ' . $this->left($left))),
             default             => '',
@@ -57,11 +59,10 @@ final class RetentionOutcome
 
     private function message(string $kind, string $words): string
     {
-        return sprintf(
-            '<p class="corex-section-notice corex-section-notice--%1$s" role="%2$s">%3$s</p>',
-            esc_attr($kind),
-            $kind === 'error' ? 'alert' : 'status',
-            esc_html($words),
-        );
+        // What went wrong is given focus as the page opens, by the page's script: an alert already in
+        // a page as it arrives is not reliably read out. What went right is written in again.
+        return SettingsNotice::draw($kind, $words, attrs: $kind === 'success'
+            ? ' role="status" data-corex-arrived'
+            : ' role="alert" tabindex="-1" data-corex-arrived');
     }
 }

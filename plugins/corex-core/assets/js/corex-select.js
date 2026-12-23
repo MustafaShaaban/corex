@@ -44,6 +44,11 @@
 		if ( labelText ) {
 			button.setAttribute( 'aria-label', labelText );
 		}
+		// What describes the native select (its help, why a value was refused) describes the button.
+		const describedBy = native.getAttribute( 'aria-describedby' );
+		if ( describedBy ) {
+			button.setAttribute( 'aria-describedby', describedBy );
+		}
 		// Mirror a disabled section's native select so the custom control is non-actionable too.
 		button.disabled = native.disabled;
 

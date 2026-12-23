@@ -6,10 +6,10 @@
 const BAR =
 	'<div class="corex-savebar" data-corex-savebar data-state="clean" data-text-clean="No changes"' +
 	' data-text-saved="All changes saved"' +
-	` data-text-dirty='["1 unsaved change","2 unsaved changes"]'` +
-	' data-text-failed="The save did not go through.">' +
+	` data-text-dirty='["1 unsaved change","2 unsaved changes"]'>` +
 	'<p><span data-corex-savebar-text>No changes</span></p>' +
-	'<p data-corex-savebar-error hidden></p>' +
+	'<div role="alert" data-corex-savebar-error hidden></div>' +
+	'<template data-corex-savebar-failed><p>The save did not go through.</p></template>' +
 	'<button type="reset" data-corex-discard>Discard</button>' +
 	'<button type="submit" data-corex-save>Save changes</button></div>' +
 	[ 'leave', 'remove' ]
@@ -71,8 +71,8 @@ describe( 'the save bar', () => {
 		);
 
 		expect( words.textContent ).toBe( 'No changes' );
-		expect( save.disabled ).toBe( true );
-		expect( discard.disabled ).toBe( true );
+		expect( save.getAttribute( 'aria-disabled' ) ).toBe( 'true' );
+		expect( discard.getAttribute( 'aria-disabled' ) ).toBe( 'true' );
 	} );
 
 	it( 'counts what changed after an edit, and "No changes" when it is typed back', () => {
@@ -83,7 +83,7 @@ describe( 'the save bar', () => {
 
 		type( input, 'New' );
 		expect( words.textContent ).toBe( '1 unsaved change' );
-		expect( save.disabled ).toBe( false );
+		expect( save.hasAttribute( 'aria-disabled' ) ).toBe( false );
 
 		type( input, 'Old' );
 		expect( words.textContent ).toBe( 'No changes' );
@@ -118,10 +118,15 @@ describe( 'the save bar', () => {
 	} );
 
 	it( 'reads "All changes saved" after a save, until the next edit', () => {
+		jest.useFakeTimers();
 		const { words } = page(
 			'<input id="brand_tagline" value="Old" data-corex-saved="Old" />',
 			'saved'
 		);
+		// Emptied, then filled: a line there from the start is not read out.
+		expect( words.textContent ).toBe( '' );
+		jest.runAllTimers();
+		jest.useRealTimers();
 		expect( words.textContent ).toBe( 'All changes saved' );
 
 		type( document.getElementById( 'brand_tagline' ), 'New' );
@@ -336,6 +341,176 @@ describe( 'the save bar', () => {
 			'Kept'
 		);
 		delete window.fetch;
+	} );
+
+	// Sends the page and has the server refuse the save.
+	async function fail( form ) {
+		window.fetch = jest.fn( () =>
+			Promise.resolve( { type: 'basic', status: 500 } )
+		);
+		form.dispatchEvent( new Event( 'submit', { cancelable: true } ) );
+		await new Promise( ( resolve ) => setTimeout( resolve, 0 ) );
+	}
+
+	it( 'leaves the focus on the button pressed, and Discard takes the failure with it', async () => {
+		const { form, save, discard } = page(
+			'<input id="a" name="a" value="Old" data-corex-saved="Old" />'
+		);
+		type( document.getElementById( 'a' ), 'New' );
+		save.focus();
+		await fail( form );
+		const error = document.querySelector( '[data-corex-savebar-error]' );
+		expect( document.activeElement ).toBe( save );
+		expect( save.disabled ).toBe( false );
+		expect( save.hasAttribute( 'aria-disabled' ) ).toBe( false );
+		expect( error.hidden ).toBe( false );
+
+		discard.focus();
+		discard.click();
+		expect( document.activeElement ).toBe( discard );
+		expect( discard.disabled ).toBe( false );
+		expect( discard.getAttribute( 'aria-disabled' ) ).toBe( 'true' );
+		expect( error.hidden ).toBe( true );
+		expect( error.textContent ).toBe( '' );
+		delete window.fetch;
+	} );
+
+	it( 'sends nothing while there is nothing to save, and one save at a time', () => {
+		const { form, save } = page(
+			'<input id="a" name="a" value="Old" data-corex-saved="Old" />'
+		);
+		window.fetch = jest.fn( () => new Promise( () => {} ) );
+		const submit = () => {
+			const event = new Event( 'submit', { cancelable: true } );
+			form.dispatchEvent( event );
+
+			return event.defaultPrevented;
+		};
+
+		expect( submit() ).toBe( true );
+		expect( window.fetch ).not.toHaveBeenCalled();
+
+		type( document.getElementById( 'a' ), 'New' );
+		submit();
+		type( document.getElementById( 'a' ), 'Newer' );
+		submit();
+		expect( window.fetch ).toHaveBeenCalledTimes( 1 );
+		expect( save.getAttribute( 'aria-disabled' ) ).toBe( 'true' );
+		delete window.fetch;
+	} );
+
+	it( 'offers "Remove" for a logo only while there is one, and keeps the focus in the field', () => {
+		page(
+			'<div class="corex-media"><img class="corex-media-preview" src="https://site.test/logo.png" alt="" />' +
+				'<span class="corex-media__icon" hidden></span>' +
+				'<button type="button" class="corex-media-select" data-target="logo">Select image</button>' +
+				'<button type="button" class="corex-media-remove" data-target="logo">Remove</button>' +
+				'<span class="corex-media__placeholder" hidden>No logo set</span>' +
+				'<input id="logo" class="corex-media__url" value="https://site.test/logo.png" data-corex-saved="https://site.test/logo.png" /></div>'
+		);
+		const remove = document.querySelector( '.corex-media-remove' );
+		remove.focus();
+		remove.click();
+
+		expect( remove.hidden ).toBe( true );
+		expect( document.querySelector( '.corex-media__icon' ).hidden ).toBe(
+			false
+		);
+		expect( document.activeElement ).toBe(
+			document.querySelector( '.corex-media-select' )
+		);
+	} );
+
+	it( 'opens nothing for "Choose a page", which is not a page', () => {
+		document.body.innerHTML =
+			'<form data-corex-settings-chooser><select><option value="">Choose a page</option><option>media</option></select></form>' +
+			'<form data-corex-settings-page="gone"></form>';
+		jest.isolateModules( () => {
+			require( '../settings.js' );
+		} );
+		const event = new Event( 'submit', { cancelable: true } );
+		document
+			.querySelector( '[data-corex-settings-chooser]' )
+			.dispatchEvent( event );
+
+		expect( event.defaultPrevented ).toBe( true );
+		expect( document.activeElement ).toBe(
+			document.querySelector( 'select' )
+		);
+	} );
+} );
+
+describe( "a provider's test", () => {
+	const PANEL =
+		'<div data-corex-provider-test="pagespeed"><span class="corex-state is-pending" data-corex-standing="untested"' +
+		' data-text-worked="Working" data-text-failed="Not working"><span>Not tested yet</span></span>' +
+		'<p data-corex-provider-status="pagespeed"></p><p class="corex-provider-test__result"></p>' +
+		'<button type="button" data-corex-provider-test-button>Test connection</button></div>';
+
+	afterEach( () => {
+		delete window.Corex;
+	} );
+
+	it( 'says how it went once, and leaves the focus on the button', async () => {
+		let answered;
+		window.Corex = {
+			api: {
+				post: jest.fn(
+					() => new Promise( ( resolve ) => ( answered = resolve ) )
+				),
+			},
+		};
+		page( PANEL );
+		const button = document.querySelector(
+			'[data-corex-provider-test-button]'
+		);
+		button.focus();
+		button.click();
+		button.click();
+		expect( window.Corex.api.post ).toHaveBeenCalledTimes( 1 );
+		expect( button.disabled ).toBe( false );
+		expect( button.getAttribute( 'aria-disabled' ) ).toBe( 'true' );
+
+		const line = 'Last test failed: Google did not accept the key.';
+		answered( {
+			envelope: {
+				message: line,
+				data: { worked: false, status: line },
+			},
+		} );
+		await new Promise( ( resolve ) => setTimeout( resolve, 0 ) );
+
+		expect( document.body.textContent.split( line ) ).toHaveLength( 2 );
+		expect(
+			document.querySelector( '[data-corex-standing]' ).textContent
+		).toBe( 'Not working' );
+		expect( document.activeElement ).toBe( button );
+		expect( button.hasAttribute( 'aria-disabled' ) ).toBe( false );
+	} );
+} );
+
+describe( 'what an action came to', () => {
+	const arrive = ( role ) => {
+		document.body.innerHTML = `<div role="${ role }" tabindex="-1" data-corex-arrived><p>Twelve</p></div>`;
+		jest.isolateModules( () => {
+			require( '../settings.js' );
+		} );
+
+		return document.querySelector( '[data-corex-arrived]' );
+	};
+
+	it( 'has the focus when it stopped something', () => {
+		const outcome = arrive( 'alert' );
+		expect( document.activeElement ).toBe( outcome );
+	} );
+
+	it( 'is read out when it worked', () => {
+		jest.useFakeTimers();
+		const outcome = arrive( 'status' );
+		expect( outcome.textContent ).toBe( '' );
+		jest.runAllTimers();
+		jest.useRealTimers();
+		expect( outcome.textContent ).toBe( 'Twelve' );
 	} );
 } );
 

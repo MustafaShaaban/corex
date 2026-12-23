@@ -59,11 +59,6 @@ it('names the missing captcha key and what it means for forms', function (array 
     'no driver chosen' => [[], ''],
 ]);
 
-it('says what Insights does without a PageSpeed key, and nothing with one', function () {
-    expect(setupWith([])->pageSpeedNeed())->toContain('keyless quota')
-        ->and(setupWith(['insights.psi.key' => 'key'])->pageSpeedNeed())->toBe('');
-});
-
 it('names the half of the Cloudflare pair that is missing', function () {
     expect(setupWith(['insights.cloudflare.token' => 't'])->cloudflareNeed())->toContain('account ID is missing')
         ->and(setupWith(['insights.cloudflare.account_id' => 'a'])->cloudflareNeed())->toContain('API token is missing')

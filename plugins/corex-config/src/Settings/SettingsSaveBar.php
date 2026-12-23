@@ -32,11 +32,13 @@ final class SettingsSaveBar
 
         return sprintf(
             '<div class="corex-savebar corex-settings-savebar" data-corex-savebar data-state="%1$s" data-text-clean="%2$s"'
-            . ' data-text-saved="%3$s" data-text-dirty="%4$s" data-text-failed="%5$s">'
+            . ' data-text-saved="%3$s" data-text-dirty="%4$s">'
             . '<div class="corex-settings-savebar__inner">'
             . '<p class="corex-savebar__status"><span class="corex-savebar__dot" aria-hidden="true"></span>'
             . '<span role="status" data-corex-savebar-text>%6$s</span></p>'
-            . '<p class="corex-savebar__error" role="alert" data-corex-savebar-error hidden></p>'
+            // Filled and shown by the page's script, so that it is read out when it appears.
+            . '<div class="corex-savebar__error" role="alert" data-corex-savebar-error hidden></div>'
+            . '<template data-corex-savebar-failed>%5$s</template>'
             . '<div class="corex-savebar__actions">'
             . '<button type="reset" class="button" data-corex-discard>%7$s</button>'
             . '<button type="submit" class="button button-primary" data-corex-save>%8$s</button></div></div></div>%9$s',
@@ -44,7 +46,11 @@ final class SettingsSaveBar
             esc_attr($clean),
             esc_attr($saved),
             esc_attr((string) wp_json_encode($changes)),
-            esc_attr__('The save did not go through, so nothing was changed. Your edits are still here: try again.', 'corex'),
+            SettingsNotice::draw(
+                'error',
+                __('The save did not go through, so nothing was changed.', 'corex'),
+                __('Your edits are still here: try again.', 'corex'),
+            ),
             esc_html($justSaved ? $saved : $clean),
             esc_html__('Discard', 'corex'),
             esc_html($saveLabel),
