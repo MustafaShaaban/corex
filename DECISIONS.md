@@ -25055,3 +25055,69 @@ Three things that a client theme needs stand beside it and change none of the dr
 on a right answer, by the theme or by one form; a label that follows an answer (spec 138 FR-043, FR-051, FR-041a).
 
 Slices 6, 7b and 9b wait on no drawing, only on the slices before them.
+
+## #807 -- The marketing role holds one ability of CoreX's, and WordPress's own capability answers one check of one page
+
+**Date:** 2026-12-23. **Spec:** 153 (G-046). **Decided:** by the waves 2 and 3 planning session, after a prototype on a throwaway site.
+
+- **`edit_theme_options` opens too much to be given:** parts and menus, but also templates, Styles, fonts, widgets and the Customizer. So parts and menus ask for an
+  ability of CoreX's own, `corex_edit_site_parts`, and everything else goes on asking for WordPress's.
+- **The page `site-editor.php` asks for `edit_theme_options` itself.** A holder of the ability gets the check that this file makes answered, once, told by the calling file. A plugin that asks in the same request
+  gets WordPress's answer. The menu's own refusal is passed by the menu's own row, which asks for the ability for a holder.
+- **The role is an Editor and this ability,** made when a site asks for it and never changed by CoreX afterwards. The ability can be given to any other role in the Access screen.
+- **It never makes a part and never deletes one or a menu for good.** Putting a part back to the theme's version deletes the changed copy, so it needs a theme file behind it.
+- **Whoever has `edit_theme_options` keeps the ability, also against a Deny in the matrix,** since they could change it all by other doors.
+- **It is the security boundary of spec 153,** held by a table of who may do what, tested on a real WordPress.
+
+*Not chosen.* Giving `edit_theme_options` and refusing the rest screen by screen: whatever WordPress or a plugin adds later would be open. A screen of CoreX's own for the header and the
+footer: a second editor to keep.
+
+## #808 -- The editor profile is code of the site; it holds a lock with public functions and is no security boundary
+
+**Date:** 2026-12-23. **Spec:** 153 (G-047). **Decided:** by the waves 2 and 3 planning session.
+
+- **A locked section can be left in seven ways,** and WordPress has a setting for two of them. The profile closes all seven by setting each block's mode itself, with the public
+  `setBlockEditingMode`, which wins over the mode WordPress works out.
+- **Modes alone are not enough:** a review found four changes that need no way out (Paste styles, Ungroup on a part's own screen, a card's own blocks, one of two paragraphs). The template lock of each held container, also set by a
+  public function and never written into the page, closes them, but for one of two paragraphs that stand directly in a section whose own lock is `contentOnly`; a changed design is put back.
+- **`lock: {"edit": true}` is not used:** it hides three of the ways and then nobody can click the words.
+- **One PHP filter, no screen, off by default.** Whoever could change a profile on a screen could open the lock with it.
+- **It guards the editor, not the server.** Whoever may edit a page can still send any markup to it, as in WordPress. The docs say so.
+- **An administrator is never under it,** except for the checks of #811, which take nothing away.
+
+## #809 -- Items in a locked section are a pair of blocks, and "Add item" copies the last item's shape, empty
+
+**Date:** 2026-12-23. **Spec:** 153 (G-052). **Decided:** by the waves 2 and 3 planning session.
+
+- **Measured:** in a locked section List, Gallery and Buttons take items; a Group of cards and Columns take none. So the condition of #701 is met for those two.
+- **`corex/items` and `corex/item` say that they hold content** (`supports.contentRole`), so WordPress itself copies, moves and removes the items.
+- **Adding is CoreX's button,** because WordPress adds an empty item with nothing to type in. The copy keeps the design and loses the words, links and pictures.
+- **An item from elsewhere is taken out again** unless its blocks and its design are those of an item already in the list.
+- **The list is never empty:** the last item removed leaves an empty one, or nobody could add again.
+- **It is worth nothing without #808:** with an open lock the item could be taken apart.
+
+## #810 -- `wp corex seed` makes what is missing and never writes over what a person changed
+
+**Date:** 2026-12-23. **Spec:** 153 (G-049). **Decided:** by the waves 2 and 3 planning session.
+
+- **An entry is known by its key, with a hash of what was written, read back from the database,** since WordPress may change markup as it saves. Only an entry that still has that hash can be written again, and only with `--update`.
+- **What a person deleted stays deleted,** unless `--restore`.
+- **Theme files name a seeded menu or pattern by its key,** through the pattern helpers, since a post's number differs on each site.
+- **Starter pages in the "Choose a pattern" window need nothing:** WordPress takes them from the theme's patterns.
+
+## #811 -- Checks before publishing warn, pattern parity fails a build
+
+**Date:** 2026-12-23. **Spec:** 153 (G-053, G-050). **Decided:** by the waves 2 and 3 planning session.
+
+- **Nothing keeps a person from publishing.** A picture without a description can be right, and so can words that equal the sample.
+- **Sample words are found by comparing a section with the pattern it came from,** not by a list of phrases alone.
+- **The same list stands in a published page's settings,** which has no publish panel.
+- **Parity compares pictures of the canvas and of the page,** more than 1% of the pixels fails, and an exception needs a reason. CoreX's own patterns pass it before a client gets it.
+
+## #812 -- `hideTemplates` comes back for the choices of a page only
+
+**Date:** 2026-12-23. **Spec:** 153 (G-048, what #668 left open). **Decided:** by the waves 2 and 3 planning session.
+
+- **The editor asks for a page's choices with `post_type` in the request, and for a page's own template without it.** So the first list can be shortened and the second stays whole. Measured:
+  a page keeps its hidden template, and saving it is accepted. #668 withdrew the switch because it had shortened both.
+- **It is a switch of the child's `theme.json`,** beside `hidePatterns`, off by default.
