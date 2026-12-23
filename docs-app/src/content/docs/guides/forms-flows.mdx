@@ -12,6 +12,11 @@ The builder stores stable field identities even when fields move. Configure the 
 first-match routing and fallback, email bindings, and success behavior before publishing. Every save appends an
 immutable version; a stale browser receives a conflict instead of overwriting another administrator's work.
 
+On the **Validation** tab each field has a box for its rules: write one rule per line, in the order they run. A comma
+is part of its rule, as in `required_if:type,company`, so it never separates two rules. When a line may
+hold two, as `max:80, email` does, the tab says under the box that it is read as one. The tab names the rules the
+site has; [Create a form](/guides/forms/) explains them.
+
 Published flows accept the built-in field types: text, email, phone, number, textarea, select, multi-select, radio,
 checkbox, date, time, URL, hidden, consent, rating, and step. Extensions can add field types, validation rules, actions,
 routing targets, email variables, and success states through the Forms registries.

@@ -366,6 +366,19 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   packed an empty plugin folder when only another version's build output was left there; that folder is now left out, with
   a warning.
 
+- **An email in a form is typed left to right on an Arabic page** (spec 138 slice 1, gap G-065; FR-001), as a phone and a
+  web address were. The text of all three now stands at the right there, in line with the other fields; a phone and a
+  web address stood at the left. Every form built in Forms & Flows or in code has it, except a control the form's
+  own markup writes by hand, and so has the newsletter signup's email. A field whose own `attrs` set a `dir` keeps
+  that one, printed once: a phone and a web address printed it twice. A left-to-right page looks as it did.
+
+- **A validation rule with a comma is no longer cut in two** (spec 138 slice 1, gap G-065; FR-002). The Validation tab of
+  Forms & Flows split a field's rules at every comma, so editing a field that had `required_if:type,company` broke it. Rules
+  are now written one per line, and the tab lists the rules the site has. Saved rules keep their meaning, and opening the
+  tab changes nothing. A line that may hold two rules, such as `max:80, email`, is read as one, and the tab says so
+  under the field. A form that cannot be published for a rule the site does not have names the field and the rule. The new
+  words have a first Arabic draft, waiting for review.
+
 - **The Inbox's count is marked as loading while it loads,** as its list already was, so a screen reader is told the same of
   both. It showed only on a slow server.
 
@@ -491,6 +504,11 @@ brought back (DECISIONS #793 and #794).
   conflict in each when it takes this line: keep the site's own text and take the loop's changes by hand. It is also
   the reason the generated agent files of spec 135 slice 2 reach a client only with this release.
 - **Gap programme, wave 1.**
+  - **Spec 138 slice 1, two form bugs (G-065).** Muva, Perego and Mizzey: no upgrade step, and no saved form changes. A form's
+    email field, and the newsletter signup's, prints `dir="ltr"`, so code that matches its `<input>` by exact
+    strings must allow for that. On a right-to-left page the text of an email, a phone and a web address stands at the right; a site that added CSS or a `dir`
+    of its own for this can remove it. A flow whose rules were cut at a comma before this has to be corrected by hand on
+    its Validation tab.
   - **Spec 136 slice 9a, the hero (G-011, G-051).** Muva, Perego and Mizzey: no upgrade step, and no saved content
     changes. Muva and Mizzey run no CoreX hero on this line. **Perego**, and any site that shows `corex/hero`: a hero with
     no new setting looks as it did; its picture now prints its width, height and sizes when it is of the media library,
