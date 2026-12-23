@@ -228,8 +228,8 @@ in the editor's canvas, when printed, and its layout shift and largest paint.
    is, not animated, unless "Also when the page opens" is on (criterion 6).
 3. **Given** scripts off, reduced motion, the editor's canvas, or print, **When** the page or canvas renders,
    **Then** every block is shown in its end state.
-4. **Given** "Inner blocks one after another", **When** the block reveals, **Then** its direct inner blocks
-   reveal in order, a short step apart.
+4. **Given** "Inner blocks one after another", **When** its direct inner blocks come into view, **Then** each
+   reveals as it comes up itself, and those that come up together reveal in order, a short step apart.
 5. **Given** a client theme that sets `reveal.opacityStart` to 0, **When** a visitor scrolls to the end of the page,
    **Then** every block has been shown, and criterion 3 holds as with CoreX's default.
 6. **Given** "Also when the page opens" on a block of the first screen, **When** the page opens, **Then** the block
@@ -482,7 +482,8 @@ left, keyboard only, with a screen reader.
   nothing else in the markup changes, and the stylesheet and script load only on pages that use it. A test MUST
   show that with corex-ui off no block turns invalid.
 - **FR-052**: A block MUST be hidden or moved only by the script, and only when it is out of view when the script
-  starts. A block in view at that moment MUST be shown as it is. With scripts off, under reduced motion, in print
+  starts; one inside another is held when the outer one is over (FR-053b), and only when it is out of view then. A block in
+  view at that moment MUST be shown as it is. With scripts off, under reduced motion, in print
   and in the editor's canvas, every block MUST be shown in its end state. FR-052a is the one exception to the
   first two sentences, and never to the third.
 - **FR-052a**: "Also when the page opens" MUST be off by default, and with it off nothing about a page changes. With it
@@ -514,6 +515,19 @@ left, keyboard only, with a screen reader.
     reduced motion and print.
   - The documentation MUST say that a start above 0 and below what holds 4.5:1 leaves weak text a reader can rest on,
     at the foot of the screen. A site picks 0, or a value whose contrast it has checked.
+- **FR-053b** (2026-12-23): Reveal MUST move one level at a time. Strengths multiply and distances add, so two blocks
+  held one inside the other put soft text at 4.02:1, and three at 3.38:1, where 4.5:1 is promised.
+  - What moves MUST NOT be inside something that is held or moving. While the outer one waits or moves, the inner one
+    stands in its place at full strength.
+  - When the outer one is over (its movement ended or was cancelled, or it was shown at once), each inner one that is
+    still ahead of the visitor MUST be held and watched from then on; one in view or passed is left as it is. This holds
+    at any depth.
+  - "Also when the page opens" on a block inside another that has it MUST be ignored: only the outer one moves as the page
+    opens.
+  - A browser test MUST read the strength and the drop of words at depths 1, 2 and 3 from the page, at 375 and 1280px.
+- **FR-053c** (2026-12-23): With "Inner blocks one after another", each inner block MUST start when it has itself come up,
+  by FR-053's threshold. Those of one block that come up together MUST go in reading order, `reveal.stagger` apart, and
+  none waits over `reveal.staggerMax`. A browser test MUST see each of six cards move, at 375 and 1280px.
 - **FR-054**: Reveal MUST NOT be offered on a block inside a carousel, a ticker, a modal or a drawer, and a saved
   one there MUST be ignored.
 - **FR-055**: A page with reveal on its sections MUST have a layout shift of 0 and the same largest paint element

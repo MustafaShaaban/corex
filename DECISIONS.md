@@ -25526,6 +25526,33 @@ again. Leaving a gallery's images to its own columns: an image would not be one 
 *Not chosen.* Reading the next submission's id from a route of its own: the list already holds the order, and a second
 answer could disagree with it.
 
+## #838 -- Spec 149 slice 6: how a block reveals
+
+**Date:** 2026-12-23. **Spec:** 149, slice 6 (FR-050 to FR-055, FR-052a, FR-053a), on #726, #752 and #768. Closes gap G-012 with #828.
+Decided in the session, under the owner's delegation of routine choices. The look is 149-D3, as approved.
+
+- **One attribute, `corexReveal`,** kept in the block's comment and printed as `data-corex-reveal` on the block's first tag. The inner blocks
+  that take turns carry `data-corex-reveal-turn`: FR-051 names one tag, and a turn cannot be told from the page's own markup.
+- **Only the script holds a block back, and only one a visitor has not reached:** below the window, or in a closed tab or answer. It uses the browser's own animations, so nothing is written on the block, and
+  its own opacity, transform and hover styles are as they were. Any failure shows every block.
+- **An inner block's own reveal wins over its turn.** With "Inner blocks one after another" the block itself stands still. A Query Loop's cards
+  take the turns, since they are what it shows.
+- **One level moves at a time** (the screen check measured 4.02:1 on soft text two levels deep). In a block that waits or moves, a block with a reveal
+  of its own stands at full strength. When the outer one is in its place, the inner ones still ahead of the visitor are held; those in view then do not
+  move. "Also when the page opens" does nothing inside a block that has it.
+- **Each inner block starts as it comes up itself,** and those that come up together take turns. All of them started with the first one before, so on a phone a person saw one of
+  six cards move. A single row looks as drawn.
+- **A rise never makes the page longer, nor hides a block:** it starts no lower than the room under it, in the page, in a box that scrolls or in what cuts it
+  off. A block cut off later, because the page changed, is shown at the next scroll.
+- **The quality page `/reveal/` may weigh 26,016 bytes:** the sheet (2.6 KB) and the script (5.8 KB) over a page without a block that reveals.
+- **As the page opens the style sheet moves the block,** never from under 0.3, and only where the sheet can be in the page's head: a block theme.
+- **A carousel, a modal and a drawer take the setting off all they hold.** A slide and a mega menu item do not have it. Tabs, a carousel, a modal and a
+  drawer may reveal, but give no turns.
+- **A movement with its wait is at most 4.5 seconds,** whatever a theme sets (WCAG 2.2.2).
+
+*Not chosen.* A class and a CSS transition: a block's own transition would be lost while it waits. A wrapper around each block: it changes what a
+theme's selectors reach.
+
 ## #836 -- Tabs take the room they will have before their script runs
 
 **Date:** 2026-12-23. **Spec:** 136, FR-034a. Closes gap G-077. The owner asked for it: before the script, only the tab that opens
