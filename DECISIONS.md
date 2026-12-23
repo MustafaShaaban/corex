@@ -25364,3 +25364,21 @@ against each other.
 
 *Not chosen.* Corex Media's WebP filter for this picture: it wraps the image and offers one file for every screen density. A
 picture of a fixed pixel size: the theme's sizes follow the reader's text size.
+
+## #832 -- Spec 136 slice 11a: a tab that opens when the page loads
+
+**Date:** 2026-12-23. **Spec:** 136, slice 11a (FR-045, FR-047). Closes gap G-059 with #824.
+
+- **The setting is `openByDefault` on the tab,** as on the accordion item. Each printed tab that asks carries
+  `data-corex-tabs-open`, and the view script opens the first. A tab with no label prints nothing, so it never counts.
+- **Turning it on turns it off for the block's other tabs in one store change,** so one Undo restores both. With several tabs
+  selected, only the first is set.
+- **A copied, pasted or moved tab keeps its setting.** Nothing is changed behind the editor's back: the first opens until someone
+  turns it on for one of them.
+- **On a wide page the list brings the set tab back into view when a tab changes size** (a closed place opened, a late font).
+  Without this the open panel's tab could be out of sight. Tabs with none set are not watched.
+- **The layout shift of a late script stays.** Every panel is printed (FR-034), so content moves when the script runs after the first
+  paint, with or without this setting. On static pages at 1280px a set tab shifted 0.105 to 0.218 and the first tab 0.109 to
+  0.178. At 375px it was up to 0.50 more than the first where the first panel is the tall one.
+
+*Not chosen.* Hiding the other panels by style until the script runs: if it failed, their content would be lost.

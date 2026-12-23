@@ -177,6 +177,15 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   default print the same bytes as before; tabs in the old shape offer the setting once they are converted. A theme that
   defines none of CoreX's spacing, control and border tokens now gets their CoreX values in the wide tab list too: 24px
   between tabs, tabs 48px tall, a line under the chosen one. The new words have a first Arabic draft, waiting for review.
+- **A tab can be the one that opens when the page loads** (spec 136 slice 11a, gap G-059, US-BLK-01; FR-045, FR-047;
+  DECISIONS #764, #832). `corex/tab` has a setting, "Open when the page loads", off by default: that tab opens in place of
+  the first. Turning it on for one tab turns it off for the others of the same block, as one undo step, and leaves tabs in
+  another block or inside a panel alone; where saved content has several, as after a copy, the first that prints opens. An
+  address that names another tab, or something inside one, still wins. Opening it changes no address, moves no focus and
+  does not scroll the page. Below the breakpoint it is the open section, or the chosen tab in view; tabs that advance start
+  from it; with scripts off every panel is shown in order, as before. The view script grows by 213 bytes, to 8,292. Tabs
+  without it print the same bytes as before; tabs in the old shape offer it once they are converted. The new words have a
+  first Arabic draft, waiting for review.
 - **Tabs can have a breakpoint of their own** (spec 136, FR-046). A theme whose long menu folds early sets
   `settings.custom.tabs.breakpoint` in its `theme.json`, a width in px and never below 600px, and its tabs keep the wide
   form down to there: the accordion, tabs kept on a phone and tabs that advance all follow it. A theme that sets none, or
@@ -729,6 +738,10 @@ brought back (DECISIONS #793 and #794).
     - **Muva** and **Perego**: nothing changes. The new look and "Advance by itself" reach only tabs that hold
       blocks, which no release has had; tabs saved in the old shape print and look exactly as before until an editor
       presses "Convert".
+    - **Mizzey** is not on this line.
+  - **Spec 136 slice 11a (G-059).** No upgrade step, and no stored data changes.
+    - **Muva** and **Perego**: nothing changes. The first tab opens until an editor sets another, and without the setting
+      the page prints the same markup. Tabs saved in the old shape offer it only after "Convert".
     - **Mizzey** is not on this line.
   - **Spec 136 slice 11b (G-059).** No upgrade step, and no stored data changes.
     - **Muva** and **Perego**: nothing changes. "On a phone" starts at the accordion, where the page prints the same

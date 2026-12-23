@@ -1,6 +1,6 @@
 /**
- * corex/tabs on the page (spec 136 slices 6a, 6b and 11b, User Story 5 criteria 2 to 7, 9 and 11;
- * FR-033 to FR-035, FR-046). Loaded only where the block is (`viewScript`).
+ * corex/tabs on the page (spec 136 slices 6a, 6b, 11a and 11b, User Story 5 criteria 2 to 7 and
+ * 9 to 11; FR-033 to FR-035, FR-045, FR-046). Loaded only where the block is (`viewScript`).
  *
  * The page prints every tab as its title, then its panel, so with scripts off every panel is shown
  * under its title, in order. This script makes them tabs, the WAI-ARIA tabs pattern, at and above
@@ -15,6 +15,8 @@
  * - The address: a fragment that is a panel's `id`, or the `id` of something inside a panel, opens
  *   that tab on load and when a link to it is followed. Choosing a tab replaces the address, adding
  *   no history step.
+ * - A tab set to open when the page loads says so on its section (`data-corex-tabs-open`): the first that
+ *   does is chosen from the start, in place of the first tab. The address wins over it.
  * - Below the breakpoint each title holds a button that opens and closes its panel, drawn with the
  *   accordion block's classes (its item, its summary, its chevron), so the rows take its look.
  * - Tabs an editor kept as tabs on a phone (`data-corex-tabs-phone`) are the same tab list there too,
@@ -159,7 +161,13 @@ import { phoneLine } from './phone';
 			? make( 'div', { class: 'corex-tabs__bar' } )
 			: strip;
 		const state = {
-			selected: 0,
+			// The first tab set to open with the page, or else the first of all.
+			selected: Math.max(
+				0,
+				parts.findIndex( ( { section } ) =>
+					section.hasAttribute( 'data-corex-tabs-open' )
+				)
+			),
 			expanded: true,
 			asTabs: staysTabs || media.matches,
 		};
@@ -402,6 +410,16 @@ import { phoneLine } from './phone';
 		window.addEventListener( 'hashchange', follow );
 
 		draw();
+		// A tab set to open can stand past the end of a list that does not fit. A list in a closed place
+		// has no size to scroll by, and a late font moves its tabs: both are a tab changing its size.
+		if ( state.selected > 0 && 'ResizeObserver' in window ) {
+			const observer = new window.ResizeObserver( () => {
+				if ( media.matches ) {
+					revealChosen( list );
+				}
+			} );
+			parts.forEach( ( { tab } ) => observer.observe( tab ) );
+		}
 		if ( advances ) {
 			movement = advance( {
 				root,

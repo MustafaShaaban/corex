@@ -1,5 +1,5 @@
 /**
- * Spec 136, slices 6a, 6b and 11b (User Story 5; FR-033 to FR-035, FR-039, FR-046, FR-047): the tabs as a browser
+ * Spec 136, slices 6a, 6b, 11a and 11b (User Story 5; FR-033 to FR-035, FR-039, FR-045 to FR-047): the tabs as a browser
  * draws them, TC-BLK-01-01 to 07 as far as one site reaches (07 on Perego's database is the owner's).
  *
  * A published page holds two tabs blocks: the first with "Overview", "Pricing" (two pricing plans in
@@ -33,6 +33,12 @@
  * be shown; and under a child of the CoreX theme that gives the whole line a ground and no fade
  * (`corex-e2e-tabs-child`).
  *
+ * Criterion 10, the tab set to open when the page loads (FR-045), on a page of its own, at 1280px and at
+ * 375px, in English and in Arabic: it opens in place of the first with nothing else on the page moved; an
+ * address wins over it; it holds across the breakpoint, as tabs on a phone, for tabs that advance and in a
+ * list that does not fit; and in the editor turning it on for one tab turns it off for the others, in one
+ * undo step.
+ *
  * The spec makes the pages and the drafts and removes them. ENVIRONMENT-GATED: needs the site at
  * COREX_BASE_URL.
  */
@@ -51,8 +57,8 @@ const comment = ( name, attributes ) =>
 const block = ( name, attributes, inner ) =>
 	`<!-- ${ comment( name, attributes ) } -->${ inner }<!-- /wp:${ name } -->`;
 const paragraph = ( text ) => block( 'paragraph', null, `<p>${ text }</p>` );
-const tab = ( label, fragment, panel ) =>
-	block( 'corex/tab', { label, fragment }, panel );
+const tab = ( label, fragment, panel, attributes = {} ) =>
+	block( 'corex/tab', { label, fragment, ...attributes }, panel );
 
 const PRICING = block(
 	'columns',
@@ -299,7 +305,82 @@ const KEPT = [
 	),
 ].join( '' );
 
+/** Tabs with one set to open when the page loads, or several, as after a copy; and tabs beside them with none. */
+const OPEN = { openByDefault: true };
+const OPENING = [
+	paragraph( '<a class="cx136-to-faq" href="#opens-faq">To the FAQ</a>' ),
+	block(
+		'corex/tabs',
+		{ className: 'cx136-opens' },
+		// A tab with no label prints nothing, so it opens nothing.
+		tab( '', 'opens-none', paragraph( 'Nobody reads this.' ), OPEN ) +
+			tab(
+				'Overview',
+				'opens-overview',
+				paragraph( 'What the plan includes.' ) +
+					block(
+						'heading',
+						{ level: 3 },
+						'<h3 class="wp-block-heading" id="opens-inside">Inside</h3>'
+					)
+			) +
+			tab( 'Pricing', 'opens-pricing', PRICING, OPEN ) +
+			tab( 'FAQ', 'opens-faq', paragraph( 'Questions.' ), OPEN )
+	),
+	paragraph( 'After the tabs.' ),
+	block(
+		'corex/tabs',
+		{ className: 'cx136-opens-first' },
+		tab( 'One', 'opens-one', paragraph( 'One.' ) ) +
+			tab( 'Two', 'opens-two', paragraph( 'Two.' ) )
+	),
+	block(
+		'corex/tabs',
+		{ className: 'cx136-opens-moving', advance: true, seconds: SECONDS },
+		tab( 'Plan', 'opens-plan', paragraph( 'Plan.' ) ) +
+			tab( 'Design', 'opens-design', paragraph( 'Design.' ), OPEN ) +
+			tab( 'Build', 'opens-build', paragraph( 'Build.' ) )
+	),
+	block(
+		'corex/tabs',
+		{ className: 'cx136-opens-phone', phone: 'tabs' },
+		PHONE_LABELS.short
+			.map( ( label, index ) =>
+				tab(
+					label,
+					`opens-phone-${ index + 1 }`,
+					paragraph( `${ label }.` ),
+					index === 5 ? OPEN : {}
+				)
+			)
+			.join( '' )
+	),
+	// More tabs than a wide page's list can show, in a place that starts closed: a tab not chosen.
+	block(
+		'corex/tabs',
+		{ className: 'cx136-opens-around' },
+		tab( 'Outer', 'opens-outer', paragraph( 'Outer.' ) ) +
+			tab(
+				'Holder',
+				'opens-holder',
+				block(
+					'corex/tabs',
+					{ className: 'cx136-opens-many' },
+					Array.from( { length: 24 }, ( _, index ) =>
+						tab(
+							`A tab with a name ${ index + 1 }`,
+							`opens-many-${ index + 1 }`,
+							paragraph( 'Text.' ),
+							index === 19 ? OPEN : {}
+						)
+					).join( '' )
+				)
+			)
+	),
+].join( '' );
+
 const made = {
+	opening: null,
 	page: null,
 	old: null,
 	draft: null,
@@ -353,6 +434,11 @@ test.beforeAll( async ( { browser } ) => {
 		status: 'publish',
 		content: KEPT,
 	} );
+	made.opening = await create( 'pages', {
+		title: 'cx136-tabs-opening',
+		status: 'publish',
+		content: OPENING,
+	} );
 	made.draft = await create( 'posts', {
 		title: 'cx136 old tabs in the editor',
 		status: 'draft',
@@ -373,6 +459,7 @@ test.afterAll( async ( { browser } ) => {
 		[ 'pages', made.old ],
 		[ 'pages', made.advance ],
 		[ 'pages', made.kept ],
+		[ 'pages', made.opening ],
 		[ 'posts', made.draft ],
 		[ 'posts', made.saved ],
 	] ) {
@@ -2182,6 +2269,244 @@ for ( const arabic of [ false, true ] ) {
 }
 
 /**
+ * A visitor on the page of tabs set to open with it.
+ *
+ * @param {import('@playwright/test').Browser} browser        The browser.
+ * @param {Object}                             [options]      As `visit()`.
+ * @param {string}                             [options.hash] What the address ends in.
+ * @return {Promise<Object>} The page and its first tabs.
+ */
+async function visitOpening( browser, { hash = '', ...options } = {} ) {
+	const { context, page } = await visit( browser, {
+		url: made.opening.link + hash,
+		...options,
+	} );
+
+	return { context, page, tabs: page.locator( '.cx136-opens' ) };
+}
+
+/**
+ * @param {import('@playwright/test').Locator} root A tabs block.
+ * @return {Promise<Array<Array<number>>>} Where it stands on the page, and each part of it that is drawn.
+ */
+const placesOf = ( root ) =>
+	root.evaluate( ( element ) =>
+		[ element, ...element.querySelectorAll( '*' ) ]
+			.map( ( part ) => part.getBoundingClientRect() )
+			.map( ( { left, top, width, height } ) => [
+				left,
+				top,
+				width,
+				height,
+			] )
+	);
+
+for ( const viewport of [ DESKTOP, PHONE ] ) {
+	for ( const arabic of [ false, true ] ) {
+		const where = `${ viewport.width }px, ${
+			arabic ? 'Arabic' : 'English'
+		}`;
+
+		test( `FR-045: the first tab that asks opens, as if it was chosen, and nothing else on the page changes, ${ where }`, async ( {
+			browser,
+			baseURL,
+		} ) => {
+			const { context, page, tabs } = await visitOpening( browser, {
+				viewport,
+				arabic,
+				baseURL,
+				// The chevron of a phone's row turns with no transition, so it can be measured at once.
+				motion: 'reduce',
+			} );
+			await page.evaluate( () => document.fonts.ready );
+			const isWide = viewport === DESKTOP;
+
+			expect( await shownPanels( tabs ) ).toEqual( [
+				false,
+				true,
+				false,
+			] );
+			await expect(
+				isWide
+					? tabs.getByRole( 'tab', { name: 'Pricing' } )
+					: tabs.getByRole( 'button', { name: 'Pricing' } )
+			).toHaveAttribute(
+				isWide ? 'aria-selected' : 'aria-expanded',
+				'true'
+			);
+			expect(
+				await shownPanels( page.locator( '.cx136-opens-first' ) )
+			).toEqual( [ true, false ] );
+			expect(
+				await page.evaluate( () => [
+					window.location.hash,
+					window.scrollX,
+					window.scrollY,
+					document.querySelector( ':focus' )?.tagName,
+				] )
+			).toEqual( [ '', 0, 0, undefined ] );
+
+			// It stands where it stands when a person chose it.
+			const opened = await placesOf( tabs );
+			const press = ( name ) =>
+				tabs
+					.getByRole( isWide ? 'tab' : 'button', { name } )
+					.evaluate( ( element ) => element.click() );
+			await press( 'Overview' );
+			expect( await placesOf( tabs ) ).not.toEqual( opened );
+			await press( 'Pricing' );
+			expect( await placesOf( tabs ) ).toEqual( opened );
+			await context.close();
+		} );
+
+		test( `FR-045: an address that names a tab, or something inside one, wins; back and forward, and an address changed by hand, do as before, ${ where }`, async ( {
+			browser,
+			baseURL,
+		} ) => {
+			const { context, page, tabs } = await visitOpening( browser, {
+				viewport,
+				arabic,
+				baseURL,
+				hash: '#opens-inside',
+			} );
+			const overview = [ true, false, false ];
+			const faq = [ false, false, true ];
+
+			expect( await shownPanels( tabs ) ).toEqual( overview );
+			await page
+				.locator( '.cx136-to-faq' )
+				.evaluate( ( link ) => link.click() );
+			await expect.poll( () => shownPanels( tabs ) ).toEqual( faq );
+			await page.goBack();
+			await expect.poll( () => shownPanels( tabs ) ).toEqual( overview );
+			await page.goForward();
+			await expect.poll( () => shownPanels( tabs ) ).toEqual( faq );
+			await page.evaluate( () => {
+				window.location.hash = 'opens-overview';
+			} );
+			await expect.poll( () => shownPanels( tabs ) ).toEqual( overview );
+			await page.goBack();
+			await expect.poll( () => shownPanels( tabs ) ).toEqual( faq );
+			await page.reload();
+			expect( await shownPanels( tabs ) ).toEqual( faq );
+			await context.close();
+		} );
+	}
+}
+
+test( 'FR-045: crossing the breakpoint keeps the tab that opened, both ways', async ( {
+	browser,
+} ) => {
+	const { context, page, tabs } = await visitOpening( browser );
+	const pricing = [ false, true, false ];
+
+	await page.setViewportSize( PHONE );
+	await expect( tabs ).toHaveClass( /is-accordion/ );
+	expect( await shownPanels( tabs ) ).toEqual( pricing );
+	await page.setViewportSize( DESKTOP );
+	await expect( tabs ).toHaveClass( /is-tabs/ );
+	expect( await shownPanels( tabs ) ).toEqual( pricing );
+	await context.close();
+} );
+
+test( 'FR-045, FR-046: among tabs kept as tabs on a phone it is the chosen one, in view, and the page stands still', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visitOpening( browser, {
+		viewport: PHONE,
+	} );
+	const root = page.locator( '.cx136-opens-phone' );
+	const measured = await onPhone( root );
+
+	expect( measured.chosen ).toBe( 5 );
+	expectInView( measured );
+	expect( await page.evaluate( () => window.scrollY ) ).toBe( 0 );
+	await context.close();
+} );
+
+test( 'FR-045: in a wide list that does not fit it is in view when its place opens and when a font arrives late; a person who scrolls the list is left alone', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visitOpening( browser );
+	const list = page.locator( '.cx136-opens-many > .corex-tabs__list' );
+	const isInView = () =>
+		list.evaluate( ( element ) => {
+			const view = element.getBoundingClientRect();
+			const chosen = element
+				.querySelector( '[aria-selected="true"]' )
+				.getBoundingClientRect();
+
+			return (
+				chosen.width > 0 &&
+				chosen.left >= view.left &&
+				chosen.right <= view.right
+			);
+		} );
+
+	await page.getByRole( 'tab', { name: 'Holder' } ).click();
+	await expect.poll( isInView ).toBe( true );
+	await page.addStyleTag( {
+		content: '.corex-tabs__label { letter-spacing: 6px; }',
+	} );
+	await expect.poll( isInView ).toBe( true );
+	expect( await list.evaluate( ( element ) => element.scrollLeft ) ).not.toBe(
+		0
+	);
+
+	await list.evaluate(
+		( element ) =>
+			new Promise( ( resolve ) => {
+				element.scrollLeft = 0;
+				// Two frames: anything that watches sizes has had its say.
+				window.requestAnimationFrame( () =>
+					window.requestAnimationFrame( resolve )
+				);
+			} )
+	);
+	expect( await list.evaluate( ( element ) => element.scrollLeft ) ).toBe(
+		0
+	);
+	await context.close();
+} );
+
+test( 'FR-045: tabs that advance start from it, and go round from there', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visitOpening( browser, { clock: true } );
+	const chosen = () =>
+		page
+			.locator( '.cx136-opens-moving [role="tab"][aria-selected="true"]' )
+			.textContent();
+	const seen = [ await chosen() ];
+	for ( let step = 0; step < 3; step++ ) {
+		await page.clock.runFor( SECONDS * 1000 );
+		seen.push( await chosen() );
+	}
+
+	expect( seen ).toEqual( [ 'Design', 'Build', 'Plan', 'Design' ] );
+	await context.close();
+} );
+
+for ( const viewport of [ DESKTOP, PHONE ] ) {
+	test( `FR-045: with scripts off every panel is shown under its label, in order, at ${ viewport.width }px`, async ( {
+		browser,
+	} ) => {
+		const { context, tabs } = await visitOpening( browser, {
+			viewport,
+			scripts: false,
+		} );
+
+		await expect( tabs.locator( '.corex-tabs__title' ) ).toHaveText( [
+			'Overview',
+			'Pricing',
+			'FAQ',
+		] );
+		expect( await shownPanels( tabs ) ).toEqual( [ true, true, true ] );
+		await context.close();
+	} );
+}
+
+/**
  * Opens a draft in the editor and waits for its tabs.
  *
  * @param {import('@playwright/test').Page} page The admin's page.
@@ -2329,6 +2654,69 @@ test( 'FR-035: "Advance by itself" and its seconds are set in the sidebar and sa
 			return { advance, seconds: kept };
 		} );
 	await expect.poll( saved ).toEqual( { advance: true, seconds: 4 } );
+} );
+
+test( 'FR-045, FR-047: "Open when the page loads" is off; on for one tab it is off for the others, in one undo step; the canvas shows every panel', async ( {
+	page,
+} ) => {
+	const canvas = await openInEditor( page, made.saved.id );
+	const pick = async ( index ) => {
+		await page.evaluate( ( place ) => {
+			const [ tabs ] = window.wp.data
+				.select( 'core/block-editor' )
+				.getBlocks();
+			window.wp.data
+				.dispatch( 'core/block-editor' )
+				.selectBlock( tabs.innerBlocks[ place ].clientId );
+			window.wp.data
+				.dispatch( 'core/interface' )
+				.enableComplementaryArea( 'core', 'edit-post/block' );
+		}, index );
+	};
+	const setToOpen = () =>
+		page.evaluate( () =>
+			window.wp.data
+				.select( 'core/block-editor' )
+				.getBlocks()
+				.map( ( tabs ) =>
+					tabs.innerBlocks.map(
+						( one ) => one.attributes.openByDefault
+					)
+				)
+		);
+	const content = () =>
+		page.evaluate( () =>
+			window.wp.data.select( 'core/editor' ).getEditedPostContent()
+		);
+	const toggle = page.getByRole( 'checkbox', {
+		name: 'Open when the page loads',
+	} );
+	const second = [ false, false ];
+
+	await pick( 1 );
+	await expect( toggle ).not.toBeChecked();
+	expect( await content() ).not.toContain( 'openByDefault' );
+	await toggle.check();
+	expect( await setToOpen() ).toEqual( [ [ false, true, false ], second ] );
+	await pick( 2 );
+	await expect( toggle ).not.toBeChecked();
+	await toggle.check();
+	expect( await setToOpen() ).toEqual( [ [ false, false, true ], second ] );
+	expect( ( await content() ).match( /"openByDefault":true/g ) ).toHaveLength(
+		1
+	);
+
+	await page.evaluate( () =>
+		window.wp.data.dispatch( 'core/editor' ).undo()
+	);
+	await expect
+		.poll( setToOpen )
+		.toEqual( [ [ false, true, false ], second ] );
+	for ( const panel of await canvas
+		.locator( '.cx136-tabs > .corex-tabs__section > .corex-tabs__panel' )
+		.all() ) {
+		await expect( panel ).toBeVisible();
+	}
 } );
 
 test( 'FR-046, FR-047: "On a phone" starts at Accordion, and Tabs is saved with the block; the canvas shows every tab at a phone\'s width', async ( {

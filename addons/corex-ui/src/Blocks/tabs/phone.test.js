@@ -18,6 +18,7 @@ const VIEW = 100;
  * @param {string} [options.prefix]     What this block's panel ids start with.
  * @param {string} [options.first]      What the first panel holds.
  * @param {Array}  [options.labels]     The tabs' labels.
+ * @param {number} [options.open]       The tab set to open when the page loads, by its place.
  * @return {string} The tabs.
  */
 function tabsHtml( {
@@ -25,11 +26,14 @@ function tabsHtml( {
 	prefix = '',
 	first = '<p>Text</p>',
 	labels = LABELS,
+	open = -1,
 } = {} ) {
 	return `<div class="corex-tabs" ${ attributes }>${ labels
 		.map(
 			( label, index ) =>
-				`<div class="corex-tabs__section"><div class="corex-tabs__title">${ label }</div>` +
+				`<div class="corex-tabs__section"${
+					index === open ? ' data-corex-tabs-open' : ''
+				}><div class="corex-tabs__title">${ label }</div>` +
 				`<div class="corex-tabs__panel" id="${ prefix }${ label.toLowerCase() }">${
 					index === 0 ? first : '<p>Text</p>'
 				}</div></div>`
@@ -178,6 +182,15 @@ describe( 'FR-046: below the breakpoint, the tabs of the wide page', () => {
 		tabs()[ 0 ].focus();
 		press( 'ArrowLeft' );
 
+		expect( chosen() ).toBe( 1 );
+	} );
+
+	test( 'FR-045: the tab set to open when the page loads is the chosen one, in view, and an address wins over it', () => {
+		load( tabsHtml( { open: 2 } ) );
+		expect( chosen() ).toBe( 2 );
+		expect( box().scrollLeft ).toBe( 2 * ( WIDTH + GAP ) + WIDTH - VIEW );
+
+		load( tabsHtml( { open: 2 } ), { hash: '#two' } );
 		expect( chosen() ).toBe( 1 );
 	} );
 
