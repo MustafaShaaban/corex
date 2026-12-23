@@ -130,9 +130,16 @@ export function holdsPersonalData( chosen ) {
  * @param {Array<Object>} flows        The forms the inbox can filter by.
  * @param {Object}        statusLabels Status key => its name.
  * @param {Function}      formatDate   Turns a `YYYY-MM-DD` filter value into a date a person reads.
+ * @param {Array<Object>} [owners]     The owners the inbox can filter by: code and name.
  * @return {string[]} One entry per filter in force; empty when none is.
  */
-export function describeFilters( filters, flows, statusLabels, formatDate ) {
+export function describeFilters(
+	filters,
+	flows,
+	statusLabels,
+	formatDate,
+	owners = []
+) {
 	const parts = [];
 	const flow = String( filters.flow || '' );
 
@@ -163,7 +170,8 @@ export function describeFilters( filters, flows, statusLabels, formatDate ) {
 			sprintf(
 				/* translators: %s: the owner a submission is assigned to. */
 				__( 'Owner: %s', 'corex' ),
-				filters.owner
+				owners.find( ( { value } ) => value === filters.owner )
+					?.label || filters.owner
 			)
 		);
 	}

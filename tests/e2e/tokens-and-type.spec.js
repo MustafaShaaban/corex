@@ -31,6 +31,8 @@ const CORE_X_SCREEN = '/wp-admin/admin.php?page=corex-settings';
 /** A screen with a line of text under its heading, which the Overview has not since spec 133. */
 const DESCRIBED_SCREEN = '/wp-admin/admin.php?page=corex-addons';
 const SUBMISSIONS_SCREEN = '/wp-admin/admin.php?page=corex-submissions';
+const RETENTION_SCREEN =
+	'/wp-admin/admin.php?page=corex-settings-config&section=retention';
 const ARABIC = [
 	'<!-- wp:heading --><h2 class="wp-block-heading">مرحبًا بكم في الموقع</h2><!-- /wp:heading -->',
 	'<!-- wp:paragraph --><p class="cx-mixed">يعمل هذا الموقع على CoreX 0.46.1 ويمكنك مراسلتنا على user@example.test في أي وقت.</p><!-- /wp:paragraph -->',
@@ -467,21 +469,24 @@ test.describe( 'the CoreX admin', () => {
 			page,
 		} ) => {
 			await page.setViewportSize( viewport );
-			await page.goto( SUBMISSIONS_SCREEN );
+			await page.goto( RETENTION_SCREEN );
 
 			expect(
-				await box( page, '.corex-admin .button-primary' )
+				await box( page, '.corex-admin form .button-primary' )
 			).toMatchObject( {
 				height: control,
 				side: '16px',
 				corner: '6px',
 				size: '14px',
 			} );
+			// A custom range, for the two date fields: the search beside them starts its words
+			// after its magnifier.
+			await page.goto(
+				`${ SUBMISSIONS_SCREEN }&date_from=2026-01-01&date_to=2026-01-31`
+			);
+			await page.locator( '.corex-inbox__dates' ).waitFor();
 			expect(
-				await box(
-					page,
-					'.corex-inbox__filters input:not([type="checkbox"])'
-				)
+				await box( page, '.corex-inbox__dates input' )
 			).toMatchObject( {
 				height: control,
 				side: '12px',
@@ -662,7 +667,9 @@ test.describe( 'the inbox in Arabic', () => {
 		} ) => {
 			await context.addCookies( ARABIC_COOKIE( baseURL ) );
 			await page.setViewportSize( { width, height: 900 } );
-			await page.goto( '/wp-admin/admin.php?page=corex-submissions' );
+			await page.goto(
+				`${ SUBMISSIONS_SCREEN }&date_from=2026-01-01&date_to=2026-01-31`
+			);
 			await expect( page.locator( '.corex-inbox__dates' ) ).toBeVisible();
 
 			for ( const size of [ '100%', '200%' ] ) {
@@ -673,10 +680,10 @@ test.describe( 'the inbox in Arabic', () => {
 						'.corex-inbox__dates'
 					);
 					const panel = range
-						.closest( '.corex-inbox__filter-grid' )
+						.closest( '.corex-inbox__filters' )
 						.getBoundingClientRect();
 					const [ from, to ] = [
-						...range.querySelectorAll( ':scope > label' ),
+						...range.querySelectorAll( '.corex-inbox__date' ),
 					].map( ( label ) => {
 						const style = window.getComputedStyle( label );
 						return {

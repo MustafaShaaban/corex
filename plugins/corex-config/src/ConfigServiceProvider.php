@@ -1113,6 +1113,20 @@ final class ConfigServiceProvider extends ServiceProvider
                 ),
         );
         $this->container->singleton(\Corex\Config\Submissions\SubmissionExportHistory::class);
+        $this->container->singleton(
+            \Corex\Config\Submissions\SubmissionOwnerReader::class,
+            static fn (ContainerInterface $c): WpSubmissionsReader => $c->make(WpSubmissionsReader::class),
+        );
+        // The names an inbox page puts to its owners, and the owners to pick from (spec 133).
+        $this->container->singleton(
+            \Corex\Config\Submissions\SubmissionOwnerDirectory::class,
+            static fn (ContainerInterface $c): \Corex\Config\Submissions\SubmissionOwnerDirectory =>
+                new \Corex\Config\Submissions\SubmissionOwnerDirectory($c),
+        );
+        $this->container->singleton(\Corex\Config\Submissions\SubmissionOwnerChoices::class);
+        $this->container->singleton(\Corex\Config\Submissions\SubmissionCounts::class);
+        $this->container->singleton(\Corex\Config\Submissions\SubmissionMessage::class);
+        $this->container->singleton(\Corex\Config\Submissions\SubmissionInboxPage::class);
         $this->container->singleton(SubmissionControllerServices::class);
         $this->container->singleton(SubmissionRestGateway::class);
         $this->container->singleton(SubmissionsController::class);

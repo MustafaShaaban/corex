@@ -17,13 +17,30 @@ test.beforeEach( async ( { page } ) => {
 	expect( seeded.marked.envelope.ok ).toBe( true );
 	await page.goto( '/wp-admin/admin.php?page=corex-submissions' );
 	await expect(
-		page.getByRole( 'heading', { name: 'Inbox', level: 2 } )
+		page.getByRole( 'heading', { name: 'Inbox', level: 1 } )
 	).toBeVisible();
 	await expect( page.locator( '.corex-inbox' ) ).toHaveAttribute(
 		'data-status',
 		'ready'
 	);
 } );
+
+/**
+ * Search the inbox, and wait for the answer to that search.
+ *
+ * The box asks once typing has stopped, so the list says it is ready for a moment before the
+ * search is sent at all: only the request itself says which rows are on the page.
+ *
+ * @param {import('@playwright/test').Page} page  The page showing the inbox.
+ * @param {string}                          words What to search for.
+ */
+async function searchFor( page, words ) {
+	const answered = page.waitForResponse( ( response ) =>
+		decodeURIComponent( response.url() ).includes( `search=${ words }` )
+	);
+	await page.getByLabel( 'Search' ).fill( words );
+	await answered;
+}
 
 /**
  * The heading stack's rhythm (spec 074, FR-2).
@@ -40,9 +57,9 @@ async function headingGaps( page ) {
 	return page.evaluate( () => {
 		const box = ( selector ) =>
 			document.querySelector( selector )?.getBoundingClientRect();
-		const eyebrow = box( '.corex-inbox__eyebrow' );
-		const title = box( '.corex-inbox__header h2' );
-		const count = box( '.corex-inbox__count' );
+		const eyebrow = box( '.corex-admin__header .corex-admin__eyebrow' );
+		const title = box( '.corex-admin__header h1' );
+		const count = box( '.corex-admin__header .corex-admin__description' );
 
 		return {
 			eyebrowToTitle: title.top - eyebrow.bottom,
@@ -115,7 +132,7 @@ test( 'spaces the inbox heading stack at every width, zoom, and direction', asyn
  *
  * A form defined in code stores its answers and nothing else. The row read the sender from the
  * answers and the search did not, so a person searched for an email that was in front of them and
- * was told "0 accessible submissions". Stored the way such a form stores, through its repository.
+ * was told there were none. Stored the way such a form stores, through its repository.
  */
 test( 'finds a submission of a form defined in code by the name and the email its row shows', async ( {
 	page,
@@ -136,15 +153,18 @@ test( 'finds a submission of a form defined in code by the name and the email it
 
 	try {
 		const rows = page.locator( '.corex-inbox__table tbody tr' );
-		const count = page.locator( '.corex-inbox__count' );
+		const total = page.locator( '.corex-inbox__pagination span' );
 
 		for ( const typed of [ sender.email, `Codeform${ stamp }` ] ) {
 			// From a search that finds nothing, so that the one row is this search's answer
 			// and not what the search before left on the page.
 			await page.getByLabel( 'Search' ).fill( `nobody-${ stamp }` );
-			await expect( count ).toHaveText( '0 accessible submissions' );
+			await expect(
+				page.getByRole( 'heading', { name: 'No matching submissions' } )
+			).toBeVisible();
+			await expect( rows ).toHaveCount( 0 );
 			await page.getByLabel( 'Search' ).fill( typed );
-			await expect( count ).toHaveText( '1 accessible submission' );
+			await expect( total ).toHaveText( '1 to 1 of 1' );
 			await expect( rows ).toHaveCount( 1 );
 			await expect( rows.first() ).toContainText( sender.name );
 			await expect( rows.first() ).toContainText( sender.email );
@@ -163,7 +183,7 @@ test( 'opens pre-filtered when Forms & Flows links to one form’s submissions',
 		'/wp-admin/admin.php?page=corex-submissions&corex_form=slug:contact'
 	);
 	await expect(
-		page.getByRole( 'heading', { name: 'Inbox', level: 2 } )
+		page.getByRole( 'heading', { name: 'Inbox', level: 1 } )
 	).toBeVisible();
 	await expect( page.locator( '.corex-inbox' ) ).toHaveAttribute(
 		'data-status',
@@ -179,7 +199,7 @@ test( 'filters works assigns notes bulk actions and audits personal-data exports
 	page,
 } ) => {
 	const errors = collectConsoleErrors( page );
-	await page.getByLabel( 'Search' ).fill( EMAIL );
+	await searchFor( page, EMAIL );
 	// `.first()`: every test in this file seeds another submission under the same fixture email,
 	// so more than one row legitimately matches by the time the later tests run.
 	await expect(
@@ -371,7 +391,7 @@ test( 'contains the Inbox at mobile tablet desktop wide and RTL viewports', asyn
 test( 'opens a submission from any cell of its row, and marks the row that is open', async ( {
 	page,
 } ) => {
-	await page.getByLabel( 'Search' ).fill( EMAIL );
+	await searchFor( page, EMAIL );
 	const row = page
 		.locator( '.corex-inbox__table tbody tr' )
 		.filter( { hasText: EMAIL } )
@@ -389,7 +409,7 @@ test( 'opens a submission from any cell of its row, and marks the row that is op
 	const cells = row.locator( 'td' );
 	const count = await cells.count();
 
-	// Every cell after the checkbox and the submitter: form, status, notification, owner, received.
+	// Every cell after the checkbox and the submitter: form and message, status, owner, received.
 	for ( let index = 2; index < count; index++ ) {
 		// By position, as a mouse does: the row's button covers the cell, so a click aimed at
 		// the cell element itself is one Playwright refuses to make.
@@ -431,7 +451,7 @@ test( 'reads a submission in the pane: the answer first, the parts evenly spaced
 	page,
 } ) => {
 	await page.setViewportSize( { width: 1280, height: 720 } );
-	await page.getByLabel( 'Search' ).fill( EMAIL );
+	await searchFor( page, EMAIL );
 	const row = page
 		.locator( '.corex-inbox__table tbody tr' )
 		.filter( { hasText: EMAIL } )
@@ -619,7 +639,7 @@ test( 'closes a dialog for a press that starts and ends on its backdrop, and for
 	page,
 } ) => {
 	await page.setViewportSize( { width: 1280, height: 720 } );
-	await page.getByLabel( 'Search' ).fill( EMAIL );
+	await searchFor( page, EMAIL );
 	await page
 		.locator( '.corex-inbox__table tbody tr' )
 		.filter( { hasText: EMAIL } )
@@ -710,7 +730,7 @@ test( 'says why an action in the pane failed in the pane itself, where it can be
 	// The reason was drawn above the list, which the open pane covers: whoever pressed the
 	// button saw it stop working and nothing else (#306). A unit test cannot see "covered".
 	await page.setViewportSize( { width: 1280, height: 720 } );
-	await page.getByLabel( 'Search' ).fill( EMAIL );
+	await searchFor( page, EMAIL );
 	await page
 		.locator( '.corex-inbox__table tbody tr' )
 		.filter( { hasText: EMAIL } )
@@ -767,9 +787,11 @@ test( 'says why an action in the pane failed in the pane itself, where it can be
 test( 'lists what was exported before, says what became of each file, and deletes one when asked', async ( {
 	page,
 } ) => {
-	await page.getByLabel( 'Search' ).fill( EMAIL );
+	await searchFor( page, EMAIL );
 	const today = new Date().toISOString().slice( 0, 10 );
-	await page.getByLabel( 'From' ).fill( today );
+	await page.getByRole( 'combobox', { name: 'Received' } ).click();
+	await page.getByRole( 'option', { name: 'Custom range' } ).click();
+	await page.getByLabel( 'From', { exact: true } ).fill( today );
 	await page.getByLabel( 'To', { exact: true } ).fill( today );
 	await expect(
 		page.getByText( 'marked-test@example.com', { exact: true } )
@@ -997,8 +1019,23 @@ test( 'keeps the export dialog’s controls level with their labels, and its sec
 test( 'keeps the inbox filters one height, the date range together, and the checkbox column straight', async ( {
 	page,
 } ) => {
+	// The two dates are asked for with a custom range, and stand with the filters while it is on.
+	await page.getByRole( 'combobox', { name: 'Received' } ).click();
+	await page.getByRole( 'option', { name: 'Custom range' } ).click();
+	await expect( page.locator( '.corex-inbox__dates input' ) ).toHaveCount(
+		2
+	);
+
 	for ( const width of [ 1440, 1280, 900, 480 ] ) {
+		// On a phone the filters are behind their button, in place.
+		const toggle = page.locator( '.corex-inbox__filters-toggle' );
 		await page.setViewportSize( { width, height: 900 } );
+		if (
+			( await toggle.isVisible() ) &&
+			( await toggle.getAttribute( 'aria-expanded' ) ) === 'false'
+		) {
+			await toggle.click();
+		}
 		const measured = await page.evaluate( () => {
 			const filters = document.querySelector( '.corex-inbox__filters' );
 			const box = ( node ) => node.getBoundingClientRect();
@@ -1009,24 +1046,33 @@ test( 'keeps the inbox filters one height, the date range together, and the chec
 			);
 			const [ from, to ] =
 				filters.querySelectorAll( 'input[type="date"]' );
-			const check = filters.querySelector( '.is-check input' );
-			const words = filters.querySelector( '.is-check span' );
+			const check = filters.querySelector( '.corex-inbox__check input' );
+			const words = filters.querySelector( '.corex-inbox__check label' );
 			const middle = ( node ) => box( node ).top + box( node ).height / 2;
 
 			return {
 				heights: controls.map( ( node ) =>
 					Math.round( box( node ).height )
 				),
-				paddings: controls.map(
-					( node ) =>
-						window.getComputedStyle( node ).paddingInlineStart
-				),
+				// All but the search, whose words start after its magnifier.
+				paddings: controls
+					.filter( ( node ) => node.type !== 'search' )
+					.map(
+						( node ) =>
+							window.getComputedStyle( node ).paddingInlineStart
+					),
 				datesOnOneRow:
 					Math.round( box( from ).top ) ===
 					Math.round( box( to ).top ),
 				checkboxOffItsWords: Math.abs(
 					middle( check ) - middle( words )
 				),
+				// Beside the menu, a window of 900px leaves the list a phone's room.
+				// A card has no column, and its head is there for a screen reader alone.
+				cards:
+					window.getComputedStyle(
+						document.querySelector( '.corex-inbox__table tbody tr' )
+					).display !== 'table-row',
 				columnOffset: Math.abs(
 					box(
 						document.querySelector(
@@ -1053,7 +1099,10 @@ test( 'keeps the inbox filters one height, the date range together, and the chec
 		).toBe( 1 );
 		expect( measured.datesOnOneRow, where ).toBe( true );
 		expect( measured.checkboxOffItsWords, where ).toBeLessThanOrEqual( 1 );
-		expect( measured.columnOffset, where ).toBeLessThanOrEqual( 0.5 );
+		expect( measured.cards, where ).toBe( width <= 900 );
+		if ( ! measured.cards ) {
+			expect( measured.columnOffset, where ).toBeLessThanOrEqual( 0.5 );
+		}
 	}
 } );
 
@@ -1078,7 +1127,7 @@ test( 'moves submissions to the trash and restores them, from the pane, in bulk 
 		'data-status',
 		'ready'
 	);
-	await page.getByLabel( 'Search' ).fill( EMAIL );
+	await searchFor( page, EMAIL );
 	const rows = page.locator( '.corex-inbox__table tbody tr' );
 	// Until the search has been applied the table still holds the unfiltered page.
 	await expect
@@ -1089,47 +1138,26 @@ test( 'moves submissions to the trash and restores them, from the pane, in bulk 
 		} )
 		.toBe( true );
 	const before = await rows.count();
-	// The table's shape, taken with its frame squeezed until the table runs past it: every
-	// column is then as narrow as what is in it allows, whatever else the site holds and
-	// however wide the window is. `spare` is how much wider the "Moved to trash" column is
-	// than the widest date in it: nothing, while the lines under the date wrap inside it.
+	// The table's shape: how many columns it has, and how far anything in it runs past its frame
+	// or past its own column.
 	const tableShape = () =>
-		page.locator( '.corex-inbox__table-wrap' ).evaluate( ( wrap ) => {
-			const width = wrap.style.inlineSize;
-			wrap.style.inlineSize = '320px';
-
-			const cells = Array.from(
-				wrap.querySelectorAll( 'tbody td.corex-inbox__trashed' )
-			);
-			const inside = ( cell ) => {
-				const style = window.getComputedStyle( cell );
-				return (
-					cell.getBoundingClientRect().width -
-					parseFloat( style.paddingInlineStart ) -
-					parseFloat( style.paddingInlineEnd ) -
-					parseFloat( style.borderInlineStartWidth ) -
-					parseFloat( style.borderInlineEndWidth )
-				);
-			};
-			const shape = {
-				columns: wrap.querySelectorAll( 'thead th' ).length,
-				spare:
-					cells.length === 0
-						? 0
-						: inside( cells[ 0 ] ) -
-							Math.max(
-								...cells.map(
-									( cell ) =>
-										cell
-											.querySelector( ':scope > time' )
-											.getBoundingClientRect().width
-								)
-							),
-			};
-
-			wrap.style.inlineSize = width;
-			return shape;
-		} );
+		page.locator( '.corex-inbox__table-wrap' ).evaluate( ( wrap ) => ( {
+			columns: wrap.querySelectorAll( 'thead th' ).length,
+			past: Math.max(
+				wrap.scrollWidth - wrap.clientWidth,
+				...Array.from(
+					wrap.querySelectorAll(
+						'tbody td.is-trashed > *, tbody td.is-deleted > *, tbody td.is-received > *'
+					)
+				)
+					.filter( ( node ) => node.getClientRects().length > 0 )
+					.map(
+						( node ) =>
+							node.getBoundingClientRect().right -
+							node.parentElement.getBoundingClientRect().right
+					)
+			),
+		} ) );
 	const inboxShape = await tableShape();
 
 	// One, from its pane. It is asked first, and says how many and what becomes of it.
@@ -1185,19 +1213,17 @@ test( 'moves submissions to the trash and restores them, from the pane, in bulk 
 	await expect(
 		views.getByRole( 'button', { name: 'Trash' } )
 	).toHaveAttribute( 'aria-pressed', 'true' );
-	await expect( page.locator( '.corex-inbox__count' ) ).toHaveText(
-		/^\d+ submissions? in the trash$/
+	await expect( page.locator( '.corex-inbox__pagination span' ) ).toHaveText(
+		'1 to 2 of 2'
 	);
 	await expect(
 		page.getByRole( 'columnheader', { name: 'Moved to trash' } )
 	).toBeVisible();
-	// It stands where "Notification" does in the inbox: as an eighth column it was cut off at
-	// 1440 pixels, where the inbox's seven fit. And it is a date's width. The name and the
-	// "Deleted for good" line under the date once made it 150 pixels wider, in a table whose
-	// cells do not wrap; they wrap inside the column now.
-	//
-	// This compared how far each table ran past its frame, until 2026-10-09. That is a date
-	// against whatever the Notification cell says: 8 pixels apart on one install, 68 on another.
+	await expect(
+		page.getByRole( 'columnheader', { name: 'Deleted for good' } )
+	).toBeVisible();
+	// They stand where "Owner" and "Received" do in the inbox: as columns of its own the trash's
+	// were once cut off at 1440 pixels, where the inbox's fitted.
 	await expect(
 		page.getByRole( 'columnheader', { name: 'Notification' } )
 	).toHaveCount( 0 );
@@ -1207,25 +1233,32 @@ test( 'moves submissions to the trash and restores them, from the pane, in bulk 
 		'data-status',
 		'ready'
 	);
-	expect(
-		await page.locator( 'td.corex-inbox__trashed' ).count()
-	).toBeGreaterThan( 0 );
+	expect( await page.locator( 'td.is-trashed' ).count() ).toBeGreaterThan(
+		0
+	);
 	const trashShape = await tableShape();
 	expect(
 		trashShape.columns,
 		'the trash has the inbox’s number of columns'
 	).toBe( inboxShape.columns );
 	expect(
-		trashShape.spare,
-		'the lines under the date it was trashed wrap inside its column'
+		inboxShape.past,
+		'nothing in the inbox runs past its column'
+	).toBeLessThanOrEqual( 1 );
+	expect(
+		trashShape.past,
+		'nothing in the trash runs past its column'
 	).toBeLessThanOrEqual( 1 );
 	await expect(
 		page.getByRole( 'button', { name: 'Export', exact: true } )
 	).toHaveCount( 0 );
 	await expect( rows ).toHaveCount( 2 );
-	// Who moved it, under when. The day it will be deleted for good stands under that.
+	// Who moved it, under when.
 	await expect(
-		rows.first().locator( '.corex-inbox__trashed small' ).first()
+		rows.first().locator( 'td.is-trashed time' )
+	).not.toBeEmpty();
+	await expect(
+		rows.first().locator( 'td.is-trashed small' )
 	).not.toBeEmpty();
 
 	// The switch stands on the filters' edge, as far from the heading as from the filters, and
@@ -1240,8 +1273,8 @@ test( 'moves submissions to the trash and restores them, from the pane, in bulk 
 		const measured = await page.evaluate( () => {
 			const box = ( selector ) =>
 				document.querySelector( selector ).getBoundingClientRect();
-			const header = box( '.corex-inbox__header' );
-			const switcher = box( '.corex-inbox__views' );
+			const header = box( '.corex-admin__header' );
+			const switcher = box( '.corex-inbox .corex-admin__tabs' );
 			const filters = box( '.corex-inbox__filters' );
 			const rtl = document.documentElement.dir === 'rtl';
 
@@ -1254,7 +1287,9 @@ test( 'moves submissions to the trash and restores them, from the pane, in bulk 
 						: Math.abs( switcher.left - filters.left )
 				),
 				buttons: Array.from(
-					document.querySelectorAll( '.corex-inbox__view' )
+					document.querySelectorAll(
+						'.corex-inbox .corex-admin__tab'
+					)
 				).map( ( button ) => button.getBoundingClientRect().height ),
 			};
 		} );
@@ -1322,12 +1357,13 @@ test( 'moves submissions to the trash and restores them, from the pane, in bulk 
 	);
 	await restoring.getByRole( 'button', { name: 'Restore' } ).click();
 	await expect( notice ).toContainText( '1 submission restored.' );
+	// The search is still on, so what is said is that nothing matches it.
 	await expect(
-		page.getByRole( 'heading', { name: 'Nothing in the trash' } )
+		page.getByRole( 'heading', { name: 'No matching submissions' } )
 	).toBeVisible();
 
 	// Back in the inbox, both are there again.
-	await views.getByRole( 'button', { name: 'Inbox' } ).click();
+	await views.getByRole( 'button', { name: 'Submissions' } ).click();
 	await expect( rows ).toHaveCount( before );
 
 	expect( errors, `console errors:\n${ errors.join( '\n' ) }` ).toEqual( [] );
@@ -1350,7 +1386,7 @@ test( 'deletes submissions for good from the trash, after an acknowledged confir
 		'data-status',
 		'ready'
 	);
-	await page.getByLabel( 'Search' ).fill( EMAIL );
+	await searchFor( page, EMAIL );
 	const rows = page.locator( '.corex-inbox__table tbody tr' );
 	await expect
 		.poll( async () => {
@@ -1485,14 +1521,15 @@ test( 'deletes submissions for good from the trash, after an acknowledged confir
 	await asking.getByLabel( 'I understand this cannot be undone' ).check();
 	await asking.getByRole( 'button', { name: 'Delete 1 submission' } ).click();
 	await expect( notice ).toContainText( '1 submission deleted for good.' );
+	// The search is still on, so what is said is that nothing matches it.
 	await expect(
-		page.getByRole( 'heading', { name: 'Nothing in the trash' } )
+		page.getByRole( 'heading', { name: 'No matching submissions' } )
 	).toBeVisible();
 
 	// Gone from the inbox too: neither can be found there.
 	await page
 		.getByRole( 'group', { name: 'Submissions shown' } )
-		.getByRole( 'button', { name: 'Inbox' } )
+		.getByRole( 'button', { name: 'Submissions' } )
 		.click();
 	await expect( page.locator( '.corex-inbox' ) ).toHaveAttribute(
 		'data-status',
@@ -1522,19 +1559,27 @@ test( 'says how long the trash keeps a submission, and takes the number of days 
 	);
 
 	try {
-		// The setting, beside the retention policy it is saved with.
-		const days = page.getByLabel(
-			'Keep in the trash for days (0 = until somebody deletes it)'
-		);
+		// The setting is one of Settings' data retention periods, which the Inbox links to.
+		await page
+			.locator( '.corex-inbox__keeping' )
+			.getByRole( 'link', { name: 'Data retention' } )
+			.click();
+		const days = page.getByLabel( 'Keep in the trash for days' );
 		await days.fill( '45' );
-		await page.getByRole( 'button', { name: 'Save policy' } ).click();
-		await expect(
-			page.getByRole( 'heading', { name: 'Inbox', level: 2 } )
-		).toBeVisible();
+		await page
+			.getByRole( 'button', { name: 'Save data retention' } )
+			.click();
+		await expect( page.locator( '.corex-toast' ) ).toContainText(
+			'Settings saved.'
+		);
 		await expect( days ).toHaveValue( '45' );
+		await page.goto( '/wp-admin/admin.php?page=corex-submissions' );
+		await expect(
+			page.getByRole( 'heading', { name: 'Inbox', level: 1 } )
+		).toBeVisible();
 
 		// One submission into the trash, to have a date to read.
-		await page.getByLabel( 'Search' ).fill( EMAIL );
+		await searchFor( page, EMAIL );
 		await page
 			.getByRole( 'button', { name: new RegExp( EMAIL ) } )
 			.first()
@@ -1555,31 +1600,35 @@ test( 'says how long the trash keeps a submission, and takes the number of days 
 			.getByRole( 'group', { name: 'Submissions shown' } )
 			.getByRole( 'button', { name: 'Trash' } )
 			.click();
-		const keeps = page.locator( '.corex-inbox__trash-keeps' );
-		await expect( keeps ).toHaveText(
+		const keeps = page.locator( '.corex-inbox__keeping' );
+		await expect( keeps ).toContainText(
 			'A submission in the trash is deleted for good 45 days after it was moved there.'
 		);
 		const row = page.locator( '.corex-inbox__table tbody tr' ).first();
-		await expect( row.locator( '.corex-inbox__trashed' ) ).toContainText(
-			'Deleted for good:'
-		);
+		const moment = ( cell ) =>
+			row.locator( `td.${ cell } time` ).getAttribute( 'datetime' );
+		const DAY = 24 * 60 * 60 * 1000;
+		expect(
+			Math.round(
+				( Date.parse( await moment( 'is-deleted' ) ) -
+					Date.parse( await moment( 'is-trashed' ) ) ) /
+					DAY
+			)
+		).toBe( 45 );
 
-		// The line stands as far from the filters as from the table: the inbox's one gap.
+		// The line stands apart from the filters above it and from the table under it.
 		const gaps = await page.evaluate( () => {
 			const box = ( selector ) =>
 				document.querySelector( selector ).getBoundingClientRect();
-			const line = box( '.corex-inbox__trash-keeps' );
+			const line = box( '.corex-inbox__keeping' );
 
 			return {
-				above: Math.round(
-					line.top - box( '.corex-inbox__filters' ).bottom
-				),
-				below: Math.round(
-					box( '.corex-inbox__table-wrap' ).top - line.bottom
-				),
+				above: line.top - box( '.corex-inbox__filter-row' ).bottom,
+				below: box( '.corex-inbox__table-wrap' ).top - line.bottom,
 			};
 		} );
-		expect( gaps.above ).toBe( gaps.below );
+		expect( gaps.above ).toBeGreaterThanOrEqual( 8 );
+		expect( gaps.below ).toBeGreaterThanOrEqual( 8 );
 
 		// Put it back, so the inbox is left as it was found.
 		await row.getByRole( 'button', { name: new RegExp( EMAIL ) } ).click();

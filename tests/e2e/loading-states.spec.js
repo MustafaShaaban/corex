@@ -976,11 +976,8 @@ test.describe( 'the Submissions inbox', () => {
 		await expect( page.getByText( 'No matching submissions' ) ).toHaveCount(
 			0
 		);
-		const count = page.locator( '.corex-inbox__count' );
-		await expect( count.locator( '.corex-admin-skeleton' ) ).toHaveCount(
-			1
-		);
-		await expect( count ).not.toContainText( 'accessible' );
+		const count = page.locator( '.corex-inbox__pagination span' );
+		await expect( count ).toHaveCount( 0 );
 
 		const height = async ( locator ) => ( await box( locator ) ).height;
 		const before = {
@@ -990,25 +987,19 @@ test.describe( 'the Submissions inbox', () => {
 			head: await height(
 				surface.locator( '.corex-admin-skeleton thead tr' )
 			),
-			count: await box( count ),
 		};
 
 		await held.shift().continue();
 		await expect( surface ).toHaveAttribute( 'data-corex-state', 'ready' );
-		await expect( count ).toContainText( 'accessible' );
+		await expect( count ).toHaveText( /^1 to \d+ of \d+$/ );
 
 		expect( {
 			row: await height( surface.locator( 'tbody tr' ).first() ),
 			head: await height( surface.locator( 'thead tr' ) ),
-			count: {
-				...( await box( count ) ),
-				// A count is as wide as what it says; the line it is on does not move.
-				width: before.count.width,
-			},
 		} ).toEqual( before );
 	} );
 
-	test( 'keeps its rows, and holds its count, while a filter is applied', async ( {
+	test( 'keeps its rows, and its count, while a filter is applied', async ( {
 		page,
 	} ) => {
 		await page.goto( INBOX );
@@ -1016,6 +1007,9 @@ test.describe( 'the Submissions inbox', () => {
 		await expect( surface ).toHaveAttribute( 'data-corex-state', 'ready' );
 		const rows = await surface.locator( 'tbody tr' ).count();
 		expect( rows ).toBeGreaterThan( 0 );
+
+		const count = page.locator( '.corex-inbox__pagination span' );
+		const counted = await count.textContent();
 
 		const held = [];
 		await page.route( isInboxList, ( route ) => held.push( route ) );
@@ -1029,17 +1023,13 @@ test.describe( 'the Submissions inbox', () => {
 		await expect( surface.locator( '.corex-admin-skeleton' ) ).toHaveCount(
 			0
 		);
-		await expect( page.locator( '.corex-inbox__count' ) ).toHaveAttribute(
-			'data-corex-waiting',
-			'true'
-		);
+		// The rows there are and the count of them stand together until the answer.
+		await expect( count ).toHaveText( counted );
 
 		await held.shift().continue();
 
 		await expect( surface ).toHaveAttribute( 'data-corex-state', 'ready' );
-		await expect(
-			page.locator( '.corex-inbox__count' )
-		).not.toHaveAttribute( 'data-corex-waiting', 'true' );
+		await expect( count ).toHaveText( /^1 to \d+ of \d+$/ );
 	} );
 
 	test( 'the pane shows a submission’s shape before the submission, and a pressed control works until the pane is current', async ( {

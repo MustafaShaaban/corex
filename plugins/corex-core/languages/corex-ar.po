@@ -7925,42 +7925,8 @@ msgid "Submission was not found in the trash."
 msgstr "لم يُعثر على الإرسال في سلة المهملات."
 
 #: plugins/corex-config/src/Submissions/SubmissionsInboxScreen.php
-msgid "CoreX Submissions"
-msgstr "إرسالات CoreX"
-
-#: plugins/corex-config/src/Submissions/SubmissionsInboxScreen.php
-msgid "Search, assign, reply, export, and retain every accessible real or marked-test flow response."
-msgstr "ابحث في كل ردود المسارات المتاحة لك، الحقيقية منها والمعلَّمة كاختبار، وأسندها، وردّ عليها، وصدّرها، واحتفظ بها."
-
-#. translators: 1: retention days, 2: matching submissions
-#: plugins/corex-config/src/Submissions/SubmissionsInboxScreen.php
-#, php-format
-msgid "%1$d-day policy · %2$d currently due"
-msgstr "سياسة مدتها %1$d يومًا · %2$d مستحق حاليًا"
-
-#: plugins/corex-config/src/Submissions/SubmissionsInboxScreen.php
 msgid "Retention is off; submissions are kept indefinitely."
 msgstr "مدة الاحتفاظ معطّلة؛ تُحفظ الإرسالات إلى أجل غير مسمى."
-
-#: plugins/corex-config/src/Submissions/SubmissionsInboxScreen.php
-msgid "Privacy operations"
-msgstr "عمليات الخصوصية"
-
-#: plugins/corex-config/src/Submissions/SubmissionsInboxScreen.php
-msgid "Submission retention"
-msgstr "مدة الاحتفاظ بالإرسالات"
-
-#: plugins/corex-config/src/Submissions/SubmissionsInboxScreen.php
-msgid "Keep for days (0 = forever)"
-msgstr "مدة الاحتفاظ بالأيام (0 = إلى الأبد)"
-
-#: plugins/corex-config/src/Submissions/SubmissionsInboxScreen.php
-msgid "Keep in the trash for days (0 = until somebody deletes it)"
-msgstr "مدة البقاء في سلة المهملات بالأيام (0 = حتى يحذفه أحد)"
-
-#: plugins/corex-config/src/Submissions/SubmissionsInboxScreen.php
-msgid "Save policy"
-msgstr "حفظ السياسة"
 
 #: plugins/corex-config/src/Submissions/SubmissionsInboxScreen.php
 #: plugins/corex-config/src/admin/notifications/NotificationItem.js
@@ -7983,28 +7949,12 @@ msgid "Include marked-test submissions"
 msgstr "تضمين الإرسالات المعلَّمة كاختبار"
 
 #: plugins/corex-config/src/Submissions/SubmissionsInboxScreen.php
-msgid "Confirm applying the selected action to the due submissions. Anonymizing also deletes the files people uploaded and cannot be undone. An export made earlier keeps its copy until it expires."
-msgstr "أكّد تطبيق الإجراء المحدد على الإرسالات المستحقة. إخفاء الهوية يحذف أيضًا الملفات التي رفعها أصحابها، ولا يمكن التراجع عنه. ويحتفظ أي ملف تصدير سابق بنسخته حتى تنتهي مدته."
-
-#: plugins/corex-config/src/Submissions/SubmissionsInboxScreen.php
-msgid "Apply retention"
-msgstr "تطبيق مدة الاحتفاظ"
-
-#: plugins/corex-config/src/Submissions/SubmissionsInboxScreen.php
-msgid "Retention policy saved."
-msgstr "حُفظت سياسة الاحتفاظ."
-
-#: plugins/corex-config/src/Submissions/SubmissionsInboxScreen.php
 msgid "Confirm the retention action before applying it."
 msgstr "أكّد إجراء الاحتفاظ قبل تطبيقه."
 
 #: plugins/corex-config/src/Submissions/SubmissionsInboxScreen.php
 msgid "That is not a valid retention action. Nothing was changed."
 msgstr "هذا ليس إجراء احتفاظ صالحًا. لم يُغيَّر شيء."
-
-#: plugins/corex-config/src/Submissions/SubmissionsInboxScreen.php
-msgid "Retention"
-msgstr "مدة الاحتفاظ"
 
 #. translators: %d: number of submissions archived
 #: plugins/corex-config/src/Submissions/SubmissionsInboxScreen.php
@@ -14796,30 +14746,6 @@ msgstr[3] "نُقلت %d إرسالات إلى سلة المهملات."
 msgstr[4] "نُقل %d إرسالًا إلى سلة المهملات."
 msgstr[5] "نُقل %d إرسال إلى سلة المهملات."
 
-#. translators: %d: number of submissions in the trash.
-#: plugins/corex-config/src/Submissions/inbox.js
-#, js-format
-msgid "%d submission in the trash"
-msgid_plural "%d submissions in the trash"
-msgstr[0] "%d إرسال في سلة المهملات"
-msgstr[1] "إرسال واحد في سلة المهملات"
-msgstr[2] "إرسالان في سلة المهملات"
-msgstr[3] "%d إرسالات في سلة المهملات"
-msgstr[4] "%d إرسالًا في سلة المهملات"
-msgstr[5] "%d إرسال في سلة المهملات"
-
-#. translators: %d: number of submissions this user may see.
-#: plugins/corex-config/src/Submissions/inbox.js
-#, js-format
-msgid "%d accessible submission"
-msgid_plural "%d accessible submissions"
-msgstr[0] "%d إرسال متاح"
-msgstr[1] "إرسال واحد متاح"
-msgstr[2] "إرسالان متاحان"
-msgstr[3] "%d إرسالات متاحة"
-msgstr[4] "%d إرسالًا متاحًا"
-msgstr[5] "%d إرسال متاح"
-
 #. translators: %d: number of submissions.
 #: plugins/corex-config/src/Submissions/inbox.js
 #, js-format
@@ -14926,10 +14852,6 @@ msgid "The submissions could not be loaded"
 msgstr "تعذّر تحميل الإرسالات"
 
 #: plugins/corex-config/src/Submissions/index.js
-msgid "Inbox"
-msgstr "صندوق الوارد"
-
-#: plugins/corex-config/src/Submissions/index.js
 msgid "Trash"
 msgstr "سلة المهملات"
 
@@ -14938,24 +14860,8 @@ msgid "Submissions shown"
 msgstr "الإرسالات المعروضة"
 
 #: plugins/corex-config/src/Submissions/index.js
-msgid "Team workspace"
-msgstr "مساحة عمل الفريق"
-
-#: plugins/corex-config/src/Submissions/index.js
-msgid "Submission Inbox"
-msgstr "صندوق وارد الإرسالات"
-
-#: plugins/corex-config/src/Submissions/index.js
 msgid "Submission filters"
 msgstr "عوامل تصفية الإرسالات"
-
-#: plugins/corex-config/src/Submissions/index.js
-msgid "Name, email, or flow"
-msgstr "الاسم أو البريد الإلكتروني أو المسار"
-
-#: plugins/corex-config/src/Submissions/index.js
-msgid "All statuses"
-msgstr "كل الحالات"
 
 #: plugins/corex-config/src/Submissions/index.js
 msgid "To"
@@ -14972,10 +14878,6 @@ msgstr "إجراء جماعي"
 #: plugins/corex-config/src/Submissions/index.js
 msgid "Owner type"
 msgstr "نوع المسؤول"
-
-#: plugins/corex-config/src/Submissions/index.js
-msgid "Owner key"
-msgstr "مفتاح المسؤول"
 
 #: plugins/corex-config/src/Submissions/index.js
 msgid "Preview action"
@@ -14998,16 +14900,8 @@ msgid "A submission moved to the trash is listed here, and can be restored."
 msgstr "يظهر هنا أي إرسال نُقل إلى سلة المهملات، ويمكن استعادته."
 
 #: plugins/corex-config/src/Submissions/index.js
-msgid "Change the filters or wait for a published flow to receive a response."
-msgstr "غيّر عوامل التصفية أو انتظر حتى يتلقى مسار منشور استجابة."
-
-#: plugins/corex-config/src/Submissions/index.js
 msgid "Select page"
 msgstr "تحديد الصفحة"
-
-#: plugins/corex-config/src/Submissions/index.js
-msgid "Submitter"
-msgstr "المُرسِل"
 
 #: plugins/corex-config/src/Submissions/index.js
 #: plugins/corex-forms/src/Block/blocks/corex-form/index.js
@@ -15028,10 +14922,6 @@ msgstr "تاريخ النقل إلى سلة المهملات"
 #, js-format
 msgid "Select submission %d"
 msgstr "تحديد الإرسال %d"
-
-#: plugins/corex-config/src/Submissions/index.js
-msgid "Deleted for good:"
-msgstr "حُذف نهائيًا:"
 
 #: plugins/corex-config/src/Submissions/index.js
 msgid "Inbox pages"
@@ -25969,3 +25859,222 @@ msgstr "الإرسال الفعلي: المفتاح الذي يسمح بخروج
 #: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
 msgid "It reports what your server can actually do. If it says \"Cannot write WebP\", nothing below has any effect and the fix is with your host."
 msgstr "يذكر ما يستطيع خادمك فعله حقًا. فإن قال «لا يستطيع كتابة WebP» فلا أثر لأي شيء أسفله، والحل عند شركة الاستضافة."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/SubmissionCounts.php
+msgid "%s open"
+msgid_plural "%s open"
+msgstr[0] "لا إرسالات مفتوحة"
+msgstr[1] "إرسال واحد مفتوح"
+msgstr[2] "إرسالان مفتوحان"
+msgstr[3] "%s مفتوحة"
+msgstr[4] "%s مفتوحة"
+msgstr[5] "%s مفتوحة"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/SubmissionCounts.php
+msgid "%s unread"
+msgid_plural "%s unread"
+msgstr[0] "لا إرسالات غير مقروءة"
+msgstr[1] "إرسال واحد غير مقروء"
+msgstr[2] "إرسالان غير مقروءين"
+msgstr[3] "%s غير مقروءة"
+msgstr[4] "%s غير مقروءة"
+msgstr[5] "%s غير مقروءة"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/SubmissionCounts.php
+msgid "%s."
+msgstr "%s."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/SubmissionCounts.php
+msgid "%1$s, %2$s."
+msgstr "%1$s و%2$s."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/SubmissionCounts.php
+msgid "%s arrived in the last 30 days."
+msgid_plural "%s arrived in the last 30 days."
+msgstr[0] "لم يصل شيء خلال آخر 30 يومًا."
+msgstr[1] "وصل إرسال واحد خلال آخر 30 يومًا."
+msgstr[2] "وصل إرسالان خلال آخر 30 يومًا."
+msgstr[3] "وصلت %s خلال آخر 30 يومًا."
+msgstr[4] "وصلت %s خلال آخر 30 يومًا."
+msgstr[5] "وصلت %s خلال آخر 30 يومًا."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/SubmissionOwnerChoices.php
+msgid "Assign to me"
+msgstr "إسناد إليّ"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/SubmissionOwnerChoices.php
+msgid "%s (team)"
+msgstr "%s (فريق)"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/SubmissionOwnerChoices.php
+msgid "%s (role)"
+msgstr "%s (دور)"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/SubmissionOwnerDirectory.php
+msgid "Unnamed team"
+msgstr "فريق بلا اسم"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/SubmissionOwnerDirectory.php
+msgid "Former role"
+msgstr "دور سابق"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/SubmissionOwnerDirectory.php
+msgid "Form owner (not set)"
+msgstr "مالك النموذج (غير محدد)"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/SubmissionOwnerDirectory.php
+msgid "Former user"
+msgstr "مستخدم سابق"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/SubmissionsInboxScreen.php
+msgid "Kept for %d day. Applied by hand."
+msgid_plural "Kept for %d days. Applied by hand."
+msgstr[0] "تُحفظ %d يوم، ويُطبَّق ذلك يدويًا."
+msgstr[1] "تُحفظ يومًا واحدًا، ويُطبَّق ذلك يدويًا."
+msgstr[2] "تُحفظ يومين، ويُطبَّق ذلك يدويًا."
+msgstr[3] "تُحفظ %d أيام، ويُطبَّق ذلك يدويًا."
+msgstr[4] "تُحفظ %d يومًا، ويُطبَّق ذلك يدويًا."
+msgstr[5] "تُحفظ %d يوم، ويُطبَّق ذلك يدويًا."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/SubmissionsInboxScreen.php
+msgid "Kept until someone deletes them."
+msgstr "تُحفظ إلى أن يحذفها أحد."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/InboxFilters.js
+msgid "Any owner"
+msgstr "أي مالك"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/InboxFilters.js
+msgid "Chosen owner"
+msgstr "المالك المختار"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/InboxFilters.js
+msgid "Search submissions"
+msgstr "البحث في الإرسالات"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/InboxFilters.js
+msgid "Names, emails, forms"
+msgstr "الأسماء والبريد والنماذج"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/InboxFilters.js
+msgid "Received between"
+msgstr "تاريخ الاستلام بين"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/InboxFilters.js
+msgid "Filters, %d"
+msgstr "عوامل التصفية، %d"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/InboxFilters.js
+msgid "Filters"
+msgstr "عوامل التصفية"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/InboxFilters.js
+msgid "Any status"
+msgstr "أي حالة"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/InboxTable.js
+msgid "Form and message"
+msgstr "النموذج والرسالة"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/InboxTable.js
+msgid "Deleted for good"
+msgstr "الحذف النهائي"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/InboxTable.js
+msgid "When someone deletes it"
+msgstr "عندما يحذفه أحد"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/InboxTable.js
+msgid "Submissions in the trash"
+msgstr "الإرسالات في سلة المهملات"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/index.js
+msgid "Nothing here fits the filters in use."
+msgstr "لا شيء هنا يطابق عوامل التصفية المستخدمة."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/index.js
+msgid "Clear filters"
+msgstr "مسح عوامل التصفية"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/index.js
+msgid "No submissions yet"
+msgstr "لا إرسالات بعد"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/index.js
+msgid "What people send through your forms is listed here."
+msgstr "يُسرد هنا ما يرسله الناس عبر نماذجك."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/index.js
+msgid "New owner"
+msgstr "المالك الجديد"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/index.js
+msgid "%1$d to %2$d of %3$d"
+msgstr "من %1$d إلى %2$d من أصل %3$d"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/received.js
+msgid "Any time"
+msgstr "أي وقت"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/received.js
+msgid "Last 7 days"
+msgstr "آخر 7 أيام"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/received.js
+msgid "Last 30 days"
+msgstr "آخر 30 يومًا"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/received.js
+msgid "This month"
+msgstr "هذا الشهر"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/received.js
+msgid "Custom range"
+msgstr "مدة مخصصة"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/received.js
+msgid "%1$s %2$s"
+msgstr "%1$s %2$s"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/received.js
+msgid "%1$s %2$s %3$s"
+msgstr "%1$s %2$s %3$s"

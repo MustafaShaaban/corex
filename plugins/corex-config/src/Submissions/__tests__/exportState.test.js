@@ -69,6 +69,15 @@ describe( 'the filters in force, in words', () => {
 			describeFilters( filters, FLOWS, STATUSES, asWritten )
 		).toEqual( expected );
 	} );
+
+	it( 'name an owner as the inbox does, and by the code when it is nobody the inbox lists (US-INB-01)', () => {
+		const owners = [ { value: 'user:5', label: 'Salma' } ];
+		const said = ( owner ) =>
+			describeFilters( { owner }, FLOWS, STATUSES, asWritten, owners );
+
+		expect( said( 'user:5' ) ).toEqual( [ 'Owner: Salma' ] );
+		expect( said( 'team:gone' ) ).toEqual( [ 'Owner: team:gone' ] );
+	} );
 } );
 
 describe( 'the three scopes', () => {

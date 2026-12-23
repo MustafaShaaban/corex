@@ -5,17 +5,6 @@ import { withQuery } from '../admin/restAddress.js';
 export const VIEW_INBOX = 'inbox';
 export const VIEW_TRASH = 'trash';
 
-/** The status filters the server accepts: `open` is new or in progress (spec 118). */
-const FILTER_STATUSES = [
-	'open',
-	'new',
-	'in_progress',
-	'replied',
-	'closed',
-	'spam',
-	'archived',
-];
-
 export const initialInboxState = {
 	status: 'idle',
 	// Whether the view shown has been answered at all. Until it has, nothing is known of it:
@@ -37,6 +26,11 @@ export const initialInboxState = {
 	mayDelete: false,
 	// How many days the trash keeps a submission; 0 for until somebody deletes it.
 	trashDays: 0,
+	// The line of counts under the title, and how many are unread; null where it could not be counted.
+	counts: { line: '', unread: null },
+	// Whom the list can be filtered by, and whom a submission can be given to: codes with names.
+	owners: [],
+	assignable: [],
 	drawer: {
 		open: false,
 		id: 0,
@@ -151,49 +145,6 @@ export function listStatus( state ) {
 }
 
 /**
- * The filters the inbox should open with, read from the address it was opened at.
- *
- * Forms & Flows links to "the submissions for this form", and a link that lands on an unfiltered
- * inbox is a control that does nothing. `corex_form` carries either a numeric flow id or
- * `slug:<slug>` for a form registered in code — the same two shapes the form filter itself sends,
- * so a deep link and a picked filter cannot mean different things.
- *
- * @param {string} url The current address.
- * @return {Object} Filter overrides to merge into the initial state.
- */
-export function inboxFiltersFromUrl( url ) {
-	let params;
-	try {
-		params = new URL( String( url ), 'http://localhost' ).searchParams;
-	} catch {
-		return {};
-	}
-
-	const filters = {};
-	const form = params.get( 'corex_form' ) || '';
-	if ( /^(\d+|slug:[a-z0-9_-]+)$/i.test( form ) ) {
-		filters.flow = form;
-	}
-
-	// The Overview's forms card links here with the filter its number counted (spec 118): open
-	// work, open work owned by the viewer, and open work nobody has read. Anything else is ignored
-	// rather than sent on to be refused.
-	const status = params.get( 'status' ) || '';
-	if ( FILTER_STATUSES.includes( status ) ) {
-		filters.status = status;
-	}
-	const owner = params.get( 'owner' ) || '';
-	if ( /^(user|team|role):[a-z0-9_-]+$/.test( owner ) ) {
-		filters.owner = owner;
-	}
-	if ( params.get( 'unread' ) === '1' ) {
-		filters.unread = true;
-	}
-
-	return filters;
-}
-
-/**
  * The one submission the inbox should open with its detail already showing, or 0.
  *
  * An assignment notification says "a submission needs your reply", and until this existed the only
@@ -270,6 +221,8 @@ export function normalizeInboxPage( payload = {} ) {
 					status: item.status || 'new',
 					owner_type: item.owner_type || 'none',
 					owner_key: item.owner_key || '',
+					owner_name: item.owner_name || '',
+					message: item.message || '',
 				} ) )
 		: [];
 
@@ -278,6 +231,16 @@ export function normalizeInboxPage( payload = {} ) {
 		total: Math.max( 0, Number( payload.total ) || 0 ),
 		mayDelete: Boolean( payload.can_delete_permanently ),
 		trashDays: Math.max( 0, Number( payload.trash_days ) || 0 ),
+		counts: {
+			line: payload.counts?.line || '',
+			unread: Number.isInteger( payload.counts?.unread )
+				? payload.counts.unread
+				: null,
+		},
+		owners: Array.isArray( payload.owners ) ? payload.owners : [],
+		assignable: Array.isArray( payload.assignable )
+			? payload.assignable
+			: [],
 		page: Math.max( 1, Number( payload.page ) || 1 ),
 		perPage: Math.max( 1, Number( payload.per_page ) || 25 ),
 	};
@@ -342,6 +305,36 @@ export function bulkActionsFor( view, mayDelete = false ) {
 		{ value: 'archive', label: __( 'Archive', 'corex' ) },
 		{ value: 'trash', label: __( 'Move to trash', 'corex' ) },
 	];
+}
+
+/**
+ * The owner a choice in the list stands for, as the server takes one.
+ *
+ * @param {string} choice `user:5`, `team:sales`, `role:editor` or `none`.
+ * @return {{owner_type:string,owner_key:string}} The two halves.
+ */
+export function ownerOf( choice ) {
+	const [ type, ...key ] = choice.split( ':' );
+
+	return { owner_type: type, owner_key: key.join( ':' ) };
+}
+
+/**
+ * The page to go to when the one shown has nothing on it, as after its last rows were moved away.
+ *
+ * @param {Object} state The inbox's state.
+ * @param {number} page  The page asked for.
+ * @return {number} The last page there is, or the same page when it is right.
+ */
+export function pageInReach( state, page ) {
+	if ( state.status !== 'ready' || state.items.length > 0 ) {
+		return page;
+	}
+
+	return Math.min(
+		page,
+		Math.max( 1, Math.ceil( state.total / state.perPage ) )
+	);
 }
 
 /**
@@ -414,37 +407,6 @@ export function trashNotice( action, count ) {
 					'corex'
 				),
 				count
-			);
-}
-
-/**
- * How many submissions a view holds, in words, under the inbox's title.
- *
- * @param {string} view  `inbox` or `trash`.
- * @param {number} total How many the person may see there.
- * @return {string} The line.
- */
-export function viewCount( view, total ) {
-	return view === VIEW_TRASH
-		? sprintf(
-				/* translators: %d: number of submissions in the trash. */
-				_n(
-					'%d submission in the trash',
-					'%d submissions in the trash',
-					total,
-					'corex'
-				),
-				total
-			)
-		: sprintf(
-				/* translators: %d: number of submissions this user may see. */
-				_n(
-					'%d accessible submission',
-					'%d accessible submissions',
-					total,
-					'corex'
-				),
-				total
 			);
 }
 

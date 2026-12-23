@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useReducer } from '@wordpress/element';
+import { useCallback, useEffect, useReducer, useRef } from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import {
 	buildEmailLogUrl,
@@ -6,10 +6,11 @@ import {
 	deleteNotice,
 	inboxReducer,
 	initialInboxState,
+	normalizeInboxPage,
 	trashNotice,
 } from './inbox.js';
 import { replyOutcome } from './detail/replyState.js';
-import { isOnRail, showOnRail } from '../admin/railCount.js';
+import { showOnRail } from '../admin/railCount.js';
 
 function message( result ) {
 	return (
@@ -17,65 +18,76 @@ function message( result ) {
 	);
 }
 
-const INBOX = 'corex-submissions';
-
-// The answer of an earlier request must not replace the answer of a later one.
-let latestUnread = 0;
-
 /**
- * Asks how many submissions are still unread and shows it beside Inbox in the menu (spec 133,
- * FR-013). A total that cannot be read leaves the number as it was.
+ * Writes the counts the list was answered with where the page shows them: under the title and beside
+ * Inbox in the menu (spec 133, FR-013). One that could not be counted leaves the menu as it was.
  *
- * @param {Object} config The screen's configuration.
+ * @param {{line:string,unread:number|null}} counts The list's own counts.
  */
-async function refreshUnread( config ) {
-	if ( ! isOnRail( INBOX ) ) {
+function showCounts( counts ) {
+	if ( counts.unread !== null ) {
+		showOnRail( 'corex-submissions', counts.unread );
+	}
+	const heading = document.querySelector(
+		'.corex-admin__header .corex-admin__heading'
+	);
+	if ( ! heading ) {
 		return;
 	}
-	const request = ++latestUnread;
-	const { envelope } = await window.Corex.api.get(
-		buildInboxUrl( config.restUrl, { unread: true, perPage: 1 } ),
-		{ nonce: config.nonce }
-	);
-	if ( request === latestUnread && envelope.ok ) {
-		showOnRail( INBOX, Number( envelope.data.total ) || 0 );
+	let line = heading.querySelector( '.corex-admin__description' );
+	if ( counts.line === '' ) {
+		line?.remove();
+		return;
 	}
+	if ( ! line ) {
+		line = document.createElement( 'p' );
+		line.className = 'corex-admin__description';
+		heading.append( line );
+	}
+	line.textContent = counts.line;
 }
 
 export function useInbox( config, filters ) {
 	const [ state, dispatch ] = useReducer( inboxReducer, initialInboxState );
+	// The answer of an earlier request must not replace the answer of a later one.
+	const latest = useRef( 0 );
+	// The filters in force now. A change made to a submission reads the list again when it is
+	// answered, and the filters may have changed since it was sent: a list read by the old ones
+	// would replace the one the person has just asked for.
+	const inForce = useRef( filters );
 
 	// `asked` says somebody asked for other rows: a filter, a page, the other view. Those
 	// rows wait, dimmed and out of reach, for the ones that replace them. Read again behind a
 	// change to a submission, the same rows stay in reach: a row pressed in that moment opens.
 	const load = useCallback(
 		async ( success = '', undo = [], asked = false ) => {
+			const request = ++latest.current;
 			dispatch( { type: 'loading', asked } );
 			const result = await window.Corex.api.get(
-				buildInboxUrl( config.restUrl, filters ),
+				buildInboxUrl( config.restUrl, inForce.current ),
 				{ nonce: config.nonce }
 			);
+			if ( request !== latest.current ) {
+				return false;
+			}
 			if ( ! result.envelope.ok ) {
 				dispatch( { type: 'failed', message: message( result ) } );
 				return false;
 			}
 			dispatch( { type: 'loaded', page: result.envelope.data } );
-			if ( ! asked ) {
-				// After what the caller asks next, which is the open submission: a server that
-				// answers one request at a time shows the person their own change first.
-				setTimeout( () => refreshUnread( config ) );
-			}
+			showCounts( normalizeInboxPage( result.envelope.data ).counts );
 			if ( success ) {
 				dispatch( { type: 'message', message: success, undo } );
 			}
 			return true;
 		},
-		[ config, filters ]
+		[ config ]
 	);
 
 	useEffect( () => {
+		inForce.current = filters;
 		load( '', [], true );
-	}, [ load ] );
+	}, [ load, filters ] );
 
 	const open = useCallback(
 		async ( id ) => {

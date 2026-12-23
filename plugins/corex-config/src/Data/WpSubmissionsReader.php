@@ -13,6 +13,7 @@ defined('ABSPATH') || exit;
 use Corex\Config\Submissions\SubmissionAccessScope;
 use Corex\Config\Submissions\SubmissionExportSource;
 use Corex\Config\Submissions\SubmissionFigures;
+use Corex\Config\Submissions\SubmissionOwnerReader;
 use Corex\Config\Submissions\SubmissionInboxQuery;
 use Corex\Config\Submissions\SubmissionWorkflowStore;
 use Corex\Config\Submissions\UnreadSubmissions;
@@ -27,7 +28,7 @@ use WP_Query;
  * (newest first, paginated) and reads their `corex_form_slug` + `corex_field_*` meta. The
  * row-shaping lives in SubmissionsSource; this is the only class here that touches WP_Query.
  */
-final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflowStore, SubmissionExportSource, SubmissionRetentionStore, UnreadSubmissions, SubmissionFigures
+final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflowStore, SubmissionExportSource, SubmissionRetentionStore, UnreadSubmissions, SubmissionFigures, SubmissionOwnerReader
 {
     /**
      * The answers a row reads the sender from when the submission holds no projection of them:
@@ -289,12 +290,14 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
     {
         global $wpdb;
 
-        return (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->posts} WHERE " . implode(' AND ', [
+        [$row] = $this->figures("SELECT COUNT(*) AS total FROM {$wpdb->posts} WHERE " . implode(' AND ', [
             "post_type = 'corex_submission'",
             "post_status = 'private'",
             ...$this->noOtherValue(self::NOT_A_TEST + self::NOT_READ),
             ...$this->scopeConditions($scope),
         ]));
+
+        return (int) $row['total'];
     }
 
     public function countByDay(SubmissionAccessScope $scope, string $from, string $before, string $form = ''): array
@@ -664,7 +667,10 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
         return $clauses;
     }
 
-    /** @return list<string> the owner asked for, as `type:key`, as a prepared SQL condition on the posts table */
+    /**
+     * @return list<string> the owner asked for, as `type:key` or as one that names nobody, as a
+     *                      prepared SQL condition on the posts table
+     */
     private function ownedBy(string $owner): array
     {
         global $wpdb;
@@ -672,9 +678,14 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
         if ($owner === '') {
             return [];
         }
+        if ($owner === SubmissionInboxQuery::OWNED_BY_NOBODY) {
+            return $this->noOtherValue(['corex_owner_type' => ['', $owner]]);
+        }
 
         return ["{$wpdb->posts}.ID IN (SELECT held.post_id FROM {$this->assignments()} WHERE "
-            . $wpdb->prepare('held.owner_type = %s AND held.owner_key = %s)', ...explode(':', $owner, 2))];
+            . ($owner === SubmissionInboxQuery::OWNED_BY_FORM_OWNER
+                ? $wpdb->prepare('held.owner_type = %s)', $owner)
+                : $wpdb->prepare('held.owner_type = %s AND held.owner_key = %s)', ...explode(':', $owner, 2)))];
     }
 
     /**
@@ -776,6 +787,31 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
             "SELECT DISTINCT CAST(held.flow_id AS UNSIGNED) FROM {$this->assignments()}"
             . " INNER JOIN {$wpdb->posts} p ON p.ID = held.post_id WHERE " . implode(' AND ', $where),
         ));
+    }
+
+    /** One query, as {@see flowIdsIn()} is: the distinct owners, never the submissions themselves. */
+    public function ownersIn(SubmissionAccessScope $scope): array
+    {
+        global $wpdb;
+
+        $where = [
+            "p.post_type = 'corex_submission'",
+            "p.post_status IN ('private', 'trash')",
+            "held.owner_type IN ('user', 'team', 'role')",
+            "held.owner_key <> ''",
+        ];
+        if (! $scope->manageAll) {
+            $where[] = '(' . implode(' OR ', $this->ownerConditions($scope)) . ')';
+        }
+        if ($scope->flowsOnly) {
+            $where[] = 'CAST(held.flow_id AS UNSIGNED) > 0';
+        }
+
+        return array_map(
+            static fn (array $row): array => ['type' => (string) $row['type'], 'key' => (string) $row['key']],
+            $this->figures("SELECT DISTINCT held.owner_type AS `type`, held.owner_key AS `key` FROM {$this->assignments()}"
+                . " INNER JOIN {$wpdb->posts} p ON p.ID = held.post_id WHERE " . implode(' AND ', $where)),
+        );
     }
 
     /**

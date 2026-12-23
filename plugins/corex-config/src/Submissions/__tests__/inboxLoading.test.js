@@ -44,7 +44,19 @@ const row = ( id, name ) => ( {
 	read_at: '2026-10-01T11:00:00+00:00',
 } );
 
-const page = ( ...items ) => ( { items, total: 60, page: 1, per_page: 25 } );
+const page = ( ...items ) => ( {
+	items,
+	total: 60,
+	page: 1,
+	per_page: 25,
+	counts: { line: '12 open, 3 unread.', unread: 3 },
+	owners: [ { value: 'user:5', label: 'Assigned to me' } ],
+	assignable: [
+		{ value: 'user:5', label: 'Assign to me' },
+		{ value: 'team:sales', label: 'Sales (team)' },
+	],
+} );
+const nothing = () => ( { ...page(), total: 0 } );
 
 // Already read, so opening it sends nothing but the request for it.
 const submission = {
@@ -72,7 +84,6 @@ const failed = ( message ) => ( {
 // Which request is which. The screen's addresses start where its configured base ends, and
 // here that base is empty.
 const theList = ( call ) => call.method === 'get' && call.url.startsWith( '?' );
-const theUnreadTotal = ( call ) => call.url === '?unread=1&per_page=1';
 const theSubmission = ( call ) =>
 	call.method === 'get' && /^\/\d+$/.test( call.url );
 const aChange = ( call ) => call.method !== 'get';
@@ -135,8 +146,27 @@ function type( field, text ) {
 	} );
 }
 
+// Opens a CoreX select by its name and picks an option by its words.
+function choose( name, option ) {
+	const trigger = [
+		...container.querySelectorAll( '[aria-haspopup="listbox"]' ),
+	].find( ( candidate ) =>
+		( candidate.getAttribute( 'aria-label' ) || '' ).startsWith( name )
+	);
+	act( () => trigger.click() );
+	const item = [
+		...document.body.querySelectorAll( '[role="option"]' ),
+	].find( ( candidate ) => candidate.textContent.trim() === option );
+	// The list takes a press, before the button can lose focus to it.
+	act( () => {
+		item.dispatchEvent(
+			new window.MouseEvent( 'mousedown', { bubbles: true } )
+		);
+	} );
+}
+
 const list = () => container.querySelector( '.corex-inbox .corex-loadable' );
-const count = () => container.querySelector( '.corex-inbox__count' );
+const countsLine = () => document.querySelector( '.corex-admin__description' );
 
 async function openSalma() {
 	await answer( theList, ok( page( row( 41, 'Salma' ) ) ) );
@@ -155,13 +185,21 @@ afterAll( removeDateTimeConfig );
 beforeEach( () => {
 	calls = [];
 	holdTheNetwork();
+	window.history.replaceState( null, '', '/?page=corex-submissions' );
+	// The heading's row is the page's own: the server draws it, and the screen fills it.
+	document.body.innerHTML =
+		'<header class="corex-admin__header"><div class="corex-admin__heading"><h1>Inbox</h1><p class="corex-admin__description">11 open.</p></div><span id="corex-inbox-export"></span></header>';
 	container = document.createElement( 'div' );
 	document.body.appendChild( container );
+	start();
+} );
+
+function start() {
 	root = createRoot( container );
 	act( () => {
 		root.render( <InboxApp /> );
 	} );
-} );
+}
 
 afterEach( () => {
 	act( () => root.unmount() );
@@ -174,7 +212,7 @@ describe( 'the number beside Inbox in the menu', () => {
 	const beside = () =>
 		document.querySelector( `[href$="${ INBOX }"]` ).textContent;
 
-	it( 'is the total still unread once a submission has been read, asked for after the submission itself', async () => {
+	it( 'is the total the list was answered with, read again once a submission has been read (FR-013)', async () => {
 		document.body.insertAdjacentHTML(
 			'afterbegin',
 			`<a class="corex-admin__nav-item" href="/wp-admin/admin.php?page=${ INBOX }"><span class="corex-admin__nav-name">Inbox</span><span class="corex-admin__nav-count" aria-hidden="true">4</span><span class="screen-reader-text">, 4 unread</span></a>`
@@ -185,15 +223,170 @@ describe( 'the number beside Inbox in the menu', () => {
 			ok( { submission: { ...submission, read_at: null } } )
 		);
 		await answer( aChange, ok( { submission } ) );
-		await answer( theList, ok( page( row( 41, 'Salma' ) ) ) );
-		await act( () => new Promise( ( done ) => setTimeout( done ) ) );
-		expect( calls.slice( -2 ).map( ( { url } ) => url ) ).toEqual( [
-			'/41',
-			'?unread=1&per_page=1',
-		] );
-		await answer( theUnreadTotal, ok( { items: [], total: 3 } ) );
+		await answer(
+			theList,
+			ok( {
+				...page( row( 41, 'Salma' ) ),
+				counts: { line: '12 open, 2 unread.', unread: 2 },
+			} )
+		);
 
-		expect( beside() ).toBe( 'Inbox3, 3 unread' );
+		expect( beside() ).toBe( 'Inbox2, 2 unread' );
+		expect( countsLine().textContent ).toBe( '12 open, 2 unread.' );
+	} );
+} );
+
+describe( 'the counts under the title (US3)', () => {
+	it( 'stay as the page printed them until the list answers, then say what it says', async () => {
+		expect( countsLine().textContent ).toBe( '11 open.' );
+
+		await answer( theList, ok( page( row( 41, 'Salma' ) ) ) );
+
+		expect( countsLine().textContent ).toBe( '12 open, 3 unread.' );
+	} );
+
+	it( 'are gone when none could be counted, and come back when they can', async () => {
+		await answer(
+			theList,
+			ok( { ...page(), counts: { line: '', unread: null } } )
+		);
+		expect( countsLine() ).toBeNull();
+
+		press( 'Next' );
+		await answer( theList, ok( page( row( 41, 'Salma' ) ) ) );
+		expect( countsLine().textContent ).toBe( '12 open, 3 unread.' );
+	} );
+} );
+
+describe( 'the filters (US3, US-INB-01)', () => {
+	const searchBox = () => container.querySelector( 'input[type="search"]' );
+	const wait = ( ms ) =>
+		act( () => new Promise( ( done ) => setTimeout( done, ms ) ) );
+
+	it( 'asks once typing stops, and keeps the words in the address', async () => {
+		await answer( theList, ok( page( row( 41, 'Salma' ) ) ) );
+
+		type( searchBox(), 'sal' );
+		type( searchBox(), 'salma' );
+		expect( asked( theList ) ).toBe( 1 );
+		await wait( 350 );
+
+		expect( asked( theList ) ).toBe( 2 );
+		expect( calls.at( -1 ).url ).toContain( 'search=salma' );
+		expect( window.location.search ).toBe(
+			'?page=corex-submissions&search=salma'
+		);
+	} );
+
+	it( 'shows the answer to the last thing asked, whichever comes back first', async () => {
+		type( searchBox(), 'omar' );
+		await wait( 350 );
+		const forOmar = ( call ) => call.url.includes( 'search=omar' );
+		await answer( forOmar, ok( page( row( 42, 'Omar' ) ) ) );
+		await answer( theList, ok( page( row( 41, 'Salma' ) ) ) );
+
+		expect( list().textContent ).toContain( 'Omar' );
+		expect( list().textContent ).not.toContain( 'Salma' );
+	} );
+
+	it( 'keeps to the filters now in force when a change made under the earlier ones is answered', async () => {
+		await openSalma();
+		await answer(
+			theSubmission,
+			ok( { submission: { ...submission, read_at: null } } )
+		);
+		type( searchBox(), 'salma' );
+		await wait( 350 );
+		await answer( aChange, ok( { submission } ) );
+
+		// Read again behind the change, by what is being searched for now.
+		expect( calls.at( -1 ).url ).toContain( 'search=salma' );
+	} );
+
+	it( 'offers to clear the filters when nothing fits them, and empties the search box', async () => {
+		type( searchBox(), 'nobody' );
+		await wait( 350 );
+		await answer( theList, ok( nothing() ) );
+		await answer( theList, ok( nothing() ) );
+		expect( list().textContent ).toContain( 'No matching submissions' );
+
+		press( 'Clear filters' );
+		await answer( theList, ok( nothing() ) );
+
+		expect( searchBox().value ).toBe( '' );
+		expect( window.location.search ).toBe( '?page=corex-submissions' );
+		expect( list().textContent ).toContain( 'No submissions yet' );
+	} );
+
+	it( 'says how many are in use on the button that opens them, and whether they are open', async () => {
+		act( () => root.unmount() );
+		window.history.replaceState(
+			null,
+			'',
+			'/?status=new&owner=none&unread=1'
+		);
+		start();
+		const toggle = button( 'Filters, 2' );
+
+		expect( toggle.getAttribute( 'aria-expanded' ) ).toBe( 'false' );
+		act( () => toggle.click() );
+		expect( toggle.getAttribute( 'aria-expanded' ) ).toBe( 'true' );
+		expect(
+			document.getElementById( toggle.getAttribute( 'aria-controls' ) )
+		).not.toBeNull();
+	} );
+} );
+
+describe( 'a row (US3)', () => {
+	const theRow = () => container.querySelector( 'tbody tr' );
+	const show = ( changes ) =>
+		answer( theList, ok( page( { ...row( 41, 'Salma' ), ...changes } ) ) );
+
+	it( 'says unread in words, and nothing of it once it is read', async () => {
+		await show( { read_at: null } );
+		expect( button( 'Unread Salmasalma@example.com' ) ).toBeDefined();
+
+		press( 'Next' );
+		await show( {} );
+		expect( button( 'Salmasalma@example.com' ) ).toBeDefined();
+	} );
+
+	it( 'names the owner, and writes the message as text, never as markup', async () => {
+		await show( {
+			owner_name: 'Sales (team)',
+			message: '<b>A logo</b>',
+		} );
+
+		expect( theRow().textContent ).toContain( 'Sales (team)' );
+		expect(
+			theRow().querySelector( '.corex-inbox__message' ).textContent
+		).toBe( '<b>A logo</b>' );
+	} );
+
+	it.each( [
+		[ 'failed', true ],
+		[ 'rejected', true ],
+		[ 'bounced', true ],
+		[ 'sent', false ],
+	] )(
+		'says a notification went wrong only when it did: %s',
+		async ( status, isSaid ) => {
+			await show( { delivery: { status } } );
+
+			expect( theRow().textContent.includes( 'Notification' ) ).toBe(
+				isSaid
+			);
+		}
+	);
+
+	it( 'gives the whole date to a screen reader beside the short one', async () => {
+		await show( {} );
+		const time = theRow().querySelector( 'time' );
+
+		expect( time.dateTime ).toBe( '2026-10-01T10:00:00+00:00' );
+		expect( time.querySelector( '.screen-reader-text' ).textContent ).toBe(
+			'1 October 2026 at 10:00 AM'
+		);
 	} );
 } );
 
@@ -203,41 +396,25 @@ describe( 'the list', () => {
 		expect(
 			list().querySelector( '.corex-admin-skeleton' )
 		).not.toBeNull();
-		expect( container.textContent ).not.toContain(
-			'No matching submissions'
-		);
-		// A count of nothing is a statement about the inbox, and nothing is known of it yet.
-		expect( container.textContent ).not.toContain(
-			'0 accessible submissions'
-		);
+		expect( container.textContent ).not.toContain( 'No submissions yet' );
 	} );
 
-	it( 'marks the count as loading only while its placeholder is shown', async () => {
-		expect( count().getAttribute( 'aria-busy' ) ).toBe( 'true' );
-
-		await answer( theList, ok( page( row( 41, 'Salma' ) ) ) );
-
-		expect( count().hasAttribute( 'aria-busy' ) ).toBe( false );
-	} );
-
-	it( 'keeps its rows while the next page is on its way, and the count waits with them', async () => {
+	it( 'keeps its rows while the next page is on its way', async () => {
 		await answer( theList, ok( page( row( 41, 'Salma' ) ) ) );
 
 		expect( list().dataset.corexState ).toBe( 'ready' );
-		expect( count().textContent ).toBe( '60 accessible submissions' );
+		expect( container.textContent ).toContain( '1 to 25 of 60' );
 
 		press( 'Next' );
 
 		expect( list().dataset.corexState ).toBe( 'refreshing' );
 		expect( container.textContent ).toContain( 'Salma' );
-		expect( count().hasAttribute( 'data-corex-waiting' ) ).toBe( true );
 
 		await answer( theList, ok( page( row( 42, 'Omar' ) ) ) );
 
 		expect( list().dataset.corexState ).toBe( 'ready' );
 		expect( container.textContent ).toContain( 'Omar' );
 		expect( container.textContent ).not.toContain( 'Salma' );
-		expect( count().hasAttribute( 'data-corex-waiting' ) ).toBe( false );
 	} );
 
 	it( 'says the first load failed where the rows would be, once, and asks again', async () => {
@@ -247,9 +424,7 @@ describe( 'the list', () => {
 		expect( container.textContent ).toContain(
 			'The inbox is not reachable.'
 		);
-		expect( container.textContent ).not.toContain(
-			'No matching submissions'
-		);
+		expect( container.textContent ).not.toContain( 'No submissions yet' );
 		expect(
 			[ ...container.querySelectorAll( 'button' ) ].filter(
 				( candidate ) => candidate.textContent.trim() === 'Try again'
@@ -413,6 +588,21 @@ describe( 'an action in the pane that fails', () => {
 } );
 
 describe( 'an action above the list', () => {
+	it( 'assigns to an owner chosen from the list, sent as a type and a key (US-INB-01)', async () => {
+		await answer( theList, ok( page( row( 41, 'Salma' ) ) ) );
+		act( () => container.querySelector( 'tbody input' ).click() );
+		choose( 'Bulk action', 'Assign' );
+		expect( document.body.textContent ).not.toContain( 'Owner key' );
+		choose( 'New owner', 'Sales (team)' );
+
+		press( 'Preview action' );
+
+		expect( calls.at( -1 ).body.parameters ).toEqual( {
+			owner_type: 'team',
+			owner_key: 'sales',
+		} );
+	} );
+
 	it( 'marks Undo while it puts a submission back', async () => {
 		await openSalma();
 		await answer( theSubmission, ok( { submission } ) );

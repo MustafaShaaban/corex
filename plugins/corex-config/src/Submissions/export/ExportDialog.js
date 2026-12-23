@@ -93,6 +93,7 @@ function save( artifact ) {
  * @param {Object}        props.filters      The inbox's filters in force.
  * @param {number[]}      props.selectedIds  The rows ticked in the inbox.
  * @param {Array<Object>} props.flows        The forms the inbox can filter by.
+ * @param {Array<Object>} props.owners       The owners the inbox can filter by: code and name.
  * @param {Object}        props.statusLabels Status key => its name.
  * @return {import('react').ReactElement} The dialog.
  */
@@ -102,6 +103,7 @@ export default function ExportDialog( {
 	filters,
 	selectedIds,
 	flows,
+	owners = [],
 	statusLabels,
 } ) {
 	const fieldId = useId();
@@ -168,7 +170,7 @@ export default function ExportDialog( {
 	}, [] );
 
 	const describe = ( source ) =>
-		describeFilters( source, flows, statusLabels, readableDate );
+		describeFilters( source, flows, statusLabels, readableDate, owners );
 	const mayExportPersonal = Boolean( preview?.permissions?.personal_data );
 	const choices = offeredChoices( mayExportPersonal || preview === null );
 	const allowed = chosen.filter( ( id ) =>

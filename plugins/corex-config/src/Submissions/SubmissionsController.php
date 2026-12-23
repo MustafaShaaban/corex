@@ -59,7 +59,7 @@ final readonly class SubmissionsController
     public function index(WP_REST_Request $request): WP_REST_Response
     {
         return $this->gateway->read($request, fn (): Response => Response::ok(
-            $this->services->queries->query(get_current_user_id(), SubmissionInboxQuery::from($request->get_params())),
+            $this->services->inbox->page(get_current_user_id(), SubmissionInboxQuery::from($request->get_params())),
         ));
     }
 
