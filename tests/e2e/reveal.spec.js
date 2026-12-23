@@ -1,10 +1,10 @@
 /**
- * Spec 149, slice 6 (User Story 5; FR-050 to FR-055 with FR-052a and FR-053a, FR-080 to FR-085; SC-003, SC-004; design 149-D3):
+ * Spec 149, slice 6 (User Story 5; FR-050 to FR-055 with FR-052a and FR-053a to FR-053c, FR-080 to FR-085; SC-003, SC-004; design 149-D3):
  * blocks that reveal, as a browser draws them.
  *
  * One published page holds the blocks of the design between tall spaces, in English and in Arabic; a second has the setting on a
- * first screen, "Also when the page opens" with it; a third has none; two more have blocks in what cuts them off, and the
- * blocks of words beside a picture; a draft is for the editor. A movement is one of the
+ * first screen, "Also when the page opens" with it; a third has none; others have blocks in what cuts them off, the blocks of
+ * words beside a picture, blocks in blocks, and that as the page opens; a draft is for the editor. A movement is one of the
  * browser's own animations, so a test reads where it is, and puts it where it wants, by its own clock. When the script
  * holds, moves and shows a block is `reveal.test.js`'s; what each block prints, `tests/Integration/Blocks/RevealTest.php`'s.
  *
@@ -233,6 +233,66 @@ const wordsOf = () => {
 	].join( '' );
 };
 
+const CARD = paragraph( WORDS.en );
+const levelsOf = () =>
+	[
+		SPACE,
+		group(
+			'rv149-one',
+			RISE,
+			CARD +
+				group(
+					'rv149-two',
+					RISE,
+					paragraph( '<a href="/">Link</a>' ) +
+						group( 'rv149-three', RISE, CARD )
+				)
+		),
+		SPACE,
+		// Its card comes up long after its top.
+		group(
+			'rv149-section',
+			RISE,
+			CARD + SPACE + group( 'rv149-far', RISE, CARD )
+		),
+		SPACE,
+		group(
+			'rv149-cards',
+			{ effect: 'rise', inner: true },
+			group( 'rv149-card', undefined, CARD ).repeat( 6 )
+		),
+		SPACE,
+		group(
+			'rv149-line',
+			{ effect: 'rise', inner: true },
+			group( 'rv149-card', undefined, CARD ).repeat( 8 )
+		),
+		SPACE,
+	].join( '' );
+/** Cards of 320px, under each other on a phone and three in a row on a desk; and one row of eight. */
+const LEVELS_CSS = `.rv149-card { block-size: 320px; margin: 0 !important; }
+	@media (min-width: 800px) { .rv149-cards { display: grid; grid-template-columns: repeat(3, 1fr); } }
+	.rv149-line { display: grid; grid-template-columns: repeat(8, 1fr); }`;
+
+const nestedOf = () => {
+	const setting = { effect: 'rise', open: true };
+
+	return (
+		group(
+			'rv149-open-one',
+			setting,
+			CARD +
+				group(
+					'rv149-open-two',
+					setting,
+					CARD + group( 'rv149-open-three', setting, CARD )
+				) +
+				SPACE +
+				group( 'rv149-open-far', setting, CARD )
+		) + SPACE
+	);
+};
+
 const made = {};
 
 async function adminSession( browser ) {
@@ -263,6 +323,8 @@ test.beforeAll( async ( { browser } ) => {
 	made.off = await create( 'rv149-off', 'publish', openingOf( false ) );
 	made.cuts = await create( 'rv149-cuts', 'publish', cutsOf() );
 	made.words = await create( 'rv149-words', 'publish', wordsOf() );
+	made.levels = await create( 'rv149-levels', 'publish', levelsOf() );
+	made.nested = await create( 'rv149-nested', 'publish', nestedOf() );
 	made.draft = await create(
 		'rv149 editor',
 		'draft',
@@ -272,6 +334,7 @@ test.beforeAll( async ( { browser } ) => {
 } );
 
 test.afterAll( async ( { browser } ) => {
+	test.setTimeout( 180_000 );
 	const { context, page, headers, route } = await adminSession( browser );
 	for ( const { id } of Object.values( made ) ) {
 		await page.request.delete(
@@ -366,6 +429,42 @@ const states = ( page, selector ) =>
 	);
 
 /**
+ * How long each element that moves waits, in milliseconds; null for one that does not move.
+ *
+ * @param {import('@playwright/test').Page} page     The page.
+ * @param {string}                          selector The elements.
+ */
+const delaysOf = ( page, selector ) =>
+	page.locator( selector ).evaluateAll( ( all ) =>
+		all.map( ( one ) => {
+			const [ movement ] = one.getAnimations();
+
+			return movement?.playState === 'running'
+				? Math.round( movement.effect.getTiming().delay )
+				: null;
+		} )
+	);
+
+/**
+ * How words are drawn, with all that is around them: their strength, and how far down they are.
+ *
+ * @param {import('@playwright/test').Page} page     The page.
+ * @param {string}                          selector What holds the words.
+ */
+const drawn = ( page, selector ) =>
+	page.locator( selector ).evaluate( ( one ) => {
+		let strength = 1;
+		let down = 0;
+		for ( let at = one; at; at = at.parentElement ) {
+			const { opacity, translate } = window.getComputedStyle( at );
+			strength *= opacity;
+			down += Number.parseFloat( translate.split( ' ' )[ 1 ] ) || 0;
+		}
+
+		return { strength: Math.round( strength * 1000 ) / 1000, down };
+	} );
+
+/**
  * Puts an element's top this share of the window's height above the window's foot.
  *
  * @param {import('@playwright/test').Page} page     The page.
@@ -455,6 +554,8 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 	} ) => {
 		const { context, page } = await visit( browser, {
 			url: made.en.link,
+			// Long enough to be read while they move.
+			css: '[data-corex-reveal] { --corex-reveal-duration: 2s; }',
 			more: { viewport },
 		} );
 		const inner = '.rv149-turns > [data-corex-reveal-turn]';
@@ -462,20 +563,13 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 			.poll( () => states( page, inner ) )
 			.toEqual( Array( 8 ).fill( HELD ) );
 		expect( await states( page, '.rv149-turns' ) ).toEqual( [ SHOWN ] );
-		expect(
-			await page
-				.locator( inner )
-				.evaluateAll( ( all ) =>
-					all.map(
-						( one ) =>
-							one.getAnimations()[ 0 ].effect.getTiming().delay
-					)
-				)
-		).toEqual( [ 0, 80, 160, 240, 320, 400, 400, 400 ] );
-
-		await bringUp( page, '.rv149-turns', 0.5 );
+		// All at once, so they come up together.
+		await bringUp( page, '.rv149-turns', 1 );
 		await expect
-			.poll( () => states( page, inner ) )
+			.poll( () => delaysOf( page, inner ) )
+			.toEqual( [ 0, 80, 160, 240, 320, 400, 400, 400 ] );
+		await expect
+			.poll( () => states( page, inner ), { timeout: 10_000 } )
 			.toEqual( Array( 8 ).fill( SHOWN ) );
 		await context.close();
 	} );
@@ -556,6 +650,25 @@ async function scrollToEnd( page ) {
 		}
 	} );
 }
+
+/**
+ * Scrolls down as a person who reads does: 240px a second, whatever the machine draws.
+ *
+ * @param {import('@playwright/test').Page} page     The page.
+ * @param {number}                          distance How far, in pixels.
+ */
+const scrollSlowly = ( page, distance ) =>
+	page.evaluate( async ( pixels ) => {
+		const from = window.scrollY;
+		const began = window.performance.now();
+		for ( let gone = 0; gone < pixels; ) {
+			await new Promise( ( resolve ) =>
+				window.requestAnimationFrame( resolve )
+			);
+			gone = ( window.performance.now() - began ) * 0.24;
+			window.scrollTo( { top: from + gone, behavior: 'instant' } );
+		}
+	}, distance );
 
 /**
  * The blocks drawn on the page that are not at full strength in their place. What a closed answer holds is not drawn, though
@@ -865,7 +978,7 @@ test( 'a block in a closed answer or tab is shown when it is opened', async ( {
 		// Held while nobody can see it, whatever is scrolled to.
 		await expect( page.locator( inside ) ).toBeHidden();
 		expect( await states( page, inside ) ).toEqual( [
-			{ ...HELD, opacity: 0, translate: '0px' },
+			{ ...HELD, opacity: 0, translate: 'none' },
 		] );
 		await closed.click();
 		await page.locator( inside ).scrollIntoViewIfNeeded();
@@ -956,6 +1069,227 @@ test( 'what is fixed in a block stands by the window again once the block is in 
 } );
 
 for ( const viewport of [ DESKTOP, PHONE ] ) {
+	test( `FR-053b: words in one, two and three blocks that wait are held at one strength and one distance, and each block moves in turn, at ${ viewport.width }px`, async ( {
+		browser,
+	} ) => {
+		const { context, page } = await visit( browser, {
+			url: made.levels.link,
+			css: LEVELS_CSS,
+			more: { viewport },
+		} );
+		const levels = [ '.rv149-one', '.rv149-two', '.rv149-three' ];
+		await expect
+			.poll( async () => ( await states( page, levels[ 0 ] ) )[ 0 ].is )
+			.toBe( 'held' );
+		for ( const level of levels ) {
+			expect( await drawn( page, level ) ).toEqual( {
+				strength: 0.9,
+				down: 24,
+			} );
+		}
+
+		// The least it is drawn at, and the most it is low, at any time of a slow scroll.
+		await page.evaluate( ( name ) => {
+			window.least = { strength: 1, down: 0 };
+			const look = () => {
+				let strength = 1;
+				let down = 0;
+				for (
+					let at = document.querySelector( name );
+					at;
+					at = at.parentElement
+				) {
+					const { opacity, translate } =
+						window.getComputedStyle( at );
+					strength *= opacity;
+					down +=
+						Number.parseFloat( translate.split( ' ' )[ 1 ] ) || 0;
+				}
+				window.least.strength = Math.min(
+					window.least.strength,
+					strength
+				);
+				window.least.down = Math.max( window.least.down, down );
+				window.requestAnimationFrame( look );
+			};
+			look();
+		}, levels[ 2 ] );
+		await bringUp( page, levels[ 0 ], 0 );
+		await scrollSlowly( page, viewport.height );
+		await expect
+			.poll( () => states( page, levels.join() ) )
+			.toEqual( [ SHOWN, SHOWN, SHOWN ] );
+		const least = await page.evaluate( () => window.least );
+		expect( least.strength ).toBeCloseTo( 0.9, 5 );
+		expect( least.down ).toBeCloseTo( 24, 5 );
+		await context.close();
+	} );
+
+	test( `FR-053b: a card far down a tall section that reveals has a movement of its own, once the section's is over, at ${ viewport.width }px`, async ( {
+		browser,
+	} ) => {
+		const { context, page } = await visit( browser, {
+			url: made.levels.link,
+			css: LEVELS_CSS,
+			more: { viewport },
+		} );
+		const far = async () => ( await states( page, '.rv149-far' ) )[ 0 ];
+		await expect
+			.poll( async () => ( await states( page, '.rv149-section' ) )[ 0 ] )
+			.toEqual( HELD );
+		expect( await far() ).toEqual( SHOWN );
+		await bringUp( page, '.rv149-section', 0.5 );
+		await expect.poll( far ).toEqual( HELD );
+		expect( ( await states( page, '.rv149-section' ) )[ 0 ] ).toEqual(
+			SHOWN
+		);
+		await bringUp( page, '.rv149-far', 0.5 );
+		await expect.poll( far ).toEqual( SHOWN );
+		await context.close();
+	} );
+
+	test( `FR-053c: a visitor who scrolls down sees each of six cards move, at ${ viewport.width }px`, async ( {
+		browser,
+	} ) => {
+		const { context, page } = await visit( browser, {
+			url: made.levels.link,
+			css: LEVELS_CSS,
+			more: { viewport },
+		} );
+		const cards = '.rv149-cards > .rv149-card';
+		await expect
+			.poll( () => states( page, cards ) )
+			.toEqual( Array( 6 ).fill( HELD ) );
+		await page.locator( cards ).evaluateAll( ( all ) => {
+			window.seen = new Set();
+			const look = () => {
+				all.forEach( ( one, index ) => {
+					const { top, bottom } = one.getBoundingClientRect();
+					const { progress } =
+						one.getAnimations()[ 0 ]?.effect.getComputedTiming() ??
+						{};
+					// On its way, with 40px of it in the window.
+					if (
+						progress > 0 &&
+						progress < 1 &&
+						top < window.innerHeight - 40 &&
+						bottom > 40
+					) {
+						window.seen.add( index );
+					}
+				} );
+				window.requestAnimationFrame( look );
+			};
+			look();
+		} );
+		await bringUp( page, cards, 0 );
+		// The last of them is then well up: two rows, or six cards under each other.
+		await scrollSlowly( page, viewport === PHONE ? 6 * 320 : 800 );
+		expect(
+			await page.evaluate( () => [ ...window.seen ].sort() )
+		).toEqual( [ 0, 1, 2, 3, 4, 5 ] );
+		await expect
+			.poll( () => states( page, cards ) )
+			.toEqual( Array( 6 ).fill( SHOWN ) );
+		await context.close();
+	} );
+
+	test( `FR-053b, FR-052a: as the page opens only the outer of blocks in blocks moves, and one further down reveals on scroll, at ${ viewport.width }px`, async ( {
+		browser,
+	} ) => {
+		const levels = [
+			'.rv149-open-one',
+			'.rv149-open-two',
+			'.rv149-open-three',
+		];
+		const options = { url: made.nested.link, more: { viewport } };
+		const alone = await visit( browser, options, withoutScript );
+		await alone.page.evaluate( () =>
+			document.getAnimations().forEach( ( movement ) => {
+				movement.pause();
+				movement.currentTime = 0;
+			} )
+		);
+		for ( const level of levels ) {
+			expect( await drawn( alone.page, level ) ).toEqual( {
+				strength: 0.9,
+				down: 24,
+			} );
+		}
+		await alone.context.close();
+
+		const { context, page } = await visit( browser, options, ( opened ) =>
+			opened.addInitScript( () => {
+				window.began = [];
+				document.addEventListener( 'animationstart', ( { target } ) =>
+					window.began.push( target.className.split( ' ' )[ 1 ] )
+				);
+			} )
+		);
+		await expect
+			.poll( () => states( page, '.rv149-open-far' ) )
+			.toEqual( [ HELD ] );
+		await expect(
+			page.locator( '[data-corex-reveal~="open"]' )
+		).toHaveCount( 0 );
+		expect( await states( page, levels.join() ) ).toEqual( [
+			SHOWN,
+			SHOWN,
+			SHOWN,
+		] );
+		await page.waitForTimeout( 250 );
+		expect( await page.evaluate( () => window.began ) ).toEqual( [
+			'rv149-open-one',
+		] );
+		await bringUp( page, '.rv149-open-far', 0.5 );
+		await expect
+			.poll( () => states( page, '.rv149-open-far' ) )
+			.toEqual( [ SHOWN ] );
+		await context.close();
+	} );
+}
+
+test( 'FR-053c: one row of cards moves as it did: 80ms apart, from the sixth on together', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.levels.link,
+		css: `${ LEVELS_CSS } [data-corex-reveal] { --corex-reveal-duration: 2s; }`,
+	} );
+	const row = '.rv149-line > .rv149-card';
+	await expect
+		.poll( () => states( page, row ) )
+		.toEqual( Array( 8 ).fill( HELD ) );
+	await bringUp( page, row, 0.3 );
+	await expect
+		.poll( () => delaysOf( page, row ) )
+		.toEqual( [ 0, 80, 160, 240, 320, 400, 400, 400 ] );
+	await context.close();
+} );
+
+test( 'FR-053a, FR-053b: the focus in an inner block shows it and what it is in, for good', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.levels.link,
+		css: LEVELS_CSS,
+	} );
+	await expect
+		.poll( async () => ( await states( page, '.rv149-one' ) )[ 0 ].is )
+		.toBe( 'held' );
+	await page
+		.locator( '.rv149-two > p a' )
+		.evaluate( ( link ) => link.focus( { preventScroll: true } ) );
+	// The innermost is not around it, and is still ahead.
+	const are = [ SHOWN, SHOWN, HELD ];
+	const levels = '.rv149-one, .rv149-two, .rv149-three';
+	expect( await states( page, levels ) ).toEqual( are );
+	await page.waitForTimeout( 250 );
+	expect( await states( page, levels ) ).toEqual( are );
+	await context.close();
+} );
+
+for ( const viewport of [ DESKTOP, PHONE ] ) {
 	test( `FR-085: a client theme's tokens are the ones a movement uses, at ${ viewport.width }px`, async ( {
 		browser,
 		baseURL,
@@ -970,23 +1304,23 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 		await expect
 			.poll( async () => ( await states( page, inner ) )[ 0 ] )
 			.toEqual( { is: 'held', opacity: 0, translate: '0px 60px' } );
+		// All at once, so they come up together.
+		await bringUp( page, '.rv149-turns', 1 );
+		await expect
+			.poll( async () => ( await delaysOf( page, inner ) ).slice( 0, 4 ) )
+			.toEqual( [ 0, 300, 500, 500 ] );
 		expect(
-			await page.locator( inner ).evaluateAll( ( all ) =>
-				all.slice( 0, 4 ).map( ( one ) => {
-					const { delay, duration, easing } = one
+			await page
+				.locator( inner )
+				.first()
+				.evaluate( ( one ) => {
+					const { duration, easing } = one
 						.getAnimations()[ 0 ]
 						.effect.getTiming();
 
-					return { delay, duration, easing };
+					return { duration, easing };
 				} )
-			)
-		).toEqual(
-			[ 0, 300, 500, 500 ].map( ( delay ) => ( {
-				delay,
-				duration: 2000,
-				easing: 'linear',
-			} ) )
-		);
+		).toEqual( { duration: 2000, easing: 'linear' } );
 
 		// Half of the window, and not 15% of it.
 		await bringUp( page, '.rv149-tall', 0.4 );

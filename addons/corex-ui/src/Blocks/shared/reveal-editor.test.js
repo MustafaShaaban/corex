@@ -42,10 +42,11 @@ jest.mock(
 				) ) }
 			</select>
 		),
-		ToggleControl: ( { label, checked, onChange } ) => (
+		ToggleControl: ( { label, help, checked, onChange } ) => (
 			<input
 				type="checkbox"
 				aria-label={ label }
+				title={ help }
 				checked={ checked }
 				onChange={ ( event ) => onChange( event.target.checked ) }
 			/>
@@ -108,10 +109,17 @@ const press = ( label ) =>
 beforeAll( () => {
 	window.IS_REACT_ACT_ENVIRONMENT = true;
 	window.corexRevealBlocks = {
-		all: [ 'core/group', 'core/image', 'corex/modal', 'acme/card' ],
+		all: [
+			'core/group',
+			'core/cover',
+			'core/image',
+			'corex/modal',
+			'acme/card',
+		],
 		closed: [ 'corex/carousel', 'corex/modal' ],
 		withoutTurns: [ 'corex/carousel', 'corex/modal' ],
 		pictures: [ 'core/image' ],
+		withPicture: [ 'core/cover' ],
 	};
 	require( './reveal-editor.js' );
 } );
@@ -162,6 +170,22 @@ describe( 'FR-050, FR-052a: the panel', () => {
 		).toEqual( [ 'None', 'Fade', 'Fade and rise' ] );
 		expect( labels() ).toEqual( [] );
 	} );
+
+	test.each( [
+		[ 'core/group', false ],
+		[ 'core/cover', true ],
+	] )(
+		'the line on a picture that stays still: %s, %s',
+		( name, isThere ) => {
+			draw( { effect: 'rise' }, { name } );
+			const help = page
+				.querySelector( '[aria-label="Also when the page opens"]' )
+				.getAttribute( 'title' );
+
+			expect( help ).toContain( 'A block already on screen' );
+			expect( help.includes( 'picture' ) ).toBe( isThere );
+		}
+	);
 
 	test( 'with a movement it offers the other two, both off', () => {
 		draw( { effect: 'rise' } );

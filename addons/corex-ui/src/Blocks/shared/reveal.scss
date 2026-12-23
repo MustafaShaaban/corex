@@ -54,6 +54,12 @@
 		--corex-reveal-opening: corex-reveal;
 	}
 
+	// One level at a time (FR-053b): in a block that moves as the page opens, no
+	// other does.
+	[data-corex-reveal~="open"] [data-corex-reveal~="open"] {
+		--corex-reveal-opening: none;
+	}
+
 	// The block; of one with a picture, its words; and of one whose inner blocks
 	// come one after another, each of them.
 	[data-corex-reveal~="open"]:not([data-corex-reveal~="inner"]):not(.wp-block-cover, .wp-block-media-text, .corex-hero),

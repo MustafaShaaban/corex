@@ -17,7 +17,8 @@ import { useSelect } from '@wordpress/data';
 import { addFilter } from '@wordpress/hooks';
 import { __ } from '@wordpress/i18n';
 
-const { all, closed, withoutTurns, pictures } = window.corexRevealBlocks;
+const { all, closed, withoutTurns, pictures, withPicture } =
+	window.corexRevealBlocks;
 
 /**
  * Gives a block the attribute. WordPress asks for each older form of a block too, so one of those keeps its setting as it is
@@ -113,10 +114,17 @@ function RevealPanel( { name, clientId, attributes, setAttributes } ) {
 					<ToggleControl
 						__nextHasNoMarginBottom
 						label={ __( 'Also when the page opens', 'corex' ) }
-						help={ __(
-							'A block already on screen when the page opens moves in too. A picture behind or beside its words stays still.',
-							'corex'
-						) }
+						help={
+							withPicture.includes( name )
+								? __(
+										'A block already on screen when the page opens moves in too. A picture behind or beside its words stays still.',
+										'corex'
+									)
+								: __(
+										'A block already on screen when the page opens moves in too.',
+										'corex'
+									)
+						}
 						checked={ !! open }
 						onChange={ ( isOn ) => set( { open: isOn } ) }
 					/>
