@@ -1,0 +1,44 @@
+// A carousel's row, on the page (`style.scss`) and in the canvas
+// (`editor.scss`).
+
+// The gap between two slides.
+$gap: var(--wp--preset--spacing--30);
+
+// How many slides the carousel shows at once, set by its class.
+$per: var(--corex-carousel-per, 1);
+
+// How wide a slide is.
+$slide: calc((100% + #{$gap}) / #{$per} - #{$gap});
+
+// What scrolls.
+@mixin scroller {
+	overflow-x: auto;
+	overflow-y: hidden;
+	scroll-snap-type: x mandatory;
+	scroll-behavior: smooth;
+	scrollbar-width: thin;
+
+	@media (prefers-reduced-motion: reduce) {
+
+		scroll-behavior: auto;
+	}
+}
+
+// What a slide does with its content.
+@mixin slide {
+	min-inline-size: 0;
+	scroll-snap-align: start;
+
+	// A long word or address wraps, as it does in the editor.
+	overflow-wrap: break-word;
+
+	// The first and the last block sit flush with the slide, as its text did
+	// before a slide held blocks.
+	> :first-child {
+		margin-block-start: 0;
+	}
+
+	> :last-child {
+		margin-block-end: 0;
+	}
+}

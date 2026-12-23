@@ -135,10 +135,12 @@ An `in-place` block keeps a `parity.json` beside its `block.json`:
 - `attributes`: what the block is drawn with, every field filled, so the editor's placeholders
   and the page's optional parts are all drawn.
 - `innerBlocks` (optional): the child blocks, each `name`, `attributes`, `innerHTML` for a
-  static block, and its own `innerBlocks`. The element that holds them is compared; what they
+  static block, its own `innerBlocks`, and `innerContent` where it saves an element around them
+  (`null` stands for each). The element that holds them is compared; what they
   draw is compared through their own fixtures. The page's side draws them as real blocks and
   wraps what each one drew in an element marked `data-corex-parity-child`, which the tree leaves
-  out with what it holds; the editor's stand-ins draw the holder empty. So the holder (the
+  out with what it holds; the editor's stand-ins draw the holder empty, and only `getBlocks`
+  answers with them. So the holder (the
   accordion's root, a tab's panel) is in the tree on both sides, and a child's elements are in
   neither, even when they carry the parent's prefix. A child that drew nothing gets no mark. A
   marked child whose parent element carries no class of the block fails (a child printed outside
@@ -156,6 +158,8 @@ An `in-place` block keeps a `parity.json` beside its `block.json`:
 - `tree`: the expected tree. Each element that carries a class of the block, with its `tag`, its
   block `classes` and its `children`; an element with no class of the block is transparent and
   its children take its place.
+- `also` (optional): more fixtures of the same block, for one that draws another tree by what it holds.
+  Each names its `case` and says only what differs from the fixture around it.
 
 An element the editor needs and the page does not (a link field, a remove button) carries
 `data-corex-editor-only` and no class of the block; it is skipped with what it holds.

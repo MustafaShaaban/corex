@@ -64,6 +64,9 @@ the drawing's: Analytics is الإحصاءات (the drawing had التحليلا
 `corex/projects`, the "Selected work" pattern). A record of the site is عنصر, since سجل is a log on CoreX's screens.
 A Query Loop is حلقة استعلام, as in WordPress's own Arabic.
 
+**Added 2026-12-23 (spec 149 slice 2).** `# Drafted 2026-12-23 (spec 149 slice 2)`: the empty carousel's question and
+its three choices, the notice about a second source, and the block's description, 6 strings.
+
 <details>
 <summary>The 825 originals, by the plug-in or add-on that asks for them</summary>
 

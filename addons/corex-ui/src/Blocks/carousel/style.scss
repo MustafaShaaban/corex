@@ -9,14 +9,16 @@
  */
 /* stylelint-enable @stylistic/max-line-length */
 
-// What a focus ring takes outside its element, from the focus tokens.
-$ring: calc(var(--wp--custom--focus--width) + var(--wp--custom--focus--offset));
+@use "row";
 
 .corex-carousel {
 	display: flex;
 	flex-direction: column;
 	gap: var(--wp--preset--spacing--20);
 }
+
+// What a focus ring takes outside its element, from the focus tokens.
+$ring: calc(var(--wp--custom--focus--width) + var(--wp--custom--focus--offset));
 
 // The row clips what reaches outside it, so it keeps room above and below for
 // the focus ring of what a slide holds (spec 136 slice 7). An equal negative
@@ -25,11 +27,8 @@ $ring: calc(var(--wp--custom--focus--width) + var(--wp--custom--focus--offset));
 	display: block;
 	margin-block: calc(-1 * #{$ring});
 	padding-block: #{$ring};
-	overflow-x: auto;
-	overflow-y: hidden;
-	scroll-snap-type: x mandatory;
-	scroll-behavior: smooth;
-	scrollbar-width: thin;
+
+	@include row.scroller;
 }
 
 // Inside the row's own box, so it is whole on every side, at the page's edge
@@ -41,54 +40,64 @@ $ring: calc(var(--wp--custom--focus--width) + var(--wp--custom--focus--offset));
 
 .corex-carousel__track {
 	display: flex;
-	gap: var(--wp--preset--spacing--30);
+	gap: row.$gap;
 	margin: 0;
 	padding: 0;
 	list-style: none;
 }
 
-/* Slides-per-view: each modifier sets the slide basis directly with the real
-   gap token, so one engine yields 1-up through 6-up with no local props. A
-   slide holds any blocks, a carousel among them, so a modifier reaches the
-   carousel's own slides only (spec 136, FR-036). `:where()` keeps the weight
-   these rules always had (0,2,0), so a site's own rule still beats them. */
+// Slides per view: the carousel says how many share the row, and its slides
+// take their width from it, so one engine yields 1-up through 6-up. A carousel
+// in a slide says its own number, so none reaches another's slides (spec 136,
+// FR-036).
+@for $per from 1 through 6 {
+
+	.corex-carousel--per-#{$per} {
+		--corex-carousel-per: #{$per};
+	}
+}
+
 .corex-carousel__slide {
 	flex: 0 0 100%;
+
+	@include row.slide;
+}
+
+// One slide in view keeps the weight of the rule above, one class, and more
+// keep the two they always had, so a site's own rule for a slide wins where it
+// did.
+// A carousel of one inside one of more may match here: its width is the same.
+:where(
+	.corex-carousel:not(.corex-carousel--per-1) > .corex-carousel__viewport,
+	.corex-carousel:not(.corex-carousel--per-1) .corex-carousel__row > *
+) > .corex-carousel__track > .corex-carousel__slide {
+	flex-basis: row.$slide;
+}
+
+// The row of a Query Loop's records or a Gallery's images stands inside the
+// loop or the gallery, among what else is in it (spec 149, FR-011). It takes
+// the whole line of a gallery, which lays its images out in columns.
+.corex-carousel__row {
+	flex: 0 0 100%;
+	grid-column: 1 / -1;
 	min-inline-size: 0;
-	scroll-snap-align: start;
-
-	// A long word or address wraps, as it does in the editor.
-	overflow-wrap: break-word;
-
-	// The first and the last block sit flush with the slide, as its text did
-	// before a slide held blocks.
-	> :first-child {
-		margin-block-start: 0;
-	}
-
-	> :last-child {
-		margin-block-end: 0;
-	}
+	max-inline-size: 100%;
 }
 
-:where(.corex-carousel--per-2 > .corex-carousel__viewport) > .corex-carousel__track > .corex-carousel__slide {
-	flex-basis: calc((100% - 1 * var(--wp--preset--spacing--30)) / 2);
+// The arrows stand as far under a gallery as under any row: it brings no space
+// of its own.
+.corex-carousel > .wp-block-gallery {
+	margin-block-end: 0;
 }
 
-:where(.corex-carousel--per-3 > .corex-carousel__viewport) > .corex-carousel__track > .corex-carousel__slide {
-	flex-basis: calc((100% - 2 * var(--wp--preset--spacing--30)) / 3);
+// An image fills its slide, whatever width the gallery's columns would give it,
+// and its height where the gallery crops its images to one.
+.wp-block-gallery > .corex-carousel__row .corex-carousel__slide > * {
+	min-inline-size: 100%;
 }
 
-:where(.corex-carousel--per-4 > .corex-carousel__viewport) > .corex-carousel__track > .corex-carousel__slide {
-	flex-basis: calc((100% - 3 * var(--wp--preset--spacing--30)) / 4);
-}
-
-:where(.corex-carousel--per-5 > .corex-carousel__viewport) > .corex-carousel__track > .corex-carousel__slide {
-	flex-basis: calc((100% - 4 * var(--wp--preset--spacing--30)) / 5);
-}
-
-:where(.corex-carousel--per-6 > .corex-carousel__viewport) > .corex-carousel__track > .corex-carousel__slide {
-	flex-basis: calc((100% - 5 * var(--wp--preset--spacing--30)) / 6);
+.wp-block-gallery.is-cropped > .corex-carousel__row .corex-carousel__slide > * {
+	block-size: 100%;
 }
 
 .corex-carousel__controls {
@@ -143,13 +152,6 @@ $ring: calc(var(--wp--custom--focus--width) + var(--wp--custom--focus--offset));
 .corex-carousel__dot:focus-visible {
 	outline: var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);
 	outline-offset: var(--wp--custom--focus--offset);
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-	.corex-carousel__viewport {
-		scroll-behavior: auto;
-	}
 }
 
 // A text colour chosen in the editor (spec 136, FR-008). Written on the

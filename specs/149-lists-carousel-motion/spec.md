@@ -352,7 +352,8 @@ left, keyboard only, with a screen reader.
   its own (#652: where WordPress's own block does the job, CoreX uses it).
 - **FR-013**: The visible and next slides MUST take WordPress's own loading decision; only slides beyond them MUST
   be forced lazy, and all keep their space (HOM-4 and HOM-8 sit below the first screen, and the site's FR-037
-  wants them lazy).
+  wants them lazy). An image whose size neither its markup nor the library gives keeps WordPress's
+  decision, since a lazy one could not keep its space (#834).
 
 ### Carousel options (G-010, US-BLK-03, #724)
 

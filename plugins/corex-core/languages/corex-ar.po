@@ -9842,6 +9842,31 @@ msgstr "التسمية لقارئات الشاشة"
 msgid "Add slide"
 msgstr "إضافة شريحة"
 
+# Drafted 2026-12-23 (spec 149 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/carousel/index.js
+msgid "What goes in this carousel?"
+msgstr "ماذا يعرض هذا العارض؟"
+
+# Drafted 2026-12-23 (spec 149 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/carousel/index.js
+msgid "This carousel holds more than one source of slides. Visitors see only the first: delete the others."
+msgstr "في هذا العارض أكثر من مصدر للشرائح. يرى الزوار الأول فقط: احذف المصادر الأخرى."
+
+# Drafted 2026-12-23 (spec 149 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/carousel/sources.js
+msgid "My own slides"
+msgstr "شرائح أكتبها"
+
+# Drafted 2026-12-23 (spec 149 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/carousel/sources.js
+msgid "Posts from the site"
+msgstr "محتوى من الموقع"
+
+# Drafted 2026-12-23 (spec 149 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/carousel/sources.js
+msgid "Pictures"
+msgstr "صور"
+
 #: addons/corex-ui/src/Blocks/cta/index.js
 #: plugins/corex-blocks/src/blocks/newsletter-signup/index.js
 #: plugins/corex-forms/src/Block/blocks/flowBlockEditor.js
@@ -15073,11 +15098,11 @@ msgctxt "block title"
 msgid "Corex Carousel"
 msgstr "عارض شرائح Corex"
 
-# Drafted 2026-12-22 (spec 136 slice 7); native review owed, see specs/121-tokens-and-type/arabic-review.md
+# Drafted 2026-12-23 (spec 149 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/carousel/block.json
 msgctxt "block description"
-msgid "A row of slides that each hold any blocks, one to six in view, moved by swipe, keyboard, arrows and dots. Every slide stays in reach without JavaScript."
-msgstr "صف من الشرائح تحتوي كلٌّ منها على أي مكوّنات، تُعرض منها شريحة واحدة إلى ست شرائح، وتتحرك بالسحب ولوحة المفاتيح والأسهم والنقاط. تبقى كل شريحة في المتناول دون JavaScript."
+msgid "A row of your own slides, of posts from the site or of pictures, one to six in view, moved by swipe, keyboard, arrows and dots. Every slide stays in reach without JavaScript."
+msgstr "صف من شرائح تكتبها، أو من محتوى الموقع، أو من الصور، تُعرض منها شريحة واحدة إلى ست شرائح، وتتحرك بالسحب ولوحة المفاتيح والأسهم والنقاط. تبقى كل شريحة في المتناول دون JavaScript."
 
 #: addons/corex-ui/src/Blocks/copyright/block.json
 msgctxt "block title"
@@ -23902,6 +23927,7 @@ msgid "featured"
 msgstr "مميّز"
 
 # Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/carousel/sources.js
 #: plugins/corex-blocks/src/editor/chosen-records/index.js
 msgid "Nothing to show yet."
 msgstr "لا يوجد ما يُعرض بعد."
