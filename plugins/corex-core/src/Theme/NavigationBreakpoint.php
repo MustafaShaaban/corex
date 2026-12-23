@@ -29,22 +29,28 @@ final class NavigationBreakpoint
     /** Where WordPress folds the Navigation block (`wp-includes/blocks/navigation/style.css`). */
     public const FLOOR = '600px';
 
-    public function width(mixed $token): string
+    /**
+     * The width of the first token that is one: a block with a breakpoint of its own gives its token first,
+     * then the menu's (spec 136, FR-034a).
+     */
+    public function width(mixed ...$tokens): string
     {
-        if (! is_string($token) || preg_match('/^(\d+(?:\.\d+)?)px$/D', $token, $match) !== 1) {
-            return self::DEFAULT;
+        foreach ($tokens as $token) {
+            if (! is_string($token) || preg_match('/^(\d+(?:\.\d+)?)px$/D', $token, $match) !== 1) {
+                continue;
+            }
+
+            $number = (float) $match[1];
+
+            // Four hundred digits are still digits, and a float makes them INF, which is no width.
+            if (is_finite($number)) {
+                $number = max($number, (float) self::FLOOR);
+
+                return rtrim(rtrim(sprintf('%.4F', $number), '0'), '.') . 'px';
+            }
         }
 
-        $number = (float) $match[1];
-
-        // Four hundred digits are still digits, and a float makes them INF, which is no width.
-        if (! is_finite($number)) {
-            return self::DEFAULT;
-        }
-
-        $number = max($number, (float) self::FLOOR);
-
-        return rtrim(rtrim(sprintf('%.4F', $number), '0'), '.') . 'px';
+        return self::DEFAULT;
     }
 
     public function isDefault(string $width): bool

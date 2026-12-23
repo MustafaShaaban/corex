@@ -25485,3 +25485,20 @@ owner's delegation of routine choices. It draws nothing new.
 
 *Not chosen.* Loading the records in CoreX's own query: two ways to choose records, and the picker, offsets and inherited queries built
 again. Leaving a gallery's images to its own columns: an image would not be one slide.
+
+## #836 -- Tabs take the room they will have before their script runs
+
+**Date:** 2026-12-23. **Spec:** 136, FR-034a. Closes gap G-077. The owner asked for it: before the script, only the tab that opens
+first takes room and the row of tabs keeps its own; with scripts off every panel still shows.
+
+- **A style sheet does it, on the markup as it is** (FR-047): the titles stand as the row of tabs, or as the accordion's rows on a phone, and only
+  the panel that will open is shown. It loads only where tabs that hold blocks are drawn on a page, never in the editor.
+- **Every rule that hides is an animation that ends after five seconds.** So a script that is blocked, fails or never comes loses no panel,
+  and a browser that does not know what the sheet uses shows the page as before.
+- **One line of inline script marks the tab the address names.** Chromium finds `:target` only after the deferred scripts have run, so a
+  sheet cannot know it. Where a content policy refuses the line, only such an address can still move the page.
+- **The breakpoint has one reading:** `NavigationBreakpoint::width()` takes the tabs' token, then the menu's, as the script does.
+- **The titles do not look like buttons that do nothing:** no chevron and no pointer before the script.
+
+*Not chosen.* New markup from PHP: it breaks FR-047, and a panel hidden in the markup stays hidden where the script fails. Hiding by an inline script: a
+content policy that refuses it would leave the jump for every tab, not only for those the address names.

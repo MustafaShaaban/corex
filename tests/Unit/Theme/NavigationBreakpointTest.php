@@ -60,3 +60,14 @@ it('says whether a width is the default the stylesheet is written with', functio
         ->and($breakpoint->isDefault($breakpoint->width('782.0px')))->toBeTrue()
         ->and($breakpoint->isDefault('1024px'))->toBeFalse();
 });
+
+it('takes the first token that is a width, as tabs read their own before the menu\'s (spec 136, FR-034a)', function (array $tokens, string $width) {
+    expect((new NavigationBreakpoint())->width(...$tokens))->toBe($width);
+})->with([
+    'the first' => [['640px', '1024px'], '640px'],
+    'the first at the default' => [['782px', '1024px'], '782px'],
+    'the first below the floor' => [['320px', '1024px'], '600px'],
+    'the second, the first not set' => [[['custom' => []], '1024px'], '1024px'],
+    'the second, the first not a width' => [['64em', '900px'], '900px'],
+    'neither' => [['wide', null], '782px'],
+]);

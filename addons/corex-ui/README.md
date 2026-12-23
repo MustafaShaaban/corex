@@ -65,6 +65,15 @@ on closed items only hides it with the item's `open` attribute:
 
 A hidden picture that has a description takes those words out of the question's name while the item is open.
 
+### Tabs before their script
+
+Until the view script runs, only the tab it will open takes room, under its row of labels, or among the accordion's rows below the
+breakpoint, so the page does not move when the script arrives (spec 136, FR-034a). `src/Blocks/tabs/waiting.scss`, built as
+`view.css`, does it, and `TabsWaiting` loads it only where tabs that hold blocks are drawn, at the theme's own breakpoint. One line of
+inline script marks the tab the address names. After five seconds without the view script every panel is back under its title.
+It draws the row from the theme's tokens: a theme that gives `corex-tabs__label` another height in CSS will see the
+page move by the difference.
+
 ### Tabs on a phone
 
 Below the breakpoint, tabs whose "On a phone" is **Tabs** (`phone`, `accordion` by default) stay a tab

@@ -437,6 +437,10 @@ network log shows no request for the video; the LCP entry is the poster.
   WordPress has it for anchors (amended 2026-12-14, DECISIONS #748).
 - **FR-034**: The tabs MUST meet criteria 2 to 7 of User Story 5 with one view script loaded only where the block
   is, and MUST print every panel under its title when the script has not run.
+- **FR-034a**: Until that script runs, on a page whose scripts are on, only the tab it will open (FR-034, FR-045) MUST take
+  room, and the row of tabs or the accordion's rows MUST have the room they will have, so that nothing below moves when it
+  arrives. If it never does, every panel MUST be back under its title after some seconds; with scripts off, on paper, in
+  the editor and in a browser that lacks what this uses, every panel MUST show as before. (Added 2026-12-23, gap G-077.)
 - **FR-035**: The tabs MUST offer "Advance by itself" as criterion 9 says. The seconds have a floor of 4.
 - **FR-036**: `corex/carousel` MUST hold `corex/slide` blocks, each holding any blocks. Its options, its view
   script and its controls stay as they are.

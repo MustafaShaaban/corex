@@ -19,7 +19,7 @@
     "docs-app/ (recorded in docs-and-brand.json)",
     "tests/ (recorded as fixtures)"
   ],
-  "count": 1645,
+  "count": 1684,
   "consumers": [
     {
       "path": "addons/corex-assistant/assets/assistant-admin.css",
@@ -5248,6 +5248,396 @@
       "owner": "ui-addon",
       "surface": "front-end",
       "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "spacing.40"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 167: --corex-wait-line: var(--corex-band-ring, var(--wp--preset--color--accent));",
+      "property": "--corex-band-ring",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/assets/section-bands.css"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 205: --corex-wait-most: var(--corex-tabs-phone-label-max, var(--wp--custom--tabs--phone-label-max, 75cqi));",
+      "property": "--corex-tabs-phone-label-max",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/tabs/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 65: margin: var(--corex-wait-above) 0 0;",
+      "property": "--corex-wait-above",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/tabs/waiting.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 48: overflow: var(--corex-wait-clip);",
+      "property": "--corex-wait-clip",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/tabs/waiting.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 46: grid-template-columns: repeat(40, var(--corex-wait-column)) minmax(0, 1fr);",
+      "property": "--corex-wait-column",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/tabs/waiting.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 70: font-family: var(--corex-wait-face, var(--wp--preset--font-family--heading));",
+      "property": "--corex-wait-face",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/tabs/waiting.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 104: background-color: var(--corex-wait-ground);",
+      "property": "--corex-wait-ground",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/tabs/waiting.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 86: color: var(--corex-wait-ink);",
+      "property": "--corex-wait-ink",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/tabs/waiting.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 225, 253: --corex-wait-title: var(--corex-wait-label); | --corex-wait-title: var(--corex-wait-label), var(--corex-wait-mark);",
+      "property": "--corex-wait-label",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/tabs/waiting.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 85: border-block-end: $line solid var(--corex-wait-line);",
+      "property": "--corex-wait-line",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/tabs/waiting.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 253: --corex-wait-title: var(--corex-wait-label), var(--corex-wait-mark);",
+      "property": "--corex-wait-mark",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/tabs/waiting.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 63: max-inline-size: var(--corex-wait-most);",
+      "property": "--corex-wait-most",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/tabs/waiting.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 239: animation-name: var(--corex-wait-panel);",
+      "property": "--corex-wait-panel",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/tabs/waiting.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 221: animation: 1ms $wait backwards var(--corex-wait-root); // corex-token-allow: nothing moves, it only waits",
+      "property": "--corex-wait-root",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/tabs/waiting.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 228: animation-name: var(--corex-wait-section);",
+      "property": "--corex-wait-section",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/tabs/waiting.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 254: --corex-wait-panel: var(--corex-wait-shown);",
+      "property": "--corex-wait-shown",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/tabs/waiting.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 77: color: var(--corex-wait-soft);",
+      "property": "--corex-wait-soft",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/tabs/waiting.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 232: animation-name: var(--corex-wait-title);",
+      "property": "--corex-wait-title",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/tabs/waiting.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 93: inline-size: var(--corex-wait-width);",
+      "property": "--corex-wait-width",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/tabs/waiting.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 76: white-space: var(--corex-wait-wrap);",
+      "property": "--corex-wait-wrap",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/tabs/waiting.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 24: $hairline: var(--wp--custom--border--width--thin, 1px); // corex-token-allow: fallback only",
+      "property": "--wp--custom--border--width--thin",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "border.width.thin"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 64: min-block-size: var(--wp--custom--control--height, 3rem); /* corex-token-allow: fallback only */",
+      "property": "--wp--custom--control--height",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "control.height"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 179: overflow-clip-margin: var(--wp--custom--focus--offset, 2px); // corex-token-allow: fallback only",
+      "property": "--wp--custom--focus--offset",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "focus.offset"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 105: border-radius: var(--wp--custom--radius--md);",
+      "property": "--wp--custom--radius--md",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "radius.md"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 205: --corex-wait-most: var(--corex-tabs-phone-label-max, var(--wp--custom--tabs--phone-label-max, 75cqi));",
+      "property": "--wp--custom--tabs--phone-label-max",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "tabs.phoneLabelMax"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 167: --corex-wait-line: var(--corex-band-ring, var(--wp--preset--color--accent));",
+      "property": "--wp--preset--color--accent",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "color.accent"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 97: box-shadow: 0 calc(-1 * #{$hairline}) 0 var(--wp--preset--color--surface-strong, var(--wp--preset--color--border));",
+      "property": "--wp--preset--color--border",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "color.border"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 165: --corex-wait-ink: var(--wp--preset--color--ink);",
+      "property": "--wp--preset--color--ink",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "color.ink"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 166: --corex-wait-soft: var(--wp--preset--color--ink-soft);",
+      "property": "--wp--preset--color--ink-soft",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "color.ink-soft"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 164: --corex-wait-ground: var(--wp--preset--color--surface);",
+      "property": "--wp--preset--color--surface",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "color.surface"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 97: box-shadow: 0 calc(-1 * #{$hairline}) 0 var(--wp--preset--color--surface-strong, var(--wp--preset--color--border));",
+      "property": "--wp--preset--color--surface-strong",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "color.surface-strong"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 147: --corex-wait-face: var(--wp--preset--font-family--arabic);",
+      "property": "--wp--preset--font-family--arabic",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "font-family.arabic"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 70: font-family: var(--corex-wait-face, var(--wp--preset--font-family--heading));",
+      "property": "--wp--preset--font-family--heading",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "font-family.heading"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 71: font-size: var(--wp--preset--font-size--base);",
+      "property": "--wp--preset--font-size--base",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "font-size.base"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 127: font-size: var(--wp--preset--font-size--sm);",
+      "property": "--wp--preset--font-size--sm",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "font-size.sm"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 106: box-shadow: var(--wp--preset--shadow--sm);",
+      "property": "--wp--preset--shadow--sm",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "shadow.sm"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 118, 214: padding-inline-end: calc(var(--wp--preset--spacing--30) + var(--wp--preset--spacing--20) + 1.25em); /* corex-token-allow: the chevron's size */ | --corex-wait-above: var(--wp--preset--spacing--20);",
+      "property": "--wp--preset--spacing--20",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "spacing.20"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 117, 118, 126, 126: padding: var(--wp--preset--spacing--30); | padding-inline-end: calc(var(--wp--preset--spacing--30) + var(--wp--preset--spacing--20) + 1.25em); /* corex-token-allow: the chevron's size */ | padding: 0 var(--wp--preset--spacing--30) var(--wp--preset--spacing--30);",
+      "property": "--wp--preset--spacing--30",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "spacing.30"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 94: padding: var(--wp--preset--spacing--40) 0 0;",
+      "property": "--wp--preset--spacing--40",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
       "resolution": "valid",
       "target_definition": "spacing.40"
     },

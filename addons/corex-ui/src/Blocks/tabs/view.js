@@ -31,6 +31,8 @@
 import { strokeIcon } from '../shared/stroke-icon';
 import { advance } from './advance';
 import { phoneLine } from './phone';
+// Built as `view.css`, for the time before this script runs (FR-034a): `TabsWaiting` loads it.
+import './waiting.scss';
 
 ( function () {
 	const BREAKPOINT_TOKENS = [

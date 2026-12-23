@@ -448,6 +448,16 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   hover about to open one is cancelled, the focus stays where it is, and the panel opens again only when the mouse leaves
   and comes back. A panel opened by a click closes the same way, as in Safari, where a click gives a button no focus. The
   phone menu is unchanged.
+- **A page with tabs no longer jumps when their script arrives** (gap G-077, spec 136, US-BLK-01; FR-034a; DECISIONS
+  #836). Until the script
+  ran, every panel took room, so on a slow connection what stood below moved by up to a few screens (a layout shift of 0.2 to
+  0.8 on most test pages). Now only the tab that will open takes room, the one the address names included, under the row of tabs, or
+  among the accordion's rows on a phone, as they will stand: the shift is 0 (0.014 for tabs kept as
+  tabs on a phone, with a long label, inside a Stack). If the script never comes, every
+  panel is back under its title after five seconds. With scripts off, on paper and in the editor nothing changes, and the
+  tabs' markup is the same. A page with tabs that hold blocks carries 5.4 KB of style more (1.4 KB compressed) and one line of inline
+  script, which marks the tab the address names. Where a site's content policy refuses it, such an address may still move the page. Tabs in the old
+  shape load neither. In `corex-core`, `NavigationBreakpoint::width()` takes several tokens and reads the first that is a width.
 - **An Arabic sentence is drawn in one font.** IBM Plex Sans Arabic was limited to Arabic letters, on the site and in
   the admin, so a sentence's spaces, digits, full stops and Latin names came from a system font, a different one on
   each computer, and lines broke in other places. The whole sentence is now in IBM Plex Sans Arabic, and a page in
@@ -780,6 +790,14 @@ brought back (DECISIONS #793 and #794).
     - **Muva** and **Perego**: nothing changes. The first tab opens until an editor sets another, and without the setting
       the page prints the same markup. Tabs saved in the old shape offer it only after "Convert".
     - **Mizzey** is not on this line.
+  - **Tabs keep their room before their script (follow-up to spec 136 slice 6a, G-077).** No upgrade step, and no stored data
+    changes: tabs print the same markup.
+    - **Muva** runs no corex-ui block: nothing changes.
+    - **Perego** has `corex-ui` off on its live site, so nothing changes.
+    - **Mizzey** is not on this line.
+    - **Any other site** whose theme gives the tabs in the row another height with CSS of its own still sees the page move by
+      the difference when the script arrives. A strict content policy has to allow the one inline script, as for any other
+      WordPress prints.
   - **Spec 136 slice 11b (G-059).** No upgrade step, and no stored data changes.
     - **Muva** and **Perego**: nothing changes. "On a phone" starts at the accordion, where the page prints the same
       markup, and tabs saved in the old shape offer it only after "Convert". A site that wants tabs on a phone sets it on

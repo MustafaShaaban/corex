@@ -39,6 +39,11 @@
  * list that does not fit; and in the editor turning it on for one tab turns it off for the others, in one
  * undo step.
  *
+ * The room the tabs keep until their script arrives (FR-034a, gap G-077), on a page of its own, with the script
+ * held back, refused, or late, at 1280px and at 375px, in English and in Arabic: only the tab that opens takes room,
+ * and nothing on the page moves when the script comes; the tab an address names; every panel again when it never
+ * comes, and on paper; and no such rule on a page of old tabs.
+ *
  * The spec makes the pages and the drafts and removes them. ENVIRONMENT-GATED: needs the site at
  * COREX_BASE_URL.
  */
@@ -379,7 +384,51 @@ const OPENING = [
 	),
 ].join( '' );
 
+// Tabs as a visitor may meet them before the script: each kind, and a paragraph after it that must stay.
+const waitingTabs = (
+	name,
+	labels,
+	{ opens, ...attributes } = {},
+	panels = []
+) =>
+	block(
+		'corex/tabs',
+		{ className: `cx136-waits cx136-waits-${ name }`, ...attributes },
+		labels
+			.map( ( label, index ) =>
+				tab(
+					label,
+					`waits-${ name }-${ index + 1 }`,
+					panels[ index ] ??
+						paragraph(
+							`${ label }. `.repeat( 40 * ( index + 1 ) )
+						),
+					opens === index ? OPEN : {}
+				)
+			)
+			.join( '' )
+	) + paragraph( `After ${ name }.` );
+const WAITING = [
+	waitingTabs( 'three', [ 'Plan', 'Design', 'Build' ] ),
+	waitingTabs( 'arabic', PHONE_LABELS.arabic.slice( 0, 3 ) ),
+	waitingTabs( 'opens', [ 'Plan', 'Design', 'Build' ], { opens: 1 } ),
+	waitingTabs( 'long', [ 'Plan', LONG_LABEL, 'Build' ] ),
+	waitingTabs( 'moving', [ 'Plan', 'Design', 'Build' ], {
+		advance: true,
+		seconds: 60,
+	} ),
+	waitingTabs( 'phone', PHONE_LABELS.long, { phone: 'tabs' } ),
+	waitingTabs(
+		'many',
+		Array.from( { length: 24 }, ( _, index ) => `A tab ${ index + 1 }` )
+	),
+	waitingTabs( 'around', [ 'Outer', 'Holder' ], {}, [
+		waitingTabs( 'inside', [ 'Plan', LONG_LABEL ] ),
+	] ),
+].join( '' );
+
 const made = {
+	waiting: null,
 	opening: null,
 	page: null,
 	old: null,
@@ -439,6 +488,11 @@ test.beforeAll( async ( { browser } ) => {
 		status: 'publish',
 		content: OPENING,
 	} );
+	made.waiting = await create( 'pages', {
+		title: 'cx136-tabs-waiting',
+		status: 'publish',
+		content: WAITING,
+	} );
 	made.draft = await create( 'posts', {
 		title: 'cx136 old tabs in the editor',
 		status: 'draft',
@@ -460,6 +514,7 @@ test.afterAll( async ( { browser } ) => {
 		[ 'pages', made.advance ],
 		[ 'pages', made.kept ],
 		[ 'pages', made.opening ],
+		[ 'pages', made.waiting ],
 		[ 'posts', made.draft ],
 		[ 'posts', made.saved ],
 	] ) {
@@ -2532,6 +2587,216 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 		await context.close();
 	} );
 }
+
+/**
+ * The page of waiting tabs, before their script has arrived.
+ *
+ * @param {import('@playwright/test').Browser} browser            The browser.
+ * @param {Object}                             options
+ * @param {Object}                             [options.viewport] The window's size.
+ * @param {boolean}                            [options.arabic]   Whether the request is in Arabic.
+ * @param {string}                             [options.baseURL]  The site, for the locale cookie.
+ * @param {string}                             [options.hash]     What the address names.
+ * @param {boolean}                            [options.refused]  Whether the script never comes.
+ * @return {Promise<Object>} The context, the page, and `arrive`, which lets the script come and waits for it.
+ */
+async function visitWaiting(
+	browser,
+	{
+		viewport = DESKTOP,
+		arabic = false,
+		baseURL,
+		hash = '',
+		refused = false,
+	} = {}
+) {
+	const context = await browser.newContext( {
+		storageState: VISITOR,
+		viewport,
+		reducedMotion: 'no-preference',
+	} );
+	if ( arabic ) {
+		await context.addCookies( [
+			{ name: 'corex_e2e_locale', value: 'ar', url: baseURL },
+		] );
+	}
+	const page = await context.newPage();
+	await page.addInitScript( () => {
+		window.cx136Shift = 0;
+		new window.PerformanceObserver( ( list ) =>
+			list.getEntries().forEach( ( entry ) => {
+				window.cx136Shift += entry.value;
+			} )
+		).observe( { type: 'layout-shift', buffered: true } );
+	} );
+	let release;
+	const held = new Promise( ( resolve ) => {
+		release = resolve;
+	} );
+	await page.route( /\/tabs\/view\.js/, async ( route ) => {
+		if ( refused ) {
+			await route.abort();
+			return;
+		}
+		await held;
+		await route.continue();
+	} );
+	await page.goto( made.waiting.link + hash, { waitUntil: 'commit' } );
+	// The last paragraph is there, so everything above it is.
+	await expect(
+		page.getByText( 'After around.', { exact: true } )
+	).toBeVisible();
+	await page.evaluate( () => document.fonts.ready );
+
+	const arrive = async () => {
+		release();
+		await expect(
+			page.locator( '.cx136-waits:is(.is-tabs, .is-accordion)' )
+		).toHaveCount( 9 );
+	};
+
+	return { context, page, arrive };
+}
+
+/**
+ * @param {import('@playwright/test').Page} page The page of waiting tabs.
+ * @return {Promise<Object>} What a visitor sees of it: the panels shown, and where each paragraph after tabs stands.
+ */
+const roomOf = ( page ) =>
+	page.evaluate( () => {
+		const isShown = ( element ) => element.checkVisibility();
+		const top = ( element ) =>
+			Math.round( element.getBoundingClientRect().top + window.scrollY );
+
+		return {
+			panels: [
+				...document.querySelectorAll(
+					'.cx136-waits .corex-tabs__panel'
+				),
+			]
+				.filter( isShown )
+				.map( ( panel ) => `${ panel.id } ${ top( panel ) }` ),
+			after: [ ...document.querySelectorAll( '.cx136-waits + p' ) ]
+				.filter( isShown )
+				.map(
+					( element ) =>
+						`${ element.textContent } ${ top( element ) }`
+				),
+			isWider:
+				document.documentElement.scrollWidth >
+				document.documentElement.clientWidth,
+		};
+	} );
+
+for ( const viewport of [ DESKTOP, PHONE ] ) {
+	for ( const arabic of [ false, true ] ) {
+		const where = `at ${ viewport.width }px, ${
+			arabic ? 'Arabic' : 'English'
+		}`;
+
+		test( `FR-034a: before the script only the tab that opens takes room, and nothing moves when it arrives, ${ where }`, async ( {
+			browser,
+			baseURL,
+		} ) => {
+			const { context, page, arrive } = await visitWaiting( browser, {
+				viewport,
+				arabic,
+				baseURL,
+			} );
+			const waiting = await roomOf( page );
+
+			expect(
+				waiting.panels.map( ( panel ) => panel.split( ' ' )[ 0 ] )
+			).toEqual( [
+				'waits-three-1',
+				'waits-arabic-1',
+				'waits-opens-2',
+				'waits-long-1',
+				'waits-moving-1',
+				'waits-phone-1',
+				'waits-many-1',
+				'waits-around-1',
+				'waits-inside-1',
+			] );
+			expect( waiting.isWider ).toBe( false );
+			await arrive();
+			expect( await roomOf( page ) ).toEqual( waiting );
+			expect( await page.evaluate( () => window.cx136Shift ) ).toBe( 0 );
+			await context.close();
+		} );
+	}
+
+	test( `FR-034a: the tab the address names is the one that waits, one in another tab too, at ${ viewport.width }px`, async ( {
+		browser,
+	} ) => {
+		const { context, page, arrive } = await visitWaiting( browser, {
+			viewport,
+			hash: '#waits-inside-2',
+		} );
+		const named = await roomOf( page );
+
+		expect( named.panels.join() ).toContain( 'waits-inside-2' );
+		expect( named.panels.join() ).not.toContain( 'waits-inside-1' );
+		await arrive();
+		expect( await roomOf( page ) ).toEqual( named );
+		await context.close();
+
+		const over = await visitWaiting( browser, {
+			viewport,
+			hash: '#waits-opens-3',
+		} );
+		expect( ( await roomOf( over.page ) ).panels[ 2 ] ).toContain(
+			'waits-opens-3'
+		);
+		await over.context.close();
+	} );
+
+	test( `FR-034a: a script that never comes loses no panel: after some seconds each is under its title, at ${ viewport.width }px`, async ( {
+		browser,
+	} ) => {
+		const { context, page } = await visitWaiting( browser, {
+			viewport,
+			refused: true,
+		} );
+		const tabs = page.locator( '.cx136-waits-three' );
+
+		expect( await shownPanels( tabs ) ).toEqual( [ true, false, false ] );
+		await expect
+			.poll( () => shownPanels( tabs ), { timeout: 10_000 } )
+			.toEqual( [ true, true, true ] );
+		const tops = await tabs
+			.locator( '.corex-tabs__title, .corex-tabs__panel' )
+			.evaluateAll( ( all ) =>
+				all.map( ( element ) => element.getBoundingClientRect().top )
+			);
+		expect( tops ).toEqual( [ ...tops ].sort( ( a, b ) => a - b ) );
+		expect( new Set( tops ).size ).toBe( 6 );
+		await context.close();
+	} );
+}
+
+test( 'FR-034a: on paper every panel is there, the script come or not', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visitWaiting( browser );
+	await page.emulateMedia( { media: 'print' } );
+
+	await expect
+		.poll( () => shownPanels( page.locator( '.cx136-waits-three' ) ) )
+		.toEqual( [ true, true, true ] );
+	await context.close();
+} );
+
+test( 'FR-034a, FR-039: the rules are on a page with tabs that hold blocks, and not on one of old tabs', async ( {
+	browser,
+} ) => {
+	const rules = '#corex-tabs-waiting-css, #corex-tabs-waiting-inline-css';
+	const { context, page } = await visit( browser, { url: made.page.link } );
+	await expect( page.locator( rules ) ).toHaveCount( 1 );
+	await page.goto( made.old.link );
+	await expect( page.locator( rules ) ).toHaveCount( 0 );
+	await context.close();
+} );
 
 /**
  * Opens a draft in the editor and waits for its tabs.
