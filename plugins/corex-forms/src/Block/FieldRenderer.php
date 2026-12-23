@@ -146,7 +146,8 @@ final class FieldRenderer
      * `dir` is the correctness half, not a nicety. A phone number reads left-to-right in every
      * locale, so on an RTL page an unmarked `tel` input puts the `+` on the wrong end and visibly
      * reorders digit groups as the visitor types — the number they see is not the number they are
-     * entering. Same for a URL.
+     * entering. Same for a URL and an email (spec 138, FR-001). The form's stylesheet stands their
+     * text at the right of a right-to-left page, in line with the other fields.
      *
      * `inputmode` and `autocomplete` are the affordances a bare `type="tel"` does not get on
      * several mobile browsers: no numeric keypad, no autofill.
@@ -155,7 +156,7 @@ final class FieldRenderer
     {
         return match ($field->type) {
             'phone' => ' inputmode="tel" autocomplete="tel" dir="ltr"',
-            'email' => ' inputmode="email" autocomplete="email"',
+            'email' => ' inputmode="email" autocomplete="email" dir="ltr"',
             'url' => ' inputmode="url" dir="ltr"',
             'file' => $this->acceptAttribute($field),
             default => '',

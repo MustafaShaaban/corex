@@ -39,6 +39,16 @@ it('renders text-like inputs with the right type and accessible wiring', functio
     expect(renderField('x', ['type' => 'nonsense']))->toContain('type="text"');
 });
 
+it('FR-001 (spec 138): marks what is typed left to right in every language, and nothing else', function (string $type, bool $leftToRight) {
+    expect(str_contains(renderField('answer', ['type' => $type]), ' dir="ltr"'))->toBe($leftToRight);
+})->with([
+    'an email'       => ['email', true],
+    'a phone'        => ['phone', true],
+    'a web address'  => ['url', true],
+    'a line of text' => ['text', false],
+    'a long text'    => ['textarea', false],
+]);
+
 it('renders a textarea and a select with options', function () {
     expect(renderField('note', ['type' => 'textarea']))->toContain('<textarea');
 
