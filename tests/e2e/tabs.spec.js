@@ -2653,10 +2653,13 @@ async function visitWaiting(
 			page.locator( '[data-corex-tabs-named]' ).first()
 		).toBeAttached();
 	}
-	// The layout asks for the fonts, so it comes before the wait for them.
-	await page.evaluate( () => {
+	// The layout asks for the fonts, so it comes before the wait for them. What a font moved is only told
+	// with the next frame, so two frames pass before anything counts as the script's.
+	await page.evaluate( async () => {
 		document.body.getBoundingClientRect();
-		return document.fonts.ready.then( () => {} );
+		await document.fonts.ready;
+		await new Promise( window.requestAnimationFrame );
+		await new Promise( window.requestAnimationFrame );
 	} );
 
 	const arrive = async () => {
