@@ -9573,7 +9573,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.css",
-      "selector_or_context": "lines 12, 268, 380, 475: border: var(--corex-admin-border-width) solid var(--corex-admin-border);",
+      "selector_or_context": "lines 12, 273, 385, 480: border: var(--corex-admin-border-width) solid var(--corex-admin-border);",
       "property": "--corex-admin-border",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9583,7 +9583,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.css",
-      "selector_or_context": "lines 142, 225, 302, 314, 572, 633: border: var(--corex-admin-border-width) solid var(--corex-admin-border-soft); | border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);",
+      "selector_or_context": "lines 147, 230, 307, 319, 577, 638: border: var(--corex-admin-border-width) solid var(--corex-admin-border-soft); | border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);",
       "property": "--corex-admin-border-soft",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9593,7 +9593,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.css",
-      "selector_or_context": "lines 12, 142, 174, 225, 268, 302, 314, 380, 475, 572, 633: border: var(--corex-admin-border-width) solid var(--corex-admin-border); | border: var(--corex-admin-border-width) solid var(--corex-admin-border-soft); | box-shadow: inset 0 calc(-2 * var(--corex-admin-border-width)) 0 var(--corex-admin-chart);",
+      "selector_or_context": "lines 12, 147, 179, 230, 273, 307, 319, 385, 480, 577, 638: border: var(--corex-admin-border-width) solid var(--corex-admin-border); | border: var(--corex-admin-border-width) solid var(--corex-admin-border-soft); | box-shadow: inset 0 calc(-2 * var(--corex-admin-border-width)) 0 var(--corex-admin-chart);",
       "property": "--corex-admin-border-width",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9603,7 +9603,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.css",
-      "selector_or_context": "lines 155, 174, 319: border-color: var(--corex-admin-chart); | box-shadow: inset 0 calc(-2 * var(--corex-admin-border-width)) 0 var(--corex-admin-chart);",
+      "selector_or_context": "lines 160, 179, 324: border-color: var(--corex-admin-chart); | box-shadow: inset 0 calc(-2 * var(--corex-admin-border-width)) 0 var(--corex-admin-chart);",
       "property": "--corex-admin-chart",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9613,7 +9613,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.css",
-      "selector_or_context": "lines 277, 278: inline-size: var(--corex-admin-control-height); | block-size: var(--corex-admin-control-height);",
+      "selector_or_context": "lines 282, 283: inline-size: var(--corex-admin-control-height); | block-size: var(--corex-admin-control-height);",
       "property": "--corex-admin-control-height",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9633,7 +9633,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.css",
-      "selector_or_context": "lines 453: font-size: var(--corex-admin-font-md);",
+      "selector_or_context": "lines 458: font-size: var(--corex-admin-font-md);",
       "property": "--corex-admin-font-md",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9643,7 +9643,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.css",
-      "selector_or_context": "lines 166, 499: font-family: var(--corex-admin-font-mono);",
+      "selector_or_context": "lines 171, 504: font-family: var(--corex-admin-font-mono);",
       "property": "--corex-admin-font-mono",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9653,7 +9653,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.css",
-      "selector_or_context": "lines 51, 239, 442, 522: font-size: var(--corex-admin-font-sm);",
+      "selector_or_context": "lines 51, 244, 447, 527: font-size: var(--corex-admin-font-sm);",
       "property": "--corex-admin-font-sm",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9663,7 +9663,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.css",
-      "selector_or_context": "lines 167, 193, 500: font-size: var(--corex-admin-font-xs);",
+      "selector_or_context": "lines 172, 198, 505: font-size: var(--corex-admin-font-xs);",
       "property": "--corex-admin-font-xs",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9683,7 +9683,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.css",
-      "selector_or_context": "lines 501: letter-spacing: var(--corex-admin-letter-wide);",
+      "selector_or_context": "lines 506: letter-spacing: var(--corex-admin-letter-wide);",
       "property": "--corex-admin-letter-wide",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9693,7 +9693,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.css",
-      "selector_or_context": "lines 192: color: var(--corex-admin-link);",
+      "selector_or_context": "lines 197: color: var(--corex-admin-link);",
       "property": "--corex-admin-link",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9703,7 +9703,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.css",
-      "selector_or_context": "lines 280: border-radius: var(--corex-admin-radius-pill);",
+      "selector_or_context": "lines 285: border-radius: var(--corex-admin-radius-pill);",
       "property": "--corex-admin-radius-pill",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9713,7 +9713,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.css",
-      "selector_or_context": "lines 14, 143, 203, 269, 303, 315, 381, 474, 573, 607: border-radius: var(--corex-admin-radius-sm);",
+      "selector_or_context": "lines 14, 148, 208, 274, 308, 320, 386, 479, 578, 612: border-radius: var(--corex-admin-radius-sm);",
       "property": "--corex-admin-radius-sm",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9723,7 +9723,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.css",
-      "selector_or_context": "lines 49, 160, 232, 262, 325, 336, 431, 488, 531, 578, 590: gap: var(--corex-admin-space-2xs); | gap: var(--corex-admin-space-2xs) var(--corex-admin-space-xs);",
+      "selector_or_context": "lines 49, 165, 237, 267, 330, 341, 436, 493, 536, 583, 595: gap: var(--corex-admin-space-2xs); | gap: var(--corex-admin-space-2xs) var(--corex-admin-space-xs);",
       "property": "--corex-admin-space-2xs",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9733,7 +9733,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.css",
-      "selector_or_context": "lines 29, 243, 538: padding: var(--corex-admin-space-card);",
+      "selector_or_context": "lines 29, 248, 543: padding: var(--corex-admin-space-card);",
       "property": "--corex-admin-space-card",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9743,7 +9743,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.css",
-      "selector_or_context": "lines 6, 294, 356: gap: var(--corex-admin-space-lg); | padding-inline-start: var(--corex-admin-space-lg);",
+      "selector_or_context": "lines 6, 299, 361: gap: var(--corex-admin-space-lg); | padding-inline-start: var(--corex-admin-space-lg);",
       "property": "--corex-admin-space-lg",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9753,7 +9753,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.css",
-      "selector_or_context": "lines 11, 43, 69, 97, 201, 300, 379, 404, 425, 440, 448, 472, 537, 546, 585, 605: padding: var(--corex-admin-space-md); | gap: var(--corex-admin-space-md); | margin: var(--corex-admin-space-md) 0 0;",
+      "selector_or_context": "lines 11, 43, 74, 102, 206, 305, 384, 409, 430, 445, 453, 477, 542, 551, 590, 610: padding: var(--corex-admin-space-md); | gap: var(--corex-admin-space-md); | margin: var(--corex-admin-space-md) 0 0;",
       "property": "--corex-admin-space-md",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9763,7 +9763,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.css",
-      "selector_or_context": "lines 84, 136, 138, 199, 264, 355, 378, 440, 472, 509, 570, 571, 605, 617: gap: var(--corex-admin-space-sm); | padding: var(--corex-admin-space-sm); | margin: var(--corex-admin-space-sm) 0 var(--corex-admin-space-md);",
+      "selector_or_context": "lines 89, 141, 143, 204, 269, 360, 383, 445, 477, 514, 575, 576, 610, 622: gap: var(--corex-admin-space-sm); | padding: var(--corex-admin-space-sm); | margin: var(--corex-admin-space-sm) 0 var(--corex-admin-space-md);",
       "property": "--corex-admin-space-sm",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9773,7 +9773,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.css",
-      "selector_or_context": "lines 96, 200, 217, 224, 248, 254, 255, 262, 312, 313, 362, 370, 447, 458, 471, 558, 596, 612, 632, 641, 648, 657, 665: gap: var(--corex-admin-space-xs); | margin-block-start: var(--corex-admin-space-xs); | margin-block-end: var(--corex-admin-space-xs);",
+      "selector_or_context": "lines 64, 101, 205, 222, 229, 253, 259, 260, 267, 317, 318, 367, 375, 452, 463, 476, 563, 601, 617, 637, 646, 653, 662, 670: margin-block-start: var(--corex-admin-space-xs); | gap: var(--corex-admin-space-xs); | margin-block-end: var(--corex-admin-space-xs);",
       "property": "--corex-admin-space-xs",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9783,7 +9783,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.css",
-      "selector_or_context": "lines 13, 476: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-info); | border-inline-start-width: var(--corex-admin-state-border);",
+      "selector_or_context": "lines 13, 481: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-info); | border-inline-start-width: var(--corex-admin-state-border);",
       "property": "--corex-admin-state-border",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9793,7 +9793,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.css",
-      "selector_or_context": "lines 284: color: var(--corex-admin-success);",
+      "selector_or_context": "lines 289: color: var(--corex-admin-success);",
       "property": "--corex-admin-success",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9803,7 +9803,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.css",
-      "selector_or_context": "lines 267: background: var(--corex-admin-surface);",
+      "selector_or_context": "lines 272: background: var(--corex-admin-surface);",
       "property": "--corex-admin-surface",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9813,7 +9813,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.css",
-      "selector_or_context": "lines 154, 202, 279, 301, 606: background: var(--corex-admin-surface-alt);",
+      "selector_or_context": "lines 159, 207, 284, 306, 611: background: var(--corex-admin-surface-alt);",
       "property": "--corex-admin-surface-alt",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9823,7 +9823,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.css",
-      "selector_or_context": "lines 473: background: var(--corex-admin-surface-raised);",
+      "selector_or_context": "lines 478: background: var(--corex-admin-surface-raised);",
       "property": "--corex-admin-surface-raised",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9833,7 +9833,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.css",
-      "selector_or_context": "lines 50, 139, 218, 265, 326: color: var(--corex-admin-text);",
+      "selector_or_context": "lines 50, 144, 223, 270, 331: color: var(--corex-admin-text);",
       "property": "--corex-admin-text",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9843,7 +9843,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.css",
-      "selector_or_context": "lines 165, 208, 238, 435, 441, 498, 521: color: var(--corex-admin-text-muted);",
+      "selector_or_context": "lines 170, 213, 243, 440, 446, 503, 526: color: var(--corex-admin-text-muted);",
       "property": "--corex-admin-text-muted",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9853,7 +9853,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.css",
-      "selector_or_context": "lines 288, 477: color: var(--corex-admin-warning); | border-inline-start-color: var(--corex-admin-warning);",
+      "selector_or_context": "lines 293, 482: color: var(--corex-admin-warning); | border-inline-start-color: var(--corex-admin-warning);",
       "property": "--corex-admin-warning",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9863,7 +9863,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.scss",
-      "selector_or_context": "lines 12, 268, 380, 475: border: var(--corex-admin-border-width) solid var(--corex-admin-border);",
+      "selector_or_context": "lines 12, 273, 385, 480: border: var(--corex-admin-border-width) solid var(--corex-admin-border);",
       "property": "--corex-admin-border",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9873,7 +9873,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.scss",
-      "selector_or_context": "lines 142, 225, 302, 314, 572, 633: border: var(--corex-admin-border-width) solid var(--corex-admin-border-soft); | border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);",
+      "selector_or_context": "lines 147, 230, 307, 319, 577, 638: border: var(--corex-admin-border-width) solid var(--corex-admin-border-soft); | border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);",
       "property": "--corex-admin-border-soft",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9883,7 +9883,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.scss",
-      "selector_or_context": "lines 12, 142, 174, 225, 268, 302, 314, 380, 475, 572, 633: border: var(--corex-admin-border-width) solid var(--corex-admin-border); | border: var(--corex-admin-border-width) solid var(--corex-admin-border-soft); | box-shadow: inset 0 calc(-2 * var(--corex-admin-border-width)) 0 var(--corex-admin-chart);",
+      "selector_or_context": "lines 12, 147, 179, 230, 273, 307, 319, 385, 480, 577, 638: border: var(--corex-admin-border-width) solid var(--corex-admin-border); | border: var(--corex-admin-border-width) solid var(--corex-admin-border-soft); | box-shadow: inset 0 calc(-2 * var(--corex-admin-border-width)) 0 var(--corex-admin-chart);",
       "property": "--corex-admin-border-width",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9893,7 +9893,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.scss",
-      "selector_or_context": "lines 155, 174, 319: border-color: var(--corex-admin-chart); | box-shadow: inset 0 calc(-2 * var(--corex-admin-border-width)) 0 var(--corex-admin-chart);",
+      "selector_or_context": "lines 160, 179, 324: border-color: var(--corex-admin-chart); | box-shadow: inset 0 calc(-2 * var(--corex-admin-border-width)) 0 var(--corex-admin-chart);",
       "property": "--corex-admin-chart",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9903,7 +9903,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.scss",
-      "selector_or_context": "lines 277, 278: inline-size: var(--corex-admin-control-height); | block-size: var(--corex-admin-control-height);",
+      "selector_or_context": "lines 282, 283: inline-size: var(--corex-admin-control-height); | block-size: var(--corex-admin-control-height);",
       "property": "--corex-admin-control-height",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9923,7 +9923,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.scss",
-      "selector_or_context": "lines 453: font-size: var(--corex-admin-font-md);",
+      "selector_or_context": "lines 458: font-size: var(--corex-admin-font-md);",
       "property": "--corex-admin-font-md",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9933,7 +9933,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.scss",
-      "selector_or_context": "lines 166, 499: font-family: var(--corex-admin-font-mono);",
+      "selector_or_context": "lines 171, 504: font-family: var(--corex-admin-font-mono);",
       "property": "--corex-admin-font-mono",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9943,7 +9943,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.scss",
-      "selector_or_context": "lines 51, 239, 442, 522: font-size: var(--corex-admin-font-sm);",
+      "selector_or_context": "lines 51, 244, 447, 527: font-size: var(--corex-admin-font-sm);",
       "property": "--corex-admin-font-sm",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9953,7 +9953,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.scss",
-      "selector_or_context": "lines 167, 193, 500: font-size: var(--corex-admin-font-xs);",
+      "selector_or_context": "lines 172, 198, 505: font-size: var(--corex-admin-font-xs);",
       "property": "--corex-admin-font-xs",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9973,7 +9973,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.scss",
-      "selector_or_context": "lines 501: letter-spacing: var(--corex-admin-letter-wide);",
+      "selector_or_context": "lines 506: letter-spacing: var(--corex-admin-letter-wide);",
       "property": "--corex-admin-letter-wide",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9983,7 +9983,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.scss",
-      "selector_or_context": "lines 192: color: var(--corex-admin-link);",
+      "selector_or_context": "lines 197: color: var(--corex-admin-link);",
       "property": "--corex-admin-link",
       "owner": "config-plugin",
       "surface": "admin",
@@ -9993,7 +9993,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.scss",
-      "selector_or_context": "lines 280: border-radius: var(--corex-admin-radius-pill);",
+      "selector_or_context": "lines 285: border-radius: var(--corex-admin-radius-pill);",
       "property": "--corex-admin-radius-pill",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10003,7 +10003,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.scss",
-      "selector_or_context": "lines 14, 143, 203, 269, 303, 315, 381, 474, 573, 607: border-radius: var(--corex-admin-radius-sm);",
+      "selector_or_context": "lines 14, 148, 208, 274, 308, 320, 386, 479, 578, 612: border-radius: var(--corex-admin-radius-sm);",
       "property": "--corex-admin-radius-sm",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10013,7 +10013,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.scss",
-      "selector_or_context": "lines 49, 160, 232, 262, 325, 336, 431, 488, 531, 578, 590: gap: var(--corex-admin-space-2xs); | gap: var(--corex-admin-space-2xs) var(--corex-admin-space-xs);",
+      "selector_or_context": "lines 49, 165, 237, 267, 330, 341, 436, 493, 536, 583, 595: gap: var(--corex-admin-space-2xs); | gap: var(--corex-admin-space-2xs) var(--corex-admin-space-xs);",
       "property": "--corex-admin-space-2xs",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10023,7 +10023,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.scss",
-      "selector_or_context": "lines 29, 243, 538: padding: var(--corex-admin-space-card);",
+      "selector_or_context": "lines 29, 248, 543: padding: var(--corex-admin-space-card);",
       "property": "--corex-admin-space-card",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10033,7 +10033,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.scss",
-      "selector_or_context": "lines 6, 294, 356: gap: var(--corex-admin-space-lg); | padding-inline-start: var(--corex-admin-space-lg);",
+      "selector_or_context": "lines 6, 299, 361: gap: var(--corex-admin-space-lg); | padding-inline-start: var(--corex-admin-space-lg);",
       "property": "--corex-admin-space-lg",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10043,7 +10043,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.scss",
-      "selector_or_context": "lines 11, 43, 69, 97, 201, 300, 379, 404, 425, 440, 448, 472, 537, 546, 585, 605: padding: var(--corex-admin-space-md); | gap: var(--corex-admin-space-md); | margin: var(--corex-admin-space-md) 0 0;",
+      "selector_or_context": "lines 11, 43, 74, 102, 206, 305, 384, 409, 430, 445, 453, 477, 542, 551, 590, 610: padding: var(--corex-admin-space-md); | gap: var(--corex-admin-space-md); | margin: var(--corex-admin-space-md) 0 0;",
       "property": "--corex-admin-space-md",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10053,7 +10053,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.scss",
-      "selector_or_context": "lines 84, 136, 138, 199, 264, 355, 378, 440, 472, 509, 570, 571, 605, 617: gap: var(--corex-admin-space-sm); | padding: var(--corex-admin-space-sm); | margin: var(--corex-admin-space-sm) 0 var(--corex-admin-space-md);",
+      "selector_or_context": "lines 89, 141, 143, 204, 269, 360, 383, 445, 477, 514, 575, 576, 610, 622: gap: var(--corex-admin-space-sm); | padding: var(--corex-admin-space-sm); | margin: var(--corex-admin-space-sm) 0 var(--corex-admin-space-md);",
       "property": "--corex-admin-space-sm",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10063,7 +10063,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.scss",
-      "selector_or_context": "lines 96, 200, 217, 224, 248, 254, 255, 262, 312, 313, 362, 370, 447, 458, 471, 558, 596, 612, 632, 641, 648, 657, 665: gap: var(--corex-admin-space-xs); | margin-block-start: var(--corex-admin-space-xs); | margin-block-end: var(--corex-admin-space-xs);",
+      "selector_or_context": "lines 64, 101, 205, 222, 229, 253, 259, 260, 267, 317, 318, 367, 375, 452, 463, 476, 563, 601, 617, 637, 646, 653, 662, 670: margin-block-start: var(--corex-admin-space-xs); | gap: var(--corex-admin-space-xs); | margin-block-end: var(--corex-admin-space-xs);",
       "property": "--corex-admin-space-xs",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10073,7 +10073,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.scss",
-      "selector_or_context": "lines 13, 476: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-info); | border-inline-start-width: var(--corex-admin-state-border);",
+      "selector_or_context": "lines 13, 481: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-info); | border-inline-start-width: var(--corex-admin-state-border);",
       "property": "--corex-admin-state-border",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10083,7 +10083,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.scss",
-      "selector_or_context": "lines 284: color: var(--corex-admin-success);",
+      "selector_or_context": "lines 289: color: var(--corex-admin-success);",
       "property": "--corex-admin-success",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10093,7 +10093,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.scss",
-      "selector_or_context": "lines 267: background: var(--corex-admin-surface);",
+      "selector_or_context": "lines 272: background: var(--corex-admin-surface);",
       "property": "--corex-admin-surface",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10103,7 +10103,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.scss",
-      "selector_or_context": "lines 154, 202, 279, 301, 606: background: var(--corex-admin-surface-alt);",
+      "selector_or_context": "lines 159, 207, 284, 306, 611: background: var(--corex-admin-surface-alt);",
       "property": "--corex-admin-surface-alt",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10113,7 +10113,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.scss",
-      "selector_or_context": "lines 473: background: var(--corex-admin-surface-raised);",
+      "selector_or_context": "lines 478: background: var(--corex-admin-surface-raised);",
       "property": "--corex-admin-surface-raised",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10123,7 +10123,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.scss",
-      "selector_or_context": "lines 50, 139, 218, 265, 326: color: var(--corex-admin-text);",
+      "selector_or_context": "lines 50, 144, 223, 270, 331: color: var(--corex-admin-text);",
       "property": "--corex-admin-text",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10133,7 +10133,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.scss",
-      "selector_or_context": "lines 165, 208, 238, 435, 441, 498, 521: color: var(--corex-admin-text-muted);",
+      "selector_or_context": "lines 170, 213, 243, 440, 446, 503, 526: color: var(--corex-admin-text-muted);",
       "property": "--corex-admin-text-muted",
       "owner": "config-plugin",
       "surface": "admin",
@@ -10143,7 +10143,7 @@
     },
     {
       "path": "plugins/corex-config/assets/forms-admin.scss",
-      "selector_or_context": "lines 288, 477: color: var(--corex-admin-warning); | border-inline-start-color: var(--corex-admin-warning);",
+      "selector_or_context": "lines 293, 482: color: var(--corex-admin-warning); | border-inline-start-color: var(--corex-admin-warning);",
       "property": "--corex-admin-warning",
       "owner": "config-plugin",
       "surface": "admin",

@@ -46,7 +46,7 @@ function secondRule( line, known ) {
  */
 function OneRuleHint( { id, lines } ) {
 	return (
-		<div id={ id }>
+		<div id={ id } className="corex-flow-editor__rule-hint">
 			{ lines.map( ( { line, rule }, index ) => (
 				<p key={ index } className="description">
 					{ createInterpolateElement(
