@@ -25195,9 +25195,9 @@ sentence is really drawn in, and the files a page in English asks for.
   are drawn with the site's setting whoever is signed in. On a network the choice is the person's on every site of it,
   unlike notification preferences, because it is about their eyes and not about a site.
 - **A new install is made Dark by a data step of the product foundation's schema.** It writes the setting only when no
-  version of that schema is stored and nothing answers the setting, `.env` and the network included. The default that is read stays System, so no updated site
-  changes. A site last updated before that schema existed (2026-07-03) and never given an appearance would count as new;
-  no client site is that old.
+  version of that schema is stored and nothing answers the setting, `.env` and the network included. The default that is
+  read stays System, so no updated site changes. A site last updated before that schema existed (2026-07-03) and never
+  given an appearance would count as new; no client site is that old.
 - **The drawing has no opened state for the desktop button.** It opens the phone menu's three choices in a small panel.
 - **The search adds one loader to the palette and one route, `GET corex/v1/admin-search`.** The palette already lists the
   screens a person may open, so the route answers with settings, forms and submissions, and add-ons add theirs through
