@@ -1,5 +1,5 @@
 /**
- * Jest: the script of the blocks that reveal (spec 149 slice 6, User Story 5; FR-052 to FR-053a, FR-080 to FR-082, FR-087),
+ * Jest: the script of the blocks that reveal (spec 149 slice 6, User Story 5; FR-052 to FR-053c, FR-080 to FR-082, FR-087),
  * over jsdom. The script is loaded as a page loads it. jsdom draws nothing and has no Web Animations, so the test says where
  * each block is and what the browser tells of it, and reads what the script asked of the browser. The same rules run in a
  * real browser in `tests/e2e/reveal.spec.js`.
@@ -26,8 +26,6 @@ const turns = ( ...tops ) =>
 		)
 		.join( '' );
 
-const { getComputedStyle: styleOf } = window;
-
 let media;
 let observers;
 let movements;
@@ -44,19 +42,36 @@ const states = () =>
 				?.state ?? 'shown'
 	);
 const opacityOf = ( { from } ) => from[ 0 ].opacity;
-/** How far down each that rises is held, in pixels. */
-const falls = () =>
-	movements.map( ( { from } ) =>
-		Number( /^0 (\d+)px$/.exec( from[ 1 ].translate )[ 1 ] )
-	);
-
 /**
- * A length in pixels, as a browser gives it back.
+ * A length in pixels, as a browser takes it.
  *
  * @param {string} length The length.
  */
 const pixels = ( length ) =>
 	Number.parseFloat( length ) * ( length.endsWith( 'rem' ) ? 16 : 1 );
+/** How far down each is held, in pixels. */
+const falls = () =>
+	movements.map( ( { from: [ , fall ] } ) => {
+		const [ , distance, room ] =
+			/^0 max\(0px, min\((.+), (\d+px)\)\)$/.exec( fall?.translate ) ??
+			[];
+
+		return distance
+			? Math.max( Math.min( pixels( distance ), pixels( room ) ), 0 )
+			: 0;
+	} );
+const delays = () => movements.map( ( { timing } ) => timing.delay );
+/** What waits for a promise has run. */
+const settle = () => new Promise( ( resolve ) => setTimeout( resolve ) );
+/**
+ * Lets a movement come to its end.
+ *
+ * @param {Element} element What moves.
+ */
+async function finish( element ) {
+	movementsOf( element ).at( -1 ).finish();
+	await settle();
+}
 
 /**
  * Scrolls the page, or a box in it.
@@ -74,30 +89,32 @@ function run( html ) {
 }
 
 /**
- * What the browser tells of a block: that its top has passed the line, or that a share of it is in view.
+ * What the browser tells of what is watched, at once: that its top has passed the line, or that a share of it is in view.
  *
- * @param {Element} host         The block.
- * @param {Object}  told
- * @param {string}  told.by      `line` or `share`.
- * @param {number}  [told.ratio] The share of the block in view.
- * @param {number}  [told.at]    How far down the window its end is.
+ * @param {Element|Element[]} targets      What.
+ * @param {Object}            told
+ * @param {string}            told.by      `line` or `share`.
+ * @param {number}            [told.ratio] The share of it in view.
+ * @param {number}            [told.at]    How far down the window its end is.
  */
-function tell( host, { by, ratio = 1, at = 700 } ) {
+function tell( targets, { by, ratio = 1, at = 700 } ) {
 	observers
 		.filter(
-			( { options, watched } ) =>
-				watched.has( host ) &&
+			( { options } ) =>
 				( by === 'line' ) === ( options.rootMargin !== undefined )
 		)
-		.forEach( ( { callback } ) =>
-			callback( [
-				{
-					target: host,
-					isIntersecting: ratio > 0,
-					intersectionRatio: ratio,
-					boundingClientRect: { bottom: at },
-				},
-			] )
+		.forEach( ( { callback, watched } ) =>
+			callback(
+				[ targets ]
+					.flat()
+					.filter( ( target ) => watched.has( target ) )
+					.map( ( target ) => ( {
+						target,
+						isIntersecting: ratio > 0,
+						intersectionRatio: ratio,
+						boundingClientRect: { bottom: at },
+					} ) )
+			)
 		);
 }
 
@@ -110,6 +127,7 @@ beforeEach( () => {
 	observers = [];
 	movements = [];
 	sheet = [];
+	document.timeline = { currentTime: 1000 };
 	window.innerHeight = WINDOW;
 	window.matchMedia = ( query ) =>
 		( media[ query ] ??= {
@@ -153,33 +171,31 @@ beforeEach( () => {
 		return this.closest( '[data-top="none"]' ) ? [] : [ {} ];
 	};
 	prototype.animate = function ( from, timing ) {
-		if ( Number.isNaN( timing.delay ) ) {
-			throw new TypeError( 'delay' );
-		}
 		const movement = { element: this, from, timing, state: 'moving' };
 		movement.effect = {
-			setKeyframes: ( keyframes ) => ( movement.from = keyframes ),
+			updateTiming: ( more ) => Object.assign( movement.timing, more ),
 		};
 		movements.push( movement );
+		movement.finished = new Promise( ( resolve, reject ) => {
+			movement.finish = () => {
+				movement.state = 'shown';
+				resolve();
+			};
+			movement.cancel = () => {
+				movement.state = 'shown';
+				reject( new Error( 'cancelled' ) );
+			};
+		} );
 
 		return Object.assign( movement, {
 			pause: () => ( movement.state = 'held' ),
 			play: () => ( movement.state = 'moving' ),
-			cancel: () => ( movement.state = 'shown' ),
 		} );
 	};
-	prototype.getAnimations = () => sheet;
-	document.getAnimations = () => sheet;
-	// jsdom knows no `translate`, and no box's size.
-	window.getComputedStyle = ( element ) => {
-		const style = styleOf( element );
-		const [ , distance ] =
-			/^0 max\(0px, (.+)\)$/.exec(
-				movementsOf( element ).at( -1 )?.from[ 0 ].translate
-			) ?? [];
-		style.translate = distance ? `0px ${ pixels( distance ) }px` : 'none';
-
-		return style;
+	prototype.getAnimations = function () {
+		return sheet.filter(
+			( { target } ) => ! target || this.contains( target )
+		);
 	};
 	for ( const [ name, size ] of [
 		[ 'clientHeight', 'height' ],
@@ -330,17 +346,18 @@ describe( 'the movement (FR-080 to FR-082, FR-087)', () => {
 				{ offset: 0, opacity: 0.9 },
 				{
 					offset: 0,
-					translate: '0 24px',
+					translate: '0 max(0px, min(1.5rem, 1900px))',
 					composite: 'add',
 				},
 			],
 			timing: {
 				duration: 500,
 				easing: 'cubic-bezier(0.2, 0, 0, 1)',
-				delay: 0,
 				fill: 'backwards',
 			},
 		} );
+		tell( hosts()[ 0 ], { by: 'line' } );
+		expect( delays() ).toEqual( [ 0 ] );
 	} );
 
 	test( '"Fade" only fades', () => {
@@ -398,24 +415,20 @@ describe( 'the movement (FR-080 to FR-082, FR-087)', () => {
 				} )
 		);
 
-		expect( movements.map( ( { timing } ) => timing.delay ) ).toEqual( [
-			0, 500,
-		] );
+		tell( [ ...document.querySelectorAll( 'p' ) ], { by: 'line' } );
+		expect( delays() ).toEqual( [ 0, 500 ] );
 	} );
 
-	test( 'a turn written by hand that is no number is the first', () => {
+	test( 'a turn written by hand that is no number takes its place on the page', () => {
 		run(
-			block( 3000 ) +
-				block( 3000, {
-					words: 'fade inner',
-					html: '<p data-corex-reveal-turn="abc"></p><p data-corex-reveal-turn="-4"></p>',
-				} )
+			block( 3000, {
+				words: 'fade inner',
+				html: '<p data-corex-reveal-turn="abc" data-top="3000"></p><p data-corex-reveal-turn="-4" data-top="3000"></p>',
+			} )
 		);
+		tell( [ ...document.querySelectorAll( 'p' ) ], { by: 'line' } );
 
-		expect( states() ).toEqual( [ 'held', 'shown' ] );
-		expect( movements.map( ( { timing } ) => timing.delay ) ).toEqual( [
-			0, 0, 0,
-		] );
+		expect( delays() ).toEqual( [ 0, 80 ] );
 	} );
 
 	test( 'a theme that asks for all of a block gets nearly all, which every browser tells of', () => {
@@ -506,16 +519,6 @@ describe( 'no block is held where nothing can tell of it (review of slice 6)', (
 			expect( falls() ).toEqual( [ 10 ] );
 		}
 	);
-
-	test( 'one inside another shares the room with it', () => {
-		run(
-			block( 4800, {
-				style: '--corex-reveal-distance: 60px',
-				html: block( 4800, { html: block( 4800 ) } ),
-			} )
-		);
-		expect( falls() ).toEqual( [ 60, 24, 16 ] );
-	} );
 
 	test( 'one with no box yet only fades', () => {
 		run( block( 'none' ) );
@@ -621,44 +624,190 @@ describe( 'no block is held where nothing can tell of it (review of slice 6)', (
 	} );
 } );
 
-describe( 'inner blocks one after another (US5 criterion 4)', () => {
-	test( '80ms apart, and from the sixth on together; the block that holds them stands still', () => {
+describe( 'FR-053b: one level moves at a time', () => {
+	const nested = ( ...tops ) =>
+		tops.reduceRight( ( html, top ) => block( top, { html } ), '' );
+
+	test( 'what is in a held block stands in its place, at any depth', () => {
+		run( nested( 3000, 3000, 3000 ) );
+
+		expect( states() ).toEqual( [ 'held', 'shown', 'shown' ] );
+		expect( movements ).toHaveLength( 1 );
+	} );
+
+	test( 'and still while that one moves; at its end the next, still ahead, is held, and so on', async () => {
+		run( nested( 3000, 3100, 3200 ) );
+		const [ outer, middle, inner ] = hosts();
+		tell( outer, { by: 'line' } );
+		await settle();
+		expect( states() ).toEqual( [ 'moving', 'shown', 'shown' ] );
+
+		await finish( outer );
+		expect( states() ).toEqual( [ 'shown', 'held', 'shown' ] );
+		tell( middle, { by: 'share' } );
+		await finish( middle );
+		expect( states() ).toEqual( [ 'shown', 'shown', 'held' ] );
+		tell( inner, { by: 'line' } );
+		await finish( inner );
+		expect( movements ).toHaveLength( 3 );
+		expect( states() ).toEqual( [ 'shown', 'shown', 'shown' ] );
+	} );
+
+	test( 'one already in view or passed at that time is left as it is, and what is in it is looked at', async () => {
+		run( nested( 3000, 3100, 3200 ) );
+		const [ outer, middle ] = hosts();
+		middle.dataset.top = 799;
+		tell( outer, { by: 'line' } );
+		await finish( outer );
+
+		expect( states() ).toEqual( [ 'shown', 'shown', 'held' ] );
+	} );
+
+	test( 'the outer one shown at once, or cancelled by something else on the page, frees them too', async () => {
+		run( nested( 3000, 3100 ) + nested( 3000, 3100 ) );
+		tell( hosts()[ 0 ], { by: 'line', at: -200 } );
+		expect( states() ).toEqual( [ 'shown', 'held', 'held', 'shown' ] );
+
+		movementsOf( hosts()[ 2 ] )[ 0 ].cancel();
+		await settle();
+		expect( states() ).toEqual( [ 'shown', 'held', 'shown', 'held' ] );
+		expect(
+			observers.every( ( { watched } ) => ! watched.has( hosts()[ 2 ] ) )
+		).toBe( true );
+	} );
+
+	test( 'inner blocks in turn: a block in one of them waits for that one, and for no other', async () => {
 		run(
 			block( 3000, {
 				words: 'rise inner',
-				html: turns( ...Array( 8 ).fill( 3000 ) ),
+				html:
+					`<div data-corex-reveal-turn="0" data-top="3000">${ block(
+						3000
+					) }</div>` + turns( 3000 ),
 			} )
 		);
-
-		expect( movementsOf( hosts()[ 0 ] ) ).toEqual( [] );
-		expect( movements.map( ( { timing } ) => timing.delay ) ).toEqual( [
-			0, 80, 160, 240, 320, 400, 400, 400,
-		] );
-		tell( hosts()[ 0 ], { by: 'line' } );
-		expect( new Set( movements.map( ( { state } ) => state ) ) ).toEqual(
-			new Set( [ 'moving' ] )
+		const [ , inner ] = hosts();
+		const [ holder, other ] = document.querySelectorAll(
+			'[data-corex-reveal-turn]'
 		);
+		tell( other, { by: 'line' } );
+		await finish( other );
+		expect( movementsOf( inner ) ).toEqual( [] );
+
+		tell( holder, { by: 'line' } );
+		await finish( holder );
+		expect( movementsOf( inner ) ).toHaveLength( 1 );
 	} );
 
-	test( 'a block inside with a movement of its own keeps its own inner blocks', () => {
+	test( 'a block that is off holds nothing back', () => {
 		run(
-			block( 1000, {
-				words: 'fade inner',
-				html:
-					turns( 1000 ) +
-					block( 3000, {
-						words: 'rise inner',
-						html: turns( 3000, 3000 ),
-					} ),
+			block( 3000, {
+				style: '--corex-reveal-duration: 0s',
+				html: block( 3000, { style: '--corex-reveal-duration: 1s' } ),
 			} )
 		);
-		tell( hosts()[ 0 ], { by: 'line' } );
 
-		expect( movements.map( ( { state } ) => state ) ).toEqual( [
-			'moving',
-			'held',
-			'held',
+		expect( states() ).toEqual( [ 'shown', 'held' ] );
+	} );
+
+	test( 'the focus in the innermost shows all around it, for good', async () => {
+		run(
+			block( 3000, {
+				html: block( 3100, {
+					html: block( 3200, { html: '<a href="#a">A</a>' } ),
+				} ),
+			} )
+		);
+		document.querySelector( 'a' ).focus();
+		await settle();
+
+		expect( movements ).toHaveLength( 1 );
+		expect( states() ).toEqual( [ 'shown', 'shown', 'shown' ] );
+	} );
+
+	test( 'print shows them for good: the end of the outer one holds nothing again', async () => {
+		run( nested( 3000, 3100 ) );
+		window.dispatchEvent( new window.Event( 'beforeprint' ) );
+		await settle();
+
+		expect( movements ).toHaveLength( 1 );
+		expect( states() ).toEqual( [ 'shown', 'shown' ] );
+	} );
+} );
+
+describe( 'FR-053c: inner blocks one after another (US5 criterion 4)', () => {
+	const inTurn = ( ...tops ) =>
+		run(
+			block( tops[ 0 ], { words: 'rise inner', html: turns( ...tops ) } )
+		);
+	const inner = () => [ ...document.querySelectorAll( 'p' ) ];
+	const are = () => movements.map( ( { state } ) => state );
+
+	test( 'those that come up together start 80ms apart, and from the sixth on together; the block that holds them stands still', () => {
+		inTurn( ...Array( 8 ).fill( 3000 ) );
+		expect( movementsOf( hosts()[ 0 ] ) ).toEqual( [] );
+		tell( inner(), { by: 'line' } );
+
+		expect( new Set( are() ) ).toEqual( new Set( [ 'moving' ] ) );
+		expect( delays() ).toEqual( [ 0, 80, 160, 240, 320, 400, 400, 400 ] );
+	} );
+
+	test( 'each waits till it has come up itself, and starts at once then', () => {
+		inTurn( 1000, 1500, 2000 );
+		tell( inner()[ 0 ], { by: 'line' } );
+		expect( are() ).toEqual( [ 'moving', 'held', 'held' ] );
+
+		document.timeline.currentTime += 900;
+		tell( inner()[ 1 ], { by: 'share' } );
+		expect( are() ).toEqual( [ 'moving', 'moving', 'held' ] );
+		expect( delays().slice( 0, 2 ) ).toEqual( [ 0, 0 ] );
+	} );
+
+	test( 'one that comes up right after another still starts 80ms after it', () => {
+		inTurn( 1000, 1010 );
+		tell( inner()[ 0 ], { by: 'share' } );
+		document.timeline.currentTime += 30;
+		tell( inner()[ 1 ], { by: 'share' } );
+
+		expect( delays() ).toEqual( [ 0, 50 ] );
+	} );
+
+	test( 'the inner blocks of another block do not wait for them', () => {
+		run(
+			[ 1, 2 ]
+				.map( () =>
+					block( 3000, {
+						words: 'fade inner',
+						html: turns( 3000, 3000 ),
+					} )
+				)
+				.join( '' )
+		);
+		tell( inner(), { by: 'line' } );
+
+		expect( delays() ).toEqual( [ 0, 80, 0, 80 ] );
+	} );
+
+	test( 'of a block in view, those below the window are held', () => {
+		inTurn( 100, 700, 1300 );
+
+		expect( movements.map( ( { element } ) => element ) ).toEqual( [
+			inner()[ 2 ],
 		] );
+	} );
+
+	test( 'the focus in one shows them all, as the block they are in', () => {
+		run(
+			block( 3000, {
+				words: 'rise inner',
+				html:
+					turns( 3000, 3000 ) +
+					'<div data-corex-reveal-turn="2" data-top="3000"><a href="#a">A</a></div>',
+			} )
+		);
+		document.querySelector( 'a' ).focus();
+
+		expect( are() ).toEqual( [ 'shown', 'shown', 'shown' ] );
 	} );
 } );
 
@@ -682,21 +831,21 @@ describe( 'FR-053a: shown at once', () => {
 		window.location.hash = '#there%20%C3%A9';
 		window.dispatchEvent( new window.Event( 'hashchange' ) );
 
-		expect( states() ).toEqual( [ 'held', 'held', 'shown' ] );
+		expect( states() ).toEqual( [ 'held', 'shown', 'shown' ] );
 	} );
 
 	test( 'when the address named it from the start', () => {
 		window.location.hash = '#there%20%C3%A9';
 		page();
 
-		expect( states() ).toEqual( [ 'held', 'held', 'shown' ] );
+		expect( states() ).toEqual( [ 'held', 'shown', 'shown' ] );
 	} );
 
 	test( 'an address that cannot be read names nothing', () => {
 		window.location.hash = '#%E0%A4%A';
 		page();
 
-		expect( states() ).toEqual( [ 'held', 'held', 'held' ] );
+		expect( states() ).toEqual( [ 'held', 'shown', 'held' ] );
 	} );
 
 	test.each( [
@@ -718,7 +867,7 @@ describe( 'FR-053a: shown at once', () => {
 	] )( 'every one, moving or held, when %s', ( _when, happen ) => {
 		page();
 		tell( hosts()[ 2 ], { by: 'line' } );
-		expect( states() ).toEqual( [ 'held', 'held', 'moving' ] );
+		expect( states() ).toEqual( [ 'held', 'shown', 'moving' ] );
 		happen();
 
 		expect( states() ).toEqual( [ 'shown', 'shown', 'shown' ] );
@@ -752,18 +901,17 @@ describe( 'FR-053a: what fails leaves no block held', () => {
 		expect( movements.length ).toBeGreaterThan( 1 );
 	} );
 
-	test( 'a movement that cannot be read', () => {
+	test( 'a movement that the browser does not take', () => {
 		const { animate } = window.Element.prototype;
 		window.Element.prototype.animate = function ( ...given ) {
-			const movement = animate.apply( this, given );
-			movement.effect.setKeyframes = () => {
+			if ( movements.length ) {
 				throw new Error( 'no' );
-			};
+			}
 
-			return movement;
+			return animate.apply( this, given );
 		};
-		failing( block( 3000 ) + block( 3000 ) );
-		expect( movements ).toHaveLength( 2 );
+		failing( block( 3000, { html: block( 3000 ) } ) + block( 3000 ) );
+		expect( movements ).toHaveLength( 1 );
 	} );
 
 	test( 'a movement that cannot start', () => {
@@ -778,15 +926,15 @@ describe( 'FR-053a: what fails leaves no block held', () => {
 } );
 
 describe( 'FR-052a: "Also when the page opens"', () => {
-	const settle = () => new Promise( ( resolve ) => setTimeout( resolve ) );
-
 	test( 'the sheet moves a block in view: the script holds nothing, and ends the setting when the movement does', async () => {
-		let finish;
+		let finishSheet;
 		sheet = [
 			{ animationName: 'other', finished: new Promise( () => {} ) },
 			{
 				animationName: 'corex-reveal',
-				finished: new Promise( ( resolve ) => ( finish = resolve ) ),
+				finished: new Promise(
+					( resolve ) => ( finishSheet = resolve )
+				),
 			},
 		];
 		run( block( 100, { words: 'rise inner open' } ) );
@@ -794,7 +942,7 @@ describe( 'FR-052a: "Also when the page opens"', () => {
 		expect( movements ).toEqual( [] );
 		expect( hosts()[ 0 ].dataset.corexReveal ).toBe( 'rise inner open' );
 
-		finish();
+		finishSheet();
 		await settle();
 		expect( hosts()[ 0 ].dataset.corexReveal ).toBe( 'rise inner' );
 	} );
@@ -816,6 +964,78 @@ describe( 'FR-052a: "Also when the page opens"', () => {
 		expect( hosts()[ 0 ].dataset.corexReveal ).toBe( 'rise open' );
 		// And it goes on from where it was.
 		expect( sheet[ 0 ].currentTime ).toBe( 30 );
+	} );
+
+	test( 'FR-053b: one in another is not moved by the sheet, now or once the other is over', async () => {
+		let finishSheet;
+		sheet = [
+			{
+				animationName: 'corex-reveal',
+				finished: new Promise(
+					( resolve ) => ( finishSheet = resolve )
+				),
+			},
+		];
+		run(
+			block( 100, {
+				words: 'rise open',
+				html:
+					block( 200, { words: 'rise open' } ) +
+					block( 3000, { words: 'fade open' } ),
+			} )
+		);
+		const words = () => hosts().map( ( host ) => host.dataset.corexReveal );
+		expect( words() ).toEqual( [ 'rise open', 'rise', 'fade' ] );
+		expect( movements ).toEqual( [] );
+
+		finishSheet();
+		await settle();
+		expect( words() ).toEqual( [ 'rise', 'rise', 'fade' ] );
+		expect( states() ).toEqual( [ 'shown', 'shown', 'held' ] );
+	} );
+
+	test( 'FR-053c: of its inner blocks the sheet moves those in view, and the script holds the others', async () => {
+		const cancel = jest.fn();
+		sheet = [ 0, 1 ].map( ( index ) => ( {
+			animationName: 'corex-reveal',
+			finished: index ? new Promise( () => {} ) : Promise.resolve(),
+			cancel() {
+				cancel( index );
+				sheet = [ sheet[ 0 ] ];
+			},
+		} ) );
+		sheet.forEach( ( opening, index ) =>
+			Object.defineProperty( opening, 'target', {
+				get: () => document.querySelectorAll( 'p' )[ index ],
+			} )
+		);
+		run(
+			block( 100, { words: 'rise inner open', html: turns( 100, 3000 ) } )
+		);
+		expect( cancel.mock.calls ).toEqual( [ [ 1 ] ] );
+		expect( hosts()[ 0 ].dataset.corexReveal ).toBe( 'rise inner open' );
+		await settle();
+
+		expect( hosts()[ 0 ].dataset.corexReveal ).toBe( 'rise inner' );
+		expect( movements.map( ( { state } ) => state ) ).toEqual( [ 'held' ] );
+	} );
+
+	test( 'one of its inner blocks that the script moved leaves the sheet to end the others', async () => {
+		sheet = [
+			{
+				animationName: 'corex-reveal',
+				finished: new Promise( () => {} ),
+				cancel() {},
+			},
+		];
+		run(
+			block( 100, { words: 'rise inner open', html: turns( 100, 3000 ) } )
+		);
+		const below = document.querySelectorAll( 'p' )[ 1 ];
+		tell( below, { by: 'line' } );
+		await finish( below );
+
+		expect( hosts()[ 0 ].dataset.corexReveal ).toBe( 'rise inner open' );
 	} );
 
 	test( 'one below the window reveals on scroll, as any other', () => {

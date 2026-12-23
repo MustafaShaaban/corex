@@ -83,6 +83,7 @@ final class RevealAssets
             'closed'       => RevealBlocks::CLOSED,
             'withoutTurns' => RevealBlocks::WITHOUT_TURNS,
             'pictures'     => RevealBlocks::PICTURES,
+            'withPicture'  => RevealBlocks::WITH_PICTURE,
         ]) . ';', 'before');
     }
 

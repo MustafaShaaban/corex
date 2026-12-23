@@ -28,6 +28,9 @@ final class RevealBlocks
     /** Never moved as the page opens: only words are. */
     public const PICTURES = ['core/image', 'core/gallery', 'corex/gallery'];
 
+    /** Words with a picture behind or beside them: as the page opens the words move and the picture does not. */
+    public const WITH_PICTURE = ['core/cover', 'core/media-text', 'corex/hero'];
+
     /**
      * WordPress's own seven, and every CoreX block but two: a slide is always in a carousel, and a mega menu item is part of
      * a menu, which is a dialog on a phone.

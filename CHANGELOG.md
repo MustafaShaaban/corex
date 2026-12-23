@@ -384,9 +384,11 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
 - **Blocks reveal as a visitor scrolls to them** (spec 149 slice 6, closes gap G-012; FR-050 to FR-055; design 149-D3; DECISIONS
   #726, #768, #838). WordPress's Group, Cover, Columns, Media and Text, Image, Gallery and Query Loop, and CoreX's blocks, have a
   "Reveal" panel, off by default: "Fade", or "Fade and rise", for the block or its inner blocks one after another, and "Also when
-  the page opens" for a block of the first screen. Only a block below the window is held back, by the script, and it is shown at once for the
+  the page opens" for a block of the first screen. Each inner block moves as it comes up itself, and those that come up together go
+  80ms apart. One level moves at a time: in a block that waits or moves, no other does. Only a block below the window is held
+  back, by the script, and it is shown at once for the
   focus, the address, print, reduced motion and a script that fails. Seven new tokens, `settings.custom.reveal.*`, and the
-  filter `corex_reveal_blocks`. A block without the setting prints the same bytes as before. The sheet (2.5 KB) and the script (5.6 KB, 2.5 KB
+  filter `corex_reveal_blocks`. A block without the setting prints the same bytes as before. The sheet (2.6 KB) and the script (5.8 KB, 2.6 KB
   compressed) load only on a page with a block that reveals. The new words have a first Arabic draft, waiting for review.
 
 - **A client repository may leave out the assistant files** (gap G-071; DECISIONS #825). `.claude/`, `.agents/`,

@@ -4853,7 +4853,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/shared/reveal.scss",
-      "selector_or_context": "lines 70: var(--corex-reveal-opening) var(--corex-reveal-time) var(--corex-reveal-easing)",
+      "selector_or_context": "lines 76: var(--corex-reveal-opening) var(--corex-reveal-time) var(--corex-reveal-easing)",
       "property": "--corex-reveal-easing",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -4863,7 +4863,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/shared/reveal.scss",
-      "selector_or_context": "lines 67: --corex-reveal-wait: min(var(--corex-reveal-steps), var(--corex-reveal-stagger-max), var(--corex-reveal-left));",
+      "selector_or_context": "lines 73: --corex-reveal-wait: min(var(--corex-reveal-steps), var(--corex-reveal-stagger-max), var(--corex-reveal-left));",
       "property": "--corex-reveal-left",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -4873,7 +4873,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/shared/reveal.scss",
-      "selector_or_context": "lines 46, 66: --corex-reveal-time: min(var(--corex-reveal-duration), var(--corex-reveal-longest)); | --corex-reveal-left: calc(var(--corex-reveal-longest) - var(--corex-reveal-time));",
+      "selector_or_context": "lines 46, 72: --corex-reveal-time: min(var(--corex-reveal-duration), var(--corex-reveal-longest)); | --corex-reveal-left: calc(var(--corex-reveal-longest) - var(--corex-reveal-time));",
       "property": "--corex-reveal-longest",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -4893,7 +4893,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/shared/reveal.scss",
-      "selector_or_context": "lines 70: var(--corex-reveal-opening) var(--corex-reveal-time) var(--corex-reveal-easing)",
+      "selector_or_context": "lines 76: var(--corex-reveal-opening) var(--corex-reveal-time) var(--corex-reveal-easing)",
       "property": "--corex-reveal-opening",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -4913,7 +4913,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/shared/reveal.scss",
-      "selector_or_context": "lines 65: --corex-reveal-steps: calc(var(--corex-reveal-turn) * var(--corex-reveal-stagger));",
+      "selector_or_context": "lines 71: --corex-reveal-steps: calc(var(--corex-reveal-turn) * var(--corex-reveal-stagger));",
       "property": "--corex-reveal-stagger",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -4923,7 +4923,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/shared/reveal.scss",
-      "selector_or_context": "lines 67: --corex-reveal-wait: min(var(--corex-reveal-steps), var(--corex-reveal-stagger-max), var(--corex-reveal-left));",
+      "selector_or_context": "lines 73: --corex-reveal-wait: min(var(--corex-reveal-steps), var(--corex-reveal-stagger-max), var(--corex-reveal-left));",
       "property": "--corex-reveal-stagger-max",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -4933,7 +4933,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/shared/reveal.scss",
-      "selector_or_context": "lines 67: --corex-reveal-wait: min(var(--corex-reveal-steps), var(--corex-reveal-stagger-max), var(--corex-reveal-left));",
+      "selector_or_context": "lines 73: --corex-reveal-wait: min(var(--corex-reveal-steps), var(--corex-reveal-stagger-max), var(--corex-reveal-left));",
       "property": "--corex-reveal-steps",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -4943,7 +4943,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/shared/reveal.scss",
-      "selector_or_context": "lines 66, 70: --corex-reveal-left: calc(var(--corex-reveal-longest) - var(--corex-reveal-time)); | var(--corex-reveal-opening) var(--corex-reveal-time) var(--corex-reveal-easing)",
+      "selector_or_context": "lines 72, 76: --corex-reveal-left: calc(var(--corex-reveal-longest) - var(--corex-reveal-time)); | var(--corex-reveal-opening) var(--corex-reveal-time) var(--corex-reveal-easing)",
       "property": "--corex-reveal-time",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -4953,7 +4953,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/shared/reveal.scss",
-      "selector_or_context": "lines 65: --corex-reveal-steps: calc(var(--corex-reveal-turn) * var(--corex-reveal-stagger));",
+      "selector_or_context": "lines 71: --corex-reveal-steps: calc(var(--corex-reveal-turn) * var(--corex-reveal-stagger));",
       "property": "--corex-reveal-turn",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -4963,7 +4963,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/shared/reveal.scss",
-      "selector_or_context": "lines 71: var(--corex-reveal-wait) backwards;",
+      "selector_or_context": "lines 77: var(--corex-reveal-wait) backwards;",
       "property": "--corex-reveal-wait",
       "owner": "ui-addon",
       "surface": "front-end",

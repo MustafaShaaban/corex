@@ -176,14 +176,19 @@ side panel, under **Reveal**: "Fade", or "Fade and rise". It is on WordPress's G
 Gallery and Query Loop and on every CoreX block but a slide and a mega menu item, and it is off until it is set. Two settings
 come with it:
 
-- **Inner blocks one after another**: the block stands still and its direct inner blocks move in, 80ms apart and never more than
-  400ms after the first. In a Query Loop its cards do. An inner block with a reveal of its own keeps that. An inner block that prints
+- **Inner blocks one after another**: the block stands still and each of its direct inner blocks moves in as it comes up itself. Those
+  that come up together, such as a row of cards, go 80ms apart, and none waits over 400ms. In a Query Loop its cards do. An inner block with a reveal of its own keeps that. An inner block that prints
   several elements, such as a synced pattern, moves its first.
 - **Also when the page opens**: a block already on screen moves in too. Without it such a block stands still. It is not on an
-  image or a gallery, and of a Cover, a Media and Text and a hero only the words move. It works in a block theme, where WordPress
+  image or a gallery, and of a Cover, a Media and Text and a hero only the words move. In a block that has it, it does nothing on
+  the blocks inside: only the outer one moves as the page opens. It works in a block theme, where WordPress
   puts the sheet in the page's head; in any other theme such a block stands still.
 
 Inside a carousel, a modal or a drawer the setting is not offered, and a saved one does nothing. The movement does not show in the editor.
+
+**One level moves at a time.** In a block that waits or moves, a block with a reveal of its own stands in its place at full strength, so
+words are never fainter or lower than one block makes them. Once the outer block is in its place, each block in it that the visitor has
+yet to reach waits for its own turn: a tall section that reveals still has cards that reveal further down.
 
 **A block is never lost.** The page is printed with every block in its place, and only the script holds one back, when it is
 below the window as the page opens. It is shown at once when the focus or the address goes to something in it, when a visitor
@@ -206,7 +211,7 @@ add_filter( 'corex_reveal_blocks', static fn ( array $blocks ): array => [ ...$b
 
 Add the filter before `init`, when blocks are registered. The page has `data-corex-reveal` on the block's first tag, with the words of
 its setting (`fade` or `rise`, then `inner`, then `open`), and `data-corex-reveal-turn` on each inner block that takes a turn, with
-how many come before it. The sheet (2.5 KB) and the script (5.6 KB) load only on a page with such a block.
+how many come before it. The sheet (2.6 KB) and the script (5.8 KB) load only on a page with such a block.
 
 | Token (`settings.custom.reveal`) | Default | What it sets |
 |---|---|---|
@@ -214,7 +219,7 @@ how many come before it. The sheet (2.5 KB) and the script (5.6 KB) load only on
 | `opacityStart` | `0.9` | The strength a block starts at, from 0 to 1. As the page opens it is never under 0.3 |
 | `duration` | `500ms` | How long a block moves, in `ms` or `s`. `0s` turns every reveal off |
 | `easing` | `cubic-bezier(0.2, 0, 0, 1)` | Any CSS easing |
-| `stagger` | `80ms` | The time between two inner blocks |
+| `stagger` | `80ms` | The time between two inner blocks that come up together |
 | `staggerMax` | `400ms` | The most an inner block waits |
 | `threshold` | `0.15` | How far a block has to be up before it moves: this share of the window's height, or this share of the block in view, whichever is first |
 

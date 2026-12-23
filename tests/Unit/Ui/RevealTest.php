@@ -197,5 +197,6 @@ it('FR-050, FR-052a, FR-054: the editor gets the lists the page goes by', functi
         'closed'     => ['corex/carousel', 'corex/modal', 'corex/drawer'],
         'withoutTurns' => ['corex/carousel', 'corex/modal', 'corex/drawer', 'corex/tabs'],
         'pictures'   => ['core/image', 'core/gallery', 'corex/gallery'],
+        'withPicture' => ['core/cover', 'core/media-text', 'corex/hero'],
     ]);
 });

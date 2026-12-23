@@ -25537,9 +25537,14 @@ Decided in the session, under the owner's delegation of routine choices. The loo
   its own opacity, transform and hover styles are as they were. Any failure shows every block.
 - **An inner block's own reveal wins over its turn.** With "Inner blocks one after another" the block itself stands still. A Query Loop's cards
   take the turns, since they are what it shows.
+- **One level moves at a time** (the screen check measured 4.02:1 on soft text two levels deep). In a block that waits or moves, a block with a reveal
+  of its own stands at full strength. When the outer one is in its place, the inner ones still ahead of the visitor are held; those in view then do not
+  move. "Also when the page opens" does nothing inside a block that has it.
+- **Each inner block starts as it comes up itself,** and those that come up together take turns. All of them started with the first one before, so on a phone a person saw one of
+  six cards move. A single row looks as drawn.
 - **A rise never makes the page longer, nor hides a block:** it starts no lower than the room under it, in the page, in a box that scrolls or in what cuts it
   off. A block cut off later, because the page changed, is shown at the next scroll.
-- **The quality page `/reveal/` may weigh 25,602 bytes:** the sheet (2.5 KB) and the script (5.6 KB) over a page without a block that reveals.
+- **The quality page `/reveal/` may weigh 25,817 bytes:** the sheet (2.6 KB) and the script (5.8 KB) over a page without a block that reveals.
 - **As the page opens the style sheet moves the block,** never from under 0.3, and only where the sheet can be in the page's head: a block theme.
 - **A carousel, a modal and a drawer take the setting off all they hold.** A slide and a mega menu item do not have it. Tabs, a carousel, a modal and a
   drawer may reveal, but give no turns.

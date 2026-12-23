@@ -193,9 +193,12 @@ Most blocks have a **Reveal** panel in the side panel (spec 149): WordPress's Gr
 and Query Loop, and CoreX's own. It is off by default. Choose **Fade** or **Fade and rise**, and the block moves into its place
 once, when a visitor scrolls to it. The editor always shows it in its place; look at the page to see it move.
 
-- **Inner blocks one after another** moves the blocks inside, each a moment after the one before it, and the cards of a Query Loop.
+- **Inner blocks one after another** moves the blocks inside, or the cards of a Query Loop, each as the visitor reaches it. Those in
+  one row go a moment after each other.
 - **Also when the page opens** moves a block that is already on screen. Use it for the top of a page. A picture behind or beside
   the words stays still.
+
+A block inside another can have a movement too. They never move together: the inner one waits until the outer one is in its place.
 
 A block shows at once for a visitor who asks for less motion, with scripts off and in print. The panel is not there inside a carousel,
 a modal or a drawer. A theme sets the distance, the time and the rest with the tokens `settings.custom.reveal.*`; a developer adds
