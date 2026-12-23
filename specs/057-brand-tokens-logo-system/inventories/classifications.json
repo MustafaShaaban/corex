@@ -2,9 +2,9 @@
   "generated_at": "source-controlled",
   "authority": "theme/theme.json",
   "summary": {
-    "definitions": 122,
-    "consumer_records": 1631,
-    "retained": 101,
+    "definitions": 129,
+    "consumer_records": 1652,
+    "retained": 108,
     "added": 10,
     "aliased": 11,
     "migration_batches": 4,
@@ -441,6 +441,48 @@
       "id": "radius.xs",
       "generated_property": "--wp--custom--radius--xs",
       "source_path": "theme/theme.json#settings.custom.radius.xs",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "reveal.distance",
+      "generated_property": "--wp--custom--reveal--distance",
+      "source_path": "theme/theme.json#settings.custom.reveal.distance",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "reveal.duration",
+      "generated_property": "--wp--custom--reveal--duration",
+      "source_path": "theme/theme.json#settings.custom.reveal.duration",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "reveal.easing",
+      "generated_property": "--wp--custom--reveal--easing",
+      "source_path": "theme/theme.json#settings.custom.reveal.easing",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "reveal.opacityStart",
+      "generated_property": "--wp--custom--reveal--opacity-start",
+      "source_path": "theme/theme.json#settings.custom.reveal.opacityStart",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "reveal.stagger",
+      "generated_property": "--wp--custom--reveal--stagger",
+      "source_path": "theme/theme.json#settings.custom.reveal.stagger",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "reveal.staggerMax",
+      "generated_property": "--wp--custom--reveal--stagger-max",
+      "source_path": "theme/theme.json#settings.custom.reveal.staggerMax",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "reveal.threshold",
+      "generated_property": "--wp--custom--reveal--threshold",
+      "source_path": "theme/theme.json#settings.custom.reveal.threshold",
       "status": "retained-pending-contract-tests"
     },
     {

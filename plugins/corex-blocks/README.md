@@ -46,3 +46,9 @@ The choice is `query.corexChosen` in the block's attributes. `corex_chosen_recor
 block or `null` over REST); what it returns passes the same rule. What other plug-ins
 add to the query is kept, and a record they exclude (`post__not_in`) is left out.
 `query.corexLockPostType` keeps an editor from changing the post type, for a pattern. See the docs site's Blocks guide.
+
+## Reveal's data attributes (spec 149)
+
+A block with the "Reveal" setting has `data-corex-reveal` on its first tag, and an inner block that takes a turn has
+`data-corex-reveal-turn`, WordPress's Query Loop and its cards too. A style may target both: they are a public contract. The setting is
+corex-ui's, and "Blocks that reveal" in `addons/corex-ui/README.md` has the rest.

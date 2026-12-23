@@ -1,0 +1,17 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/theme.json",
+    "version": 3,
+    "settings": {
+        "custom": {
+            "reveal": {
+                "distance": "60px",
+                "opacityStart": "0",
+                "duration": "2s",
+                "easing": "linear",
+                "stagger": "300ms",
+                "staggerMax": "0.5s",
+                "threshold": "0.5"
+            }
+        }
+    }
+}
