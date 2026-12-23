@@ -25023,7 +25023,7 @@ footer: a second editor to keep.
 - **A locked section can be left in seven ways,** and WordPress has a setting for two of them. The profile closes all seven by setting each block's mode itself, with the public
   `setBlockEditingMode`, which wins over the mode WordPress works out.
 - **Modes alone are not enough:** a review found four changes that need no way out (Paste styles, Ungroup on a part's own screen, a card's own blocks, one of two paragraphs). The template lock of each held container, also set by a
-  public function and never written into the page, closes them, and a changed design is put back.
+  public function and never written into the page, closes them, but for one of two paragraphs that stand directly in a section whose own lock is `contentOnly`; a changed design is put back.
 - **`lock: {"edit": true}` is not used:** it hides three of the ways and then nobody can click the words.
 - **One PHP filter, no screen, off by default.** Whoever could change a profile on a screen could open the lock with it.
 - **It guards the editor, not the server.** Whoever may edit a page can still send any markup to it, as in WordPress. The docs say so.

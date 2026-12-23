@@ -102,7 +102,7 @@ without it. So the choices can be shortened alone: the page kept its hidden temp
 **Independent Test**: a `contentOnly` section and one from a pattern; the seven ways out and the four changes, tried by mouse and by keyboard, in five places: the post editor, with the
 template around the page, a page in the Site Editor, a part on its own screen, and a synced pattern on its own screen.
 
-1. **Given** a profile that holds the lock, **When** an Editor tries any of the seven, **Then** the words can still be typed and nothing else can change.
+1. **Given** a profile that holds the lock, **When** an Editor tries any of the seven ways or the four changes, **Then** the words can still be typed and nothing else can change, but for the one paragraph that FR-013 names.
 2. **Given** the same, **Then** "Edit pattern", Detach, Lock and the code editor are not shown.
 3. **Given** the same, **When** the Editor presses Ctrl+Alt+Y or Enter in a card's heading, **Then** no block is added to the card.
 4. **Given** an administrator, **Then** everything is as WordPress has it.
@@ -114,7 +114,7 @@ template around the page, a page in the Site Editor, a part on its own screen, a
 1. **Given** a locked section with a list of three cards, **When** the Editor presses "Add item", **Then** a fourth card with the same parts stands at the end, empty,
    and the cursor is in its first text.
 2. **Given** a card, **Then** it can be copied, moved before or after another, and removed, with WordPress's own controls and by keyboard.
-3. **Given** a card, **Then** no block can be added to it or taken out of it.
+3. **Given** a card, under a profile that holds locks, **Then** no block can be added to it or taken out of it.
 4. **Given** an administrator who chose "Edit pattern", **Then** a card takes any block.
 
 ### User Story 4 - The editor offers only what belongs to the site (Priority: P2)
@@ -168,9 +168,9 @@ template around the page, a page in the Site Editor, a part on its own screen, a
 - **FR-003a**: The route `wp-block-editor/v1/navigation-fallback` asks for `edit_theme_options` too, and a header whose Navigation block names no menu, such as the CoreX theme's own, needs it to open. For a holder it MUST ask for the ability instead.
 - **FR-004**: `site-editor.php` asks for `edit_theme_options` itself. For a holder of the ability only, CoreX MUST answer the check that the file `wp-admin/site-editor.php` makes, told by the calling file, once. Any other check, in
   that request or in another, is answered as WordPress has it: a plugin's handler on `admin_action_*`, which runs before the page's own check, among them. A test has such a handler ask.
-- **FR-004a**: Before that, WordPress's menu refuses the page. CoreX MUST pass that check through the menu itself: on `_admin_menu`, for a holder only, the rows "Appearance" and "Editor" ask for the
+- **FR-004a**: Before that, WordPress's menu refuses the page. CoreX MUST pass that check through the menu itself: on `_admin_menu`, for a holder without `edit_theme_options` only, the rows "Appearance" and "Editor" ask for the
   ability, and the first is named "Site parts". No WordPress list of refused pages is changed, and `themes.php`, the Customizer, widgets and classic menus go on refusing.
-- **FR-005**: A holder MUST have a menu entry "Site parts", which opens the Site Editor on its patterns and parts. Pages, Navigation and Patterns are shown; Styles, Identity and
+- **FR-005**: A holder without `edit_theme_options` MUST have a menu entry "Site parts", which opens the Site Editor on its patterns and parts. Pages, Navigation and Patterns are shown; Styles, Identity and
   Templates are not. The addresses that open are a list of allowed ones, so a screen that WordPress adds later is closed. Any other goes to "Site parts": on the server for the first page, in the script for every later one, the command palette among them.
 - **FR-006**: A test on a real WordPress MUST hold a table of who may do what: for an administrator, the role, an Editor and an Author, every write of parts, menus, synced patterns,
   templates, global styles, fonts, widgets, classic menus, settings, themes, plugins and users, by REST and by its screen, with the status expected for each.
@@ -199,7 +199,7 @@ template around the page, a page in the Site Editor, a part on its own screen, a
   and the registry as `ParentPatternsHider` does), so they hold without CoreX's script. A block that is already on a page stays and can be edited when it is not offered.
 - **FR-013**: With `hold_locks`, a script MUST hold every locked section, by the ids of its blocks, whatever stands around it, and hold blocks that are added:
   - the mode of each block inside, with the public `setBlockEditingMode`: `contentOnly` for a block with content, `disabled` for the others;
-  - the template lock of each container inside, with the public `updateBlockListSettings`: `all`, but none for one whose children are items (List, List item, and a block with `supports.contentRole`);
+  - the template lock of each container inside, with the public `updateBlockListSettings`: `all`, but none for one whose children WordPress adds and removes as items: List, List item, Gallery, Buttons and `corex/items`. `corex/item` itself gets `all`;
   - the section itself: `all`, or `contentOnly` when its own block says so, and on the screens of a part and of a synced pattern.
 
   WordPress clears modes when it loads a page's blocks again and rewrites a container's settings, so the script looks at both after each change and sets only what differs. One thing stays WordPress's own: where the section's lock is
@@ -210,7 +210,7 @@ template around the page, a page in the Site Editor, a part on its own screen, a
   guards it). It MUST NOT use WordPress's private functions.
 - **FR-015**: "Edit pattern", Detach, "Paste styles" and Lock MUST NOT be shown. WordPress has no setting for the first three: the script hides them by WordPress's own translated words. When a later version changes
   the words, the button is seen again and still does nothing.
-- **FR-016**: A browser test MUST try the seven ways out, the four changes of "What was measured", and Ctrl+Alt+Y, in the five places of User Story 2, on each WordPress version that CoreX's checks run on. On a page of 250 blocks the script MUST take
+- **FR-016**: A browser test MUST try the seven ways out, the four changes of "What was measured", and Ctrl+Alt+Y, a line added to a List and a picture to a Gallery, in the five places of User Story 2, on each WordPress version that CoreX's checks run on. On a page of 250 blocks the script MUST take
   less than 100ms in all at opening and less than 5ms at a key press (measured: 55 and 0.5), which needs its calls sent as one batch.
 - **FR-017**: The docs MUST say that the profile guards the editor and not the server: whoever may edit a page can still write any markup to it with a REST request, as WordPress has it.
 
@@ -221,7 +221,8 @@ allows it by then, the blocks are not built and the docs say how.
 
 - **FR-020**: `corex/items` and `corex/item` MUST be two blocks with `supports.contentRole`, printed as a list (`<ul role="list">`, `<li>`), so the number of items is said. The list has WordPress's layouts (row, stack,
   grid) and spacing; an item holds any blocks. Neither has a look of its own.
-- **FR-021**: In a locked section an item MUST accept no new block and lose or move none of its own, so it closes its inner blocks with the same public call as FR-013, with or without a profile; where the lock is open it takes any. An item's own words and pictures stay open.
+- **FR-021**: In a locked section an item MUST accept no new block and lose or move none of its own, under a profile that holds locks (FR-013). Without one it still takes no new block, and one of its own can be removed, as WordPress has it: an item that closed itself fought
+  WordPress's own setting in a loop that froze the editor (tried). Where the lock is open it takes any. An item's own words and pictures stay open.
 - **FR-021a**: In a locked section an item that arrives, by pasting, dragging or copying, and whose blocks or design are not those of an item already in the list, MUST be taken out again, and the person is told. The test pastes a card with
   a red ground and one with another block.
 - **FR-021b**: In a locked section the list MUST never stand empty: when the last item is removed, an empty one of the same shape takes its place. Without it nobody but an administrator could add one again.
@@ -263,7 +264,7 @@ allows it by then, the blocks are not built and the docs say how.
 
 - **FR-060**: `packages/build-tools` MUST have a command that, on a running site, draws every pattern of the active theme that the inserter shows, and every part, in the editor's canvas and on a page, at 1440 and 375px, with motion off, fonts loaded and nothing selected,
   and fails when more than 1% of the pixels differ or the heights differ by more than 2px. It keeps both pictures and the difference.
-- **FR-060a**: The command MUST sign in as the administrator named in two environment variables, make a draft for each pattern, and delete what it made, also when it fails. It MUST refuse a site whose environment type is `production`.
+- **FR-060a**: The command MUST sign in as the administrator named in two environment variables, make a draft for each pattern, and delete what it made, also when it fails. It MUST run only where the environment type is `local` or `development`: `production` is what WordPress says when nobody set it. The jobs that run it set the type.
 - **FR-061**: A pattern MAY be named in `pattern-parity.json`, in the root of the theme, with a limit of its own or left out, each with a reason. A reason is required. (`parity.json` is the file of a block, spec 136.)
 - **FR-062**: The command MUST first pass on the CoreX theme's own patterns, in CoreX's checks. What differs there is fixed or named with a reason before a client gets the command.
 - **FR-063**: The workflow stub of `wp corex make:site` MUST get a job that starts a WordPress with the repository's `wp-env`, builds the site, runs `wp corex seed` and then this command. The stub starts no WordPress today: slice 11 begins with that, on GitHub only. Azure waits for spec 135 slice 10,
@@ -284,7 +285,7 @@ allows it by then, the blocks are not built and the docs say how.
 ## Success Criteria *(mandatory)*
 
 - **SC-001**: A person with the role changes the footer and a menu without help, and every other row of FR-006's table is refused.
-- **SC-002**: None of the seven ways out and none of the four changes alters a locked section, in five places, by mouse and by keyboard.
+- **SC-002**: None of the seven ways out and none of the four changes alters a locked section, in five places, by mouse and by keyboard, but for the one paragraph that FR-013 names.
 - **SC-003**: An Editor adds a fourth card and fills it in without leaving the page.
 - **SC-004**: A site without a profile, without the ability given to anyone and without `hideTemplates` has the same editor, roles and pages as before.
 - **SC-005**: `wp corex seed` run twice on an empty site changes nothing the second time.
