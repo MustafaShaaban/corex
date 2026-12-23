@@ -190,8 +190,18 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   picture of the media library is printed from its attachment, with its width, height, `srcset` and `sizes`; the page's
   first hero picture has `fetchpriority="high"` and is not lazy, later ones are lazy. A slot holds the blocks a site
   names (`allowed_blocks`, through `register_block_type_args`) in place of the title and the text; none can go there by
-  default. A hero with none of these set prints the markup it did, but for its picture's attributes. The background
-  video and its Pause button are slice 9b.
+  default. A hero with none of these set prints the markup it did, but for its picture's attributes.
+- **The hero can have a background video, with a Pause button** (spec 136 slice 9b, which closes gap G-011; FR-055,
+  FR-056; US-BLK-14; design D-3; DECISIONS #677, #757). In the side panel, "Background video": a WebM file, an MP4 file
+  or both, over the hero's picture, behind the text or in Split's frame. The picture is the poster: it is printed as any
+  hero picture is and shows first, and the video over it is not counted as the page's largest paint; with no picture the
+  page draws no video and the editor says why. The video is silent and repeats. It is asked for once the page has loaded
+  and the hero is in view, and never under reduced motion, with data saving, on a slow connection or with scripts off:
+  the poster then stays, with no button, as it does when the file cannot play. Pause stops it and becomes Play; it
+  waits, and plays on by itself, when the hero is out of view, in a closed dialog, a hidden tab or a slide not shown, or
+  the page is in the background. The room for the button follows the theme's spacing, and is 96px with CoreX's own. The
+  script and the style load only on a page with such a hero. The new words have a first Arabic draft, waiting for
+  review.
 - **The editor shows a section band's colours on a page saved with one**: the band sheet was lost when the editor
   preloaded the page, so its canvas drew the band with no ground (spec 136 slice 9a; `BlockStyles`).
 - **Corex Media keeps an image a block printed from an attachment**: `corex_media_optimize_image` takes the attachment's
@@ -459,6 +469,9 @@ brought back (DECISIONS #793 and #794).
     no new setting looks as it did; its picture now prints its width, height and sizes when it is of the media library,
     and the first of a page loads at once and not lazily. Code that matches the hero's `<img>` by exact strings must
     allow for that. Code that makes a `HeroRenderer` itself takes it from the container: it has a constructor now.
+  - **Spec 136 slice 9b, the hero's video (G-011).** Muva, Perego and Mizzey: no upgrade step, no saved content changes,
+    and a hero with no video prints what it did and loads what it did. Code that makes a `HeroRenderer` itself takes it
+    from the container: its constructor has one more argument.
   - **The header's files in parts (DECISIONS #792).** Muva and Perego (standalone themes) and Mizzey: nothing changes and
     there is no upgrade step. A child of the CoreX theme that ships its own `assets/css/corex-navigation.css` or
     `assets/js/corex-navigation.js` keeps exactly that file, and the parent's parts of that kind are not added to it. If
@@ -1009,6 +1022,15 @@ Modes that do what they say (spec 124, revamp release R3.8, slices 1 to 11; DECI
 - **A notification whose problem ended and came back is new again for everyone** (DECISIONS #777), also for a person who
   read or dismissed the earlier one. It used to go straight to their History. A snooze still holds until its time, and
   a dismissal holds while the problem stays open.
+- **An event that happens again is unread again for everyone** (DECISIONS #779). CoreX merges repeats into one
+  notification, and a person who had read or dismissed the notice for a form was never told of its later submissions:
+  the count grew in their History and the bell stayed still. The same held for failed emails, lockouts and jobs that
+  failed again. A condition that is only said again (a readiness blocker, an email design that cannot be used, a site
+  not set up to send email) keeps what each person did with it until it is resolved, and is no longer counted again:
+  each Email Studio preview of a broken design added to its count. A snooze holds until its time, and dismissing a
+  snoozed notice ends the snooze. Assigning a submission to the person who already has it does not return a notice they
+  have read or dismissed.
+  `Notification::create()` takes `isCondition: true` for such a condition.
 - **The front-end runtime keeps a REST refusal's own code** (spec 124 slice 7, DECISIONS #650): `normalise()` passes
   the error's `code` and `data` through (`details`), so a script can tell `forms_paused` from another refusal. An
   error with no code of its own is still `'error'`; no CoreX script changes behaviour.
@@ -1164,6 +1186,10 @@ Modes that do what they say (spec 124, revamp release R3.8, slices 1 to 11; DECI
 
 ### Client impact
 
+- **Repeated notifications (DECISIONS #779)**: on every site, a notice that was read or dismissed returns as unread with
+  the next submission, failed email or lockout of its kind. Nothing changes for a notice until something happens
+  again. A client's own producer that publishes the same open problem each time it looks now makes it unread each
+  time: pass `isCondition: true` to `Notification::create()` there.
 - **Slice 7 (flow notices)**: Muva and Perego run Production, so their visitors see no notice; their staging and
   local copies show the test-site notice on flow blocks. A client script that read a REST refusal's `code` as
   `'error'` now gets the refusal's own code (`forms_paused`, `flow_closed`, ...). The Arabic wording of the paused

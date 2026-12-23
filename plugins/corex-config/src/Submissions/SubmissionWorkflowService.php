@@ -100,6 +100,7 @@ final readonly class SubmissionWorkflowService
             assigneeType: $assignment->type,
             assigneeKey: $assignment->key,
             actorId: $scope->actorId,
+            alreadyTheirs: $assignment->label() === $this->assignmentLabel($current),
         ));
 
         return $updated;

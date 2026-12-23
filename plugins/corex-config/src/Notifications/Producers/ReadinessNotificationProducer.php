@@ -138,6 +138,7 @@ final class ReadinessNotificationProducer implements NotificationProducer
             sourceType: 'readiness_check',
             sourceId: $check['key'],
             action: $this->resolutionAction($check['resolution_url']),
+            isCondition: true,
         );
     }
 

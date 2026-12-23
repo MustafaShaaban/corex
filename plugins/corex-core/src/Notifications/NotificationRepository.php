@@ -21,8 +21,10 @@ use DateTimeImmutable;
 interface NotificationRepository
 {
     /**
-     * Insert, or if an unresolved notification with the same dedup key exists, record another
-     * occurrence and return the merged record (spec 072 FR-011).
+     * Insert, or if a notification with the same dedup key exists, record another occurrence, show
+     * it as unread again to everyone and return the merged record (spec 072 FR-011). A condition
+     * that is still open ({@see Notification::create()}) is only reworded: no occurrence, and what
+     * each person did with it holds. A snooze holds either way.
      */
     public function upsertByDedupKey(Notification $notification): Notification;
 

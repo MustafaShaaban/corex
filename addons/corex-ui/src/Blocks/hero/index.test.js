@@ -306,6 +306,30 @@ describe( 'the settings of slice 9a', () => {
 	);
 } );
 
+describe( 'FR-055: a video', () => {
+	const VIDEO = { videoMp4: 'https://cdn/x.mp4' };
+	const classOf = ( set ) => draw( set ).props.className;
+
+	test( 'the canvas draws its poster, with the room the page keeps for the button', () => {
+		const element = draw( { ...VIDEO, image: PICTURE } );
+
+		expect( element.props.className ).toBe(
+			'corex-hero corex-hero--kit corex-hero--video'
+		);
+		expect( find( element, ofType( 'video' ) ) ).toEqual( [] );
+		expect(
+			find( element, ofType( 'img' ) ).map( ( { props } ) => props.src )
+		).toEqual( [ PICTURE.url ] );
+	} );
+
+	test( 'with no poster the hero is as with no video, and in Split no room is kept', () => {
+		expect( classOf( VIDEO ) ).toBe( 'corex-hero' );
+		expect( classOf( { ...VIDEO, image: PICTURE, layout: 'split' } ) ).toBe(
+			'corex-hero corex-hero--kit corex-hero--split'
+		);
+	} );
+} );
+
 describe( 'FR-057: the slot', () => {
 	const slot = ( element ) => find( element, ofClass( 'corex-hero__slot' ) );
 	const hint = ( element ) =>

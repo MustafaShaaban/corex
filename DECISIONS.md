@@ -24200,6 +24200,33 @@ the wave 1 session on the builder's proposals. Built by a Claude agent; Codex is
 - **Corex Media keeps an `<img>` a block printed from an attachment**, with its sizes and its priority. Its WebP is still the
   full-size file: smaller WebP files are a slice of their own.
 
+## #757 -- Spec 136 slice 9b: the hero's background video and its Pause button
+
+**Date:** 2026-12-22. **Spec:** 136, slice 9b (FR-055, FR-056; design D-3, #677). **Decided:** under the owner's
+delegation of routine CoreX choices. Closes gap G-011.
+
+- **The poster is the hero's picture,** printed as #756 has it. Without one no video is drawn, the hero stays as it was,
+  and the editor says why.
+- **The script and the style load only for a hero with a video.** WordPress loads a view script and a view style for
+  every block of a type, so `HeroVideo` takes CoreX's own two off the type at registration and the renderer loads them.
+  What a site adds to the hero stays. The editor always has the style.
+- **Asked for late, and not by everyone.** The video is added once the page has loaded and the hero is in view; never
+  under reduced motion, with data saving, or where the browser calls the connection `slow-2g`, `2g` or `3g`. A
+  browser that reports no connection (Safari, Firefox) gets the video.
+- **The video is not the largest paint.** Chromium counts a video once, by its size when first painted, so it is one
+  pixel until a frame of it has been painted. Measured in Chromium, Chrome and Edge, also with a poster smaller than the
+  hero.
+- **Held is not stopped.** Out of view, in a dialog that is closed or fading out, a hidden tab or slide, or a page in
+  the background, the video waits and the button still says Pause. A person's Pause always wins. What something else
+  pauses in sight reads as stopped, so the button says Play.
+- **No `autoplay` attribute,** so `shared/players.js` leaves the video to this script.
+- **The room under the content follows the theme:** the button's height and step 40 twice, or step 80 where that is
+  more; 96px with CoreX's spacing. It stays when only the poster shows, so the page does not shift when the button
+  comes. D-3's board of the poster alone has 64px on a phone. A bottom padding set on the block replaces it.
+- **In a narrow hero or with large text** the space beside the button and its padding give way, then its words wrap.
+- **The focus goes to the hero** when the button that has it is taken away.
+- **The button's Arabic name** does not contain its visible words exactly. It is D-3's text, left to the native reviewer.
+
 ## #758 -- v0.49.0 waits, and Blackstone takes one fixed commit of `main`
 
 **Date:** 2026-12-22. **Decided:** the owner, "blackstone only", given to the Blackstone planning session and passed on
@@ -24668,6 +24695,35 @@ from it by the session that built it.
 
 *Not chosen.* The switch in Settings: the screen it concerns is where a person looks for it.
 
+## #779 -- An event that happens again is unread again; a condition said again is not
+
+**Date:** 2026-12-23. **Spec:** 072 (FR-011, amended: it said nothing of what a repeat does to each person's state).
+**Decided:** by the session that measured it. Completes #777, which covered only a condition that ended and came back.
+
+- **The fault, measured on a fresh site:** a form submitted again after its notice was read stayed read, and after it was
+  dismissed stayed in History. The count grew and the bell did not move, so later leads were announced to nobody who had
+  put the first one away.
+- **The publisher says which it is**, with `isCondition` on `Notification::create()`. Only the producer knows whether it
+  publishes because something happened or because something is still so. Without it a repeat is an event: a notice too
+  many is seen and dismissed, a missed lead is not seen at all.
+- **Four things CoreX publishes are conditions.** `readiness.blocker`, which is published again while it is open only
+  when CoreX no longer remembers having raised it. `email.design_failed`: every email drawn reports the same broken
+  design, an Email Studio preview too, so as an event it would undo a dismissal each time somebody previews.
+  `email.delivery_failed` where the site is not set up to send: nothing was tried, so nothing failed again. And
+  `submission.assigned` to the person who already has the submission: a bulk assignment would otherwise return every
+  notice they had put away. It is still published, since routing gives an owner and tells nobody.
+- **A condition said again while it is open is not another occurrence.** Only its words are brought up to date. Ten
+  previews of a broken design used to add at least ten to its count.
+- **A snooze holds for both**, as in #777. Dismissing ends an earlier snooze, which would otherwise hold back the next
+  event for somebody who had stopped waiting for it.
+- **The flag is not stored.** It is used only at the moment of publishing, so there is no column and no migration.
+- **Known limit, as it was.** Nothing but a person resolves the two email conditions, and a dismissed notice no longer
+  offers *Mark resolved*. Somebody who dismissed one and then mended the fault is not told if it breaks again. The way
+  out is for the email add-on to say when a design draws well again; it is not built.
+
+*Not chosen.* A list of types in the repository: a client's own producer could not add to it. One rule for all, always
+unread: a dismissed readiness blocker would return whenever it was published again.
+
 ## #781 -- The product site's repository is private, and holds a commit of `main`
 
 **Date:** 2026-12-23. **Spec:** 154. **Decided:** private by the owner ("Create it, private"); the rest by this session.
@@ -24999,3 +25055,69 @@ Three things that a client theme needs stand beside it and change none of the dr
 on a right answer, by the theme or by one form; a label that follows an answer (spec 138 FR-043, FR-051, FR-041a).
 
 Slices 6, 7b and 9b wait on no drawing, only on the slices before them.
+
+## #807 -- The marketing role holds one ability of CoreX's, and WordPress's own capability answers one check of one page
+
+**Date:** 2026-12-23. **Spec:** 153 (G-046). **Decided:** by the waves 2 and 3 planning session, after a prototype on a throwaway site.
+
+- **`edit_theme_options` opens too much to be given:** parts and menus, but also templates, Styles, fonts, widgets and the Customizer. So parts and menus ask for an
+  ability of CoreX's own, `corex_edit_site_parts`, and everything else goes on asking for WordPress's.
+- **The page `site-editor.php` asks for `edit_theme_options` itself.** A holder of the ability gets the check that this file makes answered, once, told by the calling file. A plugin that asks in the same request
+  gets WordPress's answer. The menu's own refusal is passed by the menu's own row, which asks for the ability for a holder.
+- **The role is an Editor and this ability,** made when a site asks for it and never changed by CoreX afterwards. The ability can be given to any other role in the Access screen.
+- **It never makes a part and never deletes one or a menu for good.** Putting a part back to the theme's version deletes the changed copy, so it needs a theme file behind it.
+- **Whoever has `edit_theme_options` keeps the ability, also against a Deny in the matrix,** since they could change it all by other doors.
+- **It is the security boundary of spec 153,** held by a table of who may do what, tested on a real WordPress.
+
+*Not chosen.* Giving `edit_theme_options` and refusing the rest screen by screen: whatever WordPress or a plugin adds later would be open. A screen of CoreX's own for the header and the
+footer: a second editor to keep.
+
+## #808 -- The editor profile is code of the site; it holds a lock with public functions and is no security boundary
+
+**Date:** 2026-12-23. **Spec:** 153 (G-047). **Decided:** by the waves 2 and 3 planning session.
+
+- **A locked section can be left in seven ways,** and WordPress has a setting for two of them. The profile closes all seven by setting each block's mode itself, with the public
+  `setBlockEditingMode`, which wins over the mode WordPress works out.
+- **Modes alone are not enough:** a review found four changes that need no way out (Paste styles, Ungroup on a part's own screen, a card's own blocks, one of two paragraphs). The template lock of each held container, also set by a
+  public function and never written into the page, closes them, but for one of two paragraphs that stand directly in a section whose own lock is `contentOnly`; a changed design is put back.
+- **`lock: {"edit": true}` is not used:** it hides three of the ways and then nobody can click the words.
+- **One PHP filter, no screen, off by default.** Whoever could change a profile on a screen could open the lock with it.
+- **It guards the editor, not the server.** Whoever may edit a page can still send any markup to it, as in WordPress. The docs say so.
+- **An administrator is never under it,** except for the checks of #811, which take nothing away.
+
+## #809 -- Items in a locked section are a pair of blocks, and "Add item" copies the last item's shape, empty
+
+**Date:** 2026-12-23. **Spec:** 153 (G-052). **Decided:** by the waves 2 and 3 planning session.
+
+- **Measured:** in a locked section List, Gallery and Buttons take items; a Group of cards and Columns take none. So the condition of #701 is met for those two.
+- **`corex/items` and `corex/item` say that they hold content** (`supports.contentRole`), so WordPress itself copies, moves and removes the items.
+- **Adding is CoreX's button,** because WordPress adds an empty item with nothing to type in. The copy keeps the design and loses the words, links and pictures.
+- **An item from elsewhere is taken out again** unless its blocks and its design are those of an item already in the list.
+- **The list is never empty:** the last item removed leaves an empty one, or nobody could add again.
+- **It is worth nothing without #808:** with an open lock the item could be taken apart.
+
+## #810 -- `wp corex seed` makes what is missing and never writes over what a person changed
+
+**Date:** 2026-12-23. **Spec:** 153 (G-049). **Decided:** by the waves 2 and 3 planning session.
+
+- **An entry is known by its key, with a hash of what was written, read back from the database,** since WordPress may change markup as it saves. Only an entry that still has that hash can be written again, and only with `--update`.
+- **What a person deleted stays deleted,** unless `--restore`.
+- **Theme files name a seeded menu or pattern by its key,** through the pattern helpers, since a post's number differs on each site.
+- **Starter pages in the "Choose a pattern" window need nothing:** WordPress takes them from the theme's patterns.
+
+## #811 -- Checks before publishing warn, pattern parity fails a build
+
+**Date:** 2026-12-23. **Spec:** 153 (G-053, G-050). **Decided:** by the waves 2 and 3 planning session.
+
+- **Nothing keeps a person from publishing.** A picture without a description can be right, and so can words that equal the sample.
+- **Sample words are found by comparing a section with the pattern it came from,** not by a list of phrases alone.
+- **The same list stands in a published page's settings,** which has no publish panel.
+- **Parity compares pictures of the canvas and of the page,** more than 1% of the pixels fails, and an exception needs a reason. CoreX's own patterns pass it before a client gets it.
+
+## #812 -- `hideTemplates` comes back for the choices of a page only
+
+**Date:** 2026-12-23. **Spec:** 153 (G-048, what #668 left open). **Decided:** by the waves 2 and 3 planning session.
+
+- **The editor asks for a page's choices with `post_type` in the request, and for a page's own template without it.** So the first list can be shortened and the second stays whole. Measured:
+  a page keeps its hidden template, and saving it is accepted. #668 withdrew the switch because it had shortened both.
+- **It is a switch of the child's `theme.json`,** beside `hidePatterns`, off by default.
