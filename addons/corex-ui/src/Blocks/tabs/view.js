@@ -31,6 +31,8 @@
 import { strokeIcon } from '../shared/stroke-icon';
 import { advance } from './advance';
 import { phoneLine } from './phone';
+// Built as `view.css`, for the time before this script runs (FR-034a): `TabsWaiting` loads it.
+import './waiting.scss';
 
 ( function () {
 	const BREAKPOINT_TOKENS = [
@@ -470,6 +472,11 @@ import { phoneLine } from './phone';
 		document
 			.querySelectorAll( '.corex-tabs' )
 			.forEach( ( root ) => enhance( root, media ) );
+		// Nothing waits for this script now (`waiting.scss`).
+		document.documentElement
+			.getAnimations()
+			.filter( ( { animationName } ) => animationName === 'corex-wait' )
+			.forEach( ( wait ) => wait.cancel() );
 	}
 
 	if ( document.readyState !== 'loading' ) {

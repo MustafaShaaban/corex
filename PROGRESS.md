@@ -249,6 +249,7 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
 | G-072 | Medium | A sticky header inside a template part cannot leave the part's wrapper, so it scrolls away with it (`theme/assets/css/corex-navigation-sticky.css`) | | 137 | | | | open |
 | G-073 | Low | The header button that `corex_pattern_header_action()` prints (`theme/inc/pattern-links.php`) takes no button style | | 137 | | | | open |
 | G-074 | Medium | Escape does not close a mega menu panel the mouse opened while the focus is elsewhere (WCAG 2.2, 1.4.13) | next release | 137 | | | | built 2026-12-23 (DECISIONS #826, PR #603). A modal dialog inside a panel still stays open, unseen, when Escape closes the panel: open |
+| G-077 | Medium | A page with tabs jumps when their script arrives: every panel takes room until then | next release | 136 | | | | built 2026-12-23 (FR-034a, DECISIONS #836). The script's arrival shifts 0 in 130 of 132 measured cases and 0.0001 in two. Firefox still jumps: it keeps a style query's rules after their animation. |
 | G-080 | Medium | A figure drawn by a gradient does not count up, and a running number changes digits as the count ends | next release | 149 | | | | built 2026-12-23 (FR-042a, FR-042b; DECISIONS #837) |
 
 State is one of: open, specced (the spec is on `main`), built (every slice on `main`), released (in the tag

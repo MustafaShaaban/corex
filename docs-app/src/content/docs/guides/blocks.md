@@ -306,7 +306,10 @@ breakpoint (782px in the CoreX theme), or a width of their own that a client the
 early, since its tabs need less room): the arrow keys move between tabs (reversed right to left), Home
 and End go to the first and the last, and choosing a tab changes the address without a step in the
 browser's history. Below the breakpoint they are an accordion, one section open at a time. With
-scripts off every panel is shown under its label, in order. A tab with no label is shown in the editor
+scripts off every panel is shown under its label, in order. While the page still waits for the tabs' script,
+only the tab that will open takes room, so what stands below does not move when the script arrives. If it has not come
+five seconds after the page opened, every panel is back under its label, and a script that comes later still moves the page.
+Firefox does not wait: there the page moves when the script arrives. A tab with no label is shown in the editor
 so it can be filled, and is not printed.
 
 The first tab is the one that opens. To open another, turn on **Open when the page loads** in that tab's side
