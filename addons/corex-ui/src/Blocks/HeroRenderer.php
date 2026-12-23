@@ -17,11 +17,11 @@ use Corex\Blocks\BlockRenderer;
  * picture. Text fields are edited inline with RichText (spec 029) so they may carry safe inline HTML
  * (wp_kses_post). With no title and nothing in its slot it renders nothing.
  *
- * Spec 136 slice 9a (User Story 7, FR-050 to FR-054, FR-057; designs D-3 and D-3a) gives it settings, each with
- * today's drawing as its default: the picture beside the text (Split) and not behind it, the text at the start of
- * the line, a scrim over the picture, a second action, and a slot that holds a site's own blocks in place of the
- * title and the subheadline. A hero that uses one takes the visitor kit's look, by the class `corex-hero--kit`;
- * one that uses none prints the markup it always did.
+ * Spec 136 slice 9 (User Story 7, FR-050 to FR-057; designs D-3 and D-3a) gives it settings, each with today's
+ * drawing as its default: the picture beside the text (Split) and not behind it, the text at the start of the line,
+ * a scrim over the picture, a second action, a video over the picture, which is then its poster ({@see HeroVideo}),
+ * and a slot that holds a site's own blocks in place of the title and the subheadline. A hero that uses one takes
+ * the visitor kit's look, by the class `corex-hero--kit`; one that uses none prints the markup it always did.
  *
  * Under a scrim the hero is the dark band, by the class and the sheet a Group has for it ({@see BlockStyles}), so
  * the text, the actions and what the slot holds take the band's colours. The style sheet has a plain pair of
@@ -41,6 +41,7 @@ final class HeroRenderer implements BlockRenderer
         private readonly HeroImage $image,
         private readonly InnerContent $inner,
         private readonly BlockStyles $styles,
+        private readonly HeroVideo $video,
     ) {
     }
 
@@ -61,26 +62,46 @@ final class HeroRenderer implements BlockRenderer
         $isStart = ! $isSplit && ($attributes['textAlign'] ?? '') === 'start';
         $scrim   = $isSplit ? '' : $this->scrim($attributes, $image);
         $second  = $this->choice($attributes['secondStyle'] ?? '', array_keys(self::SECOND_ACTIONS));
-        $isKit   = $isSplit || $isStart || $scrim !== '' || $second !== '' || $slot !== '';
+        $video   = $this->video($attributes, $image);
+        $isKit   = $isSplit || $isStart || $scrim !== '' || $second !== '' || $video !== '' || $slot !== '';
 
         $text = '<div class="corex-hero__inner">' . $this->eyebrow($attributes) . $words
             . ($isKit ? $this->actions($attributes, $second) : $this->cta($attributes, 'corex-hero__cta'))
             . '</div>';
 
         return sprintf(
-            '<section class="%s">%s</section>',
+            '<section class="%s"%s>%s</section>',
             esc_attr(implode(' ', array_filter([
                 'corex-hero',
                 $isKit ? 'corex-hero--kit' : '',
                 $isSplit ? 'corex-hero--split' : '',
                 $isStart ? 'corex-hero--start' : '',
                 $scrim !== '' ? 'corex-hero--scrim' : '',
+                $video !== '' && ! $isSplit ? 'corex-hero--video' : '',
                 $scrim !== '' && $this->styles->loadBands() ? 'is-style-corex-band-dark' : '',
             ]))),
+            $video,
             $isSplit
                 ? '<div class="corex-hero__split">' . $text . $this->frame($image) . '</div>'
                 : $this->image->behind($image) . $this->scrimLayer($scrim) . $text,
         );
+    }
+
+    /**
+     * The video's addresses as attributes, its script and style loaded; '' for none, and with no picture to be its poster
+     * (FR-055).
+     *
+     * @param array<string,mixed> $attributes
+     */
+    private function video(array $attributes, mixed $image): string
+    {
+        $data = $this->image->isChosen($image) ? $this->video->data($attributes) : '';
+
+        if ($data !== '') {
+            $this->video->load();
+        }
+
+        return $data;
     }
 
     /** What the blocks in the slot drew, in its element; '' when they drew nothing (FR-057). */

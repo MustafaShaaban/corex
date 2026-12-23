@@ -1,9 +1,9 @@
 /**
  * Corex Hero: a dynamic block edited in place (spec 029; spec 136, FR-017 and User Story 7; designs D-3 and
  * D-3a). The editor draws the elements HeroRenderer prints: a `section`, its picture, its words and its actions
- * typed on the canvas, an action a link as on the page. The address fields are the editor's own
- * (`data-corex-editor-only`); the picture and the settings are in the side panel. `parity.json` and
- * `tests/Fixtures/Blocks/hero-variants.json` are the trees both must draw.
+ * typed on the canvas, an action a link as on the page. A video is drawn as its poster, the picture. The address
+ * fields are the editor's own (`data-corex-editor-only`); the picture and the settings are in the side panel.
+ * `parity.json` and `tests/Fixtures/Blocks/hero-variants.json` are the trees both must draw.
  * The text lives in attributes, and HeroRenderer prints it: the block saves only what its slot holds (`./slot`).
  */
 import './style.scss';
@@ -32,6 +32,7 @@ import { __, _x } from '@wordpress/i18n';
 import { plainText } from '../shared/plain-text';
 import metadata from './block.json';
 import { Slot, useSlot } from './slot';
+import { hasVideo, VideoPanel } from './video-panel';
 
 /** The classes of the second action, by what it is. HeroRenderer prints the same. */
 const SECOND_ACTIONS = {
@@ -89,7 +90,11 @@ function Edit( { name, attributes, setAttributes, clientId } ) {
 	const scrim =
 		isBehind && attributes.scrim !== 'none' ? attributes.scrim : undefined;
 	const second = SECOND_ACTIONS[ attributes.secondStyle ];
-	const isKit = Boolean( isSplit || isStart || scrim || second || isFilled );
+	// With no picture to be its poster the page draws no video.
+	const isVideo = hasImage && hasVideo( attributes );
+	const isKit = Boolean(
+		isSplit || isStart || scrim || second || isVideo || isFilled
+	);
 	const set = ( attribute ) => ( value ) =>
 		setAttributes( { [ attribute ]: value } );
 
@@ -100,6 +105,7 @@ function Edit( { name, attributes, setAttributes, clientId } ) {
 			isSplit && 'corex-hero--split',
 			isStart && 'corex-hero--start',
 			scrim && 'corex-hero--scrim',
+			isVideo && ! isSplit && 'corex-hero--video',
 			scrim && hasBands && 'is-style-corex-band-dark',
 		]
 			.filter( Boolean )
@@ -344,6 +350,11 @@ function Edit( { name, attributes, setAttributes, clientId } ) {
 						</Notice>
 					) }
 				</PanelBody>
+				<VideoPanel
+					attributes={ attributes }
+					setAttributes={ setAttributes }
+					hasPoster={ hasImage }
+				/>
 			</InspectorControls>
 
 			{ isSplit ? (

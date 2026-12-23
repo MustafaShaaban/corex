@@ -119,7 +119,7 @@ category — all server-rendered, token-only, and RTL-correct:
 | `corex/testimonial` | A quote with attribution (`<figure>`/`<blockquote>`/`<figcaption>`) |
 | `corex/pricing` | A pricing card — plan, price, features, optional CTA |
 | `corex/accordion` | Questions that open to show their answers, each an accordion item whose answer holds any blocks; native `<details>`, no JavaScript |
-| `corex/hero` | A page hero: eyebrow, heading, subheadline, one or two actions, and a picture behind the text or beside it |
+| `corex/hero` | A page hero: eyebrow, heading, subheadline, one or two actions, and a picture or a silent video behind the text or beside it |
 | `corex/cta` | A call-to-action banner — heading, supporting line, button |
 | `corex/team` | A responsive grid of team members — photo, name, role, bio |
 | `corex/gallery` | A responsive image gallery from the media library, with captions |
@@ -152,6 +152,7 @@ The hero has more to set in the side panel (spec 136):
   the hero takes the colours of the dark band. With CoreX's own colours the text, the button's edge and the focus ring
   then hold WCAG AA contrast whatever the picture is. A brand with band colours of its own checks them over a white
   picture, Light first: a link colour that passes under Medium can fail under Light. With no scrim the editor warns that the text may not be readable.
+- **Background video**: a WebM file, an MP4 file or both, from the media library.
 
 With none of these set a hero is drawn as it always was.
 
@@ -159,6 +160,24 @@ A picture chosen from the media library is printed with its width, its height an
 sent a smaller file. Where Corex Media serves a WebP, every screen is sent that file, which is made in the full size
 only. The page's first hero with a picture loads it at once with a high priority; later ones are lazy. One set by its
 address alone, as in a pattern, still works.
+
+A **background video** plays over the hero's picture, behind the text or in Split's frame. The picture is its poster:
+the page is printed with it and the visitor sees it first, so choose a frame of the video. With no picture no video is
+drawn, and the editor says so. The video is silent, repeats, and has a **Pause** button in the corner, last in the
+hero's keyboard order. It is asked for once the page has loaded and the hero is in view, and never:
+
+- under reduced motion;
+- when the visitor's browser saves data, or calls the connection `slow-2g`, `2g` or `3g`. A browser that says nothing
+  of the connection, such as Safari or Firefox, is sent the video;
+- with scripts off.
+
+The poster then stays, with no button; so it does when the file cannot play. The script and the style of the video load
+only on a page with such a hero, and the video is not counted as the page's largest paint. Out of view, in a closed
+dialog, a hidden tab or a slide that is not shown, the video waits, and it plays on after unless the visitor pressed
+Pause. One format is enough; with both, WebM is tried first. Keep the file small: every visitor who sees it downloads
+it. A hero with a video behind its text keeps room under its content for the button: the button's height, and your
+theme's spacing step `40` under it and over it, or step `80` where that is more. With CoreX's own spacing it is 96px. A
+bottom padding set on the block replaces that room, so set no less.
 
 The hero has a **slot** for a site's own block, such as a rotating headline: what it holds stands in place of the
 headline and the text, between the eyebrow and the actions, in every layout and under the scrim. No block can go there
