@@ -45,7 +45,7 @@ slice of both merges into `main` first, and each lane merges `origin/main` befor
 
 | Lane | Works in | DECISIONS | Now |
 |---|---|---|---|
-| Blackstone gaps (first) | `addons/corex-ui/`, `theme/`, `plugins/corex-blocks/`, specs 136 and 149, the gap table below, `main` | #749 to #769 | a fixed commit for Blackstone (#758); spec 149 slice 1, spec 138 slice 1, spec 136 slices 11b, 10a, 10b and 11a, spec 149 slices 2 to 6, spec 150, the filters |
+| Blackstone gaps (first) | `addons/corex-ui/`, `theme/`, `plugins/corex-blocks/`, specs 136 and 149, the gap table below, `main` | #749 to #769 | spec 149 slice 1, spec 138 slice 1, spec 136 slice 11b, a late heading font, spec 136 slices 10a, 10b and 11a, spec 149 slices 2 to 6, spec 150, the filters. Blackstone took `0e1634dbb4d5bfefacc918db675eb50209fc7098` on 2026-12-23 (#758), and takes its next commit after 11b and the record carousel |
 | Revamp | `plugins/corex-config/`, the login and modes code of `plugins/corex-core/`, spec 124 | #771 to #789 | spec 124 complete; spec 154 (the product site, in its own repository), then spec 105 slice 6 |
 | Public hosts | specs 130 to 132 (ROADMAP section 13) | numbers already in their pull requests | the docs host |
 

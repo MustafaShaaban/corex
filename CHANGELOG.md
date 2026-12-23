@@ -689,6 +689,15 @@ brought back (DECISIONS #793 and #794).
     - **A site on the CoreX theme**: its transparent and sticky headers turn at 8px as before. A child theme that
       sets `custom.header.scrollDistance` moves that point; one that does not is read as 8px.
 - **Gap programme, v0.50.0.**
+  - **A child of the CoreX theme: what its own `theme.json` needs since v0.48.1.** Where it declares its own lists, add the
+    font sizes `3xl` and `display` and the spacing step `25`; `npm run verify:client-theme` names each one missing. The
+    palette has no new name. These new `settings.custom` values come from the parent unless the child sets them:
+    `color.onAccent`, `accentHover`, `accentSubtle`, the four soft status colours, every `color.band*`, and `scrim.light`,
+    `scrim.medium` and `scrim.strong`. Check the hero's scrim with your own colours: a bright `bandLink` such as `#00C1FF`
+    has 3.98 to 1 on the Light scrim over a white picture, and passes on Medium and Strong. A heading font is preloaded
+    only when the family with the slug `heading` declares a WOFF2 file of the theme.
+  - **The hero's video in Safari and Firefox.** They do not report the connection's speed, so a visitor on a slow one is sent
+    the video too, unless they asked for less motion. Keep the file small.
   - **Spec 149 slice 1, chosen records (G-008).** No saved content changes and there is no upgrade step.
     - **Muva** runs neither `corex/posts` nor `corex/projects`, and the portfolio kit is off. With `corex-blocks`
       active, its editors see "Chosen records" in the inserter. No page changes.
