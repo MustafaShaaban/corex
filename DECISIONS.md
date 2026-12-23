@@ -25168,3 +25168,20 @@ theirs, the open ones took about half a second, and did not come in 8 seconds be
 still asks "no test mark, or not a test": it runs in the background on a bounded number of them.
 
 *Not chosen.* Writing the missing fields into old submissions: a migration on every client site for what a query can say.
+
+## #822 -- An Arabic sentence is drawn in one font, its spaces and digits included
+
+**Date:** 2026-12-23. **Decided** by the session that builds spec 133, on what the product site's design review measured.
+
+Spec 121 limited the two IBM Plex Sans Arabic faces to Arabic letters (`unicodeRange`), for two reasons: a page in English
+would load no Arabic file, and Latin words would stay in "their own face". The second did not hold. The next font in the
+Arabic stack is the system's, so the words were in Segoe UI on Windows and in another font elsewhere, and so were the
+spaces, digits and full stops between Arabic words: 27 of the 98 glyphs of the product site's lead paragraph. Lines broke
+in other places on each system. The admin's Arabic did the same.
+
+The limit is gone from `theme.json`, the dark style and the admin's faces. The files already hold the Latin letters,
+digits and marks, so nothing grows. The first reason still holds without it: only the `:lang()` rules of a language in
+Arabic script and the admin's right-to-left rules ask for the family. Two browser tests hold both: the fonts a mixed
+sentence is really drawn in, and the files a page in English asks for.
+
+*Not chosen.* Widening the range to spaces and digits: Latin names would still change font from one system to the next.

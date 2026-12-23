@@ -65,7 +65,7 @@ Branch `fix/email-log-retention`; the Arabic of its new strings awaits native re
 
 **The admin redesign, 2026-12-22 (spec 133, DECISIONS #795).** The owner approved the drawings of all sixteen CoreX screens.
 Spec 133 has 15 slices: colours and parts, then the frame, then the screens. Slices 1 (#582,
-DECISIONS #796) and 2, the frame and the new names (branch `feat/133-2-frame`, DECISIONS #820, #821), are done. Next: slice 3,
+DECISIONS #796) and 2, the frame and the new names (#596, DECISIONS #820, #821), are done. Next: slice 3,
 search and the appearance control in the top bar. Its screens are the revamp
 lane's files too; slice 12 (Security & mode) waited for spec 124, which is complete.
 

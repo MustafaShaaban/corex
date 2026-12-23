@@ -327,6 +327,12 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
 
 ### Fixed
 
+- **An Arabic sentence is drawn in one font.** IBM Plex Sans Arabic was limited to Arabic letters, on the site and in
+  the admin, so a sentence's spaces, digits, full stops and Latin names came from a system font, a different one on
+  each computer, and lines broke in other places. The whole sentence is now in IBM Plex Sans Arabic, and a page in
+  English still loads none of its files (spec 121, FR-013 and FR-014 amended; DECISIONS #822).
+- **A link reached with the keyboard no longer stops behind the phone menu's top bar**, as it did on a phone turned
+  on its side, or under any menu longer than the window.
 - **Old faults in the admin's parts, fixed with the new look** (spec 133 slice 1, FR-002, FR-004, FR-006). In the dark, the links
   under the sign-in form and the help text of a form flow had too little contrast. The focus ring was cut off on the
   Email Studio tabs, the access matrix and the Assistant's services on a phone. On a phone, "Mark all as read" was off
