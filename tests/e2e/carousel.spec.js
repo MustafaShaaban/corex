@@ -1921,9 +1921,12 @@ for ( const arabic of [ false, true ] ) {
 		} );
 		const moving = placed( page, 'moving' );
 		const { slides, pause, prev, dots } = partsOf( moving );
+		const names = arabic
+			? { pause: 'إيقاف الشرائح مؤقتًا', play: 'تشغيل الشرائح' }
+			: { pause: 'Pause the slides', play: 'Play the slides' };
 		const at = async () => ( await currentDots( dots ) )[ 0 ];
 		await pause.scrollIntoViewIfNeeded();
-		await expect( pause ).toHaveAccessibleName( 'Pause the slides' );
+		await expect( pause ).toHaveAccessibleName( names.pause );
 		await expect.poll( at, { timeout: 6000 } ).toBe( 1 );
 		await expect.poll( () => inView( moving ) ).toEqual( [ 1, 2, 3 ] );
 
@@ -1937,7 +1940,7 @@ for ( const arabic of [ false, true ] ) {
 		await expect( pause ).toBeFocused();
 		await page.keyboard.press( 'Enter' );
 		await expect( pause ).toBeFocused();
-		await expect( pause ).toHaveAccessibleName( 'Play the slides' );
+		await expect( pause ).toHaveAccessibleName( names.play );
 		await page.mouse.move( 0, 0 );
 		await page.waitForTimeout( 5000 );
 		expect( await at() ).toBe( 1 );
@@ -1947,7 +1950,7 @@ for ( const arabic of [ false, true ] ) {
 		await page.keyboard.press( 'Tab' );
 		await expect( prev ).toBeFocused();
 		await page.keyboard.press( 'Enter' );
-		await expect( pause ).toHaveAccessibleName( 'Play the slides' );
+		await expect( pause ).toHaveAccessibleName( names.play );
 		expect( await at() ).toBe( 1 );
 		await context.close();
 	} );

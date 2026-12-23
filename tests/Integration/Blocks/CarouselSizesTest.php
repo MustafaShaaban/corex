@@ -41,12 +41,18 @@ function carouselSizesPastStack(string $html): array
 }
 
 beforeEach(function () {
+    // With an admin screen left by another test, WordPress loads no block's style where the block is drawn.
+    $this->screen = $GLOBALS['current_screen'] ?? null;
+    unset($GLOBALS['current_screen']);
     add_filter('should_load_block_assets_on_demand', '__return_true');
     wp_dequeue_style(CAROUSEL_SIZES_HANDLE);
     wp_deregister_style(CAROUSEL_SIZES_HANDLE);
 });
 
 afterEach(function () {
+    if ($this->screen !== null) {
+        $GLOBALS['current_screen'] = $this->screen;
+    }
     remove_filter('should_load_block_assets_on_demand', '__return_true');
     wp_dequeue_style(CAROUSEL_SIZES_HANDLE);
     wp_deregister_style(CAROUSEL_SIZES_HANDLE);
