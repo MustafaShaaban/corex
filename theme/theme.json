@@ -217,6 +217,10 @@
             },
             "nav": {
                 "breakpoint": "782px"
+            },
+            "tabs": {
+                "phoneFade": "2rem",
+                "phoneLabelMax": "75cqi"
             }
         }
     },
