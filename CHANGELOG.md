@@ -452,12 +452,16 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   #836). Until the script
   ran, every panel took room, so on a slow connection what stood below moved by up to a few screens (a layout shift of 0.2 to
   0.8 on most test pages). Now only the tab that will open takes room, the one the address names included, under the row of tabs, or
-  among the accordion's rows on a phone, as they will stand: the shift is 0 (0.014 for tabs kept as
-  tabs on a phone, with a long label, inside a Stack). If the script never comes, every
-  panel is back under its title after five seconds. With scripts off, on paper and in the editor nothing changes, and the
-  tabs' markup is the same. A page with tabs that hold blocks carries 5.4 KB of style more (1.4 KB compressed) and one line of inline
-  script, which marks the tab the address names. Where a site's content policy refuses it, such an address may still move the page. Tabs in the old
-  shape load neither. In `corex-core`, `NavigationBreakpoint::width()` takes several tokens and reads the first that is a width.
+  among the accordion's rows on a phone, as they will stand: the script's arrival shifted nothing in 130 of 132 measured cases, and
+  0.0001 in the two others (short tabs beside other blocks in a row). The page waits five seconds from when it opens, once. Then every
+  panel is back under its title, as with scripts off, so a script that never comes loses nothing. **A script that comes later than
+  that moves the page twice:** when the panels come back, and when it arrives. Firefox does not wait, and still jumps as before: it keeps the
+  waiting rules after their time (measured in 155), which would leave panels hidden. So does a browser without style queries. With
+  scripts off, on paper and in the editor nothing changes, and the tabs' markup is the same. A page with tabs that hold
+  blocks carries 5.2 KB of style more (1.1 KB compressed) and one line of inline script, which marks the tab the address names. Where a
+  site's content policy refuses it, such an address may still move the page. Tabs in the old shape load neither. In `corex-core`,
+  `NavigationBreakpoint::width()` takes several tokens and reads the first that is a width, and space around a token no longer
+  makes it fall back, for the menu too.
 - **An Arabic sentence is drawn in one font.** IBM Plex Sans Arabic was limited to Arabic letters, on the site and in
   the admin, so a sentence's spaces, digits, full stops and Latin names came from a system font, a different one on
   each computer, and lines broke in other places. The whole sentence is now in IBM Plex Sans Arabic, and a page in

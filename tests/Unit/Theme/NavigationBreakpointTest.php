@@ -22,6 +22,8 @@ it('takes a whole or a decimal number of px as it is (FR-004)', function (string
     'a decimal' => ['1023.5px', '1023.5px'],
     'the default written with a decimal' => ['782.0px', '782px'],
     'the floor itself' => ['600px', '600px'],
+    'a space before, which a browser does not keep' => [' 1024px', '1024px'],
+    'a line after' => ["1024px\n", '1024px'],
 ]);
 
 it('reads a width below WordPress\'s 600px as 600px (FR-004)', function (string $token) {
@@ -42,8 +44,6 @@ it('falls back to the default for anything that is not a number of px (FR-004)',
     'negative' => ['-800px'],
     'a word' => ['wide'],
     'empty' => [''],
-    'a space before' => [' 1024px'],
-    'a line after' => ["1024px\n"],
     'CSS after it' => ['1024px) { body { display: none } } @media (width >= 1px'],
     'a custom property' => ['var(--wp--custom--nav--breakpoint)'],
     'a leading dot' => ['.5px'],

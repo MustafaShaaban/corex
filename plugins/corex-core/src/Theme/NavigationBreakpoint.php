@@ -31,12 +31,13 @@ final class NavigationBreakpoint
 
     /**
      * The width of the first token that is one: a block with a breakpoint of its own gives its token first,
-     * then the menu's (spec 136, FR-034a).
+     * then the menu's (spec 136, FR-034a). Space around a token counts for nothing, as in a browser, where a
+     * script reads it.
      */
     public function width(mixed ...$tokens): string
     {
         foreach ($tokens as $token) {
-            if (! is_string($token) || preg_match('/^(\d+(?:\.\d+)?)px$/D', $token, $match) !== 1) {
+            if (! is_string($token) || preg_match('/^(\d+(?:\.\d+)?)px$/D', trim($token, " \t\n\r\f"), $match) !== 1) {
                 continue;
             }
 

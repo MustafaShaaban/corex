@@ -25,8 +25,9 @@ use Corex\Theme\NavigationBreakpoint;
  * width is read as the script reads it: the tabs' own token, or else the menu's.
  *
  * The sheet cannot know the tab the address names: a browser finds what an address names (`:target`) only after the
- * deferred scripts have run, the tabs' own among them. So a line of script, printed before that one and not deferred,
- * marks it. Where a site's content policy refuses the line, the tab that opens without an address stands there.
+ * deferred scripts have run, the tabs' own among them. So a line of script marks it. It is printed at the end of the
+ * page, not beside the tabs' script: a block theme prints that one in the head, before there are tabs to look in. Where
+ * a site's content policy refuses the line, the tab that opens without an address stands there.
  */
 final class TabsWaiting
 {
@@ -50,59 +51,57 @@ final class TabsWaiting
 
     public function register(): void
     {
-        add_filter('render_block_corex/tabs', [$this, 'enqueue'], 10, 3);
+        add_filter('render_block_corex/tabs', [$this, 'enqueue'], 10, 2);
     }
 
     /**
      * @param string              $content     What the tabs printed.
      * @param array<string,mixed> $parsedBlock The block drawn.
-     * @param mixed               $instance    Its `WP_Block`.
      * @return string What the tabs printed, unchanged.
      */
-    public function enqueue(string $content, array $parsedBlock, mixed $instance = null): string
+    public function enqueue(string $content, array $parsedBlock): string
     {
         $file = $this->folder . '/view.css';
+        $record = $this->folder . '/view.asset.php';
 
-        if ($content === '' || ($parsedBlock['innerBlocks'] ?? []) === [] || ! is_file($file)) {
+        if ($content === '' || ($parsedBlock['innerBlocks'] ?? []) === [] || ! is_file($file) || ! is_file($record)) {
             return $content;
         }
 
         if (! wp_style_is(self::HANDLE, 'registered')) {
-            $this->registerStyle($file);
-            $this->markNamed($instance);
+            $asset = require $record;
+            $this->registerStyle($file, $asset['version']);
+            $this->registerLine($asset['version']);
         }
 
         wp_enqueue_style(self::HANDLE);
+        wp_enqueue_script(self::HANDLE);
 
         return $content;
     }
 
-    private function markNamed(mixed $instance): void
+    private function registerLine(string $version): void
     {
-        $handle = is_object($instance) ? ($instance->block_type->view_script_handles[0] ?? null) : null;
-
-        if (is_string($handle)) {
-            wp_add_inline_script($handle, self::MARK_NAMED, 'before');
-        }
+        wp_register_script(self::HANDLE, false, [], $version, true);
+        wp_add_inline_script(self::HANDLE, self::MARK_NAMED);
     }
 
-    private function registerStyle(string $file): void
+    private function registerStyle(string $file, string $version): void
     {
-        $asset = require $this->folder . '/view.asset.php';
         $width = $this->breakpoint->width(
             wp_get_global_settings(['custom', 'tabs', 'breakpoint']),
             wp_get_global_settings(['custom', 'nav', 'breakpoint']),
         );
 
         if ($this->breakpoint->isDefault($width)) {
-            wp_register_style(self::HANDLE, $this->url . '/view.css', [], $asset['version']);
+            wp_register_style(self::HANDLE, $this->url . '/view.css', [], $version);
             // As for any block style: WordPress may print a small file inline from its path.
             wp_style_add_data(self::HANDLE, 'path', $file);
 
             return;
         }
 
-        wp_register_style(self::HANDLE, false, [], $asset['version']);
+        wp_register_style(self::HANDLE, false, [], $version);
         wp_add_inline_style(
             self::HANDLE,
             str_replace(NavigationBreakpoint::DEFAULT, $width, (string) file_get_contents($file)),

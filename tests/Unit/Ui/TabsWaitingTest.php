@@ -5,8 +5,8 @@
  *
  * The rules are the view script's own sheet (`tabs/waiting.scss`, built as `view.css`), loaded only where
  * tabs that hold blocks are drawn on a page: never for tabs in the old shape, and never in the editor. Its
- * one width is the tabs' breakpoint, read as `NavigationBreakpoint` reads the menu's. A line of script before
- * the view script marks the tab the address names, which no style can know in time.
+ * one width is the tabs' breakpoint, read as `NavigationBreakpoint` reads the menu's. A line of script at the
+ * end of the page marks the tab the address names, which no style can know in time.
  *
  * @package Corex\Tests\Unit\Ui
  */
@@ -27,8 +27,15 @@ beforeEach(function () {
     $this->waitings = [];
     $this->enqueued = [];
     $this->lines = [];
-    Functions\when('wp_add_inline_script')->alias(function (string $handle, string $js, string $position): void {
-        $this->lines[] = [$handle, $position, $js];
+    $this->scripts = [];
+    Functions\when('wp_register_script')->alias(function (string $handle, string|false $src, array $deps, string $version, bool $atEnd): void {
+        $this->lines[$handle] = ['src' => $src, 'atEnd' => $atEnd, 'js' => []];
+    });
+    Functions\when('wp_add_inline_script')->alias(function (string $handle, string $js): void {
+        $this->lines[$handle]['js'][] = $js;
+    });
+    Functions\when('wp_enqueue_script')->alias(function (string $handle): void {
+        $this->scripts[] = $handle;
     });
     Functions\when('wp_get_global_settings')->alias(fn (array $path): mixed => $this->tokens[$path[1]][$path[2]] ?? ['custom' => []]);
     Functions\when('wp_style_is')->alias(fn (string $handle): bool => isset($this->waitings[$handle]));
@@ -50,7 +57,6 @@ beforeEach(function () {
         => $this->waiting->enqueue(
             $html,
             ['blockName' => 'corex/tabs', 'innerBlocks' => $inner],
-            (object) ['block_type' => (object) ['view_script_handles' => ['corex-tabs-view-script']]],
         );
 });
 
@@ -74,7 +80,7 @@ it('FR-034a, FR-039: tabs in the old shape, and tabs that print nothing, load no
     ($this->draw)([]);
     ($this->draw)(html: '');
 
-    expect($this->enqueued)->toBe([])->and($this->waitings)->toBe([])->and($this->lines)->toBe([]);
+    expect($this->enqueued)->toBe([])->and($this->waitings)->toBe([])->and($this->scripts)->toBe([]);
 });
 
 it('FR-034a: with another breakpoint the same rules are printed at its width', function (array $tokens, string $width) {
@@ -109,25 +115,43 @@ it('FR-034a: a second tabs block registers nothing again', function () {
         ->and($this->enqueued)->toBe(['corex-tabs-waiting', 'corex-tabs-waiting']);
 });
 
-it('FR-034a: without a build there is no sheet, and the page is as it was', function () {
-    unlink($this->folder . '/view.css');
+it('FR-034a: without a whole build there is no sheet, and the page is as it was', function (string $missing) {
+    unlink($this->folder . '/' . $missing);
 
     expect(($this->draw)())->toBe('<div class="corex-tabs">x</div>')
         ->and($this->enqueued)->toBe([]);
-});
+})->with(['view.css', 'view.asset.php']);
 
-it('FR-034a: one line of script before the view script, however many tabs, marks the tab the address names', function () {
+it('FR-034a: one line of script marks the tab the address names, at the end of the page, where every tab is there to be found', function () {
     ($this->draw)();
     ($this->draw)();
 
-    expect($this->lines)->toHaveCount(1)
-        ->and($this->lines[0][0])->toBe('corex-tabs-view-script')
-        ->and($this->lines[0][1])->toBe('before')
-        ->and($this->lines[0][2])->toContain('corexTabsNamed');
+    $line = $this->lines['corex-tabs-waiting'];
+
+    expect($this->scripts)->toContain('corex-tabs-waiting')
+        ->and($line['src'])->toBeFalse()
+        ->and($line['atEnd'])->toBeTrue()
+        ->and($line['js'])->toHaveCount(1)
+        ->and($line['js'][0])->toContain('corexTabsNamed');
 });
 
-it('FR-034a: tabs drawn with no block instance get the sheet, and no line of script', function () {
-    $this->waiting->enqueue('<div class="corex-tabs">x</div>', ['innerBlocks' => [['blockName' => 'corex/tab']]]);
+it('FR-034a: the sheet never keeps a block\'s size from depending on what it holds, so no layout can lose the tabs', function () {
+    $sheet = file_get_contents(dirname(__DIR__, 3) . '/addons/corex-ui/src/Blocks/tabs/waiting.scss');
+    $rules = preg_replace('~/\*.*?\*/|//[^\n]*~s', '', (string) $sheet);
 
-    expect($this->enqueued)->toBe(['corex-tabs-waiting'])->and($this->lines)->toBe([]);
+    expect($rules)->not->toMatch('/\bcontain(er|er-type)?\s*:|contain-intrinsic|content-visibility/');
+});
+
+it('FR-034a: every rule of the sheet asks for the wait, so none is left when it is over', function () {
+    $sheet = (string) file_get_contents(dirname(__DIR__, 3) . '/addons/corex-ui/src/Blocks/tabs/waiting.scss');
+
+    preg_match_all('/^(?:@(?!use)[^{]+|[^@\s\/$*}][^{]*)\{/m', $sheet, $blocks);
+
+    expect(array_map('trim', $blocks[0]))->toBe([
+        '@keyframes corex-wait {',
+        '@supports not (-moz-appearance: none) {',
+        '@container style(--corex-wait: on) {',
+        '@container style(--corex-wait-as: row) {',
+        '@container style(--corex-wait-as: rows) {',
+    ]);
 });

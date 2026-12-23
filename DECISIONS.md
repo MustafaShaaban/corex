@@ -25493,12 +25493,20 @@ first takes room and the row of tabs keeps its own; with scripts off every panel
 
 - **A style sheet does it, on the markup as it is** (FR-047): the titles stand as the row of tabs, or as the accordion's rows on a phone, and only
   the panel that will open is shown. It loads only where tabs that hold blocks are drawn on a page, never in the editor.
-- **Every rule that hides is an animation that ends after five seconds.** So a script that is blocked, fails or never comes loses no panel,
-  and a browser that does not know what the sheet uses shows the page as before.
+- **The page waits once, for five seconds.** One animation on the page's root says `--corex-wait: on`, and every rule asks for it with a style
+  query. When it ends nothing is left of any of them, and nothing starts it again, so a script that is blocked, fails or never comes loses
+  no panel. One that comes later than that moves the page twice.
+- **Firefox does not wait,** and jumps as before, like a browser without style queries. Firefox 155 keeps a style query's rules after the animation that
+  turned them on is over, so a panel would stay hidden.
+- **Losing the tabs is worse than a jump.** No rule may keep their size from depending on what they hold: in a flex column, a float or a table cell
+  they would be 0 px wide.
 - **One line of inline script marks the tab the address names.** Chromium finds `:target` only after the deferred scripts have run, so a
-  sheet cannot know it. Where a content policy refuses the line, only such an address can still move the page.
-- **The breakpoint has one reading:** `NavigationBreakpoint::width()` takes the tabs' token, then the menu's, as the script does.
+  sheet cannot know it. It stands at the end of the page: a block theme prints the tabs' own script in the head, before there are
+  tabs to look in. Where a content policy refuses the line, only such an address can still move the page.
+- **The breakpoint has one reading:** `NavigationBreakpoint::width()` takes the tabs' token, then the menu's, as the script does. Space
+  around a token is ignored, for the menu too.
 - **The titles do not look like buttons that do nothing:** no chevron and no pointer before the script.
 
 *Not chosen.* New markup from PHP: it breaks FR-047, and a panel hidden in the markup stays hidden where the script fails. Hiding by an inline script: a
-content policy that refuses it would leave the jump for every tab, not only for those the address names.
+content policy that refuses it would leave the jump for every tab, not only for those the address names. Size containment, to measure the row: it can lose
+the tabs. An animation on each part: some of its rules stayed after the wait, and a resize started it again.

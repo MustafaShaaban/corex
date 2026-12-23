@@ -2598,6 +2598,7 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
  * @param {string}                             [options.baseURL]  The site, for the locale cookie.
  * @param {string}                             [options.hash]     What the address names.
  * @param {boolean}                            [options.refused]  Whether the script never comes.
+ * @param {boolean}                            [options.scripts]  Whether scripts are on.
  * @return {Promise<Object>} The context, the page, and `arrive`, which lets the script come and waits for it.
  */
 async function visitWaiting(
@@ -2608,12 +2609,14 @@ async function visitWaiting(
 		baseURL,
 		hash = '',
 		refused = false,
+		scripts = true,
 	} = {}
 ) {
 	const context = await browser.newContext( {
 		storageState: VISITOR,
 		viewport,
 		reducedMotion: 'no-preference',
+		javaScriptEnabled: scripts,
 	} );
 	if ( arabic ) {
 		await context.addCookies( [
@@ -2622,11 +2625,9 @@ async function visitWaiting(
 	}
 	const page = await context.newPage();
 	await page.addInitScript( () => {
-		window.cx136Shift = 0;
+		window.cx136Shifts = [];
 		new window.PerformanceObserver( ( list ) =>
-			list.getEntries().forEach( ( entry ) => {
-				window.cx136Shift += entry.value;
-			} )
+			window.cx136Shifts.push( ...list.getEntries() )
 		).observe( { type: 'layout-shift', buffered: true } );
 	} );
 	let release;
@@ -2646,9 +2647,17 @@ async function visitWaiting(
 	await expect(
 		page.getByText( 'After around.', { exact: true } )
 	).toBeVisible();
-	await page.evaluate( () => document.fonts.ready );
+	// The layout asks for the fonts, so it comes before the wait for them.
+	await page.evaluate( () => {
+		document.body.getBoundingClientRect();
+		return document.fonts.ready.then( () => {} );
+	} );
 
 	const arrive = async () => {
+		// Only what the script moves: a font that came late moved the page before it.
+		await page.evaluate( () => {
+			window.cx136From = window.performance.now();
+		} );
 		release();
 		await expect(
 			page.locator( '.cx136-waits:is(.is-tabs, .is-accordion)' )
@@ -2688,6 +2697,39 @@ const roomOf = ( page ) =>
 		};
 	} );
 
+/**
+ * @param {import('@playwright/test').Page} page The page of waiting tabs.
+ * @return {Promise<string[]>} The box of every element of the tabs, all the sheet could leave a mark on.
+ */
+const boxesOf = ( page ) =>
+	page.locator( '.cx136-waits, .cx136-waits *' ).evaluateAll( ( all ) =>
+		all.map( ( element ) => {
+			const box = element.getBoundingClientRect();
+
+			return [ box.x, box.y + window.scrollY, box.width, box.height ]
+				.map( Math.round )
+				.join();
+		} )
+	);
+
+// Places that take their width from the tabs, or let them take their own.
+const PLACES = {
+	'a flex column that starts its items':
+		':has( > .cx136-waits ) { display: flex !important; flex-direction: column; align-items: flex-start; }',
+	'a grid that starts its items':
+		':has( > .cx136-waits ) { display: grid !important; justify-items: start; }',
+	'a row':
+		':has( > .cx136-waits ) { display: flex !important; flex-wrap: wrap; }',
+	'a box that fits its content':
+		'.cx136-waits { inline-size: fit-content !important; }',
+	'a float': '.cx136-waits { float: inline-start; }',
+	'an absolute box': '.cx136-waits { position: absolute; }',
+	'a table cell':
+		':has( > .cx136-waits ) { display: table-cell !important; }',
+	'an inline block':
+		':has( > .cx136-waits ) { display: inline-block !important; }',
+};
+
 for ( const viewport of [ DESKTOP, PHONE ] ) {
 	for ( const arabic of [ false, true ] ) {
 		const where = `at ${ viewport.width }px, ${
@@ -2721,7 +2763,15 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 			expect( waiting.isWider ).toBe( false );
 			await arrive();
 			expect( await roomOf( page ) ).toEqual( waiting );
-			expect( await page.evaluate( () => window.cx136Shift ) ).toBe( 0 );
+			expect(
+				await page.evaluate( () =>
+					window.cx136Shifts
+						.filter(
+							( { startTime } ) => startTime > window.cx136From
+						)
+						.map( ( { value } ) => value )
+				)
+			).toEqual( [] );
 			await context.close();
 		} );
 	}
@@ -2773,7 +2823,109 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 		expect( new Set( tops ).size ).toBe( 6 );
 		await context.close();
 	} );
+
+	test( `FR-034a: when the wait is over the page is the one of scripts off, tabs in tabs too, and the wait does not start again, at ${ viewport.width }px`, async ( {
+		browser,
+	} ) => {
+		const { context, page } = await visitWaiting( browser, {
+			viewport,
+			refused: true,
+		} );
+		const off = await visitWaiting( browser, { viewport, scripts: false } );
+		const tabs = page.locator( '.cx136-waits-three' );
+
+		await expect
+			.poll( () => shownPanels( tabs ), { timeout: 10_000 } )
+			.toEqual( [ true, true, true ] );
+		expect( await boxesOf( page ) ).toEqual( await boxesOf( off.page ) );
+
+		await page.setViewportSize( viewport === PHONE ? DESKTOP : PHONE );
+		expect( await shownPanels( tabs ) ).toEqual( [ true, true, true ] );
+
+		// Tabs put on the page now have no script to wait for.
+		await tabs.evaluate( ( element ) =>
+			element.after( element.cloneNode( true ) )
+		);
+		expect( await shownPanels( tabs.last() ) ).toEqual( [
+			true,
+			true,
+			true,
+		] );
+		await off.context.close();
+		await context.close();
+	} );
+
+	test( `FR-034a: no place on a page loses the tabs while they wait, or after, at ${ viewport.width }px`, async ( {
+		browser,
+	} ) => {
+		const { context, page } = await visitWaiting( browser, {
+			viewport,
+			refused: true,
+		} );
+		const narrowest = () =>
+			page.evaluate( ( places ) => {
+				const style = document.createElement( 'style' );
+				document.head.append( style );
+				const widths = Object.entries( places ).map(
+					( [ name, css ] ) => {
+						style.textContent = css;
+
+						return [
+							name,
+							Math.min(
+								...[
+									...document.querySelectorAll(
+										'.cx136-waits'
+									),
+								]
+									.filter( ( tabs ) =>
+										tabs.checkVisibility()
+									)
+									.map(
+										( tabs ) =>
+											tabs.getBoundingClientRect().width
+									)
+							),
+						];
+					}
+				);
+				style.remove();
+
+				return widths;
+			}, PLACES );
+		const lost = ( widths ) =>
+			widths.filter( ( [ , width ] ) => width < 200 );
+
+		expect( lost( await narrowest() ) ).toEqual( [] );
+		// They were still waiting.
+		expect(
+			await shownPanels( page.locator( '.cx136-waits-three' ) )
+		).toEqual( [ true, false, false ] );
+		await expect
+			.poll( () => shownPanels( page.locator( '.cx136-waits-three' ) ), {
+				timeout: 10_000,
+			} )
+			.toEqual( [ true, true, true ] );
+		expect( lost( await narrowest() ) ).toEqual( [] );
+		await context.close();
+	} );
 }
+
+test( 'FR-034a: a site that holds every animation still gets every panel back', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visitWaiting( browser, { refused: true } );
+	await page.addStyleTag( {
+		content: '* { animation-play-state: paused !important; }',
+	} );
+
+	await expect
+		.poll( () => shownPanels( page.locator( '.cx136-waits-three' ) ), {
+			timeout: 10_000,
+		} )
+		.toEqual( [ true, true, true ] );
+	await context.close();
+} );
 
 test( 'FR-034a: on paper every panel is there, the script come or not', async ( {
 	browser,

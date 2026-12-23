@@ -70,9 +70,19 @@ A hidden picture that has a description takes those words out of the question's 
 Until the view script runs, only the tab it will open takes room, under its row of labels, or among the accordion's rows below the
 breakpoint, so the page does not move when the script arrives (spec 136, FR-034a). `src/Blocks/tabs/waiting.scss`, built as
 `view.css`, does it, and `TabsWaiting` loads it only where tabs that hold blocks are drawn, at the theme's own breakpoint. One line of
-inline script marks the tab the address names. After five seconds without the view script every panel is back under its title.
-It draws the row from the theme's tokens: a theme that gives `corex-tabs__label` another height in CSS will see the
-page move by the difference.
+inline script marks the tab the address names.
+
+- **The page waits five seconds, once, from when it opens.** One animation on the page's root says so (`--corex-wait: on`), and
+  every rule asks for it. When it ends none of them is left: the page is the one of scripts off, tabs inside tabs included.
+  Tabs added to a page after that do not wait. Tabs added within those seconds, after the view script has run, show one panel until they end.
+- **A script that comes after the five seconds moves the page twice:** when every panel comes back, and when it arrives.
+- **Some browsers do not wait,** and jump when the script arrives, as before: those without style queries, and Firefox, which
+  keeps a style query's rules after the animation that turned them on is over (measured in Firefox 155).
+- **A site can turn it off** with an animation of its own on `html`. Pausing every animation does not make the wait last.
+- **No rule may keep the tabs' size from depending on what they hold** (`contain`, `container-type`): in a flex column, a
+  float or a table cell they would be 0 px wide.
+- **The row is drawn from the theme's tokens.** A theme that gives `corex-tabs__label` another height in CSS, or `phoneLabelMax` another
+  container unit than `75cqi`, may see the page move by the difference.
 
 ### Tabs on a phone
 
