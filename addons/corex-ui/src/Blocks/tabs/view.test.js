@@ -127,10 +127,7 @@ test( 'FR-034a: once the tabs are drawn the page waits no longer, and an animati
 		animationName,
 		cancel: jest.fn( () => drawn.push( tabsOf( roots()[ 1 ] ).length ) ),
 	} );
-	const [ wait, own ] = [
-		movement( 'corex-wait' ),
-		movement( 'site-fade' ),
-	];
+	const [ wait, own ] = [ movement( 'corex-wait' ), movement( 'site-fade' ) ];
 	movements = [ wait, own ];
 	load( tabsHtml( THREE ) + tabsHtml( [ [ 'One', 'one' ] ] ) );
 

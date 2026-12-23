@@ -475,9 +475,7 @@ import './waiting.scss';
 		// Nothing waits for this script now (`waiting.scss`).
 		document.documentElement
 			.getAnimations()
-			.filter(
-				( { animationName } ) => animationName === 'corex-wait'
-			)
+			.filter( ( { animationName } ) => animationName === 'corex-wait' )
 			.forEach( ( wait ) => wait.cancel() );
 	}
 
