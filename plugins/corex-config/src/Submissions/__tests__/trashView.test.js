@@ -13,7 +13,6 @@ import {
 	initialInboxState,
 	trashConfirmation,
 	trashNotice,
-	viewCount,
 } from '../inbox.js';
 
 describe( 'the view', () => {
@@ -27,15 +26,6 @@ describe( 'the view', () => {
 			buildInboxUrl( base, { view: VIEW_INBOX, page: 1 } )
 		).not.toContain( 'view=' );
 		expect( buildInboxUrl( base, { page: 1 } ) ).not.toContain( 'view=' );
-	} );
-
-	it.each( [
-		[ VIEW_INBOX, 1, '1 accessible submission' ],
-		[ VIEW_INBOX, 12, '12 accessible submissions' ],
-		[ VIEW_TRASH, 1, '1 submission in the trash' ],
-		[ VIEW_TRASH, 0, '0 submissions in the trash' ],
-	] )( 'says how many the %s holds: %d', ( view, total, line ) => {
-		expect( viewCount( view, total ) ).toBe( line );
 	} );
 } );
 

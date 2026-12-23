@@ -79,7 +79,11 @@ final class CorexGuides
                     ),
                     new GuideStep(
                         __('Select a row.', 'corex'),
-                        __('A panel opens beside the list with everything the sender filled in.', 'corex'),
+                        __('A panel opens over the list with who sent it, everything they filled in, and what became of the emails about it.', 'corex'),
+                    ),
+                    new GuideStep(
+                        __('Use Previous submission and Next submission to go on without closing the panel.', 'corex'),
+                        __('They follow the list as you filtered it. A reply you are writing is kept as your draft.', 'corex'),
                     ),
                 ],
             ))
@@ -121,8 +125,24 @@ final class CorexGuides
                 [
                     new GuideStep(
                         __('Filter the list down to what you want, then choose Export.', 'corex'),
-                        __('A CSV file downloads, containing only the rows currently listed.', 'corex'),
+                        __('Choose what to export, the columns and the format. The file is saved when it is ready.', 'corex'),
                         warning: __('The file contains personal information people sent you. It is recorded in the audit log, and how you store it is your responsibility under your privacy policy.', 'corex'),
+                    ),
+                ],
+            ))
+            ->withTopic(GuideTopic::for(
+                'remove',
+                __('Remove a message, or the person in it', 'corex'),
+                __('Both are at the foot of the panel. Move to trash can be undone. Anonymize cannot.', 'corex'),
+                [
+                    new GuideStep(
+                        __('Choose Move to trash to take the message out of the inbox.', 'corex'),
+                        __('It is listed under Trash, where you can restore it.', 'corex'),
+                    ),
+                    new GuideStep(
+                        __('Choose Anonymize when somebody asks to be forgotten and you want to keep the count.', 'corex'),
+                        __('Who sent it and what they said are removed. The form, the date, the status and the owner stay.', 'corex'),
+                        warning: __('This cannot be undone. Files you exported earlier may still hold the message.', 'corex'),
                     ),
                 ],
             ));

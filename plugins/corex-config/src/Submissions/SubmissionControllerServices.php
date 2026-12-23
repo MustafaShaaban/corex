@@ -28,6 +28,8 @@ final readonly class SubmissionControllerServices
         public SubmissionAccessPolicy $access,
         public SubmissionTrashService $trash,
         public SubmissionReplyDrafts $drafts,
+        public SubmissionInboxPage $inbox,
+        public SubmissionAnonymizer $anonymizer,
     ) {
     }
 }

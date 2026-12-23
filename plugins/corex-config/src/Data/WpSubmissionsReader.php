@@ -13,13 +13,14 @@ defined('ABSPATH') || exit;
 use Corex\Config\Submissions\SubmissionAccessScope;
 use Corex\Config\Submissions\SubmissionExportSource;
 use Corex\Config\Submissions\SubmissionFigures;
+use Corex\Config\Submissions\SubmissionOwnerReader;
 use Corex\Config\Submissions\SubmissionInboxQuery;
 use Corex\Config\Submissions\SubmissionWorkflowStore;
+use Corex\Config\Submissions\SubmissionsNotRead;
 use Corex\Config\Submissions\UnreadSubmissions;
 use Corex\Config\Retention\AnonymizedMeta;
 use Corex\Config\Retention\SubmissionRetentionStore;
 use DomainException;
-use RuntimeException;
 use WP_Query;
 
 /**
@@ -27,7 +28,7 @@ use WP_Query;
  * (newest first, paginated) and reads their `corex_form_slug` + `corex_field_*` meta. The
  * row-shaping lives in SubmissionsSource; this is the only class here that touches WP_Query.
  */
-final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflowStore, SubmissionExportSource, SubmissionRetentionStore, UnreadSubmissions, SubmissionFigures
+final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflowStore, SubmissionExportSource, SubmissionRetentionStore, UnreadSubmissions, SubmissionFigures, SubmissionOwnerReader
 {
     /**
      * The answers a row reads the sender from when the submission holds no projection of them:
@@ -289,12 +290,14 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
     {
         global $wpdb;
 
-        return (int) $wpdb->get_var("SELECT COUNT(*) FROM {$wpdb->posts} WHERE " . implode(' AND ', [
+        [$row] = $this->figures("SELECT COUNT(*) AS total FROM {$wpdb->posts} WHERE " . implode(' AND ', [
             "post_type = 'corex_submission'",
             "post_status = 'private'",
             ...$this->noOtherValue(self::NOT_A_TEST + self::NOT_READ),
             ...$this->scopeConditions($scope),
         ]));
+
+        return (int) $row['total'];
     }
 
     public function countByDay(SubmissionAccessScope $scope, string $from, string $before, string $form = ''): array
@@ -409,7 +412,7 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
 
         $rows = $wpdb->get_results($sql, ARRAY_A);
         if (! is_array($rows) || $wpdb->last_error !== '') {
-            throw new RuntimeException('CoreX could not count the submissions.');
+            throw new SubmissionsNotRead('CoreX could not count the submissions.');
         }
 
         return $rows;
@@ -546,24 +549,82 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
      * a submission with every one of its fields. Two or three such joins multiply: with 500
      * submissions the open ones were not counted in twelve seconds. These are looked up by key.
      *
+     * A query the database refused is no answer: WP_Query would hand it on as "none found".
+     *
      * @param array<string,mixed> $args
      * @param list<string>        $conditions prepared SQL conditions on the posts table
      */
     private function found(array $args, array $conditions): WP_Query
     {
+        // Kept by WordPress for every failed query. `$wpdb->last_error` holds the last query's
+        // alone, and WP_Query runs several.
+        $failures = count($GLOBALS['EZSQL_ERROR'] ?? []);
         $query = new WP_Query();
         $where = static fn (string $sql, WP_Query $running): string => $running === $query && $conditions !== []
             ? $sql . ' AND ' . implode(' AND ', $conditions)
             : $sql;
 
+        // Told apart as WordPress wrote them, and remembered as they were sent: a plugin may change
+        // any query on its way to the database.
+        $isOurs = false;
+        $sent = [];
+        $recognise = function (string $sql) use ($query, &$isOurs): string {
+            $isOurs = $this->isOfRead($query, $sql);
+
+            return $sql;
+        };
+        $remember = static function (string $sql) use (&$isOurs, &$sent): string {
+            if ($isOurs) {
+                $sent[] = trim($sql);
+            }
+
+            return $sql;
+        };
+
         add_filter('posts_where', $where, 10, 2);
+        add_filter('query', $recognise, PHP_INT_MIN);
+        add_filter('query', $remember, PHP_INT_MAX);
         try {
             $query->query($args);
         } finally {
             remove_filter('posts_where', $where);
+            remove_filter('query', $recognise, PHP_INT_MIN);
+            remove_filter('query', $remember, PHP_INT_MAX);
+        }
+        $failed = array_map(
+            static fn (mixed $failure): string => trim((string) ($failure['query'] ?? '')),
+            array_slice($GLOBALS['EZSQL_ERROR'] ?? [], $failures),
+        );
+        if (array_intersect($failed, $sent) !== []) {
+            throw new SubmissionsNotRead('CoreX could not read the submissions.');
         }
 
         return $query;
+    }
+
+    /**
+     * Whether a query is this read's own: the posts it asked for, how many there are, or their
+     * fields. What another plugin runs on one of its hooks is not.
+     */
+    private function isOfRead(WP_Query $read, string $sql): bool
+    {
+        global $wpdb;
+
+        $sql = trim($sql);
+        if ($sql === trim((string) $read->request)) {
+            return true;
+        }
+        foreach ([
+            'SELECT FOUND_ROWS()',
+            "SELECT {$wpdb->posts}.* FROM {$wpdb->posts} WHERE ID IN",
+            "SELECT post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id IN",
+        ] as $follows) {
+            if (str_starts_with($sql, $follows)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -664,7 +725,10 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
         return $clauses;
     }
 
-    /** @return list<string> the owner asked for, as `type:key`, as a prepared SQL condition on the posts table */
+    /**
+     * @return list<string> the owner asked for, as `type:key` or as one that names nobody, as a
+     *                      prepared SQL condition on the posts table
+     */
     private function ownedBy(string $owner): array
     {
         global $wpdb;
@@ -672,9 +736,14 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
         if ($owner === '') {
             return [];
         }
+        if ($owner === SubmissionInboxQuery::OWNED_BY_NOBODY) {
+            return $this->noOtherValue(['corex_owner_type' => ['', $owner]]);
+        }
 
         return ["{$wpdb->posts}.ID IN (SELECT held.post_id FROM {$this->assignments()} WHERE "
-            . $wpdb->prepare('held.owner_type = %s AND held.owner_key = %s)', ...explode(':', $owner, 2))];
+            . ($owner === SubmissionInboxQuery::OWNED_BY_FORM_OWNER
+                ? $wpdb->prepare('held.owner_type = %s)', $owner)
+                : $wpdb->prepare('held.owner_type = %s AND held.owner_key = %s)', ...explode(':', $owner, 2)))];
     }
 
     /**
@@ -778,6 +847,31 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
         ));
     }
 
+    /** One query, as {@see flowIdsIn()} is: the distinct owners, never the submissions themselves. */
+    public function ownersIn(SubmissionAccessScope $scope): array
+    {
+        global $wpdb;
+
+        $where = [
+            "p.post_type = 'corex_submission'",
+            "p.post_status IN ('private', 'trash')",
+            "held.owner_type IN ('user', 'team', 'role')",
+            "held.owner_key <> ''",
+        ];
+        if (! $scope->manageAll) {
+            $where[] = '(' . implode(' OR ', $this->ownerConditions($scope)) . ')';
+        }
+        if ($scope->flowsOnly) {
+            $where[] = 'CAST(held.flow_id AS UNSIGNED) > 0';
+        }
+
+        return array_map(
+            static fn (array $row): array => ['type' => (string) $row['type'], 'key' => (string) $row['key']],
+            $this->figures("SELECT DISTINCT held.owner_type AS `type`, held.owner_key AS `key` FROM {$this->assignments()}"
+                . " INNER JOIN {$wpdb->posts} p ON p.ID = held.post_id WHERE " . implode(' AND ', $where)),
+        );
+    }
+
     /**
      * The scope's owners, a user, their teams and their roles, as prepared SQL conditions on
      * {@see assignments()}.
@@ -862,7 +956,9 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
             'spam' => $this->metaArray($meta, 'corex_spam_json'),
             'related_emails' => $this->metaArray($meta, 'corex_email_json'),
             'notes' => $notes,
-            'timeline' => $this->timelineEvents($meta),
+            'timeline' => $includeRestrictedNotes
+                ? $this->timelineEvents($meta)
+                : array_values(array_filter($this->timelineEvents($meta), self::isOpenToAll(...))),
             'delivery' => $this->deliveryProjection($meta),
             'retention_state' => (string) ($this->metaValue($meta, 'corex_retention_state') ?: 'active'),
             'exported_at' => $this->nullableMeta($meta, 'corex_exported_at'),
@@ -999,6 +1095,16 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
     }
 
     /**
+     * That a line of the history is not a restricted note's: it says that there is one.
+     *
+     * @param array<string,mixed> $event
+     */
+    private static function isOpenToAll(array $event): bool
+    {
+        return ($event['stage'] ?? '') !== 'note' || ($event['summary']['visibility'] ?? '') !== 'restricted';
+    }
+
+    /**
      * The notification-delivery projection, or an honest "unavailable" for a submission saved before
      * delivery was tracked — never presented as successful (FR-018).
      *
@@ -1032,7 +1138,8 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
             'submission_id' => $submissionId,
             'stage' => 'retention',
             'outcome' => 'success',
-            'summary' => ['state' => $state],
+            // Who did it, when a person did: a scheduled run has nobody signed in.
+            'summary' => ['state' => $state] + array_filter(['actor_id' => get_current_user_id()]),
             'created_at' => gmdate(DATE_ATOM),
         ];
         // As in {@see \Corex\Config\Submissions\SubmissionTimelineRepository::append()}.

@@ -130,9 +130,16 @@ export function holdsPersonalData( chosen ) {
  * @param {Array<Object>} flows        The forms the inbox can filter by.
  * @param {Object}        statusLabels Status key => its name.
  * @param {Function}      formatDate   Turns a `YYYY-MM-DD` filter value into a date a person reads.
+ * @param {Array<Object>} [owners]     The owners the inbox can filter by: code and name.
  * @return {string[]} One entry per filter in force; empty when none is.
  */
-export function describeFilters( filters, flows, statusLabels, formatDate ) {
+export function describeFilters(
+	filters,
+	flows,
+	statusLabels,
+	formatDate,
+	owners = []
+) {
 	const parts = [];
 	const flow = String( filters.flow || '' );
 
@@ -163,7 +170,8 @@ export function describeFilters( filters, flows, statusLabels, formatDate ) {
 			sprintf(
 				/* translators: %s: the owner a submission is assigned to. */
 				__( 'Owner: %s', 'corex' ),
-				filters.owner
+				owners.find( ( { value } ) => value === filters.owner )
+					?.label || __( 'Chosen owner', 'corex' )
 			)
 		);
 	}
@@ -214,9 +222,10 @@ export function describeFilters( filters, flows, statusLabels, formatDate ) {
  * @param {Object|null} options.counts        `{selected, filtered, accessible}`, or null while they load.
  * @param {number}      options.selectedCount How many rows are ticked.
  * @param {string[]}    options.filters       The filters in force, in words.
+ * @param {boolean}     options.unread        Whether only unread ones are shown, which a file does not follow.
  * @return {Array<{value:string,label:string,detail:string,count:number|null,disabled:boolean}>} The scopes.
  */
-export function scopeOptions( { counts, selectedCount, filters } ) {
+export function scopeOptions( { counts, selectedCount, filters, unread } ) {
 	const count = ( scope ) => ( counts ? counts[ scope ] : null );
 
 	return [
@@ -230,12 +239,7 @@ export function scopeOptions( { counts, selectedCount, filters } ) {
 		{
 			value: 'filtered',
 			label: __( 'Current filters', 'corex' ),
-			detail: filters.length
-				? filters.join( ' · ' )
-				: __(
-						'No filter is on, so this is every submission you can see.',
-						'corex'
-					),
+			detail: filteredDetail( filters, unread ),
 			count: count( 'filtered' ),
 			disabled: false,
 		},
@@ -250,6 +254,32 @@ export function scopeOptions( { counts, selectedCount, filters } ) {
 			disabled: false,
 		},
 	];
+}
+
+/**
+ * The filters an export follows, and the one it does not: a file is not made of what one
+ * person has yet to read.
+ *
+ * @param {string[]} filters The filters in force, in words.
+ * @param {boolean}  unread  Whether the list shows the unread ones alone.
+ * @return {string} The words under "Current filters".
+ */
+function filteredDetail( filters, unread ) {
+	const followed = filters.length
+		? filters.join( ' · ' )
+		: __(
+				'No filter is on, so this is every submission you can see.',
+				'corex'
+			);
+	if ( ! unread ) {
+		return followed;
+	}
+	const notFollowed = __(
+		'“Unread only” is not followed: the ones already read are in the file too.',
+		'corex'
+	);
+
+	return filters.length ? `${ followed }. ${ notFollowed }` : notFollowed;
 }
 
 function selectedDetail( selectedCount ) {

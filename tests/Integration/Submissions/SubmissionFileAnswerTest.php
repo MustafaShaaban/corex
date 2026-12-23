@@ -203,7 +203,7 @@ it('says a file is missing when its record is gone altogether', function () {
     $this->made[] = $id = submissionWithAnswers(['corex_field_cv' => '99999999']);
 
     expect($this->queries->detail($this->administrator, $id)['values']['cv'])
-        ->toBe(['id' => 99999999, 'name' => '', 'missing' => true, 'url' => '']);
+        ->toBe(['id' => 99999999, 'name' => '', 'missing' => true, 'url' => '', 'size' => 0]);
 });
 
 it('leaves out a file question nobody answered', function () {

@@ -8,29 +8,44 @@ Data explorer: it owns team workflow, personal-data controls, related email acti
 
 ## Find and work a response
 
-Search by the sender's name or email, or by the form, and combine flow, status, owner, and date filters. The search
-looks at the sender the row shows and at the form's name; it does not look in the other answers. Marked tests are
-hidden by default; turn on **Include marked tests** only when diagnosing the real seven-stage flow pipeline. Every list
-count and detail request uses the current actor's record scope, so inaccessible records do not leak through counts,
-filters, or direct IDs.
+Search by the sender's name or email, or by the form, and combine form, status, owner, and date filters. The search
+looks at the sender the row shows and at the form's name; it does not look in the other answers. **Unread only** leaves
+out what has been read. Marked tests are hidden by default; turn on **Include marked tests** only when diagnosing the
+real seven-stage flow pipeline. On a phone the filters are behind one button, **Filters**, which says how many are in
+use. Every list count and detail request uses the current actor's record scope, so inaccessible records do not leak
+through counts, filters, or direct IDs.
 
-Click anywhere on a row, or press Enter on it, to open the submission in a pane beside the list. The row that is open
-stays marked. Escape or **Close** shuts the pane and puts focus back on the row.
+If the submissions cannot be read, the list says so and offers **Try again**. It is never shown as an empty inbox.
 
-The pane reads from the top down:
+Click anywhere on a row, or press Enter on it, to open the submission in a panel over the end of the list; on a phone the
+panel is the whole window. The row that is open stays marked. Escape or **Close** shuts the panel and puts focus on the
+row of the submission that was open last.
 
-- **The header**: the sender's name, their email address and phone number as links when the form asked for them, the
-  form, the submission's number, when it arrived, its status, and whether it is read.
+**Previous submission** and **Next submission**, at the top, move through the list as it is filtered and sorted, across
+its pages. Beside them is the place in it, such as "2 of 14". A reply being written is kept as your draft when you move
+on.
+
+The panel reads from the top down:
+
+- **Who sent it**: their name, their email address and phone number as links when the form asked for them, the form, and
+  when it arrived. Under that, quietly, the submission's number and whether it is read.
+- **Status** and **Owner**. The owner is Unassigned, a team, or one of the people whose inbox can hold the submission:
+  those who manage submissions, and those whose inbox shows only what is assigned to them. **Assign** in the bulk
+  actions offers the same people.
 - **Answers**, each under the question the form asked. An answer to a question the form no longer asks is kept, under
-  the key it was stored with.
-- **Reply** and **Team notes**.
-- **Triage**: the status, and **Assigned to**, which lists the people who can manage submissions, and Unassigned.
-- **Notification**: what became of the notification, when, and the reason when one was recorded.
+  the key it was stored with. A file is a link, with its size where the file is still there.
+- **Checks and emails**: the spam check, the consent, and what became of each email. Only what was recorded is listed:
+  a consent that was given reads "Agreed to", one stored as refused reads "Did not agree to", and where nothing was
+  stored nothing is said.
+- **Reply** and **Team notes**. A note you have not added yet is kept while the page is open, for each submission.
+- **History**: what happened to the submission, when, and who did it. Somebody whose account was deleted is "someone who
+  is no longer on the site". The last line says which version of the form it was sent with, where that is known.
 - **Technical details**, closed until opened: hidden fields, campaign data and the consent record, whichever of them
   the submission holds. A submission that holds none of them says so on one line.
-- **History**, closed until opened: what happened to the submission, and when.
+- **The foot**: how long the submission is kept, when it was exported if it was, **Anonymize** and **Move to
+  trash**.
 
-Opening an unread submission marks it read. **Mark unread** in the header puts it back, for somebody who only looked.
+Opening an unread submission marks it read. **Mark unread** puts it back, for somebody who only looked.
 
 Change the status to New, In progress, Replied, Closed, Spam, or Archived. Read, status, and assignment writes are
 optimistic: if another teammate changed the response after it loaded, CoreX returns a conflict and asks the Inbox to
@@ -44,11 +59,11 @@ changes or becomes inaccessible, the whole action stops before mutation rather t
 
 ## Move to the trash, and restore
 
-To take a submission out of the inbox, open it and choose **Move to trash** under Triage, or tick several rows and
+To take a submission out of the inbox, open it and choose **Move to trash** at the foot of the panel, or tick several rows and
 choose **Move to trash** from the bulk actions. Either asks first and says how many submissions will leave the inbox.
 The notice that follows has **Undo**, which puts them back.
 
-**Trash**, beside **Inbox** above the filters, shows what was moved there, with who moved each submission and when. The
+**Trash**, beside **Submissions** above the filters, shows what was moved there, with who moved each submission and when. The
 filters and the search work on it as they do on the inbox. A trashed submission leaves the inbox, its counts, the
 exports and the Data screen's records. It keeps its status, owner, notes and history.
 
@@ -60,13 +75,33 @@ restored it, and the activity stream records each action once, with how many sub
 You act only on submissions you may see, in the trash as in the inbox.
 
 A submission in the trash is deleted for good after a number of days: 30, unless the site sets another. The Trash view
-says so above its list, and each row shows the day that submission will go. Set the number under **Submission
-retention**, in **Keep in the trash for days**; 0 keeps a trashed submission until somebody restores or deletes it.
+says so above its list, and each row shows the day that submission will go. Set the number on **CoreX →
+Settings → Data retention**; 0 keeps a trashed submission until somebody restores or deletes it.
 The daily clean-up deletes what is due, with everything a deletion by hand removes, and records it in the activity
 stream as the trash's own doing.
 
 WordPress empties its own trash too, for every kind of post. It does not empty this one: a submission leaves the trash
 on the day the Trash view shows and not before.
+
+## Anonymize one submission
+
+**Anonymize**, at the foot of the panel, removes the person from one submission and keeps the record that it was sent. It
+is for a request to be forgotten, where the numbers should stay right. The dialog lists both sides:
+
+- **What goes**: the sender's name and address; the answers, with any hidden fields, campaign data, consent record and
+  spam check; uploaded files; team notes, replies and drafts; the records and captured copies of emails sent about it.
+- **What stays**: the form it came from and when it was sent; its status and owner; what was done with it, when and by
+  whom.
+
+It cannot be undone, and the action stays disabled until **I understand this cannot be undone** is ticked. An export made
+earlier may still hold what was removed, and so may a row of the mail log: see the two things under
+[Delete for good](#delete-for-good).
+
+If an uploaded file cannot be removed from disk, the submission is left as it was and the panel says so. If a teammate
+changed the submission after you opened it, nothing is removed and you are asked to refresh.
+
+It needs the same permission as deleting for good. The button is not shown without it, on a submission that is already
+anonymized, or in the trash. The activity stream records who did it, with nothing the submission said.
 
 ## Delete for good
 
@@ -102,8 +137,9 @@ submissions said. A submission's own history is deleted with it, so this entry i
 
 ## Notification delivery
 
-Every row shows the notification outcome of its submission, and the pane repeats it with a safe reason and the time it
-was attempted. The states are distinguished by text and icon, never colour alone:
+A row says so when its notification failed or was rejected. The panel's **Checks and emails** says what became of every
+email about the submission in a sentence, with an icon and never by colour alone: to your team, to the sender, and a
+failure notice. An email that was not sent has its reason where one was recorded. What the sentence comes from:
 
 - **Notification accepted** — the mail path accepted the message for delivery. This is *not* proof it reached an inbox.
 - **Notification captured** — a development capture stored it instead of sending externally.
@@ -111,16 +147,15 @@ was attempted. The states are distinguished by text and icon, never colour alone
 - **Notification failed** — an attempted delivery failed. A resend may be available.
 - **Notification rejected** — routing, policy, or configuration prevented an attempt.
 - **No notification** — none was required or configured for this form.
-- **Not tracked**: no delivery status was recorded for the submission. Every submission of a form defined in code
-  reads this way, and its history says how each email went; so does a submission stored before delivery was tracked.
-  The pane says which.
+- **Not tracked**: no delivery status was recorded for the submission, as with one stored before delivery was tracked.
+  A form defined in code writes how its email went in the history, and the panel reads it from there.
 
 A saved submission with a failed notification is still saved and still readable — the failure is surfaced, never hidden.
 The timeline records a **notification** event alongside the submission event, so the outcome is visible in the history.
 
 ## Reply
 
-When the submission holds an email address, the pane's **Reply** section sends an answer to it. The reply is typed as
+When the submission holds an email address, the panel's **Reply** section sends an answer to it. The reply is typed as
 plain text: a blank line starts a new paragraph, and a line break is kept.
 
 ### Whether a reply is delivered
@@ -212,12 +247,13 @@ The replies are removed with the submission when it is deleted for good, and whe
 
 ## Inspect a notification's delivery
 
-A related retryable template attempt can be resent from its immutable template version and current submission context.
+An email that was not sent and can be tried again has **Send again** beside it, under **Checks and emails**. It is sent
+from its immutable template version and the current submission context.
 **Open log** returns the redacted delivery record only when that attempt belongs to the open submission.
 
 A delivery record is deleted 180 days after its email, and a submission can be kept longer. The email is then still
 listed, with who it went to where that was recorded, and says that there is no delivery record of it. It has no
-**Resend** or **Open log**, because both work from that record. The same is said of an email that never had one, such
+**Send again** or **Open log**, because both work from that record. The same is said of an email that never had one, such
 as a team notification sent without a template. A reply can still continue the conversation: only a confirmation sent
 before v0.47.0, or a reply sent before v0.46.0, can no longer be continued from once its record is deleted.
 
@@ -226,7 +262,8 @@ before v0.47.0, or a reply sent before v0.46.0, can no longer be continued from 
 Choose **Export**. Under **What to export**, pick one, each shown with how many submissions it holds:
 
 1. **Selected rows**: only the rows ticked in the inbox.
-2. **Current filters**, spelled out: the form, status, owner, dates and search in force.
+2. **Current filters**, spelled out: the form, status, owner, dates and search in force. **Unread only** is not
+   followed, and the dialog says so when it is on: the ones already read are in the file too.
 3. **Everything** you can access.
 
 Under **Columns**, choose the groups to include: Submission details, Status and assignment, Answers, Hidden fields,
@@ -275,10 +312,11 @@ Downloads pass through the authorized Inbox endpoint rather than exposing a publ
 
 ## Retention
 
-Set the age window under **Submission retention** in the Inbox, or as **Keep for days** on **CoreX → Settings → Data
-retention**, which holds the trash period too and lists how long CoreX keeps everything else. The two are one setting.
-In the Inbox, set it and apply it in one place. The panel shows how many responses are currently due: older than the
-window and still holding their personal data. The count excludes marked tests by default and stops at 500, the size of
+Set the age window on **CoreX → Settings → Data retention**, which holds the trash period too and lists how long CoreX
+keeps everything else. The Inbox says the window above its list, with a link there for whoever may change it. The window
+is applied by hand: when responses are due, **Apply it now** is under the list, for a person who may run actions that
+cannot be undone, and on the settings page. It shows how many responses are due: older than the window and still holding
+their personal data. The count excludes marked tests by default and stops at 500, the size of
 one run. After confirming, choose one operation:
 
 - **Archive** keeps the response and marks its workflow and retention state.

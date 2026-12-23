@@ -123,14 +123,10 @@ test.describe( 'dates an operator can read', () => {
 		await page.goto( '/wp-admin/admin.php?page=corex-submissions' );
 		await expect( page.locator( '.corex-inbox__table' ) ).toBeVisible();
 
-		const cell = page
-			.locator( '.corex-inbox__table tbody tr td:last-child' )
-			.first();
-
-		// "27 July 2026 at 8:53 AM" — day, full month name, four-digit year, connector, 12-hour
-		// clock with a meridiem, and no seconds.
-		await expect( cell ).toHaveText(
-			/^\d{1,2} \w+ \d{4} at \d{1,2}:\d{2} (AM|PM)$/
+		await expectReadableDate(
+			page
+				.locator( '.corex-inbox__table tbody tr td:last-child time' )
+				.first()
 		);
 	} );
 
@@ -209,6 +205,23 @@ test.describe( 'dates an operator can read', () => {
 	} );
 } );
 
+/**
+ * A list says a date short and whole (spec 133, slice 5): the short one to the eye, the whole one to
+ * a screen reader, on the same `<time>`.
+ *
+ * @param {import('@playwright/test').Locator} time The `<time>` element.
+ */
+async function expectReadableDate( time ) {
+	// "27 July 2026 at 8:53 AM": day, full month name, four-digit year, connector, 12-hour clock
+	// with a meridiem, and no seconds.
+	await expect( time.locator( '.screen-reader-text' ) ).toHaveText(
+		/^\d{1,2} \w+ \d{4} at \d{1,2}:\d{2} (AM|PM)$/
+	);
+	await expect( time.locator( '[aria-hidden="true"]' ) ).toHaveText(
+		/^(Today, \d{1,2}:\d{2} (AM|PM)|Yesterday|\d{1,2} \w+( \d{4})?)$/
+	);
+}
+
 test.describe( 'dates hold their shape', () => {
 	test( 'at 375px, at 200% zoom, and in RTL', async ( { page } ) => {
 		await page.goto( '/wp-admin/admin.php?page=corex-submissions' );
@@ -238,9 +251,7 @@ test.describe( 'dates hold their shape', () => {
 
 				// The date is still a readable date, not truncated to an ellipsis or wrapped into
 				// something unparseable.
-				await expect( date ).toHaveText(
-					/^\d{1,2} \w+ \d{4} at \d{1,2}:\d{2} (AM|PM)$/
-				);
+				await expectReadableDate( date );
 
 				// And it costs no horizontal scroll beyond what wp-admin's own chrome already
 				// takes — measured, not assumed, because core's admin bar contributes 1px in RTL
@@ -267,10 +278,14 @@ test.describe( 'dates hold their shape', () => {
 		// 200% zoom is simulated the way WCAG 1.4.4 means it: half the viewport, full text size.
 		await page.setViewportSize( { width: 720, height: 512 } );
 
-		await expect(
-			page
-				.locator( '.corex-inbox__table tbody tr td:last-child time' )
-				.first()
-		).toHaveText( /^\d{1,2} \w+ \d{4} at \d{1,2}:\d{2} (AM|PM)$/ );
+		const date = page
+			.locator( '.corex-inbox__table tbody tr td:last-child time' )
+			.first();
+		await expectReadableDate( date );
+		expect(
+			await date
+				.locator( '[aria-hidden="true"]' )
+				.evaluate( ( node ) => node.getClientRects().length )
+		).toBe( 1 );
 	} );
 } );

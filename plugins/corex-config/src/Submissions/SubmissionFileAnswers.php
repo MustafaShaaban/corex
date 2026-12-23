@@ -74,6 +74,7 @@ final readonly class SubmissionFileAnswers
 
         return $this->withFiles($record, $questions, fn (string $field, array $file): array => $file + [
             'url' => $file['missing'] ? '' : $this->files->address($submissionId, $field),
+            'size' => $file['missing'] ? 0 : $this->files->size($file['id']),
         ]);
     }
 

@@ -2,12 +2,14 @@ import {
 	initialInboxState,
 	inboxReducer,
 	buildInboxUrl,
-	inboxFiltersFromUrl,
 	inboxSubmissionFromUrl,
 	toggleSubmission,
 	normalizeInboxPage,
 	buildExportPayload,
+	ownerOf,
+	pageInReach,
 } from '../inbox.js';
+import { inboxFiltersFromUrl } from '../filters.js';
 
 describe( 'Submissions Inbox client state', () => {
 	it( 'builds a stable permission-scoped filter URL', () => {
@@ -133,6 +135,53 @@ describe( 'Submissions Inbox client state', () => {
  * unfiltered inbox — handing somebody a list and asking them to find the row the notification was
  * already holding.
  */
+describe( 'what the list is answered with beside its rows (US3, US-INB-01)', () => {
+	it( 'keeps a count that failed unknown, never zero', () => {
+		const page = normalizeInboxPage( {
+			counts: { line: '', unread: null },
+		} );
+
+		expect( page.counts ).toEqual( { line: '', unread: null } );
+		expect( normalizeInboxPage( {} ).counts.unread ).toBeNull();
+	} );
+
+	it( 'takes the owners to filter by and to assign to, and each row’s owner and message', () => {
+		const owners = [ { value: 'user:5', label: 'Assigned to me' } ];
+		const page = normalizeInboxPage( {
+			owners,
+			assignable: owners,
+			items: [ { id: 4, owner_name: 'Salma', message: 'A logo' } ],
+		} );
+
+		expect( page.owners ).toEqual( owners );
+		expect( page.assignable ).toEqual( owners );
+		expect( page.items[ 0 ] ).toMatchObject( {
+			owner_name: 'Salma',
+			message: 'A logo',
+		} );
+	} );
+
+	it.each( [
+		[ 'user:5', 'user', '5' ],
+		[ 'team:sales', 'team', 'sales' ],
+		[ 'none', 'none', '' ],
+	] )( 'sends the choice %s as a type and a key', ( choice, type, key ) => {
+		expect( ownerOf( choice ) ).toEqual( {
+			owner_type: type,
+			owner_key: key,
+		} );
+	} );
+
+	it( 'goes back to the last page there is when the one shown is empty', () => {
+		const state = { status: 'ready', items: [], total: 50, perPage: 25 };
+
+		expect( pageInReach( state, 3 ) ).toBe( 2 );
+		expect( pageInReach( { ...state, total: 0 }, 3 ) ).toBe( 1 );
+		expect( pageInReach( { ...state, status: 'loading' }, 3 ) ).toBe( 3 );
+		expect( pageInReach( { ...state, items: [ {} ] }, 2 ) ).toBe( 2 );
+	} );
+} );
+
 describe( 'opening the inbox on one submission', () => {
 	const base = 'https://acme.test/wp-admin/admin.php?page=corex-submissions';
 

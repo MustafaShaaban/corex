@@ -206,6 +206,7 @@ it('hands the detail pane an uploaded file by its name, with the address to open
             'name' => 'salma-cv.pdf',
             'missing' => false,
             'url' => 'https://example.test/file?submission=41&field=cv',
+            'size' => Corex\Tests\Support\HeldUploads::SIZE,
         ],
     ]);
 });

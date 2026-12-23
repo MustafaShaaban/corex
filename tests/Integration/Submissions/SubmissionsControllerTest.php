@@ -56,6 +56,7 @@ it('registers the complete Inbox query workflow bulk email and export routes', f
         '/corex/v1/submissions/(?P<id>\d+)/notes',
         '/corex/v1/submissions/(?P<id>\d+)/reply',
         '/corex/v1/submissions/(?P<id>\d+)/resend',
+        '/corex/v1/submissions/(?P<id>\d+)/anonymize',
         '/corex/v1/submissions/(?P<id>\d+)/email-log',
         '/corex/v1/submissions/bulk/preview',
         '/corex/v1/submissions/bulk/apply',
@@ -171,3 +172,21 @@ it('lists the inbox when a submission is deleted while the list is being read', 
         ->and(array_column($page['data']['items'], 'submitter_email'))->toBe([$this->submitterEmail]);
 });
 
+it('answers a list the database would not give as a failure, never as an empty inbox (FR-036)', function () {
+    $refused = static fn (string $sql): string => str_contains($sql, "post_type = 'corex_submission'")
+        ? str_replace('SELECT', 'SELECT no_such_column,', $sql)
+        : $sql;
+    $quiet = $GLOBALS['wpdb']->suppress_errors(true);
+    add_filter('query', $refused);
+
+    try {
+        $listed = $this->submissionsController->index(submissionsRequest('GET', '/corex/v1/submissions'));
+    } finally {
+        remove_filter('query', $refused);
+        $GLOBALS['wpdb']->suppress_errors($quiet);
+    }
+
+    expect($listed->get_status())->toBe(500)
+        ->and($listed->get_data()['ok'])->toBeFalse()
+        ->and($listed->get_data()['message'])->toBe('The submissions could not be read. Try again in a moment.');
+});

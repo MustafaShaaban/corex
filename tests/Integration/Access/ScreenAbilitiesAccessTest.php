@@ -684,16 +684,21 @@ it('records no refusal when a reader opens a read route whose write method they 
 });
 
 /*
- * The inbox's retention forms appear only to the people their handlers accept (FR-004): saving
- * the policy needs "Manage settings", applying it "Run dangerous actions". The handlers are tested
- * in `RetentionControllerTest`.
+ * Applying the retention from the inbox appears only to the people its handler accepts (FR-004),
+ * who hold "Run dangerous actions". The period is set in Settings and by no form here (spec 133,
+ * FR-041). The handlers are tested in `RetentionControllerTest`.
  */
-it('shows the retention save form only with "Manage settings" and the prune form only with "Run dangerous actions" (FR-004)', function () {
+it('offers to apply the retention in the inbox only with "Run dangerous actions", and to set it to nobody there (FR-004, FR-041)', function () {
     $keptDays = get_option('corex_retention_submissions_days', null);
     update_option('corex_retention_submissions_days', 30, false);
     $due    = wp_insert_post(['post_type' => 'corex_submission', 'post_status' => 'private', 'post_title' => 'Spec 117 due', 'post_date' => '2020-01-01 10:00:00']);
     $screen = Boot::app()->container()->make(SubmissionsInboxScreen::class);
-    $panel  = static fn (): string => (string) (new ReflectionMethod($screen, 'retentionPanel'))->invoke($screen);
+    $panel  = static function () use ($screen): string {
+        ob_start();
+        $screen->render();
+
+        return (string) ob_get_clean();
+    };
     wp_set_current_user($this->people['subscriber']);
     // The signed-in person's own object, so each ability given is held at once.
     $person = wp_get_current_user();
@@ -710,7 +715,7 @@ it('shows the retention save form only with "Manage settings" and the prune form
         expect($due)->toBeGreaterThan(0)
             ->and($neither)->not->toContain('corex_retention_save')
             ->and($neither)->not->toContain('corex_retention_prune')
-            ->and($settings)->toContain('corex_retention_save')
+            ->and($settings)->not->toContain('corex_retention_save')
             ->and($settings)->not->toContain('corex_retention_prune')
             ->and($dangerous)->toContain('corex_retention_prune')
             ->and($dangerous)->not->toContain('corex_retention_save');

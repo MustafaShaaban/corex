@@ -387,7 +387,7 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   digits of its value, not in digits of one width, so the number is not set in others as the count ends. `corex/stat` keeps
   its digits of one width.
 - **Blocks reveal as a visitor scrolls to them** (spec 149 slice 6, closes gap G-012; FR-050 to FR-055; design 149-D3; DECISIONS
-  #726, #768, #835). WordPress's Group, Cover, Columns, Media and Text, Image, Gallery and Query Loop, and CoreX's blocks, have a
+  #726, #768, #838). WordPress's Group, Cover, Columns, Media and Text, Image, Gallery and Query Loop, and CoreX's blocks, have a
   "Reveal" panel, off by default: "Fade", or "Fade and rise", for the block or its inner blocks one after another, and "Also when
   the page opens" for a block of the first screen. Only a block below the window is held back, by the script, and it is shown at once for the
   focus, the address, print, reduced motion and a script that fails. Seven new tokens, `settings.custom.reveal.*`, and the
@@ -449,10 +449,26 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   choose from. Every setting keeps its key and its value.
 - **Data retention is a Settings page.** It sets how long submissions and their trash are kept, applies the period for
   whoever may, and lists how long CoreX keeps everything else, read from what deletes it. A number of days it cannot take
-  is refused by name. The Inbox keeps its own panel.
+  is refused by name.
+- **The Inbox is drawn anew** (spec 133 slice 5, FR-030 to FR-041; DECISIONS #835). The list has one line per submission
+  with the start of what was said, tabs for the inbox and the trash, a choice of dates in words, **Unread only**, and
+  every filter kept in the address. On a phone the filters are behind one button that says how many are in use. How long
+  submissions are kept is set in Settings; the Inbox says it, and still offers **Apply it now** when some are due.
+- **A submission opens in a panel over the list**, with **Previous submission** and **Next submission** across the
+  list's pages, status and owner at the top, one list of checks and emails, and a history that names who did what.
+- **Anonymize one submission.** At the foot of its panel, for whoever may delete for good: who sent it and what they
+  said are removed, the record that it was sent stays. New route: `POST /corex/v1/submissions/{id}/anonymize`.
+- **A submission can be given to anybody whose inbox can hold it:** the people who manage submissions, and those whose
+  inbox shows only what is assigned to them. The panel and the bulk actions offer the same people.
+- **For a client site:** nothing to do. Every address, ability and setting of the Inbox stays. CSS of your own that
+  targets the Inbox's classes may need a look, because the list and the panel are rebuilt.
 
 ### Fixed
 
+- **An inbox that could not be read says so.** A database failure was answered as an empty list, so the screen said there
+  were no submissions. The list and the export now fail, and the list offers **Try again**; the
+  admin's search leaves submissions out and still finds the rest (spec 133, FR-036).
+- **The current tab is told from the others in forced colours**, on every CoreX screen with tabs.
 - **A CoreX select reads out its field's help and error.** The button drawn over a native select had its name but not what
   describes it, so a screen reader said neither why a value was refused nor what the field is for (spec 133 slice 6).
 - **Escape closes a mega menu panel the mouse opened, wherever the focus is** (gap G-074, spec 137, US-NAV-04; WCAG 2.2,
@@ -609,6 +625,9 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
 
 ### Client impact
 
+- **The Inbox** (spec 133 slice 5). No upgrade step, and no stored data, route or ability changes. Muva, Perego and Mizzey
+  see the new screen with the update. Code that reads `GET /corex/v1/submissions` should expect a 500 where the database
+  fails: until now it got an empty list.
 - **Tabs' own breakpoint, and Escape on a mega menu panel** (spec 136 FR-046; G-074). No upgrade step, and no stored data
   changes. Muva, Perego and Mizzey: nothing changes. A site whose tabs should not fold with its menu sets
   `settings.custom.tabs.breakpoint` in its theme; a site with a mega menu gets the Escape fix with the update.
