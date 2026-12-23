@@ -28,6 +28,8 @@ const VISITOR = { cookies: [], origins: [] };
 const SYSTEM_FONT = /^system-ui/;
 const SPACE_GROTESK = /^"?Space Grotesk"?/;
 const CORE_X_SCREEN = '/wp-admin/admin.php?page=corex-settings';
+/** A screen with a line of text under its heading, which the Overview has not since spec 133. */
+const DESCRIBED_SCREEN = '/wp-admin/admin.php?page=corex-addons';
 const SUBMISSIONS_SCREEN = '/wp-admin/admin.php?page=corex-submissions';
 const ARABIC = [
 	'<!-- wp:heading --><h2 class="wp-block-heading">مرحبًا بكم في الموقع</h2><!-- /wp:heading -->',
@@ -362,7 +364,7 @@ test.describe( 'the CoreX admin', () => {
 	test( 'sets buttons and headings in Space Grotesk and paragraphs in the system font, and loads no theme stylesheet', async ( {
 		page,
 	} ) => {
-		await page.goto( CORE_X_SCREEN );
+		await page.goto( DESCRIBED_SCREEN );
 
 		const stylesheets = await page.evaluate( () =>
 			[ ...document.querySelectorAll( 'link[rel="stylesheet"]' ) ].map(
@@ -434,7 +436,7 @@ test.describe( 'the CoreX admin', () => {
 		await context.addCookies( [
 			{ name: 'corex_e2e_locale', value: 'ar', url: baseURL },
 		] );
-		await page.goto( CORE_X_SCREEN );
+		await page.goto( DESCRIBED_SCREEN );
 
 		const paragraph = await computed(
 			page,

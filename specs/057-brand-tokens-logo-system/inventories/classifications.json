@@ -3,7 +3,7 @@
   "authority": "theme/theme.json",
   "summary": {
     "definitions": 112,
-    "consumer_records": 1589,
+    "consumer_records": 1599,
     "retained": 91,
     "added": 10,
     "aliased": 11,
@@ -791,6 +791,9 @@
         "plugins/corex-config/assets/submissions-admin.scss"
       ],
       "properties": [
+        "--corex-admin-action",
+        "--corex-admin-action-hover",
+        "--corex-admin-action-ink",
         "--corex-admin-action-subtle",
         "--corex-admin-border",
         "--corex-admin-border-soft",
@@ -800,6 +803,7 @@
         "--corex-admin-control-height",
         "--corex-admin-disabled-opacity",
         "--corex-admin-error",
+        "--corex-admin-field-edge",
         "--corex-admin-focus",
         "--corex-admin-focus-offset",
         "--corex-admin-focus-width",
@@ -816,6 +820,7 @@
         "--corex-admin-font-xs",
         "--corex-admin-info",
         "--corex-admin-letter-wide",
+        "--corex-admin-line-base",
         "--corex-admin-line-normal",
         "--corex-admin-line-tight",
         "--corex-admin-link",
@@ -823,6 +828,7 @@
         "--corex-admin-measure",
         "--corex-admin-motion-fast",
         "--corex-admin-overlay",
+        "--corex-admin-page-gap",
         "--corex-admin-radius-md",
         "--corex-admin-radius-pill",
         "--corex-admin-radius-sm",
@@ -845,6 +851,7 @@
         "--corex-admin-text-muted",
         "--corex-admin-text-subtle",
         "--corex-admin-touch-target",
+        "--corex-admin-track",
         "--corex-admin-warning"
       ]
     },

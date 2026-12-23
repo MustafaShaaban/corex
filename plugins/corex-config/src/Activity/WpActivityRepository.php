@@ -123,8 +123,12 @@ final class WpActivityRepository implements ActivityRepository
         $values[] = ($page - 1) * $perPage;
 
         $rows = $wpdb->get_results($wpdb->prepare($sql, $values), ARRAY_A);
+        // An unread record is not an empty one: "nothing happened" would be a false answer.
+        if (! is_array($rows) || $wpdb->last_error !== '') {
+            throw new RuntimeException('CoreX could not read the activity record.');
+        }
 
-        return array_map($this->hydrate(...), is_array($rows) ? $rows : []);
+        return array_map($this->hydrate(...), $rows);
     }
 
     public function pruneExpired(DateTimeImmutable $now, int $limit = 500): int

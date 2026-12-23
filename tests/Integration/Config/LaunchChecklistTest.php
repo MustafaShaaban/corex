@@ -31,6 +31,7 @@ use Corex\Multisite\ActivationScope;
 use Corex\Multisite\PluginActivationInspector;
 use Corex\Tests\Support\AdminScreen;
 use Corex\Tests\Support\NotificationRows;
+use Corex\Tests\Support\OverviewReadings;
 
 const LAUNCH_TEST_DEDUP = 'readiness.blocker:';
 
@@ -188,14 +189,14 @@ it('shows the same count on the Overview and on Operations of a live site', func
         ReadinessWords::GATE,
     );
 
-    $overview = $this->container->make(ReadinessCard::class)->render([]);
+    $overview = $this->container->make(ReadinessCard::class)->render(OverviewReadings::week());
     $screen   = $this->container->make(OperationsSecurityScreen::class);
     $summary  = (new ReflectionMethod($screen, 'overviewCard'))->invoke(
         $screen,
         $this->container->make(ProductionReadinessSnapshotFactory::class)->fromCurrentSite(new DateTimeImmutable('now')),
     );
 
-    expect($overview)->toContain('>' . $launch['done'] . ' of ' . $launch['total'] . '<')
+    expect($overview)->toContain('>' . $launch['done'] . ' of ' . $launch['total'] . ' done<')
         ->and($summary)->toContain($launch['done'] . ' of ' . $launch['total'] . ' ready');
 });
 

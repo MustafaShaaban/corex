@@ -112,3 +112,17 @@ it('denies activity reads without an administrator capability', function () {
 
     expect($this->controller->canManage())->toBeFalse();
 });
+
+it('says that the record could not be read, instead of answering with no events', function () {
+    global $wpdb;
+    $broken = static fn (string $sql): string => str_replace((new Migrator())->fullName(ActivityTable::NAME), 'corex_no_such_table', $sql);
+    $shown  = $wpdb->suppress_errors(true);
+    add_filter('query', $broken);
+
+    try {
+        expect(fn () => $this->repository->query())->toThrow(RuntimeException::class);
+    } finally {
+        remove_filter('query', $broken);
+        $wpdb->suppress_errors($shown);
+    }
+});

@@ -541,6 +541,20 @@ body.corex-admin-screen .corex-admin__shell {
 	text-transform: uppercase;
 }
 
+[dir="rtl"] .corex-admin__header .corex-admin__eyebrow {
+	font-family: var(--corex-admin-font-body);
+	font-weight: 400;
+	letter-spacing: 0;
+}
+
+/* The Overview's version, beside its name. */
+.corex-admin__eyebrow-note {
+	margin-inline-start: var(--corex-admin-space-xs);
+	color: var(--corex-admin-text-muted);
+	letter-spacing: normal;
+	text-transform: none;
+}
+
 .corex-admin__header h1 {
 	margin: 0;
 	padding: 0;
@@ -550,6 +564,7 @@ body.corex-admin-screen .corex-admin__shell {
 	font-weight: 700;
 	line-height: var(--corex-admin-line-tight);
 	letter-spacing: -0.01em;
+	text-wrap: balance;
 }
 
 [dir="rtl"] .corex-admin__header h1 {
@@ -1591,6 +1606,11 @@ body.corex-admin-screen .corex-admin__shell {
 /* Hover affordance on the closed control, matching the enhanced select. */
 .corex-admin select:hover {
 	border-color: var(--corex-admin-text-muted);
+}
+
+/* WordPress darkens a select's text in both states, for a white ground. */
+.corex-admin.corex-admin select:enabled:is(:hover, :focus) {
+	color: var(--corex-admin-text);
 }
 
 .corex-admin :is(input, textarea)::placeholder {
@@ -4264,7 +4284,6 @@ body.corex-admin-screen .corex-admin__shell {
 	.corex-access__origin, .corex-email-app__badge, .corex-flow-list__state,
 	.corex-flow-list__source, .corex-data-models__access,
 	.corex-data-models__capabilities span, .corex-data__qb,
-	.corex-overview__env-version, .corex-overview__count, .corex-overview__pill,
 	.corex-opsec__mode-pill, .corex-mode__now, .corex-security__count,
 	.corex-blog-pro__flag
 ) {
@@ -4460,6 +4479,15 @@ body.corex-admin-screen .corex-admin__shell {
 	mask-position: center;
 	-webkit-mask-size: contain;
 	mask-size: contain;
+}
+
+/* The icon is a ground seen through a mask, which forced colours repaint. */
+@media (forced-colors: active) {
+
+	.corex-admin .corex-state-chip[class] .corex-state-chip__icon {
+		forced-color-adjust: none;
+		background: CanvasText;
+	}
 }
 
 .corex-admin .corex-state-chip.is-done,

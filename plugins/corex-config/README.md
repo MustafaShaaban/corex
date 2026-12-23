@@ -49,16 +49,17 @@ All overridable via the Config engine (`brand.logo_url`, `brand.login_url`, `bra
 
 ## Overview (Corex → Overview)
 
-The Overview is the command center. It composes a dense readiness dashboard from **already-gathered, real
-WordPress facts** — it never fabricates a count, an integration, a readiness score, or an activity feed. It
-shows: stat tiles (published posts/pages, stored submissions, active/installed add-ons); a launch-readiness
-checklist (brand, kit applied, front page, transactional email, spam protection, hardening); an analytics &
-security integrations panel (honest connected / not-configured chips); a data-sources summary; a Forms & Flows
-card with the real registered-form count and versioned-flow count; and a **recent-activity feed** projected
-from the core `Corex\Activity\ActivityService` (the five latest real events, with an honest empty state when
-there are none). The pure `OverviewModel` composes the regions; `OverviewRenderer` gathers the live facts and
-resolves optional services (`FlowRepository`, `ActivityService`) lazily so the screen never hard-depends on
-them.
+The Overview says how the site stands and what needs the person who opens it (spec 133, slice 4). Every number is
+read when the page opens; a number that could not be read is said to be missing, never shown as 0.
+
+- `Overview\OverviewReader` reads the facts and `OverviewReading` holds them for one page, so each question is asked
+  once. `Overview\Facts\*` are the questions: submissions, email, refused sign-ins, performance, setup, and what
+  needs the person. A person's counts are of the submissions they may open.
+- `Overview\OverviewHeader`, `Overview\Cards\*` and `Overview\Drawing\*` draw them. The charts are SVG and CSS from
+  PHP; each has a table under it.
+- The address keeps the period (`period`: 7, 30 or 90 days) and the form (`form`). `assets/overview.js` changes the
+  form without a page load; without it the same form is sent with a button.
+- The facts of an add-on that is off are left out, and its card says so.
 
 ## Settings dashboard
 

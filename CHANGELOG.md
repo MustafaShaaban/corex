@@ -367,6 +367,13 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   chosen, the sign-in page and the pages a visitor sees. A new install starts Dark. The search opens WordPress's command
   palette, which now also finds settings, forms and guides, and submissions by who sent them, each only for a person who
   may open it. `corex_admin_search_results` is a filter for adding results to it.
+- **The Overview is drawn anew** (spec 133 slice 4, FR-030 to FR-036; DECISIONS #827). Its heading says how the site
+  stands and how many things need the person: site health, submissions waiting more than two days, failed email, a CoreX
+  update, captcha keys, the From address, and login protection on a live site. It counts submissions, by day and by form,
+  email and refused sign-ins for 7, 30 or 90 days, each chart with a table under it, and shows the last performance
+  checks. A number that cannot be read is said to be missing and is never a 0. The Attention required card is gone from
+  it: the bell and the Notifications screen hold the same list. The Integrations card is gone too, and what it warned
+  of is in "Needs you".
 
 ### Fixed
 
@@ -388,10 +395,16 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   Refresh, looked like the browser's own. An email template's status was the server's English key on every site, and is a
   word in the site's language now.
 
+- **A native select in the admin can be read in the dark while it is pointed at or focused** (spec 133 slice 4).
+  WordPress turned its text nearly black in both states. In a forced-colours mode the icon in a state chip shows, and an
+  Arabic page's name above its heading is in the Arabic font.
+- **CoreX's update check records that its source gave no answer**, where the Overview would have read it as "no update".
+
 - **Overview and the Inbox open fast on a site with many submissions** (DECISIONS #821). With 500 submissions of a form
   defined in code, the open and unread ones were not counted in 12 seconds. They are counted in about 20 ms with 2,000.
   The Inbox of someone who sees only what was given to them did not answer in 8 seconds with 2,000, and takes about half a
-  second.
+  second. That person's submissions are now found three to four times faster again, and so are the ones one person
+  owns (DECISIONS #827).
 
 - **A notification of something that happened again has the button it has now.** Its words were brought up to date and its
   button kept the label and the address of the first time.

@@ -47,23 +47,23 @@ it('exposes Overview and Settings as distinct CoreX menu destinations', function
 
 it('renders the Overview readiness grid and Setup progress component contracts', function () {
     $root = ThemeContract::root();
-    // Spec 064: the Overview is one cohesive readiness dashboard produced by OverviewRenderer; since
-    // spec 118 each card draws itself, so the contract is read off the renderer and its cards.
+    // Each card of the Overview draws itself (spec 118), so the contract is read off the renderer,
+    // the header and the cards (spec 133, FR-031 to FR-037).
     $overview = implode("\n", array_map(
         static fn (string $file): string => (string) file_get_contents($file),
         [
             $root . '/plugins/corex-config/src/Overview/OverviewRenderer.php',
+            $root . '/plugins/corex-config/src/Overview/OverviewHeader.php',
             ...(glob($root . '/plugins/corex-config/src/Overview/Cards/*.php') ?: []),
         ],
     ));
     $setup = (string) file_get_contents($root . '/addons/corex-kit-company/src/SetupWizardScreen.php');
 
-    expect($overview)->toContain('corex-overview__grid')
+    expect($overview)->toContain('corex-overview__row')
         ->and($overview)->toContain('corex-overview__tiles')
-        ->and($overview)->toContain('Launch readiness')
-        ->and($overview)->toContain('Analytics & security')
+        ->and($overview)->toContain('Launch checklist')
+        ->and($overview)->toContain('Needs you')
         // The Overview surfaces the real installed CoreX framework version.
-        ->and($overview)->toContain('corex-overview__env-version')
         ->and($overview)->toContain('COREX_CORE_VERSION')
         ->and($setup)->toContain('corex-wizard__steps')
         ->and($setup)->toContain('corex-wizard__kits');

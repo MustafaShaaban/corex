@@ -15,6 +15,9 @@ use Corex\Admin\AdminPage;
 use Corex\Admin\Frame\ScreenList;
 use Corex\Config\Access\ScreenAccess;
 use Corex\Config\AdminUi\ScreenAsset;
+use Corex\Config\Overview\Facts\OverviewReader;
+use Corex\Config\Overview\Facts\OverviewReading;
+use Corex\Config\Overview\OverviewHeader;
 use Corex\Config\Overview\OverviewRenderer;
 use Corex\Security\Admin\AdminGuard;
 
@@ -30,14 +33,12 @@ defined('ABSPATH') || exit;
  */
 final class AdminDashboard
 {
-    private const OVERVIEW = 'corex-settings';
+    private const OVERVIEW = OverviewHeader::SCREEN;
 
     private string $hook = '';
     private string $settingsHook = '';
 
     public function __construct(
-        private readonly SettingsRegistry $registry,
-        private readonly SettingsStore $store,
         private readonly SettingsPages $pages,
         private readonly SettingsPageRenderer $renderer,
         private readonly SettingsSaver $saver,
@@ -46,6 +47,8 @@ final class AdminDashboard
         private readonly AdminGuard $guard,
         private readonly AdminPage $page,
         private readonly OverviewRenderer $overview,
+        private readonly OverviewReader $reader,
+        private readonly OverviewHeader $header,
         private readonly ScreenAccess $access,
         private readonly AbilityCheck $abilities,
         /** Changing how the whole site delivers mail needs it (spec 117, FR-008). */
@@ -126,6 +129,8 @@ final class AdminDashboard
         );
 
         if ($hook !== $this->settingsHook) {
+            $this->enqueueOverview($base);
+
             return;
         }
 
@@ -152,6 +157,22 @@ final class AdminDashboard
         ]);
     }
 
+    /** The Submissions card's form filter without leaving the page (spec 133, FR-033). */
+    private function enqueueOverview(string $base): void
+    {
+        wp_enqueue_script(
+            'corex-overview',
+            plugins_url('assets/overview.js', $base),
+            [],
+            ScreenAsset::version(dirname($base) . '/assets/overview.js'),
+            true,
+        );
+        wp_localize_script('corex-overview', 'corexOverview', [
+            /* translators: %s: the name of the form whose numbers stay on the screen, or "All forms". */
+            'failed' => __('The numbers could not be loaded. These are still for: %s.', 'corex'),
+        ]);
+    }
+
     public function render(): void
     {
         if (! $this->access->opens(self::OVERVIEW)) {
@@ -160,16 +181,31 @@ final class AdminDashboard
             return;
         }
 
+        $reading = $this->requestedReading();
+        $periods = fn (string $actions): string => $this->header->periods($reading) . $actions;
+        add_filter('corex_admin_header_actions', $periods);
         echo $this->page->open(
             'overview',
-            ScreenList::titleOf('overview'),
-            __('Framework health, onboarding progress, and the current operational state.', 'corex'),
+            $this->header->title($reading),
+            eyebrow: ScreenList::titleOf('overview'),
             readOnly: $this->access->readOnly(self::OVERVIEW),
+            eyebrowNote: $this->header->version(),
         );
+        remove_filter('corex_admin_header_actions', $periods);
 
-        // The Overview is one cohesive readiness dashboard (spec 064) built from real state.
-        echo $this->overview->render($this->settingValues());
+        echo $this->overview->render($reading);
         echo $this->page->close();
+    }
+
+    /** The period and the form the address asks for. A read-only choice of what to show, so no nonce. */
+    private function requestedReading(): OverviewReading
+    {
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- choosing what to show.
+        $period = isset($_GET['period']) ? sanitize_text_field(wp_unslash($_GET['period'])) : '';
+        $form   = isset($_GET['form']) ? sanitize_text_field(wp_unslash($_GET['form'])) : '';
+        // phpcs:enable
+
+        return $this->reader->open($period, $form, current_datetime());
     }
 
     public function renderSettings(): void
@@ -290,17 +326,5 @@ final class AdminDashboard
         }
 
         return $links;
-    }
-
-    /** @return array<string,mixed> */
-    private function settingValues(): array
-    {
-        $values = [];
-
-        foreach ($this->registry->keys() as $key) {
-            $values[$key] = $this->store->get($key);
-        }
-
-        return $values;
     }
 }

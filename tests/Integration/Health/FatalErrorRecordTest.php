@@ -16,6 +16,8 @@ declare(strict_types=1);
 
 use Corex\Boot;
 use Corex\Config\Overview\Cards\TilesCard;
+use Corex\Config\Overview\Facts\OverviewReader;
+use Corex\Config\Overview\Facts\OverviewReading;
 use Corex\Health\FatalErrorLog;
 use Corex\Tests\Support\AdminScreen;
 
@@ -81,9 +83,10 @@ it('names the plugin to an administrator and only the date to anyone else', func
 
     $administrators = get_users(['role' => 'administrator', 'number' => 1, 'fields' => 'ID']);
     wp_set_current_user((int) ($administrators[0] ?? 0));
-    $forAdministrator = Boot::app()->container()->make(TilesCard::class)->render([]);
+    $reading = static fn (): OverviewReading => Boot::app()->container()->make(OverviewReader::class)->open('', '', current_datetime());
+    $forAdministrator = Boot::app()->container()->make(TilesCard::class)->render($reading());
     wp_set_current_user(0);
-    $forOthers = Boot::app()->container()->make(TilesCard::class)->render([]);
+    $forOthers = Boot::app()->container()->make(TilesCard::class)->render($reading());
 
     expect($forAdministrator)->toContain('Last PHP fatal error:')
         ->and($forAdministrator)->toContain(', in Corex Fatal Probe')
