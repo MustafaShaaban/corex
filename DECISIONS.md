@@ -24247,6 +24247,29 @@ to the wave's session. It replaces the go he gave earlier that day for publishin
 **Why:** a release would make the whole revamp public as the latest version before those four are answered, and the
 Blackstone site does not need them answered: it starts in English and holds no records yet.
 
+## #759 -- Spec 149 slice 1: a Query Loop of chosen records, and what became of the two list blocks
+
+**Date:** 2026-12-23. **Spec:** 149, slice 1 (FR-001 to FR-008; US-BLK-02's first part, gap G-008), on #722, #729 and #730.
+**Decided:** under the owner's delegation of routine CoreX choices.
+
+- **"Chosen records" is a variation of `core/query`,** marked by its namespace. The ids are in `query.corexChosen`, in order.
+- **One rule serves the page and the canvas:** published, no password, of the loop's post type, at most 100, in the chosen
+  order, for administrators too. What the filter `corex_chosen_records` returns passes the same rule.
+- **The editor also rewrites the canvas's query.** WordPress sends `corexChosen` to REST, but drops an empty list, which would
+  show the latest posts, and cuts the answer to `perPage`. A REST filter alone cannot match the canvas to the page.
+- **Settings that do not apply are ignored,** `inherit` included. Another plugin's own conditions stay: CoreX's listeners run
+  at priority 5. WordPress ignores `post__not_in` beside a list of ids, so CoreX takes what is excluded out of the choice
+  when the query runs (`pre_get_posts`, last).
+- **Changing the post type empties the list.** A pattern can hold the type with `query.corexLockPostType`. Switching a loop to
+  this one keeps its type, and "Change design" keeps the choice.
+- **`corex/posts` and `corex/projects` leave the inserter and still print what they printed.** Each offers "Replace with a
+  Query Loop", done only when an editor presses it. The loop keeps the block's classes, and the block's stylesheet loads
+  only with such a loop.
+- **Without the portfolio kit, "Selected work" lists nothing,** not the blog's posts.
+
+*Not chosen.* A block of CoreX's own for chosen records: it would need its own cards, "No results" and pagination, which the
+Query Loop has.
+
 ## #760 -- The breadcrumb trail is WordPress's, corrected, and one service feeds the trail and its data
 
 **Date:** 2026-12-22. **Spec:** 150 (G-014, G-058), slices 1 and 2. **Decided:** by the waves 2 and 3 planning session.

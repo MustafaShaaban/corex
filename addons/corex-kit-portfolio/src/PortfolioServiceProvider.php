@@ -12,6 +12,7 @@ defined('ABSPATH') || exit;
 
 use Corex\Blocks\BlockMap;
 use Corex\Blocks\DynamicBlockRegistrar;
+use Corex\Blocks\QueryLoopStyles;
 use Corex\Foundation\ServiceProvider;
 use Corex\Kit\BlueprintRegistry;
 use Corex\Portfolio\Blocks\ProjectMetaProvider;
@@ -37,6 +38,9 @@ final class PortfolioServiceProvider extends ServiceProvider
     {
         add_action('init', [$this, 'registerContent']);
         add_action('init', [$this, 'registerBlock']);
+
+        // `corex/projects` is retired: the Query Loop in its place keeps its look (spec 149, FR-007).
+        $this->container->make(QueryLoopStyles::class)->add('corex-projects', 'corex/projects');
 
         if ($this->container->has(BlueprintRegistry::class)) {
             $this->container->make(BlueprintRegistry::class)->register(

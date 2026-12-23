@@ -16,7 +16,7 @@ pattern-accuracy test fails on drift (a pattern can only compose blocks that act
 | **Stats** (`corex/stats`) | columns of `corex/stat` | headline metrics |
 | **Testimonial** (`corex/testimonial`) | `core/quote` | a single client quote |
 | **FAQ** (`corex/faq`) | `corex/accordion` | frequently asked questions |
-| **Latest news** (`corex/news`) | `corex/posts` | a recent-posts teaser |
+| **Latest news** (`corex/news`) | heading + `core/query` (the three newest posts) | a recent-posts teaser |
 | **CTA** (`corex/cta`) | accent section + heading + button | a closing call to action |
 | **Contact** (`corex/contact`) | heading + `corex/form` | a contact section with the form |
 

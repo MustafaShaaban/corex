@@ -59,6 +59,11 @@ the Setup Wizard's launch step and the activity entry for an override, 83 string
 the drawing's: Analytics is الإحصاءات (the drawing had التحليلات) and "Not open yet" is لم يُفتح بعد (the drawing had
 لم يُفتتح بعد).
 
+**Added 2026-12-23 (spec 149 slice 1).** `# Drafted 2026-12-23 (spec 149 slice 1)`: the Chosen records panel and the
+"Replace with a Query Loop" button, 29 strings, and three changed descriptions with no mark (`corex/posts`,
+`corex/projects`, the "Selected work" pattern). A record of the site is عنصر, since سجل is a log on CoreX's screens.
+A Query Loop is حلقة استعلام, as in WordPress's own Arabic.
+
 <details>
 <summary>The 825 originals, by the plug-in or add-on that asks for them</summary>
 

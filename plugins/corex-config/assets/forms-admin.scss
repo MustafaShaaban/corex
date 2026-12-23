@@ -59,6 +59,11 @@
 	inline-size: 100%;
 }
 
+/* The Validation tab's hint, clear of the focus ring of the field above it. */
+.corex-admin .corex-flow-editor__rule-hint {
+	margin-block-start: var(--corex-admin-space-xs);
+}
+
 .corex-admin .corex-flow-list__catalog > header,
 .corex-admin .corex-flow-editor__panel > header,
 .corex-admin .corex-flow-editor__toolbar {

@@ -22,6 +22,9 @@ use Corex\Forms\Schema\FieldSchema;
  */
 final class FieldRenderer
 {
+    /** What is typed left to right in every language (spec 138, FR-001). */
+    private const LEFT_TO_RIGHT = ['phone', 'email', 'url'];
+
     private const INPUT_TYPES = ['text', 'email', 'number', 'tel', 'url', 'password', 'date', 'time', 'file', 'hidden'];
 
     public function render(string $slug, FieldSchema $field): string
@@ -146,20 +149,25 @@ final class FieldRenderer
      * `dir` is the correctness half, not a nicety. A phone number reads left-to-right in every
      * locale, so on an RTL page an unmarked `tel` input puts the `+` on the wrong end and visibly
      * reorders digit groups as the visitor types — the number they see is not the number they are
-     * entering. Same for a URL.
+     * entering. Same for a URL and an email (spec 138, FR-001). The form's stylesheet stands their
+     * text at the right of a right-to-left page, in line with the other fields. A `dir` the site
+     * set on the field itself is printed with its own attributes, so none is added here.
      *
      * `inputmode` and `autocomplete` are the affordances a bare `type="tel"` does not get on
      * several mobile browsers: no numeric keypad, no autofill.
      */
     private function inputAffordances(FieldSchema $field): string
     {
-        return match ($field->type) {
-            'phone' => ' inputmode="tel" autocomplete="tel" dir="ltr"',
+        $affordances = match ($field->type) {
+            'phone' => ' inputmode="tel" autocomplete="tel"',
             'email' => ' inputmode="email" autocomplete="email"',
-            'url' => ' inputmode="url" dir="ltr"',
+            'url' => ' inputmode="url"',
             'file' => $this->acceptAttribute($field),
             default => '',
         };
+        $marked = in_array($field->type, self::LEFT_TO_RIGHT, true) && ! isset($field->attrs['dir']);
+
+        return $affordances . ($marked ? ' dir="ltr"' : '');
     }
 
     /**
