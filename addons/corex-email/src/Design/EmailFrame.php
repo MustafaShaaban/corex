@@ -18,7 +18,7 @@ use Corex\Mail\EmailLanguage;
  * a newsletter email, an Email Studio template, an account email.
  *
  * It asks for the site's brand when an email is drawn (its logo, the accent, the footer line set
- * in Settings → Mail) and hands the email to the site's design, which is CoreX's standard one
+ * in Settings → Email & forms) and hands the email to the site's design, which is CoreX's standard one
  * unless a site gives its own for that kind of email. A message a site's own code hands over
  * finished is never drawn here: it is sent as it was given.
  */
@@ -99,7 +99,7 @@ final readonly class EmailFrame
         return "-- \n" . $this->footerLine($brand) . ($reason === '' ? '' : "\n" . $reason);
     }
 
-    /** The footer's line: Settings → Mail's, or who sent the email. */
+    /** The footer's line: Settings → Email & forms's, or who sent the email. */
     private function footerLine(EmailBrand $brand): string
     {
         return $brand->footer !== ''

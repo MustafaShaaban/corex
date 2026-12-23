@@ -155,7 +155,7 @@ final class InsightWidgets
         $widget['mount'] = 'performance';
 
         if (! $facts['psiKeyConfigured']) {
-            $widget['note'] = __('No PageSpeed API key is configured — checks run keyless (low volume). Add a key in Settings → Insights for reliable runs.', 'corex');
+            $widget['note'] = __('No PageSpeed API key is configured — checks run keyless (low volume). Add a key in Settings → Performance checks for reliable runs.', 'corex');
         }
 
         return $widget;

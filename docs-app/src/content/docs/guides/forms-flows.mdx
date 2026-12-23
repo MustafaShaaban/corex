@@ -56,7 +56,7 @@ policy, so Development captures mail and Production requires an explicitly ready
 ## Spam protection (reCAPTCHA v3)
 
 Protection is set per form on the **Protection** tab: leave it on the site default, or force it on or off for this
-form. When a reCAPTCHA v3 provider is configured (**CoreX → Settings → Captcha**) and a form is protected, the provider
+form. When a reCAPTCHA v3 provider is configured (**CoreX → Settings → Email & forms**) and a form is protected, the provider
 script loads **only on pages that actually contain that form** — a page with no protected form makes no request to the
 provider. Each submission fetches a **fresh token at submit time**, and the server verifies it against the form's own
 expected action, an allowed-hostname list, the token's age, one-time use, and a score threshold.

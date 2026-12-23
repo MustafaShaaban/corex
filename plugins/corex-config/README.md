@@ -66,8 +66,8 @@ read when the page opens; a number that could not be read is said to be missing,
 A top-level **Corex** admin menu → **Settings**, a set of pages listed under Settings in the CoreX rail (specs 119
 and 133, `SettingsPages`): **Brand & appearance** (`general`), **Email & forms** (`email`), **Media** (`media`),
 **Performance checks** (`insights`), **Data retention** (`retention`), **Advanced** (`advanced`). A page is a list of
-cards (`SettingsCard`): the fields it names, plus any other field of the registry sections it ends, so a field a
-client adds is always drawn. Each page has its own address (`admin.php?page=corex-settings-config&section=<page>`);
+cards (`SettingsCard`): the fields it names, plus any other field of the registry sections it ends, so a new
+registry field is always drawn. Each page has its own address (`admin.php?page=corex-settings-config&section=<page>`);
 an older `section=captcha`, `section=guides` or `corex_tab=<section>` redirects to the card that holds it now. A page
 is a form of its own with a save bar: "No changes", "2 unsaved changes" or "All changes saved", Discard without a
 reload, and a question before leaving with unsaved changes. Each field is a Config dot-key, so saving persists to the

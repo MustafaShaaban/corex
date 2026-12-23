@@ -299,7 +299,7 @@ final class AddonsScreen
                 . '<span class="dashicons dashicons-warning" aria-hidden="true"></span>'
                 . '<span>' . esc_html($setup) . ' <a href="'
                 . esc_url(admin_url('admin.php?page=corex-settings-config&section=captcha')) . '">'
-                . esc_html__('Open Settings > Captcha', 'corex') . '</a></span></p>';
+                . esc_html__('Open Settings > Email & forms', 'corex') . '</a></span></p>';
         }
 
         $reason = $this->unavailableReason($view, $state);

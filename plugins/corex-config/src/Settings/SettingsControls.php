@@ -179,13 +179,20 @@ final class SettingsControls
             . ' class="corex-switch__input" data-corex-saved="%3$s"%4$s />'
             . '<span class="corex-toggle__knob" aria-hidden="true"></span></span>'
             . '<span class="corex-switch__state" aria-hidden="true"><span class="corex-switch__on">%5$s</span>'
-            . '<span class="corex-switch__off">%6$s</span></span></label>',
+            . '<span class="corex-switch__off">%6$s</span></span></label>%7$s',
             esc_attr($name),
             $on ? ' checked' : '',
             Truthy::of($state->saved) ? '1' : '0',
             $this->readOnlyAttrs($name, $state, $readOnly, 'disabled'),
             esc_html__('On', 'corex'),
             esc_html__('Off', 'corex'),
+            // A browser posts nothing for a switch that is off, and nothing for one that could not be
+            // changed. This says it was the first.
+            $readOnly || $state->locked() ? '' : sprintf(
+                '<input type="hidden" name="%1$s[]" value="%2$s" />',
+                esc_attr(SettingsSaver::DRAWN),
+                esc_attr($name),
+            ),
         );
     }
 

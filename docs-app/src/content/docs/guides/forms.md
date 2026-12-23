@@ -67,7 +67,7 @@ public function protection(): array
 }
 ```
 
-It is off by default. With it on, and reCAPTCHA configured under **CoreX → Settings → Captcha**:
+It is off by default. With it on, and reCAPTCHA configured under **CoreX → Settings → Email & forms**:
 
 - the form carries a hidden `captcha_token` field, and its page loads the provider's script. A
   page with no protected form loads nothing from the provider;

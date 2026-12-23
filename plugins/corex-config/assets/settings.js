@@ -96,8 +96,8 @@
 	 * A question in the page's own dialog. The way that changes nothing has the focus, Escape is
 	 * that answer too, and the browser puts the focus back where it was.
 	 *
-	 * @param {string}   key  the dialog's name
-	 * @param {Function} go   what to do when the answer is yes
+	 * @param {string}     key  the dialog's name
+	 * @param {() => void} go   what to do when the answer is yes
 	 * @param {string}   body the dialog's text, where it depends on what was asked
 	 * @return {boolean} false where the page has no such dialog to ask with
 	 */
@@ -303,6 +303,8 @@
 	function initSaveBar( form ) {
 		const bar = form.querySelector( '[data-corex-savebar]' );
 		if ( ! bar ) {
+			// Nothing here can be changed, so nothing is asked before another page opens.
+			initChooser( null, function () {} );
 			return;
 		}
 

@@ -22,9 +22,9 @@ defined('ABSPATH') || exit;
  * `admin_post` handlers gated by the shared {@see AdminGuard} (capability + nonce). Pruning additionally
  * requires the confirmation box — it never deletes without an explicit preview + confirm — and an
  * action the form offers; anything else is refused before the retention service is reached. PRG redirects
- * back to the screen the form was on, the Submissions Inbox or Settings' Data retention, with a status and, after a prune, the action that ran, how many
- * submissions it handled and how many it left because a file could not be removed, which is all the
- * screen has to report the result from.
+ * back to the screen the form was on, the Inbox or Settings' Data retention, with a status and, after
+ * a prune, the action that ran, how many submissions it handled and how many it left because a file
+ * could not be removed, which is all the screen has to report the result from.
  */
 final class RetentionController
 {
@@ -83,6 +83,12 @@ final class RetentionController
             $this->redirect('retention-invalid');
 
             return;
+        }
+
+        // Someone routing gave work to has an inbox of their own and does not manage everybody's:
+        // archiving takes every due submission (spec 122, FR-013).
+        if (! $this->guard->authorized(CorexAbility::MANAGE_SUBMISSIONS) && ! $this->guard->authorized('manage_options')) {
+            $this->refuse();
         }
 
         // What this person may see in the inbox is what they may move out of it (spec 105, FR-023).

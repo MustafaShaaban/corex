@@ -23,7 +23,7 @@ final class EmailTemplateRepository
     private const TYPE_TEMPLATE = 'email_template';
     private const TYPE_VERSION  = 'email_template_version';
 
-    /** A revision's `sender` when it leaves from Settings → Mail's sender ({@see keepSiteSender()}). */
+    /** A revision's `sender` when it leaves from Settings → Email & forms's sender ({@see keepSiteSender()}). */
     private const SITE_SENDER = 'site';
 
     public function __construct(private readonly EmailStudioStore $store)
@@ -150,7 +150,7 @@ final class EmailTemplateRepository
     }
 
     /**
-     * Marks every revision stored now as one that leaves from Settings → Mail's sender, as every
+     * Marks every revision stored now as one that leaves from Settings → Email & forms's sender, as every
      * Studio email did before spec 120: run once, by the upgrade, so that no existing template
      * starts sending from a From it stored and never sent. A revision saved later is not marked.
      *

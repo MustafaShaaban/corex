@@ -58,10 +58,12 @@ final class RetentionCards
         );
     }
 
+    /** To whom the Inbox offers it, and to nobody else (FR-041). */
     private function offered(bool $viewOnly): bool
     {
         return ! $viewOnly
             && $this->guard->authorized(CorexAbility::RUN_DANGEROUS_ACTIONS)
+            && ($this->guard->authorized(CorexAbility::MANAGE_SUBMISSIONS) || $this->guard->authorized('manage_options'))
             && $this->access->scopeFor(get_current_user_id()) !== null;
     }
 
@@ -69,15 +71,15 @@ final class RetentionCards
     {
         $due  = $this->retention->preview();
         // Those marked as a test count only when the person asks for them.
-        $all  = $this->retention->preview(true);
+        $any  = $due['willPrune'] || $this->retention->preview(true)['willPrune'];
         $body = match (true) {
-            ! $due['enabled']   => $this->sentence(__('Retention is off; submissions are kept indefinitely.', 'corex'), ''),
-            ! $all['willPrune'] => $this->sentence(
+            ! $due['enabled'] => $this->sentence(__('Retention is off; submissions are kept indefinitely.', 'corex'), ''),
+            ! $any            => $this->sentence(
                 /* translators: %d: how many days a submission is kept. */
                 sprintf(_n('No submission is past its %d day today.', 'No submission is past its %d days today.', $due['days'], 'corex'), $due['days']),
                 __('When some are, you choose here: archive, move to trash, or anonymize personal data.', 'corex'),
             ),
-            default             => $this->sentence($this->standing($due['count'], $due['days']), $this->scopeNote()) . $this->controls(),
+            default           => $this->sentence($this->standing($due['count'], $due['days']), $this->scopeNote()) . $this->controls(),
         };
 
         return $this->card(
@@ -159,10 +161,10 @@ final class RetentionCards
             $rows .= sprintf(
                 '<tr><th scope="row">%1$s</th><td>%2$s</td><td>%3$s</td></tr>',
                 esc_html($record['label']),
-                $record['days'] > 0
+                esc_html($record['days'] > 0
                     /* translators: %d: a number of days. */
-                    ? esc_html(sprintf(_n('%d day', '%d days', $record['days'], 'corex'), $record['days']))
-                    : esc_html__('Until somebody deletes it', 'corex'),
+                    ? trim(sprintf(_n('%d day', '%d days', $record['days'], 'corex'), $record['days']) . ' ' . $record['note'])
+                    : __('Until somebody deletes it', 'corex')),
                 $record['link'] !== ''
                     ? sprintf('<a href="%1$s">%2$s</a>', esc_url($record['link']), esc_html__('Set in Security & mode', 'corex'))
                     : ($record['days'] > 0 ? esc_html__('Removed automatically', 'corex') : esc_html__('Not removed automatically', 'corex')),

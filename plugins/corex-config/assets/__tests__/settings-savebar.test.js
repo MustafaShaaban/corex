@@ -301,7 +301,8 @@ describe( 'the save bar', () => {
 
 	it( 'opens the page chosen on a page with nothing to save (spec 133, FR-006)', () => {
 		document.body.innerHTML =
-			'<form data-corex-settings-chooser><select><option>advanced</option><option>media</option></select></form>';
+			'<form data-corex-settings-chooser><select><option>advanced</option><option>media</option></select></form>' +
+			'<form data-corex-settings-page="advanced"></form>';
 		jest.isolateModules( () => {
 			require( '../settings.js' );
 		} );

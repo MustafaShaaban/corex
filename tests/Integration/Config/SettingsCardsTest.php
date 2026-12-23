@@ -4,10 +4,14 @@ declare(strict_types=1);
 
 use Corex\Access\CorexAbility;
 use Corex\Boot;
+use Corex\Config\Retention\KeptRecords;
 use Corex\Config\Retention\RetentionSweep;
 use Corex\Config\Retention\SubmissionRetention;
 use Corex\Config\Settings\SettingsPages;
+use Corex\Config\Settings\SettingsSaver;
+use Corex\Config\Submissions\SubmissionAccessPolicy;
 use Corex\Config\Submissions\SubmissionTrashRetention;
+use Corex\Multisite\PluginActivationInspector;
 use Corex\Tests\Support\SettingsScreen;
 
 /** The six Settings pages drawn and saved on real WordPress (spec 133, slice 6). */
@@ -24,7 +28,7 @@ beforeEach(function (): void {
     $this->administrator = (int) get_users(['role' => 'administrator', 'number' => 1, 'fields' => 'ID'])[0];
     wp_set_current_user($this->administrator);
     $this->before = [];
-    foreach (['corex_captcha_action', 'corex_guides_support_email', 'corex_mail_from_name', 'corex_retention_submissions_days', SubmissionTrashRetention::OPTION] as $option) {
+    foreach (['corex_captcha_action', 'corex_guides_support_enabled', 'corex_guides_support_email', 'corex_mail_from_name', 'corex_retention_submissions_days', SubmissionTrashRetention::OPTION] as $option) {
         $this->before[$option] = get_option($option, null);
     }
     $container       = Boot::app()->container();
@@ -148,6 +152,89 @@ it('offers "Apply it now" to those who may run it only (FR-041)', function (): v
         ->and($without)->not->toContain('corex-retention-apply')
         ->and(settingsCard($with, 'apply'))->not->toBe('');
 });
+
+it('keeps a switch the page did not draw for changing, when its add-on is turned on before the save (FR-035)', function (): void {
+    update_option('corex_guides_support_enabled', '1');
+    $drawnWhileOff = SettingsScreen::posted(SettingsScreen::draw('email', null, [SETTINGS_CARDS_CAPTCHA]), ['mail_from_name' => 'Slice Six']);
+    $saver         = Boot::app()->container()->make(SettingsSaver::class, ['states' => SettingsScreen::states(SettingsScreen::ALL_ADDONS)]);
+
+    $saver->save('email', $drawnWhileOff, get_current_user_id(), true);
+    expect(get_option('corex_mail_from_name'))->toBe('Slice Six')
+        ->and(get_option('corex_guides_support_enabled'))->toBe('1');
+
+    SettingsScreen::save('email', ['guides_support_enabled' => ''], SettingsScreen::ALL_ADDONS);
+    expect(get_option('corex_guides_support_enabled'))->toBe('0');
+});
+
+it('does not offer "Apply it now" to someone with an inbox of assigned work only (FR-041)', function (): void {
+    $this->retention->setDays(30);
+    $assigned = new WP_User((int) wp_insert_user(['user_login' => 'corex_s6_' . wp_generate_password(6, false), 'user_pass' => wp_generate_password(), 'role' => 'editor']));
+    foreach ([CorexAbility::MANAGE_SETTINGS, CorexAbility::RUN_DANGEROUS_ACTIONS] as $ability) {
+        $assigned->add_cap($ability);
+    }
+    add_filter('corex_submission_assigned_access', '__return_true', 99);
+
+    try {
+        wp_set_current_user($assigned->ID);
+        $scope = Boot::app()->container()->make(SubmissionAccessPolicy::class)->scopeFor($assigned->ID);
+        $page  = SettingsScreen::draw('retention');
+    } finally {
+        remove_filter('corex_submission_assigned_access', '__return_true', 99);
+        wp_set_current_user($this->administrator);
+        require_once ABSPATH . 'wp-admin/includes/user.php';
+        wp_delete_user($assigned->ID);
+    }
+
+    expect($scope?->manageAll)->toBeFalse()
+        ->and($page)->not->toContain('corex-retention-apply');
+});
+
+it('says how many are due only as far as it counted, and only to who may change them all (FR-050)', function (int $due, int $withTests, bool $all, string $said, string $never): void {
+    $this->retention->setDays(30);
+    // What a query for due submissions answers, without storing 600 of them. One that leaves the tests
+    // out names their mark.
+    $answer = static function (?array $posts, WP_Query $query) use ($due, $withTests): ?array {
+        if ($query->get('post_type') !== 'corex_submission') {
+            return $posts;
+        }
+        $found = str_contains((string) wp_json_encode($query->get('meta_query')), 'corex_is_test') ? $due : $withTests;
+
+        return $found === 0 ? [] : range(1, min($found, (int) $query->get('posts_per_page')));
+    };
+    $manageAll = $all ? '__return_true' : '__return_false';
+    add_filter('posts_pre_query', $answer, 99, 2);
+    add_filter('corex_submission_manage_all', $manageAll, 99);
+
+    try {
+        $card = settingsCard(SettingsScreen::draw('retention'), 'apply');
+    } finally {
+        remove_filter('posts_pre_query', $answer, 99);
+        remove_filter('corex_submission_manage_all', $manageAll, 99);
+    }
+
+    expect($card)->toContain($said)->not->toContain($never);
+})->with([
+    'none'               => [0, 0, true, 'No submission is past its 30 days today.', 'Apply retention now'],
+    'three'              => [3, 3, true, '3 submissions are past their period (days kept: 30).', 'or more'],
+    'more than counted'  => [600, 600, true, '500 or more submissions are past their period', '600'],
+    'a narrower manager' => [3, 3, false, 'Some submissions are past their period.', '3 submissions'],
+    'only tests'         => [0, 2, true, 'Only submissions marked as a test are past their period.', '2 submissions'],
+]);
+
+it('says the period each record really has (FR-050)', function (bool $emailOn, array $rows): void {
+    $inspector = Mockery::mock(PluginActivationInspector::class);
+    $inspector->shouldReceive('isActive')->andReturnUsing(static fn (string $plugin): bool => $emailOn || ! str_contains($plugin, 'corex-email'));
+    $records = array_column(Boot::app()->container()->make(KeptRecords::class, ['plugins' => $inspector])->all(), null, 'label');
+
+    foreach ($rows as $label => $days) {
+        expect($records[$label]['days'] ?? null)->toBe($days, $label);
+    }
+    // Entries about submissions, exports and updates are written with a year of their own.
+    expect($records['Activity entries']['note'])->toContain('a year');
+})->with([
+    'Corex Mail on'  => [true, ['Activity entries' => 180, 'Email log and delivery records' => 180, 'Captured emails' => 30, 'Refused access attempts' => 30, 'Job applications' => 0, 'Newsletter subscribers' => 0, 'Call requests' => 0]],
+    'Corex Mail off' => [false, ['Email log and delivery records' => 0, 'Captured emails' => 0]],
+]);
 
 it('says on the page what a run did (FR-041)', function (): void {
     $_GET = ['corex_status' => 'retention-pruned', 'corex_action' => 'archive', 'corex_count' => '2', 'corex_left' => '0'];

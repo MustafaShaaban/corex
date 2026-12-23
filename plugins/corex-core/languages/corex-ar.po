@@ -667,12 +667,12 @@ msgid "The provider rejected or failed the email."
 msgstr "رفض المزوّد رسالة البريد أو أخفق في إرسالها."
 
 #: addons/corex-email/src/Studio/EmailStudioSubmissionGateway.php
-msgid "Replies are not being delivered: no delivery provider is chosen in CoreX → Settings → Mail."
-msgstr "الردود لا تُسلَّم: لم يُختر مزوّد تسليم في CoreX → الإعدادات → البريد."
+msgid "Replies are not being delivered: no delivery provider is chosen in CoreX → Settings → Email & forms."
+msgstr "الردود لا تُسلَّم: لم يُختر مزوّد تسليم في CoreX → الإعدادات → البريد والنماذج."
 
 #: addons/corex-email/src/Studio/EmailStudioSubmissionGateway.php
-msgid "Replies are not being delivered: live delivery is switched off in CoreX → Settings → Mail."
-msgstr "الردود لا تُسلَّم: التسليم الفعلي معطَّل في CoreX → الإعدادات → البريد."
+msgid "Replies are not being delivered: live delivery is switched off in CoreX → Settings → Email & forms."
+msgstr "الردود لا تُسلَّم: التسليم الفعلي معطَّل في CoreX → الإعدادات → البريد والنماذج."
 
 #: addons/corex-email/src/Studio/EmailStudioSubmissionGateway.php
 msgid "Replies are not being delivered: this site does not say whether it is a production, staging or development site, so its email is held back."
@@ -2478,8 +2478,8 @@ msgid "If a check says it could not run, read why."
 msgstr "إن ذكر الفحص أنه تعذّر تشغيله، فاقرأ السبب."
 
 #: addons/corex-guides/src/Corex/Guides/SpecialistScreenGuides.php
-msgid "Usually a missing API key, which is set under Settings → Insights. \"Could not look\" is reported differently from \"looked and found a problem\"."
-msgstr "غالبًا ما يكون السبب مفتاح API مفقودًا، ويُضبط من الإعدادات ← التحليلات. ويُبلَّغ عن «تعذّر الفحص» بطريقة مختلفة عن «فُحص ووُجدت مشكلة»."
+msgid "Usually a missing API key, which is set under Settings → Performance checks. \"Could not look\" is reported differently from \"looked and found a problem\"."
+msgstr "غالبًا ما يكون السبب مفتاح API مفقودًا، ويُضبط من الإعدادات ← فحوص الأداء. ويُبلَّغ عن «تعذّر الفحص» بطريقة مختلفة عن «فُحص ووُجدت مشكلة»."
 
 #: addons/corex-guides/src/Corex/Guides/SpecialistScreenGuides.php
 msgid "Act on what it found"
@@ -5447,8 +5447,8 @@ msgid "PageSpeed · Core Web Vitals"
 msgstr "PageSpeed · مؤشرات Core Web Vitals"
 
 #: plugins/corex-config/src/Insights/InsightWidgets.php
-msgid "No PageSpeed API key is configured — checks run keyless (low volume). Add a key in Settings → Insights for reliable runs."
-msgstr "لم يُضبط مفتاح PageSpeed API — تعمل الفحوص دون مفتاح (بحجم محدود). أضف مفتاحًا في الإعدادات ← التحليلات لتشغيل موثوق."
+msgid "No PageSpeed API key is configured — checks run keyless (low volume). Add a key in Settings → Performance checks for reliable runs."
+msgstr "لم يُضبط مفتاح PageSpeed API — تعمل الفحوص دون مفتاح (بحجم محدود). أضف مفتاحًا في الإعدادات ← فحوص الأداء لتشغيل موثوق."
 
 #: plugins/corex-config/src/Insights/InsightWidgets.php
 msgid "Cloudflare"
@@ -18395,8 +18395,8 @@ msgstr "قالب الموقع"
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Addons/AddonsScreen.php:301
-msgid "Open Settings > Captcha"
-msgstr "افتح الإعدادات > اختبار التحقق"
+msgid "Open Settings > Email & forms"
+msgstr "افتح الإعدادات > البريد والنماذج"
 
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
@@ -20785,8 +20785,8 @@ msgstr "عنوان المرسل (اختياري)"
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Email/components/TemplatePanel.js:176
-msgid "Left empty, the email leaves from the sender in Settings → Mail. The variables a template uses are read from its subject and body."
-msgstr "إن تُرك فارغًا، تخرج الرسالة من المرسل المضبوط في الإعدادات ← البريد. تُقرأ المتغيرات التي يستخدمها القالب من موضوعه ونصه."
+msgid "Left empty, the email leaves from the sender in Settings → Email & forms. The variables a template uses are read from its subject and body."
+msgstr "إن تُرك فارغًا، تخرج الرسالة من المرسل المضبوط في الإعدادات ← البريد والنماذج. تُقرأ المتغيرات التي يستخدمها القالب من موضوعه ونصه."
 
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
@@ -25874,3 +25874,13 @@ msgstr "فحص PageSpeed Insights"
 msgctxt "settings card: how this site sends email"
 msgid "Sending"
 msgstr "الإرسال"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/KeptRecords.php
+msgid "(a year for work on submissions, exports and updates)"
+msgstr "(سنة لما يخص العمل على الرسائل والتصدير والتحديثات)"
+
+# Drafted 2026-12-23 (spec 133 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Retention/KeptRecords.php
+msgid "Call requests"
+msgstr "طلبات الاتصال"

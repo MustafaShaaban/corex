@@ -27,6 +27,9 @@ final class SettingsSaver
     /** The post field that names the secrets to remove. */
     public const REMOVE = 'corex_remove_secret';
 
+    /** The post field that lists the switches the page drew for changing. */
+    public const DRAWN = 'corex_settings_drawn';
+
     public function __construct(
         private readonly SettingsRegistry $registry,
         private readonly SettingsPages $pages,
@@ -77,9 +80,7 @@ final class SettingsSaver
     /**
      * The fields of the page a save may write: in a section whose add-on is there and on, not a
      * read-out, not locked by the site's `.env` or the network, and, for someone who does not
-     * administer the site, not one of how the whole site delivers mail (spec 117, FR-008). That last
-     * skip is needed, not only tidy: an unposted switch is read as off, so a save without it would
-     * turn live delivery off.
+     * administer the site, not one of how the whole site delivers mail (spec 117, FR-008).
      *
      * @return array<string,array<string,mixed>> key => field
      */
@@ -145,7 +146,12 @@ final class SettingsSaver
         }
 
         if ($type === 'checkbox') {
-            // An unticked switch is not posted: absent is an explicit "off".
+            // An unticked switch is not posted, and neither is one the page drew read-only or did not
+            // draw: an add-on can be turned on, or CoreX updated, while the page is open.
+            if (! isset($posted[$name]) && ! in_array($name, (array) ($posted[self::DRAWN] ?? []), true)) {
+                return null;
+            }
+
             $value = isset($posted[$name]) ? '1' : '0';
             if ($value !== (Truthy::of($shown) ? '1' : '0')) {
                 $this->store->save($key, $value);

@@ -185,7 +185,7 @@ Two ways, and the second wins:
    ];
    ```
 
-2. **In the admin.** *CoreX Settings → Guides → Support email*. This writes the
+2. **In the admin.** *CoreX Settings → Email & forms → Questions from Guides*. This writes the
    `corex_guides_support_email` option, which layers over the file, so a site owner can change it
    without a deploy. Leave it blank to fall back to the shipped address.
 

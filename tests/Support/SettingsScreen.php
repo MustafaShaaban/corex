@@ -128,6 +128,10 @@ final class SettingsScreen
             $posted[$name] = html_entity_decode($value);
         }
 
+        // The switches the page drew for changing, which say that one not posted is off.
+        preg_match_all('/name="' . SettingsSaver::DRAWN . '\[\]" value="([a-z0-9_]+)"/', $html, $switches);
+        $posted[SettingsSaver::DRAWN] = $switches[1];
+
         foreach ($changes as $name => $value) {
             if ($value === '') {
                 unset($posted[$name]);
