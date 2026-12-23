@@ -412,6 +412,19 @@ it('FR-043: an item prints its picture from the library, small, sized and lazy, 
         ->and($gone)->toBe(preg_replace('~<img [^>]+>~', '', $html));
 });
 
+it('FR-043: content imported from another site, whose number is another picture here, shows the picture chosen', function () {
+    ['id' => $id, 'file' => $file] = accordionTestPicture();
+    $chosen = 'https://example.test/wp-content/uploads/2026/12/office.jpg';
+    try {
+        $html = do_blocks(accordionTestBlock(accordionTestItem('Q', '', ['picture' => ['id' => $id, 'url' => $chosen]])));
+    } finally {
+        wp_delete_attachment($id, true);
+    }
+
+    expect(accordionTestImage($html))->toMatchArray(['class' => 'corex-accordion__picture', 'src' => $chosen, 'alt' => '', 'loading' => 'lazy'])
+        ->and($html)->not->toContain($file);
+});
+
 it('FR-043: a picture an editor described has those words, escaped, and not the library\'s', function () {
     ['id' => $id] = accordionTestPicture();
     try {

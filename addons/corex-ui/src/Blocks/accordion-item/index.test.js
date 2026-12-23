@@ -52,7 +52,7 @@ jest.mock( '@wordpress/i18n', () => ( { __: ( s ) => s } ), {
 // The panel, and what it reads of the library, have their own test: `picture.test.js`.
 jest.mock( './picture', () => ( {
 	PicturePanel: () => null,
-	useLibraryPicture: () => mockLibrary,
+	useLibraryPicture: ( { url } ) => ( { url, ...mockLibrary } ),
 } ) );
 
 const { registerBlockType } = require( '@wordpress/blocks' );
@@ -235,7 +235,8 @@ describe( 'FR-043: the picture beside the question', () => {
 		summaryOf( options ).props.children.filter( Boolean );
 
 	beforeEach( () => {
-		Object.assign( mockLibrary, { url: undefined, isGone: false } );
+		delete mockLibrary.url;
+		mockLibrary.isGone = false;
 	} );
 
 	test( 'none by default: the question is the first thing in the summary', () => {

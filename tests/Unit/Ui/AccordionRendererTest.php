@@ -278,16 +278,19 @@ it('FR-041: an item set to open when the page loads is printed open, with its na
 it('FR-043: the picture is the first thing in the summary, before the question and outside its heading, closed and open', function (bool $isOpen) {
     Functions\when('wp_get_attachment_metadata')->justReturn(false);
     Functions\when('wp_get_global_settings')->justReturn(null);
-    Functions\when('wp_get_attachment_image')->justReturn('<img from="library">');
+    Functions\when('wp_get_attachment_url')->justReturn('https://example.test/a.jpg');
+    Functions\when('wp_get_attachment_image')->alias(
+        static fn (int $id, string $size, bool $icon, array $attributes): string => "<img from=\"library\" alt=\"{$attributes['alt']}\">",
+    );
     $html = accordionItemRenderer()->render(
-        ['question' => 'Q', 'picture' => ['id' => 7], 'openByDefault' => $isOpen],
+        ['question' => 'Q', 'picture' => ['id' => 7], 'pictureAlt' => 'Our office', 'openByDefault' => $isOpen],
         '<p>A</p>',
         accordionBlock([], ['corex/accordionHeadingLevel' => 3]),
     );
     $without = accordionItemRenderer()->render(['question' => 'Q', 'openByDefault' => $isOpen], '<p>A</p>', accordionBlock([], ['corex/accordionHeadingLevel' => 3]));
 
-    expect($html)->toContain('<summary class="corex-accordion__summary"><img from="library"><h3 class="corex-accordion__question">Q</h3><svg ')
-        ->and(str_replace('<img from="library">', '', $html))->toBe($without);
+    expect($html)->toContain('<summary class="corex-accordion__summary"><img from="library" alt="Our office"><h3 class="corex-accordion__question">Q</h3><svg ')
+        ->and(str_replace('<img from="library" alt="Our office">', '', $html))->toBe($without);
 })->with(['closed' => [false], 'open' => [true]]);
 
 it('FR-043: an accordion in the old shape has no picture', function () {

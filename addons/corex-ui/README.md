@@ -49,7 +49,7 @@ accordion saved in the old shape has none.
 
 | Token (`settings.custom.accordion`) | Default | What it sets |
 |---|---|---|
-| `pictureSize` | `3rem` | The side of the square. The browser is told it before any style, so write a length or a `clamp()`: with a percentage, a container unit or a `var()` the square is drawn at that size and its file is chosen for `3rem` |
+| `pictureSize` | `3rem` | The side of the square. The browser is told it before any style, so write a length or a `clamp()`: with a container unit or a `var()` the square is drawn at that size and its file is chosen for `3rem`. Not a percentage, which makes no square |
 | `pictureRadius` | the `sm` radius | Its corners |
 | `pictureGap` | the `30` space | The space before the question. Write the unit: `0px`, not `0` |
 

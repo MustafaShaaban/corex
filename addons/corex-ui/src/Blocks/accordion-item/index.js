@@ -44,7 +44,7 @@ const keepOpen = ( event ) => event.preventDefault();
 
 function Edit( { attributes, setAttributes, context } ) {
 	const { picture = {}, pictureAlt } = attributes;
-	const library = useLibraryPicture( picture.id );
+	const library = useLibraryPicture( picture );
 	const blockProps = useBlockProps( {
 		className: 'corex-accordion__item',
 		open: true,
@@ -88,7 +88,7 @@ function Edit( { attributes, setAttributes, context } ) {
 					{ picture.id > 0 && ! library.isGone && (
 						<img
 							className="corex-accordion__picture"
-							src={ library.url || picture.url }
+							src={ library.url }
 							alt={ pictureAlt || '' }
 						/>
 					) }

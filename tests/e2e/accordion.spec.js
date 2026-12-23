@@ -1199,34 +1199,43 @@ test( 'FR-043: the place of a picture is kept while it loads, and a small file i
 	await context.close();
 } );
 
-test( 'FR-043, WCAG 1.4.4: with text at 200% on a phone the question goes under its picture, wide enough to read', async ( {
+test( 'FR-043, WCAG 1.4.4: with text at 200% the words keep room to read: on a phone they go under the picture, their chevron with them', async ( {
 	browser,
 	baseURL,
 } ) => {
 	const { context, page } = await visit( browser, {
 		url: made.pictures.link,
 		baseURL,
-		width: 375,
+		width: 320,
 	} );
 	await page.addStyleTag( { content: 'html { font-size: 200% }' } );
-	const boxes = await itemsOf( page, 'pictures' )
-		.first()
-		.locator( 'summary' )
-		.evaluate( ( summary ) =>
-			[ 'img', 'h3', 'svg' ].map( ( name ) => {
-				const { top, bottom, width } = summary
-					.querySelector( name )
-					.getBoundingClientRect();
+	const summary = itemsOf( page, 'pictures' ).first().locator( 'summary' );
 
-				return { top, bottom, width };
-			} )
-		);
-	const [ picture, question, icon ] = boxes;
+	for ( const width of [ 320, 375, 412, 430, 640, 1280 ] ) {
+		await page.setViewportSize( { width, height: 900 } );
+		const { under, letters, apart } = await summary.evaluate( ( line ) => {
+			const [ picture, question, icon ] = [ 'img', 'h3', 'svg' ].map(
+				( name ) => line.querySelector( name ).getBoundingClientRect()
+			);
+			const { fontSize } = window.getComputedStyle( line );
 
-	expect( question.top ).toBeGreaterThanOrEqual( picture.bottom );
-	// Beside the picture it had 26px, less than a letter and a half.
-	expect( question.width ).toBeGreaterThan( 120 );
-	expect( icon.top ).toBeGreaterThanOrEqual( picture.bottom );
+			return {
+				under: question.top >= picture.bottom,
+				letters: question.width / Number.parseFloat( fontSize ),
+				// The chevron stands in the middle of the words' height, after them.
+				apart:
+					icon.top +
+					icon.height / 2 -
+					question.top -
+					question.height / 2,
+			};
+		} );
+
+		// Under the picture they have the whole line, however short it is.
+		expect( under || letters > 3.9, `${ width }px` ).toBe( true );
+		expect( Math.abs( apart ), `${ width }px` ).toBeLessThan( 1 );
+		expect( under, `${ width }px` ).toBe( width < 640 );
+	}
 	await context.close();
 } );
 

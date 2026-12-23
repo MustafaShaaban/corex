@@ -21,10 +21,26 @@ import { useRef } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 
 /**
- * @param {number|undefined} id The picture's id in the media library, if one is chosen.
- * @return {{url: string|undefined, isGone: boolean}} Its address there once it is known, and whether it was deleted.
+ * The file an address is of, whatever size or edit of it: `2026/12/office` of `…/2026/12/office-300x150.jpg`. The same
+ * rule as `AccordionPicture::fileOf()`.
+ *
+ * @param {string} url The address of a picture.
+ * @return {string} Its folders and its name, without what WordPress adds to it.
  */
-export function useLibraryPicture( id ) {
+const fileOf = ( url ) =>
+	url
+		.replace( /[?#].*$/, '' )
+		.split( '/' )
+		.slice( -3 )
+		.join( '/' )
+		.replace( /\.\w+$/, '' )
+		.replace( /(?:-(?:\d+x\d+|scaled|rotated|e\d{10,}))+$/, '' );
+
+/**
+ * @param {{id: number|undefined, url: string|undefined}} picture The picture chosen, if there is one.
+ * @return {{url: string|undefined, isGone: boolean}} The address of what the page shows, and whether it was deleted.
+ */
+export function useLibraryPicture( { id, url } ) {
 	const { record, error } = useSelect(
 		( select ) => {
 			if ( ! id ) {
@@ -41,8 +57,16 @@ export function useLibraryPicture( id ) {
 		[ id ]
 	);
 
+	// Content that came from another site has that site's number, which is another picture here.
+	const isTheOneChosen =
+		record?.source_url &&
+		( ! url || fileOf( url ) === fileOf( record.source_url ) );
+
 	return {
-		url: record?.source_url,
+		url: isTheOneChosen
+			? ( record.media_details?.sizes?.medium?.source_url ??
+				record.source_url )
+			: url,
 		// WordPress gives the answer as it came, or read into an error. Any other failure says nothing of the picture.
 		isGone: ( error?.status ?? error?.data?.status ) === 404,
 	};
@@ -58,6 +82,7 @@ export function PicturePanel( { attributes, setAttributes, isGone } ) {
 	const { picture = {}, pictureAlt = '' } = attributes;
 	const { __unstableMarkLastChangeAsPersistent: endUndoStep } =
 		useDispatch( blockEditorStore );
+	const panel = useRef( null );
 	const chooseButton = useRef( null );
 	const hasPicture = Boolean( picture.id );
 
@@ -68,14 +93,17 @@ export function PicturePanel( { attributes, setAttributes, isGone } ) {
 		endUndoStep();
 	};
 
-	// The button pressed goes with the picture, so the focus moves to the one that adds another.
+	// The button pressed goes with the picture, so the focus moves to the one that adds another, or to the panel's
+	// title for a person who may not upload and has no such button.
 	const remove = () => {
 		set( {}, '' );
-		chooseButton.current.focus();
+		(
+			chooseButton.current ?? panel.current.querySelector( 'button' )
+		).focus();
 	};
 
 	return (
-		<PanelBody title={ __( 'Picture', 'corex' ) }>
+		<PanelBody ref={ panel } title={ __( 'Picture', 'corex' ) }>
 			<Flex direction="column" gap={ 4 }>
 				{ hasPicture && isGone && (
 					<Notice status="warning" isDismissible={ false }>

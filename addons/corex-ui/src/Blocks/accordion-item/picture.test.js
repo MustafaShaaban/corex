@@ -91,6 +91,7 @@ function draw( picture, { pictureAlt = 'A view', isGone = false } = {} ) {
 
 	return {
 		setAttributes,
+		ref: panel.ref ?? panel.props.ref,
 		buttons: all( panel, 'the-button' ),
 		notices: all( panel, 'the-notice' ),
 		descriptions: all( panel, 'text-area' ),
@@ -174,6 +175,15 @@ describe( 'FR-043: the picture panel', () => {
 		expect( focus ).toHaveBeenCalledTimes( 1 );
 	} );
 
+	test( 'a person who may not upload has no such button, and the focus moves to the title of the panel', () => {
+		const { ref, buttons } = draw( PICTURE );
+		const title = { focus: jest.fn() };
+		ref.current = { querySelector: () => title };
+		buttons[ 1 ].props.onClick();
+
+		expect( title.focus ).toHaveBeenCalledTimes( 1 );
+	} );
+
 	test( 'has a field for its description, whose help says when to fill it', () => {
 		const { descriptions, setAttributes } = draw( PICTURE );
 		const [ { props } ] = descriptions;
@@ -205,11 +215,40 @@ describe( 'FR-043: the picture panel', () => {
 describe( 'FR-043: what the library says of a picture', () => {
 	// Read as a plain function: the store it asks is the one above.
 	const libraryPicture = useLibraryPicture;
-	const ask = ( id, record, error = null ) => {
+	const ask = ( id, record, error = null, url = undefined ) => {
 		Object.assign( mockStore, { record, error, asked: [] } );
 
-		return libraryPicture( id );
+		return libraryPicture( { id, url } );
 	};
+	const YEAR = 'https://example.test/wp-content/uploads/2026/12';
+
+	test( 'its medium size, as the page prints it, where the library made one', () => {
+		const sizes = { medium: { source_url: `${ YEAR }/a-300x150.jpg` } };
+		const record = {
+			source_url: `${ YEAR }/a.jpg`,
+			media_details: { sizes },
+		};
+		expect( ask( 7, record, null, `${ YEAR }/a.jpg` ).url ).toBe(
+			`${ YEAR }/a-300x150.jpg`
+		);
+	} );
+
+	// The same table as in `AccordionPictureTest.php`: the page and the editor show the same picture.
+	test.each( [
+		[ 'edited since', `${ YEAR }/a-scaled-e1766500000000.jpg`, true ],
+		[ 'on another host', 'https://cdn.test/f/2026/12/a.jpg?w=9', true ],
+		[ 'another picture', `${ YEAR }/b.jpg`, false ],
+		[
+			'one of the same name from another month',
+			`${ YEAR }/a.jpg`.replace( '/12/', '/11/' ),
+			false,
+		],
+	] )( 'a number that is now %s', ( _what, now, isTheSame ) => {
+		const chosen = `${ YEAR }/a-300x150.jpg`;
+		expect( ask( 7, { source_url: now }, null, chosen ).url ).toBe(
+			isTheSame ? now : chosen
+		);
+	} );
 
 	test( 'its address as the library has it now', () => {
 		expect(

@@ -19,7 +19,7 @@
     "docs-app/ (recorded in docs-and-brand.json)",
     "tests/ (recorded as fixtures)"
   ],
-  "count": 1608,
+  "count": 1610,
   "consumers": [
     {
       "path": "addons/corex-assistant/assets/assistant-admin.css",
@@ -2553,8 +2553,8 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/accordion/style.scss",
-      "selector_or_context": "lines 71: margin-inline-end: calc(var(--corex-accordion-picture-gap) - var(--wp--preset--spacing--20, 0px)); /* corex-token-allow: fallback only */",
-      "property": "--corex-accordion-picture-gap",
+      "selector_or_context": "lines 77: margin-inline-end: clamp(var(--corex-accordion-picture-apart), (var(--corex-accordion-line-needs) - 100%) * 999, 100% - var(--corex-accordion-picture-size));",
+      "property": "--corex-accordion-line-needs",
       "owner": "ui-addon",
       "surface": "front-end",
       "direction_context": "logical",
@@ -2563,7 +2563,27 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/accordion/style.scss",
-      "selector_or_context": "lines 72: border-radius: var(--corex-accordion-picture-radius);",
+      "selector_or_context": "lines 77: margin-inline-end: clamp(var(--corex-accordion-picture-apart), (var(--corex-accordion-line-needs) - 100%) * 999, 100% - var(--corex-accordion-picture-size));",
+      "property": "--corex-accordion-picture-apart",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/accordion/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/accordion/style.scss",
+      "selector_or_context": "lines 74, 75: --corex-accordion-picture-apart: calc(var(--corex-accordion-picture-gap) - var(--wp--preset--spacing--20, 0px)); /* corex-token-allow: fallback only */ | --corex-accordion-line-needs: calc(var(--corex-accordion-picture-size) + var(--corex-accordion-picture-gap) + var(--wp--preset--spacing--20, 0px) + 5.25em); /* corex-token-allow: the chevron and the least the words are given */",
+      "property": "--corex-accordion-picture-gap",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/accordion/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/accordion/style.scss",
+      "selector_or_context": "lines 78: border-radius: var(--corex-accordion-picture-radius);",
       "property": "--corex-accordion-picture-radius",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -2573,7 +2593,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/accordion/style.scss",
-      "selector_or_context": "lines 69, 70: inline-size: var(--corex-accordion-picture-size); | block-size: var(--corex-accordion-picture-size);",
+      "selector_or_context": "lines 72, 73, 75, 77: inline-size: var(--corex-accordion-picture-size); | block-size: var(--corex-accordion-picture-size); | --corex-accordion-line-needs: calc(var(--corex-accordion-picture-size) + var(--corex-accordion-picture-gap) + var(--wp--preset--spacing--20, 0px) + 5.25em); /* corex-token-allow: the chevron and the least the words are given */",
       "property": "--corex-accordion-picture-size",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -2613,7 +2633,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/accordion/style.scss",
-      "selector_or_context": "lines 99: transition: transform var(--wp--custom--motion--duration--base) var(--wp--custom--motion--easing--standard);",
+      "selector_or_context": "lines 103: transition: transform var(--wp--custom--motion--duration--base) var(--wp--custom--motion--easing--standard);",
       "property": "--wp--custom--motion--duration--base",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -2623,7 +2643,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/accordion/style.scss",
-      "selector_or_context": "lines 99: transition: transform var(--wp--custom--motion--duration--base) var(--wp--custom--motion--easing--standard);",
+      "selector_or_context": "lines 103: transition: transform var(--wp--custom--motion--duration--base) var(--wp--custom--motion--easing--standard);",
       "property": "--wp--custom--motion--easing--standard",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -2653,7 +2673,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/accordion/style.scss",
-      "selector_or_context": "lines 43, 110: color: var(--wp--preset--color--ink);",
+      "selector_or_context": "lines 43, 114: color: var(--wp--preset--color--ink);",
       "property": "--wp--preset--color--ink",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -2683,7 +2703,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/accordion/style.scss",
-      "selector_or_context": "lines 109: font-size: var(--wp--preset--font-size--sm);",
+      "selector_or_context": "lines 113: font-size: var(--wp--preset--font-size--sm);",
       "property": "--wp--preset--font-size--sm",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -2703,17 +2723,17 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/accordion/style.scss",
-      "selector_or_context": "lines 40, 71: gap: var(--wp--preset--spacing--20); | margin-inline-end: calc(var(--corex-accordion-picture-gap) - var(--wp--preset--spacing--20, 0px)); /* corex-token-allow: fallback only */",
+      "selector_or_context": "lines 40, 74, 75: gap: var(--wp--preset--spacing--20); | --corex-accordion-picture-apart: calc(var(--corex-accordion-picture-gap) - var(--wp--preset--spacing--20, 0px)); /* corex-token-allow: fallback only */ | --corex-accordion-line-needs: calc(var(--corex-accordion-picture-size) + var(--corex-accordion-picture-gap) + var(--wp--preset--spacing--20, 0px) + 5.25em); /* corex-token-allow: the chevron and the least the words are given */",
       "property": "--wp--preset--spacing--20",
       "owner": "ui-addon",
       "surface": "front-end",
-      "direction_context": "logical",
+      "direction_context": "not-applicable",
       "resolution": "valid",
       "target_definition": "spacing.20"
     },
     {
       "path": "addons/corex-ui/src/Blocks/accordion/style.scss",
-      "selector_or_context": "lines 19, 25, 41, 107, 108: --corex-accordion-picture-gap: var(--wp--custom--accordion--picture-gap, var(--wp--preset--spacing--30, 1rem)); /* corex-token-allow: fallback only */ | gap: var(--wp--preset--spacing--30); | padding: var(--wp--preset--spacing--30);",
+      "selector_or_context": "lines 19, 25, 41, 111, 112: --corex-accordion-picture-gap: var(--wp--custom--accordion--picture-gap, var(--wp--preset--spacing--30, 1rem)); /* corex-token-allow: fallback only */ | gap: var(--wp--preset--spacing--30); | padding: var(--wp--preset--spacing--30);",
       "property": "--wp--preset--spacing--30",
       "owner": "ui-addon",
       "surface": "front-end",

@@ -30,15 +30,27 @@ final class AccordionPicture
     }
 
     /**
-     * @param mixed  $picture     the item's attribute ({id, url}); its address is for the editor alone
+     * @param mixed  $picture     the item's attribute ({id, url})
      * @param string $description what its editor wrote of it, '' for decoration
      */
     public function draw(mixed $picture, string $description): string
     {
-        $id = is_array($picture) && is_numeric($picture['id'] ?? null) ? (int) $picture['id'] : 0;
+        $id  = is_array($picture) && is_numeric($picture['id'] ?? null) ? (int) $picture['id'] : 0;
+        $now = $id > 0 ? (string) wp_get_attachment_url($id) : '';
 
-        if ($id <= 0) {
+        if ($now === '') {
             return '';
+        }
+
+        $chosen = is_string($picture['url'] ?? null) ? trim($picture['url']) : '';
+
+        // Content that came from another site has that site's number, which is another picture here. Its address was kept.
+        if ($chosen !== '' && $this->fileOf($chosen) !== $this->fileOf($now)) {
+            return sprintf(
+                '<img class="corex-accordion__picture" src="%s" alt="%s" loading="lazy" decoding="async" />',
+                esc_url($chosen),
+                esc_attr(trim($description)),
+            );
         }
 
         // The medium size, so a browser that reads no `srcset` is not sent the original.
@@ -49,6 +61,17 @@ final class AccordionPicture
             'loading'  => 'lazy',
             'decoding' => 'async',
         ]));
+    }
+
+    /**
+     * The file an address is of, whatever size or edit of it: `2026/12/office` of `…/2026/12/office-300x150.jpg`. The
+     * same rule as `fileOf()` in `accordion-item/picture.js`.
+     */
+    private function fileOf(string $url): string
+    {
+        $file = implode('/', array_slice(explode('/', (string) preg_replace('/[?#].*$/', '', $url)), -3));
+
+        return (string) preg_replace(['/\.\w+$/', '/(?:-(?:\d+x\d+|scaled|rotated|e\d{10,}))+$/'], '', $file);
     }
 
     /** A picture wider than it is tall fills the height of the square, so it is drawn that much wider than its side. */

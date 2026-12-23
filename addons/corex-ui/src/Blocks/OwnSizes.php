@@ -20,8 +20,8 @@ defined('ABSPATH') || exit;
  */
 final class OwnSizes
 {
-    /** How the class of each picture CoreX crops starts. */
-    private const CROPPED = '/ class="corex-(?:hero__|accordion__picture")/';
+    /** How the class of each picture CoreX crops starts: a plugin may have added one of its own after it. */
+    private const CROPPED = '/ class="corex-(?:hero__|accordion__picture[" ])/';
 
     public function register(): void
     {

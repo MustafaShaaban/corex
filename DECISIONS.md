@@ -25353,10 +25353,13 @@ against each other.
   text is not copied: words in a `<summary>` become part of the question's name.
 - **WordPress prints the medium size, by id.** `sizes` follows the token `pictureSize`, or is `3rem` where a browser could not
   read the token there (a percentage, a container unit, a custom property).
+- **The number saved is trusted only for the file that was chosen,** compared by its folders and its name without WordPress's own
+  endings. Imported content has the other site's numbers: there the picture is printed from its saved address, as the hero does.
 - **`OwnSizes`, taken out of the hero's code, keeps the `sizes` a block wrote for a picture it crops.** WordPress's `auto` would ask for
   too small a file.
-- **With text at 200% on a phone the question and its chevron go under the picture.** Beside it they had 26px, and each letter a
-  line of its own (WCAG 1.4.4). The drawing does not show this state. At normal text nothing moves, measured from 320 to 1280px.
+- **Where the line would leave the words less than four letters, as with text at 200% on a phone, the question and its chevron go
+  under the picture together.** Beside it they had 26px, and each letter a line of its own (WCAG 1.4.4). The drawing does not
+  show this state. At normal text and the approved size nothing moves, measured from 320 to 1280px.
   Decided in the session, under the owner's delegation of routine choices.
 
 *Not chosen.* Corex Media's WebP filter for this picture: it wraps the image and offers one file for every screen density. A
