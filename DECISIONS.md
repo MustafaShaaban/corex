@@ -25329,3 +25329,27 @@ come back with every update. A flag on `make:site` that deletes them: one docume
 
 *Not chosen.* A cache of the figures: they are asked for by one person at a time, and a cached count beside a live inbox
 would contradict it.
+
+---
+
+## #829 -- Settings is six pages, and an add-on closes its own card
+
+**Date:** 2026-12-23. **Decided** by the session that builds spec 133, slice 6 (FR-030 to FR-041).
+
+- **Slice 6 is built before slice 5.** The Inbox's drawing sends its retention form to Settings, so that page comes first.
+- **The pages keep their keys** (`general`, `email`, `media`, `insights`, `advanced`), because a key is an address and
+  only the words changed. `retention` is new. `section=captcha`, `section=guides` and every `corex_tab=` go to the card
+  that holds the same settings.
+- **An add-on's rule belongs to its card.** Captcha and Guides had a page each, which was read-only while the add-on was
+  off. They now share Email & forms, so only their card is read-only, and a save writes nothing of it.
+- **The two periods are saved by the services that apply them**, not as settings of their own, so Settings, the Inbox and
+  the clean-up cannot disagree. A value that is not a whole number up to 3650 is refused and named, where the Inbox's form
+  still changes it to the nearest one it takes. An empty field is not 0, because 0 keeps submissions for ever.
+- **"Apply it now" posts to the Inbox's handler**, with the same ability, confirmation and scope. A fixed word brings the
+  person back to Settings; an address is never read from the request. The number of due submissions is said only to a person
+  who may change them all, and as "500 or more" when the count stopped there.
+- **"Everything else" is read from what deletes each record.** The drawing's rows were examples.
+- **Not built, because CoreX does not have it:** "Say that a person wrote it" and "Sign with the name of whoever replied"
+  (spec 106, not built), and a test email with its last result, which Email Studio has. The card links there.
+
+*Not chosen.* New keys for the renamed pages, with redirects: every bookmark, guide and client link would depend on them.
