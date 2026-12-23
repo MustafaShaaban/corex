@@ -199,7 +199,7 @@ words are never fainter or lower than one block makes them. Once the outer block
 yet to reach waits for its own turn: a tall section that reveals still has cards that reveal further down.
 
 **A block is never lost.** The page is printed with every block in its place, and only the script holds one back, when it is
-below the window as the page opens. It is shown at once when the focus or the address goes to something in it, when a visitor
+below the window as the page opens, or as the block around it comes to its place. It is shown at once when the focus or the address goes to something in it, when a visitor
 jumps past it, in print, under reduced motion, with scripts off, and when the script fails. It starts no lower than there is room for
 in what cuts it off (`overflow: hidden`, a Cover) or scrolls it, so with no room under it a rise only fades. If the page changes and a
 block is cut off after all, the next scroll shows it. In a closed tab or accordion answer a block waits, and fades in when it is opened.

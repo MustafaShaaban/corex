@@ -866,6 +866,28 @@ test( 'FR-053: a row scrolled sideways moves no card that has not come up', asyn
 			} )
 	);
 	expect( await are() ).toEqual( held );
+
+	// Nor at the end of the page, where a card with its top in view moves: only those not out of sight at the side.
+	await page.locator( '.rv149-row' ).evaluate( ( row ) => {
+		for ( let at = row; at !== document.body; at = at.parentElement ) {
+			while ( at.nextElementSibling ) {
+				at.nextElementSibling.remove();
+			}
+		}
+		window.scrollTo( {
+			top: document.documentElement.scrollHeight,
+			behavior: 'instant',
+		} );
+	} );
+	const inSight = await page.locator( '.rv149-row' ).evaluate( ( row ) => {
+		const { right } = row.getBoundingClientRect();
+
+		return [ ...row.children ].map( ( card ) =>
+			card.getBoundingClientRect().left < right ? 'shown' : 'held'
+		);
+	} );
+	expect( new Set( inSight ) ).toEqual( new Set( [ 'shown', 'held' ] ) );
+	await expect.poll( are, { timeout: 10_000 } ).toEqual( inSight );
 	await context.close();
 } );
 
@@ -920,6 +942,16 @@ test( 'FR-053a: the focus and the address show a block at once, and only those a
 	await expect
 		.poll( () => states( page, '.rv149-outer, .rv149-inner' ) )
 		.toEqual( [ SHOWN, SHOWN ] );
+	// The page stands where the browser would have gone with no reveal.
+	const [ stood, wouldStand ] = await page.evaluate( () => {
+		const { scrollY } = window;
+		document
+			.getElementById( 'rv149-there' )
+			.scrollIntoView( { behavior: 'instant' } );
+
+		return [ scrollY, window.scrollY ];
+	} );
+	expect( Math.abs( stood - wouldStand ) ).toBeLessThan( 1 );
 	await context.close();
 } );
 

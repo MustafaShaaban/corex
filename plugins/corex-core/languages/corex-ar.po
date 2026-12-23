@@ -26581,7 +26581,7 @@ msgstr "تعذّر إخفاء هوية الإرسال. حاول مرة أخرى.
 # Drafted 2026-12-23 (spec 149 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/shared/reveal-editor.js
 msgid "Reveal"
-msgstr "الظهور التدريجي"
+msgstr "الظهور عند التمرير"
 
 # Drafted 2026-12-23 (spec 149 slice 6); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Blocks/shared/reveal-editor.js
