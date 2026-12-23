@@ -31,9 +31,17 @@
 		margin-block: 0;
 	}
 
-	// WordPress's Post Title takes the underline off its link.
+	// WordPress's Post Title takes the underline off its link, and the
+	// theme's thickness with it.
 	.corex-projects__title a {
-		text-decoration: underline;
+		text-decoration-line: underline;
+		text-decoration-thickness: var(--wp--custom--border--width--thin, auto);
+	}
+
+	// The words stand where the block's own stood: no paragraph space of
+	// their own inside the loop's wrapper.
+	.corex-projects__empty {
+		margin-block: 0;
 	}
 }
 

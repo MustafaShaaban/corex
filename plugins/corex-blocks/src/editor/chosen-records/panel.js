@@ -83,6 +83,21 @@ function PostType( { postType, locked, holds, onChange } ) {
 	);
 }
 
+/**
+ * Keeps Enter from the search field while its list shows no marked record: WordPress's field would hand
+ * over the record marked before the last keys were typed, and empty what was typed.
+ *
+ * @param {KeyboardEvent} event A key pressed in the search.
+ */
+function holdEnter( event ) {
+	if (
+		event.key === 'Enter' &&
+		! event.target.hasAttribute( 'aria-activedescendant' )
+	) {
+		event.preventDefault();
+	}
+}
+
 function Search( { postType, ids, onAdd } ) {
 	const [ words, setWords ] = useState( '' );
 	const { records, loading } = useOffered( postType, words, ids );
@@ -92,31 +107,37 @@ function Search( { postType, ids, onAdd } ) {
 	const offered = useMemo( () => JSON.parse( said ), [ said ] );
 
 	return (
-		<ComboboxControl
-			__next40pxDefaultSize
-			__nextHasNoMarginBottom
-			label={ __( 'Add a record', 'corex' ) }
-			help={ sprintf(
-				// translators: %d: the most records a list can hold.
-				__(
-					'Search by title. A list holds up to %d records.',
-					'corex'
-				),
-				LIMIT
-			) }
-			value={ null }
-			options={ offered }
-			isLoading={ loading }
-			onFilterValueChange={ useDebounce( setWords, TYPING ) }
-			onChange={ ( id ) => {
-				// While a search loads, Enter still hands over what the last one had marked.
-				const option = offered.find( ( { value } ) => value === id );
-				if ( option ) {
-					setWords( '' );
-					onAdd( option );
-				}
-			} }
-		/>
+		<div onKeyDownCapture={ holdEnter }>
+			<ComboboxControl
+				__next40pxDefaultSize
+				__nextHasNoMarginBottom
+				label={ __( 'Add a record', 'corex' ) }
+				help={ sprintf(
+					// translators: %d: the most records a list can hold.
+					__(
+						'Search by title. A list holds up to %d records.',
+						'corex'
+					),
+					LIMIT
+				) }
+				value={ null }
+				options={ offered }
+				isLoading={ loading }
+				// Opened by typing, an arrow or a click. Opening on focus would speak over what was just
+				// removed, and put the next Enter on a record nobody asked for.
+				expandOnFocus={ false }
+				onFilterValueChange={ useDebounce( setWords, TYPING ) }
+				onChange={ ( id ) => {
+					const option = offered.find(
+						( { value } ) => value === id
+					);
+					if ( option ) {
+						setWords( '' );
+						onAdd( option );
+					}
+				} }
+			/>
+		</div>
 	);
 }
 
@@ -176,16 +197,18 @@ function Row( { record, first, last, onMove, onRemove, button } ) {
 export function ChosenRecordsPanel( { query, setQuery } ) {
 	const { postType = 'post' } = query;
 	const ids = chosenIn( query );
-	const records = useChosen( postType, ids );
+	const { records, remember } = useChosen( postType, ids );
 
 	const panel = useRef();
 	const buttons = useRef( {} );
 	const goTo = useRef( null );
+	const toSay = useRef( null );
 	const button = ( id, action ) => ( element ) => {
 		buttons.current[ `${ id } ${ action }` ] = element;
 	};
 
-	// After the change is drawn: a moved row takes its button, and the keyboard with it.
+	// After the change is drawn: a moved row takes its button, and the keyboard with it. What changed is
+	// said last, or WordPress's own "Item selected." would take its place.
 	useEffect( () => {
 		if ( goTo.current ) {
 			const place =
@@ -195,16 +218,21 @@ export function ChosenRecordsPanel( { query, setQuery } ) {
 			goTo.current = null;
 			place?.focus();
 		}
+		if ( toSay.current ) {
+			speak( toSay.current );
+			toSay.current = null;
+		}
 	}, [ query ] );
 
 	const choose = ( next, place, said ) => {
 		goTo.current = place;
+		toSay.current = said;
 		setQuery( { [ KEY ]: next } );
-		speak( said );
 	};
 
 	const add = ( { value: id, label } ) => {
 		const next = [ ...ids, id ];
+		remember( id, label );
 		choose(
 			next,
 			// The search leaves the panel with the last record it can add.
@@ -260,12 +288,15 @@ export function ChosenRecordsPanel( { query, setQuery } ) {
 	return (
 		<PanelBody title={ __( 'Chosen records', 'corex' ) }>
 			<Flex ref={ panel } direction="column" gap={ 4 }>
-				<PostType
-					postType={ postType }
-					locked={ Boolean( query[ LOCK ] ) }
-					holds={ ids.length > 0 }
-					onChange={ changeType }
-				/>
+				{ /* On its own, or the sidebar adds its space under a field to the panel's. */ }
+				<div>
+					<PostType
+						postType={ postType }
+						locked={ Boolean( query[ LOCK ] ) }
+						holds={ ids.length > 0 }
+						onChange={ changeType }
+					/>
+				</div>
 				{ ids.length < LIMIT ? (
 					<Search
 						key={ postType }
@@ -286,7 +317,7 @@ export function ChosenRecordsPanel( { query, setQuery } ) {
 					</div>
 				) }
 				{ ids.length > 0 ? (
-					<ol>
+					<ol style={ { marginBlock: 0 } }>
 						{ records.map( ( record, at ) => (
 							<Row
 								key={ record.id }
@@ -302,7 +333,7 @@ export function ChosenRecordsPanel( { query, setQuery } ) {
 				) : (
 					<div>
 						{ __(
-							'Choose the records to show. Until you do, the page shows the loop’s “No results” content.',
+							'Choose the records to show. Until you do, the page shows what the “No results” block says.',
 							'corex'
 						) }
 					</div>

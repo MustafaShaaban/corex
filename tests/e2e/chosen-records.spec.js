@@ -313,6 +313,14 @@ test.describe( 'chosen records in the editor', () => {
 
 		const search = page.getByRole( 'combobox', { name: 'Add a record' } );
 		await search.focus();
+		// Enter on words no offered record has: they stay, and the record marked before them is not added.
+		await page.keyboard.type( 'cx149 nothing' );
+		await page.keyboard.press( 'Enter' );
+		await expect( search ).toHaveValue( 'cx149 nothing' );
+		expect( ( await attributesOf( page, 1 ) ).query.corexChosen ).toEqual(
+			[]
+		);
+		await search.fill( '' );
 		for ( const title of [ 'cx149 Beta', 'cx149 Gamma', 'cx149 Alpha' ] ) {
 			await page.keyboard.type( title, { delay: 40 } );
 			await expect(
@@ -321,6 +329,9 @@ test.describe( 'chosen records in the editor', () => {
 			await page.keyboard.press( 'Enter' );
 			await expect( chosen( page ).last() ).toContainText( title );
 			await expect( search ).toBeFocused();
+			await expect( page.locator( '#a11y-speak-polite' ) ).toHaveText(
+				new RegExp( `“${ title }” added\\.` )
+			);
 		}
 		await expect( canvasTitles( canvas ) ).toHaveText( [
 			'cx149 Beta',
@@ -545,6 +556,7 @@ const measure = ( page, names ) =>
 					'letterSpacing',
 					'textAlign',
 					'textDecorationLine',
+					'textDecorationThickness',
 				].map( ( name ) => `${ name }: ${ style[ name ] }` ),
 			};
 		};

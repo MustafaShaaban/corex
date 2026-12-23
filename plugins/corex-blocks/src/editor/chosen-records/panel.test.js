@@ -16,6 +16,7 @@ const mockSpoken = [];
 const mockAsked = [];
 const mockOffered = [];
 let mockLoading = false;
+let mockMarked;
 
 const mockSite = [
 	{ id: 1, title: { rendered: 'One' } },
@@ -71,17 +72,29 @@ jest.mock(
 					{ help }
 				</div>
 			),
-			// Hands over the marked option on Enter, though the list it came from is gone, as WordPress's does.
-			ComboboxControl: ( { options, onChange, onFilterValueChange } ) => (
+			// As WordPress's: Enter hands over the option marked last, though the list no longer shows it, and
+			// says "Item selected." after that; an option is named on the field only while the list shows it.
+			ComboboxControl: ( {
+				options,
+				onChange,
+				onFilterValueChange,
+				expandOnFocus = true,
+			} ) => (
 				<div ref={ () => mockOffered.push( options ) }>
 					<input
 						role="combobox"
-						aria-expanded="true"
+						aria-expanded={ expandOnFocus }
 						aria-controls="offered"
+						aria-activedescendant={ mockMarked }
 						onInput={ ( event ) =>
 							onFilterValueChange( event.target.value )
 						}
-						onKeyDown={ () => onChange( 1 ) }
+						onKeyDown={ ( event ) => {
+							if ( ! event.defaultPrevented ) {
+								onChange( 2 );
+								mockSpoken.push( 'Item selected.' );
+							}
+						} }
 					/>
 					<div id="offered">
 						{ options.map( ( option ) => (
@@ -173,6 +186,7 @@ beforeEach( () => {
 	mockAsked.length = 0;
 	mockOffered.length = 0;
 	mockLoading = false;
+	mockMarked = undefined;
 	container = document.body.appendChild( document.createElement( 'div' ) );
 	root = createRoot( container );
 } );
@@ -262,19 +276,52 @@ test( 'FR-002: keeps the options it handed over while they say the same, or Word
 	expect( mockOffered.at( -1 ) ).toBe( mockOffered[ 0 ] );
 } );
 
-test( 'FR-002: Enter on a record that is not offered adds nothing', () => {
-	draw( [ 1 ] );
+const enter = () =>
 	act( () =>
 		search().dispatchEvent(
 			new window.KeyboardEvent( 'keydown', {
 				key: 'Enter',
 				bubbles: true,
+				cancelable: true,
 			} )
 		)
 	);
 
+test( 'FR-002: Enter while the list shows no marked record adds nothing and says nothing', () => {
+	draw( [ 1 ] );
+	enter();
+
 	expect( query.corexChosen ).toEqual( [ 1 ] );
 	expect( mockSpoken ).toEqual( [] );
+} );
+
+test( 'FR-002: Enter on the marked record adds it, and what was added is the last thing said', () => {
+	mockMarked = 'offered-0';
+	draw( [ 1 ] );
+	enter();
+
+	expect( query.corexChosen ).toEqual( [ 1, 2 ] );
+	expect( mockSpoken.at( -1 ) ).toBe(
+		'“Two & more” added. 2 records chosen.'
+	);
+} );
+
+test( 'FR-002: the search does not open by itself when the keyboard comes back to it', () => {
+	draw( [ 1 ] );
+	press( 'Remove “One”' );
+
+	expect( document.activeElement ).toBe( search() );
+	expect( search().getAttribute( 'aria-expanded' ) ).toBe( 'false' );
+} );
+
+test( 'FR-002: a record just added keeps its name while the site answers', () => {
+	draw( [ 1 ] );
+	act( () => {
+		mockLoading = true;
+		offered()[ 0 ].click();
+	} );
+
+	expect( rows() ).toEqual( [ 'One', 'Two & more' ] );
 } );
 
 test( 'FR-005: names the records the page leaves out, says why, and lets them be removed', () => {
@@ -295,7 +342,7 @@ test( 'FR-005: calls no record missing while the site is still answering', () =>
 	mockLoading = true;
 	draw( [ 1 ] );
 
-	expect( rows() ).toEqual( [ 'Record 1' ] );
+	expect( rows() ).toEqual( [ 'Record 1Loading its title…' ] );
 } );
 
 test( 'FR-003: with nothing chosen, says what the page shows and asks for no record by id', () => {

@@ -23777,8 +23777,8 @@ msgstr "بلغت القائمة أقصى عدد من العناصر، وهو %d.
 
 # Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-blocks/src/editor/chosen-records/panel.js
-msgid "Choose the records to show. Until you do, the page shows the loop’s “No results” content."
-msgstr "اختر العناصر التي تريد عرضها. وحتى تختارها، تعرض الصفحة محتوى «لا توجد نتائج» الخاص بالقائمة."
+msgid "Choose the records to show. Until you do, the page shows what the “No results” block says."
+msgstr "اختر العناصر التي تريد عرضها. وحتى تختارها، تعرض الصفحة ما كُتب في مكوّن «لا توجد نتائج»."
 
 # Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-blocks/src/editor/chosen-records/records.js
@@ -23790,6 +23790,11 @@ msgstr "(بلا عنوان)"
 #, php-format
 msgid "Record %d"
 msgstr "العنصر %d"
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/records.js
+msgid "Loading its title…"
+msgstr "جارٍ تحميل عنوانه…"
 
 # Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-blocks/src/editor/chosen-records/records.js

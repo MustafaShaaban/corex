@@ -144,8 +144,8 @@ function useRecords( postType, ids, status ) {
  *
  * @param {string}   postType The loop's post type.
  * @param {number[]} ids      The chosen ids.
- * @return {Array<{id: number, name: string, problem: string}>} The list to show; `problem` is empty
- *                                                              for a record the page lists.
+ * @return {Object} `records`, the list to show: `id`, `name` and `problem`, empty for a record the page
+ *                  lists. And `remember( id, name )`, for a name known when its record is added.
  */
 export function useChosen( postType, ids ) {
 	const published = useRecords( postType, ids );
@@ -183,17 +183,22 @@ export function useChosen( postType, ids ) {
 
 	const loading = published.loading || others.loading;
 
-	return ids.map( ( id ) => ( {
-		id,
-		// translators: %d: the id of a record whose title is not known.
-		name: sprintf( __( 'Record %d', 'corex' ), id ),
-		problem: loading
-			? ''
-			: __(
-					'Not shown: it was deleted, or is of another type.',
-					'corex'
-				),
-		...( loading ? read.current[ id ] : {} ),
-		...answered[ id ],
-	} ) );
+	return {
+		records: ids.map( ( id ) => ( {
+			id,
+			// translators: %d: the id of a record whose title is not known.
+			name: sprintf( __( 'Record %d', 'corex' ), id ),
+			problem: loading
+				? __( 'Loading its title…', 'corex' )
+				: __(
+						'Not shown: it was deleted, or is of another type.',
+						'corex'
+					),
+			...( loading ? read.current[ id ] : {} ),
+			...answered[ id ],
+		} ) ),
+		remember: ( id, name ) => {
+			read.current = { ...read.current, [ id ]: { name, problem: '' } };
+		},
+	};
 }
