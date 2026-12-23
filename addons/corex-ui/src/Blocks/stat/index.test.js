@@ -117,4 +117,39 @@ describe( 'stat block: "Count up" (spec 149, FR-040, FR-041)', () => {
 			value( { countUp: false } )[ 'data-corex-count-up' ]
 		).toBeUndefined();
 	} );
+
+	test( 'FR-041a: "Also when the page opens" is a setting, off by default', () => {
+		expect( metadata.attributes.countUpAlways ).toEqual( {
+			type: 'boolean',
+			default: false,
+		} );
+		const setAttributes = jest.fn();
+		const [ , toggle ] = collect(
+			edit( { countUp: true, countUpAlways: false }, setAttributes ),
+			ToggleControlMock
+		);
+
+		expect( toggle.props.label ).toBe( 'Also when the page opens' );
+		expect( toggle.props.checked ).toBe( false );
+		toggle.props.onChange( true );
+		expect( setAttributes ).toHaveBeenCalledWith( { countUpAlways: true } );
+	} );
+
+	test.each( [
+		[ { countUp: false }, 1, undefined ],
+		[ { countUp: false, countUpAlways: true }, 1, undefined ],
+		[ { countUp: true }, 2, '' ],
+		[ { countUp: true, countUpAlways: true }, 2, 'always' ],
+	] )(
+		'FR-041a: with %j the panel has %i settings, and the canvas marks the value as the page does',
+		( attributes, count, mark ) => {
+			const element = edit( attributes );
+			const [ value ] = collect( element, RichTextMock );
+
+			expect( collect( element, ToggleControlMock ) ).toHaveLength(
+				count
+			);
+			expect( value.props[ 'data-corex-count-up' ] ).toBe( mark );
+		}
+	);
 } );

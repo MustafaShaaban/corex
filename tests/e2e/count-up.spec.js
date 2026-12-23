@@ -1,10 +1,11 @@
 /**
- * Spec 149, slice 5 (User Story 4; FR-040 to FR-046, FR-080 to FR-085; SC-003; design 149-D3): figures that count up,
+ * Spec 149, slice 5 (User Story 4; FR-040 to FR-046 with FR-041a, FR-080 to FR-085; SC-003; design 149-D3): figures that count up,
  * as a browser draws them.
  *
  * One published page holds the figures of the design between two tall spaces, in Latin and in Arabic digits, values that
  * do not count, a value with a link in it, a site's own markup, and values of every alignment; another holds them where they are not seen at first:
- * a tab, an answer, a dialog and a slide. A third has a figure with the setting off, and a draft is for the editor. Time
+ * a tab, an answer, a dialog and a slide. A third has a figure with the setting off, a fourth figures that count as the page
+ * opens too, and a draft is for the editor. Time
  * stands still until a test moves it, but for the layout shift, which is read as the page runs. Which values count, and
  * what each shows on the way, is `count-up-number.test.js`'s; what the script does when, `count-up.test.js`'s.
  *
@@ -146,6 +147,24 @@ const PLACES = [
 	),
 ].join( '' );
 
+// On screen as the page opens: a figure that counts there, one whose value takes two lines in any font, and one with a word
+// the script does not know. Below the window, one that has an address.
+const OPENING = [
+	stat( '1,300+', { countUpAlways: true, className: 'cu149-open' } ),
+	block(
+		'html',
+		{},
+		'<div class="cu149-still"><div style="inline-size:6em"><p style="font-size:2rem"><span data-corex-count-up="always">1 300 000 000</span></p></div><p><span data-corex-count-up="sometimes">75+</span></p></div>'
+	),
+	SPACE,
+	block(
+		'html',
+		{},
+		'<p id="cu149-there" class="cu149-there" style="font-size:2rem"><span data-corex-count-up="always">250+</span></p>'
+	),
+	SPACE,
+].join( '' );
+
 const made = {};
 
 async function adminSession( browser ) {
@@ -183,6 +202,7 @@ test.beforeAll( async ( { browser } ) => {
 		'publish',
 		SPACE + stat( '120+', { countUp: undefined } ) + SPACE
 	);
+	made.open = await create( 'cu149-open', 'publish', OPENING );
 	made.draft = await create(
 		'cu149 editor',
 		'draft',
@@ -680,6 +700,236 @@ test( 'FR-041: a figure in view as the page opens shows its value and does not c
 	await context.close();
 } );
 
+for ( const viewport of [ DESKTOP, PHONE ] ) {
+	test( `FR-041a: with "Also when the page opens" a figure on screen counts once, in its place, and its value stays in the page, at ${ viewport.width }px`, async ( {
+		browser,
+	} ) => {
+		const { context, page } = await visit( browser, {
+			url: made.open.link,
+			more: { viewport },
+		} );
+		const figure = valuesOf( page, '.cu149-open.corex-stat' );
+		const others = valuesOf( page, '.cu149-still' );
+		const below = valuesOf( page, '.cu149-there' );
+		await expect.poll( () => running( figure ) ).toEqual( [ '0+' ] );
+		await page.evaluate( () => document.fonts.ready );
+		const before = await places( page );
+		await page.clock.runFor( 20 );
+		await page.clock.runFor( DURATION / 4 );
+		const [ number ] = await running( figure );
+		expect( number ).toMatch( /^[\d,]+\+$/ );
+		expect( [ '0+', '1,300+' ] ).not.toContain( number );
+		expect( await places( page ) ).toEqual( before );
+		// A value on two lines, and a word the script does not know, stand still meanwhile.
+		await expect( others.last() ).toBeInViewport();
+		expect( await running( others ) ).toEqual( [ null, null ] );
+
+		const cdp = await context.newCDPSession( page );
+		const { nodes } = await cdp.send( 'Accessibility.getFullAXTree' );
+		const said = nodes
+			.filter(
+				( { ignored, role } ) =>
+					! ignored && role?.value === 'StaticText'
+			)
+			.map( ( { name } ) => name.value );
+		expect( said.filter( ( words ) => words === '1,300+' ) ).toHaveLength(
+			1
+		);
+		expect( said ).not.toContain( number );
+
+		await page.clock.runFor( DURATION );
+		expect( await running( figure ) ).toEqual( [ null ] );
+		await expect( figure ).toHaveText( '1,300+' );
+		expect( await places( page ) ).toEqual( before );
+		// One below the window waits for its turn.
+		await bringIntoView( page, below, [ '0+' ] );
+		await page.clock.runFor( DURATION / 4 );
+		expect( ( await running( below ) )[ 0 ] ).toMatch( /^[1-9]\d*\+$/ );
+		await page.clock.runFor( DURATION );
+		await figure.scrollIntoViewIfNeeded();
+		await page.waitForTimeout( 250 );
+		await page.clock.runFor( 100 );
+		expect( await running( figure ) ).toEqual( [ null ] );
+		await context.close();
+	} );
+
+	for ( const isSlow of [ false, true ] ) {
+		test( `FR-041a, SC-003: the value is drawn before the count, and nothing moves as it starts, at ${
+			viewport.width
+		}px${ isSlow ? ', on a slow network' : '' }`, async ( {
+			browser,
+		}, testInfo ) => {
+			const { context, page } = await visit(
+				browser,
+				{ url: 'about:blank', isMoving: true, more: { viewport } },
+				async ( opened ) => {
+					// A font that comes during the count moves the page by itself.
+					await opened.route( /\.woff2?(\?|$)/, ( route ) =>
+						route.abort()
+					);
+					await opened.addInitScript( () => {
+						window.seen = { shifts: [] };
+						new window.PerformanceObserver( ( list ) => {
+							window.seen.value ??=
+								list.getEntries()[ 0 ].renderTime;
+						} ).observe( { type: 'element', buffered: true } );
+						new window.PerformanceObserver( ( list ) =>
+							window.seen.shifts.push( ...list.getEntries() )
+						).observe( { type: 'layout-shift', buffered: true } );
+						new window.MutationObserver( () => {
+							const figure = document.querySelector(
+								'.cu149-open [data-corex-count-up]'
+							);
+							figure?.setAttribute( 'elementtiming', 'value' );
+							if (
+								window.seen.zero === undefined &&
+								figure?.querySelector( '[aria-hidden]' )
+							) {
+								window.seen.zero = null;
+								window.requestAnimationFrame( ( now ) => {
+									window.seen.zero = now;
+								} );
+							}
+						} ).observe( document, {
+							childList: true,
+							subtree: true,
+						} );
+					} );
+				}
+			);
+			if ( isSlow ) {
+				// Chrome's own "Slow 4G".
+				const cdp = await context.newCDPSession( page );
+				await cdp.send( 'Network.enable' );
+				await cdp.send( 'Network.emulateNetworkConditions', {
+					offline: false,
+					latency: 562.5,
+					downloadThroughput: 180_000,
+					uploadThroughput: 84_375,
+				} );
+			}
+			await page.goto( made.open.link );
+			const figure = valuesOf( page, '.cu149-open.corex-stat' );
+			await expect
+				.poll( () => page.evaluate( () => window.seen.zero ?? null ) )
+				.not.toBeNull();
+			await expect.poll( () => running( figure ) ).toEqual( [ null ] );
+			const { value, zero, shift } = await page.evaluate( () => ( {
+				...window.seen,
+				shift: window.seen.shifts
+					.filter(
+						( { startTime } ) => startTime >= window.seen.zero - 50
+					)
+					.reduce( ( sum, entry ) => sum + entry.value, 0 ),
+			} ) );
+
+			// How long it is seen is the machine's and the network's to say, so it is written down and not asserted. It is
+			// from the time the value is on the screen to the start of the count's first frame, so it is a frame short.
+			testInfo.annotations.push( {
+				type: 'the value seen before the count',
+				description: `${ Math.max( Math.round( zero - value ), 0 ) }ms and a frame`,
+			} );
+			// A value covered before it is drawn is first drawn as the count ends, and so is the page's largest paint.
+			expect( value - zero ).toBeLessThan( DURATION / 2 );
+			expect( shift ).toBe( 0 );
+			await context.close();
+		} );
+	}
+
+	test( `FR-041a: a figure with less than half of it on screen as the page opens counts at once, and no zero waits, at ${ viewport.width }px`, async ( {
+		browser,
+	} ) => {
+		// The window is cut where the figure stood on the first visit, so a late font must not move it on the second.
+		const withoutFonts = ( opened ) =>
+			opened.route( /\.woff2?(\?|$)/, ( route ) => route.abort() );
+		const first = await visit(
+			browser,
+			{ url: made.open.link, more: { viewport } },
+			withoutFonts
+		);
+		const { top, height } = await valuesOf(
+			first.page,
+			'.cu149-open.corex-stat'
+		).evaluate( ( one ) => one.getBoundingClientRect().toJSON() );
+		await first.context.close();
+
+		const { context, page } = await visit(
+			browser,
+			{
+				url: made.open.link,
+				more: {
+					viewport: {
+						...viewport,
+						height: Math.round( top + height * 0.3 ),
+					},
+				},
+			},
+			withoutFonts
+		);
+		const figure = valuesOf( page, '.cu149-open.corex-stat' );
+		await expect.poll( () => running( figure ) ).toEqual( [ '0+' ] );
+		await page.clock.runFor( 20 );
+		await page.clock.runFor( DURATION / 4 );
+		expect( ( await running( figure ) )[ 0 ] ).toMatch( /^[1-9][\d,]*\+$/ );
+		await page.clock.runFor( DURATION );
+		expect( await running( figure ) ).toEqual( [ null ] );
+		await context.close();
+	} );
+}
+
+test( 'FR-041a: on a page opened at a figure’s address that figure counts, and no zero is left on the one above it', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: `${ made.open.link }#cu149-there`,
+	} );
+	const there = valuesOf( page, '.cu149-there' );
+	const above = valuesOf( page, '.cu149-open.corex-stat' );
+	await expect( there ).toBeInViewport();
+	await expect.poll( () => running( there ) ).toEqual( [ '0+' ] );
+	await page.clock.runFor( 20 );
+	await page.clock.runFor( DURATION + 50 );
+	expect( await running( there ) ).toEqual( [ null ] );
+
+	// The browser can draw the top of the page before it goes to the address, and then the figure there has counted.
+	await above.scrollIntoViewIfNeeded();
+	await page.waitForTimeout( 250 );
+	await page.clock.runFor( 20 );
+	await page.clock.runFor( DURATION + 50 );
+	expect( await running( above ) ).toEqual( [ null ] );
+	await context.close();
+} );
+
+test( 'FR-041a, FR-046: a figure on screen as the page opens stands at its value under reduced motion, with scripts off, and where the script never comes', async ( {
+	browser,
+} ) => {
+	for ( const [ more, prepare ] of [
+		[ { reducedMotion: 'reduce' } ],
+		[ { javaScriptEnabled: false } ],
+		[
+			{},
+			( opened ) =>
+				opened.route( '**/build/count-up.js*', ( route ) =>
+					route.abort()
+				),
+		],
+	] ) {
+		const { context, page } = await visit(
+			browser,
+			{ url: made.open.link, isMoving: true, more },
+			prepare
+		);
+		await expect(
+			page.locator( '.cu149-open .corex-stat__value' )
+		).toHaveText( '1,300+' );
+		await page.waitForTimeout( 250 );
+		await expect(
+			page.locator( '[data-corex-count-up] [aria-hidden]' )
+		).toHaveCount( 0 );
+		await context.close();
+	}
+} );
+
 test( 'a figure that a scroll leaves with less than half in view has its value after the time of one count', async ( {
 	browser,
 } ) => {
@@ -885,17 +1135,21 @@ test( 'FR-081: a class on the block sets its own count, over the theme’s', asy
 	await context.close();
 } );
 
-test( 'FR-040, FR-091: a page with no figure that counts loads no script for one', async ( {
+test( 'FR-040, FR-041a, FR-091: a page with no figure that counts loads no script for one, and only one with a figure that counts as it opens has it in the head', async ( {
 	browser,
 } ) => {
-	for ( const [ entry, count ] of [
-		[ made.off, 0 ],
-		[ made.en, 1 ],
+	for ( const [ entry, count, inHead ] of [
+		[ made.off, 0, 0 ],
+		[ made.en, 1, 0 ],
+		[ made.open, 1, 1 ],
 	] ) {
 		const { context, page } = await visit( browser, { url: entry.link } );
 		await expect(
-			page.locator( 'script[src*="/build/count-up.js"]' )
+			page.locator( 'script[defer][src*="/build/count-up.js"]' )
 		).toHaveCount( count );
+		await expect(
+			page.locator( 'head script[src*="/build/count-up.js"]' )
+		).toHaveCount( inHead );
 		await context.close();
 	}
 } );
@@ -918,11 +1172,12 @@ test( 'FR-040, FR-092: the setting is in the side panel, off, and the canvas sho
 		dispatch( 'core/edit-post' ).openGeneralSidebar( 'edit-post/block' );
 	} );
 	await value.click();
-	const toggle = page
-		.getByRole( 'region', { name: 'Editor settings' } )
-		.getByLabel( 'Count up' );
+	const settings = page.getByRole( 'region', { name: 'Editor settings' } );
+	const toggle = settings.getByLabel( 'Count up' );
+	const onOpening = settings.getByLabel( 'Also when the page opens' );
 
 	await expect( toggle ).not.toBeChecked();
+	await expect( onOpening ).toHaveCount( 0 );
 	await toggle.click();
 	await expect( toggle ).toBeChecked();
 	await expect( value ).toHaveAttribute( 'data-corex-count-up', '' );
@@ -933,4 +1188,15 @@ test( 'FR-040, FR-092: the setting is in the side panel, off, and the canvas sho
 			window.wp.data.select( 'core/editor' ).getEditedPostContent()
 		)
 	).toContain( '"countUp":true' );
+
+	await expect( onOpening ).not.toBeChecked();
+	await onOpening.click();
+	await expect( onOpening ).toBeChecked();
+	await expect( value ).toHaveAttribute( 'data-corex-count-up', 'always' );
+	await expect( value.locator( '[aria-hidden]' ) ).toHaveCount( 0 );
+	expect(
+		await page.evaluate( () =>
+			window.wp.data.select( 'core/editor' ).getEditedPostContent()
+		)
+	).toContain( '"countUpAlways":true' );
 } );

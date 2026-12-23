@@ -47,6 +47,27 @@ it('FR-041, FR-045: with it on prints the final value, marked, and loads the scr
     )->and($this->loaded)->toBe(['corex-count-up']);
 });
 
+it('FR-041a: "Also when the page opens" marks the value with its word, and loads the script in the head', function () {
+    Functions\expect('wp_script_add_data')->once()->with('corex-count-up', 'group', 0);
+
+    expect(($this->stat)(['countUp' => true, 'countUpAlways' => true] + $this->words))->toBe(
+        '<div class="corex-stat"><span class="corex-stat__value" data-corex-count-up="always"><strong>120</strong>+</span>'
+        . '<span class="corex-stat__label">Projects</span><p class="corex-stat__desc">Since 2019</p></div>',
+    )->and($this->loaded)->toBe(['corex-count-up']);
+});
+
+it('FR-041a: without it the page and the place of the script are as they were', function (array $setting, string $mark, array $loaded) {
+    Functions\expect('wp_script_add_data')->never();
+
+    expect(($this->stat)($setting + ['value' => '120+']))
+        ->toBe('<div class="corex-stat"><span class="corex-stat__value"' . $mark . '>120+</span></div>')
+        ->and($this->loaded)->toBe($loaded);
+})->with([
+    'off'                => [['countUp' => true, 'countUpAlways' => false], ' data-corex-count-up', ['corex-count-up']],
+    'no boolean'         => [['countUp' => true, 'countUpAlways' => 'true'], ' data-corex-count-up', ['corex-count-up']],
+    'on, "Count up" off' => [['countUp' => false, 'countUpAlways' => true], '', []],
+]);
+
 it('FR-091: a figure with no value has nothing to count, and loads nothing', function () {
     expect(($this->stat)(['countUp' => true, 'value' => ' ', 'label' => 'Projects']))
         ->toBe('<div class="corex-stat"><span class="corex-stat__label">Projects</span></div>')

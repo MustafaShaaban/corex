@@ -25425,6 +25425,46 @@ against each other.
 *Not chosen.* Corex Media's WebP filter for this picture: it wraps the image and offers one file for every screen density. A
 picture of a fixed pixel size: the theme's sizes follow the reader's text size.
 
+## #832 -- Spec 136 slice 11a: a tab that opens when the page loads
+
+**Date:** 2026-12-23. **Spec:** 136, slice 11a (FR-045, FR-047). Closes gap G-059 with #824.
+
+- **The setting is `openByDefault` on the tab,** as on the accordion item. Each printed tab that asks carries
+  `data-corex-tabs-open`, and the view script opens the first. A tab with no label prints nothing, so it never counts.
+- **Turning it on turns it off for the block's other tabs in one store change,** so one Undo restores both. With several tabs
+  selected, only the first is set.
+- **A copied, pasted or moved tab keeps its setting.** Nothing is changed behind the editor's back: the first opens until someone
+  turns it off for one of them.
+- **On a wide page the list brings the chosen tab into view when a tab changes size** (a closed place opened, a late font), unless
+  a person has scrolled the list. Without this the tab that opened could be out of sight. Tabs with none set are not watched.
+- **The same now holds for the line of tabs on a phone** (slice 11b, #824), which came back to the chosen tab on every change of
+  size, whoever had scrolled it. A list that the browser itself pulls in, as its tabs become narrower, is not one a person scrolled.
+- **The layout shift of a late script stays.** Every panel is printed (FR-034), so content moves when the script runs after the first
+  paint, with or without this setting. It moves most for a set tab whose first panel is taller than the window. Measured on
+  static pages with a script 400ms late: 0.25 to 0.45 at 1280px, where the first tab shifts 0.01 to 0.02, and 0.31 to 0.70 more
+  than the first at 375px. With panels of a like height the two differ by 0.05 at most at 1280px.
+
+*Not chosen.* Hiding the other panels by style until the script runs: if it failed, their content would be lost.
+
+## #833 -- A figure on screen as the page opens can count up too
+
+**Date:** 2026-12-23. **Spec:** 149, FR-041a, which amends FR-041 (#828). **Decided** by the owner, relayed by the session
+"Blackstone EIT website planning". Asked "Should Home's figures always count up, even on large screens?", and told that the final
+number may flash briefly before the count, he answered "yes for both" (the other question was a Blackstone matter).
+
+- **An option, off by default:** "Also when the page opens" on `corex/stat`, and `data-corex-count-up="always"` in a site's own block.
+- **The value is drawn before the count covers it.** Covered sooner, a figure that is the largest thing on the screen moved the
+  largest paint from 1.34 to 2.56 seconds.
+- **The script loads from the head for such a page, still deferred.** On Chrome's "Slow 4G" the value of a short page was then seen for
+  about 20ms before the count, not 320ms, and that of a long page for 0.56 seconds, not 0.72 (each the median of five loads of a test page on a local site). On a fast connection it is a frame.
+- **A figure only partly on screen counts at once,** so no zero waits there.
+- **Reduced motion, print and a script that never comes** leave the value, as in #828.
+
+*Not chosen.* CSS that hides the value until the script runs: the number would be lost where the script fails. A blocking or an async
+script: no shorter on a long page.
+
+---
+
 ## #834 -- Spec 133 slice 5: the Inbox, its list and one submission
 
 **Date:** 2026-12-23. **Spec:** 133, slice 5 (FR-030 to FR-041). #832 and #833 belong to other open work.

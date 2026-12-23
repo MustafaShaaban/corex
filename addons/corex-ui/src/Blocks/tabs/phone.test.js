@@ -18,6 +18,7 @@ const VIEW = 100;
  * @param {string} [options.prefix]     What this block's panel ids start with.
  * @param {string} [options.first]      What the first panel holds.
  * @param {Array}  [options.labels]     The tabs' labels.
+ * @param {number} [options.open]       The tab set to open when the page loads, by its place.
  * @return {string} The tabs.
  */
 function tabsHtml( {
@@ -25,11 +26,14 @@ function tabsHtml( {
 	prefix = '',
 	first = '<p>Text</p>',
 	labels = LABELS,
+	open = -1,
 } = {} ) {
 	return `<div class="corex-tabs" ${ attributes }>${ labels
 		.map(
 			( label, index ) =>
-				`<div class="corex-tabs__section"><div class="corex-tabs__title">${ label }</div>` +
+				`<div class="corex-tabs__section"${
+					index === open ? ' data-corex-tabs-open' : ''
+				}><div class="corex-tabs__title">${ label }</div>` +
 				`<div class="corex-tabs__panel" id="${ prefix }${ label.toLowerCase() }">${
 					index === 0 ? first : '<p>Text</p>'
 				}</div></div>`
@@ -41,6 +45,8 @@ let wide;
 let listeners;
 let observers;
 let rtl;
+// How much wider each tab has become.
+let wider;
 
 /**
  * Loads the page and runs the script once.
@@ -88,16 +94,18 @@ function rectOf() {
 	if ( index === -1 ) {
 		return { left: 0, right: VIEW, width: VIEW };
 	}
-	const start = index * ( WIDTH + GAP );
-	const left = ( rtl ? VIEW - start - WIDTH : start ) - scrolled;
+	const width = WIDTH + wider;
+	const start = index * ( width + GAP );
+	const left = ( rtl ? VIEW - start - width : start ) - scrolled;
 
-	return { left, right: left + WIDTH, width: WIDTH };
+	return { left, right: left + width, width };
 }
 
 beforeEach( () => {
 	listeners = [];
 	observers = [];
 	rtl = false;
+	wider = 0;
 	window.matchMedia = jest.fn( ( media ) => ( {
 		get matches() {
 			return media.includes( 'min-width' ) && wide;
@@ -178,6 +186,15 @@ describe( 'FR-046: below the breakpoint, the tabs of the wide page', () => {
 		tabs()[ 0 ].focus();
 		press( 'ArrowLeft' );
 
+		expect( chosen() ).toBe( 1 );
+	} );
+
+	test( 'FR-045: the tab set to open when the page loads is the chosen one, in view, and an address wins over it', () => {
+		load( tabsHtml( { open: 2 } ) );
+		expect( chosen() ).toBe( 2 );
+		expect( box().scrollLeft ).toBe( 2 * ( WIDTH + GAP ) + WIDTH - VIEW );
+
+		load( tabsHtml( { open: 2 } ), { hash: '#two' } );
 		expect( chosen() ).toBe( 1 );
 	} );
 
@@ -311,17 +328,42 @@ describe( 'FR-046: the chosen tab is in view', () => {
 		).not.toHaveBeenCalled();
 	} );
 
-	test( 'when the box or its line changes size: shown late, turned, a font arriving', () => {
-		load( tabsHtml() );
-		tabs()[ 2 ].click();
-		box().scrollLeft = 0;
-		const observer = observers.find( ( one ) =>
-			one.seen.includes( box() )
-		);
+	describe( 'when the box or its line changes size: shown late, turned, a font arriving', () => {
+		const end = () => 3 * ( WIDTH + wider ) + 2 * GAP - VIEW;
+		const observer = () =>
+			observers.find( ( one ) => one.seen.includes( box() ) );
+		const setWider = ( pixels ) => {
+			wider = pixels;
+			// As a browser does: a scroller never stands past its end.
+			box().scrollLeft = Math.min( box().scrollLeft, end() );
+			observer().callback();
+		};
 
-		expect( observer.seen ).toContain( line() );
-		observer.callback();
-		expect( inView() ).toBe( true );
+		beforeEach( () => {
+			load( tabsHtml() );
+			Object.defineProperties( box(), {
+				scrollWidth: { get: () => end() + VIEW },
+				clientWidth: { value: VIEW },
+			} );
+			tabs()[ 2 ].click();
+		} );
+
+		test( 'narrower labels and then wider ones, too', () => {
+			expect( observer().seen ).toContain( line() );
+			for ( const pixels of [ 10, 0, 10 ] ) {
+				setWider( pixels );
+				expect( inView() ).toBe( true );
+				expect( box().scrollLeft ).toBe( end() );
+			}
+		} );
+
+		test( 'but a box that a person has scrolled stays where they left it, until they choose again', () => {
+			box().scrollLeft = 20;
+			setWider( 10 );
+			expect( box().scrollLeft ).toBe( 20 );
+			tabs()[ 2 ].click();
+			expect( inView() ).toBe( true );
+		} );
 	} );
 } );
 

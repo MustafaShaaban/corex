@@ -177,6 +177,16 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   default print the same bytes as before; tabs in the old shape offer the setting once they are converted. A theme that
   defines none of CoreX's spacing, control and border tokens now gets their CoreX values in the wide tab list too: 24px
   between tabs, tabs 48px tall, a line under the chosen one. The new words have a first Arabic draft, waiting for review.
+- **A tab can be the one that opens when the page loads** (spec 136 slice 11a, gap G-059, US-BLK-01; FR-045, FR-047;
+  DECISIONS #764, #832). `corex/tab` has a setting, "Open when the page loads", off by default: that tab opens in place of
+  the first. Turning it on for one tab turns it off for the others of the same block, as one undo step, and leaves tabs in
+  another block or inside a panel alone; where saved content has several, as after a copy, the first that prints opens. An
+  address that names another tab, or something inside one, still wins. Opening it changes no address, moves no focus and
+  does not scroll the page. Below the breakpoint it is the open section, or the chosen tab in view; tabs that advance start
+  from it; with scripts off every panel is shown in order, as before. The view script grows by 512 bytes, to 8,591. The line of tabs
+  kept as tabs on a phone, too, now stays where a visitor has scrolled it when its size changes. Tabs
+  without it print the same bytes as before; tabs in the old shape offer it once they are converted. The new words have a
+  first Arabic draft, waiting for review.
 - **Tabs can have a breakpoint of their own** (spec 136, FR-046). A theme whose long menu folds early sets
   `settings.custom.tabs.breakpoint` in its `theme.json`, a width in px and never below 600px, and its tabs keep the wide
   form down to there: the accordion, tabs kept on a phone and tabs that advance all follow it. A theme that sets none, or
@@ -357,8 +367,13 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   moves. It does not count in view as the page opens, under reduced motion, in print, or for a value that is not clearly one
   number. A site's own block uses the same script, by the handle `corex-count-up` and the attribute `data-corex-count-up`.
   Three new tokens, `settings.custom.countUp.duration`, `easing` and `threshold`. A stat at the default prints the same bytes
-  as before, and the script (6.3 KB, 3.1 KB compressed) loads only on a page with a figure that counts. The new words have a first
+  as before, and the script (6.4 KB, 3.1 KB compressed) loads only on a page with a figure that counts. The new words have a first
   Arabic draft, waiting for review.
+- **A figure on screen as the page opens can count up too** (follow-up to spec 149 slice 5, gap G-012; FR-041a; DECISIONS #833).
+  `corex/stat` has a second setting under "Count up", "Also when the page opens", off by default. A visitor sees the final value
+  for a moment first, a little longer on a slow connection. A site's own block asks for it with `data-corex-count-up="always"`.
+  On a page with such a figure, in a block theme, the script loads from the head, still deferred; on every other page nothing changes. The new
+  words have a first Arabic draft, waiting for review.
 
 - **A client repository may leave out the assistant files** (gap G-071; DECISIONS #825). `.claude/`, `.agents/`,
   `.specify/`, the root `CLAUDE.md` and the root `AGENTS.md` join `clientMayRemove` in
@@ -768,6 +783,10 @@ brought back (DECISIONS #793 and #794).
       blocks, which no release has had; tabs saved in the old shape print and look exactly as before until an editor
       presses "Convert".
     - **Mizzey** is not on this line.
+  - **Spec 136 slice 11a (G-059).** No upgrade step, and no stored data changes.
+    - **Muva** and **Perego**: nothing changes. The first tab opens until an editor sets another, and without the setting
+      the page prints the same markup. Tabs saved in the old shape offer it only after "Convert".
+    - **Mizzey** is not on this line.
   - **Spec 136 slice 11b (G-059).** No upgrade step, and no stored data changes.
     - **Muva** and **Perego**: nothing changes. "On a phone" starts at the accordion, where the page prints the same
       markup, and tabs saved in the old shape offer it only after "Convert". A site that wants tabs on a phone sets it on
@@ -892,6 +911,12 @@ brought back (DECISIONS #793 and #794).
     - **Any other site** can turn it on for a stat, or use the handle in a block of its own. On a theme without CoreX's
       tokens a count takes CoreX's own values. Code that makes a `StatRenderer` itself takes it from the container: it has
       a constructor now.
+  - **Figures that count up as the page opens (follow-up to spec 149 slice 5, G-012).** No saved content changes and there is
+    no upgrade step: the setting is off until an editor turns it on, and a figure without it prints and does what it did.
+    - **Muva** runs no corex-ui block: nothing changes.
+    - **Perego** has `corex-ui` off on its live site, so nothing changes.
+    - **Mizzey** is not on this line.
+    - **Any other site** can turn it on for a stat, or write `data-corex-count-up="always"` in a block of its own.
 
 Submissions: anonymizing takes the whole person out (spec 105 slice 5; DECISIONS #771).
 

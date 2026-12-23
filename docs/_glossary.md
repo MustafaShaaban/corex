@@ -49,5 +49,5 @@ future translation phase (spec 028, phase 2). Code identifiers are **never** tra
 | **Item source** | What a carousel's items are: its `corex/slide` blocks, one Query Loop, or one Gallery. A carousel holds exactly one. | _TODO_ |
 | **Ticker** | A mode of the carousel that moves its items in one continuous line, with a Pause button always shown. The copy that makes the loop seamless is decoration, hidden from screen readers. | _TODO_ |
 | **Reveal** | A block setting (none, fade, fade and rise) that animates a block in as it comes into view. Only the script hides a block; with no script, reduced motion, print or the editor's canvas it is shown at once. | _TODO_ |
-| **Count-up** | An option of `corex/stat`, and the attribute `data-corex-count-up`, that counts a figure from zero to its value once when it comes into view. The page holds the final value as text. | _TODO_ |
+| **Count-up** | An option of `corex/stat`, and the attribute `data-corex-count-up`, that counts a figure from zero to its value once when it comes into view, and with "Also when the page opens" (`always`) one on screen as the page opens too. The page holds the final value as text. | _TODO_ |
 | **Filter state** | The `filter-<id>-*` values in the address that belong to one Query Loop, carrying term ids, so a shared link shows the same list. | _TODO_ |
