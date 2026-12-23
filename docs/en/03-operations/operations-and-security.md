@@ -3,7 +3,7 @@
 `CoreX → Operations & Security` is where you say how this site should behave, see whether it is fit
 to be live, and control who can reach the login.
 
-It has five sections. They are ordinary links, so each has its own address: you can bookmark one,
+It has six sections. They are ordinary links, so each has its own address: you can bookmark one,
 send someone a link straight to it, and use Back and Forward normally. They work with JavaScript
 turned off.
 
@@ -14,6 +14,7 @@ turned off.
 | **Login Protection** | Where is the login, and who is currently shut out? |
 | **Hardening** | What has WordPress got wrong, and what should I fix? |
 | **Activity** | What has happened recently? |
+| **Cache & Performance** | Which caches does this site have, and can I clear them? |
 
 ## WordPress environment and CoreX Operations Mode are different things
 
