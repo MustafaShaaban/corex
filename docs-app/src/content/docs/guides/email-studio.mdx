@@ -15,7 +15,7 @@ boundary. Activate **CoreX Email**, then open **CoreX → Email**.
 | Production | Blocks until the matching provider and live-delivery gate are both configured. |
 
 The built-in provider is `wp-mail`, which uses the site's WordPress transport and its configured SMTP/MTA, if
-present. Open **CoreX → Settings → Mail**, select `wp-mail`, validate that transport, and only then enable live
+present. Open **CoreX → Settings → Email & forms**, select `wp-mail`, validate that transport, and only then enable live
 delivery. An unknown provider label remains blocked; it does not pretend a provider driver exists.
 
 ## Build and activate a template
@@ -67,7 +67,7 @@ outside Email Studio, is cleaned the same way after 180 days. Neither period is 
 
 All Email Studio REST reads require the CoreX ability "Manage email" (`corex_manage_email`), which every site
 administrator holds. Writes require both that ability and a valid WordPress REST nonce. Choosing the delivery
-provider, turning live delivery on or off (Settings → Mail) and the **Capture only CoreX mail** switch stay with site
+provider, turning live delivery on or off (Settings → Email & forms) and the **Capture only CoreX mail** switch stay with site
 administration. The ability lists the captured emails and sends test mail from the site's address; a captured
 email's content is shown only to site administrators. Private templates, captures,
 routes, and attempts are stored as non-public WordPress records and are not exposed on the front end.
@@ -78,7 +78,7 @@ The Email screen shows a **Sending & transport** panel explaining the boundary b
 transport:
 
 - CoreX **composes** each message — From name, From address, Reply-To, and body — and hands it to WordPress via
-  `wp_mail()`. It owns those headers through **CoreX → Settings → Mail**.
+  `wp_mail()`. It owns those headers through **CoreX → Settings → Email & forms**.
 - An SMTP plugin such as **FluentSMTP**, when installed, **transports** the message. Its SMTP credentials stay owned by
   that plugin; CoreX never reads, stores, or requires them.
 - A transport plugin's **Force From Name / Force From Email** settings can override the headers CoreX set. If mail

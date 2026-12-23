@@ -8,21 +8,16 @@ declare(strict_types=1);
 
 namespace Corex\Config\Settings;
 
+use Corex\Config\Retention\RetentionCards;
+
 defined('ABSPATH') || exit;
 
 /**
- * Draws one Settings page (spec 119): a form of its own with its sections, what each provider
- * still needs and its latest test, the add-on's state, and a save bar fixed to the bottom.
- *
- * The bar's Discard is a reset button and its Save a submit button, so both work without scripts;
- * the page's script adds the state ("No changes", "Unsaved changes", "All changes saved") and the
- * question before leaving with unsaved changes.
+ * Draws one Settings page (spec 119, spec 133): a form of its own with its cards, what each provider
+ * still needs and its latest test, the state of an add-on a card belongs to, and the save bar.
  */
 final class SettingsPageRenderer
 {
-    /** How much of what was typed a refusal quotes. */
-    private const QUOTED_AT_MOST = 80;
-
     public function __construct(
         private readonly SettingsRegistry $registry,
         private readonly SettingsForm $form,
@@ -30,6 +25,10 @@ final class SettingsPageRenderer
         private readonly SettingsSectionStates $states,
         private readonly ProviderSetup $providers,
         private readonly ProviderTestService $tests,
+        private readonly SettingsPages $pages,
+        private readonly SettingsSaveBar $bar,
+        private readonly SettingsSaveReport $report,
+        private readonly RetentionCards $retention,
     ) {
     }
 
@@ -48,10 +47,6 @@ final class SettingsPageRenderer
         bool $viewOnly,
         bool $siteAdministrator,
     ): string {
-        $addonOff = $this->states->forPage($page) === SettingsSectionState::Disabled;
-        $readOnly = $viewOnly || $addonOff;
-        $sections = array_intersect_key($this->registry->sections(), array_flip($page->sections));
-
         // A reader gets the page without a form: with scripts off, Enter in a read-only field would
         // otherwise post it (spec 117, FR-013, FR-014).
         $html = $viewOnly
@@ -66,24 +61,121 @@ final class SettingsPageRenderer
                 esc_attr($page->key),
                 $nonceField,
             );
-        $html .= $addonOff && $page->addon !== null ? $this->addonOff($page->addon) : '';
+        $sections = $this->registry->sections();
+        $state    = $this->fieldStates($result);
+        $refused  = $result !== null && $result->refused !== [];
+        $editable = 0;
+        $saidOff  = [];
+        $html    .= $refused ? $this->report->toast($result) : '';
+        foreach ($page->cards as $card) {
+            $cardState = $this->states->forCard($page, $card);
+            $off       = $cardState === SettingsSectionState::Disabled;
+            $addon     = $off ? ($card->addon ?? $page->addon) : null;
+            $said      = $addon !== null && in_array($addon->pluginFile, $saidOff, true);
+            $fields    = $this->pages->fieldsOf($card, $sections);
+            $editing   = count(array_filter($fields, static fn (array $field): bool => ($field['type'] ?? '') !== 'info'));
+            // An add-on that is off is said once. A card of it that depends on a choice, or that only
+            // reads something out, has nothing of its own to show.
+            if ($cardState === SettingsSectionState::Hidden || ($said && ($card->showFor !== null || $editing === 0))) {
+                continue;
+            }
 
-        $state = $this->fieldStates($result);
-        foreach ($sections as $sectionKey => $section) {
-            $html .= sprintf(
-                '<section id="corex-settings-section-%1$s" class="corex-settings-section">%2$s%3$s</section>',
-                esc_attr((string) $sectionKey),
-                count($sections) > 1
-                    ? sprintf('<h2 id="corex-settings-heading-%1$s">%2$s</h2>', esc_attr((string) $sectionKey), esc_html($section['title']))
-                    : '',
-                $this->sectionBody((string) $sectionKey, $section, $state, $readOnly, $siteAdministrator),
-            );
+            $notice    = $addon === null || $said ? '' : $this->addonOff($addon);
+            $saidOff[] = (string) $addon?->pluginFile;
+            $html     .= $this->card($card, $notice . $this->cardBody($card, $fields, $state, $viewOnly, $off, $siteAdministrator), $state);
+            // An add-on's panels come after the last card of their section, on a page that can act.
+            $html     .= $viewOnly || $off ? '' : implode('', array_map($this->extras(...), $card->ends));
+            $editable += $viewOnly || $off ? 0 : $editing;
         }
 
-        $html .= ! $readOnly && $this->hasEditableField($sections) ? $this->saveBar($result?->saved ?? false) : '';
+        $isRetention = $page->key === 'retention';
+        $html .= $isRetention ? $this->retention->render($viewOnly) : '';
+        $html .= $editable === 0 ? '' : $this->bar->render(
+            $page->saveLabel === '' ? __('Save changes', 'corex') : $page->saveLabel,
+            $editable,
+            $result?->saved ?? false,
+        );
         $html .= $viewOnly ? '</div>' : '</form>';
 
-        return $html . ($result === null ? '' : $this->toast($result));
+        return $html
+            // Forms cannot nest: the controls of "Apply it now" name this one.
+            . ($isRetention ? $this->retention->form($viewOnly) : '')
+            . ($result === null || $refused ? '' : $this->report->toast($result));
+    }
+
+    /** One card: its name and what it is for at the start, its fields beside them. */
+    private function card(SettingsCard $card, string $body, callable $state): string
+    {
+        return sprintf(
+            '<section id="%1$s" class="corex-settings-card" aria-labelledby="%1$s-title"%2$s><div class="corex-settings-card__head">'
+            . '<h2 id="%1$s-title">%3$s</h2><p>%4$s</p></div><div class="corex-settings-card__body">%5$s</div></section>',
+            esc_attr($card->id()),
+            $this->form->condition($card->showFor, $state),
+            esc_html($card->title),
+            esc_html($card->description),
+            $body,
+        );
+    }
+
+    /** @param array<string,array<string,mixed>> $fields */
+    private function cardBody(
+        SettingsCard $card,
+        array $fields,
+        callable $state,
+        bool $viewOnly,
+        bool $off,
+        bool $siteAdministrator,
+    ): string {
+        if ($card->key === 'server') {
+            return $this->serverSupport($state('media.webp.support', 'info')->shown);
+        }
+
+        $acts  = ! $viewOnly && ! $off;
+        $link  = '';
+        if ($acts && in_array($card->key, ['pagespeed', 'cloudflare'], true)) {
+            // Where the key comes from stands under the test, not in the field's help.
+            foreach ($fields as $key => $field) {
+                $link .= $this->form->reference($field);
+                unset($fields[$key]['help_url']);
+            }
+        }
+        $drawn = $this->form->cardFields($fields, $state, ! $acts, $siteAdministrator);
+
+        return match (true) {
+            ! $acts                   => $drawn,
+            $card->key === 'captcha'  => $this->notice($this->providers->captchaNeed()) . $this->form->driverNotices($state) . $drawn
+                . ($this->providers->captchaTestable() ? $this->status(ProviderTestLog::CAPTCHA) : ''),
+            $card->key === 'pagespeed' => $drawn . $this->provider(
+                ProviderTestLog::PAGESPEED,
+                // What a missing key means is the field's own help.
+                '',
+                __('Asks Google whether it accepts the key, without running a measurement.', 'corex'),
+                $link,
+            ),
+            $card->key === 'cloudflare' => $drawn . $this->provider(
+                ProviderTestLog::CLOUDFLARE,
+                $this->providers->cloudflareNeed() ?: ($this->tests->testable(ProviderTestLog::CLOUDFLARE)
+                    ? ''
+                    : __('Add the token and the account ID to include it.', 'corex')),
+                __('Asks Cloudflare whether it accepts the token. The account ID is checked when a scan runs.', 'corex'),
+                $link,
+            ),
+            $card->key === 'look' => $drawn . $this->emailStudio(),
+            default               => $drawn,
+        };
+    }
+
+    /** Where a test email is sent from: Email Studio has the test and its record, Settings has neither. */
+    private function emailStudio(): string
+    {
+        $url = (string) menu_page_url('corex-email-studio', false);
+
+        return $url === '' ? '' : sprintf(
+            '<p class="corex-settings-card__more">%1$s <a href="%2$s">%3$s</a></p>',
+            esc_html__('To see one arrive, send a test email from Email Studio.', 'corex'),
+            esc_url($url),
+            esc_html__('Open Email Studio', 'corex'),
+        );
     }
 
     /**
@@ -97,90 +189,70 @@ final class SettingsPageRenderer
             $fieldState = $this->values->state($key, $type);
             $typed      = $result?->typedInto(SettingsControls::nameOf($key));
 
-            return $typed === null ? $fieldState : $fieldState->asTyped($typed);
+            return $typed === null
+                ? $fieldState
+                : $fieldState->asTyped($typed, $this->report->errorFor($type, $fieldState->saved));
         };
     }
 
     /**
-     * What a section holds: what its providers need, its fields, and any panel an add-on draws
-     * under it. While its add-on is off, or for a reader, only its fields, read-only.
-     *
-     * @param array{title:string,fields:array<string,array<string,mixed>>} $section
-     */
-    private function sectionBody(string $sectionKey, array $section, callable $state, bool $readOnly, bool $siteAdministrator): string
-    {
-        $fields = $this->form->rows($sectionKey, $section, $state, $readOnly, $siteAdministrator);
-
-        return $readOnly ? $fields : $this->providerNotices($sectionKey) . $fields . $this->extras($sectionKey);
-    }
-
-    /**
-     * Whether the page has a field to save; Advanced is read-outs only, and has no save bar.
-     *
-     * @param array<string,array{fields:array<string,array<string,mixed>>}> $sections
-     */
-    private function hasEditableField(array $sections): bool
-    {
-        foreach ($sections as $section) {
-            foreach ($section['fields'] as $field) {
-                if (($field['type'] ?? '') !== 'info') {
-                    return true;
-                }
-            }
-        }
-
-        return false;
-    }
-
-    /**
-     * What the add-on's page says while the add-on is off (US-SET-07): its name, that these
+     * What a card says while its add-on is off (US-SET-07): its name, that these
      * settings apply when it is on, and the way to its card.
      */
     private function addonOff(SettingsAddon $addon): string
     {
-        return sprintf(
-            '<div class="corex-section-notice corex-section-notice--disabled corex-settings-addon-off">'
-            . '<p>%1$s</p><a class="button" href="%2$s">%3$s</a></div>',
+        return SettingsNotice::draw(
+            'info',
             /* translators: %s: an add-on's name, such as Corex Media. */
-            esc_html(sprintf(__('%s is off. These settings apply when it is on.', 'corex'), $addon->name)),
-            esc_url(admin_url('admin.php?page=corex-addons') . '#' . $addon->cardAnchor()),
-            esc_html__('Open Add-ons', 'corex'),
+            sprintf(__('%s is off. These settings apply when it is on.', 'corex'), $addon->name),
+            __('What was saved before is kept.', 'corex'),
+            sprintf(
+                '<a href="%1$s">%2$s</a>',
+                esc_url(admin_url('admin.php?page=corex-addons') . '#' . $addon->cardAnchor()),
+                esc_html__('Open Add-ons', 'corex'),
+            ),
+            'corex-settings-addon-off',
         );
     }
 
     /** Panels an add-on draws under its section (Media's library conversion), each escaped by its maker. */
     private function extras(string $sectionKey): string
     {
-        return (string) apply_filters('corex_settings_section_extra', '', $sectionKey);
-    }
+        $panels = (string) apply_filters('corex_settings_section_extra', '', $sectionKey);
 
-    /** What each provider still needs, and its latest test (US-SET-03). */
-    private function providerNotices(string $sectionKey): string
-    {
-        return match ($sectionKey) {
-            'captcha'  => $this->notice($this->providers->captchaNeed())
-                . ($this->providers->captchaTestable() ? $this->status(ProviderTestLog::CAPTCHA) : ''),
-            'insights' => $this->notice($this->providers->pageSpeedNeed())
-                . $this->notice($this->providers->cloudflareNeed())
-                . $this->providerTest(
-                    ProviderTestLog::PAGESPEED,
-                    __('PageSpeed Insights key', 'corex'),
-                    __('Asks Google whether it accepts the key, without running a measurement.', 'corex'),
-                )
-                . $this->providerTest(
-                    ProviderTestLog::CLOUDFLARE,
-                    __('Cloudflare API token', 'corex'),
-                    __('Asks Cloudflare whether it accepts the token. The account ID is checked when a scan runs.', 'corex'),
-                ),
-            default => '',
-        };
+        return $panels === '' ? '' : '<div class="corex-settings-extra">' . $panels . '</div>';
     }
 
     private function notice(string $message): string
     {
-        return $message === ''
-            ? ''
-            : '<p class="corex-section-notice corex-section-notice--configuration-needed">' . esc_html($message) . '</p>';
+        return $message === '' ? '' : SettingsNotice::draw('warning', $message);
+    }
+
+    /**
+     * What this server can do with images: one word for it, and the read-out it is from. The word
+     * is the media add-on's own answer, given through a filter (Principle IX).
+     */
+    private function serverSupport(string $readOut): string
+    {
+        $can = (bool) apply_filters('corex_media_can_write_webp', false);
+
+        return sprintf(
+            '<div class="corex-settings-support" id="%1$smedia_webp_support">%2$s<p class="corex-field-help">%3$s</p></div>',
+            esc_attr(SettingsForm::ROW),
+            $this->chip($can ? 'is-done' : 'is-attention', $can ? __('Can write WebP', 'corex') : __('Cannot write WebP', 'corex')),
+            esc_html($readOut),
+        );
+    }
+
+    /** A state chip as the shell draws it; `$attrs` is already escaped, with a leading space. */
+    private function chip(string $state, string $word, string $attrs = ''): string
+    {
+        return sprintf(
+            '<span class="corex-state-chip %1$s"%2$s><span class="corex-state-chip__icon" aria-hidden="true"></span><span>%3$s</span></span>',
+            esc_attr($state),
+            $attrs,
+            esc_html($word),
+        );
     }
 
     private function status(string $provider): string
@@ -192,153 +264,50 @@ final class SettingsPageRenderer
         );
     }
 
-    /** A provider's "Test connection", offered once it has a key. */
-    private function providerTest(string $provider, string $name, string $what): string
+    /**
+     * A provider's standing (US-SET-03): a word for it and its latest test at the start, "Test
+     * connection" at the end, which waits for a saved key, and under them where the key comes from.
+     */
+    private function provider(string $provider, string $need, string $what, string $link): string
     {
-        if (! $this->tests->testable($provider)) {
-            return '';
-        }
+        $testable = $this->tests->testable($provider);
+        $latest   = $this->tests->latest($provider);
+        $words    = ['worked' => __('Working', 'corex'), 'failed' => __('Not working', 'corex')];
 
-        return sprintf(
+        [$standing, $state, $word] = match (true) {
+            ! $testable      => ['unset', 'is-inapplicable', __('Not set up', 'corex')],
+            $latest === null => ['untested', 'is-pending', __('Not tested yet', 'corex')],
+            $latest->worked  => ['worked', 'is-done', $words['worked']],
+            default          => ['failed', 'is-blocked', $words['failed']],
+        };
+
+        $line = match ($standing) {
+            'unset'    => $need,
+            // The word says it already.
+            'untested' => '',
+            default    => $this->tests->statusLine($provider),
+        };
+
+        return ($testable ? $this->notice($need) : '') . sprintf(
             '<div class="corex-provider-test" data-corex-provider-test="%1$s">'
-            . '<p class="corex-provider-test__name">%2$s</p>%3$s'
-            . '<p class="corex-provider-test__actions"><button type="button" class="button" data-corex-provider-test-button>%4$s</button>'
-            . ' <span class="corex-provider-test__result" role="status" aria-live="polite"></span></p>'
-            . '<p class="corex-field-help">%5$s</p></div>',
+            . '<div class="corex-provider-test__standing">%2$s'
+            . '<p class="corex-provider-status" role="status" data-corex-provider-status="%1$s">%3$s</p>'
+            . '<p class="corex-provider-test__result" role="status"></p></div>'
+            . '<button type="button" class="button" data-corex-provider-test-button'
+            . ' aria-describedby="corex-provider-test-%1$s"%4$s>%5$s</button>'
+            . '<p class="corex-field-help" id="corex-provider-test-%1$s">%6$s</p></div>%7$s',
             esc_attr($provider),
-            esc_html($name),
-            $this->status($provider),
+            $this->chip($state, $word, sprintf(
+                ' data-corex-standing="%1$s" data-text-worked="%2$s" data-text-failed="%3$s"',
+                esc_attr($standing),
+                esc_attr($words['worked']),
+                esc_attr($words['failed']),
+            )),
+            esc_html($line),
+            $testable ? '' : ' disabled',
             esc_html__('Test connection', 'corex'),
             esc_html($what),
+            $link === '' ? '' : '<p class="corex-settings-card__link">' . $link . '</p>',
         );
-    }
-
-    /**
-     * The bar fixed to the bottom of the page. Its words for each state are written here, where
-     * they are translated, and read by the page's script.
-     */
-    private function saveBar(bool $justSaved): string
-    {
-        return sprintf(
-            '<div class="corex-savebar" data-corex-savebar data-state="%1$s" data-text-clean="%2$s"'
-            . ' data-text-dirty="%3$s" data-text-saved="%4$s" data-text-leave="%5$s" data-text-failed="%9$s">'
-            . '<p class="corex-savebar__status"><span class="corex-savebar__dot" aria-hidden="true"></span>'
-            . '<span data-corex-savebar-text>%6$s</span></p>'
-            . '<p class="corex-savebar__error" role="alert" data-corex-savebar-error hidden></p>'
-            . '<div class="corex-savebar__actions">'
-            . '<button type="reset" class="button" data-corex-discard>%7$s</button>'
-            . '<button type="submit" class="button button-primary" data-corex-save>%8$s</button></div></div>',
-            $justSaved ? 'saved' : 'clean',
-            esc_attr__('No changes', 'corex'),
-            esc_attr__('Unsaved changes', 'corex'),
-            esc_attr__('All changes saved', 'corex'),
-            esc_attr__('You have unsaved changes on this page. Leave without saving them?', 'corex'),
-            $justSaved ? esc_html__('All changes saved', 'corex') : esc_html__('No changes', 'corex'),
-            esc_html__('Discard', 'corex'),
-            esc_html__('Save changes', 'corex'),
-            esc_attr__('The save did not go through, so nothing was changed. Your edits are still here: try again.', 'corex'),
-        );
-    }
-
-    /**
-     * What a save says (spec 106 story 5, spec 119): "Settings saved." as a status, or, when a
-     * field was refused, an alert naming each field, what was typed and why, which stays until it
-     * is dismissed. A removed secret is named either way.
-     */
-    private function toast(SettingsSaveResult $result): string
-    {
-        if (! $result->saved) {
-            return sprintf(
-                '<div class="corex-toast corex-toast--warning" role="alert" tabindex="-1" data-corex-toast data-corex-toast-stays>'
-                . '<div class="corex-toast__messages"><p class="corex-toast__message">%1$s</p></div>'
-                . '<button type="button" class="corex-toast__dismiss" data-corex-toast-dismiss aria-label="%2$s">&times;</button>'
-                . '</div>',
-                esc_html__('Nothing was saved: the form did not say which Settings page it came from. Open the page again and save from there.', 'corex'),
-                esc_attr__('Dismiss', 'corex'),
-            );
-        }
-
-        $removed = '';
-        foreach ($result->removed as $key) {
-            $removed .= '<p class="corex-toast__message">' . esc_html(sprintf(
-                /* translators: %s: a setting's label, such as Secret key. */
-                __('%s was removed.', 'corex'),
-                $this->labelOf($key),
-            )) . '</p>';
-        }
-
-        if ($result->refused === []) {
-            return sprintf(
-                '<div class="corex-toast corex-toast--success" role="status" data-corex-toast>'
-                . '<div class="corex-toast__messages"><p class="corex-toast__message">%1$s</p>%2$s</div>'
-                . '<button type="button" class="corex-toast__dismiss" data-corex-toast-dismiss aria-label="%3$s">&times;</button>'
-                . '</div>',
-                esc_html__('Settings saved.', 'corex'),
-                $removed,
-                esc_attr__('Dismiss', 'corex'),
-            );
-        }
-
-        $lines = '';
-        foreach ($result->refused as $field) {
-            // What was typed keeps its own direction: in a right-to-left sentence "answers@" would
-            // otherwise be drawn as "@answers".
-            $lines .= sprintf(
-                '<p class="corex-toast__message" id="corex-refused-%1$s" data-corex-refused="%1$s">%2$s</p>',
-                esc_attr($field['name']),
-                sprintf(
-                    esc_html($this->whyRefused($field['type'])),
-                    esc_html($field['label']),
-                    '<bdi>' . esc_html(self::asTyped($field['typed'])) . '</bdi>',
-                ),
-            );
-        }
-
-        // It can be given focus, which the page's script does when it loads: an alert already in
-        // a page as it arrives is not reliably read out.
-        return sprintf(
-            '<div class="corex-toast corex-toast--warning" role="alert" tabindex="-1" data-corex-toast data-corex-toast-stays>'
-            . '<div class="corex-toast__messages">%1$s%2$s<p class="corex-toast__message">%3$s</p></div>'
-            . '<button type="button" class="corex-toast__dismiss" data-corex-toast-dismiss aria-label="%4$s">&times;</button>'
-            . '</div>',
-            $lines,
-            $removed,
-            esc_html__('Everything else was saved.', 'corex'),
-            esc_attr__('Dismiss', 'corex'),
-        );
-    }
-
-    private function labelOf(string $key): string
-    {
-        foreach ($this->registry->sections() as $section) {
-            if (isset($section['fields'][$key]['label'])) {
-                return (string) $section['fields'][$key]['label'];
-            }
-        }
-
-        return $key;
-    }
-
-    /** What was typed, short enough to quote: a picture pasted as `data:` is thousands of characters. */
-    private static function asTyped(string $typed): string
-    {
-        $text = trim(wp_check_invalid_utf8($typed, true));
-
-        return mb_strlen($text) > self::QUOTED_AT_MOST ? mb_substr($text, 0, self::QUOTED_AT_MOST) . '…' : $text;
-    }
-
-    /** The sentence for a value a field of that type does not take. */
-    private function whyRefused(string $type): string
-    {
-        return match ($type) {
-            /* translators: 1: a setting's label. 2: what was typed into it. */
-            'email' => __('%1$s was not changed: "%2$s" is not an email address.', 'corex'),
-            /* translators: 1: a setting's label. 2: what was typed into it. */
-            'url', 'media' => __('%1$s was not changed: "%2$s" is not a web address.', 'corex'),
-            /* translators: 1: a setting's label. 2: what was typed into it. */
-            'hex-colour' => __('%1$s was not changed: "%2$s" is not a six-digit colour such as #7A7A7A.', 'corex'),
-            /* translators: 1: a setting's label. 2: what was chosen for it. */
-            default => __('%1$s was not changed: "%2$s" is not one of its choices.', 'corex'),
-        };
     }
 }

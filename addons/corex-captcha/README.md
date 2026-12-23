@@ -21,7 +21,7 @@ verification runs fail-closed and checks, in order: token present → provider r
 → `success` → hostname (exact allowlist, never substring) → action (server-derived, `corex_form_<slug>` by
 default) → age → score → one-time use (replay is checked last, so only a fully valid token is ever recorded).
 
-Settings (**CoreX → Settings → Captcha**): `captcha.site_key`, `captcha.secret`, `captcha.score_threshold`
+Settings (**CoreX → Settings → Email & forms**): `captcha.site_key`, `captcha.secret`, `captcha.score_threshold`
 (default **0.3**), `captcha.allowed_hostnames`, and an optional global `captcha.action`. The client script
 loads only on pages with a protected form and requests a fresh token per submission. Only protected CoreX
 forms are covered: a flow unless its Protection tab says off, and a form defined in code when its

@@ -211,12 +211,12 @@ It runs only local checks: rendering the widget never makes an outbound network 
 ## Optional Dashboard widgets
 
 The Command Center appears for everyone with CoreX visibility. Everything else is off until you ask for it.
-Turn the optional widgets on under **CoreX → Settings → Dashboard**:
+Turn the optional widgets on under **CoreX → Settings → Brand & appearance**, on the WordPress dashboard card:
 
 | Widget | Setting | Shows | Appears when |
 | --- | --- | --- | --- |
-| **CoreX Attention** | Attention widget | Your unread CoreX notifications, newest first (up to five) | You have at least one unread notification |
-| **CoreX Development** | Development widget | The operating mode and its warnings | The site is in **Development** |
+| **CoreX Attention** | What needs attention | Your unread CoreX notifications, newest first (up to five) | You have at least one unread notification |
+| **CoreX Development** | Development | The operating mode and its warnings | The site is in **Development** |
 
 Four conditions must all hold before an optional widget is added to your dashboard:
 

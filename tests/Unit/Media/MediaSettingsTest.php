@@ -165,3 +165,13 @@ it('summarises server support including uploads writability', function () {
     $notWritable = (new MediaSupport($cap, static fn (): bool => false))->summary();
     expect($notWritable)->toContain('Uploads writable: no');
 });
+
+it('can write WebP only with an encoder and a folder to write to (spec 133, US-SET-06)', function (bool $encoder, bool $folder, bool $can) {
+    $support = new MediaSupport(new ImageCapability(true, false, $encoder, false), static fn (): bool => $folder);
+
+    expect($support->canWriteWebp())->toBe($can);
+})->with([
+    'both'       => [true, true, true],
+    'no encoder' => [false, true, false],
+    'no folder'  => [true, false, false],
+]);

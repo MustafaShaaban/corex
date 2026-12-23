@@ -356,7 +356,7 @@ final class SpecialistScreenGuides
                     ),
                     new GuideStep(
                         __('If a check says it could not run, read why.', 'corex'),
-                        __('Usually a missing API key, which is set under Settings → Insights. "Could not look" is reported differently from "looked and found a problem".', 'corex'),
+                        __('Usually a missing API key, which is set under Settings → Performance checks. "Could not look" is reported differently from "looked and found a problem".', 'corex'),
                     ),
                 ],
             ))

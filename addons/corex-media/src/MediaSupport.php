@@ -39,6 +39,12 @@ final class MediaSupport
         return (bool) ($this->uploadsWritable)();
     }
 
+    /** Whether a WebP copy can be made and kept: the encoder and a folder to write to. */
+    public function canWriteWebp(): bool
+    {
+        return $this->capability->canWebp() && $this->uploadsWritable();
+    }
+
     /** A one-line, translatable status string: "GD: yes · Imagick: no · WebP encode: yes · Uploads writable: yes". */
     public function summary(): string
     {

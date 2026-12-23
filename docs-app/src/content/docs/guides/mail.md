@@ -169,7 +169,7 @@ plain-text version that is sent. **Test send** sends exactly that email to one a
 subject, under the site's delivery rules, and says what happened with a link to its row in the log.
 
 A template's From name and From address, when set, are what it leaves from; empty, it leaves from the sender in
-Settings → Mail. **Variables** lists what each kind of email supplies, with the sample each is previewed with: a
+Settings → Email & forms. **Variables** lists what each kind of email supplies, with the sample each is previewed with: a
 form email also has each of the form's fields as `{{ submission.<field> }}`, and `{{ form.answers }}` lists every
 answer with its label. A variable that has no value when an email is sent is left out, with the label it was the
 point of, and the log row says "Sent without: …". A variable no email supplies is refused when the template is
@@ -185,7 +185,7 @@ version** puts one back as CoreX ships it, as a new version.
 `mail.reply.from_name`, `mail.reply.from_address` and `mail.reply.reply_to` name who a reply from
 the Inbox is from and where an answer to it goes. Each falls back to its general
 counterpart (`mail.from.name`, `mail.from.address`, `mail.reply_to`). They are set under
-**CoreX → Settings → Mail**, or as any config value is. No other email reads them.
+**CoreX → Settings → Email & forms**, or as any config value is. No other email reads them.
 
 `EmailMessage` has a `fromName` for this. It is not for a caller to vary per message: a sender's
 name that changes with the message is how a spoof reads. A name is cleaned by one rule,

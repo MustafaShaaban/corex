@@ -21,7 +21,7 @@ use Throwable;
  *
  * A site gives its own in two ways, and neither is a framework file:
  *
- * - **CoreX → Settings → Mail**: the accent colour, a logo and the footer line. No code.
+ * - **CoreX → Settings → Email & forms**: the accent colour, a logo and the footer line. No code.
  * - **The filter `corex_email_brand`**, from the site's plugin, for the colours a setting does
  *   not reach. It is handed the brand as the settings left it and returns one.
  */

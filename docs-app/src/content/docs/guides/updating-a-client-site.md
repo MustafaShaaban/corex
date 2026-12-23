@@ -190,7 +190,7 @@ site.
 - The notification bell moved to the bar at the top of each CoreX screen. What your code adds with
   `corex_admin_header_actions` now stands at the end of the heading's row.
 - Each person now sets dark or light for themselves, in the bar at the top of a CoreX screen or at the foot of the CoreX
-  menu on a phone. The setting under Settings, General and appearance is for whoever has not chosen, and your site keeps it.
+  menu on a phone. The setting under Settings, Brand & appearance is for whoever has not chosen, and your site keeps it.
 - Code that draws CoreX's frame takes `AdminPage` from the container. One made with `new AdminPage()` has no bell, mode
   or unread counts.
 - A page you added with `add_submenu_page('corex-settings', ...)` appears under **More**, unless you place it with the

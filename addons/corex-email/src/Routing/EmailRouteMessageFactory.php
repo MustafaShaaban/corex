@@ -62,7 +62,7 @@ final readonly class EmailRouteMessageFactory
 
     /**
      * The email a drawn template version is sent as: from the template's own sender where it
-     * names one and the revision was saved since spec 120, Settings → Mail's otherwise, with its
+     * names one and the revision was saved since spec 120, Settings → Email & forms's otherwise, with its
      * plain text as the text/plain part.
      *
      * @param list<string>                                                          $to

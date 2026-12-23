@@ -191,8 +191,24 @@ it('refuses to save the policy without "Manage settings", and records it under S
     expect(fn () => retentionController()->save())->toThrow(DomainException::class, 'refused 403');
 });
 
-it('applies the policy for the holder of "Run dangerous actions" (FR-004)', function () {
-    holdingOnly(CorexAbility::RUN_DANGEROUS_ACTIONS);
+it('refuses to apply the policy for someone who does not manage submissions, whatever inbox routing gave them (spec 133, FR-041)', function () {
+    holdingOnly(CorexAbility::RUN_DANGEROUS_ACTIONS, CorexAbility::MANAGE_SETTINGS);
+
+    expect(fn () => pruneRedirectQuery(['corex_retention_action' => 'archive']))->toThrow(DomainException::class, 'refused 403');
+});
+
+it('applies the policy for whoever manages submissions and holds "Run dangerous actions" (FR-004)', function () {
+    holdingOnly(CorexAbility::RUN_DANGEROUS_ACTIONS, CorexAbility::MANAGE_SUBMISSIONS);
 
     expect(pruneRedirectQuery(['corex_retention_action' => 'trash'])['corex_status'] ?? null)->toBe('retention-pruned');
 });
+
+it('returns to Settings when the form says so, and only by its fixed word (spec 133, FR-041)', function (string $return, array $screen) {
+    $query = pruneRedirectQuery(['corex_retention_action' => 'delete-everything', 'corex_return' => $return]);
+
+    expect($query)->toBe($screen + ['corex_status' => 'retention-invalid']);
+})->with([
+    'the Settings form' => ['settings', ['page' => 'corex-settings-config', 'section' => 'retention']],
+    'an address'        => ['https://example.org/', ['page' => 'corex-submissions']],
+    'another screen'    => ['corex-addons', ['page' => 'corex-submissions']],
+]);

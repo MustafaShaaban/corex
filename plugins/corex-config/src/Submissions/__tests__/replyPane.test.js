@@ -47,7 +47,7 @@ const submission = ( more = {} ) => ( {
 const REFUSED = {
 	mode: 'refuse',
 	code: 'live_off',
-	reason: 'Replies are not being delivered: live delivery is switched off in CoreX → Settings → Mail.',
+	reason: 'Replies are not being delivered: live delivery is switched off in CoreX → Settings → Email & forms.',
 };
 
 let container;

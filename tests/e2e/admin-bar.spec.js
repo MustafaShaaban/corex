@@ -97,10 +97,9 @@ test.describe( 'FR-021: the search', () => {
 		const errors = collectConsoleErrors( page );
 		await page.goto( OVERVIEW );
 		await search( page ).click();
-		await page.keyboard.type( 'admin appearance' );
+		await page.keyboard.type( 'appearance' );
 		const setting = results( page ).filter( {
-			hasText:
-				'Settings > General and appearance > CoreX admin appearance',
+			hasText: 'Settings > Brand & appearance > CoreX admin > Appearance',
 		} );
 		await expect( setting ).toBeVisible( { timeout: 20_000 } );
 		// Read before leaving: a browser reports the page transition of WordPress's admin that a slow
@@ -112,7 +111,7 @@ test.describe( 'FR-021: the search', () => {
 			/#corex-setting-brand_admin_appearance$/
 		);
 		await expect(
-			page.getByRole( 'combobox', { name: 'CoreX admin appearance' } )
+			page.getByRole( 'radiogroup', { name: 'Appearance' } )
 		).toBeInViewport( { timeout: 20_000 } );
 	} );
 

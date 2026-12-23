@@ -176,7 +176,7 @@ function DraftFields( { layouts, draft, errors, onChange } ) {
 			/>
 			<p className="corex-email-app__field-note is-wide">
 				{ __(
-					'Left empty, the email leaves from the sender in Settings → Mail. The variables a template uses are read from its subject and body.',
+					'Left empty, the email leaves from the sender in Settings → Email & forms. The variables a template uses are read from its subject and body.',
 					'corex'
 				) }
 			</p>

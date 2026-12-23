@@ -14,7 +14,7 @@ defined('ABSPATH') || exit;
  * Draws settings sections as form rows: a label, the control its type calls for, its help, and
  * the conditions that show it (spec 032, spec 039, spec 060 M6).
  *
- * The Settings pages draw one page's sections through {@see rows()} (spec 119). An option page
+ * The Settings pages draw one card's fields through {@see cardFields()} (spec 133). An option page
  * draws all of its sections through {@see render()}, as tabs with one save button.
  */
 final class SettingsForm
@@ -102,23 +102,97 @@ final class SettingsForm
             $locked     = ! $siteAdministrator && ! empty($field['site_admin']);
 
             $html .= sprintf(
-                '<tr id="' . self::ROW . '%1$s"%5$s><th><label for="%1$s">%2$s</label></th><td>%3$s%4$s%6$s</td></tr>',
+                '<tr id="' . self::ROW . '%1$s"%5$s><th>%2$s</th><td>%3$s%4$s%6$s</td></tr>',
                 esc_attr($name),
-                esc_html((string) $field['label']),
+                $this->label($name, $field, $fieldState),
                 $this->controls->control($key, $field, $fieldState, $readOnly || $locked),
                 $this->help($name, $field, $state),
-                $this->showForAttrs($field, $state),
-                $locked ? $this->siteAdministrationNote() : '',
+                $this->showForAttrs($field['show_for'] ?? null, $state),
+                $locked ? $this->siteAdministrationNote($name) : '',
             );
         }
 
         return $html . '</table>';
     }
 
-    /** Why a field is read-only for someone who cannot administer the site (spec 117, FR-008). */
-    private function siteAdministrationNote(): string
+    /**
+     * One card's fields (spec 133): each a label, its control, and the notes that describe it, which
+     * the control names. A card of read-outs only is a list of facts.
+     *
+     * @param array<string,array<string,mixed>>    $fields key => field, in the order they are drawn
+     * @param callable(string, string=):FieldState $state
+     */
+    public function cardFields(array $fields, callable $state, bool $readOnly, bool $siteAdministrator): string
     {
-        return '<p class="corex-field-help corex-settings__locked">'
+        $facts = '';
+        $html  = '';
+        foreach ($fields as $key => $field) {
+            $key  = (string) $key;
+            $name = SettingsControls::nameOf($key);
+            $type = (string) ($field['type'] ?? 'text');
+            if ($type === 'info') {
+                $facts .= sprintf(
+                    '<div id="%1$s"><dt>%2$s</dt><dd><bdi>%3$s</bdi></dd></div>',
+                    esc_attr(self::ROW . $name),
+                    esc_html((string) $field['label']),
+                    esc_html($state($key, $type)->shown),
+                );
+
+                continue;
+            }
+
+            $html .= $this->cardField($key, $name, $field, $state, $readOnly, ! $siteAdministrator && ! empty($field['site_admin']));
+        }
+
+        return ($html === '' ? '' : '<div class="corex-settings-fields">' . $html . '</div>')
+            . ($facts === '' ? '' : '<dl class="corex-settings-facts">' . $facts . '</dl>');
+    }
+
+    /** @param array<string,mixed> $field */
+    private function cardField(string $key, string $name, array $field, callable $state, bool $readOnly, bool $locked): string
+    {
+        $fieldState = $state($key, (string) ($field['type'] ?? 'text'));
+        $help       = $this->help($name, $field, $state);
+        $fieldState = $fieldState->describedBy(
+            $help === '' ? '' : $name . '-help',
+            $locked ? $name . '-site-admin' : '',
+            $fieldState->error === '' ? '' : $name . '-error',
+        );
+        $toggle  = ($field['type'] ?? '') === 'checkbox';
+        $label   = $this->label($name, $field, $fieldState);
+        $control = $this->controls->control($key, $field, $fieldState, $readOnly || $locked);
+
+        return sprintf(
+            '<div id="%1$s" class="corex-field%2$s%3$s"%4$s>%5$s%6$s%7$s</div>',
+            esc_attr(self::ROW . $name),
+            empty($field['half']) ? '' : ' corex-field--half',
+            $toggle ? ' corex-field--toggle' : '',
+            $this->condition($field['show_for'] ?? null, $state),
+            $toggle ? '<div class="corex-field__words">' . $label . $help . '</div>' . $control : $label . $control . $help,
+            $locked ? $this->siteAdministrationNote($name) : '',
+            $fieldState->error === '' ? '' : sprintf(
+                '<p class="corex-field-error" id="%1$s-error">%2$s%3$s</p>',
+                esc_attr($name),
+                SettingsNotice::icon('error'),
+                esc_html($fieldState->error),
+            ),
+        );
+    }
+
+    /** @param array<string,mixed> $field */
+    private function label(string $name, array $field, FieldState $state): string
+    {
+        return sprintf(
+            SettingsControls::takesLabel($field, $state) ? '<label for="%1$s">%2$s</label>' : '<span class="corex-field__label" id="%1$s-label">%2$s</span>',
+            esc_attr($name),
+            esc_html((string) $field['label']),
+        );
+    }
+
+    /** Why a field is read-only for someone who cannot administer the site (spec 117, FR-008). */
+    private function siteAdministrationNote(string $name): string
+    {
+        return '<p class="corex-field-help corex-settings__locked" id="' . esc_attr($name) . '-site-admin">'
             . esc_html__('Only a site administrator can change how the whole site delivers mail.', 'corex')
             . '</p>';
     }
@@ -156,24 +230,32 @@ final class SettingsForm
      * and the values that reveal it). The row is hidden server-side when the current value does not
      * match, and the page's script toggles it live as the controlling select changes.
      *
-     * @param array{show_for?:array{key:string,values:list<string>}} $field
+     * @param array{key:string,values:list<string>}|null $showFor
      */
-    private function showForAttrs(array $field, callable $state): string
+    public function condition(?array $showFor, callable $state): string
     {
-        if (! isset($field['show_for']['key'], $field['show_for']['values'])) {
+        if (! isset($showFor['key'], $showFor['values'])) {
             return '';
         }
 
-        $key     = (string) $field['show_for']['key'];
-        $values  = $field['show_for']['values'];
+        $key     = (string) $showFor['key'];
+        $values  = $showFor['values'];
         $current = $state($key, 'select')->shown;
 
         return sprintf(
-            ' class="corex-settings-row" data-corex-show-for="%s" data-corex-show-values="%s"%s',
+            ' data-corex-show-for="%s" data-corex-show-values="%s"%s',
             esc_attr($key),
             esc_attr(implode(' ', $values)),
             in_array($current, $values, true) ? '' : ' hidden',
         );
+    }
+
+    /** @param array{key:string,values:list<string>}|null $showFor */
+    private function showForAttrs(?array $showFor, callable $state): string
+    {
+        $condition = $this->condition($showFor, $state);
+
+        return $condition === '' ? '' : ' class="corex-settings-row"' . $condition;
     }
 
     /**
@@ -188,21 +270,23 @@ final class SettingsForm
             return '';
         }
 
-        $current = $state('captcha.driver', 'select')->shown;
-        $notices = [
-            'none'     => esc_html__('Captcha is disabled — no provider selected.', 'corex'),
-            'honeypot' => esc_html__('Honeypot adds a hidden spam-trap field that bots fill in — no provider keys are required.', 'corex'),
-        ];
+        return '<tr><td colspan="2">' . $this->driverNotices($state) . '</td></tr>';
+    }
 
+    /** What the captcha providers with no keys do, each shown while it is the one chosen. */
+    public function driverNotices(callable $state): string
+    {
         $out = '';
-        foreach ($notices as $driver => $message) {
-            $out .= sprintf(
-                '<tr class="corex-settings-row corex-driver-notice" data-corex-show-for="captcha.driver"'
-                . ' data-corex-show-values="%1$s"%2$s><td colspan="2">'
-                . '<p class="corex-driver-notice__msg">%3$s</p></td></tr>',
-                esc_attr($driver),
-                $driver === $current ? '' : ' hidden',
-                $message,
+        foreach ([
+            'none'     => [__('Captcha is off: no provider is chosen.', 'corex'), ''],
+            'honeypot' => [__('Honeypot adds a hidden field that only bots fill in.', 'corex'), __('It needs no keys.', 'corex')],
+        ] as $driver => $message) {
+            $out .= SettingsNotice::draw(
+                'info',
+                $message[0],
+                $message[1],
+                class: 'corex-driver-notice__msg',
+                attrs: $this->condition(['key' => 'captcha.driver', 'values' => [$driver]], $state),
             );
         }
 
@@ -218,7 +302,8 @@ final class SettingsForm
     private function help(string $name, array $field, callable $state): string
     {
         if (isset($field['help_variants'], $field['show_for']['key'])) {
-            return $this->helpVariants((string) $field['show_for']['key'], $field['help_variants'], $state);
+            return '<div id="' . esc_attr($name) . '-help">'
+                . $this->helpVariants((string) $field['show_for']['key'], $field['help_variants'], $state) . '</div>';
         }
 
         $text = $this->helpText($field);
@@ -259,15 +344,26 @@ final class SettingsForm
     {
         $text = isset($field['help']) ? esc_html($field['help']) : '';
 
-        if (isset($field['help_url']) && $field['help_url'] !== '') {
-            $linkText = esc_html($field['help_link'] ?? __('Reference', 'corex'));
-            $text    .= ' <a class="corex-field-help__link" href="' . esc_url($field['help_url'])
-                . '" target="_blank" rel="noopener noreferrer">' . $linkText
-                . ' <span aria-hidden="true">&#8599;</span><span class="screen-reader-text">'
-                . esc_html__('(opens in a new tab)', 'corex') . '</span></a>';
+        $link = $this->reference($field);
+
+        return $link === '' ? $text : $text . ' ' . $link;
+    }
+
+    /**
+     * The official page a field's help points to, in a new tab: where its key comes from.
+     *
+     * @param array{help_url?:string,help_link?:string} $field
+     */
+    public function reference(array $field): string
+    {
+        if (($field['help_url'] ?? '') === '') {
+            return '';
         }
 
-        return $text;
+        return '<a class="corex-field-help__link" href="' . esc_url($field['help_url'])
+            . '" target="_blank" rel="noopener noreferrer">' . esc_html($field['help_link'] ?? __('Reference', 'corex'))
+            . ' <span aria-hidden="true">&#8599;</span><span class="screen-reader-text">'
+            . esc_html__('(opens in a new tab)', 'corex') . '</span></a>';
     }
 
     private function sectionNotice(?SettingsSectionState $state): string
