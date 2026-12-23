@@ -22,6 +22,8 @@ const { test, expect } = require( '@playwright/test' );
 const { contrast, pinAppearance, seedSubmission } = require( './helpers' );
 
 const INBOX = '/wp-admin/admin.php?page=corex-submissions';
+const RETENTION =
+	'/wp-admin/admin.php?page=corex-settings-config&section=retention';
 const NOTIFICATIONS = '/wp-admin/admin.php?page=corex-notifications';
 
 /** WCAG 2.2 AA for non-text UI components (1.4.11). */
@@ -307,19 +309,21 @@ test.describe( 'Admin controls are visible and behave when clicked', () => {
 	for ( const [ label, selector, focusClass ] of [
 		[
 			'a wp-admin primary button',
-			'.corex-inbox-retention .button-primary',
+			'form .button-primary',
 			'button-primary',
 		],
 	] ) {
 		test( `clicking ${ label } leaves no ring behind`, async ( {
 			page,
 		} ) => {
-			await openPinned( page, INBOX, 'dark' );
+			// The retention form's own Save. It stood on the Inbox until spec 133, slice 5.
+			await openPinned( page, RETENTION, 'dark' );
 
-			const button = page.locator( selector ).first();
-			if ( ( await button.count() ) === 0 ) {
-				test.skip( true, `no ${ label } on this install` );
-			}
+			const button = page
+				.locator( '.corex-admin' )
+				.locator( selector )
+				.first();
+			await expect( button ).toBeVisible();
 
 			await button.scrollIntoViewIfNeeded();
 
@@ -540,24 +544,22 @@ test.describe( 'Admin controls are visible and behave when clicked', () => {
 	}
 
 	/**
-	 * The retention panel's eyebrow and title collided because a bare `<div>` never got the heading
-	 * class the inbox header uses. Asserted as a gap in pixels rather than by looking at it.
+	 * The retention panel's eyebrow and title once collided. Its cards stand in Settings now, with a
+	 * title over a line of what each holds. Asserted as a gap in pixels rather than by looking at it.
 	 */
 	test( 'the retention heading has room to breathe', async ( { page } ) => {
-		await openPinned( page, INBOX, 'dark' );
+		await openPinned( page, RETENTION, 'dark' );
 
-		const heading = page.locator(
-			'.corex-inbox-retention .corex-inbox__heading'
-		);
-		await expect( heading ).toBeVisible();
+		const card = page.locator( '.corex-settings-card' ).first();
+		await expect( card ).toBeVisible();
 
-		const gap = await heading.evaluate( ( element ) => {
-			const eyebrow = element
-				.querySelector( '.corex-inbox__eyebrow' )
-				.getBoundingClientRect();
+		const gap = await card.evaluate( ( element ) => {
 			const title = element.querySelector( 'h2' ).getBoundingClientRect();
+			const note = element
+				.querySelector( 'h2 + p' )
+				.getBoundingClientRect();
 
-			return title.top - eyebrow.bottom;
+			return note.top - title.bottom;
 		} );
 
 		expect( gap ).toBeGreaterThan( 0 );

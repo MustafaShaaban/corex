@@ -35,6 +35,13 @@ final class WpSubmissionFiles implements SubmissionFiles
         ];
     }
 
+    public function size(int $attachmentId): int
+    {
+        $path = get_attached_file($attachmentId);
+
+        return is_string($path) && is_file($path) ? (int) filesize($path) : 0;
+    }
+
     public function address(int $submissionId, string $field): string
     {
         return SubmissionFileDelivery::url($submissionId, $field);

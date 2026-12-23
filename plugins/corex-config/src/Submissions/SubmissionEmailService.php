@@ -328,6 +328,9 @@ final readonly class SubmissionEmailService
     /** @param array<string,mixed> $record */
     private function recipient(array $record): string
     {
+        if (($record['retention_state'] ?? '') === 'anonymized') {
+            throw new DomainException(__('This submission is already anonymized.', 'corex'), 409);
+        }
         $recipient = (string) ($record['submitter_email'] ?? '');
         if (filter_var($recipient, FILTER_VALIDATE_EMAIL) === false) {
             throw new DomainException('The submission does not contain a replyable email address.');

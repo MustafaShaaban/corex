@@ -282,23 +282,9 @@ final readonly class SubmissionExportTable
     private function owner(array $record): string
     {
         $type = (string) ($record['owner_type'] ?? 'none');
-        $key  = (string) ($record['owner_key'] ?? '');
+        $name = $this->owners->nameOf($type, (string) ($record['owner_key'] ?? ''));
 
-        if ($type === 'none' || $type === '') {
-            return __('Unassigned', 'corex');
-        }
-
-        $name = $this->owners->nameOf($type, $key);
-        if ($name !== '') {
-            return $name;
-        }
-
-        // Routed to whoever owns the form: there is no key, and no person to name.
-        if ($type === 'flow_owner') {
-            return __('The form’s owner', 'corex');
-        }
-
-        return $key === '' ? $type : sprintf('%s: %s', $type, $key);
+        return $name !== '' ? $name : SubmissionOwnerDirectory::unnamed($type);
     }
 
     private function yesNo(bool $value): string

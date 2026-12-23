@@ -46,6 +46,7 @@ final readonly class SubmissionsController
         $this->route('/submissions/(?P<id>\d+)', 'DELETE', 'destroy');
         $this->route('/submissions/(?P<id>\d+)/trash', 'POST', 'trash');
         $this->route('/submissions/(?P<id>\d+)/restore', 'POST', 'restore');
+        $this->route('/submissions/(?P<id>\d+)/anonymize', 'POST', 'anonymize');
         $this->route('/submissions/bulk/preview', 'POST', 'bulkPreview');
         $this->route('/submissions/bulk/apply', 'POST', 'bulkApply');
         $this->route('/submissions/exports', 'GET', 'exports');
@@ -59,7 +60,7 @@ final readonly class SubmissionsController
     public function index(WP_REST_Request $request): WP_REST_Response
     {
         return $this->gateway->read($request, fn (): Response => Response::ok(
-            $this->services->queries->query(get_current_user_id(), SubmissionInboxQuery::from($request->get_params())),
+            $this->services->inbox->page(get_current_user_id(), SubmissionInboxQuery::from($request->get_params())),
         ));
     }
 
@@ -74,6 +75,8 @@ final readonly class SubmissionsController
             if (isset($record['related_emails']['bindings'])) {
                 $record['related_emails']['bindings'] = $this->services->email->describe($record);
             }
+
+            $record['assignable'] = $this->services->inbox->ownersToGive(get_current_user_id());
 
             return Response::ok(['submission' => $record]);
         });
@@ -113,6 +116,24 @@ final readonly class SubmissionsController
             $this->services->trash->restore($this->scope(), [$id]);
 
             return Response::ok(['restored' => [$id]]);
+        });
+    }
+
+    /** Take the person out of one submission and leave the record of it (spec 133, FR-030). */
+    public function anonymize(WP_REST_Request $request): WP_REST_Response
+    {
+        return $this->gateway->mutate($request, ['expected_updated_at' => 'sanitize_text_field'], function (Request $safe) use ($request): Response {
+            $id = RouteParam::int($request);
+            $this->refuseTrashed($this->scope(), $id);
+            $run = $this->services->anonymizer->anonymizeOne($this->scope(), $id, (string) ($safe->input['expected_updated_at'] ?? ''));
+            if ($run->applied !== 1 && $run->leftForAFile === 0) {
+                throw new DomainException(__('The submission could not be anonymized. Try again.', 'corex'));
+            }
+            if ($run->applied !== 1) {
+                throw new DomainException(__('A file uploaded with this submission could not be removed, so the submission was not anonymized. The site’s host can remove the file.', 'corex'));
+            }
+
+            return Response::ok(['anonymized' => [$id]]);
         });
     }
 

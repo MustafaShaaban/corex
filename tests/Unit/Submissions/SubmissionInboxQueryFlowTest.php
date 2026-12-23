@@ -61,3 +61,11 @@ it('never lets a hostile flow value through as either an id or a slug', function
     expect($negative->flowId)->toBe(0)
         ->and($negative->formSlug)->toBe('');
 });
+
+it('US-INB-01: takes each owner the list offers, and the addresses of before', function (string $owner) {
+    expect(SubmissionInboxQuery::from(['owner' => $owner])->owner)->toBe($owner);
+})->with(['none', 'flow_owner', 'user:7', 'team:sales', 'role:editor', '']);
+
+it('US-INB-01: still refuses an owner that is neither', function (string $owner) {
+    SubmissionInboxQuery::from(['owner' => $owner]);
+})->with(['nobody', 'none:1', 'flow_owner:x', 'group:1'])->throws(InvalidArgumentException::class);

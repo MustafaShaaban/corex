@@ -37,8 +37,8 @@ function anonymizerBench(): object
     $reader = new class() implements SubmissionInboxReader {
         /** @var array<int,array<string,mixed>> */
         public array $records = [
-            10 => ['id' => 10, 'owner_type' => 'team', 'owner_key' => 'sales', 'submitter_email' => 'salma@example.com'],
-            11 => ['id' => 11, 'owner_type' => 'team', 'owner_key' => 'legal', 'submitter_email' => 'omar@example.com'],
+            10 => ['id' => 10, 'owner_type' => 'team', 'owner_key' => 'sales', 'submitter_email' => 'salma@example.com', 'updated_at' => 'v1'],
+            11 => ['id' => 11, 'owner_type' => 'team', 'owner_key' => 'legal', 'submitter_email' => 'omar@example.com', 'updated_at' => 'v1', 'retention_state' => 'anonymized'],
             12 => ['id' => 12, 'owner_type' => 'team', 'owner_key' => 'sales', 'submitter_email' => 'mona@example.com', 'trashed' => true],
         ];
 
@@ -201,3 +201,44 @@ it('FR-024d: records nothing for a run that had nothing to do', function (array 
     'nothing was due' => [[]],
     'what was due is not theirs to see' => [[11]],
 ]);
+
+it('spec 133 FR-030: anonymizes one submission for a person who may delete for good, and records it once', function () {
+    $bench = anonymizerBench();
+    $bench->trash->uploads = [10 => [501]];
+
+    $run = $bench->service->anonymizeOne(new SubmissionAccessScope(7, true, canDeletePermanently: true), 10, 'v1');
+
+    expect($run)->toEqual(new SubmissionRetentionRun(applied: 1))
+        ->and(array_column($bench->store->anonymized, 'id'))->toBe([10])
+        ->and($bench->trash->forgotten)->toBe([501])
+        ->and($bench->activity->events)->toHaveCount(1)
+        ->and($bench->activity->events[0]->actorId)->toBe(7);
+});
+
+it('spec 133 FR-030: refuses to anonymize one and touches nothing', function (SubmissionAccessScope $scope, int $id, string $version, string $why) {
+    $bench = anonymizerBench();
+    $bench->trash->uploads = [10 => [501], 11 => [502]];
+    Brain\Monkey\Functions\when('__')->returnArg();
+
+    expect(fn () => $bench->service->anonymizeOne($scope, $id, $version))->toThrow(DomainException::class, $why);
+
+    expect($bench->store->anonymized)->toBe([])
+        ->and($bench->trash->forgotten)->toBe([])
+        ->and($bench->activity->events)->toBe([]);
+})->with([
+    'a person who may not delete for good' => [new SubmissionAccessScope(7, true, canDeletePermanently: false), 10, 'v1', 'may not'],
+    'outside their scope' => [new SubmissionAccessScope(7, false, ['legal'], canDeletePermanently: true), 10, 'v1', 'not found'],
+    'changed since it was read' => [new SubmissionAccessScope(7, true, canDeletePermanently: true), 10, 'v0', 'changed'],
+    'already anonymized' => [new SubmissionAccessScope(7, true, canDeletePermanently: true), 11, 'v1', 'already'],
+]);
+
+it('spec 133 FR-030: leaves the submission whole when a file of it stays, and says so', function () {
+    $bench = anonymizerBench();
+    $bench->trash->uploads = [10 => [501]];
+    $bench->trash->unremovable = [501];
+
+    $run = $bench->service->anonymizeOne(new SubmissionAccessScope(7, true, canDeletePermanently: true), 10, 'v1');
+
+    expect($run)->toEqual(new SubmissionRetentionRun(leftForAFile: 1))
+        ->and($bench->store->anonymized)->toBe([]);
+});

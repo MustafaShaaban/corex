@@ -31,6 +31,14 @@ final class HeldUploads implements SubmissionFiles
         return $file === null ? null : ['id' => $attachmentId] + $file;
     }
 
+    /** Every file held here is this big. */
+    public const SIZE = 412_000;
+
+    public function size(int $attachmentId): int
+    {
+        return self::SIZE;
+    }
+
     public function address(int $submissionId, string $field): string
     {
         return sprintf('https://example.test/file?submission=%d&field=%s', $submissionId, $field);

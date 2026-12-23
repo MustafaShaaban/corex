@@ -83,6 +83,7 @@ it('describes each file for somebody reading the submission, with the address to
             'name' => 'salma-cv.pdf',
             'missing' => false,
             'url' => 'https://example.test/file?submission=41&field=cv',
+            'size' => Corex\Tests\Support\HeldUploads::SIZE,
         ],
         'years' => '7',
     ])
@@ -94,7 +95,7 @@ it('describes each file for somebody reading the submission, with the address to
 it('gives no address for a file whose record is there and whose file is not', function () {
     $described = fileAnswers()->describedIn(['id' => 41, 'values' => ['cv' => '230']], FILE_QUESTIONS);
 
-    expect($described['values']['cv'])->toBe(['id' => 230, 'name' => 'gone.pdf', 'missing' => true, 'url' => '']);
+    expect($described['values']['cv'])->toBe(['id' => 230, 'name' => 'gone.pdf', 'missing' => true, 'url' => '', 'size' => 0]);
 });
 
 it('names each file for a document that leaves the site, with no address in it', function () {

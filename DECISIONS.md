@@ -25486,6 +25486,46 @@ owner's delegation of routine choices. It draws nothing new.
 *Not chosen.* Loading the records in CoreX's own query: two ways to choose records, and the picker, offsets and inherited queries built
 again. Leaving a gallery's images to its own columns: an image would not be one slide.
 
+---
+
+## #835 -- Spec 133 slice 5: the Inbox, its list and one submission
+
+**Date:** 2026-12-23. **Spec:** 133, slice 5 (FR-030 to FR-041). #832 and #833 belong to other open work.
+
+- **The panel lies over the list, and its Previous and Next follow the list as filtered,** across pages. Moving on keeps
+  the reply being written as the person's draft, and closing puts focus on the row of the submission open last. The place
+  in the list is not shown once the list no longer holds the submission.
+- **"Checks and emails" says only what was recorded.** "Sent" is never "delivered": the mail path accepted it. A reason is
+  given where one was stored. Nothing is said of a check on an anonymized submission.
+- **Anonymize takes one submission through the service the retention run uses,** for whoever may delete for good, and only
+  as it was read (`expected_updated_at`). A file that cannot be removed leaves the submission whole, as a deletion does.
+- **It keeps** the form, the test mark, the status, the owner, the dates and a history of codes, dates and people. **It
+  removes** the name and address, answers, hidden fields, campaign data, consent, the spam record, notes, replies, drafts,
+  files and email records.
+- **People are named, never shown as a stored key.** The detail answer gained `actors` and `owner_names`, with
+  `form_version`, `retention` and each file's `url` and `size`. Nothing in it was renamed or removed.
+- **The foot says when a submission's period ends, not that it will then go.** The period is applied by a person.
+- **A list that cannot be read is an error, not an empty list.** The export and the Data screen answer the same way. The
+  admin's search leaves submissions out and keeps what the other sources found. Only a failure of the queries the read ran itself
+  counts, so another plugin's broken query does not close the Inbox. Owners' names that cannot be read are left out, and
+  the rows stay.
+- **Consent is said from what is stored.** A consent record is said as recorded. Without one, a consent question answered
+  yes reads as agreed, with its words and the date received; one answered no reads "Did not agree to", which is not a
+  warning. Nothing stored, nothing said: the record is written only for some fields, so its absence proves nothing.
+- **No spam record, no line.** "Checked by the site's own form" was a guess from an empty record.
+- **A submission can be given to everybody whose inbox can hold it:** who manages submissions, and who has an inbox of
+  what is assigned to them (spec 122). One list, up to 500 people by name, serves the panel and the bulk actions, and it
+  always holds the owner the submission has. A person with an assigned-only inbox sees flow submissions only, so one from
+  a form defined in code does not appear there.
+- **The export does not follow "Unread only", and its dialog says so.** Its route accepts what it did before.
+- **Status and Owner, the submission's number, "Mark unread" and Team notes stay** where the drawing left some of them out
+  (FR-031).
+- **Not built, because CoreX does not have it:** saved replies (spec 106 slice 6), and the time a draft was saved. The
+  version line gives the date the form's version was saved, because the date it was published is not kept.
+
+*Not chosen.* Reading the next submission's id from a route of its own: the list already holds the order, and a second
+answer could disagree with it.
+
 ## #836 -- Tabs take the room they will have before their script runs
 
 **Date:** 2026-12-23. **Spec:** 136, FR-034a. Closes gap G-077. The owner asked for it: before the script, only the tab that opens
