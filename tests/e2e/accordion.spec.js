@@ -1199,7 +1199,7 @@ test( 'FR-043: the place of a picture is kept while it loads, and a small file i
 	await context.close();
 } );
 
-test( 'FR-043, FR-061: with text at 200% on a phone the question goes under its picture, wide enough to read', async ( {
+test( 'FR-043, WCAG 1.4.4: with text at 200% on a phone the question goes under its picture, wide enough to read', async ( {
 	browser,
 	baseURL,
 } ) => {
