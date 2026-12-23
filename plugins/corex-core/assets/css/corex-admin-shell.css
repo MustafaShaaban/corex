@@ -1453,6 +1453,14 @@ body.corex-admin-screen .corex-admin__shell {
 	background: transparent;
 }
 
+/* In the Inbox's panel a link button stands beside links and reads as they
+   do. */
+.corex-admin .corex-pane .components-button.is-link {
+	font-family: var(--corex-admin-font-body);
+	font-size: var(--corex-admin-font-sm);
+	font-weight: 600;
+}
+
 .corex-admin .components-button.is-destructive,
 .corex-admin .components-button.is-link.is-destructive {
 	color: var(--corex-admin-error);
@@ -2802,10 +2810,43 @@ body.corex-admin-screen .corex-admin__shell {
 	}
 }
 
+/* Forced colours draw every tab's hidden line, so all would look current. The
+   others lose theirs, and the current one stands in the reader's own selection
+   colours. */
+@media (forced-colors: active) {
+
+	.corex-admin :is(
+		.corex-admin__tab, .corex-settings-tab, .corex-email-app__tabs button,
+		.corex-data-models__tabs button, .corex-notifications-screen__view,
+		.corex-flows-app__views button
+	) {
+		border-block-end-color: Canvas;
+	}
+
+	.corex-admin.corex-admin.corex-admin :is(
+		.corex-admin__tab, .corex-settings-tab, .corex-email-app__tabs button,
+		.corex-data-models__tabs button, .corex-notifications-screen__view,
+		.corex-flows-app__views button
+	).is-active {
+		color: HighlightText;
+		forced-color-adjust: none;
+		background: Highlight;
+		border-block-end-color: Highlight;
+	}
+
+	.corex-admin.corex-admin.corex-admin :is(
+		.corex-admin__tab, .corex-settings-tab, .corex-email-app__tabs button,
+		.corex-data-models__tabs button, .corex-notifications-screen__view,
+		.corex-flows-app__views button
+	).is-active:focus-visible {
+		outline-color: HighlightText;
+	}
+}
+
 /* A choice of two or three views of one thing, in a box. The current one has
    the drawn ground and a line round it: the ground alone is too close to the
    box's to say so (spec 133, FR-006). */
-.corex-admin :is(.corex-inbox__views, .corex-email-app__segmented) {
+.corex-admin .corex-email-app__segmented {
 	display: inline-flex;
 	padding: 0.1875rem; /* corex-token-allow: the drawn inset of the box */
 	background: var(--corex-admin-surface-raised);
@@ -2813,7 +2854,7 @@ body.corex-admin-screen .corex-admin__shell {
 	border-radius: var(--corex-admin-radius-md);
 }
 
-.corex-admin :is(.corex-inbox__view, .corex-email-app__segmented button) {
+.corex-admin .corex-email-app__segmented button {
 	min-block-size: 2rem;
 	padding: 0 var(--corex-admin-space-sm);
 	color: var(--corex-admin-text-muted);
@@ -2830,21 +2871,21 @@ body.corex-admin-screen .corex-admin__shell {
 
 @media (max-width: 782px) {
 
-	.corex-admin :is(.corex-inbox__view, .corex-email-app__segmented button) {
+	.corex-admin .corex-email-app__segmented button {
 		min-block-size: var(--corex-admin-touch-target);
 	}
 }
 
-.corex-admin :is(.corex-inbox__view, .corex-email-app__segmented button):is(:hover, .is-active, [aria-pressed="true"]) {
+.corex-admin .corex-email-app__segmented button:is(:hover, .is-active, [aria-pressed="true"]) {
 	color: var(--corex-admin-text);
 }
 
-.corex-admin :is(.corex-inbox__view, .corex-email-app__segmented button):is(.is-active, [aria-pressed="true"]) {
+.corex-admin .corex-email-app__segmented button:is(.is-active, [aria-pressed="true"]) {
 	background: var(--corex-admin-track);
 	box-shadow: inset 0 0 0 var(--corex-admin-border-width) var(--corex-admin-field-edge);
 }
 
-.corex-admin :is(.corex-inbox__view, .corex-email-app__segmented button):focus-visible {
+.corex-admin .corex-email-app__segmented button:focus-visible {
 	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
 	outline-offset: var(--corex-admin-focus-offset);
 }
@@ -3532,6 +3573,31 @@ body.corex-admin-screen .corex-admin__shell {
 	cursor: pointer;
 }
 
+/* On a phone every line of a dialog that can be pressed is as tall as a finger
+   needs, and all of it answers. */
+@media (max-width: 782px) { /* corex-token-allow: WordPress admin breakpoint */
+	.corex-admin .corex-dialog .components-button {
+		min-block-size: var(--corex-admin-touch-target);
+	}
+
+	/* Room around the first line, not centring: words that wrap keep their box
+	   beside the line they begin on. */
+	.corex-admin .corex-export .corex-export__check:not(.corex-export__notice) {
+		padding-block: max(0px, (var(--corex-admin-touch-target) - 1lh) / 2);
+	}
+
+	.corex-admin .corex-export .corex-export__column {
+		position: relative;
+		padding-block: max(0px, (var(--corex-admin-touch-target) - 1.5rem) / 2); /* corex-token-allow: the height of a chip's line */
+	}
+
+	.corex-admin .corex-export__column-name::after {
+		position: absolute;
+		inset: 0;
+		content: "";
+	}
+}
+
 .corex-admin .corex-export__column-head {
 	display: flex;
 	flex-wrap: wrap;
@@ -3682,6 +3748,14 @@ body.corex-admin-screen .corex-admin__shell {
 .corex-admin .corex-export__entry-actions .components-button.is-link,
 .corex-admin .corex-export__recent-more.components-button.is-link {
 	min-block-size: var(--corex-admin-space-lg);
+}
+
+/* On a phone the same links are as tall as every other control of a dialog. */
+@media (max-width: 782px) { /* corex-token-allow: WordPress admin breakpoint */
+	.corex-admin .corex-export__entry-actions .components-button.is-link,
+	.corex-admin .corex-export__recent-more.components-button.is-link {
+		min-block-size: var(--corex-admin-touch-target);
+	}
 }
 
 .corex-admin .corex-export__recent-more {
@@ -4405,13 +4479,19 @@ body.corex-admin-screen .corex-admin__shell {
 
 .corex-admin :is(
 	.corex-badge--success, .corex-badge.is-configured,
-	.corex-notification__severity.is-success, .corex-inbox__status.is-replied,
+	.corex-notification__severity.is-success,
 	.corex-inbox__status.is-closed, .corex-email-app__badge.is-sent,
 	.corex-email-app__badge.is-captured, .corex-flow-list__state.is-published,
 	.corex-data-models__access.is-allowed
 )::before {
 	-webkit-mask-image: url(../icons/state-done.svg);
 	mask-image: url(../icons/state-done.svg);
+}
+
+/* Answered and closed are both done: the sign says which. */
+.corex-admin .corex-inbox__status.is-replied::before {
+	-webkit-mask-image: url(../icons/state-replied.svg);
+	mask-image: url(../icons/state-replied.svg);
 }
 
 .corex-admin :is(

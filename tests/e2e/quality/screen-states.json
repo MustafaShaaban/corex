@@ -38,7 +38,7 @@
 		"corex-submissions": {
 			"title": "Submissions",
 			"panels": [
-				{ "name": "Inbox list", "empty": "No messages have arrived yet, with a link to the forms.", "loading": "Placeholder rows (spec 108).", "failed": "The inbox could not be loaded, with a retry.", "refused": "access-denied page" },
+				{ "name": "Inbox list", "empty": "'No submissions yet', and that what people send through the forms is listed here. 'No matching submissions' with a way to clear the filters, and 'Nothing in the trash'.", "loading": "Placeholder rows (spec 108).", "failed": "The inbox could not be loaded, with a retry.", "refused": "access-denied page" },
 				{ "name": "Submission drawer", "empty": "Not shown without a submission.", "loading": "Placeholder lines in the drawer.", "failed": "The submission could not be opened, with a retry.", "refused": "access-denied page" }
 			]
 		},

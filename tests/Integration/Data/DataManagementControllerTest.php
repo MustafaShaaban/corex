@@ -41,6 +41,16 @@ it('provides the consolidated Data management REST boundary', function () {
         ->and(class_exists(Corex\Config\Data\DataRestGateway::class))->toBeTrue();
 });
 
+it('answers submissions that could not be read as the inbox does', function () {
+    $answer = Boot::app()->container()->make(Corex\Config\Data\DataRestGateway::class)->read(
+        dataManagementRequest('GET', '/corex/v1/data'),
+        static fn () => throw new Corex\Config\Submissions\SubmissionsNotRead('CoreX could not read the submissions.'),
+    );
+
+    expect($answer->get_status())->toBe(500)
+        ->and(wp_json_encode($answer->get_data()))->toContain('The submissions could not be read. Try again in a moment.');
+});
+
 function dataManagementRequest(string $method, string $route, array $payload = []): WP_REST_Request
 {
     $request = new WP_REST_Request($method, $route);

@@ -308,9 +308,9 @@ test( 'sends a reply on a site that keeps its email, says what happened, and lis
 	await expect( said ).toContainText(
 		`Reply kept on this site, not delivered to ${ EMAIL }.`
 	);
-	await expect( pane.getByRole( 'status' ) ).toContainText(
-		'Reply kept on this site, not delivered'
-	);
+	await expect(
+		pane.locator( '.corex-pane__card' ).getByRole( 'status' )
+	).toContainText( 'Reply kept on this site, not delivered' );
 	await expect( pane.getByLabel( 'Subject' ) ).toBeFocused();
 	await expect( pane ).not.toContainText( 'Reply processed by Email Studio' );
 	// The reply that went is now the email the next one answers: the box starts from it.
@@ -384,7 +384,6 @@ test( 'sends a reply on a site that keeps its email, says what happened, and lis
 	await expect( again.locator( '.corex-pane__reply' ) ).toContainText(
 		'Re: your message'
 	);
-	await again.locator( 'summary', { hasText: 'History' } ).click();
 	await expect( again ).toContainText(
 		'Reply kept on this site, not delivered'
 	);
@@ -930,7 +929,9 @@ test( 'keeps a reply that was begun as a draft, gives it back on another visit, 
 		await draftLine().scrollIntoViewIfNeeded();
 		const measured = await draftLine().evaluate( ( line ) => {
 			const box = ( element ) => element.getBoundingClientRect();
-			const actions = line.previousElementSibling;
+			// It stands in the row of buttons, after them, and wraps under them when it must.
+			const actions = line.parentElement;
+			const beside = line.previousElementSibling;
 			const said = line.querySelector( 'span' );
 			const button = line.querySelector( 'button' );
 			const colour = ( element ) =>
@@ -954,7 +955,11 @@ test( 'keeps a reply that was begun as a draft, gives it back on another visit, 
 				within:
 					box( line ).left >= box( actions ).left - 1 &&
 					box( line ).right <= box( actions ).right + 1,
-				below: box( line ).top - box( actions ).bottom,
+				apart: Math.max(
+					box( line ).left - box( beside ).right,
+					box( beside ).left - box( line ).right,
+					box( line ).top - box( beside ).bottom
+				),
 				oneLine:
 					Math.abs( box( said ).bottom - box( button ).bottom ) < 6,
 				buttonHeight: box( button ).height,
@@ -970,8 +975,8 @@ test( 'keeps a reply that was begun as a draft, gives it back on another visit, 
 			true
 		);
 		expect(
-			measured.below,
-			`${ where }: clear of the buttons above it`
+			measured.apart,
+			`${ where }: clear of the buttons before it`
 		).toBeGreaterThanOrEqual( 8 );
 		expect(
 			measured.oneLine,
@@ -1384,7 +1389,7 @@ test( 'sends a reply that did not go again, from where it is listed, and adds th
 	await expect( listed ).not.toContainText( 'Tried 2 times' );
 
 	// Where it stands, before it is pressed: in the reply's own card, apart from its words,
-	// at the end of its row, tall enough to press.
+	// at the start of its row, tall enough to press.
 	for ( const [ theme, direction ] of APPEARANCES ) {
 		await pinAppearance( page, theme, direction );
 		await button.scrollIntoViewIfNeeded();
@@ -1396,18 +1401,18 @@ test( 'sends a reply that did not go again, from where it is listed, and adds th
 			const inside = window.getComputedStyle( card );
 			const rtl = window.getComputedStyle( card ).direction === 'rtl';
 			const edge = rtl
-				? box( pressed ).left -
-					box( card ).left -
-					parseFloat( inside.paddingLeft ) -
-					parseFloat( inside.borderLeftWidth )
-				: box( card ).right -
+				? box( card ).right -
 					parseFloat( inside.paddingRight ) -
 					parseFloat( inside.borderRightWidth ) -
-					box( pressed ).right;
+					box( pressed ).right
+				: box( pressed ).left -
+					box( card ).left -
+					parseFloat( inside.paddingLeft ) -
+					parseFloat( inside.borderLeftWidth );
 
 			return {
 				above: Math.round( box( pressed ).top - box( before ).bottom ),
-				fromTheEnd: Math.round( edge ),
+				fromTheStart: Math.round( edge ),
 				height: Math.round( box( pressed ).height ),
 				below: Math.round(
 					box( card ).bottom -
@@ -1426,9 +1431,10 @@ test( 'sends a reply that did not go again, from where it is listed, and adds th
 			measured.above,
 			`${ where }: apart from the reply's words`
 		).toBeGreaterThanOrEqual( 8 );
-		expect( measured.fromTheEnd, `${ where }: at the end of its row` ).toBe(
-			0
-		);
+		expect(
+			measured.fromTheStart,
+			`${ where }: at the start of its row, as the box's own buttons are`
+		).toBe( 0 );
 		expect( measured.below, `${ where }: on the card's own padding` ).toBe(
 			0
 		);
@@ -1446,9 +1452,9 @@ test( 'sends a reply that did not go again, from where it is listed, and adds th
 	await button.focus();
 	await page.keyboard.press( 'Enter' );
 
-	await expect( later.getByRole( 'status' ) ).toContainText(
-		`Reply kept on this site, not delivered to ${ EMAIL }.`
-	);
+	await expect(
+		later.locator( '.corex-pane__card' ).getByRole( 'status' )
+	).toContainText( `Reply kept on this site, not delivered to ${ EMAIL }.` );
 	// One reply still, tried twice, and nothing left to send again.
 	await expect( listed ).toHaveCount( 1 );
 	await expect( listed ).toContainText( 'Kept, not delivered' );
@@ -1463,7 +1469,6 @@ test( 'sends a reply that did not go again, from where it is listed, and adds th
 	expect( kept.subject ).toBe( 'Re: your kitchen' );
 	expect( kept.html_body ).toContain( 'We can come on Tuesday.' );
 
-	await later.locator( 'summary', { hasText: 'History' } ).click();
 	await expect( later ).toContainText( 'Reply could not be sent' );
 
 	expect( errors ).toEqual( [] );

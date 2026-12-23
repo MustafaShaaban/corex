@@ -6,6 +6,7 @@ namespace Corex\Config\Data;
 defined('ABSPATH') || exit;
 
 use Corex\Access\CorexAbility;
+use Corex\Config\Submissions\SubmissionsNotRead;
 use Corex\Http\Middleware\Middleware;
 use Corex\Http\Middleware\MiddlewareResolver;
 use Corex\Http\Middleware\Pipeline;
@@ -80,6 +81,8 @@ final readonly class DataRestGateway
             return Response::reject($exception->getMessage(), $status);
         } catch (InvalidArgumentException $exception) {
             return Response::reject($exception->getMessage(), 422);
+        } catch (SubmissionsNotRead) {
+            return Response::reject(__('The submissions could not be read. Try again in a moment.', 'corex'), 500);
         }
     }
 

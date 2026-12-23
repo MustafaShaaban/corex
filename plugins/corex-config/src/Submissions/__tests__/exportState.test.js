@@ -60,7 +60,7 @@ describe( 'the filters in force, in words', () => {
 			[
 				'Form: Lead form',
 				'Status: New',
-				'Owner: team:sales',
+				'Owner: Chosen owner',
 				'Search: “salma”',
 			],
 		],
@@ -68,6 +68,15 @@ describe( 'the filters in force, in words', () => {
 		expect(
 			describeFilters( filters, FLOWS, STATUSES, asWritten )
 		).toEqual( expected );
+	} );
+
+	it( 'name an owner as the inbox does, and never by a code when it is nobody the inbox lists (US-INB-01)', () => {
+		const owners = [ { value: 'user:5', label: 'Salma' } ];
+		const said = ( owner ) =>
+			describeFilters( { owner }, FLOWS, STATUSES, asWritten, owners );
+
+		expect( said( 'user:5' ) ).toEqual( [ 'Owner: Salma' ] );
+		expect( said( 'team:gone' ) ).toEqual( [ 'Owner: Chosen owner' ] );
 	} );
 } );
 
@@ -93,6 +102,23 @@ describe( 'the three scopes', () => {
 			[ 'accessible', 380, false ],
 		] );
 		expect( options[ 1 ].detail ).toBe( 'Form: Lead form · Status: New' );
+	} );
+
+	it( 'says that a file does not follow "Unread only", with a filter on or none (FR-037)', () => {
+		const detail = ( filters ) =>
+			scopeOptions( {
+				counts,
+				selectedCount: 0,
+				filters,
+				unread: true,
+			} )[ 1 ].detail;
+
+		expect( detail( [ 'Status: New' ] ) ).toBe(
+			'Status: New. “Unread only” is not followed: the ones already read are in the file too.'
+		);
+		expect( detail( [] ) ).toBe(
+			'“Unread only” is not followed: the ones already read are in the file too.'
+		);
 	} );
 
 	it( 'cannot offer a selection when no row is ticked, and says what to do', () => {

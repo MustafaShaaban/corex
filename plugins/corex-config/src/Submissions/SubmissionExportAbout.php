@@ -83,7 +83,7 @@ final readonly class SubmissionExportAbout
         $parts = array_filter([
             $this->form((string) ($query['flow'] ?? ''), $forms),
             $this->labelled(__('Status', 'corex'), SubmissionExportTable::statusName((string) ($query['status'] ?? ''))),
-            $this->labelled(__('Owner', 'corex'), (string) ($query['owner'] ?? '')),
+            $this->labelled(__('Owner', 'corex'), $this->owner((string) ($query['owner'] ?? ''))),
             $this->dates((string) ($query['date_from'] ?? ''), (string) ($query['date_to'] ?? '')),
             $this->labelled(__('Search', 'corex'), (string) ($query['search'] ?? '')),
         ]);
@@ -106,6 +106,19 @@ final readonly class SubmissionExportAbout
         }
 
         return $this->labelled(__('Form', 'corex'), count($forms) === 1 ? (string) reset($forms) : $filter);
+    }
+
+    /** The owner an export was filtered to, by name: the filter holds a type and a key (`team:sales`). */
+    private function owner(string $filter): string
+    {
+        if ($filter === '') {
+            return '';
+        }
+
+        [$type, $key] = explode(':', $filter, 2) + [1 => ''];
+        $name = $this->names->nameOf($type, $key);
+
+        return $name !== '' ? $name : SubmissionOwnerDirectory::unnamed($type);
     }
 
     private function labelled(string $label, string $value): string

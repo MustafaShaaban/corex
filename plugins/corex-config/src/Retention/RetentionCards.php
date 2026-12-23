@@ -43,19 +43,40 @@ final class RetentionCards
     /** The form the controls of "Apply it now" belong to; the page prints it after its own. */
     public function form(bool $viewOnly): string
     {
-        if (! $this->offered($viewOnly)) {
+        return $this->offered($viewOnly)
+            ? $this->applyForm(sprintf(
+                '<input type="hidden" name="%1$s" value="%2$s" />',
+                esc_attr(RetentionController::RETURN_FIELD),
+                esc_attr(RetentionController::RETURN_TO_SETTINGS),
+            ))
+            : '';
+    }
+
+    /**
+     * "Apply it now" on the Inbox itself, with its form: only while something is due, as the
+     * Settings page has it (FR-041). The run comes back to the Inbox, which says what it did.
+     */
+    public function onInbox(): string
+    {
+        if (! $this->offered(false)) {
             return '';
         }
+        $due = $this->retention->preview();
 
+        return $this->anyDue($due)
+            ? $this->card('apply', __('Apply it now', 'corex'), $this->whenItChanges(), $this->toApply($due)) . $this->applyForm()
+            : '';
+    }
+
+    private function applyForm(string $fields = ''): string
+    {
         return sprintf(
-            '<form id="%1$s" method="post" action="%2$s">%3$s<input type="hidden" name="action" value="%4$s" />'
-            . '<input type="hidden" name="%5$s" value="%6$s" /></form>',
+            '<form id="%1$s" method="post" action="%2$s">%3$s<input type="hidden" name="action" value="%4$s" />%5$s</form>',
             esc_attr(self::FORM),
             esc_url(admin_url('admin-post.php')),
             wp_nonce_field(RetentionController::PRUNE_ACTION, RetentionController::NONCE, false, false),
             esc_attr(RetentionController::PRUNE_ACTION),
-            esc_attr(RetentionController::RETURN_FIELD),
-            esc_attr(RetentionController::RETURN_TO_SETTINGS),
+            $fields,
         );
     }
 
@@ -71,24 +92,43 @@ final class RetentionCards
     private function applyCard(): string
     {
         $due  = $this->retention->preview();
-        // Those marked as a test count only when the person asks for them.
-        $any  = $due['willPrune'] || $this->retention->preview(true)['willPrune'];
         $body = match (true) {
-            ! $due['enabled'] => SettingsNotice::draw('info', __('Retention is off; submissions are kept indefinitely.', 'corex')),
-            ! $any            => $this->sentence(
+            ! $due['enabled']     => SettingsNotice::draw('info', __('Retention is off; submissions are kept indefinitely.', 'corex')),
+            ! $this->anyDue($due) => $this->sentence(
                 /* translators: %d: how many days a submission is kept. */
                 sprintf(_n('No submission is past its %d day today.', 'No submission is past its %d days today.', $due['days'], 'corex'), $due['days']),
                 __('When some are, you choose here: archive, move to trash, or anonymize personal data.', 'corex'),
             ),
-            default           => $this->sentence($this->standing($due['count'], $due['days']), $this->scopeNote()) . $this->controls(),
+            default               => $this->toApply($due),
         };
 
         return $this->card(
             'apply',
             __('Apply it now', 'corex'),
-            __('Submissions past their period change only when you apply it.', 'corex'),
+            $this->whenItChanges(),
             $this->outcome->notice() . $body,
         );
+    }
+
+    /**
+     * Those marked as a test count only when the person asks for them.
+     *
+     * @param array{willPrune:bool,...} $due
+     */
+    private function anyDue(array $due): bool
+    {
+        return $due['willPrune'] || $this->retention->preview(true)['willPrune'];
+    }
+
+    /** @param array{count:int,days:int,...} $due */
+    private function toApply(array $due): string
+    {
+        return $this->sentence($this->standing($due['count'], $due['days']), $this->scopeNote()) . $this->controls();
+    }
+
+    private function whenItChanges(): string
+    {
+        return __('Submissions past their period change only when you apply it.', 'corex');
     }
 
     /**

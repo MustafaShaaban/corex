@@ -1623,15 +1623,6 @@
 		},
 		{
 			"check": "phone",
-			"rule": "table-wider-than-screen",
-			"screen": "corex-submissions",
-			"signature": "table.corex-inbox__table",
-			"since": "2026-10-22",
-			"story": "US-NFR-04",
-			"note": "903px wide at 375px"
-		},
-		{
-			"check": "phone",
 			"rule": "touch-target-under-44",
 			"screen": "template:front-page",
 			"signature": "button[type=submit].corex-form__submit",
@@ -1782,15 +1773,6 @@
 			"since": "2026-10-22",
 			"story": "US-NFR-05",
 			"note": "shows \"corex_quality_failure\" when /corex/v1/submissions fails"
-		},
-		{
-			"check": "states",
-			"rule": "empty-not-said",
-			"screen": "corex-submissions",
-			"signature": "/corex/v1/submissions",
-			"since": "2026-10-22",
-			"story": "US-NFR-05",
-			"note": "nothing says there is nothing when /corex/v1/submissions answers empty lists"
 		},
 		{
 			"check": "words",
@@ -2079,24 +2061,6 @@
 			"since": "2026-10-22",
 			"story": "US-NFR-06",
 			"note": "\"production\" in p[role=status].corex-field-info"
-		},
-		{
-			"check": "words",
-			"rule": "not-translated",
-			"screen": "corex-submissions",
-			"signature": "contact",
-			"since": "2026-10-22",
-			"story": "US-NFR-06",
-			"note": "\"contact\" in table.corex-inbox__table > tbody > tr > td"
-		},
-		{
-			"check": "words",
-			"rule": "not-translated",
-			"screen": "corex-submissions",
-			"signature": "Fixture #",
-			"since": "2026-10-22",
-			"story": "US-NFR-06",
-			"note": "\"Fixture 3\" in button[type=button].corex-inbox__row-button > strong"
 		},
 		{
 			"check": "words",

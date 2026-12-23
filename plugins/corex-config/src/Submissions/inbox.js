@@ -5,17 +5,6 @@ import { withQuery } from '../admin/restAddress.js';
 export const VIEW_INBOX = 'inbox';
 export const VIEW_TRASH = 'trash';
 
-/** The status filters the server accepts: `open` is new or in progress (spec 118). */
-const FILTER_STATUSES = [
-	'open',
-	'new',
-	'in_progress',
-	'replied',
-	'closed',
-	'spam',
-	'archived',
-];
-
 export const initialInboxState = {
 	status: 'idle',
 	// Whether the view shown has been answered at all. Until it has, nothing is known of it:
@@ -29,7 +18,12 @@ export const initialInboxState = {
 	page: 1,
 	perPage: 25,
 	selectedIds: [],
+	// Why the list could not be read: said until it is read again.
 	error: '',
+	// Why the last action did not happen. The list is what it was.
+	refused: '',
+	// How many times the list has been answered, read or not: a new number is a new answer.
+	answers: 0,
 	message: '',
 	// The submissions the last action moved to the trash: what "Undo" puts back.
 	undo: [],
@@ -37,6 +31,11 @@ export const initialInboxState = {
 	mayDelete: false,
 	// How many days the trash keeps a submission; 0 for until somebody deletes it.
 	trashDays: 0,
+	// The line of counts under the title, and how many are unread; null where it could not be counted.
+	counts: { line: '', unread: null },
+	// Whom the list can be filtered by, and whom a submission can be given to: codes with names.
+	owners: [],
+	assignable: [],
 	drawer: {
 		open: false,
 		id: 0,
@@ -54,6 +53,7 @@ export function inboxReducer( state, action ) {
 				status: 'loading',
 				asked: Boolean( action.asked ),
 				error: '',
+				refused: '',
 				message: '',
 				undo: [],
 			};
@@ -64,6 +64,7 @@ export function inboxReducer( state, action ) {
 				...state,
 				...page,
 				status: 'ready',
+				answers: state.answers + 1,
 				hasPage: true,
 				selectedIds: state.selectedIds.filter( ( id ) =>
 					visible.has( id )
@@ -72,7 +73,14 @@ export function inboxReducer( state, action ) {
 			};
 		}
 		case 'failed':
-			return { ...state, status: 'error', error: action.message || '' };
+			return {
+				...state,
+				status: 'error',
+				answers: state.answers + 1,
+				error: action.message || '',
+			};
+		case 'refused':
+			return { ...state, refused: action.message || '' };
 		case 'selectionChanged':
 			return { ...state, selectedIds: action.ids };
 		case 'message':
@@ -80,11 +88,12 @@ export function inboxReducer( state, action ) {
 				...state,
 				message: action.message || '',
 				undo: Array.isArray( action.undo ) ? action.undo : [],
-				error: '',
 			};
 		case 'detailLoading':
 			return {
 				...state,
+				// Why something was refused on the one before is not about this one.
+				refused: '',
 				drawer: {
 					open: true,
 					id: action.id,
@@ -93,7 +102,15 @@ export function inboxReducer( state, action ) {
 					error: '',
 				},
 			};
+		// Two submissions can be on their way when somebody moves on quickly: only the one asked
+		// for last is shown, and none once the panel is closed.
 		case 'detailLoaded':
+			if (
+				! state.drawer.open ||
+				Number( action.record.id ) !== Number( state.drawer.id )
+			) {
+				return state;
+			}
 			return {
 				...state,
 				drawer: {
@@ -104,11 +121,16 @@ export function inboxReducer( state, action ) {
 				},
 			};
 		case 'detailFailed':
+			if ( Number( action.id ) !== Number( state.drawer.id ) ) {
+				return state;
+			}
 			return {
 				...state,
 				drawer: {
 					...state.drawer,
 					status: 'error',
+					// What was removed for good is not shown again for want of a new answer.
+					record: action.gone ? null : state.drawer.record,
 					error: action.message || '',
 				},
 			};
@@ -151,46 +173,46 @@ export function listStatus( state ) {
 }
 
 /**
- * The filters the inbox should open with, read from the address it was opened at.
+ * Which of the submissions found a page shows: its first and its last, counted from one.
  *
- * Forms & Flows links to "the submissions for this form", and a link that lands on an unfiltered
- * inbox is a control that does nothing. `corex_form` carries either a numeric flow id or
- * `slug:<slug>` for a form registered in code — the same two shapes the form filter itself sends,
- * so a deep link and a picked filter cannot mean different things.
- *
- * @param {string} url The current address.
- * @return {Object} Filter overrides to merge into the initial state.
+ * @param {{total:number}}                state   How many there are.
+ * @param {{page:number, perPage:number}} filters The page shown.
+ * @return {{first:number,last:number}} The two places.
  */
-export function inboxFiltersFromUrl( url ) {
-	let params;
-	try {
-		params = new URL( String( url ), 'http://localhost' ).searchParams;
-	} catch {
-		return {};
-	}
+export function shownOf( { total }, { page, perPage } ) {
+	const first = ( page - 1 ) * perPage + 1;
+	const last = Math.min( total, first + perPage - 1 );
 
-	const filters = {};
-	const form = params.get( 'corex_form' ) || '';
-	if ( /^(\d+|slug:[a-z0-9_-]+)$/i.test( form ) ) {
-		filters.flow = form;
-	}
+	return { first: Math.min( first, last ), last };
+}
 
-	// The Overview's forms card links here with the filter its number counted (spec 118): open
-	// work, open work owned by the viewer, and open work nobody has read. Anything else is ignored
-	// rather than sent on to be refused.
-	const status = params.get( 'status' ) || '';
-	if ( FILTER_STATUSES.includes( status ) ) {
-		filters.status = status;
+/**
+ * What a changed filter or another page found, for somebody who cannot see the list change.
+ *
+ * @param {{total:number}}                state   How many there are.
+ * @param {{page:number, perPage:number}} filters The page shown.
+ * @return {string} One sentence.
+ */
+export function foundWords( state, filters ) {
+	const { total } = state;
+	if ( total === 0 ) {
+		return __( 'No submissions found.', 'corex' );
 	}
-	const owner = params.get( 'owner' ) || '';
-	if ( /^(user|team|role):[a-z0-9_-]+$/.test( owner ) ) {
-		filters.owner = owner;
-	}
-	if ( params.get( 'unread' ) === '1' ) {
-		filters.unread = true;
-	}
+	const { first, last } = shownOf( state, filters );
+	const found = sprintf(
+		/* translators: %d: how many submissions were found. */
+		_n( '%d submission found.', '%d submissions found.', total, 'corex' ),
+		total
+	);
 
-	return filters;
+	return total === 1
+		? found
+		: `${ found } ${ sprintf(
+				/* translators: 1: the place of the first submission shown. 2: of the last. */
+				__( 'Showing %1$d to %2$d.', 'corex' ),
+				first,
+				last
+			) }`;
 }
 
 /**
@@ -270,6 +292,8 @@ export function normalizeInboxPage( payload = {} ) {
 					status: item.status || 'new',
 					owner_type: item.owner_type || 'none',
 					owner_key: item.owner_key || '',
+					owner_name: item.owner_name || '',
+					message: item.message || '',
 				} ) )
 		: [];
 
@@ -278,6 +302,16 @@ export function normalizeInboxPage( payload = {} ) {
 		total: Math.max( 0, Number( payload.total ) || 0 ),
 		mayDelete: Boolean( payload.can_delete_permanently ),
 		trashDays: Math.max( 0, Number( payload.trash_days ) || 0 ),
+		counts: {
+			line: payload.counts?.line || '',
+			unread: Number.isInteger( payload.counts?.unread )
+				? payload.counts.unread
+				: null,
+		},
+		owners: Array.isArray( payload.owners ) ? payload.owners : [],
+		assignable: Array.isArray( payload.assignable )
+			? payload.assignable
+			: [],
 		page: Math.max( 1, Number( payload.page ) || 1 ),
 		perPage: Math.max( 1, Number( payload.per_page ) || 25 ),
 	};
@@ -342,6 +376,36 @@ export function bulkActionsFor( view, mayDelete = false ) {
 		{ value: 'archive', label: __( 'Archive', 'corex' ) },
 		{ value: 'trash', label: __( 'Move to trash', 'corex' ) },
 	];
+}
+
+/**
+ * The owner a choice in the list stands for, as the server takes one.
+ *
+ * @param {string} choice `user:5`, `team:sales`, `role:editor` or `none`.
+ * @return {{owner_type:string,owner_key:string}} The two halves.
+ */
+export function ownerOf( choice ) {
+	const [ type, ...key ] = choice.split( ':' );
+
+	return { owner_type: type, owner_key: key.join( ':' ) };
+}
+
+/**
+ * The page to go to when the one shown has nothing on it, as after its last rows were moved away.
+ *
+ * @param {Object} state The inbox's state.
+ * @param {number} page  The page asked for.
+ * @return {number} The last page there is, or the same page when it is right.
+ */
+export function pageInReach( state, page ) {
+	if ( state.status !== 'ready' || state.items.length > 0 ) {
+		return page;
+	}
+
+	return Math.min(
+		page,
+		Math.max( 1, Math.ceil( state.total / state.perPage ) )
+	);
 }
 
 /**
@@ -418,34 +482,43 @@ export function trashNotice( action, count ) {
 }
 
 /**
- * How many submissions a view holds, in words, under the inbox's title.
+ * What a person is told before a submission is anonymized: what goes, what stays, that it cannot
+ * be undone, and where a copy may still be (spec 133, FR-030).
  *
- * @param {string} view  `inbox` or `trash`.
- * @param {number} total How many the person may see there.
- * @return {string} The line.
+ * @return {{title:string,body:string,removes:string[],keeps:string[],exports:string,acknowledge:string,confirm:string}} The dialog's words.
  */
-export function viewCount( view, total ) {
-	return view === VIEW_TRASH
-		? sprintf(
-				/* translators: %d: number of submissions in the trash. */
-				_n(
-					'%d submission in the trash',
-					'%d submissions in the trash',
-					total,
-					'corex'
-				),
-				total
-			)
-		: sprintf(
-				/* translators: %d: number of submissions this user may see. */
-				_n(
-					'%d accessible submission',
-					'%d accessible submissions',
-					total,
-					'corex'
-				),
-				total
-			);
+export function anonymizeConfirmation() {
+	return {
+		title: __( 'Anonymize this submission', 'corex' ),
+		body: __(
+			'Who sent it and what they said are removed for good. This cannot be undone.',
+			'corex'
+		),
+		removes: [
+			__( 'The sender’s name and address', 'corex' ),
+			__(
+				'The answers, with any hidden fields, campaign data, consent record and spam check',
+				'corex'
+			),
+			__( 'Files that were uploaded with it', 'corex' ),
+			__( 'Team notes, replies and drafts', 'corex' ),
+			__(
+				'The records and captured copies of emails sent about it',
+				'corex'
+			),
+		],
+		keeps: [
+			__( 'The form it came from and when it was sent', 'corex' ),
+			__( 'Its status and its owner', 'corex' ),
+			__( 'What was done with it, when and by whom', 'corex' ),
+		],
+		exports: __(
+			'Export files made earlier may still hold what is removed here. Each is kept 30 days from the day it was made, and can be deleted sooner under Export, Recent exports.',
+			'corex'
+		),
+		acknowledge: __( 'I understand this cannot be undone', 'corex' ),
+		confirm: __( 'Anonymize', 'corex' ),
+	};
 }
 
 /**

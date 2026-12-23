@@ -113,7 +113,6 @@ it('takes the outline off nothing that shows no ring of its own (FR-004)', funct
         'plugins/corex-core/assets/css/corex-admin-shell.css: .corex-admin .corex-richtext__text:focus, .corex-admin .corex-richtext__text:focus-visible',
         // The whole row has the ring (:has).
         'plugins/corex-config/assets/submissions-admin.css: .corex-admin .corex-inbox__row-button:focus-visible',
-        'plugins/corex-config/assets/submissions-admin.scss: .corex-admin .corex-inbox__row-button:focus-visible',
         // A heading a script moves the reader to: it is not in the tab order.
         'plugins/corex-config/assets/releases.css: .corex-admin .corex-releases__heading:focus',
     ];
@@ -296,7 +295,27 @@ it('writes a field at 16px on a phone, so an iPhone does not zoom into it (FR-00
 it('gives a finger 44px on a choice of two or three views (FR-002)', function () {
     $css = (string) file_get_contents(ThemeContract::root() . '/plugins/corex-core/assets/css/corex-admin-shell.css');
 
-    expect($css)->toMatch('/@media \(max-width: 782px\) \{\s*\.corex-admin :is\(\.corex-inbox__view, \.corex-email-app__segmented button\) \{\s*min-block-size: var\(--corex-admin-touch-target\);/');
+    expect($css)->toMatch('/@media \(max-width: 782px\) \{\s*\.corex-admin \.corex-email-app__segmented button \{\s*min-block-size: var\(--corex-admin-touch-target\);/');
+});
+
+it('draws the Inbox views as the shared tabs, which are 44px and need no parts of their own (FR-002)', function () {
+    $tabs = array_values(array_filter(
+        admin_rules('plugins/corex-core/assets/css/corex-admin-shell.css'),
+        static fn (array $rule): bool => str_contains($rule['selector'], '.corex-admin__tab,') && str_contains($rule['body'], 'min-block-size'),
+    ));
+    $screen = (string) file_get_contents(ThemeContract::root() . '/plugins/corex-config/src/Submissions/index.js');
+
+    expect($tabs)->toHaveCount(1)
+        ->and($tabs[0]['body'])->toContain('min-block-size: var(--corex-admin-touch-target)')
+        ->and($screen)->toContain('className="corex-admin__tabs"')
+        ->and(admin_rules_where(static fn (string $selector): bool => preg_match('/\.corex-inbox__views?\b/', $selector) === 1))->toBe([]);
+});
+
+it('tells the current tab from the others in forced colours, where every hidden line is drawn (FR-002)', function () {
+    $css = (string) file_get_contents(ThemeContract::root() . '/plugins/corex-core/assets/css/corex-admin-shell.css');
+
+    expect($css)->toMatch('/@media \(forced-colors: active\) \{\s*\.corex-admin :is\(\s*\.corex-admin__tab,[^{]*\{\s*border-block-end-color: Canvas;/')
+        ->and($css)->toMatch('/\.corex-flows-app__views button\s*\)\.is-active \{\s*color: HighlightText;\s*forced-color-adjust: none;\s*background: Highlight;/');
 });
 
 it('keeps a removing button red while it waits (FR-002)', function () {

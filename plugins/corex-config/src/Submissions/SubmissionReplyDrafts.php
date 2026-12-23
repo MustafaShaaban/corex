@@ -48,11 +48,15 @@ final readonly class SubmissionReplyDrafts
      * @return array{subject:string,body:string,saved_at:string,thread:string}|null What is
      *                                                 now kept, as it will be given back.
      *
-     * @throws DomainException When the submission is not the person's to answer.
+     * @throws DomainException When the submission is not the person's to answer, or was
+     *                         anonymized: a draft would write back what was removed.
      */
     public function keep(SubmissionAccessScope $scope, int $submissionId, string $subject, string $htmlBody, string $thread = ''): ?array
     {
-        $this->assertReachable($scope, $submissionId);
+        $record = $this->reachable($scope, $submissionId);
+        if (($record['retention_state'] ?? '') === 'anonymized') {
+            throw new DomainException(__('This submission is already anonymized.', 'corex'), 409);
+        }
         $draft = new SubmissionReplyDraft($subject, $htmlBody, (new DateTimeImmutable('now'))->format(DATE_ATOM), $thread);
         if ($draft->isEmpty()) {
             $this->drafts->discard($submissionId, $scope->actorId);
@@ -69,15 +73,18 @@ final readonly class SubmissionReplyDrafts
      */
     public function discard(SubmissionAccessScope $scope, int $submissionId): void
     {
-        $this->assertReachable($scope, $submissionId);
+        $this->reachable($scope, $submissionId);
         $this->drafts->discard($submissionId, $scope->actorId);
     }
 
-    private function assertReachable(SubmissionAccessScope $scope, int $submissionId): void
+    /** @return array<string,mixed> */
+    private function reachable(SubmissionAccessScope $scope, int $submissionId): array
     {
         $record = $this->submissions->findWorkflow($submissionId);
         if ($record === null || ! $scope->allows($record)) {
             throw new DomainException('The submission is unavailable to this actor.');
         }
+
+        return $record;
     }
 }

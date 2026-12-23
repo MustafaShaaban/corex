@@ -43,16 +43,17 @@ function emailWorkflowRecord(): array
     ];
 }
 
-function emailWorkflowStore(string $submitterEmail = 'sam@example.com'): SubmissionWorkflowStore
+/** @param array<string,mixed> $more */
+function emailWorkflowStore(string $submitterEmail = 'sam@example.com', array $more = []): SubmissionWorkflowStore
 {
-    return new class($submitterEmail) implements SubmissionWorkflowStore {
-        public function __construct(private string $submitterEmail)
+    return new class($submitterEmail, $more) implements SubmissionWorkflowStore {
+        public function __construct(private string $submitterEmail, private array $more)
         {
         }
 
         public function findWorkflow(int $id): ?array
         {
-            return $id === 31 ? ['submitter_email' => $this->submitterEmail] + emailWorkflowRecord() : null;
+            return $id === 31 ? $this->more + ['submitter_email' => $this->submitterEmail] + emailWorkflowRecord() : null;
         }
 
         public function updateWorkflow(int $id, array $changes, string $expectedUpdatedAt): array
@@ -346,6 +347,17 @@ it('previews nothing where there is no address a reply could go to', function ()
 
     expect(fn () => $service->preview(new SubmissionAccessScope(7, false, ['sales']), 31, new SubmissionReply('Re: Contact', '<p>Thanks, Sam.</p>')))
         ->toThrow(DomainException::class, 'replyable email address')
+        ->and($gateway->calls)->toBe([]);
+});
+
+it('spec 133: answers nobody once the submission is anonymized, and says that', function () {
+    Brain\Monkey\Functions\when('__')->returnArg();
+    $gateway = submissionEmailGateway();
+    $store = emailWorkflowStore('', ['retention_state' => 'anonymized']);
+    $service = new SubmissionEmailService($store, $gateway, submissionEmailTimeline(), submissionReplyStore());
+
+    expect(fn () => $service->reply(new SubmissionAccessScope(7, false, ['sales']), 31, new SubmissionReply('Re: Contact', '<p>Thanks.</p>')))
+        ->toThrow(DomainException::class, 'This submission is already anonymized.')
         ->and($gateway->calls)->toBe([]);
 });
 
