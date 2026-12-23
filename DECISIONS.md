@@ -25358,8 +25358,6 @@ told from a word, as in "TOP 10". A value on two lines, or one drawn by a gradie
 
 ---
 
----
-
 ## #829 -- Settings is six pages, and an add-on closes its own card
 
 **Date:** 2026-12-23. **Decided** by the session that builds spec 133, slice 6 (FR-030 to FR-041).
