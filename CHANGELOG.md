@@ -362,7 +362,7 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
 - **A figure on screen as the page opens can count up too** (follow-up to spec 149 slice 5, gap G-012; FR-041a; DECISIONS #833).
   `corex/stat` has a second setting under "Count up", "Also when the page opens", off by default. A visitor sees the final value
   for a moment first, a little longer on a slow connection. A site's own block asks for it with `data-corex-count-up="always"`.
-  On a page with such a figure the script loads from the head, still deferred; on every other page nothing changes. The new
+  On a page with such a figure, in a block theme, the script loads from the head, still deferred; on every other page nothing changes. The new
   words have a first Arabic draft, waiting for review.
 
 - **A client repository may leave out the assistant files** (gap G-071; DECISIONS #825). `.claude/`, `.agents/`,

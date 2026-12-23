@@ -147,7 +147,7 @@ of your own the attribute takes one word for it, `always`; any other word is as 
 - The first line of the example shortens that time, and `corex/stat` does the same: the script is still deferred, but loads from
   the head. It needs a block theme, whose blocks are drawn before the head; in any other theme the script stays at the end of
   the page. On Chrome's "Slow 4G" the value of a short page was seen for 0.3 seconds with the script at the end of the page,
-  and for one or two frames with it in the head; on a long page, for 0.7 and 0.55 seconds.
+  and for one or two frames with it in the head; on a long page, for 0.72 and 0.56 seconds (each the median of five loads of a test page).
 - A page opened in a tab behind another keeps its values, and counts when a visitor comes to it.
 
 **What a visitor gets:** the value at once, with no count, for a figure in view as the page opens (without `always`), under

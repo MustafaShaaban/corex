@@ -154,7 +154,7 @@ const OPENING = [
 	block(
 		'html',
 		{},
-		'<div class="cu149-still"><p style="inline-size:6em;font-size:1rem"><span data-corex-count-up="always">1 300 000 000</span></p><p><span data-corex-count-up="sometimes">75+</span></p></div>'
+		'<div class="cu149-still"><div style="inline-size:6em"><p style="font-size:2rem"><span data-corex-count-up="always">1 300 000 000</span></p></div><p><span data-corex-count-up="sometimes">75+</span></p></div>'
 	),
 	SPACE,
 	block(
@@ -720,6 +720,9 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 		expect( number ).toMatch( /^[\d,]+\+$/ );
 		expect( [ '0+', '1,300+' ] ).not.toContain( number );
 		expect( await places( page ) ).toEqual( before );
+		// A value on two lines, and a word the script does not know, stand still meanwhile.
+		await expect( others.last() ).toBeInViewport();
+		expect( await running( others ) ).toEqual( [ null, null ] );
 
 		const cdp = await context.newCDPSession( page );
 		const { nodes } = await cdp.send( 'Accessibility.getFullAXTree' );
@@ -738,8 +741,7 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 		expect( await running( figure ) ).toEqual( [ null ] );
 		await expect( figure ).toHaveText( '1,300+' );
 		expect( await places( page ) ).toEqual( before );
-		// A value on two lines, and a word the script does not know, stand still; one below the window waits for its turn.
-		expect( await running( others ) ).toEqual( [ null, null ] );
+		// One below the window waits for its turn.
 		await bringIntoView( page, below, [ '0+' ] );
 		await page.clock.runFor( DURATION / 4 );
 		expect( ( await running( below ) )[ 0 ] ).toMatch( /^[1-9]\d*\+$/ );
@@ -837,26 +839,33 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 	test( `FR-041a: a figure with less than half of it on screen as the page opens counts at once, and no zero waits, at ${ viewport.width }px`, async ( {
 		browser,
 	} ) => {
-		const first = await visit( browser, {
-			url: made.open.link,
-			more: { viewport },
-		} );
-		await first.page.evaluate( () => document.fonts.ready );
+		// The window is cut where the figure stood on the first visit, so a late font must not move it on the second.
+		const withoutFonts = ( opened ) =>
+			opened.route( /\.woff2?(\?|$)/, ( route ) => route.abort() );
+		const first = await visit(
+			browser,
+			{ url: made.open.link, more: { viewport } },
+			withoutFonts
+		);
 		const { top, height } = await valuesOf(
 			first.page,
 			'.cu149-open.corex-stat'
 		).evaluate( ( one ) => one.getBoundingClientRect().toJSON() );
 		await first.context.close();
 
-		const { context, page } = await visit( browser, {
-			url: made.open.link,
-			more: {
-				viewport: {
-					...viewport,
-					height: Math.round( top + height * 0.3 ),
+		const { context, page } = await visit(
+			browser,
+			{
+				url: made.open.link,
+				more: {
+					viewport: {
+						...viewport,
+						height: Math.round( top + height * 0.3 ),
+					},
 				},
 			},
-		} );
+			withoutFonts
+		);
 		const figure = valuesOf( page, '.cu149-open.corex-stat' );
 		await expect.poll( () => running( figure ) ).toEqual( [ '0+' ] );
 		await page.clock.runFor( 20 );

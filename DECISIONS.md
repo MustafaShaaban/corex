@@ -25435,7 +25435,7 @@ number may flash briefly before the count, he answered "yes for both" (the other
 - **The value is drawn before the count covers it.** Covered sooner, a figure that is the largest thing on the screen moved the
   largest paint from 1.34 to 2.56 seconds.
 - **The script loads from the head for such a page, still deferred.** On Chrome's "Slow 4G" the value of a short page was then seen for
-  about 20ms before the count, not 320ms, and that of a long page for 0.56 seconds, not 0.72. On a fast connection it is a frame.
+  about 20ms before the count, not 320ms, and that of a long page for 0.56 seconds, not 0.72 (each the median of five loads of a test page on a local site). On a fast connection it is a frame.
 - **A figure only partly on screen counts at once,** so no zero waits there.
 - **Reduced motion, print and a script that never comes** leave the value, as in #828.
 
