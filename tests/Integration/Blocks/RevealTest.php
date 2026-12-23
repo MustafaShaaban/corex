@@ -25,7 +25,8 @@ function revealBlock(string $name, ?array $setting, string $html = '', array $mo
 {
     $attributes = $more + ($setting === null ? [] : ['corexReveal' => $setting]);
 
-    return sprintf('<!-- wp:%1$s %2$s -->%3$s<!-- /wp:%1$s -->', $name, serialize_block_attributes($attributes), $html);
+    // An empty list is written `[]`, which WordPress does not read as a block.
+    return sprintf('<!-- wp:%1$s %2$s -->%3$s<!-- /wp:%1$s -->', $name, serialize_block_attributes((object) $attributes), $html);
 }
 
 /** @param array<string,mixed>|null $setting */
