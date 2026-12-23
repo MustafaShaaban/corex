@@ -313,7 +313,8 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
 - **The CoreX admin has a new menu, a top bar and shorter names** (spec 133 slice 2, FR-010 to FR-018; DECISIONS #820).
   Every CoreX screen lists the screens the person may open at its side, in groups: Work, Insights, Site and Account. Inbox
   and Notifications show how many are unread. The top bar holds the bell and, while the site is not in Production, its
-  mode. On a phone the list opens from a button. On a CoreX screen, WordPress's own menu shows CoreX as one item.
+  mode. Above each heading stands its group's name, where "Corex / " and the heading again stood. On a phone the list
+  opens from a button. On a CoreX screen, WordPress's own menu shows CoreX as one item.
   Submissions is now Inbox, Email Studio is Email, Blog Pro is Blog, Insights is Performance, Operations & Security is
   Security & mode, Releases is Updates, Setup Wizard is Setup, and Access & Abilities is Access. Addresses, abilities and
   settings are the same.

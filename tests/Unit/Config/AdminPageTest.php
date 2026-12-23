@@ -83,20 +83,20 @@ it('marks exactly the active screen as current in the rail', function () {
         ->and($html)->toContain('page=corex-submissions');
 });
 
-it('names the screen in the breadcrumb by the name it has in the rail (spec 133, FR-017)', function (string $section, string $label) {
+it('names the screen\'s group above its heading (spec 133, slice 2)', function (string $section, string $group) {
     $html = (new AdminPage())->open($section, 'Title', '');
 
-    expect($html)->toContain('Corex / ' . $label);
+    expect($html)->toContain('<p class="corex-admin__eyebrow">' . $group . '</p><h1');
 })->with([
-    'overview' => ['overview', 'Overview'],
-    'inbox' => ['submissions', 'Inbox'],
-    'blog' => ['blog-pro', 'Blog'],
-    'email' => ['email', 'Email'],
-    'performance' => ['insights', 'Performance'],
-    'security & mode' => ['operations-security', 'Security & mode'],
-    'updates' => ['releases', 'Updates'],
-    'setup' => ['setup', 'Setup'],
+    'inbox' => ['submissions', 'Work'],
+    'performance' => ['insights', 'Insights'],
+    'updates' => ['releases', 'Site'],
+    'access' => ['access', 'Account'],
 ]);
+
+it('puts nothing above the heading of Overview, which is in no group', function () {
+    expect((new AdminPage())->open('overview', 'Overview', ''))->not->toContain('corex-admin__eyebrow');
+});
 
 it('renders text-labelled universal states with appropriate live roles', function (string $tone, string $role) {
     $html = (new AdminPage())->state($tone, 'State title', 'State explanation.');
@@ -159,9 +159,13 @@ it('renders the denied surface as a labelled preview without publishing the audi
         ->and(did_action('corex_admin_access_denied'))->toBe(0);
 });
 
-it('appends the crumb suffix to the breadcrumb kicker', function () {
-    $html = (new AdminPage())->open('operations-security', 'Security & mode', '', 'Role matrix');
+it('puts what a page names above its heading in place of the group', function () {
+    $html = (new AdminPage())->open('settings', 'Email & forms', '', 'Settings');
 
     // esc_html is shimmed as a pass-through here, so the raw ampersand is expected.
-    expect($html)->toContain('Corex / Security & mode / Role matrix');
+    expect($html)->toContain('<p class="corex-admin__eyebrow">Settings</p><h1 id="corex-page-title" tabindex="-1">Email & forms');
+});
+
+it('names the refused screen above "Access denied"', function () {
+    expect((new AdminPage())->permissionDenied('submissions'))->toContain('<p class="corex-admin__eyebrow">Inbox</p>');
 });

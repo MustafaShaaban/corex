@@ -115,6 +115,29 @@ it('links a list of records placed in the menu to its own address', function () 
         ->toContain('href="http://example.test/wp-admin/edit.php?post_type=bakery_menu"');
 });
 
+it('links an address of another site placed in the menu as it is', function () {
+    openedAt('corex-settings', [
+        ['Overview', 'cap', 'corex-settings'],
+        ['Order printer', 'cap', 'https://printer.example.test/queue.php'],
+    ]);
+
+    expect((new AdminPage())->open('overview', 'Overview', ''))
+        ->toContain('href="https://printer.example.test/queue.php"');
+});
+
+it('names the group a client put its page in above that page\'s heading, and More for one it placed nowhere', function () {
+    Filters\expectApplied('corex_admin_screens')->andReturnUsing(static fn (array $screens): array => $screens + [
+        'bakery-hours' => ['group' => 'work', 'icon' => 'data', 'order' => 70],
+    ]);
+    $submenu = [['Overview', 'cap', 'corex-settings'], ['Hours', 'cap', 'bakery-hours'], ['Suppliers', 'cap', 'bakery-suppliers']];
+
+    openedAt('bakery-hours', $submenu);
+    expect((new AdminPage())->open('option-page', 'Hours', ''))->toContain('<p class="corex-admin__eyebrow">Work</p>');
+
+    openedAt('bakery-suppliers', $submenu);
+    expect((new AdminPage())->open('option-page', 'Suppliers', ''))->toContain('<p class="corex-admin__eyebrow">More</p>');
+});
+
 it('draws a page whose address is a number', function () {
     openedAt('2026', [['Overview', 'cap', 'corex-settings'], ['This year', 'cap', '2026']]);
 

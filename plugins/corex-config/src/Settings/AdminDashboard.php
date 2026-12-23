@@ -196,7 +196,7 @@ final class AdminDashboard
             return;
         }
 
-        echo $this->page->open('settings', $page->title, $page->description, $page->title, $this->subnav($page->key), readOnly: $readOnly);
+        echo $this->page->open('settings', $page->title, $page->description, ScreenList::titleOf('settings'), $this->subnav($page->key), readOnly: $readOnly);
         echo $this->renderer->render(
             $page,
             // The form posts to an address with a new save id, and its save redirects back to it,

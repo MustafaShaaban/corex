@@ -3,7 +3,7 @@
  *
  * Overview projects real state (readiness, live recent-activity, real Forms/Flows and data
  * counts). Add-ons lists real packages with truthful summary counts. Every registered CoreX
- * route highlights exactly one rail item (with aria-current) and shows the matching breadcrumb.
+ * route highlights exactly one rail item (with aria-current) and shows that one name.
  */
 
 const { test, expect } = require( '@playwright/test' );
@@ -77,7 +77,7 @@ test( 'Add-ons lists real packages with truthful summary counts', async ( {
 	expect( errors, `console errors:\n${ errors.join( '\n' ) }` ).toEqual( [] );
 } );
 
-test( 'every CoreX route highlights the correct rail item and breadcrumb', async ( {
+test( 'every CoreX route highlights the correct rail item under its own name', async ( {
 	page,
 } ) => {
 	for ( const [ slug, name ] of ROUTES ) {
@@ -96,9 +96,6 @@ test( 'every CoreX route highlights the correct rail item and breadcrumb', async
 			await expect( active ).toHaveAttribute( 'aria-current', 'page' );
 		}
 		await expect( active ).toContainText( name );
-		await expect(
-			page.locator( '.corex-admin__eyebrow' ).first()
-		).toContainText( name );
 		// FR-017: the heading and the browser tab say the same one name. Settings' heading is the
 		// name of its page that is open.
 		if ( ( await pages.count() ) === 0 ) {

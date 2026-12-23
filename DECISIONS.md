@@ -25143,6 +25143,10 @@ footer: a second editor to keep.
 - **Four abilities are renamed with the screens,** as the map has them: Manage email, Manage the blog, Manage security and
   mode, Install updates. Their keys stay. They were drawn with the Access screen, whose slice comes later, but would have
   named screens that no longer exist.
+- **Above a heading stands the name of the screen's group,** as drawn, in place of "Corex / Inbox", which said the heading
+  twice. FR-017 calls that line the breadcrumb. A Settings page has "Settings" there, a refused screen its own name, and
+  Overview nothing until its slice gives it the drawn heading. `AdminPage::open()` takes the words as `$eyebrow`, where it
+  took a suffix for the old line.
 - **"More" is المزيد in Arabic.** The map has no Arabic for that group. It awaits the native review with the others.
 
 *Not chosen.* A second list of names for the headings: two lists of the same names drift apart.

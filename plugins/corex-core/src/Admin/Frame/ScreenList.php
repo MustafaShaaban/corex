@@ -70,8 +70,8 @@ final class ScreenList
      * The name a CoreX screen shows, or null for a page that is not CoreX's own. The names carry a
      * context, because the menu's word is not always the one the same English has elsewhere.
      *
-     * This is the only list of the names (FR-017): the rail, the browser's tab, the headings, the
-     * breadcrumb and the access screens all read it.
+     * This is the only list of the names (FR-017): the rail, the browser's tab, the headings and
+     * the access screens all read it.
      */
     public static function nameOf(string $slug): ?string
     {
@@ -141,6 +141,14 @@ final class ScreenList
         }
 
         return $groups;
+    }
+
+    /** The name of the group a page is in, or '' for Overview, which is in none. */
+    public function groupOf(string $slug): string
+    {
+        return $slug === self::OVERVIEW
+            ? ''
+            : $this->groupLabels()[$this->valid($this->entries()[$slug] ?? null)['group']];
     }
 
     /** @return array<string,string> */

@@ -224,10 +224,11 @@ screen. The Arabic wording has not been read by a native reader.
 
 Found while slice 1 was reviewed, and not part of it.
 
-- **Slice 2, the frame.** At 1280px the pages are 1560px wide when the text is at 200%, so words are cut on Overview,
-  Assistant, Updates, Notifications, Add-ons and Settings. At 375px they are 553px and 521px wide. WordPress's menu
-  beside the CoreX rail is the first cause, and slice 2 changes it: measure again there, and give what remains to the
-  screen's own slice.
+- **Text at 200%.** The frame fits since slice 2, and the page is as wide as the window. What a screen still cuts at its end
+  cannot be scrolled to, and goes to its own slice. Measured in English. At 1280px: Assistant 199px, Settings 198px (the
+  "Save changes" button), Add-ons 68px, Forms & Flows 56px. At 375px: Updates 279px, Performance 173px, Notifications
+  159px, Assistant and Add-ons 110px, Overview 84px, Access 65px, Security & mode 59px, Email and Blog 6px.
+- **Updates' slice.** The menu's "1 ready" beside Updates is drawn and not built.
 - **Each screen's own slice.** A table as cards on a phone, and four or more tabs as one select.
 - **The Inbox's slice.** The focus ring of a row is thinner around its checkbox, because that cell lies above the row's
   edge. Older than slice 1.

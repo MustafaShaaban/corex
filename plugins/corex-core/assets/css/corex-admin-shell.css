@@ -268,9 +268,12 @@ body.corex-admin-screen .corex-admin__shell {
 
 .corex-skip-link:focus {
 	color: var(--corex-admin-text);
-	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
+
+	/* It stands on WordPress's dark bar and over the page under it, so its ring
+	   has both: brass, and the rail's ground inside it. */
+	outline: var(--corex-admin-focus-width) solid var(--corex-admin-rail-focus);
 	outline-offset: var(--corex-admin-focus-offset);
-	box-shadow: none;
+	box-shadow: 0 0 0 var(--corex-admin-focus-offset) var(--corex-admin-rail);
 }
 
 .corex-admin__nav-icon {
@@ -386,8 +389,12 @@ body.corex-admin-screen .corex-admin__shell {
 	letter-spacing: var(--corex-admin-letter-wide);
 }
 
+/* The group's name, set as it is in the rail. */
 .corex-admin__header .corex-admin__eyebrow {
 	color: var(--corex-admin-text-subtle);
+	font-weight: 500;
+	line-height: var(--corex-admin-line-base);
+	text-transform: uppercase;
 }
 
 .corex-admin__header h1 {
@@ -406,10 +413,10 @@ body.corex-admin-screen .corex-admin__shell {
 }
 
 .corex-admin__description {
-	max-inline-size: var(--corex-admin-measure);
+	max-inline-size: 72ch;
 	margin: var(--corex-admin-space-2xs) 0 0;
 	color: var(--corex-admin-text-muted);
-	font-size: var(--corex-admin-font-md);
+	font-size: var(--corex-admin-font-sm);
 }
 
 /* WordPress writes its help lines in a grey of its own, 3:1 on a dark card. */
@@ -469,14 +476,15 @@ body.corex-admin-screen .corex-admin__shell {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	inset-block-start: 0.1875rem;
-	inset-inline-end: 0.0625rem;
+	inset-block-start: 0.25rem;
+	inset-inline-end: 0.125rem;
 	min-inline-size: 1.125rem;
 	block-size: 1.125rem;
 	padding-inline: 0.3125rem;
 	color: var(--corex-admin-action-ink);
 	background: var(--corex-admin-action);
 	border-radius: var(--corex-admin-radius-pill);
+	font-family: var(--corex-admin-font-body);
 	font-size: var(--corex-admin-font-xs);
 	font-weight: 600;
 }
@@ -982,8 +990,14 @@ body.corex-admin-screen .corex-admin__shell {
 	color: var(--corex-admin-rail-strong);
 }
 
-.corex-admin .corex-admin__rail a:is(.corex-admin__nav-item, .corex-admin__subnav-item):is(:hover, .is-active) {
+.corex-admin .corex-admin__rail a:is(.corex-admin__nav-item.is-active, .corex-admin__nav-item:hover, .corex-admin__subnav-item:hover) {
 	background: var(--corex-admin-rail-on);
+}
+
+/* The open page of a screen has the rail's link colour and no ground, so it is
+   not taken for a second current screen. */
+.corex-admin .corex-admin__rail a.corex-admin__subnav-item.is-active {
+	color: var(--corex-admin-rail-link);
 }
 
 /* Brass marks the current screen, beside the weight of its name. */
@@ -2320,8 +2334,7 @@ body.corex-admin-screen .corex-admin__shell {
 		font-size: var(--corex-admin-font-xl);
 	}
 
-	.corex-admin__nav-item,
-	.corex-admin .corex-admin__subnav-item {
+	.corex-admin__nav-item {
 		min-block-size: var(--corex-admin-touch-target);
 	}
 
@@ -2353,7 +2366,7 @@ body.corex-admin-screen .corex-admin__shell {
 	.corex-admin__bar > .corex-admin__mode {
 		grid-area: 2 / 1 / auto / -1;
 		justify-self: start;
-		margin-block-start: 1.25rem;
+		margin-block: 1.25rem -0.25rem;
 		margin-inline: 0.625rem;
 	}
 
@@ -2387,7 +2400,13 @@ body.corex-admin-screen .corex-admin__shell {
 		padding-block-start: calc(var(--wp-admin--admin-bar--height, 46px) + var(--corex-admin-space-md));
 		overflow-y: auto;
 		overscroll-behavior: contain;
+		border-inline-end: var(--corex-admin-border-width) solid var(--corex-admin-rail-line);
 		box-shadow: 0 0 0 100vmax var(--corex-admin-overlay);
+	}
+
+	/* The page behind the open list stays where it is. */
+	.js.corex-admin-screen:has(.corex-admin__rail.is-open) {
+		overflow: hidden;
 	}
 
 	.js.corex-admin-screen .corex-admin__rail:not(.is-open) {
@@ -2414,6 +2433,10 @@ body.corex-admin-screen .corex-admin__shell {
 		position: absolute;
 		inset-block-start: calc(var(--wp-admin--admin-bar--height, 46px) + 0.625rem);
 		inset-inline-end: 0.625rem;
+
+		/* It keeps its size when the text is doubled, or it covers the name. */
+		inline-size: min(var(--corex-admin-touch-target), 44px);
+		block-size: min(var(--corex-admin-touch-target), 44px);
 	}
 
 	:is(.corex-admin__menu-open, .corex-admin__menu-close) svg {
@@ -2424,6 +2447,7 @@ body.corex-admin-screen .corex-admin__shell {
 	.js.corex-admin-screen .corex-admin__brand--bar {
 		display: flex;
 		grid-area: 1 / 2;
+		gap: var(--corex-admin-space-xs);
 		padding-inline: 0;
 		font-size: 1.0625rem;
 	}
@@ -3801,11 +3825,10 @@ body.corex-admin-screen .corex-admin__shell {
 .corex-admin .corex-admin__subnav {
 	display: flex;
 	flex-direction: column;
-	gap: 1px;
-	margin-block: var(--corex-admin-space-2xs) var(--corex-admin-space-xs);
-	margin-inline: var(--corex-admin-space-md) 0;
+	margin-block: 0.125rem var(--corex-admin-space-2xs);
+	margin-inline: 1.125rem 0;
 	padding: 0;
-	padding-inline-start: var(--corex-admin-space-xs);
+	padding-inline-start: 0.625rem;
 	border-inline-start: var(--corex-admin-border-width) solid var(--corex-admin-rail-sub-line);
 	list-style: none;
 }
@@ -3815,12 +3838,22 @@ body.corex-admin-screen .corex-admin__shell {
 }
 
 .corex-admin .corex-admin__subnav-item {
-	display: block;
-	padding-block: var(--corex-admin-space-xs);
-	padding-inline: var(--corex-admin-space-sm);
+	display: flex;
+	align-items: center;
+	min-block-size: 2rem;
+	padding-inline: var(--corex-admin-space-xs);
 	border-radius: var(--corex-admin-radius-sm);
-	font-size: var(--corex-admin-font-sm);
+	font-family: var(--corex-admin-font-body);
+	font-size: 0.8125rem;
+	line-height: var(--corex-admin-line-base);
 	text-decoration: none;
+}
+
+@media (max-width: 782px) {
+
+	.corex-admin .corex-admin__subnav-item {
+		min-block-size: var(--corex-admin-touch-target);
+	}
 }
 
 .corex-admin .corex-admin__subnav-item.is-active {

@@ -3,7 +3,7 @@
   "authority": "theme/theme.json",
   "summary": {
     "definitions": 110,
-    "consumer_records": 1578,
+    "consumer_records": 1579,
     "retained": 89,
     "added": 10,
     "aliased": 11,
@@ -913,6 +913,7 @@
         "--corex-admin-rail-focus",
         "--corex-admin-rail-label",
         "--corex-admin-rail-line",
+        "--corex-admin-rail-link",
         "--corex-admin-rail-on",
         "--corex-admin-rail-size",
         "--corex-admin-rail-strong",

@@ -30,9 +30,8 @@ final class Rail
      */
     public function render(string $section, array $subnav = []): string
     {
-        $labels  = $this->open->all() ?? array_fill_keys($this->screens->slugs(), '');
-        // PHP makes an integer of a key like '2026', and a page's address is a string.
-        $slugs   = array_map('strval', array_keys($labels));
+        $labels  = $this->labels();
+        $slugs   = $this->slugs($labels);
         $current = $this->open->current($section, $slugs);
 
         $nav = '';
@@ -50,6 +49,32 @@ final class Rail
             . '<button type="button" class="corex-admin__menu-close" aria-label="' . esc_attr__('Close the CoreX menu', 'corex') . '">'
             . '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
             . '<nav class="corex-admin__nav" aria-label="' . esc_attr__('CoreX', 'corex') . '">' . $nav . '</nav></aside>';
+    }
+
+    /** The name of the group the screen being drawn is in, which stands above its heading. */
+    public function groupOf(string $section): string
+    {
+        $current = $this->open->current($section, $this->slugs($this->labels()));
+
+        return $current === '' ? '' : $this->screens->groupOf($current);
+    }
+
+    /** @return array<array-key,string> */
+    private function labels(): array
+    {
+        return $this->open->all() ?? array_fill_keys($this->screens->slugs(), '');
+    }
+
+    /**
+     * PHP makes an integer of a key like '2026', and a page's address is a string.
+     *
+     * @param array<array-key,string> $labels
+     *
+     * @return list<string>
+     */
+    private function slugs(array $labels): array
+    {
+        return array_map('strval', array_keys($labels));
     }
 
     private function group(string $group, string $label, string $items): string

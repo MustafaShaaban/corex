@@ -13,7 +13,7 @@
  *
  * A route added to CoreX belongs here, which is what makes both matrices grow with the product.
  *
- * Each row: the address and the screen's one name, in the rail, the breadcrumb, the heading and the
+ * Each row: the address and the screen's one name, in the rail, the heading and the
  * browser tab (spec 133, FR-017).
  */
 const COREX_ROUTES = [

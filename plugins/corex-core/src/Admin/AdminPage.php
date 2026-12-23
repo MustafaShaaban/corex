@@ -51,6 +51,10 @@ final class AdminPage
     }
 
     /**
+     * @param string                                            $eyebrow  what stands above the heading: the name of
+     *                                                                  the group the screen is in, unless this
+     *                                                                  names something closer, as each Settings
+     *                                                                  page names Settings
      * @param list<array{label:string,url:string,current:bool}> $subnav   the pages of this screen, drawn
      *                                                                  under its entry in the rail
      *                                                                  (spec 119: the Settings pages)
@@ -65,7 +69,7 @@ final class AdminPage
         string $section,
         string $title,
         string $description = '',
-        string $crumbSuffix = '',
+        string $eyebrow = '',
         array $subnav = [],
         bool $readOnly = false,
     ): string {
@@ -73,8 +77,8 @@ final class AdminPage
             ? ''
             : '<p class="corex-admin__description">' . esc_html($description) . '</p>';
 
-        $breadcrumb = $this->breadcrumb($section)
-            . ($crumbSuffix === '' ? '' : ' / ' . $crumbSuffix);
+        $above = $eyebrow === '' ? $this->rail->groupOf($section) : $eyebrow;
+        $eyebrowHtml = $above === '' ? '' : '<p class="corex-admin__eyebrow">' . esc_html($above) . '</p>';
 
         // Appearance (System/Light/Dark) is a CoreX setting surfaced through a filter so this
         // presentation class stays decoupled from the config layer. 'system' adds no attribute
@@ -105,13 +109,13 @@ final class AdminPage
             '<div class="wrap corex-admin corex-admin--%1$s"' . $themeAttr . '>%11$s<div class="corex-admin__shell">%2$s'
             . '<main class="corex-admin__main" aria-labelledby="corex-page-title">'
             . '<header class="corex-admin__header"><div class="corex-admin__heading">'
-            . '<p class="corex-admin__eyebrow">%3$s</p><h1 id="corex-page-title" tabindex="-1">%4$s%8$s</h1>%5$s'
+            . '%3$s<h1 id="corex-page-title" tabindex="-1">%4$s%8$s</h1>%5$s'
             . '</div>%6$s</header>'
             . '<div class="corex-admin__notices">%7$s<hr class="wp-header-end" /></div>%9$s'
             . '<div class="corex-admin__content"%10$s>',
             esc_attr($section),
             $this->rail->render($section, $subnav) . $this->bar->render(),
-            esc_html($breadcrumb),
+            $eyebrowHtml,
             esc_html($title),
             $descriptionHtml,
             $actionsHtml,
@@ -188,19 +192,6 @@ final class AdminPage
         return null;
     }
 
-    /**
-     * The mono breadcrumb kicker shown in the topbar, e.g. "Corex / Overview".
-     */
-    private function breadcrumb(string $section): string
-    {
-        // An options page belongs to the site, not to CoreX, so ScreenList does not name it.
-        $name = $section === 'option-page'
-            ? __('Options', 'corex')
-            : ScreenList::nameOf((string) self::pageSlugForSection($section));
-
-        return 'Corex / ' . ($name ?? __('Framework', 'corex'));
-    }
-
     public function state(string $tone, string $title, string $message): string
     {
         $role = in_array($tone, ['error', 'permission-denied'], true) ? 'alert' : 'status';
@@ -262,6 +253,8 @@ final class AdminPage
             $section,
             __('Access denied', 'corex'),
             __('This CoreX screen needs a CoreX ability you do not hold.', 'corex'),
+            // The heading does not name the screen here, so the line above it does.
+            ScreenList::nameOf((string) self::pageSlugForSection($section)) ?? '',
         ) . $this->deniedSurface($section) . $this->close();
     }
 

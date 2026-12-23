@@ -255,6 +255,12 @@ test.describe( 'FR-016: the list of screens on a phone', () => {
 		await expect( inbox ).toBeVisible();
 		await expect( close ).toBeFocused();
 
+		// The page behind the list stays where it is.
+		await page.mouse.move( 360, 600 );
+		await page.mouse.wheel( 0, 400 );
+		await page.waitForTimeout( 200 );
+		expect( await page.evaluate( () => window.scrollY ) ).toBe( 0 );
+
 		await page.keyboard.press( 'Escape' );
 		await expect( inbox ).toBeHidden();
 		await expect( open ).toBeFocused();
