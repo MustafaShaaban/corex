@@ -1,0 +1,72 @@
+<?php
+
+/**
+ * @package Corex
+ */
+
+declare(strict_types=1);
+
+namespace Corex\Admin\Frame;
+
+defined('ABSPATH') || exit;
+
+/**
+ * The CoreX screens this person may open, read from the menu WordPress built for them.
+ *
+ * WordPress has already removed what they may not open, so the rail cannot show a screen it would
+ * refuse.
+ */
+final class OpenScreens
+{
+    private const PARENT = 'corex-settings';
+
+    /**
+     * Each open screen's address and the label its menu entry was registered with, or null when
+     * there is no admin menu to read (a unit test, or a page drawn outside wp-admin).
+     *
+     * @return array<string,string>|null
+     */
+    public function all(): ?array
+    {
+        $menu    = $GLOBALS['menu'] ?? null;
+        $submenu = $GLOBALS['submenu'] ?? null;
+
+        // WordPress moves the CoreX submenu under the first screen a person may open when they may
+        // not open the Overview, and notes where it went (spec 117, FR-006).
+        $parent = (string) ($GLOBALS['_wp_real_parent_file'][self::PARENT] ?? self::PARENT);
+
+        if (is_array($submenu) && is_array($submenu[$parent] ?? null)) {
+            $screens = [];
+            foreach ($submenu[$parent] as $entry) {
+                $screens[(string) ($entry[2] ?? '')] = wp_strip_all_tags((string) ($entry[0] ?? ''));
+            }
+
+            return $screens;
+        }
+
+        // A person who may open one screen has no submenu: WordPress removes a list of one and
+        // leaves the menu entry leading to it, under the menu's own name.
+        foreach (is_array($menu) ? $menu : [] as $entry) {
+            if (($entry[2] ?? '') === $parent) {
+                return [$parent => wp_strip_all_tags((string) ($GLOBALS['title'] ?? ''))];
+            }
+        }
+
+        return null;
+    }
+
+    /**
+     * The address of the screen being drawn: the one in the browser when it is among the given
+     * ones, and otherwise the one the screen's own key belongs to.
+     *
+     * @param list<string> $slugs
+     */
+    public function current(string $section, array $slugs): string
+    {
+        $address = (string) ($GLOBALS['plugin_page'] ?? '');
+
+        return in_array($address, $slugs, true)
+            ? $address
+            : (string) array_search($section, ScreenList::sections(), true);
+    }
+}

@@ -80,7 +80,7 @@ test( 'Add-ons lists real packages with truthful summary counts', async ( {
 test( 'every CoreX route highlights the correct rail item and breadcrumb', async ( {
 	page,
 } ) => {
-	for ( const [ slug, label ] of ROUTES ) {
+	for ( const [ slug, label, name ] of ROUTES ) {
 		await page.goto( `/wp-admin/admin.php?page=${ slug }` );
 		const active = page.locator( '.corex-admin__nav-item.is-active' );
 		await expect( active, `${ slug } active rail item` ).toHaveCount( 1 );
@@ -95,7 +95,7 @@ test( 'every CoreX route highlights the correct rail item and breadcrumb', async
 		} else {
 			await expect( active ).toHaveAttribute( 'aria-current', 'page' );
 		}
-		await expect( active ).toContainText( label );
+		await expect( active ).toContainText( name );
 		await expect(
 			page.locator( '.corex-admin__eyebrow' ).first()
 		).toContainText( label );

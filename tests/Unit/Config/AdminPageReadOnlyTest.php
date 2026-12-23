@@ -17,6 +17,7 @@ use Corex\Admin\AdminPage;
 
 beforeEach(function () {
     Functions\when('__')->returnArg();
+    Functions\when('_x')->returnArg();
     Functions\when('esc_attr')->returnArg();
     Functions\when('esc_attr__')->returnArg();
     Functions\when('esc_html')->returnArg();

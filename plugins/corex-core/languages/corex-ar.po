@@ -23480,3 +23480,160 @@ msgstr "أُزيل هذا الوقت بينما كانت الصفحة مفتوح
 #: plugins/corex-config/src/VisitorMessages/VisitorMessagesService.php
 msgid "This time was changed while you had the page open. It is now %s. Save again to replace it."
 msgstr "تغيّر هذا الوقت بينما كانت الصفحة مفتوحة لديك. هو الآن %s. احفظ من جديد لاستبداله."
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Overview"
+msgstr "نظرة عامة"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Inbox"
+msgstr "الوارد"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Forms & Flows"
+msgstr "النماذج والمسارات"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Email"
+msgstr "البريد"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Data"
+msgstr "البيانات"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Blog"
+msgstr "المدونة"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Assistant"
+msgstr "المساعد"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Performance"
+msgstr "الأداء"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Notifications"
+msgstr "الإشعارات"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Security & mode"
+msgstr "الأمان والوضع"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Updates"
+msgstr "التحديثات"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Setup"
+msgstr "الإعداد الأولي"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Add-ons"
+msgstr "الإضافات"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Access"
+msgstr "الصلاحيات"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Settings"
+msgstr "الإعدادات"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Guides"
+msgstr "الأدلة"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Work"
+msgstr "العمل"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Insights"
+msgstr "المؤشرات"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Site"
+msgstr "الموقع"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "Account"
+msgstr "الحساب"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/ScreenList.php
+msgctxt "CoreX menu"
+msgid "More"
+msgstr "المزيد"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/Rail.php
+msgid "Close the CoreX menu"
+msgstr "إغلاق قائمة CoreX"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/TopBar.php
+msgid "Open the CoreX menu"
+msgstr "فتح قائمة CoreX"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/TopBar.php
+msgid "Site mode: "
+msgstr "وضع الموقع: "
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/AdminPage.php
+msgid "Skip to content"
+msgstr "تخطَّ إلى المحتوى"
+
+# Drafted 2026-12-23 (spec 133 slice 2); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/Rail.php
+msgid ", %s unread"
+msgid_plural ", %s unread"
+msgstr[0] "، %s غير مقروء"
+msgstr[1] "، %s غير مقروء"
+msgstr[2] "، %s غير مقروء"
+msgstr[3] "، %s غير مقروء"
+msgstr[4] "، %s غير مقروء"
+msgstr[5] "، %s غير مقروء"

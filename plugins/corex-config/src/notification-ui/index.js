@@ -10,7 +10,8 @@ import NotificationCenter from '../admin/components/NotificationCenter.js';
 const bell = document.querySelector( '[data-corex-notification-bell]' );
 if ( bell && bell.parentNode ) {
 	const mount = document.createElement( 'div' );
-	bell.parentNode.appendChild( mount );
+	// Beside the frame, not in the top bar: the drawer is a layer over the page.
+	( bell.closest( '.corex-admin' ) || bell.parentNode ).appendChild( mount );
 	const app = <NotificationCenter bell={ bell } />;
 	if ( typeof createRoot === 'function' ) {
 		createRoot( mount ).render( app );

@@ -2189,15 +2189,6 @@
 			"note": "On 9 screens, e.g. \"Media\" in button[type=button][role=tab].corex-settings-tab"
 		},
 		{
-			"check": "phone",
-			"rule": "rail-not-folded",
-			"screen": "*",
-			"signature": ".corex-admin__nav",
-			"since": "2026-10-22",
-			"story": "US-SHL-04",
-			"note": "On 34 screens, e.g. 15 rail controls before the heading"
-		},
-		{
 			"check": "forms",
 			"rule": "no-error-summary",
 			"screen": "page:/contact/",

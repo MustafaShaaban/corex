@@ -12,24 +12,26 @@
  * whichever spec nobody was editing — so a new screen would quietly go unchecked by one of them.
  *
  * A route added to CoreX belongs here, which is what makes both matrices grow with the product.
+ *
+ * Each row: the address, the name in the breadcrumb, and the name in the rail (spec 133, FR-010).
  */
 const COREX_ROUTES = [
-	[ 'corex-settings', 'Overview' ],
-	[ 'corex-addons', 'Add-ons' ],
-	[ 'corex-forms', 'Forms & Flows' ],
-	[ 'corex-submissions', 'Submissions' ],
-	[ 'corex-email-studio', 'Email Studio' ],
+	[ 'corex-settings', 'Overview', 'Overview' ],
+	[ 'corex-addons', 'Add-ons', 'Add-ons' ],
+	[ 'corex-forms', 'Forms & Flows', 'Forms & Flows' ],
+	[ 'corex-submissions', 'Submissions', 'Inbox' ],
+	[ 'corex-email-studio', 'Email Studio', 'Email' ],
 	// Spec 069: one Data entry. `corex-data` rendered the same explorer and now redirects here.
-	[ 'corex-data-models', 'Data' ],
-	[ 'corex-operations-security', 'Operations & Security' ],
-	[ 'corex-access', 'Access & Abilities' ],
-	[ 'corex-blog-pro', 'Blog Pro' ],
-	[ 'corex-insights', 'Insights' ],
-	[ 'corex-notifications', 'Notifications' ],
-	[ 'corex-releases', 'Releases' ],
-	[ 'corex-guides', 'Guides' ],
-	[ 'corex-setup', 'Setup Wizard' ],
-	[ 'corex-settings-config', 'Settings' ],
+	[ 'corex-data-models', 'Data', 'Data' ],
+	[ 'corex-operations-security', 'Operations & Security', 'Security & mode' ],
+	[ 'corex-access', 'Access & Abilities', 'Access' ],
+	[ 'corex-blog-pro', 'Blog Pro', 'Blog' ],
+	[ 'corex-insights', 'Insights', 'Performance' ],
+	[ 'corex-notifications', 'Notifications', 'Notifications' ],
+	[ 'corex-releases', 'Releases', 'Updates' ],
+	[ 'corex-guides', 'Guides', 'Guides' ],
+	[ 'corex-setup', 'Setup Wizard', 'Setup' ],
+	[ 'corex-settings-config', 'Settings', 'Settings' ],
 ];
 
 /**

@@ -14,6 +14,7 @@ use Corex\Admin\AdminPage;
 
 beforeEach(function () {
     Functions\when('__')->returnArg();
+    Functions\when('_x')->returnArg();
     Functions\when('esc_attr')->returnArg();
     Functions\when('esc_attr__')->returnArg();
     Functions\when('esc_html')->returnArg();
@@ -31,8 +32,8 @@ it('renders the branded shell with a labelled main region and page header', func
     expect($html)->toContain('wrap corex-admin corex-admin--data')
         ->and($html)->toContain('<main')
         ->and($html)->toContain('aria-labelledby="corex-page-title"')
-        ->and($html)->toContain('COREX FRAMEWORK')
-        ->and($html)->toContain('<h1 id="corex-page-title">CoreX Data</h1>')
+        ->and($html)->toContain('aria-label="CoreX"')
+        ->and($html)->toContain('<h1 id="corex-page-title" tabindex="-1">CoreX Data</h1>')
         ->and($html)->toContain('Manage framework records.');
 });
 

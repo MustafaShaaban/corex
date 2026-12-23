@@ -395,11 +395,19 @@ final class ConfigServiceProvider extends ServiceProvider
                     $c->make(\Corex\Config\Access\AccessRequestFlash::class),
                 ),
         );
+        // Spec 133: what the frame says about this site (unread counts, the mode, the bell).
+        $this->container->singleton(\Corex\Config\Notifications\NotificationBell::class);
+        $this->container->singleton(
+            \Corex\Admin\Frame\FrameSignals::class,
+            \Corex\Config\AdminUi\SiteFrameSignals::class,
+        );
         $this->container->singleton(
             \Corex\Admin\AdminPage::class,
             static fn (ContainerInterface $c): \Corex\Admin\AdminPage => new \Corex\Admin\AdminPage(
                 $c->make(\Corex\Access\AccessRequestSurfaceState::class),
                 $c->make(\Corex\Access\RequestableAbilities::class),
+                $c->make(\Corex\Admin\Frame\Rail::class),
+                $c->make(\Corex\Admin\Frame\TopBar::class),
             ),
         );
         $this->container->singleton(\Corex\Config\Access\AccessRequestFormController::class);
@@ -1282,7 +1290,6 @@ final class ConfigServiceProvider extends ServiceProvider
         ));
         $this->container->make(AbilityCompatibility::class)->register();
         $this->registerNotificationProducers();
-        $this->container->make(\Corex\Config\Notifications\NotificationBell::class)->register();
         $this->container->make(\Corex\Config\Notifications\NotificationToolbar::class)->register();
         $this->container->make(\Corex\Config\Retention\RetentionScheduler::class)->register();
         $this->container->make(\Corex\Config\Access\AccessGrantScheduler::class)->register();
@@ -1333,6 +1340,7 @@ final class ConfigServiceProvider extends ServiceProvider
 
         $this->container->make(AdminBranding::class)->register();
         $this->container->make(CorexAdminAssets::class)->register();
+        $this->container->make(\Corex\Config\AdminUi\WordPressMenuWord::class)->register();
         // Always, not only when corex-guides is active: spec 084's help tabs were one source of
         // contextual help on a CoreX screen, and this removes every source (spec 097, FR-003/FR-005).
         $this->container->make(ScreenHelp::class)->register();

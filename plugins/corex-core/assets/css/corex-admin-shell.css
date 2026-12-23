@@ -63,6 +63,13 @@ body.corex-admin-screen #wpfooter {
 	display: none;
 }
 
+/* The rail lists the screens here, so WordPress's menu shows CoreX as one item
+   (spec 133, FR-012). By style alone: the list itself stays, and every other
+   screen of the admin shows it. */
+body.corex-admin-screen #adminmenu #toplevel_page_corex-settings .wp-submenu {
+	display: none;
+}
+
 body.corex-admin-screen #wpbody-content > .notice,
 body.corex-admin-screen #wpbody-content > .updated,
 body.corex-admin-screen #wpbody-content > .error {
@@ -80,9 +87,16 @@ body.corex-admin-screen .corex-admin {
 	box-sizing: inherit;
 }
 
+/* The frame of every screen (spec 133, FR-010 to FR-016): the rail, the bar
+   over the page, and the page. The rail gives way before the page does when a
+   reader doubles the text. */
 .corex-admin__shell {
 	display: grid;
-	grid-template-columns: 15rem minmax(0, 1fr);
+	grid-template-areas:
+		"rail bar"
+		"rail main";
+	grid-template-rows: auto 1fr;
+	grid-template-columns: min(var(--corex-admin-rail-size), 32%) minmax(0, 1fr);
 	min-block-size: var(--corex-admin-page-min-height);
 	background: var(--corex-admin-canvas);
 	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
@@ -93,16 +107,44 @@ body.corex-admin-screen .corex-admin {
 body.corex-admin-screen .corex-admin__shell {
 	min-block-size: calc(100vh - 32px);
 	border-inline: 0;
-	border-block-start: 0;
+	border-block: 0;
 	border-radius: 0;
 }
 
+/* The bar and the page share one measure, so what stands at the end of the
+   bar stands over the end of the page. */
+.corex-admin__bar,
 .corex-admin__main {
+	--corex-admin-page-side: var(--corex-admin-space-lg);
+
 	min-inline-size: 0;
+	padding-inline: max(var(--corex-admin-page-side), (100% - var(--corex-admin-content-max)) / 2);
+}
+
+.corex-admin__main {
+	--corex-admin-page-gap: 1.25rem;
+
+	grid-area: main;
+	padding-block: var(--corex-admin-space-lg) var(--corex-admin-space-xl);
+}
+
+.corex-admin__bar {
+	display: flex;
+	grid-area: bar;
+	align-items: center;
+	justify-content: flex-end;
+	gap: var(--corex-admin-space-xs);
+	min-block-size: var(--corex-admin-bar-size);
+	background: var(--corex-admin-surface-raised);
+	border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border);
 }
 
 .corex-admin__rail {
-	padding-block: var(--corex-admin-space-md);
+	display: flex;
+	grid-area: rail;
+	flex-direction: column;
+	gap: var(--corex-admin-space-md);
+	padding-block: var(--corex-admin-space-md) var(--corex-admin-space-lg);
 	padding-inline: var(--corex-admin-space-sm);
 	background: var(--corex-admin-rail);
 	border-inline-end: var(--corex-admin-border-width) solid var(--corex-admin-rail-line);
@@ -111,49 +153,124 @@ body.corex-admin-screen .corex-admin__shell {
 .corex-admin__brand {
 	display: flex;
 	align-items: center;
-	gap: var(--corex-admin-space-xs);
-	padding-block: var(--corex-admin-space-xs) var(--corex-admin-space-md);
-	padding-inline: var(--corex-admin-space-sm);
+	gap: 0.625rem;
+	min-block-size: 2rem;
+	padding-inline: 0.625rem;
 	color: var(--corex-admin-rail-strong);
 	font-family: var(--corex-admin-font-display);
+	font-size: 1.125rem;
 	font-weight: 700;
-	letter-spacing: -0.01em;
+	line-height: 1;
 }
 
 .corex-admin__brand svg {
-	inline-size: 1.4rem;
-	block-size: 1.4rem;
+	flex: none;
+	inline-size: 1.375rem;
+	block-size: 1.375rem;
 }
 
-.corex-admin__rail-group {
-	margin: var(--corex-admin-space-2xs) var(--corex-admin-space-sm) var(--corex-admin-space-xs);
-	color: var(--corex-admin-rail-label);
-	font-family: var(--corex-admin-font-mono);
-	font-size: var(--corex-admin-font-xs);
-	letter-spacing: var(--corex-admin-letter-wide);
-	text-transform: uppercase;
+/* The phone's own parts: the button that opens the list, the one that closes
+   it, and the name beside them. */
+.corex-admin__menu-open,
+.corex-admin__menu-close,
+.corex-admin__brand--bar {
+	display: none;
 }
 
 .corex-admin__nav {
 	display: flex;
 	flex-direction: column;
-	gap: 1px;
+	gap: var(--corex-admin-space-md);
+}
+
+.corex-admin__nav-group {
+	display: flex;
+	flex-direction: column;
+	gap: 0.125rem;
+}
+
+.corex-admin__rail-group {
+	margin: 0;
+	padding: 0 0.625rem var(--corex-admin-space-2xs);
+	color: var(--corex-admin-rail-label);
+	font-family: var(--corex-admin-font-mono);
+	font-size: var(--corex-admin-font-xs);
+	font-weight: 500;
+	line-height: var(--corex-admin-line-base);
+	letter-spacing: var(--corex-admin-letter-wide);
+	text-transform: uppercase;
 }
 
 .corex-admin__nav-item {
 	display: flex;
 	align-items: center;
-	gap: var(--corex-admin-space-sm);
-	padding-block: var(--corex-admin-space-sm);
-	padding-inline: var(--corex-admin-space-sm);
-	border: var(--corex-admin-border-width) solid transparent;
+	gap: 0.625rem;
+	min-block-size: 2.25rem;
+	padding-block: var(--corex-admin-space-2xs);
+	padding-inline: 0.625rem;
 	border-radius: var(--corex-admin-radius-sm);
 	font-size: var(--corex-admin-font-sm);
+	font-weight: 500;
+	line-height: 1.3;
 	text-decoration: none;
 }
 
 .corex-admin__nav-item.is-active {
 	font-weight: 600;
+}
+
+.corex-admin__nav-name {
+	flex: 1;
+	min-inline-size: 0;
+	overflow-wrap: break-word;
+}
+
+/* How many things wait unread on a screen. */
+.corex-admin__nav-count {
+	flex: none;
+	min-inline-size: 1.375rem;
+	padding-inline: 0.375rem;
+	color: var(--corex-admin-action-ink);
+	background: var(--corex-admin-action);
+	border-radius: var(--corex-admin-radius-pill);
+	font-family: var(--corex-admin-font-body);
+	font-size: var(--corex-admin-font-xs);
+	font-weight: 600;
+	line-height: calc(5 / 3);
+	text-align: center;
+}
+
+/* The first link of the page. The frame's script moves it out of the shell to
+   the start of the page, before WordPress's menu, so it stands on its own. */
+.corex-skip-link {
+	position: fixed;
+	inset-block-start: var(--corex-admin-space-xs);
+	inset-inline-start: var(--corex-admin-space-xs);
+	z-index: 100001;
+	padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);
+	color: var(--corex-admin-text);
+	background: var(--corex-admin-surface-raised);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);
+	border-radius: var(--corex-admin-radius-sm);
+	font-family: var(--corex-admin-font-ui);
+	font-size: var(--corex-admin-font-sm);
+	font-weight: 600;
+}
+
+.corex-skip-link:not(:focus) {
+	inline-size: 1px;
+	block-size: 1px;
+	padding: 0;
+	border: 0;
+	overflow: hidden;
+	clip-path: inset(50%);
+}
+
+.corex-skip-link:focus {
+	color: var(--corex-admin-text);
+	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
+	outline-offset: var(--corex-admin-focus-offset);
+	box-shadow: none;
 }
 
 .corex-admin__nav-icon {
@@ -184,10 +301,15 @@ body.corex-admin-screen .corex-admin__shell {
 	mask-image: url(../icons/nav-data.svg);
 }
 
-.corex-admin__nav-icon--settings,
-.corex-admin__nav-icon--option-page {
+.corex-admin__nav-icon--settings {
 	-webkit-mask-image: url(../icons/nav-settings.svg);
 	mask-image: url(../icons/nav-settings.svg);
+}
+
+/* A page of an add-on or a client's site that names no icon of its own. */
+.corex-admin__nav-icon--option-page {
+	-webkit-mask-image: url(../icons/nav-page.svg);
+	mask-image: url(../icons/nav-page.svg);
 }
 
 .corex-admin__nav-icon--insights {
@@ -243,17 +365,20 @@ body.corex-admin-screen .corex-admin__shell {
 
 .corex-admin__header {
 	display: flex;
-	align-items: flex-start;
+	flex-wrap: wrap;
+	align-items: flex-end;
 	justify-content: space-between;
-	gap: var(--corex-admin-space-lg);
-	padding-block: var(--corex-admin-space-xl);
-	padding-inline: var(--corex-admin-space-xl);
-	background: var(--corex-admin-surface-raised);
-	border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border);
+	gap: var(--corex-admin-space-md);
+	margin-block-end: var(--corex-admin-page-gap);
+}
+
+.corex-admin__heading {
+	flex: 1 1 21.25rem;
+	min-inline-size: 0;
 }
 
 .corex-admin__eyebrow {
-	margin: 0 0 var(--corex-admin-space-xs);
+	margin: 0 0 var(--corex-admin-space-2xs);
 	color: var(--corex-admin-text-subtle);
 	font-family: var(--corex-admin-font-mono);
 	font-size: var(--corex-admin-font-xs);
@@ -267,16 +392,22 @@ body.corex-admin-screen .corex-admin__shell {
 
 .corex-admin__header h1 {
 	margin: 0;
+	padding: 0;
 	color: var(--corex-admin-text);
 	font-family: var(--corex-admin-font-display);
-	font-size: var(--corex-admin-font-2xl);
+	font-size: 1.75rem;
 	font-weight: 700;
 	line-height: var(--corex-admin-line-tight);
+	letter-spacing: -0.01em;
+}
+
+[dir="rtl"] .corex-admin__header h1 {
+	letter-spacing: normal;
 }
 
 .corex-admin__description {
 	max-inline-size: var(--corex-admin-measure);
-	margin: var(--corex-admin-space-sm) 0 0;
+	margin: var(--corex-admin-space-2xs) 0 0;
 	color: var(--corex-admin-text-muted);
 	font-size: var(--corex-admin-font-md);
 }
@@ -286,15 +417,16 @@ body.corex-admin-screen .corex-admin__shell {
 	color: var(--corex-admin-text-muted);
 }
 
-/* Notification bell — the header-actions region on CoreX screens
-   (spec 072 FR-016). */
+/* What an add-on or a client's site adds at the end of the heading's row. */
 .corex-admin__header-actions {
 	display: flex;
 	align-items: center;
+	flex-wrap: wrap;
 	gap: var(--corex-admin-space-sm);
-	flex-shrink: 0;
 }
 
+/* The notification bell in the top bar (spec 072 FR-016), and the two buttons
+   of the phone's menu, which are drawn as it is. */
 .corex-notification-bell {
 	position: relative;
 	display: inline-flex;
@@ -303,10 +435,10 @@ body.corex-admin-screen .corex-admin__shell {
 	inline-size: var(--corex-admin-touch-target);
 	block-size: var(--corex-admin-touch-target);
 	padding: 0;
-	color: var(--corex-admin-text-muted);
+	color: var(--corex-admin-text);
 	background: transparent;
-	border: var(--corex-admin-border-width) solid transparent;
-	border-radius: var(--corex-admin-radius-md);
+	border: 0;
+	border-radius: var(--corex-admin-radius-sm);
 	cursor: pointer;
 	transition: color 120ms ease, background-color 120ms ease;
 }
@@ -321,8 +453,8 @@ body.corex-admin-screen .corex-admin__shell {
 }
 
 .corex-notification-bell__icon svg {
-	inline-size: 1.25rem;
-	block-size: 1.25rem;
+	inline-size: 1.125rem;
+	block-size: 1.125rem;
 }
 
 .corex-notification-bell__badge {
@@ -337,16 +469,16 @@ body.corex-admin-screen .corex-admin__shell {
 	display: inline-flex;
 	align-items: center;
 	justify-content: center;
-	inset-block-start: 0.2rem;
-	inset-inline-end: 0.2rem;
-	min-inline-size: 1.1rem;
-	block-size: 1.1rem;
-	padding-inline: 0.3rem;
+	inset-block-start: 0.1875rem;
+	inset-inline-end: 0.0625rem;
+	min-inline-size: 1.125rem;
+	block-size: 1.125rem;
+	padding-inline: 0.3125rem;
 	color: var(--corex-admin-action-ink);
 	background: var(--corex-admin-action);
 	border-radius: var(--corex-admin-radius-pill);
 	font-size: var(--corex-admin-font-xs);
-	font-weight: 700;
+	font-weight: 600;
 }
 
 /* Notification drawer — the panel the bell opens (spec 072 FR-016). */
@@ -760,10 +892,6 @@ body.corex-admin-screen .corex-admin__shell {
 	flex: 1;
 }
 
-.corex-admin__content {
-	padding: var(--corex-admin-space-xl);
-}
-
 /* Baseline vertical rhythm for text that no component styles.
    Measured across the screens, prose was falling back to browser
    defaults — paragraphs at 14px/14px on Operations & Security and
@@ -830,6 +958,17 @@ body.corex-admin-screen .corex-admin__shell {
 	.corex-admin a:not([class*="button"]):not(.components-button) {
 		transition: none;
 	}
+}
+
+/* The mode, while it is not Production: a link for whoever may change it, and
+   still a chip, so its words keep the text's colour (spec 133, FR-014). */
+.corex-admin .corex-admin__bar a.corex-admin__mode,
+.corex-admin .corex-admin__bar a.corex-admin__mode:is(:hover, :focus) {
+	color: var(--corex-admin-text);
+}
+
+.corex-admin .corex-admin__bar a.corex-admin__mode:hover {
+	background: var(--corex-admin-surface-alt);
 }
 
 /* The rail is dark in both themes, so the page's link and focus colours
@@ -2163,24 +2302,133 @@ body.corex-admin-screen .corex-admin__shell {
 	/* minmax(0, …) so wide content (tables) scrolls inside its own
 	   scroller instead of blowing the track out past the viewport. */
 	.corex-admin__shell {
+		grid-template-areas: "rail" "bar" "main";
+		grid-template-rows: auto auto 1fr;
 		grid-template-columns: minmax(0, 1fr);
 		border-inline: 0;
 		border-radius: 0;
 	}
 
+	.corex-admin__main {
+		--corex-admin-page-side: var(--corex-admin-space-md);
+		--corex-admin-page-gap: var(--corex-admin-space-md);
+
+		padding-block: 1.25rem 1.75rem;
+	}
+
+	.corex-admin__header h1 {
+		font-size: var(--corex-admin-font-xl);
+	}
+
+	.corex-admin__nav-item,
+	.corex-admin .corex-admin__subnav-item {
+		min-block-size: var(--corex-admin-touch-target);
+	}
+
+	/* Without a script the list stands in the page, above the bar. */
 	.corex-admin__rail {
 		border-inline-end: 0;
-		border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-rail-line);
 	}
 
-	.corex-admin__nav {
-		flex-direction: row;
-		flex-wrap: wrap;
+	/* The bar takes the rail's ground, since it stands for it here. The mode
+	   has a row of its own under it, on the page's ground. */
+	.corex-admin__bar {
+		--corex-admin-phone-bar-size: 3.5rem;
+
+		display: grid;
+		grid-template-rows: var(--corex-admin-phone-bar-size) auto;
+		grid-template-columns: auto minmax(0, 1fr) auto;
+		column-gap: var(--corex-admin-space-2xs);
+		row-gap: 0;
+		min-block-size: 0;
+		padding-inline: 0.375rem;
+		background: linear-gradient(var(--corex-admin-rail), var(--corex-admin-rail)) top / 100% var(--corex-admin-phone-bar-size) no-repeat;
+		border-block-end: 0;
 	}
 
-	.corex-admin__header,
-	.corex-admin__content {
-		padding: var(--corex-admin-space-lg);
+	.corex-admin__bar > .corex-notification-bell {
+		grid-area: 1 / 3;
+	}
+
+	.corex-admin__bar > .corex-admin__mode {
+		grid-area: 2 / 1 / auto / -1;
+		justify-self: start;
+		margin-block-start: 1.25rem;
+		margin-inline: 0.625rem;
+	}
+
+	.corex-admin__mode + .corex-notification-bell,
+	.corex-admin__bar > .corex-notification-bell,
+	.corex-admin__menu-open {
+		color: var(--corex-admin-rail-strong);
+	}
+
+	.corex-admin__bar > .corex-notification-bell:hover,
+	.corex-admin__menu-open:hover,
+	.corex-admin__menu-close:hover {
+		color: var(--corex-admin-rail-strong);
+		background: var(--corex-admin-rail-on);
+	}
+
+	.corex-admin .corex-admin__bar > button:focus-visible {
+		outline-color: var(--corex-admin-rail-focus);
+	}
+
+	/* With scripts on, the list is a panel over the page. It starts under
+	   WordPress's own bar, and reaches the top when that has scrolled away. */
+	.js .corex-admin__rail {
+		position: fixed;
+		inset-block: 0;
+		inset-inline-start: 0;
+		z-index: 99998;
+		inline-size: min(18.75rem, calc(100% - var(--corex-admin-touch-target)));
+		padding-block-start: calc(var(--wp-admin--admin-bar--height, 46px) + var(--corex-admin-space-md));
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		box-shadow: 0 0 0 100vmax var(--corex-admin-overlay);
+	}
+
+	.js .corex-admin__rail:not(.is-open) {
+		display: none;
+	}
+
+	.js .corex-admin__menu-open,
+	.js .corex-admin__menu-close {
+		display: inline-flex;
+		flex: none;
+		align-items: center;
+		justify-content: center;
+		inline-size: var(--corex-admin-touch-target);
+		block-size: var(--corex-admin-touch-target);
+		padding: 0;
+		color: var(--corex-admin-rail-strong);
+		background: transparent;
+		border: 0;
+		border-radius: var(--corex-admin-radius-sm);
+		cursor: pointer;
+	}
+
+	.js .corex-admin__menu-close {
+		position: absolute;
+		inset-block-start: calc(var(--wp-admin--admin-bar--height, 46px) + 0.625rem);
+		inset-inline-end: 0.625rem;
+	}
+
+	:is(.corex-admin__menu-open, .corex-admin__menu-close) svg {
+		inline-size: 1.125rem;
+		block-size: 1.125rem;
+	}
+
+	.js .corex-admin__brand--bar {
+		display: flex;
+		grid-area: 1 / 2;
+		padding-inline: 0;
+		font-size: 1.0625rem;
+	}
+
+	.corex-admin__brand--bar svg {
+		inline-size: 1.25rem;
+		block-size: 1.25rem;
 	}
 
 	.corex-admin .corex-wizard__steps {
@@ -2929,7 +3177,8 @@ body.corex-admin-screen .corex-admin__shell {
 }
 
 .corex-admin .corex-export__detail {
-	display: block;
+	display: flex;
+	align-items: center;
 	color: var(--corex-admin-text-muted);
 	font-size: var(--corex-admin-font-sm);
 }
@@ -3242,14 +3491,7 @@ body.corex-admin-screen .corex-admin__shell {
 	display: flex;
 	flex-direction: column;
 	gap: var(--corex-admin-space-sm);
-	padding-block-start: var(--corex-admin-space-xl);
-	padding-inline: var(--corex-admin-space-xl);
-}
-
-/* Top-level blocks on a screen sit 24px apart. The first block under a
-   notice does too, in place of the content area's own top padding. */
-.corex-admin__notices:has(> :not(.wp-header-end, script, style, link, template, [hidden], .hidden)) + .corex-admin__content {
-	padding-block-start: var(--corex-admin-space-lg);
+	margin-block-end: var(--corex-admin-page-gap);
 }
 
 /* A WordPress notice drawn as a CoreX alert (.corex-state): the raised
@@ -3336,14 +3578,6 @@ body.corex-admin-screen .corex-admin__shell {
 
 .corex-admin .corex-admin__notices .notice-dismiss:hover {
 	color: var(--corex-admin-text);
-}
-
-@media (max-width: 782px) {
-
-	.corex-admin__notices:has(> :not(.wp-header-end, script, style, link, template, [hidden], .hidden)) {
-		padding-block-start: var(--corex-admin-space-lg);
-		padding-inline: var(--corex-admin-space-lg);
-	}
 }
 
 /*
@@ -3561,8 +3795,7 @@ body.corex-admin-screen .corex-admin__shell {
 }
 
 /* A screen's own pages under its rail entry (spec 119: the Settings pages, as
-   the design nests them). On a narrow screen, where the rail is a row of
-   links, the pages are a row of their own under it. */
+   the design nests them). */
 .corex-admin .corex-admin__subnav {
 	display: flex;
 	flex-direction: column;
@@ -3590,20 +3823,6 @@ body.corex-admin-screen .corex-admin__shell {
 
 .corex-admin .corex-admin__subnav-item.is-active {
 	font-weight: 600;
-}
-
-@media (max-width: 782px) {
-
-	.corex-admin .corex-admin__subnav {
-		flex-direction: row;
-		flex-wrap: wrap;
-		flex-basis: 100%;
-		margin-inline: 0;
-		padding-inline-start: 0;
-		padding-block-start: var(--corex-admin-space-xs);
-		border-inline-start: 0;
-		border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-rail-sub-line);
-	}
 }
 
 /* Accessible on/off switch (design: Add-ons capture), shared by the Add-ons
@@ -3761,8 +3980,7 @@ body.corex-admin-screen .corex-admin__shell {
 	display: flex;
 	flex-direction: column;
 	gap: var(--corex-admin-space-xs);
-	margin-block-start: var(--corex-admin-space-xl);
-	margin-inline: var(--corex-admin-space-xl);
+	margin-block-end: var(--corex-admin-page-gap);
 	padding: var(--corex-admin-space-md);
 	border-inline-start: var(--corex-admin-space-2xs) solid var(--corex-admin-info);
 }
@@ -3855,7 +4073,7 @@ body.corex-admin-screen .corex-admin__shell {
 .corex-admin :is(
 	.corex-inbox__status.is-new, .corex-email-app__badge:not(.is-sent,
 	.is-captured, .is-failed, .is-rejected),
-	.corex-flow-list__state.is-scheduled,
+	.corex-flow-list__state.is-scheduled, .corex-badge--info,
 	.corex-notification__severity.is-information
 ) {
 	border-color: var(--corex-admin-info);
@@ -3890,7 +4108,7 @@ body.corex-admin-screen .corex-admin__shell {
 	.corex-email-app__badge.is-rejected, .corex-flow-list__state.is-expired,
 	.corex-data-models__access.is-denied, .corex-inbox__status.is-new,
 	.corex-email-app__badge:not(.is-sent, .is-captured, .is-failed,
-	.is-rejected), .corex-flow-list__state.is-scheduled,
+	.is-rejected), .corex-flow-list__state.is-scheduled, .corex-badge--info,
 	.corex-notification__severity.is-information
 )::before {
 	content: "";
@@ -3907,7 +4125,7 @@ body.corex-admin-screen .corex-admin__shell {
 .corex-admin :is(
 	.corex-inbox__status.is-new, .corex-email-app__badge:not(.is-sent,
 	.is-captured, .is-failed, .is-rejected),
-	.corex-flow-list__state.is-scheduled,
+	.corex-flow-list__state.is-scheduled, .corex-badge--info,
 	.corex-notification__severity.is-information
 )::before {
 	inline-size: 0.5rem;
