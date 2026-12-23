@@ -49,11 +49,12 @@ test( "FR-012: WordPress's menu shows CoreX as one item on a CoreX screen, and i
 	await expect( item.locator( '.wp-menu-name' ) ).toHaveText( 'CoreX' );
 	await expect( item.locator( '.wp-submenu' ) ).toBeHidden();
 
-	// Only hidden, never taken out: the pages are still registered.
+	// Only hidden, never taken out: elsewhere the pages open beside the item, by their new names.
 	await page.goto( '/wp-admin/index.php' );
-	expect( await item.locator( '.wp-submenu a' ).count() ).toBeGreaterThan(
-		5
-	);
+	await item.locator( '> a' ).hover();
+	await expect(
+		item.getByRole( 'link', { name: 'Inbox', exact: true } )
+	).toBeVisible();
 } );
 
 test( 'FR-014: a mode other than Production is named in the bar and links to where it is set', async ( {
@@ -223,6 +224,16 @@ test( 'FR-013: reading a notification changes the bell and the rail to the same 
 
 test.describe( 'FR-016: the list of screens on a phone', () => {
 	test.use( { viewport: PHONE } );
+
+	// WordPress opens a submenu on a phone instead of following the link, and this one is hidden.
+	test( "leaves CoreX in WordPress's menu a link that works (FR-012)", async ( {
+		page,
+	} ) => {
+		await page.goto( '/wp-admin/admin.php?page=corex-submissions' );
+		await page.locator( '#wp-admin-bar-menu-toggle a' ).click();
+		await page.locator( '#toplevel_page_corex-settings > a' ).click();
+		await expect( page ).toHaveURL( /page=corex-settings$/ );
+	} );
 
 	test( 'opens from its button, closes with Escape, and gives the focus back', async ( {
 		page,

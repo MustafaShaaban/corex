@@ -100,6 +100,10 @@ test( 'creates publishes tests and submits a persisted flow without console erro
 		name: 'Publish',
 		exact: true,
 	} );
+	// The flow's own state decides what comes next, so the editor has to have loaded it.
+	await expect(
+		publish.or( page.getByRole( 'button', { name: 'Unpublish' } ) )
+	).toBeVisible();
 	if ( await publish.isVisible().catch( () => false ) ) {
 		await expect( publish ).toBeEnabled();
 		await publish.click();
