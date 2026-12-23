@@ -470,6 +470,7 @@ describe( 'no block is held where nothing can tell of it (review of slice 6)', (
 		'contain: paint',
 		'contain: content',
 		'clip-path: inset(0)',
+		'content-visibility: auto',
 	] )( 'nor out of what cuts it off: %s', ( style ) => {
 		run( box( style, `<div>${ block( 1000 ) }</div>` ) );
 
@@ -584,13 +585,39 @@ describe( 'no block is held where nothing can tell of it (review of slice 6)', (
 			box(
 				'overflow-y: auto',
 				block( 1000 ),
-				'id="box" data-content="210"'
+				'id="box" data-content="300"'
 			) + block( 1000 )
 		);
 		hosts().forEach( ( host ) => ( host.dataset.top = 790 ) );
-		scroll( document.querySelector( '#box' ) );
+		const around = document.querySelector( '#box' );
+		around.scrollTop = 90;
+		scroll( around );
 
 		expect( states() ).toEqual( [ 'moving', 'held' ] );
+	} );
+
+	test( 'a row scrolled sideways has no end to come to: what is in it waits for its share', () => {
+		run(
+			box(
+				'overflow-y: auto',
+				block( 1000 ) + block( 1000 ),
+				'id="row" data-content="210"'
+			)
+		);
+		hosts().forEach( ( host ) => ( host.dataset.top = 760 ) );
+		scroll( document.querySelector( '#row' ) );
+
+		expect( states() ).toEqual( [ 'held', 'held' ] );
+	} );
+
+	test( "a phone whose address bar is away shows more of the page than the page's own height says", () => {
+		run( block( 1500 ) );
+		hosts()[ 0 ].dataset.top = 790;
+		window.innerHeight = WINDOW + 56;
+		document.documentElement.scrollTop = PAGE - WINDOW - 56;
+		scroll();
+
+		expect( states() ).toEqual( [ 'moving' ] );
 	} );
 } );
 

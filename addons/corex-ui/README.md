@@ -206,7 +206,7 @@ add_filter( 'corex_reveal_blocks', static fn ( array $blocks ): array => [ ...$b
 
 Add the filter before `init`, when blocks are registered. The page has `data-corex-reveal` on the block's first tag, with the words of
 its setting (`fade` or `rise`, then `inner`, then `open`), and `data-corex-reveal-turn` on each inner block that takes a turn, with
-how many come before it. The sheet (2.5 KB) and the script (5.5 KB) load only on a page with such a block.
+how many come before it. The sheet (2.5 KB) and the script (5.6 KB) load only on a page with such a block.
 
 | Token (`settings.custom.reveal`) | Default | What it sets |
 |---|---|---|

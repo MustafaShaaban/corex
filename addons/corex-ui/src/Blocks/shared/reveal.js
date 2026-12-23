@@ -108,7 +108,7 @@ function placeOf( element ) {
 	) {
 		// The page scrolls by what is set on its body, when nothing is on its root.
 		const isPage = around === body && isPageOfBody;
-		const { overflowY, contain, clipPath } =
+		const { overflowY, contain, contentVisibility, clipPath } =
 			window.getComputedStyle( around );
 		if ( ! isPage && /auto|scroll/.test( overflowY ) ) {
 			return { cuts, scroller: around };
@@ -116,6 +116,7 @@ function placeOf( element ) {
 		if (
 			( ! isPage && /hidden|clip/.test( overflowY ) ) ||
 			/paint|strict|content/.test( contain ) ||
+			contentVisibility === 'auto' ||
 			/\(/.test( clipPath )
 		) {
 			cuts.push( around );
@@ -134,10 +135,19 @@ const footOf = ( cut ) =>
 
 /**
  * @param {Element} scroller The page, or a box that scrolls.
+ * @return {number} How much of it shows. Of the page that is the window: a phone's is taller once its address bar is away.
+ */
+const viewOf = ( scroller ) =>
+	scroller === document.documentElement
+		? window.innerHeight
+		: scroller.clientHeight;
+
+/**
+ * @param {Element} scroller The page, or a box that scrolls.
  * @return {boolean} Whether there is nothing more to scroll down to.
  */
-const isAtEnd = ( { scrollTop, clientHeight, scrollHeight } ) =>
-	scrollTop + clientHeight >= scrollHeight - 1;
+const isAtEnd = ( scroller ) =>
+	scroller.scrollTop + viewOf( scroller ) >= scroller.scrollHeight - 1;
 
 /**
  * How far an element can go down with all of it still in what cuts it off, and before what it scrolls in has more to scroll.
@@ -435,7 +445,9 @@ function start() {
 	// Looks for the blocks no watcher can tell of.
 	function sweep( { target } ) {
 		const scroller = target.scrollingElement ?? target;
-		const isEnd = isAtEnd( scroller );
+		// A row that scrolls sideways only is at its end wherever it is.
+		const isEnd =
+			scroller.scrollHeight > viewOf( scroller ) && isAtEnd( scroller );
 		waiting.forEach( ( host ) => {
 			if ( isCutOff( host ) ) {
 				show( host );

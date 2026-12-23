@@ -25499,7 +25499,7 @@ Decided in the session, under the owner's delegation of routine choices. The loo
   take the turns, since they are what it shows.
 - **A rise never makes the page longer, nor hides a block:** it starts no lower than the room under it, in the page, in a box that scrolls or in what cuts it
   off. A block cut off later, because the page changed, is shown at the next scroll.
-- **The quality page `/reveal/` may weigh 25,484 bytes:** the sheet (2.5 KB) and the script (5.5 KB) over a page without a block that reveals.
+- **The quality page `/reveal/` may weigh 25,602 bytes:** the sheet (2.5 KB) and the script (5.6 KB) over a page without a block that reveals.
 - **As the page opens the style sheet moves the block,** never from under 0.3, and only where the sheet can be in the page's head: a block theme.
 - **A carousel, a modal and a drawer take the setting off all they hold.** A slide and a mega menu item do not have it. Tabs, a carousel, a modal and a
   drawer may reveal, but give no turns.

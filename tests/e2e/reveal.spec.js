@@ -185,13 +185,30 @@ const cutsOf = () =>
 			space( 600 ) + group( 'rv149-in-scroller', RISE, paragraph( 'A' ) )
 		),
 		SPACE,
+		group(
+			'rv149-skipped',
+			undefined,
+			space( 200 ) + group( 'rv149-in-skipped', RISE, paragraph( 'A' ) )
+		),
+		SPACE,
+		group(
+			'rv149-row',
+			undefined,
+			[ 1, 2, 3, 4 ]
+				.map( () => group( 'rv149-in-row', RISE, paragraph( 'A' ) ) )
+				.join( '' )
+		),
+		SPACE,
 	].join( '' );
 const CUTS_CSS = `.rv149-hidden, .rv149-closing { overflow: hidden; }
 	.rv149-closing { padding-block-end: 60px; }
 	.rv149-scroller { overflow-y: auto; block-size: 200px; }
 	.wp-block-cover { min-block-size: 0 !important; }
 	[data-corex-reveal] { block-size: 20px; margin: 0 !important; }
-	[data-corex-reveal] p { margin: 0; line-height: 20px; }`;
+	[data-corex-reveal] p { margin: 0; line-height: 20px; }
+	.rv149-skipped { content-visibility: auto; }
+	.rv149-row { display: flex; overflow-x: auto; }
+	.rv149-row > * { flex: none; inline-size: 500px; block-size: 600px !important; }`;
 
 const PICTURE = '/wp-includes/images/media/default.png';
 const wordsOf = () => {
@@ -688,6 +705,56 @@ test( 'FR-053a: a block in a box that scrolls is held till that box is scrolled 
 	} );
 	await expect.poll( is ).toBe( 'moving' );
 	await expect.poll( is, { timeout: 10_000 } ).toBe( 'shown' );
+	await context.close();
+} );
+
+test( 'FR-053a: a short block at the end of a part the browser draws only near the window is shown as it is reached', async ( {
+	browser,
+	baseURL,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.cuts.link,
+		cookies: baseURL,
+		child: CHILD,
+		css: CUTS_CSS,
+	} );
+	const isShown = () => states( page, '.rv149-in-skipped' );
+	await expect.poll( async () => ( await isShown() )[ 0 ].is ).toBe( 'held' );
+	await bringUp( page, '.rv149-in-skipped', 0.5 );
+	await expect.poll( isShown, { timeout: 10_000 } ).toEqual( [ SHOWN ] );
+	await context.close();
+} );
+
+test( 'FR-053: a row scrolled sideways moves no card that has not come up', async ( {
+	browser,
+	baseURL,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.cuts.link,
+		cookies: baseURL,
+		child: CHILD,
+		css: CUTS_CSS,
+	} );
+	const are = async () =>
+		( await states( page, '.rv149-in-row' ) ).map( ( { is } ) => is );
+	const held = [ 'held', 'held', 'held', 'held' ];
+	await expect.poll( are ).toEqual( held );
+	// 5% of the window, where 15% is asked for.
+	await bringUp( page, '.rv149-row', 0.05 );
+	await page.locator( '.rv149-row' ).evaluate(
+		( row ) =>
+			new Promise( ( resolve ) => {
+				row.addEventListener(
+					'scroll',
+					() => setTimeout( resolve, 250 ),
+					{
+						once: true,
+					}
+				);
+				row.scrollLeft = 5;
+			} )
+	);
+	expect( await are() ).toEqual( held );
 	await context.close();
 } );
 
