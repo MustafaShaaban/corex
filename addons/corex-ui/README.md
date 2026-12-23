@@ -169,6 +169,57 @@ sideways. In WebKit 26 a right-to-left page can still scroll sideways while such
 A class or a block style sets `--corex-count-up-duration`, `--corex-count-up-easing` and `--corex-count-up-threshold` on the
 block's root, or on the element with the attribute. A value the script cannot read, such as a `calc()`, is the default.
 
+### Blocks that reveal
+
+A block can move into its place, once, as a visitor scrolls to it (spec 149 slice 6, design 149-D3). An editor sets it in the
+side panel, under **Reveal**: "Fade", or "Fade and rise". It is on WordPress's Group, Cover, Columns, Media and Text, Image,
+Gallery and Query Loop and on every CoreX block but a slide and a mega menu item, and it is off until it is set. Two settings
+come with it:
+
+- **Inner blocks one after another**: the block stands still and its direct inner blocks move in, 80ms apart and never more than
+  400ms after the first. In a Query Loop its cards do. An inner block with a reveal of its own keeps that. An inner block that prints
+  several elements, such as a synced pattern, moves its first.
+- **Also when the page opens**: a block already on screen moves in too. Without it such a block stands still. It is not on an
+  image or a gallery, and of a Cover, a Media and Text and a hero only the words move. It works in a block theme, where WordPress
+  puts the sheet in the page's head; in any other theme such a block stands still.
+
+Inside a carousel, a modal or a drawer the setting is not offered, and a saved one does nothing. The movement does not show in the editor.
+
+**A block is never lost.** The page is printed with every block in its place, and only the script holds one back, when it is
+below the window as the page opens. It is shown at once when the focus or the address goes to something in it, when a visitor
+jumps past it, in print, under reduced motion, with scripts off, and when the script fails. While a block waits or moves, something
+`position: fixed` inside it stands by the block and not by the window. `position: sticky` is not changed, and at the end nothing of the
+movement is left on the block.
+
+**The setting** is the attribute `corexReveal`, kept in the block's comment and never in its HTML, so a page stays valid with
+corex-ui off: `{"effect":"rise","inner":true,"open":true}`, with `fade` or `rise`. A site changes which blocks have it with the filter `corex_reveal_blocks`:
+
+```php
+add_filter( 'corex_reveal_blocks', static fn ( array $blocks ): array => [ ...$blocks, 'acme/card' ] );
+```
+
+Add the filter before `init`, when blocks are registered. The page has `data-corex-reveal` on the block's first tag, with the words of
+its setting (`fade` or `rise`, then `inner`, then `open`), and `data-corex-reveal-turn` on each inner block that takes a turn, with
+how many come before it. The sheet (2.2 KB) and the script (3.9 KB) load only on a page with such a block.
+
+| Token (`settings.custom.reveal`) | Default | What it sets |
+|---|---|---|
+| `distance` | spacing 40 (`1.5rem`) | How far down a rise starts, a CSS length. Less where the page ends sooner, so the page never gets longer |
+| `opacityStart` | `0.9` | The strength a block starts at, from 0 to 1. As the page opens it is never under 0.3 |
+| `duration` | `500ms` | How long a block moves, in `ms` or `s`. `0s` turns every reveal off |
+| `easing` | `cubic-bezier(0.2, 0, 0, 1)` | Any CSS easing |
+| `stagger` | `80ms` | The time between two inner blocks |
+| `staggerMax` | `400ms` | The most an inner block waits |
+| `threshold` | `0.15` | How far a block has to be up before it moves: this share of the window's height, or this share of the block in view, whichever is first |
+
+On scroll no block takes over 4.5 seconds, its wait counted, whatever is set. A class or a block style sets one of them for a
+block, as `--corex-reveal-distance`, `--corex-reveal-opacity-start` and so on, on the block itself. A value the script cannot read is
+the default.
+
+**Choosing `opacityStart`.** A visitor can stop scrolling with the top of a block showing at the foot of the screen, before it moves.
+At 0.9 CoreX's text still has 4.5:1 there. A start above 0 and below what holds 4.5:1 leaves weak text that a reader can rest
+on. Pick 0, or a value whose contrast you have checked.
+
 ## Block styles (spec 054)
 
 Appearance-only variants registered via `register_block_style()` (no new blocks) on core blocks, in one

@@ -231,6 +231,15 @@
                 "duration": "1200ms",
                 "easing": "cubic-bezier(0.2, 0, 0, 1)",
                 "threshold": "0.5"
+            },
+            "reveal": {
+                "distance": "var(--wp--preset--spacing--40)",
+                "opacityStart": "0.9",
+                "duration": "500ms",
+                "easing": "cubic-bezier(0.2, 0, 0, 1)",
+                "stagger": "80ms",
+                "staggerMax": "400ms",
+                "threshold": "0.15"
             }
         }
     },

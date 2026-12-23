@@ -1,0 +1,75 @@
+/**
+ * Blocks that reveal (spec 149 slice 6, User Story 5; FR-050 to FR-055; design
+ * 149-D3). Loaded with `reveal.js`, only on a page with such a block.
+ *
+ * This sheet hides nothing by itself. It has the values, each a theme's or a
+ * block's own to change, and moves the blocks set to reveal as the page opens
+ * too: those start here, not in the script, so no block is shown, hidden and
+ * shown again, and a late or failed script leaves none hidden. The script
+ * does the rest.
+ */
+
+// No weight of its own: a class or a block style that sets one of them wins.
+:where([data-corex-reveal]) {
+	--corex-reveal-distance: var(--wp--custom--reveal--distance, 1.5rem); // corex-token-allow: fallback only
+	--corex-reveal-opacity-start: var(--wp--custom--reveal--opacity-start, 0.9);
+	--corex-reveal-duration: var(--wp--custom--reveal--duration, 500ms); // corex-token-allow: fallback only
+	--corex-reveal-easing: var(--wp--custom--reveal--easing, cubic-bezier(0.2, 0, 0, 1)); // stylelint-disable-line @stylistic/max-line-length
+	--corex-reveal-stagger: var(--wp--custom--reveal--stagger, 80ms); // corex-token-allow: fallback only
+	--corex-reveal-stagger-max: var(--wp--custom--reveal--stagger-max, 400ms); // corex-token-allow: fallback only
+	--corex-reveal-threshold: var(--wp--custom--reveal--threshold, 0.15);
+}
+
+// "Also when the page opens" (FR-052a). It never starts under 0.3, whatever a
+// theme sets: a headline that starts at nothing makes the page's largest paint
+// wait for the end of the movement.
+@keyframes corex-reveal {
+
+	from {
+		opacity: clamp(0.3, var(--corex-reveal-opacity-start), 1);
+		translate: 0 var(--corex-reveal-rise);
+	}
+}
+
+// stylelint-disable-next-line @stylistic/max-line-length
+@media screen and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+	// Said by every block that reveals, so that one inside another never takes
+	// the other's.
+	[data-corex-reveal] {
+		--corex-reveal-opening: none;
+		--corex-reveal-rise: 0;
+		--corex-reveal-turn: 0;
+	}
+
+	[data-corex-reveal~="rise"] {
+		--corex-reveal-rise: var(--corex-reveal-distance);
+	}
+
+	[data-corex-reveal~="open"] {
+		--corex-reveal-opening: corex-reveal;
+	}
+
+	// The block; of one with a picture, its words; and of one whose inner blocks
+	// come one after another, each of them.
+	[data-corex-reveal~="open"]:not([data-corex-reveal~="inner"]):not(.wp-block-cover, .wp-block-media-text, .corex-hero),
+	[data-corex-reveal~="open"]:not([data-corex-reveal~="inner"]) > :is(.wp-block-cover__inner-container, .wp-block-media-text__content, .corex-hero__inner),
+	[data-corex-reveal~="open"]:not([data-corex-reveal~="inner"]) > .corex-hero__split > .corex-hero__inner,
+	[data-corex-reveal~="open"] [data-corex-reveal-turn] {
+		animation:
+			var(--corex-reveal-opening) var(--corex-reveal-duration) var(--corex-reveal-easing)
+			min(var(--corex-reveal-turn) * var(--corex-reveal-stagger), var(--corex-reveal-stagger-max)) backwards;
+	}
+
+	// The wait stops growing at the sixth block with CoreX's own values, and at
+	// the thirteenth with any.
+	[data-corex-reveal-turn] {
+		--corex-reveal-turn: 12;
+	}
+
+	@for $turn from 0 through 11 {
+
+		[data-corex-reveal-turn="#{$turn}"] {
+			--corex-reveal-turn: #{$turn};
+		}
+	}
+}

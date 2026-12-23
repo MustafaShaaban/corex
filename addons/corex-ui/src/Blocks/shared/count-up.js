@@ -16,6 +16,7 @@
  * thing on the screen, and one that is first drawn as the count ends would make the page as late as that.
  */
 import { numberIn, signed } from './count-up-number';
+import { millisecondsOf, settingsOf, shareOf, startOnce } from './motion';
 
 const ATTRIBUTE = 'data-corex-count-up';
 
@@ -27,40 +28,8 @@ const DURATION = 1200;
 const EASING = 'cubic-bezier(0.2, 0, 0, 1)';
 const THRESHOLD = 0.5;
 
-/** The longest count, whatever a theme sets: what moves by itself for five seconds needs a Pause button (WCAG 2.2.2). */
-const LONGEST = 4500;
-
 /** The share of a figure that is in view for it to be seen. A slide beside the one shown touches the edge, with none. */
 const SEEN = 0.01;
-
-/**
- * @param {CSSStyleDeclaration} style The computed style of the element that holds a value.
- * @param {string}              name  What a theme sets.
- * @return {string} The block's own value, then the theme's token; '' with neither.
- */
-const setting = ( style, name ) =>
-	(
-		style.getPropertyValue( `--corex-count-up-${ name }` ) ||
-		style.getPropertyValue( `--wp--custom--count-up--${ name }` )
-	).trim();
-
-/**
- * @param {string} text A CSS time.
- * @return {number} Its milliseconds, or CoreX's own for what is no time.
- */
-function millisecondsOf( text ) {
-	const [ , number, unit ] = /^([\d.]+)(m?s)$/i.exec( text ) ?? [];
-	const time = Number( number ) * ( /^s$/i.test( unit ) ? 1000 : 1 );
-
-	return Number.isNaN( time ) ? DURATION : Math.min( time, LONGEST );
-}
-
-/**
- * @param {string} text The share of a figure that starts its count.
- * @return {number} The share, or CoreX's own for what is none.
- */
-const shareOf = ( text ) =>
-	text !== '' && text >= 0 && text <= 1 ? Number( text ) : THRESHOLD;
 
 /**
  * The browser's own reading of a CSS easing, over a count's time. The animation plays nothing.
@@ -272,7 +241,8 @@ function cover( text, clip ) {
  */
 function figureOf( host ) {
 	const style = window.getComputedStyle( host );
-	const duration = millisecondsOf( setting( style, 'duration' ) );
+	const setting = settingsOf( style, 'count-up' );
+	const duration = millisecondsOf( setting( 'duration' ), DURATION );
 	const number = numberIn( host.textContent, () => groupIn( host ) );
 	// An element with no box is never in view.
 	if ( ! number || ! duration || style.display === 'contents' ) {
@@ -310,7 +280,7 @@ function figureOf( host ) {
 	if ( ! areOnOneLine( printed.getClientRects() ) ) {
 		return null;
 	}
-	const ease = easeOver( setting( style, 'easing' ), duration );
+	const ease = easeOver( setting( 'easing' ), duration );
 	const wordsAt = ( elapsed ) =>
 		signed( before, number.at( ease( elapsed ) ) ) + after;
 
@@ -319,7 +289,7 @@ function figureOf( host ) {
 		text,
 		clip: clipOf( text ),
 		duration,
-		threshold: shareOf( setting( style, 'threshold' ) ),
+		threshold: shareOf( setting( 'threshold' ), THRESHOLD ),
 		isAlways: host.getAttribute( ATTRIBUTE ) === ALWAYS,
 		wordsAt,
 		// Read before anything is covered: a browser that cannot ease a count fails here, and the page has its values.
@@ -452,12 +422,4 @@ function start() {
 	window.addEventListener( 'beforeprint', endAll );
 }
 
-// A page can load the script twice.
-if ( ! window.corexCountUp ) {
-	window.corexCountUp = true;
-	if ( document.readyState === 'loading' ) {
-		document.addEventListener( 'DOMContentLoaded', start );
-	} else {
-		start();
-	}
-}
+startOnce( 'corexCountUp', start );

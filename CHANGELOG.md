@@ -374,6 +374,13 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   for a moment first, a little longer on a slow connection. A site's own block asks for it with `data-corex-count-up="always"`.
   On a page with such a figure, in a block theme, the script loads from the head, still deferred; on every other page nothing changes. The new
   words have a first Arabic draft, waiting for review.
+- **Blocks reveal as a visitor scrolls to them** (spec 149 slice 6, closes gap G-012; FR-050 to FR-055; design 149-D3; DECISIONS
+  #726, #768, #835). WordPress's Group, Cover, Columns, Media and Text, Image, Gallery and Query Loop, and CoreX's blocks, have a
+  "Reveal" panel, off by default: "Fade", or "Fade and rise", for the block or its inner blocks one after another, and "Also when
+  the page opens" for a block of the first screen. Only a block below the window is held back, by the script, and it is shown at once for the
+  focus, the address, print, reduced motion and a script that fails. Seven new tokens, `settings.custom.reveal.*`, and the
+  filter `corex_reveal_blocks`. A block without the setting prints the same bytes as before. The sheet (2.2 KB) and the script (3.9 KB, 1.9 KB
+  compressed) load only on a page with a block that reveals. The new words have a first Arabic draft, waiting for review.
 
 - **A client repository may leave out the assistant files** (gap G-071; DECISIONS #825). `.claude/`, `.agents/`,
   `.specify/`, the root `CLAUDE.md` and the root `AGENTS.md` join `clientMayRemove` in
@@ -898,6 +905,14 @@ brought back (DECISIONS #793 and #794).
     - **Perego** has `corex-ui` off on its live site, so nothing changes.
     - **Mizzey** is not on this line.
     - **Any other site** can turn it on for a stat, or write `data-corex-count-up="always"` in a block of its own.
+  - **Spec 149 slice 6, blocks that reveal (G-012).** No saved content changes and there is no upgrade step: a block prints what it
+    did until an editor sets "Reveal" on it.
+    - **Muva** has `corex-ui` active, so editors find a closed "Reveal" panel on Group, Cover and the other blocks. No page changes
+      until one is set.
+    - **Perego** has `corex-ui` off on its live site, so nothing changes.
+    - **Mizzey** is not on this line.
+    - **Any other site** can set it on a block, change the list of blocks with `corex_reveal_blocks`, and set the seven tokens in
+      its own `theme.json`. On a theme without CoreX's tokens the movement takes CoreX's own values.
 
 Submissions: anonymizing takes the whole person out (spec 105 slice 5; DECISIONS #771).
 

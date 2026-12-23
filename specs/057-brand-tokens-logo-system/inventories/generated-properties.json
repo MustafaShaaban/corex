@@ -1,6 +1,6 @@
 {
   "generated_at": "source-controlled",
-  "count": 118,
+  "count": 125,
   "properties": [
     {
       "id": "accordion.pictureGap",
@@ -622,6 +622,55 @@
       "id": "radius.xs",
       "source_path": "theme/theme.json#settings.custom.radius.xs",
       "generated_property": "--wp--custom--radius--xs",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "reveal.distance",
+      "source_path": "theme/theme.json#settings.custom.reveal.distance",
+      "generated_property": "--wp--custom--reveal--distance",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "reveal.duration",
+      "source_path": "theme/theme.json#settings.custom.reveal.duration",
+      "generated_property": "--wp--custom--reveal--duration",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "reveal.easing",
+      "source_path": "theme/theme.json#settings.custom.reveal.easing",
+      "generated_property": "--wp--custom--reveal--easing",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "reveal.opacityStart",
+      "source_path": "theme/theme.json#settings.custom.reveal.opacityStart",
+      "generated_property": "--wp--custom--reveal--opacity-start",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "reveal.stagger",
+      "source_path": "theme/theme.json#settings.custom.reveal.stagger",
+      "generated_property": "--wp--custom--reveal--stagger",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "reveal.staggerMax",
+      "source_path": "theme/theme.json#settings.custom.reveal.staggerMax",
+      "generated_property": "--wp--custom--reveal--stagger-max",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "reveal.threshold",
+      "source_path": "theme/theme.json#settings.custom.reveal.threshold",
+      "generated_property": "--wp--custom--reveal--threshold",
       "unique": true,
       "status": "observed"
     },

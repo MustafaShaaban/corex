@@ -25462,3 +25462,23 @@ number may flash briefly before the count, he answered "yes for both" (the other
 
 *Not chosen.* CSS that hides the value until the script runs: the number would be lost where the script fails. A blocking or an async
 script: no shorter on a long page.
+
+## #835 -- Spec 149 slice 6: how a block reveals
+
+**Date:** 2026-12-23. **Spec:** 149, slice 6 (FR-050 to FR-055, FR-052a, FR-053a), on #726, #752 and #768. Closes gap G-012 with #828.
+Decided in the session, under the owner's delegation of routine choices. The look is 149-D3, as approved.
+
+- **One attribute, `corexReveal`,** kept in the block's comment and printed as `data-corex-reveal` on the block's first tag. The inner blocks
+  that take turns carry `data-corex-reveal-turn`: FR-051 names one tag, and a turn cannot be told from the page's own markup.
+- **Only the script holds a block back, and only below the window.** It uses the browser's own animations, so nothing is written on the block, and
+  its own opacity, transform and hover styles are as they were. Any failure shows every block.
+- **An inner block's own reveal wins over its turn.** With "Inner blocks one after another" the block itself stands still. A Query Loop's cards
+  take the turns, since they are what it shows.
+- **A rise never makes the page longer:** a block starts no lower than the room under it.
+- **As the page opens the style sheet moves the block,** never from under 0.3, and only where the sheet can be in the page's head: a block theme.
+- **A carousel, a modal and a drawer take the setting off all they hold.** A slide and a mega menu item do not have it. Tabs, a carousel, a modal and a
+  drawer may reveal, but give no turns.
+- **A movement with its wait is at most 4.5 seconds,** whatever a theme sets (WCAG 2.2.2).
+
+*Not chosen.* A class and a CSS transition: a block's own transition would be lost while it waits. A wrapper around each block: it changes what a
+theme's selectors reach.
