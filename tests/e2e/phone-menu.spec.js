@@ -500,6 +500,44 @@ test( 'the brand and the close button stay at the top while a long menu scrolls 
 	await expect( close ).toBeInViewport();
 } );
 
+test( 'a row that has the focus never stays behind the head, on a phone on its side', async ( {
+	page,
+} ) => {
+	await openPhoneMenu( page, 375 );
+	// Shorter than the rows, as a phone on its side is under a menu longer than this one.
+	await page.setViewportSize( { width: 667, height: 200 } );
+
+	const rows = page.locator(
+		`${ PHONE_MENU } .corex-mobile-menu__nav .wp-block-navigation-item__content:visible`
+	);
+	const hidden = await rows.evaluateAll( ( links ) => {
+		const menu = links[ 0 ].closest( '.is-menu-open' );
+		const head = menu.querySelector( '.corex-mobile-menu__head' );
+
+		return links.map( ( link ) => {
+			// Where the row before it leaves the menu: this one is at the top, under the head.
+			menu.scrollTop += link.getBoundingClientRect().top;
+			link.focus();
+
+			return Math.round(
+				head.getBoundingClientRect().bottom -
+					link.getBoundingClientRect().top
+			);
+		} );
+	} );
+	expect(
+		await page
+			.locator( `${ HEADER } .is-menu-open` )
+			.first()
+			.evaluate( ( menu ) => menu.scrollTop ),
+		'the menu is longer than the window'
+	).toBeGreaterThan( 0 );
+	expect(
+		Math.max( ...hidden ),
+		`pixels of each row behind the head: ${ hidden.join( ', ' ) }`
+	).toBeLessThanOrEqual( 0 );
+} );
+
 test( 'in Arabic the rows take the Arabic face', async ( {
 	page,
 	context,

@@ -4,8 +4,8 @@
  * - US-BRD-03: the front page prints the theme's spacing, font sizes and shadows only, headings
  *   follow the type scale, a button has the kit's 10px control corner (spec 134) and a motion-token
  *   transition.
- * - US-BRD-04: a page in Arabic draws its text in IBM Plex Sans Arabic at 1.8 and 1.3, and only a
- *   page with Arabic text loads the Arabic files; Latin words stay in the Latin face.
+ * - US-BRD-04: a page in Arabic draws its text in IBM Plex Sans Arabic at 1.8 and 1.3, its spaces,
+ *   digits and Latin words with it, and a page in English loads none of the Arabic files.
  * - US-BRD-09: paragraphs in the system font, buttons, labels and headings in Space Grotesk, on the
  *   site, a CoreX admin screen and the login; an email body in the system font.
  * - US-BRD-02: Light and System on a light computer draw the same admin, and wp-admin loads no
@@ -119,6 +119,29 @@ function fontRequests( page ) {
 	} );
 
 	return files;
+}
+
+/**
+ * The fonts an element's own text is drawn in, whatever its style asks for.
+ *
+ * @param {import('@playwright/test').Page} page     The page.
+ * @param {string}                          selector The element.
+ * @return {Promise<string[]>} The families, as the font files name themselves.
+ */
+async function drawnIn( page, selector ) {
+	const devtools = await page.context().newCDPSession( page );
+	await devtools.send( 'DOM.enable' );
+	await devtools.send( 'CSS.enable' );
+	const { root } = await devtools.send( 'DOM.getDocument' );
+	const { nodeId } = await devtools.send( 'DOM.querySelector', {
+		nodeId: root.nodeId,
+		selector,
+	} );
+	const { fonts } = await devtools.send( 'CSS.getPlatformFontsForNode', {
+		nodeId,
+	} );
+
+	return fonts.map( ( { familyName } ) => familyName );
 }
 
 test.beforeAll( async ( { browser } ) => {
@@ -268,7 +291,7 @@ test.describe( 'the CoreX theme', () => {
 		}
 	} );
 
-	test( 'draws an Arabic page in IBM Plex Sans Arabic at Arabic line heights, Latin words in their own face', async ( {
+	test( 'draws an Arabic page in IBM Plex Sans Arabic at Arabic line heights, its digits and Latin words too', async ( {
 		page,
 		context,
 		baseURL,
@@ -282,13 +305,6 @@ test.describe( 'the CoreX theme', () => {
 
 		const paragraph = await computed( page, 'p.cx-mixed' );
 		const heading = await computed( page, 'main h2' );
-		const ranges = await page.evaluate( () =>
-			[ ...document.fonts ]
-				.filter( ( face ) =>
-					face.family.includes( 'IBM Plex Sans Arabic' )
-				)
-				.map( ( face ) => face.unicodeRange )
-		);
 
 		expect(
 			await page.evaluate( () => document.documentElement.lang )
@@ -297,14 +313,26 @@ test.describe( 'the CoreX theme', () => {
 		expect( paragraph.lineHeight / paragraph.size ).toBeCloseTo( 1.8, 2 );
 		expect( heading.family ).toMatch( /^"?IBM Plex Sans Arabic"?/ );
 		expect( heading.lineHeight / heading.size ).toBeCloseTo( 1.3, 2 );
-		// The Arabic face covers Arabic only, so "CoreX 0.46.1" and the address fall to the Latin face.
-		expect( ranges.length ).toBeGreaterThan( 0 );
-		ranges.forEach( ( range ) =>
-			expect( range ).toMatch( /^U\+600-6FF/i )
-		);
+		// One sentence, one font: a second one for its spaces and digits is another on each system.
+		expect( await drawnIn( page, 'p.cx-mixed' ) ).toEqual( [
+			'IBM Plex Sans Arabic',
+		] );
 		expect(
 			files.some( ( file ) => file.includes( 'ibm-plex-sans-arabic' ) )
 		).toBe( true );
+	} );
+
+	test( 'loads none of the Arabic files on a page in English', async ( {
+		page,
+	} ) => {
+		const files = fontRequests( page );
+		await page.goto( headingsPage.link );
+		await page.evaluate( () => document.fonts.ready );
+
+		expect( files.length ).toBeGreaterThan( 0 );
+		expect( files.filter( ( file ) => /arabic/.test( file ) ) ).toEqual(
+			[]
+		);
 	} );
 } );
 
