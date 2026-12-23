@@ -9,9 +9,9 @@
  *
  * It never leaves a number that is not the value standing in sight: a figure in view as the script starts does not
  * count, one that shows less than half and stays there gets its value, and so does every figure under reduced motion,
- * in print, and where its value takes more than one line, which one running number cannot cover.
+ * in print, where the script fails, and where its value takes more than one line, which one running number cannot cover.
  */
-import { numberIn } from './count-up-number';
+import { numberIn, signed } from './count-up-number';
 
 const FIGURE = '[data-corex-count-up]';
 
@@ -117,48 +117,145 @@ function span( css, ...parts ) {
 }
 
 /**
+ * @param {Iterable<DOMRect>} boxes What a text is drawn in: none in a closed tab, and one or more on a line, as read right
+ *                                  to left "1,300" can have one and its "+" another.
+ * @return {boolean} Whether no two of them are on different lines.
+ */
+const areOnOneLine = ( [ first, ...rest ] ) =>
+	rest.every( ( { top } ) => top === first.top );
+
+/**
+ * @param {Text} text A text of the page.
+ * @return {Element} What cuts or scrolls whatever stands beyond its sides: a slide's row, a card, or the page.
+ */
+function clipOf( text ) {
+	let clip = text.parentElement;
+	while (
+		clip.parentElement &&
+		window.getComputedStyle( clip ).overflowX === 'visible'
+	) {
+		clip = clip.parentElement;
+	}
+
+	return clip;
+}
+
+/**
+ * @param {Element} clip What cuts whatever stands beyond its sides.
+ * @return {{left: number, right: number}} Those sides in the window: within its borders and its scrollbar.
+ */
+function insideOf( clip ) {
+	const { left, right, width } = clip.getBoundingClientRect();
+	const { offsetWidth, clientWidth, clientLeft } = clip;
+	const scale = width / offsetWidth;
+
+	return {
+		left: left + clientLeft * scale,
+		right: right - ( offsetWidth - clientLeft - clientWidth ) * scale,
+	};
+}
+
+/**
+ * @param {CSSStyleDeclaration} style The computed style of a text.
+ * @return {number} The share of what it gains that goes to its left as it grows: none, half or all.
+ */
+function leftShareOf( { direction, textAlign } ) {
+	// `<div align="right">` is `-webkit-right`.
+	const align = textAlign.replace( /^-\w+-/, '' );
+	if ( align === 'center' ) {
+		return 0.5;
+	}
+	const isEnd = align === 'end';
+	const isFromLeft =
+		align === 'left' ||
+		( align !== 'right' && isEnd === ( direction === 'rtl' ) );
+
+	return isFromLeft ? 0 : 1;
+}
+
+/**
  * Covers a text of the page with another of the same style, in the same place. The other is in a shadow tree, so the
  * page's own text never changes.
  *
- * @param {Text} text The text.
- * @return {{write: (words: string) => void, follow: () => boolean, remove: () => void}} Ways to write on the cover, to
- *         stand it on the text again, which says whether it can, and to take it away.
+ * The other can be wider than the value, in a face whose digits have many widths. The cover then grows as the text would
+ * by itself, moves aside at the edge of the page or of what clips the figure, and is cut where it has no room at all: it
+ * never gives anything more to scroll.
+ *
+ * @param {Text}    text The text.
+ * @param {Element} clip What cuts it.
+ * @return {{write: (words: string) => void, measure: () => ?(() => void), remove: () => void}} Ways to write on the cover,
+ *         to find its place, which gives the way to put it there or `null` where it has none, and to take it away.
  */
-function cover( text ) {
+function cover( text, clip ) {
 	const layer = span(
-		'position: absolute; inset: 0; white-space: nowrap; text-decoration: inherit; font-variant-numeric: tabular-nums; user-select: none; pointer-events: none'
+		'position: absolute; inset: 0; overflow-x: clip; white-space: nowrap; text-indent: 0; text-align-last: auto; text-decoration: inherit; font-variant-numeric: tabular-nums; user-select: none; pointer-events: none'
 	);
 	layer.setAttribute( 'aria-hidden', 'true' );
 	const running = document.createElement( 'span' );
 	layer.attachShadow( { mode: 'open' } ).append( running );
-	const box = span( 'position: relative; text-decoration: inherit' );
-	text.replaceWith( box );
-	const value = span( 'opacity: 0', text );
-	box.append( value, layer );
+	const value = span( 'opacity: 0' );
+	const box = span(
+		'position: relative; text-decoration: inherit',
+		value,
+		layer
+	);
+	// A space at the edge is drawn or not by what is beside it, so it stays outside.
+	const printed = text.data;
+	const words = printed.trim();
+	const edges = printed
+		.split( words )
+		.map( ( space ) => document.createTextNode( space ) );
+	text.replaceWith( edges[ 0 ], box, edges[ 1 ] );
+	text.data = words;
+	value.append( text );
 	let offset = 0;
 
 	return {
-		write( words ) {
-			if ( running.textContent !== words ) {
-				running.textContent = words;
+		write( next ) {
+			if ( running.textContent !== next ) {
+				running.textContent = next;
 			}
 		},
-		follow() {
-			// Read right to left, one line can have a box for "1,300" and another for its "+".
-			const [ first, ...rest ] = value.getClientRects();
-			if ( ! first || rest.some( ( { top } ) => top !== first.top ) ) {
-				return false;
+		measure() {
+			const lines = value.getClientRects();
+			if ( lines.length === 0 || ! areOnOneLine( lines ) ) {
+				return null;
 			}
-			// The cover starts where the letters do, and its line where the line does. A late font moves both.
-			const apart = first.top - running.getBoundingClientRect().top;
-			if ( apart !== 0 ) {
-				offset += apart;
-				layer.style.translate = `0 ${ offset }px`;
-			}
+			const style = window.getComputedStyle( layer );
+			// What is measured is in the window's pixels, and what is set in the figure's own: it can be scaled.
+			const scale =
+				layer.getBoundingClientRect().width /
+					Number.parseFloat( style.width ) || 1;
+			const { left, right, width } = value.getBoundingClientRect();
+			const number = running.getBoundingClientRect();
+			const sides = insideOf( clip );
+			const roomLeft = Math.max( left - sides.left, 0 );
+			const roomRight = Math.max( sides.right - right, 0 );
+			const more = Math.max( number.width - width, 0 );
+			const atLeft = Math.min(
+				Math.max( more * leftShareOf( style ), more - roomRight ),
+				roomLeft
+			);
+			const toRight = more - atLeft;
+			// The line of the number is the value's. A late font moves both.
+			offset += ( lines[ 0 ].top - number.top ) / scale;
 
-			return true;
+			return () => {
+				layer.style.left = `${ -atLeft / scale }px`;
+				layer.style.right = `${
+					-Math.min( toRight, roomRight ) / scale
+				}px`;
+				// Only where it has to be: the ink of a letter can stand a hair out of its own box.
+				layer.style.overflowX =
+					toRight > roomRight ? 'clip' : 'visible';
+				layer.style.translate = `0 ${ offset }px`;
+			};
 		},
-		remove: () => box.replaceWith( text ),
+		remove() {
+			text.data = printed;
+			edges.forEach( ( edge ) => edge.remove() );
+			box.replaceWith( text );
+		},
 	};
 }
 
@@ -198,16 +295,27 @@ function figureOf( host ) {
 	if ( /^(transparent|rgba\(.*, 0\))$/.test( fill ) ) {
 		return null;
 	}
+	const before = text.data.slice( 0, number.start - from ).trimStart();
+	const after = text.data.slice( number.end - from ).trimEnd();
+	const printed = document.createRange();
+	printed.setStart( text, number.start - from - before.length );
+	printed.setEnd( text, number.end - from + after.length );
+	if ( ! areOnOneLine( printed.getClientRects() ) ) {
+		return null;
+	}
 	const ease = easeOver( setting( style, 'easing' ), duration );
-	const before = text.data.slice( 0, number.start - from );
-	const after = text.data.slice( number.end - from );
+	const wordsAt = ( elapsed ) =>
+		signed( before, number.at( ease( elapsed ) ) ) + after;
 
 	return {
 		host,
 		text,
+		clip: clipOf( text ),
 		duration,
 		threshold: shareOf( setting( style, 'threshold' ) ),
-		wordsAt: ( elapsed ) => before + number.at( ease( elapsed ) ) + after,
+		wordsAt,
+		// Read before anything is covered: a browser that cannot ease a count fails here, and the page has its values.
+		first: wordsAt( 0 ),
 	};
 }
 
@@ -241,24 +349,42 @@ function start() {
 		observer.unobserve( figure.host );
 	}
 
-	function onFrame( now ) {
-		// Every figure is measured before one is written, so the page is laid out once.
-		const covered = [ ...counting ].filter( ( figure ) =>
-			figure.cover.follow()
-		);
+	const endAll = () => [ ...waiting.values(), ...counting ].forEach( end );
+
+	// What fails leaves no figure covered. The console still has the error.
+	const orEndAll =
+		( step ) =>
+		( ...given ) => {
+			try {
+				step( ...given );
+			} catch ( error ) {
+				endAll();
+				throw error;
+			}
+		};
+
+	const onFrame = orEndAll( ( now ) => {
 		counting.forEach( ( figure ) => {
 			figure.began ??= now;
 			const elapsed = now - figure.began;
-			if ( elapsed < figure.duration && covered.includes( figure ) ) {
+			if ( elapsed < figure.duration ) {
 				figure.cover.write( figure.wordsAt( elapsed ) );
 			} else {
 				end( figure );
 			}
 		} );
+		// Every figure is measured before one is moved, so the page is laid out once for all of them.
+		const places = [ ...counting ].map( ( figure ) => [
+			figure,
+			figure.cover.measure(),
+		] );
+		places.forEach( ( [ figure, place ] ) =>
+			place ? place() : end( figure )
+		);
 		if ( counting.size > 0 ) {
 			window.requestAnimationFrame( onFrame );
 		}
-	}
+	} );
 
 	function count( figure ) {
 		stopWaiting( figure );
@@ -272,17 +398,21 @@ function start() {
 		const isSeen = share >= SEEN;
 		clearTimeout( figure.wait );
 		if ( ! figure.cover && ! isSeen ) {
-			figure.cover = cover( figure.text );
-			figure.cover.write( figure.wordsAt( 0 ) );
+			figure.cover = cover( figure.text, figure.clip );
+			figure.cover.write( figure.first );
 			return;
 		}
 		if ( ! isSeen ) {
 			return;
 		}
-		// Its first word, as the script starts, or a value on two lines.
-		if ( ! figure.cover?.follow() ) {
+		// None for its first word, as the script starts, or for a value that has come to take two lines.
+		const place = figure.cover?.measure();
+		if ( ! place ) {
 			end( figure );
-		} else if ( share >= figure.threshold ) {
+			return;
+		}
+		place();
+		if ( share >= figure.threshold ) {
 			count( figure );
 		} else {
 			figure.wait = setTimeout( () => end( figure ), figure.duration );
@@ -290,13 +420,14 @@ function start() {
 	}
 
 	const observer = new window.IntersectionObserver(
-		( entries ) =>
+		orEndAll( ( entries ) =>
 			entries.forEach( ( { target, intersectionRatio } ) => {
 				const figure = waiting.get( target );
 				if ( figure ) {
 					onSeen( figure, intersectionRatio );
 				}
-			} ),
+			} )
+		),
 		{
 			threshold: [
 				SEEN,
@@ -306,7 +437,6 @@ function start() {
 			],
 		}
 	);
-	const endAll = () => [ ...waiting.values(), ...counting ].forEach( end );
 
 	waiting.forEach( ( _figure, host ) => observer.observe( host ) );
 	lessMotion.addEventListener( 'change', endAll );

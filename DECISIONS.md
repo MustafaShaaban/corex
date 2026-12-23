@@ -25346,6 +25346,10 @@ would contradict it.
   less than half in view for the time of a count gets its value.
 - **A count takes 4.5 seconds at most, whatever a theme sets:** past five, WCAG 2.2.2 asks for a Pause button. `0s` turns every
   count off.
+- **A running number wider than its value grows as its text would by itself.** The theme's Arabic face has no Arabic-Indic digits of
+  one width, so `٥٠٬٠٠٠+` is up to 72px wider on the way at 64px: a centred figure grows by half at each side, and moves aside at the
+  page's edge. WebKit 26 can still scroll such a page sideways while it counts; WebKit 27 does not.
+- **`-5` starts at `0`,** and has its minus from the first number below zero: "-0" is no number.
 
 *Not chosen.* Changing the page's own text, which a screen reader and a copy would get. A currency code, as in "EGP 5M": it cannot be
 told from a word, as in "TOP 10". A value on two lines, or one drawn by a gradient: one running number cannot cover it.

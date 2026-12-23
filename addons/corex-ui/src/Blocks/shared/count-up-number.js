@@ -20,6 +20,9 @@ const PREFIX =
 const SUFFIX =
 	/^(?!\s*(?:st|nd|rd|th|[ap]\.?m)(?!\p{L}))(?:[^\p{L}\p{N}]*\p{L}[²³]?){0,3}[^\p{L}\p{N}]*$/iu;
 
+/** The most characters a number has, with its marks: thirty digits and their commas. No figure is longer, and a text of digits is. */
+export const LONGEST = 40;
+
 /** What a share of the count is a whole number of, so that a number of any length is counted exactly. */
 const STEPS = 1_000_000n;
 
@@ -86,7 +89,7 @@ function marksOf( number, groupOf ) {
  */
 export function numberIn( text, groupOf ) {
 	const match = NUMBER.exec( text );
-	if ( ! match ) {
+	if ( ! match || match[ 0 ].length > LONGEST ) {
 		return null;
 	}
 	const { 0: written, index: start } = match;
@@ -132,3 +135,14 @@ export function numberIn( text, groupOf ) {
 		},
 	};
 }
+
+/**
+ * Nothing is "minus zero": a value below zero has its minus from the first number that is.
+ *
+ * @param {string} prefix What stands before the number.
+ * @param {string} number The number, as it is written on the way.
+ * @return {string} Both.
+ */
+export const signed = ( prefix, number ) =>
+	( /[1-9١-٩۱-۹]/.test( number ) ? prefix : prefix.replace( /[-−]/, '' ) ) +
+	number;

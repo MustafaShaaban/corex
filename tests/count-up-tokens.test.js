@@ -128,8 +128,11 @@ describe( 'FR-045, FR-083: the public contract, in the README of corex-ui', () =
 				watched.push( element.textContent );
 			}
 		};
-		window.KeyframeEffect = class {};
+		window.KeyframeEffect = class {
+			getComputedTiming = () => ( { progress: 0 } );
+		};
 		window.Animation = class {};
+		window.Range.prototype.getClientRects = () => [];
 		document.body.innerHTML = example( 'html' );
 		require( '../addons/corex-ui/src/Blocks/shared/count-up.js' );
 

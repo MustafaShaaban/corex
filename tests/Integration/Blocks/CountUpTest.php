@@ -33,7 +33,8 @@ function countUpExample(string $language): string
 
 beforeEach(function () {
     wp_dequeue_script(COUNT_UP_HANDLE);
-    if (! wp_script_is(COUNT_UP_HANDLE, 'registered')) {
+    $this->isFromCorexUi = wp_script_is(COUNT_UP_HANDLE, 'registered');
+    if (! $this->isFromCorexUi) {
         // Nothing is built in CI's integration job, and corex-ui registers the script with the record its build writes.
         $record = (string) tempnam(sys_get_temp_dir(), 'corex-count-up');
         file_put_contents($record, "<?php return ['dependencies' => [], 'version' => 'test'];");
@@ -44,6 +45,9 @@ beforeEach(function () {
 
 afterEach(function () {
     wp_dequeue_script(COUNT_UP_HANDLE);
+    if (! $this->isFromCorexUi) {
+        wp_deregister_script(COUNT_UP_HANDLE);
+    }
     if (WP_Block_Type_Registry::get_instance()->is_registered('acme/figure')) {
         unregister_block_type('acme/figure');
     }
@@ -60,8 +64,10 @@ it('FR-041, FR-045: a figure with it on prints its final value, marked, and load
     expect(countUpStat(['value' => '<strong>120</strong>+', 'countUp' => true]))
         ->toContain('<span class="corex-stat__value" data-corex-count-up><strong>120</strong>+</span>')
         ->and(wp_script_is(COUNT_UP_HANDLE, 'enqueued'))->toBeTrue()
-        ->and(wp_scripts()->registered[COUNT_UP_HANDLE]->src)->toEndWith('/build/count-up.js')
         ->and(wp_scripts()->get_data(COUNT_UP_HANDLE, 'strategy'))->toBe('defer');
+    if ($this->isFromCorexUi) {
+        expect(wp_scripts()->registered[COUNT_UP_HANDLE]->src)->toEndWith('/addons/corex-ui/build/count-up.js');
+    }
 });
 
 it('FR-045: a site\'s own block, as the README has it, loads the script where it is drawn and nowhere else', function () {

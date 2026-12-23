@@ -18,6 +18,7 @@ let frames;
 let now;
 let lines;
 let easings;
+let steps;
 
 const host = ( index = 0 ) =>
 	document.querySelectorAll( '[data-corex-count-up]' )[ index ];
@@ -34,19 +35,32 @@ function run( html ) {
 }
 
 /**
- * What the observer says: the share of each figure that is in the window.
+ * What the observer says, as a browser's does: of each figure at first, and then of one whose share has passed one of
+ * the thresholds the script asked for.
  *
- * @param {...number} shares From 0 to 1, by figure.
+ * @param {...number} shares The share of each figure that is in the window, from 0 to 1.
  */
-const see = ( ...shares ) =>
-	observers.forEach( ( { callback } ) =>
-		callback(
-			shares.map( ( intersectionRatio, index ) => ( {
-				target: host( index ),
-				intersectionRatio,
-			} ) )
-		)
-	);
+function see( ...shares ) {
+	const { callback, options } = observers.at( -1 );
+	const entries = shares
+		.map( ( intersectionRatio, index ) => ( {
+			target: host( index ),
+			intersectionRatio,
+		} ) )
+		.filter( ( { target, intersectionRatio } ) => {
+			const step = options.threshold.filter(
+				( threshold ) => threshold <= intersectionRatio
+			).length;
+			const isNew =
+				watched.includes( target ) && steps.get( target ) !== step;
+			steps.set( target, step );
+
+			return isNew;
+		} );
+	if ( entries.length > 0 ) {
+		callback( entries );
+	}
+}
 
 /**
  * Draws the next frame.
@@ -77,6 +91,7 @@ beforeEach( () => {
 	now = 5000;
 	lines = 1;
 	easings = [];
+	steps = new Map();
 	window.requestAnimationFrame = ( callback ) => frames.push( callback );
 	// The running number's own line starts 3px under the value's, until it is moved.
 	window.HTMLElement.prototype.getBoundingClientRect = () => ( {
@@ -125,13 +140,16 @@ beforeEach( () => {
 		}
 	};
 	// Each line has two boxes, as one of "1,300+" has where it is read right to left.
-	window.HTMLElement.prototype.getClientRects = () =>
+	const boxes = () =>
 		Array.from( { length: lines * 2 }, ( _, box ) => ( {
 			top: Math.floor( box / 2 ) * 60,
 		} ) );
+	window.HTMLElement.prototype.getClientRects = boxes;
+	window.Range.prototype.getClientRects = boxes;
 } );
 
 afterEach( () => {
+	jest.restoreAllMocks();
 	jest.useRealTimers();
 	document.documentElement.removeAttribute( 'lang' );
 } );
@@ -203,6 +221,17 @@ describe( 'FR-041: a figure counts from zero to its value once, when it first co
 		expect( shown() ).toBeNull();
 	} );
 
+	test( 'a figure that a scroll leaves with less than half in view, and that nothing moves again, has its value after the time of one count', () => {
+		run( figure( '120+', '--corex-count-up-duration: 700ms' ) );
+		see( 0 );
+		see( 0.4 );
+		jest.advanceTimersByTime( 699 );
+		expect( shown() ).toBe( '0+' );
+		jest.advanceTimersByTime( 1 );
+		expect( shown() ).toBeNull();
+		expect( watched ).toEqual( [] );
+	} );
+
 	test( 'a tab in the background gives no frame; the next one ends the count', () => {
 		counting( figure( '120+' ) );
 		frame( 60000 );
@@ -245,9 +274,21 @@ describe( 'FR-042: what counts', () => {
 	test( 'a prefix and a suffix in elements of their own stay where they are', () => {
 		counting( figure( '<small>$</small>2.5<b>M</b>' ) );
 		expect( shown() ).toBe( '0.0' );
-		expect( layer().parentElement.previousSibling ).toBe(
+		expect( layer().parentElement.previousElementSibling ).toBe(
 			host().querySelector( 'small' )
 		);
+	} );
+
+	test( 'an element with no box of its own is never in view, and nothing watches it', () => {
+		run( figure( '120+', 'display: contents' ) );
+		expect( observers ).toEqual( [] );
+	} );
+
+	test( 'a value below zero shows no minus while the number is zero', () => {
+		counting( figure( '-5%' ) );
+		expect( shown() ).toBe( '0%' );
+		frame( 600 );
+		expect( shown() ).toBe( '-3%' );
 	} );
 
 	test( 'a point before three digits parts thousands on a German page, and is unclear on an English one', () => {
@@ -291,16 +332,26 @@ describe( 'FR-043, FR-044: the value stays in the page, and the running number i
 		expect( layer().previousElementSibling.style.opacity ).toBe( '0' );
 	} );
 
-	test( 'a value that takes two lines, from the start or on the way, is shown and does not count', () => {
+	test( 'a value that takes two lines is never covered, not even out of view', () => {
 		lines = 2;
 		run( figure( '1 300 000' ) );
-		see( 0 );
-		see( 0.2 );
+		expect( observers ).toEqual( [] );
 		expect( shown() ).toBeNull();
+	} );
 
+	test( 'a figure with no box yet, as in a closed tab, counts when it is shown', () => {
+		lines = 0;
+		run( figure( '120+' ) );
+		see( 0 );
+		expect( shown() ).toBe( '0+' );
 		lines = 1;
-		delete window.corexCountUp;
-		observers = [];
+		see( 1 );
+		frame();
+		frame( 600 );
+		expect( shown() ).toBe( '60+' );
+	} );
+
+	test( 'a value that comes to take two lines on the way is shown', () => {
 		counting( figure( '1 300 000' ) );
 		expect( shown() ).toBe( '0' );
 		lines = 2;
@@ -311,6 +362,107 @@ describe( 'FR-043, FR-044: the value stays in the page, and the running number i
 	test( 'the running number stands on the line of the value', () => {
 		counting( figure( '120+' ) );
 		expect( layer().style.translate ).toBe( '0 -3px' );
+	} );
+
+	describe( 'a number 30px wider than its value', () => {
+		const PAGE_WIDTH = 375;
+
+		/**
+		 * @param {Object} style The style of the text.
+		 * @param {number} left  Where the value, 60px wide, starts in a page of 375px.
+		 * @param {number} room  The width of the page, where it is another.
+		 * @return {Array<string>} How far the cover reaches over the value, at the left and at the right.
+		 */
+		function reachOf( style, left, room = PAGE_WIDTH ) {
+			run( figure( '120+' ) );
+			for ( const side of [ 'offsetWidth', 'clientWidth' ] ) {
+				jest.spyOn(
+					window.HTMLElement.prototype,
+					side,
+					'get'
+				).mockReturnValue( room );
+			}
+			window.HTMLElement.prototype.getBoundingClientRect = function () {
+				const isRunning = this.getRootNode() !== document;
+				if ( ! isRunning && ! this.style.cssText.includes( 'unset' ) ) {
+					return { left: 0, right: room, width: room };
+				}
+				const width = isRunning ? 90 : 60;
+
+				return { top: 0, left, right: left + width, width };
+			};
+			see( 0 );
+			jest.spyOn( window, 'getComputedStyle' ).mockReturnValue( {
+				direction: 'ltr',
+				width: '60px',
+				...style,
+			} );
+			see( 1 );
+
+			return [ layer().style.left, layer().style.right ];
+		}
+
+		test.each( [
+			[ 'start', 'ltr', '0px', '-30px' ],
+			[ 'end', 'ltr', '-30px', '0px' ],
+			[ 'justify', 'ltr', '0px', '-30px' ],
+			[ 'left', 'ltr', '0px', '-30px' ],
+			[ 'right', 'ltr', '-30px', '0px' ],
+			[ 'center', 'ltr', '-15px', '-15px' ],
+			[ '-webkit-center', 'ltr', '-15px', '-15px' ],
+			[ 'start', 'rtl', '-30px', '0px' ],
+			[ 'end', 'rtl', '0px', '-30px' ],
+			[ 'justify', 'rtl', '-30px', '0px' ],
+			[ 'left', 'rtl', '0px', '-30px' ],
+			[ 'right', 'rtl', '-30px', '0px' ],
+			[ 'center', 'rtl', '-15px', '-15px' ],
+		] )(
+			'aligned to %s, read %s, grows as its text would by itself',
+			( textAlign, direction, ...reach ) => {
+				expect( reachOf( { textAlign, direction }, 100 ) ).toEqual(
+					reach
+				);
+			}
+		);
+
+		test( 'is cut only where the page is narrower than it: a letter may stand a hair out of its own box', () => {
+			reachOf( { textAlign: 'center' }, 100 );
+			expect( layer().style.overflowX ).toBe( 'visible' );
+		} );
+
+		test( 'is cut at both sides of a page it does not fit in', () => {
+			expect( reachOf( { textAlign: 'center' }, 10, 80 ) ).toEqual( [
+				'-10px',
+				'-10px',
+			] );
+			expect( layer().style.overflowX ).toBe( 'clip' );
+		} );
+
+		test.each( [
+			[ 5, '-5px', '-25px' ],
+			[ 305, '-20px', '-10px' ],
+		] )(
+			'moves aside where the page ends, and never reaches out of it, from %dpx',
+			( left, ...reach ) => {
+				expect( reachOf( { textAlign: 'center' }, left ) ).toEqual(
+					reach
+				);
+			}
+		);
+	} );
+
+	test( 'a space at the edge of the number’s text stays in the page, and out of the running number', () => {
+		const html = figure( '<small>$</small> 2.5 <b>M</b>' );
+		run( html );
+		see( 0 );
+		expect( shown() ).toBe( '0.0' );
+		expect( layer().previousElementSibling.textContent ).toBe( '2.5' );
+		expect( host().textContent ).toBe( '$ 2.5 M' );
+		see( 1 );
+		frame();
+		frame( 1200 );
+		expect( document.body.innerHTML ).toBe( html );
+		expect( host().childNodes ).toHaveLength( 3 );
 	} );
 
 	test( 'a figure that is hidden while it counts has its value when it comes back', () => {
@@ -349,6 +501,48 @@ describe( 'FR-046: the value at once', () => {
 	} );
 } );
 
+describe( 'a script that fails leaves the values, and says so', () => {
+	const fail = () => {
+		throw new Error( 'broken' );
+	};
+	const twoFigures = figure( '120+' ) + figure( '9' );
+
+	test( 'a browser that cannot read an easing covers nothing', () => {
+		window.KeyframeEffect.prototype.getComputedTiming = undefined;
+		expect( () => run( twoFigures ) ).toThrow( TypeError );
+		expect( document.body.innerHTML ).toBe( twoFigures );
+		expect( observers ).toEqual( [] );
+	} );
+
+	test( 'as the figures are covered', () => {
+		run( twoFigures );
+		const { attachShadow } = window.Element.prototype;
+		jest.spyOn( window.Element.prototype, 'attachShadow' )
+			.mockImplementationOnce( attachShadow )
+			.mockImplementation( fail );
+		expect( () => see( 0, 0 ) ).toThrow( 'broken' );
+		expect( document.body.innerHTML ).toBe( twoFigures );
+		expect( watched ).toEqual( [] );
+	} );
+
+	test( 'as one comes into view', () => {
+		run( twoFigures );
+		see( 0, 0 );
+		window.HTMLElement.prototype.getClientRects = fail;
+		expect( () => see( 1 ) ).toThrow( 'broken' );
+		expect( document.body.innerHTML ).toBe( twoFigures );
+		expect( watched ).toEqual( [] );
+	} );
+
+	test( 'in the middle of a count', () => {
+		counting( twoFigures );
+		window.KeyframeEffect.prototype.getComputedTiming = fail;
+		expect( () => frame( 100 ) ).toThrow( 'broken' );
+		expect( document.body.innerHTML ).toBe( twoFigures );
+		expect( frames ).toEqual( [] );
+	} );
+} );
+
 describe( 'FR-080 to FR-082, FR-087: what a theme sets', () => {
 	const countOf = ( style ) => {
 		counting( figure( '100', style ) );
@@ -371,7 +565,7 @@ describe( 'FR-080 to FR-082, FR-087: what a theme sets', () => {
 			2000,
 		],
 		[ '--corex-count-up-duration: soon', 1200 ],
-		[ '--corex-count-up-duration: 1200', 1200 ],
+		[ '--corex-count-up-duration: 600', 1200 ],
 		[ '--corex-count-up-duration: -2s', 1200 ],
 		[ '--corex-count-up-duration: 1.2.3s', 1200 ],
 		// WCAG 2.2.2: under five seconds, whatever a theme sets.

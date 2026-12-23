@@ -98,19 +98,22 @@ is not there, and the page shows its values. The script reads the page once, as 
 it is.
 
 **What counts:** one number, with a sign beside it, or a unit of at most three letters after it: `120+`, `1,300+`,
-`99.9%`, `$2.5M`, `-5`, `50 km²`, and the same in Arabic-Indic or Persian digits. The number keeps its decimals, its
-grouping and its digits. The value may hold markup, but the number itself has to be in one piece: `<strong>120</strong>+` counts.
+`99.9%`, `$2.5M`, `-5` (which starts at `0`), `50 km²`, and the same in Arabic-Indic or Persian digits. The number keeps
+its decimals, its grouping and its digits. The value may hold markup, but the number itself has to be in one piece: `<strong>120</strong>+` counts.
 Anything else is shown as written: `Over 120 projects`, `24/7`, `2024-2026`, `007`, `#1`, `EGP 5M`, a zero. So is a point
 or a comma before exactly three digits where the page's language does not group thousands with it: `1.300` counts to a thousand
 and more on a German page, and does not count on an English one. A value that takes two lines, or whose text is drawn by a
-gradient, does not count either.
+gradient, does not count either. Four figures side by side at the content width can wrap a longer value: give them a wide row.
 
 **What a visitor gets:** the value at once, with no count, for a figure in view as the page opens, under reduced motion,
 with scripts off and in print. The value never leaves the page's text, so a screen reader, a copy and a search find it
 during the count, and nothing around the figure moves. Give a figure of your own `font-variant-numeric: tabular-nums`, so
 that its digits do not change width as the count ends; `corex/stat` has it. A font without such digits still moves nothing
-around the figure, but the running number itself changes width and can reach past the value: the theme's Arabic face has none
-for Arabic-Indic digits, and `١٬٣٠٠+` at 64px was passed by up to 28px, at one side.
+around the figure, but the running number changes width and can be wider than the value. It then grows as its text would by
+itself: a centred one by half at each side, another from the side it is aligned to. The theme's Arabic face has no such
+digits for Arabic-Indic: at 64px `٥٠٬٠٠٠+` is 162px wide and its widest running number 234px, so 36px past the value at each
+side. Near the edge of the page, or of a box that clips, the number moves aside, and it does not make the page scroll
+sideways. WebKit 26 misplaces it on a right-to-left page and can still scroll while such a number counts; WebKit 27.2 does not.
 
 | Token (`settings.custom.countUp`) | Default | What it sets |
 |---|---|---|

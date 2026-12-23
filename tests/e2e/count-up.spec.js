@@ -3,7 +3,7 @@
  * as a browser draws them.
  *
  * One published page holds the figures of the design between two tall spaces, in Latin and in Arabic digits, values that
- * do not count, a value with a link in it, and a site's own markup; another holds them where they are not seen at first:
+ * do not count, a value with a link in it, a site's own markup, and values of every alignment; another holds them where they are not seen at first:
  * a tab, an answer, a dialog and a slide. A third has a figure with the setting off, and a draft is for the editor. Time
  * stands still until a test moves it, but for the layout shift, which is read as the page runs. Which values count, and
  * what each shows on the way, is `count-up-number.test.js`'s; what the script does when, `count-up.test.js`'s.
@@ -38,11 +38,13 @@ const SPACE = block(
 	'<div style="height:2000px" aria-hidden="true" class="wp-block-spacer"></div>'
 );
 // Wide, so that each value has one line in the widest font a machine draws the theme's stack with: two lines do not count.
-const columns = ( ...cells ) =>
+const columns = ( name, cells, more = {} ) =>
 	block(
 		'columns',
-		{ align: 'wide', className: 'cu149-band' },
-		`<div class="wp-block-columns alignwide cu149-band">${ cells
+		{ align: 'wide', className: name, ...more },
+		`<div class="wp-block-columns alignwide ${
+			more.isStackedOnMobile === false ? 'is-not-stacked-on-mobile ' : ''
+		}${ name }">${ cells
 			.map( ( cell ) =>
 				block(
 					'column',
@@ -62,6 +64,11 @@ const FIRST = {
 	en: [ '0+', '0+', '0.0%', '0' ],
 	ar: [ '+٠', '٠', '٠٫٠٪', '٠' ],
 };
+const PLACED = {
+	en: [ '50,000+', '<small>$</small> 2.5 <b>M</b>' ],
+	ar: [ '٥٠٬٠٠٠+', '<small>~</small> ٢٫٥ <b>م</b>' ],
+};
+const ROUND = { en: '1,300+', ar: '٢٠٠٬٠٠٠+' };
 // As the page holds them: the last figure's number is in an element of its own.
 const markupOf = ( language ) =>
 	BAND[ language ].map( ( value, at ) =>
@@ -71,7 +78,10 @@ const markupOf = ( language ) =>
 const figuresOf = ( language ) =>
 	[
 		SPACE,
-		columns( ...markupOf( language ).map( ( value ) => stat( value ) ) ),
+		columns(
+			'cu149-band',
+			markupOf( language ).map( ( value ) => stat( value ) )
+		),
 		// A value that takes two lines, values that are no number, a link, and a site's own markup.
 		block(
 			'html',
@@ -81,6 +91,28 @@ const figuresOf = ( language ) =>
 		stat( 'Over 120 projects', { className: 'cu149-hard' } ),
 		stat( '24/7', { className: 'cu149-hard' } ),
 		stat( '<a href="/work/">75+</a>', { className: 'cu149-link' } ),
+		SPACE,
+		// Each alignment, with an indent the number must not take, and spaces at the edges of its text.
+		block(
+			'html',
+			{},
+			`<div class="cu149-place">${ [ 'start', 'center', 'end' ]
+				.flatMap( ( align ) =>
+					PLACED[ language ].map(
+						( value ) =>
+							`<p style="font-size:2rem;text-align:${ align };text-indent:2em"><span data-corex-count-up>${ value }</span></p>`
+					)
+				)
+				.join( '' ) }</div>`
+		),
+		// The theme's Arabic digits have many widths: on a phone the number passes its value, beside the page's edge.
+		columns(
+			'cu149-two',
+			[ stat( ROUND[ language ] ), stat( ROUND[ language ] ) ],
+			{
+				isStackedOnMobile: false,
+			}
+		),
 		SPACE,
 		stat( '9', { className: 'cu149-last' } ),
 	].join( '' );
@@ -275,6 +307,56 @@ const places = ( page ) =>
 			} )
 	);
 
+/**
+ * Where each running number stands against its value, by the text's own alignment, and how far it is out of the page.
+ *
+ * @param {import('@playwright/test').Locator} figures Elements that hold a value.
+ */
+const standing = ( figures ) =>
+	figures.evaluateAll( ( all ) =>
+		all
+			.map( ( one ) => one.querySelector( '[aria-hidden="true"]' ) )
+			.filter( Boolean )
+			.map( ( layer ) => {
+				const value =
+					layer.previousElementSibling.getBoundingClientRect();
+				const number =
+					layer.shadowRoot.firstElementChild.getBoundingClientRect();
+				const { textAlign, direction } =
+					window.getComputedStyle( layer );
+				const isLeft =
+					( textAlign === 'end' ) === ( direction === 'rtl' );
+				const atLeft = number.left - value.left;
+				const atRight = number.right - value.right;
+				const side = isLeft ? atLeft : atRight;
+
+				return {
+					words: `${ layer.shadowRoot.textContent } (${ textAlign })`,
+					apart:
+						textAlign === 'center'
+							? ( atLeft + atRight ) / 2
+							: side,
+					outside: Math.max(
+						-number.left,
+						number.right - document.documentElement.clientWidth
+					),
+					wider: number.width - value.width,
+				};
+			} )
+	);
+
+/**
+ * How far the page scrolls sideways.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ */
+const sideways = ( page ) =>
+	page.evaluate(
+		() =>
+			document.documentElement.scrollWidth -
+			document.documentElement.clientWidth
+	);
+
 for ( const viewport of [ DESKTOP, PHONE ] ) {
 	for ( const language of [ 'en', 'ar' ] ) {
 		const where = `at ${ viewport.width }px, ${ language }`;
@@ -374,7 +456,57 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 		await context.close();
 	} );
 
-	test( `FR-044: with text at 200% a figure counts in its place, and a value on two lines does not count, at ${ viewport.width }px`, async ( {
+	for ( const language of [ 'en', 'ar' ] ) {
+		test( `FR-044: the running number stands where its text would by itself, inside the page, at ${ viewport.width }px, ${ language }`, async ( {
+			browser,
+			baseURL,
+		} ) => {
+			const { context, page } = await visit( browser, {
+				url: made[ language ].link,
+				cookies: baseURL,
+				arabic: language === 'ar',
+				more: { viewport },
+			} );
+			await page.evaluate( () => document.fonts.ready );
+			let isWider = false;
+			for ( const [ scope, count ] of [
+				[ '.cu149-place', 6 ],
+				[ '.cu149-two', 2 ],
+			] ) {
+				const figures = valuesOf( page, scope );
+				await expect
+					.poll(
+						async () =>
+							( await running( figures ) ).filter( Boolean )
+								.length
+					)
+					.toBe( count );
+				await figures
+					.first()
+					.evaluate( ( one ) =>
+						one.scrollIntoView( { block: 'center' } )
+					);
+				await page.waitForTimeout( 250 );
+				await page.clock.runFor( 20 );
+				for ( let step = 0; step < 8; step++ ) {
+					const drawn = await standing( figures );
+					expect( drawn.length ).toBeGreaterThan( 0 );
+					for ( const { words, apart, outside, wider } of drawn ) {
+						expect( Math.abs( apart ), words ).toBeLessThan( 0.5 );
+						expect( outside, words ).toBeLessThan( 0.5 );
+						isWider ||= wider > 5;
+					}
+					expect( await sideways( page ) ).toBe( 0 );
+					await page.clock.runFor( DURATION / 8 - 5 );
+				}
+			}
+			// What the test is about: Arabic digits do pass the value.
+			expect( isWider ).toBe( language === 'ar' );
+			await context.close();
+		} );
+	}
+
+	test( `FR-044: with text at 200% a figure counts in its place, and a value on two lines is never covered, at ${ viewport.width }px`, async ( {
 		browser,
 	} ) => {
 		const { context, page } = await visit( browser, {
@@ -382,8 +514,13 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 			more: { viewport },
 		} );
 		await page.addStyleTag( { content: 'html { font-size: 200%; }' } );
-		// A figure with the room for its value on one line. In a wide page's four columns "120+" takes two at this size.
+		// Whether a figure of the band has one line or two at this size is the font's to say, so it is not asked. This
+		// one has the width of the page.
 		const figure = valuesOf( page, '.cu149-link' );
+		await expect.poll( () => running( figure ) ).toEqual( [ '0+' ] );
+		// This one has two lines in any font, and no zero waits on it, out of view as it is.
+		const onTwoLines = valuesOf( page, '.cu149-hard' ).first();
+		expect( await running( onTwoLines ) ).toEqual( [ null ] );
 		await bringIntoView( page, figure, [ '0+' ] );
 		await page.clock.runFor( DURATION / 4 );
 		const { value, number } = await figure.evaluate( ( one ) => {
@@ -405,16 +542,10 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 		expect( number.left ).toBeGreaterThanOrEqual( value.left - 1 );
 		expect( number.right ).toBeLessThanOrEqual( value.right + 1 );
 
-		const onTwoLines = [ valuesOf( page, '.cu149-hard' ).first() ];
-		if ( viewport === DESKTOP ) {
-			onTwoLines.push( valuesOf( page, '.cu149-band' ).first() );
-		}
-		for ( const long of onTwoLines ) {
-			await long.scrollIntoViewIfNeeded();
-			await page.waitForTimeout( 250 );
-			await page.clock.runFor( 100 );
-			expect( await running( long ) ).toEqual( [ null ] );
-		}
+		await onTwoLines.scrollIntoViewIfNeeded();
+		await page.waitForTimeout( 250 );
+		await page.clock.runFor( 100 );
+		expect( await running( onTwoLines ) ).toEqual( [ null ] );
 		await context.close();
 	} );
 }
@@ -532,6 +663,27 @@ test( 'FR-041: a figure in view as the page opens shows its value and does not c
 		await page.waitForTimeout( 100 );
 		await page.clock.runFor( 100 );
 	}
+	await context.close();
+} );
+
+test( 'a figure that a scroll leaves with less than half in view has its value after the time of one count', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, { url: made.en.link } );
+	const figure = valuesOf( page, '.cu149-link' );
+	await expect.poll( () => running( figure ) ).toEqual( [ '0+' ] );
+	await figure.evaluate( ( one ) => {
+		const { top, height } = one.getBoundingClientRect();
+		window.scrollBy( {
+			top: top + height * 0.3 - window.innerHeight,
+			behavior: 'instant',
+		} );
+	} );
+	await page.waitForTimeout( 250 );
+	await page.clock.runFor( DURATION - 100 );
+	expect( await running( figure ) ).toEqual( [ '0+' ] );
+	await page.clock.runFor( 100 );
+	expect( await running( figure ) ).toEqual( [ null ] );
 	await context.close();
 } );
 

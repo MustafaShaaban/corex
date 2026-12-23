@@ -337,7 +337,7 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   moves. It does not count in view as the page opens, under reduced motion, in print, or for a value that is not clearly one
   number. A site's own block uses the same script, by the handle `corex-count-up` and the attribute `data-corex-count-up`.
   Three new tokens, `settings.custom.countUp.duration`, `easing` and `threshold`. A stat at the default prints the same bytes
-  as before, and the script (5 KB, 2.5 KB compressed) loads only on a page with a figure that counts. The new words have a first
+  as before, and the script (6.3 KB, 3.1 KB compressed) loads only on a page with a figure that counts. The new words have a first
   Arabic draft, waiting for review.
 
 - **A client repository may leave out the assistant files** (gap G-071; DECISIONS #825). `.claude/`, `.agents/`,

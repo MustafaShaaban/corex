@@ -3,7 +3,7 @@
  * with an optional prefix and suffix, and what each shows on the way. A value that could be read two ways does not
  * count.
  */
-import { numberIn } from './count-up-number';
+import { LONGEST, numberIn, signed } from './count-up-number';
 
 // What the figure shows at a share of its count, prefix and suffix with it; `null` where it does not count.
 const at = ( text, progress, group = ',' ) => {
@@ -11,8 +11,7 @@ const at = ( text, progress, group = ',' ) => {
 
 	return (
 		found &&
-		text.slice( 0, found.start ) +
-			found.at( progress ) +
+		signed( text.slice( 0, found.start ), found.at( progress ) ) +
 			text.slice( found.end )
 	);
 };
@@ -33,10 +32,16 @@ describe( 'FR-042: a number keeps its prefix, suffix, decimals, grouping and dig
 		[ '$2.5M', '$0.0M', '$1.3M', '$2.5M' ],
 		[ 'US$ 1,300.50', 'US$ 0.00', 'US$ 650.25', 'US$ 1,300.50' ],
 		[ '0.125', '0.000', '0.063', '0.125' ],
-		[ '-5', '-0', '-3', '-5' ],
+		// Nothing is "minus zero": the sign comes with the first number below it.
+		[ '-5', '0', '-3', '-5' ],
+		[ '−0.5%', '0.0%', '−0.3%', '−0.5%' ],
+		[ '-$5', '$0', '-$3', '-$5' ],
+		[ '-٥', '٠', '-٣', '-٥' ],
 		[ '~50 km²', '~0 km²', '~25 km²', '~50 km²' ],
 		[ '24h', '0h', '12h', '24h' ],
+		// Three letters at most, after the number and before a currency's sign.
 		[ '$5k/mo', '$0k/mo', '$3k/mo', '$5k/mo' ],
+		[ 'AUD$5', 'AUD$0', 'AUD$3', 'AUD$5' ],
 		[ ' 50 % ', ' 0 % ', ' 25 % ', ' 50 % ' ],
 		[ "1'300", '0', '650', "1'300" ],
 		[ '1 300', '0', '650', '1 300' ],
@@ -67,6 +72,15 @@ describe( 'FR-042: a number keeps its prefix, suffix, decimals, grouping and dig
 
 		expect( at( huge, 0.5 ) ).toBe( '61728394506172839450617283945' );
 		expect( at( huge, 1 ) ).toBe( huge );
+	} );
+
+	test( 'a number longer than any real figure is no number here, and is refused at once', () => {
+		expect( at( '1'.repeat( LONGEST ), 0 ) ).toBe( '0' );
+		expect( at( '1'.repeat( LONGEST + 1 ), 0 ) ).toBeNull();
+		// The marks count too, and the length is read before anything else is.
+		const groupOf = jest.fn();
+		expect( numberIn( `1${ ',000'.repeat( 5000 ) }`, groupOf ) ).toBeNull();
+		expect( groupOf ).not.toHaveBeenCalled();
 	} );
 
 	test( 'the count never goes past the value or back', () => {
@@ -125,6 +139,9 @@ describe( 'FR-042, edge case: a value that is not clearly one number does not co
 		'120 projects',
 		'Top 10',
 		'EGP 5M',
+		'5 kilo',
+		'$5k/min',
+		'AAUD$5',
 		'Q4',
 		'B2B',
 		'#1',
@@ -135,6 +152,9 @@ describe( 'FR-042, edge case: a value that is not clearly one number does not co
 		'1٢300',
 		'٩،٥',
 		'٢٫٥٫١',
+		// Two decimal signs, whatever stands between them.
+		'١٫٣٠٠٫٤٠٠',
+		'١٫٣٠٠,٥',
 		'5\n000',
 	] )( '%j', ( value ) => {
 		expect( numberIn( value, () => ',' ) ).toBeNull();
