@@ -26292,16 +26292,6 @@ msgstr "لم يجتز فحص الرسائل المزعجة: %s."
 
 # Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Submissions/detail/checks.js
-msgid "No spam check was recorded."
-msgstr "لم يُسجَّل فحص للرسائل المزعجة."
-
-# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
-#: plugins/corex-config/src/Submissions/detail/checks.js
-msgid "Checked by the site’s own form."
-msgstr "فحصه نموذج الموقع نفسه."
-
-# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
-#: plugins/corex-config/src/Submissions/detail/checks.js
 #, js-format
 msgid "Passed the spam check: %s. No captcha is set up."
 msgstr "اجتاز فحص الرسائل المزعجة: %s. لم يُعدّ اختبار تحقق."
@@ -26335,20 +26325,9 @@ msgid "Agreed to: %s"
 msgstr "وافق على: %s"
 
 # Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
-#: plugins/corex-config/src/Submissions/detail/checks.js
-#, js-format
-msgid "No consent recorded: %s"
-msgstr "لا موافقة مسجّلة: %s"
-
-# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Submissions/detail/detailState.js
 msgid "Someone who is no longer on the site"
 msgstr "شخص لم يعد في الموقع"
-
-# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
-#: plugins/corex-config/src/Submissions/detail/detailState.js
-msgid "An owner that is no longer on the site"
-msgstr "مالك لم يعد في الموقع"
 
 # Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Submissions/detail/detailState.js
@@ -26548,3 +26527,11 @@ msgstr "يُحذف مَن أرسلها وما قاله. ويبقى النموذ�
 # Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
 msgid "This cannot be undone. Files you exported earlier may still hold the message."
 msgstr "لا يمكن التراجع عن هذا. وقد تبقى الرسالة في ملفات صدّرتها من قبل."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "Did not agree to: %s"
+msgstr "لم يوافق على: %s"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "The submission could not be anonymized. Try again."
+msgstr "تعذّر إخفاء هوية الإرسال. حاول مرة أخرى."

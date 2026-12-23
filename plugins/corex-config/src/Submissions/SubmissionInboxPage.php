@@ -47,6 +47,18 @@ final readonly class SubmissionInboxPage
     }
 
     /**
+     * Whom the panel offers one submission to: the same as the bulk action.
+     *
+     * @return list<array{value:string,label:string}>
+     */
+    public function ownersToGive(int $actorId): array
+    {
+        $scope = $this->access->scopeFor($actorId);
+
+        return $scope === null ? [] : $this->choices->toOwn($scope);
+    }
+
+    /**
      * The people are read at once and a form's questions once, however many rows name them.
      *
      * @param list<array<string,mixed>> $items

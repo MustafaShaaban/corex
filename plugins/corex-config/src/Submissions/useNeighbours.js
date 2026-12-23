@@ -51,41 +51,93 @@ export function rowAt( { items, page, perPage }, at ) {
 }
 
 /**
+ * Where the open submission was, now that the list no longer holds it. Counted from the rows that
+ * were around it: under "Unread only" the ones before it may have left the list too, and a place
+ * remembered as a number would then skip somebody.
+ *
+ * @param {Object}   state         The inbox's state.
+ * @param {Object[]} state.items   The rows of the page shown.
+ * @param {number}   state.page    That page.
+ * @param {number}   state.perPage How many rows a page holds.
+ * @param {Object}   last          When it was last listed: `{ at, page, before, after }`, the last two the ids around it.
+ * @return {number} The place of the one after it.
+ */
+export function placeLeft( { items, page, perPage }, last ) {
+	if ( page !== last.page ) {
+		return last.at;
+	}
+	const start = ( page - 1 ) * perPage;
+	const after = items.findIndex( ( { id } ) => last.after.includes( id ) );
+	if ( after >= 0 ) {
+		return start + after;
+	}
+
+	return (
+		start + items.filter( ( { id } ) => last.before.includes( id ) ).length
+	);
+}
+
+/**
  * @param {Object}   state  The inbox's state.
  * @param {Function} turnTo Shows another page of the list.
  * @param {Function} open   Opens a submission.
- * @return {{at:number,total:number,listed:boolean,moving:boolean,previous:Function|null,next:Function|null}|null} Where the open submission is and how to move on from it; null when it did not come from this list.
+ * @return {{at:number,total:number,listed:boolean,moving:boolean,failed:boolean,previous:Function|null,next:Function|null}|null} Where the open submission is and how to move on from it; null when it did not come from this list. `failed` says the page the next one is on could not be read.
  */
 export function useNeighbours( state, turnTo, open ) {
-	const { drawer, total } = state;
-	const last = useRef( { id: 0, at: -1 } );
-	// The place asked for on a page that is still being read.
-	const [ wanted, setWanted ] = useState( -1 );
+	const { drawer, total, items, page, answers } = state;
+	const last = useRef( { id: 0 } );
+	// The place asked for on a page that is still being read, and the list it was counted in.
+	const [ wanted, setWanted ] = useState( null );
+	const [ failed, setFailed ] = useState( null );
 	const found = placeOf( state, drawer.id );
 	const listed = drawer.open && found >= 0;
 
 	useEffect( () => {
 		if ( listed ) {
-			last.current = { id: drawer.id, at: found };
+			const ids = items.map( ( { id } ) => id );
+			const index = ids.indexOf( drawer.id );
+			last.current = {
+				id: drawer.id,
+				at: found,
+				page,
+				before: ids.slice( 0, index ),
+				after: ids.slice( index + 1 ),
+			};
 		}
-	}, [ listed, drawer.id, found ] );
+	}, [ listed, drawer.id, found, items, page ] );
 
 	useEffect( () => {
-		if ( wanted < 0 ) {
+		if ( ! wanted ) {
 			return;
 		}
-		if ( ! drawer.open || state.status === 'error' || wanted >= total ) {
-			setWanted( -1 );
+		if ( ! drawer.open ) {
+			setWanted( null );
 			return;
 		}
-		const { page, id } = rowAt( state, wanted );
-		if ( state.status === 'ready' && page === state.page ) {
-			setWanted( -1 );
-			if ( id ) {
-				open( id );
-			}
+		// The list shown is still the one the place was counted in.
+		if ( answers === wanted.answers || state.status === 'loading' ) {
+			return;
 		}
-	}, [ wanted, state, drawer.open, total, open ] );
+		if ( state.status === 'error' ) {
+			setWanted( null );
+			setFailed( { id: drawer.id, answers } );
+			return;
+		}
+		// Rows that left the list meanwhile, being read, were before the one asked for.
+		const at = wanted.onwards
+			? Math.max( 0, wanted.at + total - wanted.total )
+			: wanted.at;
+		const row = rowAt( state, at );
+		if ( at < total && row.page !== page ) {
+			setWanted( { ...wanted, at, total, answers } );
+			turnTo( row.page );
+			return;
+		}
+		setWanted( null );
+		if ( at < total && row.id ) {
+			open( row.id );
+		}
+	}, [ wanted, state, drawer, page, answers, total, turnTo, open ] );
 
 	if (
 		! drawer.open ||
@@ -94,24 +146,26 @@ export function useNeighbours( state, turnTo, open ) {
 		return null;
 	}
 
-	const at = listed ? found : last.current.at;
+	const at = listed ? found : placeLeft( state, last.current );
 	const beside = neighboursOf( { at, listed }, total );
-	const goTo = ( place ) => () => {
-		const { page, id } = rowAt( state, place );
-		if ( id ) {
-			open( id );
+	const goTo = ( place, onwards ) => () => {
+		const row = rowAt( state, place );
+		setFailed( null );
+		if ( row.id ) {
+			open( row.id );
 			return;
 		}
-		setWanted( place );
-		turnTo( page );
+		setWanted( { at: place, total, answers, onwards } );
+		turnTo( row.page );
 	};
 
 	return {
 		at,
 		total,
 		listed,
-		moving: wanted >= 0,
-		previous: beside.previous < 0 ? null : goTo( beside.previous ),
-		next: beside.next < 0 ? null : goTo( beside.next ),
+		moving: wanted !== null,
+		failed: failed?.id === drawer.id && failed.answers === answers,
+		previous: beside.previous < 0 ? null : goTo( beside.previous, false ),
+		next: beside.next < 0 ? null : goTo( beside.next, true ),
 	};
 }

@@ -61,12 +61,7 @@ export function InboxApp() {
 		perPage: 25,
 		...inboxFiltersFromUrl( window.location.href ),
 	} ) );
-	// What the server is asked for: the range chosen, as the two days it means today.
-	const query = useMemo(
-		() => ( { ...filters, ...receivedRange( filters ) } ),
-		[ filters ]
-	);
-	const inbox = useInbox( config, query );
+	const inbox = useInbox( config, filters );
 	useKeptInAddress( filters );
 	useArrivalSaid();
 	// A `corex_submission` in the address opens that row's detail once, on arrival. Deliberately not
@@ -85,6 +80,12 @@ export function InboxApp() {
 	const [ bulkOwner, setBulkOwner ] = useState( '' );
 	const [ preview, setPreview ] = useState( null );
 	const [ exportOpen, setExportOpen ] = useState( false );
+	// What an export is of: the range chosen, as the two days it means when the export is opened.
+	const exported = useMemo(
+		() => ( { ...filters, ...receivedRange( filters ) } ),
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+		[ filters, exportOpen ]
+	);
 	// Whether somebody asked to move the open submission to the trash, until they confirm or
 	// cancel. Not the record itself: opening a submission marks it read, which changes it, and a
 	// copy taken at the click was refused as stale when the confirmation came.
@@ -131,6 +132,8 @@ export function InboxApp() {
 		openDetail
 	);
 	useFocusBackOnRow( inbox.state.drawer );
+	const notice = useRef( null );
+	const settle = useFocusOnOutcome( notice );
 
 	return (
 		<div className="corex-inbox" data-status={ inbox.state.status }>
@@ -138,16 +141,26 @@ export function InboxApp() {
 				<ExportButton onExport={ () => setExportOpen( true ) } />
 			) }
 			{ inbox.state.message && (
-				<div className="corex-inbox__notice is-success" role="status">
+				<div
+					ref={ notice }
+					className="corex-inbox__notice is-success"
+					role="status"
+					tabIndex={ -1 }
+				>
 					<span>{ inbox.state.message }</span>
 					{ inbox.state.undo.length > 0 && (
 						<Button
 							variant="link"
 							disabled={ pending !== '' }
 							onClick={ () =>
-								during( 'undo', () =>
-									inbox.restore( inbox.state.undo )
-								)
+								during( 'undo', async () => {
+									const [ id ] = inbox.state.undo;
+									if (
+										await inbox.restore( inbox.state.undo )
+									) {
+										settle( id );
+									}
+								} )
 							}
 							{ ...workingProps( pending === 'undo' ) }
 						>
@@ -157,6 +170,12 @@ export function InboxApp() {
 				</div>
 			) }
 			{ /* While the pane is open it covers this, and says the reason itself (#306). */ }
+			{ inbox.state.refused && ! inbox.state.drawer.open && (
+				<CorexErrorState
+					scale="action"
+					message={ inbox.state.refused }
+				/>
+			) }
 			{ inbox.state.error &&
 				status !== 'error' &&
 				! inbox.state.drawer.open && (
@@ -278,6 +297,11 @@ export function InboxApp() {
 							bulkOutcome( preview )
 						);
 						setPreview( null );
+						if (
+							[ 'trash', 'restore' ].includes( preview.action )
+						) {
+							settle();
+						}
 					} }
 				/>
 			) }
@@ -285,8 +309,13 @@ export function InboxApp() {
 				<ConfirmTrash
 					close={ () => setTrashing( false ) }
 					apply={ async () => {
-						await inbox.trash( inbox.state.drawer.record );
+						const done = await inbox.trash(
+							inbox.state.drawer.record
+						);
 						setTrashing( false );
+						if ( done ) {
+							settle();
+						}
 					} }
 				/>
 			) }
@@ -313,8 +342,11 @@ export function InboxApp() {
 					loadExports={ inbox.loadExports }
 					close={ () => setDeleting( null ) }
 					apply={ async () => {
-						await inbox.destroy( deleting );
+						const done = await inbox.destroy( deleting );
 						setDeleting( null );
+						if ( done ) {
+							settle();
+						}
 					} }
 				/>
 			) }
@@ -322,7 +354,7 @@ export function InboxApp() {
 				<ExportDialog
 					close={ () => setExportOpen( false ) }
 					inbox={ inbox }
-					filters={ query }
+					filters={ exported }
 					selectedIds={ inbox.state.selectedIds }
 					flows={ FLOWS }
 					owners={ owners }
@@ -366,6 +398,37 @@ function useFocusBackOnRow( drawer ) {
 }
 
 /**
+ * Puts focus on what came of an action that took its own button away with it: the row that came
+ * back, where there is one, or else the notice that says what was done (spec 133, FR-030).
+ *
+ * @param {Object} notice The notice's ref.
+ * @return {Function} Called with the id of the row, if any, once the action is done.
+ */
+function useFocusOnOutcome( notice ) {
+	const [ outcome, setOutcome ] = useState( null );
+	useEffect( () => {
+		if ( ! outcome ) {
+			return undefined;
+		}
+		// After the panel and the dialog have closed, and put focus where they do.
+		const frame = window.requestAnimationFrame( () => {
+			const place =
+				document.querySelector(
+					`.corex-inbox [data-submission="${ outcome.id }"]`
+				) ||
+				notice.current ||
+				document.querySelector( '.corex-inbox .corex-admin__tab' );
+			place?.focus();
+			place?.scrollIntoView( { block: 'nearest' } );
+		} );
+
+		return () => window.cancelAnimationFrame( frame );
+	}, [ outcome, notice ] );
+
+	return ( id = 0 ) => setOutcome( { id } );
+}
+
+/**
  * Keeps the filters in the address, so a reload or a shared link opens the same list.
  *
  * @param {Object} filters The filters in force.
@@ -393,6 +456,13 @@ function useKeptInAddress( filters ) {
  */
 function useArrivalSaid() {
 	useEffect( () => {
+		// Said once: a reload, or a link copied from here, does not say it again.
+		const address = new URL( window.location.href );
+		if ( address.searchParams.has( 'corex_status' ) ) {
+			address.searchParams.delete( 'corex_status' );
+			address.searchParams.delete( 'corex_count' );
+			window.history.replaceState( window.history.state, '', address );
+		}
 		const outcome = document.querySelector( '[data-corex-arrived]' );
 		if ( ! outcome ) {
 			return;
@@ -431,17 +501,16 @@ function FoundSaid( { state, filters } ) {
 		setSaid( '' );
 	}, [ filters ] );
 
-	// Every answer brings a list of its own, so a new list is the answer.
-	const { items } = state;
+	const { answers, status } = state;
 	const words = foundWords( state, filters );
 	useEffect( () => {
-		if ( waiting.current ) {
+		if ( waiting.current && status === 'ready' ) {
 			waiting.current = false;
 			setSaid( words );
 		}
 		// The words are of this answer: they change with it, and with nothing else said here.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
-	}, [ items ] );
+	}, [ answers ] );
 
 	return (
 		<p className="screen-reader-text" role="status" data-corex-found>
@@ -769,7 +838,7 @@ function ConfirmForGood( { words, loadExports, close, apply } ) {
 						{ __( 'Cancel', 'corex' ) }
 					</Button>
 					<Button
-						variant="primary"
+						variant="secondary"
 						isDestructive
 						disabled={ ! acknowledged }
 						onClick={ () => during( 'apply', apply ) }
@@ -805,7 +874,10 @@ function ConfirmForGood( { words, loadExports, close, apply } ) {
 						{ words.exports }
 					</p>
 				) }
-				<div className="corex-inbox__acknowledge">
+				<label
+					className="corex-inbox__acknowledge"
+					htmlFor={ acknowledgeId }
+				>
 					<span className="corex-inbox__acknowledge-box">
 						<input
 							id={ acknowledgeId }
@@ -816,10 +888,8 @@ function ConfirmForGood( { words, loadExports, close, apply } ) {
 							}
 						/>
 					</span>
-					<label htmlFor={ acknowledgeId }>
-						{ words.acknowledge }
-					</label>
-				</div>
+					<span>{ words.acknowledge }</span>
+				</label>
 			</div>
 		</CorexDialog>
 	);

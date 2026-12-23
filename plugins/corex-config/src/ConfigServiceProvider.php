@@ -1049,7 +1049,8 @@ final class ConfigServiceProvider extends ServiceProvider
         );
         $this->container->singleton(
             \Corex\Config\Submissions\SubmissionOwnerNames::class,
-            \Corex\Config\Submissions\WpSubmissionOwnerNames::class,
+            static fn (ContainerInterface $c): \Corex\Config\Submissions\WpSubmissionOwnerNames =>
+                new \Corex\Config\Submissions\WpSubmissionOwnerNames($c),
         );
         // Asked of corex-forms when an export or the detail pane needs a form's wording. The
         // container is handed over because forms is optional and is looked for only when asked.

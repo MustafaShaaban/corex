@@ -145,17 +145,30 @@ describe( 'the assignment control', () => {
 
 	it.each( [
 		[
-			'a team',
-			{ owner_type: 'team', owner_key: 'sales' },
+			'a team, by its name',
 			{
-				value: 'team:sales',
-				label: 'An owner that is no longer on the site',
+				owner_type: 'team',
+				owner_key: 'sales',
+				owner_names: { 'team:sales': 'Sales' },
 			},
+			{ value: 'team:sales', label: 'Sales' },
 		],
 		[
 			'the form’s owner',
-			{ owner_type: 'flow_owner', owner_key: '' },
-			{ value: 'flow_owner:', label: 'The form’s owner' },
+			{
+				owner_type: 'flow_owner',
+				owner_key: '',
+				owner_names: { 'flow_owner:': 'Form owner (not set)' },
+			},
+			{ value: 'flow_owner:', label: 'Form owner (not set)' },
+		],
+		[
+			'an account that is gone',
+			{ owner_type: 'user', owner_key: '3' },
+			{
+				value: 'user:3',
+				label: 'Someone who is no longer on the site',
+			},
 		],
 		[
 			'a person who can no longer manage submissions',
@@ -172,6 +185,39 @@ describe( 'the assignment control', () => {
 			expect( ownerValue( lead( owner ) ) ).toBe( option.value );
 		}
 	);
+
+	it( 'offers what the bulk bar offers, where the server says who that is', () => {
+		const assignable = [
+			{ value: 'none', label: 'Unassigned' },
+			{ value: 'user:7', label: 'Mona Adel' },
+			{ value: 'team:sales', label: 'Sales (team)' },
+		];
+
+		expect(
+			ownerOptions(
+				lead( {
+					assignable,
+					owner_type: 'team',
+					owner_key: 'sales',
+				} )
+			)
+		).toEqual( assignable );
+	} );
+
+	it( 'names whom it was assigned to by the names the server sent', () => {
+		const names = {
+			'team:sales': 'Sales',
+			'flow_owner:': 'Form owner (not set)',
+		};
+		for ( const [ to, name ] of Object.entries( names ) ) {
+			expect(
+				historyLine(
+					{ stage: 'assignment', summary: { to } },
+					lead( { owner_names: names } )
+				)
+			).toBe( `Assigned to ${ name }` );
+		}
+	} );
 
 	it.each( [
 		[ 'none', { owner_type: 'none', owner_key: '' } ],
@@ -360,8 +406,8 @@ describe( 'how long a submission is kept (spec 133, FR-030)', () => {
 		expect( keptWords( { ...due( null ), trashed: true } ) ).toBe( '' );
 	} );
 
-	it( 'says whether it was exported, and when', () => {
-		expect( exportedWords( { exported_at: null } ) ).toBe( 'Not exported' );
+	it( 'says when it was exported, and nothing when it was not', () => {
+		expect( exportedWords( { exported_at: null } ) ).toBe( '' );
 		expect(
 			exportedWords( { exported_at: '2026-12-20 10:00:00' } )
 		).toMatch( /^Exported on .*December/ );

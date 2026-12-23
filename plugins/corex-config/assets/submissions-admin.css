@@ -143,14 +143,16 @@
 	text-underline-offset: 0.1875rem; /* corex-token-allow: as Settings */
 }
 
-.corex-admin .corex-inbox__check label {
+/* The words of every field, here and in the panel, are in the system's face. */
+.corex-admin :is(.corex-inbox, .corex-pane, .corex-export) :is(label, legend) {
 	font-family: var(--corex-admin-font-body);
-	font-size: inherit;
-	font-weight: 400;
 }
 
+/* The label holds its box, so the whole of its line can be pressed. */
 .corex-admin .corex-inbox__check {
 	display: inline-flex;
+	font-size: inherit;
+	font-weight: 400;
 	align-items: center;
 	gap: var(--corex-admin-space-xs);
 	min-block-size: var(--corex-admin-space-lg);
@@ -231,7 +233,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: var(--corex-admin-space-sm);
+	gap: var(--corex-admin-space-xs);
 	padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);
 	color: var(--corex-admin-text);
 	background: var(--corex-admin-surface-raised);
@@ -278,7 +280,7 @@
 }
 
 .corex-admin .corex-inbox__table th {
-	color: var(--corex-admin-text-muted);
+	color: var(--corex-admin-text-subtle);
 	font-family: var(--corex-admin-font-mono);
 	font-size: var(--corex-admin-font-xs);
 	font-weight: 500;
@@ -320,6 +322,31 @@
 	display: block;
 	inline-size: fit-content;
 	font-size: var(--corex-admin-font-xs);
+}
+
+/* The headings have Arabic letters to draw, which the English face has not. */
+[dir="rtl"] .corex-admin .corex-inbox__table th {
+	font-family: var(--corex-admin-font-body);
+}
+
+/* One line, cut at its end, as the sender is. The panel says it whole. */
+.corex-admin .corex-inbox__table td.is-owner bdi {
+	display: block;
+	inline-size: fit-content;
+	max-inline-size: 100%;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* What the page's one box is for. Seen on the cards, which have no headings. */
+.corex-admin .corex-inbox__select-words {
+	position: absolute;
+	inline-size: 1px; /* corex-token-allow: hidden from the eye alone */
+	block-size: 1px; /* corex-token-allow: hidden from the eye alone */
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
 }
 
 /* A card's names for its facts; a table has its headings. */
@@ -462,6 +489,7 @@
 }
 
 .corex-admin .corex-inbox__form {
+	font-size: var(--corex-admin-font-sm);
 	line-height: var(--corex-admin-line-base);
 }
 
@@ -518,6 +546,28 @@
 	/* "Select page" has something to press. The rest are only read. */
 	.corex-admin .corex-inbox__table thead tr {
 		display: flex;
+	}
+
+	.corex-admin .corex-inbox__table thead .corex-inbox__select-cell {
+		inline-size: auto;
+	}
+
+	/* Its box stands over the boxes of the cards. */
+	.corex-admin .corex-inbox__table thead .corex-inbox__select {
+		justify-content: flex-start;
+		gap: var(--corex-admin-space-sm);
+		padding-inline: calc((var(--corex-admin-touch-target) - 1rem) / 2) var(--corex-admin-space-md); /* corex-token-allow: the box's width */
+	}
+
+	.corex-admin .corex-inbox__select-words {
+		position: static;
+		inline-size: auto;
+		block-size: auto;
+		clip-path: none;
+		font-family: var(--corex-admin-font-body);
+		font-size: var(--corex-admin-font-sm);
+		letter-spacing: normal;
+		text-transform: none;
 	}
 
 	.corex-admin .corex-inbox__table th:not(.corex-inbox__select-cell) {
@@ -605,17 +655,28 @@
 		order: 2;
 	}
 
-	.corex-admin .corex-inbox__form,
+	.corex-admin .corex-inbox__form-line,
 	.corex-admin .corex-inbox__table td.is-owner {
 		order: 3;
+		min-inline-size: 0;
 		max-inline-size: 100%;
 		color: var(--corex-admin-text-muted);
 		font-size: var(--corex-admin-font-xs);
 	}
 
-	.corex-admin .corex-inbox__table td.is-owner::before {
+	.corex-admin .corex-inbox__form-line {
+		display: flex;
+	}
+
+	.corex-admin .corex-inbox__form {
+		min-inline-size: 0;
+		font-size: inherit;
+	}
+
+	/* The point follows the form, so that no line of a card begins with one. */
+	.corex-admin .corex-inbox__table:not(.is-trash) .corex-inbox__form-line::after {
 		content: "\00b7" / "";
-		margin-inline-end: var(--corex-admin-space-xs);
+		margin-inline-start: var(--corex-admin-space-xs);
 	}
 
 	.corex-admin .corex-inbox__table td:is(.is-trashed, .is-deleted) {
@@ -629,7 +690,7 @@
 		display: inline;
 	}
 
-	.corex-admin .corex-inbox__table td.is-trashed small::before {
+	.corex-admin .corex-inbox__table td.is-trashed:has(small) time::after {
 		content: "\00b7" / "";
 		margin-inline: var(--corex-admin-space-2xs);
 	}
@@ -641,11 +702,37 @@
 	}
 }
 
+/* A card that is on its way: what stands on its lines is as wide as a word or
+   two, and it has neither the points nor the second line of a real one. */
+@container (max-width: 44rem) { /* corex-token-allow: the list's own width */
+	.corex-admin .corex-admin-skeleton .corex-inbox__form-line,
+	.corex-admin .corex-admin-skeleton .corex-inbox__table td:is(.is-status, .is-owner, .is-received) {
+		inline-size: 5rem; /* corex-token-allow: about a word or two */
+	}
+
+	.corex-admin .corex-admin-skeleton .corex-inbox__table td .corex-admin-skeleton__bar {
+		inline-size: 100%;
+	}
+
+	.corex-admin .corex-admin-skeleton .corex-inbox__table td.is-status .corex-admin-skeleton__bar {
+		block-size: var(--corex-admin-space-lg);
+	}
+
+	.corex-admin .corex-admin-skeleton .corex-inbox__table .corex-inbox__form-line::after {
+		content: none;
+	}
+}
+
 /* A phone at large text: a line cut here would keep too little to read. */
 @container (max-width: 15rem) { /* corex-token-allow: the list's own width */
 	.corex-admin .corex-inbox__row-button > :is(strong, small),
 	.corex-admin :is(.corex-inbox__form, .corex-inbox__message > span) {
 		overflow-wrap: anywhere;
+		white-space: normal;
+	}
+
+	.corex-admin .corex-inbox__table .corex-inbox__status {
+		max-inline-size: 100%;
 		white-space: normal;
 	}
 }
@@ -689,12 +776,13 @@
 	flex-wrap: wrap;
 	align-items: center;
 	justify-content: flex-end;
-	gap: var(--corex-admin-space-sm);
+	gap: var(--corex-admin-space-xs);
 }
 
 .corex-admin .corex-inbox__pagination span {
 	margin-inline-end: auto;
 	color: var(--corex-admin-text-muted);
+	font-size: var(--corex-admin-font-xs);
 }
 
 .corex-admin .corex-inbox__state :is(h2, p),
@@ -703,10 +791,15 @@
 	margin: 0;
 }
 
+.corex-admin .corex-inbox__state p {
+	font-size: var(--corex-admin-font-sm);
+}
+
 .corex-admin .corex-inbox__state {
 	display: grid;
 	place-items: center;
-	gap: var(--corex-admin-space-sm);
+	place-content: center;
+	gap: var(--corex-admin-space-xs);
 	min-block-size: 12rem;
 	padding: var(--corex-admin-space-xl);
 	text-align: center;
@@ -731,9 +824,6 @@
 	inline-size: min(37.5rem, 100%); /* corex-token-allow: the panel's own width */
 	background: var(--corex-admin-canvas);
 	border-inline-start-color: var(--corex-admin-border-strong);
-}
-
-.corex-admin .corex-pane .corex-dialog__panel {
 	container: corex-pane / inline-size;
 }
 
@@ -741,8 +831,9 @@
    from it. Whose it is begins what scrolls. */
 .corex-admin .corex-pane.is-drawer .corex-dialog__header {
 	align-items: center;
-	gap: 0;
+	gap: var(--corex-admin-space-2xs);
 	padding: var(--corex-admin-space-xs) var(--corex-admin-space-lg);
+	padding-inline-end: 0.875rem; /* corex-token-allow: the close button's place, as drawn */
 }
 
 .corex-admin .corex-pane__position {
@@ -758,15 +849,24 @@
 	inline-size: var(--corex-admin-touch-target);
 	block-size: var(--corex-admin-touch-target);
 	padding: 0;
-	color: var(--corex-admin-text-muted);
+	color: var(--corex-admin-text);
 	background: transparent;
 	border: 0;
 	border-radius: var(--corex-admin-radius-sm);
 	cursor: pointer;
 }
 
-.corex-admin .corex-pane__move:not([aria-disabled="true"]):hover {
+.corex-admin .corex-pane.is-drawer .corex-dialog__close {
 	color: var(--corex-admin-text);
+}
+
+.corex-admin .corex-pane .corex-dialog__header .dashicons {
+	inline-size: 1.125rem; /* corex-token-allow: the size the head's signs are drawn at */
+	block-size: 1.125rem; /* corex-token-allow: the size the head's signs are drawn at */
+	font-size: 1.125rem; /* corex-token-allow: the size the head's signs are drawn at */
+}
+
+.corex-admin .corex-pane__move:not([aria-disabled="true"]):hover {
 	background: var(--corex-admin-surface-alt);
 }
 
@@ -797,6 +897,7 @@
 .corex-admin .corex-pane .corex-dialog__body {
 	align-content: start;
 	padding: var(--corex-admin-space-card) var(--corex-admin-space-lg) var(--corex-admin-space-lg);
+	scroll-padding-block: var(--corex-admin-space-lg);
 }
 
 .corex-admin .corex-pane .corex-dialog__heading {
@@ -806,6 +907,7 @@
 .corex-admin .corex-pane .corex-dialog__title {
 	font-family: var(--corex-admin-font-display);
 	font-size: var(--corex-admin-font-xl);
+	font-weight: 700;
 	overflow-wrap: anywhere;
 }
 
@@ -840,7 +942,17 @@
 	content: "\00B7" / "";
 }
 
-.corex-admin .corex-pane__contact a {
+/* The point stands beside the link, not in it: no line under it, and at the end
+   of the link's last line however many it takes. */
+.corex-admin .corex-pane__contact > span {
+	display: inline-flex;
+	align-items: last baseline;
+	min-inline-size: 0;
+	max-inline-size: 100%;
+}
+
+.corex-admin .corex-pane__contact :is(a, bdi) {
+	min-inline-size: 0;
 	overflow-wrap: anywhere;
 }
 
@@ -874,6 +986,24 @@
 	color: var(--corex-admin-text);
 	font-family: var(--corex-admin-font-display);
 	font-size: var(--corex-admin-font-md);
+	font-weight: 700;
+}
+
+/* Arabic letters are heavier than the English ones at the same number. */
+[dir="rtl"] .corex-admin :is(.corex-pane .corex-dialog__title, .corex-pane__section h3) {
+	font-weight: 600;
+}
+
+/* Whatever is pressed as words reads alike. The shared stylesheet says the
+   same of the link buttons here. */
+.corex-admin .corex-pane a[href]:not([class*="button"]) {
+	font-family: var(--corex-admin-font-body);
+	font-size: var(--corex-admin-font-sm);
+	font-weight: 600;
+}
+
+.corex-admin .corex-pane :is(small, .corex-pane__kept) {
+	font-size: var(--corex-admin-font-xs);
 }
 
 /* A link in a line of text is told from the words by more than its colour. */
@@ -896,8 +1026,12 @@
 .corex-admin .corex-pane__fields > div {
 	display: grid;
 	grid-template-columns: 8.75rem minmax(0, 1fr); /* corex-token-allow: the questions' own column */
+	align-content: center;
+	align-items: baseline;
 	gap: var(--corex-admin-space-2xs) var(--corex-admin-space-md);
-	padding-block: var(--corex-admin-space-sm);
+	box-sizing: border-box;
+	min-block-size: 2.625rem; /* corex-token-allow: the height a one-line answer is drawn at */
+	padding-block: var(--corex-admin-space-xs);
 }
 
 .corex-admin .corex-pane__fields > div + div {
@@ -921,8 +1055,12 @@
 }
 
 .corex-admin .corex-pane__fields dd > .dashicons {
+	inline-size: 0.9375rem; /* corex-token-allow: the size the file's sign is drawn at */
+	block-size: 0.9375rem; /* corex-token-allow: the size the file's sign is drawn at */
 	margin-inline-end: var(--corex-admin-space-2xs);
-	color: var(--corex-admin-text-muted);
+	color: var(--corex-admin-link);
+	font-size: 0.9375rem; /* corex-token-allow: the size the file's sign is drawn at */
+	vertical-align: middle;
 }
 
 .corex-admin .corex-pane__fields dd > small {
@@ -949,6 +1087,10 @@
 	.corex-admin .corex-pane__fields > div,
 	.corex-admin .corex-pane__triage {
 		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.corex-admin .corex-pane__checks time {
+		white-space: normal;
 	}
 }
 
@@ -1022,7 +1164,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: var(--corex-admin-space-sm);
+	gap: var(--corex-admin-space-xs);
 }
 
 .corex-admin .corex-pane__timeline {
@@ -1112,7 +1254,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: var(--corex-admin-space-xs) var(--corex-admin-space-sm);
+	gap: var(--corex-admin-space-xs);
 }
 
 .corex-admin .corex-pane__kept {
@@ -1129,12 +1271,61 @@
 		padding-inline: var(--corex-admin-space-md);
 	}
 
+	.corex-admin .corex-pane.is-drawer .corex-dialog__header {
+		padding-inline-end: 0.375rem; /* corex-token-allow: the close button's place on a phone, as drawn */
+	}
+
 	.corex-admin .corex-pane .corex-dialog__body {
 		padding-inline: var(--corex-admin-space-md);
 	}
 
 	.corex-admin .corex-pane__foot-actions .components-button {
 		min-block-size: var(--corex-admin-touch-target);
+	}
+}
+
+/*
+ * A low window, or a phone with its text twice as large, has no room for a head
+ * and a foot that both stay: the foot goes with what is read, and only the way
+ * out stays in view.
+ */
+@media (max-height: 30rem) { /* corex-token-allow: a window too low for both */
+	.corex-admin .corex-pane .corex-dialog__panel {
+		display: block;
+		block-size: 100%;
+		overflow-y: auto;
+		scroll-padding-block: calc(var(--corex-admin-touch-target) + var(--corex-admin-space-lg)) var(--corex-admin-space-sm);
+	}
+
+	.corex-admin .corex-pane .corex-dialog__body {
+		overflow: visible;
+	}
+
+	.corex-admin .corex-pane.is-drawer .corex-dialog__header {
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 2;
+		background: var(--corex-admin-canvas);
+	}
+}
+
+@container corex-pane (max-width: 15rem) { /* corex-token-allow: a phone with its text twice as large */
+	.corex-admin .corex-pane .corex-dialog__panel {
+		display: block;
+		block-size: 100%;
+		overflow-y: auto;
+		scroll-padding-block: calc(var(--corex-admin-touch-target) + var(--corex-admin-space-lg)) var(--corex-admin-space-sm);
+	}
+
+	.corex-admin .corex-pane .corex-dialog__body {
+		overflow: visible;
+	}
+
+	.corex-admin .corex-pane.is-drawer .corex-dialog__header {
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 2;
+		background: var(--corex-admin-canvas);
 	}
 }
 
@@ -1239,13 +1430,26 @@
 		min-block-size: var(--corex-admin-touch-target);
 	}
 
-	/* In a line of text, so the target grows and the line does not. */
+	/* The panel is the whole window: there is no edge to draw. */
+	.corex-admin .corex-dialog.corex-pane {
+		border-inline-start: 0;
+	}
+
+	/* The line grows with its target, so a link never lies over the next. */
 	.corex-admin .corex-pane__contact a,
 	.corex-admin .corex-pane__fields dd a {
 		display: inline-flex;
 		align-items: center;
+		max-inline-size: 100%;
 		min-block-size: var(--corex-admin-touch-target);
-		margin-block: calc(-1 * var(--corex-admin-space-sm));
+	}
+
+	.corex-admin .corex-pane__fields > div:has(dd a) {
+		padding-block: 0;
+	}
+
+	.corex-admin :is(.corex-inbox__bulk, .corex-inbox__notice) .components-button {
+		min-block-size: var(--corex-admin-touch-target);
 	}
 
 	.corex-admin .corex-pane__state .components-button.is-link,
@@ -1253,10 +1457,6 @@
 	.corex-admin .corex-pane__reply-notice a,
 	.corex-admin .corex-pane__more > summary {
 		min-block-size: var(--corex-admin-touch-target);
-	}
-
-	.corex-admin .corex-pane__check-actions {
-		margin-block: calc(-1 * var(--corex-admin-space-sm));
 	}
 
 	.corex-admin .corex-pane__reply-notice a {
@@ -1558,8 +1758,10 @@
 	font-size: var(--corex-admin-font-sm);
 }
 
+/* The label holds its box, so the whole of it can be pressed. */
 .corex-admin .corex-inbox__acknowledge {
 	display: flex;
+	font-weight: 600;
 	align-items: flex-start;
 	gap: var(--corex-admin-space-sm);
 	padding: var(--corex-admin-space-md);
@@ -1582,14 +1784,4 @@
 	flex: none;
 	align-items: center;
 	block-size: 1lh;
-}
-
-.corex-admin .corex-inbox__acknowledge label {
-	font-weight: 600;
-}
-
-/* The label and the box measure one line alike, the row's: right to left
-   gives a label its own line height, which the box would not share. */
-.corex-admin .corex-inbox__acknowledge :is(label, .corex-inbox__acknowledge-box) {
-	line-height: inherit;
 }

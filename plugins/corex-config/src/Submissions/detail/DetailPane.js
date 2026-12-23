@@ -11,7 +11,13 @@
  * on to the next one leaves focus on the button that was pressed. The browser moves focus in,
  * keeps it there and closes on Escape.
  */
-import { useEffect, useId, useRef, useState } from '@wordpress/element';
+import {
+	useEffect,
+	useId,
+	useLayoutEffect,
+	useRef,
+	useState,
+} from '@wordpress/element';
 import { Button } from '@wordpress/components';
 import { __, sprintf } from '@wordpress/i18n';
 import CorexDialog from '../../admin/components/CorexDialog.js';
@@ -26,9 +32,11 @@ import Section from './Section.js';
 import CorexSelect from '../../admin/components/CorexSelect.js';
 import CorexTime from '../../admin/components/CorexTime.js';
 import FieldValue from '../../admin/components/FieldValue.js';
+import { formatDateTime } from '../../admin/adminDateTime.js';
 import { STATUS_OPTIONS, StatusBadge } from '../badges.js';
 import { sizeOf } from '../export/exportState.js';
 import { cannotDeleteReason } from '../inbox.js';
+import { shortMoment } from '../received.js';
 import {
 	answersOf,
 	assignmentOf,
@@ -68,7 +76,7 @@ function displayable( item ) {
 		: JSON.stringify( item );
 }
 
-function Fields( { entries } ) {
+function Fields( { entries, contact = null } ) {
 	return (
 		<dl className="corex-pane__fields">
 			{ entries.map( ( { key, label, value } ) => (
@@ -87,7 +95,14 @@ function Fields( { entries } ) {
 						     English answer in an Arabic admin had its full stop on the
 						     wrong side. */ }
 						<bdi>
-							<FieldValue value={ displayable( value ) } />
+							{ contact?.phone &&
+							String( value ).trim() === contact.phone ? (
+								<a href={ `tel:${ contact.phoneHref }` }>
+									<bdi dir="ltr">{ contact.phone }</bdi>
+								</a>
+							) : (
+								<FieldValue value={ displayable( value ) } />
+							) }
 						</bdi>
 						{ isFile( value ) && value.size > 0 && (
 							<small>{ sizeOf( value.size ) }</small>
@@ -142,9 +157,15 @@ export default function DetailPane( {
 	// still on the button that was pressed.
 	const shown = record?.id || 0;
 	useEffect( () => {
-		const body = top.current?.closest( '.corex-dialog__body' );
-		if ( body ) {
-			body.scrollTop = 0;
+		// Whichever of the two scrolls: in a low window it is the whole panel.
+		for ( const part of [
+			'.corex-dialog__body',
+			'.corex-dialog__panel',
+		] ) {
+			const box = top.current?.closest( part );
+			if ( box ) {
+				box.scrollTop = 0;
+			}
 		}
 		if ( shown && moved.current ) {
 			moved.current = false;
@@ -155,6 +176,15 @@ export default function DetailPane( {
 		// Said when another submission is there, not each time that one is read again.
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [ shown ] );
+
+	// The browser puts focus on the first control, and "Previous" leads nowhere from the first
+	// submission. After the dialog's own layout effect, which is what opens it.
+	useLayoutEffect( () => {
+		top.current
+			?.closest( '.corex-dialog' )
+			?.querySelector( '.corex-dialog__close' )
+			?.focus();
+	}, [] );
 
 	const move = ( go ) => {
 		moved.current = true;
@@ -214,6 +244,10 @@ export default function DetailPane( {
 					record={ record }
 					inbox={ inbox }
 					work={ work }
+					failure={
+						inbox.state.refused ||
+						( place?.failed ? inbox.state.error : '' )
+					}
 					mayDelete={ mayDelete }
 					mailSettingsUrl={ mailSettingsUrl }
 				/>
@@ -293,14 +327,12 @@ function PaneLead( { position, place, busy, onMove } ) {
 	);
 }
 
-function Read( { record, inbox, work, mayDelete, mailSettingsUrl } ) {
+function Read( { record, inbox, work, failure, mayDelete, mailSettingsUrl } ) {
 	const readOnly = Boolean( record.trashed );
 
 	return (
 		<>
-			{ inbox.state.error && (
-				<PaneFailure reason={ inbox.state.error } />
-			) }
+			{ failure && <PaneFailure reason={ failure } /> }
 			{ /* A trashed submission is read and nothing else, until it is restored (spec 105,
 			     FR-006): no reply, no new note, no status or owner to change. */ }
 			{ readOnly && (
@@ -407,19 +439,28 @@ function TrashLine( { record, mayDelete } ) {
 function PaneHeader( { record, inbox, work } ) {
 	const contact = contactOf( record );
 	const read = Boolean( record.read_at );
+	// Said once: under its own question where the form asked for it.
+	const answered = answersOf( record ).some(
+		( { value } ) => String( value ).trim() === contact.phone
+	);
+	const received = formatDateTime( record.created_at, 'full' );
 
 	return (
 		<div className="corex-pane__header">
 			<p className="corex-pane__contact">
 				{ contact.email && (
-					<a href={ `mailto:${ contact.email }` } translate="no">
-						<bdi>{ contact.email }</bdi>
-					</a>
+					<span>
+						<a href={ `mailto:${ contact.email }` } translate="no">
+							<bdi>{ contact.email }</bdi>
+						</a>
+					</span>
 				) }
-				{ contact.phone && (
-					<a href={ `tel:${ contact.phoneHref }` }>
-						<bdi dir="ltr">{ contact.phone }</bdi>
-					</a>
+				{ contact.phone && ! answered && (
+					<span>
+						<a href={ `tel:${ contact.phoneHref }` }>
+							<bdi dir="ltr">{ contact.phone }</bdi>
+						</a>
+					</span>
 				) }
 				<span>
 					<bdi>
@@ -428,15 +469,20 @@ function PaneHeader( { record, inbox, work } ) {
 							__( 'Unknown form', 'corex' ) }
 					</bdi>
 				</span>
-				<CorexTime
-					value={ record.created_at }
-					absent={ __( 'Date not recorded', 'corex' ) }
-				/>
+				<span>
+					{ shortMoment( record.created_at ) ||
+						__( 'Date not recorded', 'corex' ) }
+				</span>
 			</p>
 			<div className="corex-pane__state">
 				<span>
 					<bdi dir="ltr">{ `#${ record.id }` }</bdi>
 				</span>
+				{ received.isPresent && (
+					<time dateTime={ received.machine }>
+						{ received.human }
+					</time>
+				) }
 				<span className="corex-pane__read">
 					{ read ? __( 'Read', 'corex' ) : __( 'Unread', 'corex' ) }
 				</span>
@@ -543,7 +589,7 @@ function Answers( { record } ) {
 					{ __( 'This submission holds no answers.', 'corex' ) }
 				</p>
 			) : (
-				<Fields entries={ answers } />
+				<Fields entries={ answers } contact={ contactOf( record ) } />
 			) }
 		</Section>
 	);
@@ -551,7 +597,18 @@ function Answers( { record } ) {
 
 function Notes( { record, inbox, work, readOnly = false } ) {
 	const fieldId = useId();
-	const [ note, setNote ] = useState( '' );
+	// What is being written is kept while the page is open, by the submission it is about.
+	const [ note, setNote ] = useState( () => inbox.notes.get( record.id ) );
+	const write = ( words ) => {
+		inbox.notes.set( record.id, words );
+		setNote( words );
+	};
+	const removed = record.retention_state === 'anonymized';
+	useEffect( () => {
+		if ( removed ) {
+			setNote( '' );
+		}
+	}, [ removed ] );
 	const notes = record.notes || [];
 
 	return (
@@ -586,7 +643,7 @@ function Notes( { record, inbox, work, readOnly = false } ) {
 							id={ `${ fieldId }-note` }
 							value={ note }
 							onChange={ ( event ) =>
-								setNote( event.target.value )
+								write( event.target.value )
 							}
 						/>
 					</div>
@@ -602,7 +659,7 @@ function Notes( { record, inbox, work, readOnly = false } ) {
 											visibility: 'corex-team',
 										} )
 									) {
-										setNote( '' );
+										write( '' );
 									}
 								} )
 							}

@@ -89,38 +89,44 @@ export function ownerValue( record ) {
 		: `${ type }:${ record.owner_key || '' }`;
 }
 
+/**
+ * The name of the owner a submission has, as the server gives it. "No longer on the site" is said
+ * of an account that is gone and of nothing else.
+ *
+ * @param {Object} record One submission.
+ * @return {string} The name; never the stored type and key, which name nobody (spec 133, FR-030).
+ */
 function ownerLabel( record ) {
-	if ( record.owner_name ) {
-		return record.owner_name;
-	}
-	if ( record.owner_type === 'flow_owner' ) {
-		return __( 'The form’s owner', 'corex' );
+	const named =
+		record.owner_name || record.owner_names?.[ ownerValue( record ) ];
+	if ( named ) {
+		return named;
 	}
 
-	// Never the stored type and key, which name nobody (spec 133, FR-030).
 	return record.owner_type === 'user'
 		? __( 'Someone who is no longer on the site', 'corex' )
-		: __( 'An owner that is no longer on the site', 'corex' );
+		: __( 'Owner', 'corex' );
 }
 
 /**
- * Who a submission can be assigned to: nobody, or one of the people who can manage submissions
- * (FR-042). An owner it already has that is not one of those people — a team, a role — stays in
- * the list, so opening the pane never makes an assignment look lost.
+ * Who a submission can be assigned to: whom the bulk action offers, by the names they go by. An
+ * owner it already has that is not one of them (a person who may no longer hold one, a team that
+ * is gone) stays in the list, so opening the pane never makes an assignment look lost.
  *
  * @param {Object} record One submission.
  * @return {Array<{value:string,label:string}>} The options of the assignment control.
  */
 export function ownerOptions( record ) {
-	const people = ( record.owners || [] ).map( ( person ) => ( {
-		value: `user:${ person.key }`,
-		label: person.label,
-	} ) );
 	const current = ownerValue( record );
-	const options = [
-		{ value: UNASSIGNED, label: __( 'Unassigned', 'corex' ) },
-		...people,
-	];
+	const options = record.assignable
+		? [ ...record.assignable ]
+		: [
+				{ value: UNASSIGNED, label: __( 'Unassigned', 'corex' ) },
+				...( record.owners || [] ).map( ( person ) => ( {
+					value: `user:${ person.key }`,
+					label: person.label,
+				} ) ),
+			];
 
 	if ( ! options.some( ( option ) => option.value === current ) ) {
 		options.push( { value: current, label: ownerLabel( record ) } );
@@ -195,8 +201,8 @@ function assignmentLine( to, record ) {
 		return __( 'Unassigned', 'corex' );
 	}
 	const name =
-		ownerOptions( record ).find( ( option ) => option.value === to )
-			?.label || ( record.owner_names || {} )[ to ];
+		record.owner_names?.[ to ] ||
+		ownerOptions( record ).find( ( option ) => option.value === to )?.label;
 
 	// The event stores a type and a key. Somebody who can no longer own submissions has no name
 	// here, and "user:99" is not one.
@@ -365,7 +371,7 @@ export function keptWords( record, now = Date.now() ) {
 
 /**
  * @param {Object} record One submission.
- * @return {string} Whether it is in an export file, and since when.
+ * @return {string} When it was exported; '' when it was not, which is not news.
  */
 export function exportedWords( record ) {
 	const exported = formatDateTime( record.exported_at, 'date', '' );
@@ -376,7 +382,7 @@ export function exportedWords( record ) {
 				__( 'Exported on %s', 'corex' ),
 				exported.human
 			)
-		: __( 'Not exported', 'corex' );
+		: '';
 }
 
 /**

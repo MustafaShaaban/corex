@@ -896,3 +896,402 @@ describe( 'anonymizing the open submission (spec 133, FR-030)', () => {
 		expect( button( 'Anonymize' ) ).toBeUndefined();
 	} );
 } );
+
+describe( 'what a review of the Inbox found (spec 133, FR-030)', () => {
+	const pane = () => document.querySelector( '.corex-pane' );
+	const way = ( name ) =>
+		document.querySelector( `.corex-pane [aria-label="${ name }"]` );
+	const go = ( name ) => act( () => way( name ).click() );
+	const theOne = ( id ) => ( call ) =>
+		call.method === 'get' && call.url === `/${ id }`;
+	const aDraft = ( call ) => call.url.endsWith( '/reply/draft' );
+	const lastOpened = () =>
+		calls
+			.filter(
+				( { method, url } ) => method === 'get' && /^\/\d+$/.test( url )
+			)
+			.at( -1 ).url;
+	const holding = ( id, name, more = {} ) =>
+		ok( {
+			submission: {
+				...submission,
+				id,
+				submitter_name: name,
+				reply_delivery: { mode: 'deliver', code: 'live', reason: '' },
+				...more,
+			},
+		} );
+	const pageOf = ( number, total, ...rows ) =>
+		ok( {
+			...page( ...rows ),
+			page: number,
+			total,
+			per_page: 2,
+			can_delete_permanently: true,
+		} );
+	const openRow = ( id ) =>
+		act( () => {
+			container.querySelector( `[data-submission="${ id }"]` ).click();
+		} );
+	const wait = ( ms ) =>
+		act( () => new Promise( ( done ) => setTimeout( done, ms ) ) );
+	const said = () =>
+		container.querySelector( '[data-corex-found]' ).textContent;
+	const alerts = () =>
+		[ ...container.querySelectorAll( '[role="alert"]' ) ].map(
+			( { textContent } ) => textContent
+		);
+	const theNote = () => pane().querySelector( 'textarea[id$="-note"]' );
+	const unread = ( id, name ) => ( { ...row( id, name ), read_at: null } );
+
+	function startUnread() {
+		act( () => root.unmount() );
+		window.history.replaceState( null, '', '/?unread=1' );
+		calls = [];
+		start();
+	}
+
+	const draft = {
+		subject: 'Re: We have your message, Salma',
+		body: '<p>Dear Salma, 0100 200 300</p>',
+		thread: '',
+		saved_at: '2026-10-01T10:00:00+00:00',
+	};
+	const anonymized = {
+		submitter_email: '',
+		values: {},
+		questions: [],
+		retention_state: 'anonymized',
+		reply_subject: 'Re: Lead form',
+		reply_conversation: { available: false, subject: '' },
+		reply_draft: null,
+	};
+
+	beforeAll( () => {
+		window.Element.prototype.scrollIntoView = () => {};
+	} );
+	afterAll( () => {
+		delete window.Element.prototype.scrollIntoView;
+	} );
+
+	it( 'saves no draft to a submission that was anonymized while the box held one', async () => {
+		await answer( theList, pageOf( 1, 1, row( 41, 'Salma' ) ) );
+		openRow( 41 );
+		await answer(
+			theOne( 41 ),
+			holding( 41, 'Salma', {
+				reply_subject: 'Re: Lead form',
+				reply_conversation: { available: true, subject: draft.subject },
+				reply_draft: draft,
+			} )
+		);
+		press( 'Anonymize' );
+		act( () =>
+			document.querySelector( '.corex-inbox__deletion input' ).click()
+		);
+		act( () =>
+			[ ...document.querySelectorAll( 'button' ) ]
+				.filter(
+					( { textContent } ) => textContent.trim() === 'Anonymize'
+				)
+				.at( -1 )
+				.click()
+		);
+		await answer( aChange, ok( { anonymized: [ 41 ] } ) );
+		await answer( theList, pageOf( 1, 1, row( 41, '' ) ) );
+		await answer( theOne( 41 ), holding( 41, '', anonymized ) );
+		await wait( 1700 );
+		act( () => pane().querySelector( '.corex-dialog__close' ).click() );
+		await wait( 0 );
+
+		expect( asked( aDraft ) ).toBe( 0 );
+	}, 20000 );
+
+	it( 'reads the submission again when its draft is refused, and lets the draft go when somebody else anonymized it', async () => {
+		await answer( theList, pageOf( 1, 1, row( 41, 'Salma' ) ) );
+		openRow( 41 );
+		await answer( theOne( 41 ), holding( 41, 'Salma' ) );
+		type(
+			pane().querySelector( 'input[id$="-subject"]' ),
+			'Your offer, Salma'
+		);
+		await wait( 1700 );
+		await answer( aDraft, {
+			...failed( 'This submission is already anonymized.' ),
+			status: 409,
+		} );
+		await answer( theOne( 41 ), holding( 41, '', anonymized ) );
+		await wait( 1700 );
+		act( () => pane().querySelector( '.corex-dialog__close' ).click() );
+		await wait( 0 );
+
+		expect( asked( aDraft ) ).toBe( 1 );
+	}, 20000 );
+
+	it( 'says what the other view holds when its answer is there, and not of the emptied list', async () => {
+		await answer( theList, ok( page( row( 41, 'Salma' ) ) ) );
+		press( 'Trash' );
+		expect( said() ).toBe( '' );
+		await answer( theList, ok( page( row( 42, 'Omar' ) ) ) );
+		expect( said() ).toContain( '60 submissions found.' );
+	} );
+
+	it( 'keeps saying that the list could not be read after a submission was opened and closed', async () => {
+		await answer( theList, ok( page( row( 41, 'Salma' ) ) ) );
+		press( 'Next' );
+		await answer( theList, failed( 'The list was not read.' ) );
+		openRow( 41 );
+		await answer( theOne( 41 ), holding( 41, 'Salma' ) );
+		expect( pane().textContent ).not.toContain( 'The list was not read.' );
+		act( () => pane().querySelector( '.corex-dialog__close' ).click() );
+
+		expect( alerts().join() ).toContain( 'The list was not read.' );
+		const lists = asked( theList );
+		press( 'Try again' );
+		expect( asked( theList ) ).toBe( lists + 1 );
+	} );
+
+	it( 'crosses the page after an action in the panel was refused', async () => {
+		await answer(
+			theList,
+			pageOf( 1, 4, row( 41, 'Salma' ), row( 40, 'Omar' ) )
+		);
+		openRow( 40 );
+		await answer( theOne( 40 ), holding( 40, 'Omar' ) );
+		press( 'Mark unread' );
+		await answer( aChange, failed( 'Somebody else changed it.' ) );
+		go( 'Next submission' );
+		await answer(
+			theList,
+			pageOf( 2, 4, row( 39, 'Lina' ), row( 38, 'Adam' ) )
+		);
+
+		expect( lastOpened() ).toBe( '/39' );
+	} );
+
+	it( 'says in the panel that the page the next one is on could not be read', async () => {
+		await answer( theList, pageOf( 1, 3, row( 41, 'Salma' ) ) );
+		openRow( 41 );
+		await answer( theOne( 41 ), holding( 41, 'Salma' ) );
+		go( 'Next submission' );
+		await answer( theList, failed( 'The list was not read.' ) );
+
+		expect( pane().textContent ).toContain( 'The list was not read.' );
+	} );
+
+	it( 'skips no unread submission when Next is pressed before the list is back', async () => {
+		startUnread();
+		await answer(
+			theList,
+			ok( {
+				...page(
+					unread( 5, 'A' ),
+					unread( 4, 'B' ),
+					unread( 3, 'C' ),
+					unread( 2, 'D' )
+				),
+				total: 4,
+			} )
+		);
+		openRow( 5 );
+		await answer( theOne( 5 ), holding( 5, 'A', { read_at: null } ) );
+		await answer( aChange, ok( {} ) );
+		go( 'Next submission' );
+		await answer( theOne( 4 ), holding( 4, 'B', { read_at: null } ) );
+		await answer( aChange, ok( {} ) );
+		// The first of the two reads is out of date by now, and is not used.
+		await answer(
+			theList,
+			ok( {
+				...page( unread( 4, 'B' ), unread( 3, 'C' ), unread( 2, 'D' ) ),
+				total: 3,
+			} )
+		);
+		await answer(
+			theList,
+			ok( {
+				...page( unread( 3, 'C' ), unread( 2, 'D' ) ),
+				total: 2,
+			} )
+		);
+		await answer( theOne( 4 ), holding( 4, 'B' ) );
+		go( 'Next submission' );
+
+		expect( lastOpened() ).toBe( '/3' );
+	} );
+
+	it( 'skips no unread submission across a page that moved up', async () => {
+		startUnread();
+		await answer(
+			theList,
+			pageOf( 1, 5, unread( 5, 'A' ), unread( 4, 'B' ) )
+		);
+		openRow( 4 );
+		await answer( theOne( 4 ), holding( 4, 'B', { read_at: null } ) );
+		await answer( aChange, ok( {} ) );
+		// Pressed while the list is on its way: page 2 is asked for, and by then B is read.
+		go( 'Next submission' );
+		await answer(
+			theList,
+			pageOf( 1, 4, unread( 5, 'A' ), unread( 3, 'C' ) )
+		);
+		await answer(
+			theList,
+			pageOf( 2, 4, unread( 2, 'D' ), unread( 1, 'E' ) )
+		);
+		await answer(
+			theList,
+			pageOf( 1, 4, unread( 5, 'A' ), unread( 3, 'C' ) )
+		);
+
+		expect( lastOpened() ).toBe( '/3' );
+	} );
+
+	it( 'keeps a note that is being written for the submission it is about', async () => {
+		await answer(
+			theList,
+			pageOf( 1, 2, row( 41, 'Salma' ), row( 40, 'Omar' ) )
+		);
+		openRow( 41 );
+		await answer( theOne( 41 ), holding( 41, 'Salma' ) );
+		type( theNote(), 'Call her on Monday' );
+		go( 'Next submission' );
+		await answer( theOne( 40 ), holding( 40, 'Omar' ) );
+		expect( theNote().value ).toBe( '' );
+		act( () => pane().querySelector( '.corex-dialog__close' ).click() );
+		openRow( 41 );
+		await answer( theOne( 41 ), holding( 41, 'Salma' ) );
+		expect( theNote().value ).toBe( 'Call her on Monday' );
+
+		press( 'Add note' );
+		await answer( aChange, ok( {} ) );
+		await answer(
+			theList,
+			pageOf( 1, 2, row( 41, 'Salma' ), row( 40, 'Omar' ) )
+		);
+		await answer( theOne( 41 ), holding( 41, 'Salma' ) );
+		expect( theNote().value ).toBe( '' );
+	} );
+
+	it( 'keeps no note for a submission that was anonymized', async () => {
+		await answer( theList, pageOf( 1, 1, row( 41, 'Salma' ) ) );
+		openRow( 41 );
+		await answer( theOne( 41 ), holding( 41, 'Salma' ) );
+		type( theNote(), 'Salma lives in Giza' );
+		act( () => pane().querySelector( '.corex-dialog__close' ).click() );
+		openRow( 41 );
+		await answer( theOne( 41 ), holding( 41, '', anonymized ) );
+
+		expect( theNote().value ).toBe( '' );
+	} );
+
+	it( 'shows nothing of what was removed when the submission cannot be read again', async () => {
+		await answer( theList, pageOf( 1, 1, row( 41, 'Salma' ) ) );
+		openRow( 41 );
+		await answer( theOne( 41 ), holding( 41, 'Salma' ) );
+		press( 'Anonymize' );
+		act( () =>
+			document.querySelector( '.corex-inbox__deletion input' ).click()
+		);
+		act( () =>
+			[ ...document.querySelectorAll( 'button' ) ]
+				.filter(
+					( { textContent } ) => textContent.trim() === 'Anonymize'
+				)
+				.at( -1 )
+				.click()
+		);
+		await answer( aChange, ok( { anonymized: [ 41 ] } ) );
+		await answer( theList, pageOf( 1, 1, row( 41, '' ) ) );
+		await answer( theOne( 41 ), failed( 'It was not read.' ) );
+
+		expect( pane().textContent ).toContain( 'It was not read.' );
+		expect( pane().textContent ).not.toContain( 'Branding' );
+		expect( pane().textContent ).not.toContain( 'Salma' );
+	} );
+
+	it( 'puts focus on what says it was moved, and on the row that came back', async () => {
+		await answer(
+			theList,
+			pageOf( 1, 2, row( 41, 'Salma' ), row( 40, 'Omar' ) )
+		);
+		openRow( 41 );
+		await answer( theOne( 41 ), holding( 41, 'Salma' ) );
+		press( 'Move to trash' );
+		act( () =>
+			[ ...document.querySelectorAll( 'button' ) ]
+				.filter(
+					( { textContent } ) =>
+						textContent.trim() === 'Move to trash'
+				)
+				.at( -1 )
+				.click()
+		);
+		await answer( aChange, ok( {} ) );
+		await answer( theList, pageOf( 1, 1, row( 40, 'Omar' ) ) );
+		await wait( 50 );
+		const notice = container.querySelector( '.corex-inbox__notice' );
+		expect( notice ).not.toBeNull();
+		expect( document.activeElement ).toBe( notice );
+
+		press( 'Undo' );
+		await answer( aChange, ok( {} ) );
+		await answer(
+			theList,
+			pageOf( 1, 2, row( 41, 'Salma' ), row( 40, 'Omar' ) )
+		);
+		await wait( 50 );
+		expect( document.activeElement.dataset.submission ).toBe( '41' );
+	} );
+
+	it( 'works out the days of "Today" when the list is read', async () => {
+		const { inboxFiltersFromUrl } = jest.requireActual( '../filters.js' );
+		expect( inboxFiltersFromUrl( '/?received=today' ).received ).toBe(
+			'today'
+		);
+		act( () => root.unmount() );
+		window.history.replaceState( null, '', '/?received=today' );
+		calls = [];
+		// Only the clock is held: the screen's own timers run.
+		const at = ( now ) =>
+			jest.useFakeTimers( {
+				now: Date.parse( now ),
+				doNotFake: [
+					'nextTick',
+					'queueMicrotask',
+					'setImmediate',
+					'clearImmediate',
+					'setTimeout',
+					'clearTimeout',
+					'setInterval',
+					'clearInterval',
+					'requestAnimationFrame',
+					'cancelAnimationFrame',
+					'performance',
+				],
+			} );
+		at( '2026-10-01T10:00:00Z' );
+		start();
+		const first = calls.find( theList ).url;
+		await answer( theList, failed( 'Not read.' ) );
+		at( '2026-10-02T10:00:00Z' );
+		press( 'Try again' );
+		const second = calls.filter( theList ).at( -1 ).url;
+		jest.useRealTimers();
+
+		expect( first ).toContain( '2026-10-01' );
+		expect( second ).toContain( '2026-10-02' );
+	} );
+
+	it( 'says what came of applying the period once, and not after a reload', () => {
+		act( () => root.unmount() );
+		window.history.replaceState(
+			null,
+			'',
+			'/?page=corex-submissions&corex_status=applied&corex_count=3'
+		);
+		start();
+
+		expect( window.location.search ).toBe( '?page=corex-submissions' );
+	} );
+} );

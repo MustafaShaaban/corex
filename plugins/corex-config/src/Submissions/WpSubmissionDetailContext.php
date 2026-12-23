@@ -85,7 +85,7 @@ final readonly class WpSubmissionDetailContext implements SubmissionDetailContex
         $owners = [];
         foreach ($labels as $label) {
             [$type, $key] = array_pad(explode(':', $label, 2), 2, '');
-            if ($key !== '' && in_array($type, ['user', 'team', 'role'], true)) {
+            if ($type === 'flow_owner' || ($key !== '' && in_array($type, ['user', 'team', 'role'], true))) {
                 $owners[$label] = ['type' => $type, 'key' => $key];
             }
         }

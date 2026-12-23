@@ -171,7 +171,7 @@ export function describeFilters(
 				/* translators: %s: the owner a submission is assigned to. */
 				__( 'Owner: %s', 'corex' ),
 				owners.find( ( { value } ) => value === filters.owner )
-					?.label || filters.owner
+					?.label || __( 'Chosen owner', 'corex' )
 			)
 		);
 	}

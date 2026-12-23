@@ -323,6 +323,21 @@ it('is removed when the submission is anonymized, everybody\'s', function () {
     expect($left)->toBe(0);
 });
 
+// Spec 133: a colleague with the panel open keeps typing, and their next save arrives after it.
+it('is not kept again by a colleague once the submission is anonymized', function () {
+    Boot::app()->container()->make(WpSubmissionsReader::class)->anonymizeForRetention($this->draftSubmission);
+    wp_set_current_user($this->colleague);
+
+    $late = $this->draftController->keepReplyDraft(draftRequest('POST', $this->draftSubmission, '/reply/draft', [
+        'subject' => 'Re: your message',
+        'body' => '<p>Dear Salma of 12 Nile Street</p>',
+    ]));
+
+    expect($late->get_status())->toBe(409)
+        ->and(wp_json_encode($late->get_data()))->toContain('already anonymized')
+        ->and(get_post_meta($this->draftSubmission, WpSubmissionReplyDraftStore::META_PREFIX . $this->colleague, true))->toBe('');
+});
+
 it('is removed with the person who wrote it, and nobody else\'s is', function () {
     $this->draftController->keepReplyDraft(draftRequest('POST', $this->draftSubmission, '/reply/draft', [
         'subject' => 'Re: your message',

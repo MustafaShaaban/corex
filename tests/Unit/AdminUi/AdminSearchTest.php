@@ -13,6 +13,7 @@ use Corex\Admin\Frame\SearchText;
 use Corex\Config\AdminUi\Search\AdminSearch;
 use Corex\Config\AdminUi\Search\SearchResult;
 use Corex\Config\AdminUi\Search\SearchSource;
+use Corex\Config\Submissions\SubmissionsNotRead;
 
 /** A part of the admin that finds as many things as it is told to, whatever is typed. */
 function sourceFinding(int $many, string $kind = 'form'): SearchSource
@@ -53,6 +54,17 @@ it('keeps one kind from filling the list', function () {
     $ids = array_column((new AdminSearch([sourceFinding(40, 'setting'), sourceFinding(1, 'form')]))->find('contact'), 'id');
 
     expect($ids)->toHaveCount(7)->and(end($ids))->toBe('form-1');
+});
+
+it('leaves out submissions that could not be read, and keeps what the others found', function () {
+    $broken = new class implements SearchSource {
+        public function find(string $query): array
+        {
+            throw new SubmissionsNotRead('The submissions could not be read.');
+        }
+    };
+
+    expect(array_column((new AdminSearch([$broken, sourceFinding(1, 'setting')]))->find('contact'), 'id'))->toBe(['setting-1']);
 });
 
 it('takes what an add-on found, and leaves out an entry that could not be opened', function () {

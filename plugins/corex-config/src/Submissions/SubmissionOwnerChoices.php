@@ -35,7 +35,12 @@ final readonly class SubmissionOwnerChoices
     public function toFilterBy(SubmissionAccessScope $scope): array
     {
         $me     = 'user:' . $scope->actorId;
-        $owners = $this->reader->ownersIn($scope);
+        try {
+            $owners = $this->reader->ownersIn($scope);
+        } catch (SubmissionsNotRead) {
+            // The rows were read: they are worth more than the names to narrow them by.
+            $owners = [];
+        }
         $this->directory->prepare($owners);
 
         $named = [];
@@ -65,6 +70,36 @@ final readonly class SubmissionOwnerChoices
     public function toAssignTo(SubmissionAccessScope $scope): array
     {
         $me    = 'user:' . $scope->actorId;
+        $named = $this->assignable($scope);
+        unset($named['user'][$me]);
+
+        return [
+            $this->choice($me, __('Assign to me', 'corex')),
+            $this->choice('none', $this->directory->nameOf('none', '')),
+            ...$this->inOrder($named),
+        ];
+    }
+
+    /**
+     * The same owners, for the list that shows whose one submission is: nobody first, and the
+     * reader by their own name.
+     *
+     * @return list<array{value:string,label:string}>
+     */
+    public function toOwn(SubmissionAccessScope $scope): array
+    {
+        $named = $this->assignable($scope);
+        $named['user']['user:' . $scope->actorId] ??= $this->directory->nameOf('user', (string) $scope->actorId);
+
+        return [
+            $this->choice('none', $this->directory->nameOf('none', '')),
+            ...$this->inOrder($named),
+        ];
+    }
+
+    /** @return array<string,array<string,string>> each kind's names, by value */
+    private function assignable(SubmissionAccessScope $scope): array
+    {
         $named = ['user' => [], 'team' => [], 'role' => []];
         foreach ($this->people->people() as $person) {
             $named['user']['user:' . $person['key']] = $person['label'];
@@ -77,13 +112,8 @@ final readonly class SubmissionOwnerChoices
                 }
             }
         }
-        unset($named['user'][$me]);
 
-        return [
-            $this->choice($me, __('Assign to me', 'corex')),
-            $this->choice('none', $this->directory->nameOf('none', '')),
-            ...$this->inOrder($named),
-        ];
+        return $named;
     }
 
     /**

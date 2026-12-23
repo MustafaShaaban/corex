@@ -42,10 +42,9 @@ describe( 'FR-024 the spam check', () => {
 		expect( said.tone ).toBe( 'warning' );
 	} );
 
-	test( 'says a form defined in code checks its own', () => {
-		expect( lines( { id: 1, flow_version_id: 0 } ) ).toContain(
-			'Checked by the site’s own form.'
-		);
+	test( 'says nothing where no check was recorded', () => {
+		expect( line( { id: 1, flow_version_id: 0 }, 'spam' ) ).toBeUndefined();
+		expect( line( flow, 'spam' ) ).toBeUndefined();
 	} );
 
 	test( 'says who marked it as spam', () => {
@@ -97,17 +96,51 @@ describe( 'FR-024 consent', () => {
 		expect( said.tone ).toBe( 'success' );
 	} );
 
-	test( 'warns where it was asked and not given', () => {
-		const said = line(
-			{
-				...flow,
-				consent_snapshot: { terms: { label: 'Terms', value: '' } },
-			},
-			'consent:terms'
-		);
+	const asking = ( answers ) => ( {
+		...flow,
+		questions: [ { key: 'terms', label: 'Terms', type: 'consent' } ],
+		values: answers,
+	} );
 
-		expect( said.text ).toBe( 'No consent recorded: Terms' );
-		expect( said.tone ).toBe( 'warning' );
+	test.each( [ '1', 'on', 'yes', true ] )(
+		'says %p stored for a consent question as agreed, with no snapshot',
+		( value ) => {
+			const said = line( asking( { terms: value } ), 'consent:terms' );
+
+			expect( said.text ).toBe( 'Agreed to: Terms' );
+			expect( said.at ).toBe( '2026-12-22 08:42:00' );
+			expect( said.tone ).toBe( 'success' );
+		}
+	);
+
+	test.each( [ '0', 'no', 'false', false ] )(
+		'says %p as not agreed, and not as a warning',
+		( value ) => {
+			const said = line( asking( { terms: value } ), 'consent:terms' );
+
+			expect( said.text ).toBe( 'Did not agree to: Terms' );
+			expect( said.tone ).toBe( 'neutral' );
+		}
+	);
+
+	test( 'says the same of a snapshot whose answer is no', () => {
+		expect(
+			line(
+				{
+					...flow,
+					consent_snapshot: { terms: { label: 'Terms', value: '' } },
+				},
+				'consent:terms'
+			).text
+		).toBe( 'Did not agree to: Terms' );
+	} );
+
+	test( 'says nothing of a consent question with nothing stored', () => {
+		for ( const answers of [ {}, { terms: '' }, { terms: null } ] ) {
+			expect( line( asking( answers ), 'consent:terms' ) ).toBe(
+				undefined
+			);
+		}
 	} );
 
 	test( 'says nothing where the form did not ask', () => {

@@ -229,6 +229,98 @@ it('US-INB-01: gives work to anybody for a manager, and to their own teams and r
         ->and($member)->not->toContain('role:administrator');
 });
 
+it('US-INB-01: offers the people whose inbox holds what is assigned to them, beside the managers', function () {
+    $teams = $this->container->make(\Corex\Forms\Routing\Teams\TeamService::class);
+    $member = ($this->person)('Cx Team Member');
+    $worker = ($this->person)('Cx Has Work');
+    $other = ($this->person)('Cx Has Nothing');
+    $team = $teams->create('Cx offered team', [$member]);
+    ($this->store)(ownedByUser($worker) + ['corex_flow_id' => 987654]);
+    ($this->store)(ownedByUser($other));
+    $choices = $this->container->make(SubmissionOwnerChoices::class);
+    $scope = new SubmissionAccessScope(1, true);
+
+    try {
+        $bulk = $choices->toAssignTo($scope);
+        $panel = $choices->toOwn($scope);
+    } finally {
+        $teams->delete($team->key);
+    }
+
+    expect(array_column($bulk, 'value'))->toContain('user:' . $member, 'user:' . $worker)
+        ->not->toContain('user:' . $other)
+        ->and($panel[0])->toBe(['value' => 'none', 'label' => 'Unassigned'])
+        ->and(array_column($panel, 'label', 'value')['user:1'])->toBe(get_userdata(1)->display_name);
+    $sorted = static function (array $values): array {
+        sort($values);
+
+        return $values;
+    };
+    expect($sorted(array_column($panel, 'value')))->toBe($sorted(array_column($bulk, 'value')));
+});
+
+/** Runs what is given with one of WordPress's own hooks breaking a query. */
+function withABrokenQuery(string $hook, callable $break, callable $read): mixed
+{
+    global $wpdb;
+    $shown = $wpdb->suppress_errors(true);
+    add_filter($hook, $break);
+    try {
+        return $read();
+    } finally {
+        remove_filter($hook, $break);
+        $wpdb->suppress_errors($shown);
+    }
+}
+
+it('says the submissions could not be read only when it was their own query that failed', function () {
+    ($this->store)([]);
+    $scope = new SubmissionAccessScope(1, true);
+    $read = fn (): array => $this->reader->queryInbox(SubmissionInboxQuery::from([]), $scope);
+    $another = static function (array $posts): array {
+        $GLOBALS['wpdb']->query('SELECT nothing FROM a_table_of_another_plugin');
+
+        return $posts;
+    };
+
+    expect(withABrokenQuery('the_posts', $another, $read)['items'])->not->toBeEmpty()
+        ->and(fn () => withABrokenQuery('posts_request', static fn (string $sql): string => str_replace('SELECT', 'SELECTED', $sql), $read))
+        ->toThrow(Corex\Config\Submissions\SubmissionsNotRead::class);
+});
+
+it('keeps the rows when the owners to filter by could not be read', function () {
+    ($this->store)([]);
+    $admin = (int) get_users(['role' => 'administrator', 'fields' => 'ID', 'number' => 1])[0];
+    wp_set_current_user($admin);
+    $page = withABrokenQuery(
+        'query',
+        static fn (string $sql): string => str_replace('SELECT DISTINCT held.owner_type', 'SELECTED held.owner_type', $sql),
+        fn (): array => $this->container->make(SubmissionInboxPage::class)->page($admin, SubmissionInboxQuery::from([])),
+    );
+
+    expect($page['items'])->not->toBeEmpty()
+        ->and(array_column($page['owners'], 'value'))->toBe(["user:{$admin}", 'none', 'flow_owner']);
+});
+
+it('shows a restricted note and its line in the history only to who may read it', function () {
+    $id = ($this->store)([
+        'corex_submission_notes' => [
+            ['id' => 1, 'author_id' => 1, 'body' => 'For everybody', 'visibility' => 'team'],
+            ['id' => 2, 'author_id' => 1, 'body' => 'For a few', 'visibility' => 'restricted'],
+        ],
+        'corex_submission_timeline' => [
+            ['id' => 1, 'stage' => 'note', 'outcome' => 'success', 'summary' => ['note_id' => 1, 'visibility' => 'team', 'actor_id' => 1], 'created_at' => '2026-10-01T10:00:00+00:00'],
+            ['id' => 2, 'stage' => 'note', 'outcome' => 'success', 'summary' => ['note_id' => 2, 'visibility' => 'restricted', 'actor_id' => 1], 'created_at' => '2026-10-01T11:00:00+00:00'],
+        ],
+    ]);
+    $linesFor = fn (bool $restricted): array => array_column(
+        $this->reader->findInbox($id, new SubmissionAccessScope(1, true, canViewRestrictedNotes: $restricted))['timeline'],
+        'id',
+    );
+
+    expect($linesFor(true))->toBe([1, 2])->and($linesFor(false))->toBe([1]);
+});
+
 it('US3: names each owner in words and never by a type or a key', function (string $type, string $key, string $name) {
     expect($this->container->make(SubmissionOwnerDirectory::class)->nameOf($type, $key))->toBe($name);
 })->with([

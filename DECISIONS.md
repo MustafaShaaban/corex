@@ -25442,8 +25442,18 @@ picture of a fixed pixel size: the theme's sizes follow the reader's text size.
 - **People are named, never shown as a stored key.** The detail answer gained `actors` and `owner_names`, with
   `form_version`, `retention` and each file's `url` and `size`. Nothing in it was renamed or removed.
 - **The foot says when a submission's period ends, not that it will then go.** The period is applied by a person.
-- **A list that cannot be read is an error, not an empty list.** The export and the admin's search read the same way, so
-  they fail too.
+- **A list that cannot be read is an error, not an empty list.** The export and the Data screen answer the same way. The
+  admin's search leaves submissions out and keeps what the other sources found. Only a failure of the queries the read ran itself
+  counts, so another plugin's broken query does not close the Inbox. Owners' names that cannot be read are left out, and
+  the rows stay.
+- **Consent is said from what is stored.** A consent record is said as recorded. Without one, a consent question answered
+  yes reads as agreed, with its words and the date received; one answered no reads "Did not agree to", which is not a
+  warning. Nothing stored, nothing said: the record is written only for some fields, so its absence proves nothing.
+- **No spam record, no line.** "Checked by the site's own form" was a guess from an empty record.
+- **A submission can be given to everybody whose inbox can hold it:** who manages submissions, and who has an inbox of
+  what is assigned to them (spec 122). One list, up to 500 people by name, serves the panel and the bulk actions, and it
+  always holds the owner the submission has. A person with an assigned-only inbox sees flow submissions only, so one from
+  a form defined in code does not appear there.
 - **The export does not follow "Unread only", and its dialog says so.** Its route accepts what it did before.
 - **Status and Owner, the submission's number, "Mark unread" and Team notes stay** where the drawing left some of them out
   (FR-031).

@@ -169,13 +169,9 @@ function spamCheck( record ) {
 		);
 	}
 	const passed = namesOf( spam, 'passed' );
+	// Nothing recorded, nothing said: a form may check itself in ways this site never hears of.
 	if ( passed === '' ) {
-		return Number( record.flow_version_id ) > 0
-			? line( NOT_KNOWN, __( 'No spam check was recorded.', 'corex' ) )
-			: line(
-					NOT_KNOWN,
-					__( 'Checked by the site’s own form.', 'corex' )
-				);
+		return [];
 	}
 
 	return line(
@@ -242,17 +238,37 @@ function markedAsSpam( record ) {
 	];
 }
 
+const NO_ANSWERS = [ '', '0', 'false', 'no', 'off' ];
 const isGiven = ( value ) =>
-	! [ '', '0', 'false' ].includes( String( value ?? '' ).trim() );
+	! NO_ANSWERS.includes(
+		String( value ?? '' )
+			.trim()
+			.toLowerCase()
+	);
+const isStored = ( value ) => String( value ?? '' ).trim() !== '';
 
+/**
+ * What somebody agreed to. The form's own record of it is said where there is one; it is written
+ * for some fields only, so without one the stored answer to a consent question speaks. A question
+ * with nothing stored is not mentioned: a box left empty is not kept as a refusal.
+ *
+ * @param {Object} record One submission.
+ * @return {Object[]} One line for each.
+ */
 function consents( record ) {
 	if ( isAnonymized( record ) ) {
 		return [];
 	}
 	const recorded = record.consent_snapshot || {};
+	const values = record.values || {};
 	const asked = ( record.questions || [] )
-		.filter( ( { key, type } ) => type === 'consent' && ! recorded[ key ] )
-		.map( ( { key, label } ) => [ key, { label, value: '' } ] );
+		.filter(
+			( { key, type } ) =>
+				type === 'consent' &&
+				! recorded[ key ] &&
+				isStored( values[ key ] )
+		)
+		.map( ( { key, label } ) => [ key, { label, value: values[ key ] } ] );
 
 	return [ ...Object.entries( recorded ), ...asked ].map(
 		( [ key, consent ] ) => {
@@ -272,10 +288,10 @@ function consents( record ) {
 					}
 				: {
 						key: `consent:${ key }`,
-						...NOT_PASSED,
+						...NOT_KNOWN,
 						text: sprintf(
 							/* translators: %s: what the form asked somebody to agree to. */
-							__( 'No consent recorded: %s', 'corex' ),
+							__( 'Did not agree to: %s', 'corex' ),
 							what
 						),
 					};

@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useReducer, useRef } from '@wordpress/element';
+import {
+	useCallback,
+	useEffect,
+	useReducer,
+	useRef,
+	useState,
+} from '@wordpress/element';
 import { __, sprintf } from '@wordpress/i18n';
 import {
 	buildEmailLogUrl,
@@ -9,6 +15,7 @@ import {
 	normalizeInboxPage,
 	trashNotice,
 } from './inbox.js';
+import { receivedRange } from './received.js';
 import { replyOutcome } from './detail/replyState.js';
 import { showOnRail } from '../admin/railCount.js';
 
@@ -47,8 +54,46 @@ function showCounts( counts ) {
 	line.textContent = counts.line;
 }
 
+/**
+ * The notes being written, by the submission each is about: kept while the page is open, so that
+ * moving on to the next one and coming back loses none (spec 133, FR-030). A note is about a
+ * person: one that was anonymized or moved to the trash keeps none.
+ *
+ * @return {{get:Function,set:Function,forget:Function}} The notes.
+ */
+function useNotesBegun() {
+	const [ notes ] = useState( () => new Map() );
+
+	return {
+		get: ( id ) => notes.get( Number( id ) ) || '',
+		set: ( id, note ) => notes.set( Number( id ), note ),
+		forget: ( ids ) =>
+			ids.forEach( ( id ) => notes.delete( Number( id ) ) ),
+	};
+}
+
+/**
+ * The inbox's data and requests.
+ *
+ * @param {Object} config  The page's settings: where the routes are and the nonce.
+ * @param {Object} filters The filters in force, as they were chosen: "Today" is today's date when
+ *                         the list is read, and not when it was chosen.
+ * @return {Object} The state, and what can be asked for.
+ */
 export function useInbox( config, filters ) {
 	const [ state, dispatch ] = useReducer( inboxReducer, initialInboxState );
+	const notes = useNotesBegun();
+	// The submissions this page has just anonymized: nothing more is written down for one.
+	const emptied = useRef( new Set() );
+	// What was read of a submission, shown. One that was anonymized or trashed keeps no note begun.
+	const show = ( record ) => {
+		if ( record.trashed || record.retention_state === 'anonymized' ) {
+			notes.forget( [ record.id ] );
+		}
+		dispatch( { type: 'detailLoaded', record } );
+	};
+	const shows = useRef( show );
+	shows.current = show;
 	// The answer of an earlier request must not replace the answer of a later one.
 	const latest = useRef( 0 );
 	// The filters in force now. A change made to a submission reads the list again when it is
@@ -64,7 +109,10 @@ export function useInbox( config, filters ) {
 			const request = ++latest.current;
 			dispatch( { type: 'loading', asked } );
 			const result = await window.Corex.api.get(
-				buildInboxUrl( config.restUrl, inForce.current ),
+				buildInboxUrl( config.restUrl, {
+					...inForce.current,
+					...receivedRange( inForce.current ),
+				} ),
 				{ nonce: config.nonce }
 			);
 			if ( request !== latest.current ) {
@@ -107,7 +155,7 @@ export function useInbox( config, filters ) {
 				return null;
 			}
 			const record = result.envelope.data.submission;
-			dispatch( { type: 'detailLoaded', record } );
+			shows.current( record );
 			return record;
 		},
 		[ config.nonce, config.restUrl ]
@@ -121,7 +169,7 @@ export function useInbox( config, filters ) {
 				{ nonce: config.nonce }
 			);
 			if ( ! result.envelope.ok ) {
-				dispatch( { type: 'failed', message: message( result ) } );
+				dispatch( { type: 'refused', message: message( result ) } );
 				return null;
 			}
 			return result.envelope.data;
@@ -131,16 +179,21 @@ export function useInbox( config, filters ) {
 
 	// Fetches the open submission again without putting the pane back into its loading state.
 	// Reopening it did that after every change: the pane blanked, and focus fell out of it.
+	// `gone` says what the panel shows was removed, so it may not stay when this is not answered.
 	const reload = useCallback(
-		async ( id ) => {
+		async ( id, gone = false ) => {
 			const result = await window.Corex.api.get(
 				`${ config.restUrl }/${ id }`,
 				{ nonce: config.nonce }
 			);
 			if ( result.envelope.ok ) {
+				shows.current( result.envelope.data.submission );
+			} else if ( gone ) {
 				dispatch( {
-					type: 'detailLoaded',
-					record: result.envelope.data.submission,
+					type: 'detailFailed',
+					id,
+					gone,
+					message: message( result ),
 				} );
 			}
 		},
@@ -148,9 +201,9 @@ export function useInbox( config, filters ) {
 	);
 
 	const refreshRecord = useCallback(
-		async ( id, success ) => {
+		async ( id, success, gone = false ) => {
 			await load( success );
-			await reload( id );
+			await reload( id, gone );
 		},
 		[ load, reload ]
 	);
@@ -181,6 +234,7 @@ export function useInbox( config, filters ) {
 
 	return {
 		state,
+		notes,
 		dispatch,
 		load,
 		open: openAndRead,
@@ -195,6 +249,7 @@ export function useInbox( config, filters ) {
 		addNote: async ( id, data ) => {
 			const result = await mutate( `/${ id }/notes`, data );
 			if ( result ) {
+				notes.forget( [ id ] );
 				await refreshRecord(
 					id,
 					__( 'Internal note added.', 'corex' )
@@ -261,11 +316,19 @@ export function useInbox( config, filters ) {
 		// about, not as a failure of the inbox, and neither reads the inbox again. Answers
 		// whether it was kept and what the server now holds: null where it holds nothing.
 		keepReplyDraft: async ( id, data ) => {
+			if ( emptied.current.has( Number( id ) ) ) {
+				return { ok: true, draft: null };
+			}
 			const result = await window.Corex.api.post(
 				`${ config.restUrl }/${ id }/reply/draft`,
 				data,
 				{ nonce: config.nonce }
 			);
+			// Refused for what the submission has become: most often a colleague has just
+			// anonymized it. It is read again, and shown as it is now.
+			if ( result.status === 409 ) {
+				await reload( id, true );
+			}
 
 			return {
 				ok: Boolean( result.envelope.ok ),
@@ -319,6 +382,7 @@ export function useInbox( config, filters ) {
 		applyBulk: async ( token, done = {} ) => {
 			const result = await mutate( '/bulk/apply', { token } );
 			if ( result ) {
+				notes.forget( done.undo || [] );
 				dispatch( { type: 'selectionChanged', ids: [] } );
 				await load(
 					done.message || __( 'Bulk action applied.', 'corex' ),
@@ -334,9 +398,11 @@ export function useInbox( config, filters ) {
 				expected_updated_at: record.updated_at,
 			} );
 			if ( result ) {
+				emptied.current.add( Number( record.id ) );
 				await refreshRecord(
 					record.id,
-					__( 'Submission anonymized.', 'corex' )
+					__( 'Submission anonymized.', 'corex' ),
+					true
 				);
 			}
 			return result;
@@ -347,6 +413,7 @@ export function useInbox( config, filters ) {
 				expected_updated_at: record.updated_at,
 			} );
 			if ( result ) {
+				notes.forget( [ record.id ] );
 				dispatch( { type: 'drawerClosed' } );
 				await load( trashNotice( 'trash', 1 ), [ record.id ] );
 			}
@@ -388,7 +455,7 @@ export function useInbox( config, filters ) {
 					{ nonce: config.nonce }
 				);
 				if ( ! result.envelope.ok ) {
-					dispatch( { type: 'failed', message: message( result ) } );
+					dispatch( { type: 'refused', message: message( result ) } );
 					return null;
 				}
 				deleted = 1;

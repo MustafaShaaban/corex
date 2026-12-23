@@ -247,6 +247,36 @@ it('spec 133 FR-030: anonymizes one submission through its route, only as it was
         ->and($again->get_status())->toBe(409);
 });
 
+it('spec 133: blames a file only when a file stayed', function () {
+    $this->made[] = $cv = uploadedWithAForm();
+    $this->made[] = $id = deletableSubmission(['corex_field_cv' => (string) $cv]);
+    // The submission is gone from under it between its files and its answers.
+    $gone = static fn () => set_post_type($id, 'post');
+    add_action('delete_attachment', $gone);
+    $refused = anonymizeThroughItsRoute($id, ['expected_updated_at' => '2026-10-01T09:30:00+00:00']);
+    remove_action('delete_attachment', $gone);
+
+    expect($refused->get_status())->toBe(422)
+        ->and(wp_json_encode($refused->get_data()))->toContain('The submission could not be anonymized. Try again.');
+});
+
+it('spec 133: names the form owner in the panel and its history with the words of the list', function () {
+    $this->made[] = $id = deletableSubmission([
+        'corex_owner_type' => 'flow_owner',
+        'corex_submission_timeline' => [
+            ['id' => 1, 'stage' => 'assignment', 'outcome' => 'success', 'summary' => ['from' => 'user:99887766', 'to' => 'flow_owner:'], 'created_at' => '2026-10-01T10:00:00+00:00'],
+        ],
+    ]);
+    $request = new WP_REST_Request('GET', '/corex/v1/submissions/' . $id);
+    $request->set_url_params(['id' => $id]);
+    $request->set_header('X-WP-Nonce', wp_create_nonce('wp_rest'));
+
+    $shown = Boot::app()->container()->make(SubmissionsController::class)->show($request)->get_data()['data']['submission'];
+
+    expect($shown['owner_names'])->toBe(['flow_owner:' => 'Form owner (not set)', 'user:99887766' => 'Former user'])
+        ->and(array_column($shown['assignable'], 'value'))->toContain('none', 'user:' . get_current_user_id());
+});
+
 it('spec 133 FR-030: does not anonymize a submission in the trash, nor one that is not there', function () {
     $this->made[] = $id = deletableSubmission();
     wp_trash_post($id);

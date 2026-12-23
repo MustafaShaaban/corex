@@ -47,8 +47,19 @@ final class SubmissionOwnerDirectory
     {
         return match ($type) {
             'user' => $this->person($key),
-            'team' => $this->teams()[$key] ?? __('Unnamed team', 'corex'),
-            'role' => $this->roles()[$key] ?? __('Former role', 'corex'),
+            'team' => $this->teams()[$key] ?? self::unnamed($type),
+            'role' => $this->roles()[$key] ?? self::unnamed($type),
+            default => self::unnamed($type),
+        };
+    }
+
+    /** What is said of an owner nobody can name, or who has no name: never a stored type or key. */
+    public static function unnamed(string $type): string
+    {
+        return match ($type) {
+            'user' => __('Former user', 'corex'),
+            'team' => __('Unnamed team', 'corex'),
+            'role' => __('Former role', 'corex'),
             'flow_owner' => __('Form owner (not set)', 'corex'),
             default => __('Unassigned', 'corex'),
         };
@@ -78,6 +89,6 @@ final class SubmissionOwnerDirectory
     {
         $user = get_userdata((int) $key);
 
-        return $user instanceof WP_User ? (string) $user->display_name : __('Former user', 'corex');
+        return $user instanceof WP_User ? (string) $user->display_name : self::unnamed('user');
     }
 }

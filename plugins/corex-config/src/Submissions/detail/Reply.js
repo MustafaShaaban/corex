@@ -65,12 +65,15 @@ export default function Reply( { record, inbox, work, mailSettingsUrl = '' } ) {
 		() => ( { ...reply, thread: chosen ?? '' } ),
 		[ reply, chosen ]
 	);
+	// Who sent it was removed, here or by a colleague: a draft may still name them, so it is let
+	// go of, and nothing more is written down.
+	const anonymized = record.retention_state === 'anonymized';
 	const draft = useReplyDraft( {
 		id: record.id,
 		stored: record.reply_draft,
 		reply: begun,
 		inbox,
-		held: work.pending === 'reply',
+		held: work.pending === 'reply' || anonymized,
 		untouched,
 		startingSubjects: starts,
 	} );
@@ -92,6 +95,17 @@ export default function Reply( { record, inbox, work, mailSettingsUrl = '' } ) {
 		setChosen( null );
 		setEmptyOwed( true );
 	};
+
+	const letGo = useRef( null );
+	letGo.current = () => {
+		draft.forget();
+		startOver();
+	};
+	useEffect( () => {
+		if ( anonymized ) {
+			letGo.current();
+		}
+	}, [ anonymized ] );
 
 	// The way changed and nobody chose: the pane read the submission again, and there is
 	// now an email to continue from, or there no longer is. A subject nobody wrote follows.
@@ -700,14 +714,3 @@ function Replies( { replies, again } ) {
 		</ul>
 	);
 }
-
-/**
- * The emails the form itself sent for this submission: each can be sent again and its record
- * opened.
- *
- * @param {Object} props
- * @param {Object} props.record The open submission.
- * @param {Object} props.inbox  The inbox's requests.
- * @param {Object} props.work   The pane's `{ pending, during }`.
- * @return {import('react').ReactElement|null} The list, or nothing when the form sent none.
- */

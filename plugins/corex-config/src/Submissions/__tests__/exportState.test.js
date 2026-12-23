@@ -60,7 +60,7 @@ describe( 'the filters in force, in words', () => {
 			[
 				'Form: Lead form',
 				'Status: New',
-				'Owner: team:sales',
+				'Owner: Chosen owner',
 				'Search: “salma”',
 			],
 		],
@@ -70,13 +70,13 @@ describe( 'the filters in force, in words', () => {
 		).toEqual( expected );
 	} );
 
-	it( 'name an owner as the inbox does, and by the code when it is nobody the inbox lists (US-INB-01)', () => {
+	it( 'name an owner as the inbox does, and never by a code when it is nobody the inbox lists (US-INB-01)', () => {
 		const owners = [ { value: 'user:5', label: 'Salma' } ];
 		const said = ( owner ) =>
 			describeFilters( { owner }, FLOWS, STATUSES, asWritten, owners );
 
 		expect( said( 'user:5' ) ).toEqual( [ 'Owner: Salma' ] );
-		expect( said( 'team:gone' ) ).toEqual( [ 'Owner: team:gone' ] );
+		expect( said( 'team:gone' ) ).toEqual( [ 'Owner: Chosen owner' ] );
 	} );
 } );
 

@@ -18,7 +18,12 @@ export const initialInboxState = {
 	page: 1,
 	perPage: 25,
 	selectedIds: [],
+	// Why the list could not be read: said until it is read again.
 	error: '',
+	// Why the last action did not happen. The list is what it was.
+	refused: '',
+	// How many times the list has been answered, read or not: a new number is a new answer.
+	answers: 0,
 	message: '',
 	// The submissions the last action moved to the trash: what "Undo" puts back.
 	undo: [],
@@ -48,6 +53,7 @@ export function inboxReducer( state, action ) {
 				status: 'loading',
 				asked: Boolean( action.asked ),
 				error: '',
+				refused: '',
 				message: '',
 				undo: [],
 			};
@@ -58,6 +64,7 @@ export function inboxReducer( state, action ) {
 				...state,
 				...page,
 				status: 'ready',
+				answers: state.answers + 1,
 				hasPage: true,
 				selectedIds: state.selectedIds.filter( ( id ) =>
 					visible.has( id )
@@ -66,7 +73,14 @@ export function inboxReducer( state, action ) {
 			};
 		}
 		case 'failed':
-			return { ...state, status: 'error', error: action.message || '' };
+			return {
+				...state,
+				status: 'error',
+				answers: state.answers + 1,
+				error: action.message || '',
+			};
+		case 'refused':
+			return { ...state, refused: action.message || '' };
 		case 'selectionChanged':
 			return { ...state, selectedIds: action.ids };
 		case 'message':
@@ -74,15 +88,12 @@ export function inboxReducer( state, action ) {
 				...state,
 				message: action.message || '',
 				undo: Array.isArray( action.undo ) ? action.undo : [],
-				error: '',
 			};
 		case 'detailLoading':
 			return {
 				...state,
-				// Why something failed on the one before is not about this one.
-				...( state.hasPage && state.status === 'error'
-					? { status: 'ready', error: '' }
-					: {} ),
+				// Why something was refused on the one before is not about this one.
+				refused: '',
 				drawer: {
 					open: true,
 					id: action.id,
@@ -118,6 +129,8 @@ export function inboxReducer( state, action ) {
 				drawer: {
 					...state.drawer,
 					status: 'error',
+					// What was removed for good is not shown again for want of a new answer.
+					record: action.gone ? null : state.drawer.record,
 					error: action.message || '',
 				},
 			};

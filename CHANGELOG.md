@@ -419,11 +419,16 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   list's pages, status and owner at the top, one list of checks and emails, and a history that names who did what.
 - **Anonymize one submission.** At the foot of its panel, for whoever may delete for good: who sent it and what they
   said are removed, the record that it was sent stays. New route: `POST /corex/v1/submissions/{id}/anonymize`.
+- **A submission can be given to anybody whose inbox can hold it:** the people who manage submissions, and those whose
+  inbox shows only what is assigned to them. The panel and the bulk actions offer the same people.
+- **For a client site:** nothing to do. Every address, ability and setting of the Inbox stays. CSS of your own that
+  targets the Inbox's classes may need a look, because the list and the panel are rebuilt.
 
 ### Fixed
 
 - **An inbox that could not be read says so.** A database failure was answered as an empty list, so the screen said there
-  were no submissions. The list, the search and the export now fail, and the list offers **Retry** (spec 133, FR-036).
+  were no submissions. The list and the export now fail, and the list offers **Try again**; the
+  admin's search leaves submissions out and still finds the rest (spec 133, FR-036).
 - **The current tab is told from the others in forced colours**, on every CoreX screen with tabs.
 - **A CoreX select reads out its field's help and error.** The button drawn over a native select had its name but not what
   describes it, so a screen reader said neither why a value was refused nor what the field is for (spec 133 slice 6).

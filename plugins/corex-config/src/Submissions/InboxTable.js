@@ -115,8 +115,10 @@ function Message( { item } ) {
 
 	return (
 		<>
-			<span className="corex-inbox__form" dir="auto" translate="no">
-				{ item.flow || item.form }
+			<span className="corex-inbox__form-line">
+				<span className="corex-inbox__form" dir="auto" translate="no">
+					{ item.flow || item.form }
+				</span>
 			</span>
 			{ item.message !== '' && (
 				<span className="corex-inbox__message">
@@ -221,7 +223,7 @@ export default function InboxTable( { view, state, onSelect, onOpen } ) {
 										onSelect( all ? [] : ids )
 									}
 								/>
-								<span className="screen-reader-text">
+								<span className="corex-inbox__select-words">
 									{ __( 'Select page', 'corex' ) }
 								</span>
 							</label>

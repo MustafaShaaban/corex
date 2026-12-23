@@ -117,15 +117,15 @@ function Checkbox( { label, checked, onChange } ) {
 	const id = useId();
 
 	return (
-		<span className="corex-inbox__check">
+		<label className="corex-inbox__check" htmlFor={ id }>
 			<input
 				id={ id }
 				type="checkbox"
 				checked={ checked }
 				onChange={ ( event ) => onChange( event.target.checked ) }
 			/>
-			<label htmlFor={ id }>{ label }</label>
-		</span>
+			{ label }
+		</label>
 	);
 }
 

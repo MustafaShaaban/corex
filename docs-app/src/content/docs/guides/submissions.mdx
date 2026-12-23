@@ -15,7 +15,7 @@ real seven-stage flow pipeline. On a phone the filters are behind one button, **
 use. Every list count and detail request uses the current actor's record scope, so inaccessible records do not leak
 through counts, filters, or direct IDs.
 
-If the submissions cannot be read, the list says so and offers **Retry**. It is never shown as an empty inbox.
+If the submissions cannot be read, the list says so and offers **Try again**. It is never shown as an empty inbox.
 
 Click anywhere on a row, or press Enter on it, to open the submission in a panel over the end of the list; on a phone the
 panel is the whole window. The row that is open stays marked. Escape or **Close** shuts the panel and puts focus on the
@@ -29,16 +29,20 @@ The panel reads from the top down:
 
 - **Who sent it**: their name, their email address and phone number as links when the form asked for them, the form, and
   when it arrived. Under that, quietly, the submission's number and whether it is read.
-- **Status** and **Owner**. The owner is one of the people who can manage submissions, a team, or Unassigned.
+- **Status** and **Owner**. The owner is Unassigned, a team, or one of the people whose inbox can hold the submission:
+  those who manage submissions, and those whose inbox shows only what is assigned to them. **Assign** in the bulk
+  actions offers the same people.
 - **Answers**, each under the question the form asked. An answer to a question the form no longer asks is kept, under
   the key it was stored with. A file is a link, with its size where the file is still there.
-- **Checks and emails**: the spam check, the consent, and what became of each email. Only what was recorded is listed.
-- **Reply** and **Team notes**.
+- **Checks and emails**: the spam check, the consent, and what became of each email. Only what was recorded is listed:
+  a consent that was given reads "Agreed to", one stored as refused reads "Did not agree to", and where nothing was
+  stored nothing is said.
+- **Reply** and **Team notes**. A note you have not added yet is kept while the page is open, for each submission.
 - **History**: what happened to the submission, when, and who did it. Somebody whose account was deleted is "someone who
   is no longer on the site". The last line says which version of the form it was sent with, where that is known.
 - **Technical details**, closed until opened: hidden fields, campaign data and the consent record, whichever of them
   the submission holds. A submission that holds none of them says so on one line.
-- **The foot**, always in view: how long the submission is kept, whether it was exported, **Anonymize** and **Move to
+- **The foot**: how long the submission is kept, when it was exported if it was, **Anonymize** and **Move to
   trash**.
 
 Opening an unread submission marks it read. **Mark unread** puts it back, for somebody who only looked.

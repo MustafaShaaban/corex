@@ -1453,6 +1453,14 @@ body.corex-admin-screen .corex-admin__shell {
 	background: transparent;
 }
 
+/* In the Inbox's panel a link button stands beside links and reads as they
+   do. */
+.corex-admin .corex-pane .components-button.is-link {
+	font-family: var(--corex-admin-font-body);
+	font-size: var(--corex-admin-font-sm);
+	font-weight: 600;
+}
+
 .corex-admin .components-button.is-destructive,
 .corex-admin .components-button.is-link.is-destructive {
 	color: var(--corex-admin-error);
@@ -3565,6 +3573,26 @@ body.corex-admin-screen .corex-admin__shell {
 	cursor: pointer;
 }
 
+/* On a phone every line of a dialog that can be pressed is as tall as a finger
+   needs, and all of it answers. */
+@media (max-width: 782px) { /* corex-token-allow: WordPress admin breakpoint */
+	.corex-admin .corex-dialog .components-button,
+	.corex-admin .corex-export :is(.corex-export__check, .corex-export__column) {
+		min-block-size: var(--corex-admin-touch-target);
+	}
+
+	.corex-admin .corex-export :is(.corex-export__check, .corex-export__column) {
+		position: relative;
+		align-items: center;
+	}
+
+	.corex-admin .corex-export__column-name::after {
+		position: absolute;
+		inset: 0;
+		content: "";
+	}
+}
+
 .corex-admin .corex-export__column-head {
 	display: flex;
 	flex-wrap: wrap;
@@ -3715,6 +3743,14 @@ body.corex-admin-screen .corex-admin__shell {
 .corex-admin .corex-export__entry-actions .components-button.is-link,
 .corex-admin .corex-export__recent-more.components-button.is-link {
 	min-block-size: var(--corex-admin-space-lg);
+}
+
+/* On a phone the same links are as tall as every other control of a dialog. */
+@media (max-width: 782px) { /* corex-token-allow: WordPress admin breakpoint */
+	.corex-admin .corex-export__entry-actions .components-button.is-link,
+	.corex-admin .corex-export__recent-more.components-button.is-link {
+		min-block-size: var(--corex-admin-touch-target);
+	}
 }
 
 .corex-admin .corex-export__recent-more {
@@ -4438,13 +4474,19 @@ body.corex-admin-screen .corex-admin__shell {
 
 .corex-admin :is(
 	.corex-badge--success, .corex-badge.is-configured,
-	.corex-notification__severity.is-success, .corex-inbox__status.is-replied,
+	.corex-notification__severity.is-success,
 	.corex-inbox__status.is-closed, .corex-email-app__badge.is-sent,
 	.corex-email-app__badge.is-captured, .corex-flow-list__state.is-published,
 	.corex-data-models__access.is-allowed
 )::before {
 	-webkit-mask-image: url(../icons/state-done.svg);
 	mask-image: url(../icons/state-done.svg);
+}
+
+/* Answered and closed are both done: the sign says which. */
+.corex-admin .corex-inbox__status.is-replied::before {
+	-webkit-mask-image: url(../icons/state-replied.svg);
+	mask-image: url(../icons/state-replied.svg);
 }
 
 .corex-admin :is(

@@ -685,6 +685,12 @@ test( 'anonymizes one submission from its panel after the box is ticked', async 
 	const confirm = asking.getByRole( 'button', { name: /^Anonymize/ } );
 	await expect( asking ).toContainText( 'cannot be undone' );
 	await expect( confirm ).toBeDisabled();
+	// It removes for good, so it is drawn as the panel's own removing button is, not as the way forward.
+	const colour = ( button ) =>
+		button.evaluate( ( node ) => window.getComputedStyle( node ).color );
+	expect( await colour( confirm ) ).toBe(
+		await colour( pane.getByRole( 'button', { name: 'Move to trash' } ) )
+	);
 	await asking.getByRole( 'checkbox' ).check();
 	await confirm.click();
 
@@ -1004,6 +1010,18 @@ test( 'lists what was exported before, says what became of each file, and delete
 	expect( measured.clipped ).toBe( 0 );
 	expect( measured.pastTheEdge ).toBe( 0 );
 
+	// On a phone the same two are as tall as a finger needs (spec 133).
+	const desktop = page.viewportSize();
+	await page.setViewportSize( { width: 375, height: 812 } );
+	for ( const name of [ 'Download', 'Delete' ] ) {
+		const target = entry.getByRole( 'button', { name, exact: true } );
+		expect(
+			( await target.boundingBox() ).height,
+			name
+		).toBeGreaterThanOrEqual( 44 );
+	}
+	await page.setViewportSize( desktop );
+
 	// Deleting asks first, and the answer focus lands on is the safe one.
 	await entry.getByRole( 'button', { name: 'Delete', exact: true } ).click();
 	const asking = entry.getByRole( 'group', { name: 'Delete this file?' } );
@@ -1159,7 +1177,7 @@ test( 'keeps the inbox filters one height, the date range together, and the chec
 			const [ from, to ] =
 				filters.querySelectorAll( 'input[type="date"]' );
 			const check = filters.querySelector( '.corex-inbox__check input' );
-			const words = filters.querySelector( '.corex-inbox__check label' );
+			const words = filters.querySelector( '.corex-inbox__check' );
 			const middle = ( node ) => box( node ).top + box( node ).height / 2;
 
 			return {
@@ -1572,7 +1590,7 @@ test( 'deletes submissions for good from the trash, after an acknowledged confir
 					'.corex-inbox__acknowledge input'
 				);
 				const label = node.querySelector(
-					'.corex-inbox__acknowledge label'
+					'.corex-inbox__acknowledge span'
 				);
 				const range = document.createRange();
 				range.selectNodeContents( label );
@@ -1607,12 +1625,18 @@ test( 'deletes submissions for good from the trash, after an acknowledged confir
 
 	await asking.getByLabel( 'I understand this cannot be undone' ).check();
 	await expect( confirm ).toBeEnabled();
-	// Its letters are the primary button's, on the primary button's ground. They were the error
-	// colour, red on brass, which could not be read: seen in a capture of this dialog.
-	const inkOf = ( button ) =>
-		button.evaluate( ( node ) => window.getComputedStyle( node ).color );
-	expect( await inkOf( confirm ) ).toBe(
-		await inkOf( pane.getByRole( 'button', { name: 'Restore' } ) )
+	// It is drawn as the panel's own removing button, letters and ground together. They were once
+	// red on brass, which could not be read: seen in a capture of this dialog.
+	const drawnAs = ( button ) =>
+		button.evaluate( ( node ) => {
+			const { color, backgroundColor } = window.getComputedStyle( node );
+
+			return { color, backgroundColor };
+		} );
+	expect( await drawnAs( confirm ) ).toEqual(
+		await drawnAs(
+			pane.getByRole( 'button', { name: 'Delete permanently' } )
+		)
 	);
 	await confirm.click();
 	await expect( notice ).toContainText( '1 submission deleted for good.' );
@@ -1759,4 +1783,303 @@ test( 'says how long the trash keeps a submission, and takes the number of days 
 	}
 
 	expect( errors, `console errors:\n${ errors.join( '\n' ) }` ).toEqual( [] );
+} );
+
+/**
+ * The open submission as somebody else might have sent it: a very long address, a phone number, a
+ * file and an email that did not go.
+ *
+ * @param {import('@playwright/test').Page} page   The page showing the inbox.
+ * @param {Object}                          change What the answer says instead.
+ */
+async function answerWith( page, change = {} ) {
+	const isDetail = ( url ) =>
+		/submissions\/\d+(\?|&|$)/.test( decodeURIComponent( url.href ) );
+	await page.route( isDetail, async ( route ) => {
+		if ( route.request().method() !== 'GET' ) {
+			return route.continue();
+		}
+		const response = await route.fetch();
+		const json = await response.json();
+		Object.assign( json.data.submission, {
+			submitter_name: 'Mona Adel',
+			submitter_email: `${ 'a-very-long-address-'.repeat( 4 ) }@example.com`,
+			values: {
+				phone: '+20 100 555 0184',
+				site: `https://example.com/${ 'long-'.repeat( 20 ) }`,
+				plan: {
+					id: 5,
+					name: 'ground-floor-plan.pdf',
+					missing: false,
+					url: '#',
+					size: 2411724,
+				},
+			},
+			questions: [
+				{ key: 'phone', label: 'Phone', type: 'tel' },
+				{ key: 'site', label: 'Your site', type: 'url' },
+				{ key: 'plan', label: 'Floor plan', type: 'file' },
+			],
+			...change,
+		} );
+		await route.fulfill( { response, json } );
+	} );
+}
+
+/**
+ * Open the submission this run seeded.
+ *
+ * @param {import('@playwright/test').Page} page The page showing the inbox.
+ * @return {Promise<import('@playwright/test').Locator>} Its panel, once it is read.
+ */
+async function openSeeded( page ) {
+	await searchFor( page, EMAIL );
+	await page.locator( '.corex-inbox__row-button' ).first().click();
+	const pane = page.locator( '.corex-pane' );
+	await expect( pane.locator( '.corex-pane__history' ) ).toBeVisible();
+
+	return pane;
+}
+
+for ( const [ width, height, text ] of [
+	[ 1280, 900, 100 ],
+	[ 375, 812, 100 ],
+	[ 375, 812, 200 ],
+	[ 320, 256, 100 ],
+] ) {
+	test( `reads a submission whole at ${ width }x${ height } with text at ${ text }% (spec 133, FR-030)`, async ( {
+		page,
+	} ) => {
+		await answerWith( page );
+		const pane = await openSeeded( page );
+		await page.setViewportSize( { width, height } );
+		await page.addStyleTag( {
+			content: `html{font-size:${ text }%!important}`,
+		} );
+
+		const seen = await pane.evaluate( ( node ) => {
+			const box = ( element ) => element.getBoundingClientRect();
+			const body = node.querySelector( '.corex-dialog__body' );
+			const foot = node.querySelector( '.corex-dialog__footer' );
+			const links = [
+				...node.querySelectorAll(
+					'.corex-pane__contact a, .corex-pane__fields dd a'
+				),
+			];
+			const words = [
+				...node.querySelectorAll(
+					'.corex-dialog__title, .corex-pane__contact > *, .corex-pane__state, .corex-pane__fields dt, .corex-pane__fields dd'
+				),
+			];
+			const meets = ( one, other ) =>
+				one.left < other.right - 1 &&
+				other.left < one.right - 1 &&
+				one.top < other.bottom - 1 &&
+				other.top < one.bottom - 1;
+
+			return {
+				over: links.flatMap( ( link ) =>
+					words
+						.filter(
+							( word ) =>
+								! word.contains( link ) &&
+								! link.contains( word ) &&
+								meets( box( link ), box( word ) )
+						)
+						.map( ( word ) => word.textContent )
+				),
+				lowest: Math.min(
+					...links.map( ( link ) => box( link ).height )
+				),
+				sideways: [ body, body.parentElement ].map(
+					( part ) => part.scrollWidth - part.clientWidth
+				),
+				footStays: box( foot ).bottom <= window.innerHeight + 1,
+				reading:
+					Math.min( box( foot ).top, window.innerHeight ) -
+					box( node.querySelector( '.corex-dialog__header' ) ).bottom,
+				underlined: [
+					...node.querySelectorAll( '.corex-pane__contact a' ),
+				].filter(
+					( link ) =>
+						window.getComputedStyle( link, '::after' ).content !==
+						'none'
+				).length,
+			};
+		} );
+
+		expect( seen.over ).toEqual( [] );
+		expect( seen.sideways ).toEqual( [ 0, 0 ] );
+		expect( seen.underlined ).toBe( 0 );
+		// The foot stays where there is room for it, and goes with the rest where there is not.
+		expect( seen.footStays ).toBe( height > 480 && text === 100 );
+		expect( seen.reading ).toBeGreaterThan( height * 0.5 );
+		if ( width < 782 ) {
+			expect( seen.lowest ).toBeGreaterThanOrEqual( 44 );
+		}
+
+		const last = pane.getByRole( 'button', { name: 'Move to trash' } );
+		await last.focus();
+		await expect( last ).toBeInViewport( { ratio: 1 } );
+	} );
+}
+
+test( 'says the phone number once, and starts reading at the name or Close (spec 133, FR-030)', async ( {
+	page,
+} ) => {
+	await answerWith( page );
+	const pane = await openSeeded( page );
+
+	await expect( pane.getByText( '+20 100 555 0184' ) ).toHaveCount( 1 );
+	await expect( pane.locator( '.corex-pane__contact' ) ).toContainText(
+		'Today,'
+	);
+	await expect( pane.locator( '.corex-pane__foot' ) ).not.toContainText(
+		'Not exported'
+	);
+	await expect( pane.locator( '.corex-dialog__close' ) ).toBeFocused();
+} );
+
+for ( const width of [ 1280, 375 ] ) {
+	test( `puts focus on the notice after the trash and on the row after Undo, at ${ width } (spec 105, FR-004)`, async ( {
+		page,
+	} ) => {
+		await page.setViewportSize( { width, height: 812 } );
+		const pane = await openSeeded( page );
+		// Read, so the submission is no longer changing under the answer the panel holds.
+		await expect(
+			pane.getByRole( 'button', { name: 'Mark unread' } )
+		).toBeVisible();
+		await pane.getByRole( 'button', { name: 'Move to trash' } ).click();
+		await page
+			.getByRole( 'dialog' )
+			.last()
+			.getByRole( 'button', { name: 'Move to trash' } )
+			.click();
+
+		const notice = page.locator( '.corex-inbox__notice' );
+		await expect( notice ).toBeVisible();
+		await expect( notice ).toBeInViewport( { ratio: 1 } );
+		await expect( notice ).toBeFocused();
+
+		const undo = notice.getByRole( 'button', { name: 'Undo' } );
+		if ( width < 782 ) {
+			expect(
+				( await undo.boundingBox() ).height
+			).toBeGreaterThanOrEqual( 44 );
+		}
+		await undo.click();
+		await expect(
+			page.locator( '.corex-inbox__row-button' ).first()
+		).toBeFocused();
+	} );
+}
+
+test( 'gives a phone whole targets, whole chips, and no line that starts with a dot (spec 133, FR-002)', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 375, height: 812 } );
+	await searchFor( page, EMAIL );
+	await page.getByRole( 'button', { name: /^Filters/ } ).click();
+
+	const check = page.locator( '.corex-inbox__check' ).last();
+	const box = await check.boundingBox();
+	expect( box.height ).toBeGreaterThanOrEqual( 44 );
+	// The very top of its room, not its words.
+	await page.mouse.click( box.x + 40, box.y + 3 );
+	await expect( check.locator( 'input' ) ).toBeChecked();
+	await page.mouse.click( box.x + 40, box.y + box.height - 3 );
+	await expect( check.locator( 'input' ) ).not.toBeChecked();
+
+	await expect( page.locator( '.corex-inbox__select-words' ) ).toBeVisible();
+
+	const dots = await page.evaluate(
+		() =>
+			[
+				...document.querySelectorAll(
+					'.corex-inbox__table tbody td, small'
+				),
+			].filter( ( cell ) =>
+				window
+					.getComputedStyle( cell, '::before' )
+					.content.includes( '·' )
+			).length
+	);
+	expect( dots ).toBe( 0 );
+
+	await page.addStyleTag( { content: 'html{font-size:200%!important}' } );
+	const chip = await page.evaluate( () => {
+		const node = document.querySelector( '.corex-inbox__status' );
+		node.lastChild.textContent = 'In progress';
+		const wrap = node.closest( '.corex-inbox__table-wrap' );
+
+		return {
+			inside:
+				node.getBoundingClientRect().right <=
+				wrap.getBoundingClientRect().right,
+			cut: node.scrollWidth - node.clientWidth,
+			pager: parseFloat(
+				window.getComputedStyle(
+					document.querySelector( '.corex-inbox__pagination span' )
+				).fontSize
+			),
+		};
+	} );
+	expect( chip.inside ).toBe( true );
+	expect( chip.cut ).toBeLessThanOrEqual( 0 );
+	expect( chip.pager ).toBe( 24 );
+} );
+
+test( 'holds a loading list on a phone in the shape and height of its cards (spec 133, FR-006)', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( { width: 375, height: 812 } );
+	const heightOf = ( rows ) =>
+		rows.first().evaluate( ( row ) => row.getBoundingClientRect().height );
+	const rows = page.locator( '.corex-inbox__table tbody tr' );
+	// A card with something said in it, whatever the site holds.
+	const list = ( url ) =>
+		/submissions(\?|&)/.test( decodeURIComponent( url.href ) );
+	await page.route( list, async ( route ) => {
+		const response = await route.fetch();
+		const json = await response.json();
+		Object.assign( json.data.items[ 0 ], {
+			submitter_name: 'Mona Adel',
+			submitter_email: 'mona@example.com',
+			message: 'A word about the kitchen.',
+			delivery: null,
+		} );
+		await route.fulfill( { response, json } );
+	} );
+	await page.reload();
+	const card = await heightOf(
+		rows.filter( { has: page.locator( '.corex-inbox__message' ) } )
+	);
+
+	let go;
+	const held = new Promise( ( resolve ) => ( go = resolve ) );
+	await page.unroute( list );
+	await page.route( list, async ( route ) => {
+		await held;
+		await route.continue().catch( () => {} );
+	} );
+	await page.reload();
+	const waiting = page.locator( '.corex-admin-skeleton tbody tr' );
+	await expect( waiting.first() ).toBeVisible();
+	const loading = await heightOf( waiting );
+	const slivers = await waiting
+		.first()
+		.locator( '[class*="skeleton"]' )
+		.evaluateAll(
+			( bars ) =>
+				bars.filter( ( bar ) => {
+					const { width, height } = bar.getBoundingClientRect();
+
+					return width > 0 && height > 0 && width < 12;
+				} ).length
+		);
+	go();
+
+	expect( Math.abs( loading - card ) ).toBeLessThanOrEqual( 4 );
+	expect( slivers ).toBe( 0 );
 } );

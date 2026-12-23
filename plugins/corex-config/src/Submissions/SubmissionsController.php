@@ -76,6 +76,8 @@ final readonly class SubmissionsController
                 $record['related_emails']['bindings'] = $this->services->email->describe($record);
             }
 
+            $record['assignable'] = $this->services->inbox->ownersToGive(get_current_user_id());
+
             return Response::ok(['submission' => $record]);
         });
     }
@@ -124,6 +126,9 @@ final readonly class SubmissionsController
             $id = RouteParam::int($request);
             $this->refuseTrashed($this->scope(), $id);
             $run = $this->services->anonymizer->anonymizeOne($this->scope(), $id, (string) ($safe->input['expected_updated_at'] ?? ''));
+            if ($run->applied !== 1 && $run->leftForAFile === 0) {
+                throw new DomainException(__('The submission could not be anonymized. Try again.', 'corex'));
+            }
             if ($run->applied !== 1) {
                 throw new DomainException(__('A file uploaded with this submission could not be removed, so the submission was not anonymized. The site’s host can remove the file.', 'corex'));
             }

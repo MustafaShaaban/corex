@@ -67,8 +67,10 @@ export default function InboxSkeleton() {
 									</button>
 								</td>
 								<td className="is-message">
-									<span className="corex-inbox__form">
-										<SkeletonBar width="short" />
+									<span className="corex-inbox__form-line">
+										<span className="corex-inbox__form">
+											<SkeletonBar width="short" />
+										</span>
 									</span>
 									<span className="corex-inbox__message">
 										<SkeletonBar width="long" />

@@ -564,17 +564,67 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
             ? $sql . ' AND ' . implode(' AND ', $conditions)
             : $sql;
 
+        // Told apart as WordPress wrote them, and remembered as they were sent: a plugin may change
+        // any query on its way to the database.
+        $isOurs = false;
+        $sent = [];
+        $recognise = function (string $sql) use ($query, &$isOurs): string {
+            $isOurs = $this->isOfRead($query, $sql);
+
+            return $sql;
+        };
+        $remember = static function (string $sql) use (&$isOurs, &$sent): string {
+            if ($isOurs) {
+                $sent[] = trim($sql);
+            }
+
+            return $sql;
+        };
+
         add_filter('posts_where', $where, 10, 2);
+        add_filter('query', $recognise, PHP_INT_MIN);
+        add_filter('query', $remember, PHP_INT_MAX);
         try {
             $query->query($args);
         } finally {
             remove_filter('posts_where', $where);
+            remove_filter('query', $recognise, PHP_INT_MIN);
+            remove_filter('query', $remember, PHP_INT_MAX);
         }
-        if (count($GLOBALS['EZSQL_ERROR'] ?? []) > $failures) {
+        $failed = array_map(
+            static fn (mixed $failure): string => trim((string) ($failure['query'] ?? '')),
+            array_slice($GLOBALS['EZSQL_ERROR'] ?? [], $failures),
+        );
+        if (array_intersect($failed, $sent) !== []) {
             throw new SubmissionsNotRead('CoreX could not read the submissions.');
         }
 
         return $query;
+    }
+
+    /**
+     * Whether a query is this read's own: the posts it asked for, how many there are, or their
+     * fields. What another plugin runs on one of its hooks is not.
+     */
+    private function isOfRead(WP_Query $read, string $sql): bool
+    {
+        global $wpdb;
+
+        $sql = trim($sql);
+        if ($sql === trim((string) $read->request)) {
+            return true;
+        }
+        foreach ([
+            'SELECT FOUND_ROWS()',
+            "SELECT {$wpdb->posts}.* FROM {$wpdb->posts} WHERE ID IN",
+            "SELECT post_id, meta_key, meta_value FROM {$wpdb->postmeta} WHERE post_id IN",
+        ] as $follows) {
+            if (str_starts_with($sql, $follows)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -906,7 +956,9 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
             'spam' => $this->metaArray($meta, 'corex_spam_json'),
             'related_emails' => $this->metaArray($meta, 'corex_email_json'),
             'notes' => $notes,
-            'timeline' => $this->timelineEvents($meta),
+            'timeline' => $includeRestrictedNotes
+                ? $this->timelineEvents($meta)
+                : array_values(array_filter($this->timelineEvents($meta), self::isOpenToAll(...))),
             'delivery' => $this->deliveryProjection($meta),
             'retention_state' => (string) ($this->metaValue($meta, 'corex_retention_state') ?: 'active'),
             'exported_at' => $this->nullableMeta($meta, 'corex_exported_at'),
@@ -1040,6 +1092,16 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
             },
             $events,
         ));
+    }
+
+    /**
+     * That a line of the history is not a restricted note's: it says that there is one.
+     *
+     * @param array<string,mixed> $event
+     */
+    private static function isOpenToAll(array $event): bool
+    {
+        return ($event['stage'] ?? '') !== 'note' || ($event['summary']['visibility'] ?? '') !== 'restricted';
     }
 
     /**
