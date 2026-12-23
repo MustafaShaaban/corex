@@ -146,7 +146,7 @@ it('FR-052: with no build nothing is registered, so every block is shown', funct
     $assets->enqueueEditor();
 });
 
-it('FR-054: takes the sheet and the script back when no block that asked for them is left', function () {
+it('FR-054: loads the sheet and the script, says so, and takes them back', function () {
     $queue = [];
     Functions\when('wp_script_is')->alias(static function () use (&$queue): bool {
         return in_array('script', $queue, true);
@@ -160,19 +160,21 @@ it('FR-054: takes the sheet and the script back when no block that asked for the
         });
     }
 
+    expect($this->assets->isLoaded())->toBeFalse();
     $this->assets->load();
-    $this->assets->load();
-    $this->assets->release(1);
-    expect($queue)->toEqualCanonicalizing(['script', 'style']);
-    $this->assets->release(1);
+    expect($queue)->toEqualCanonicalizing(['script', 'style'])
+        ->and($this->assets->isLoaded())->toBeTrue();
+    $this->assets->unload();
     expect($queue)->toBe([]);
+});
 
-    // Taken back by WordPress, with a block that came out empty: the count starts again.
-    $this->assets->load();
-    $queue = [];
-    $this->assets->load();
-    $this->assets->release(1);
-    expect($queue)->toBe([]);
+it('FR-051: a block WordPress draws to build an excerpt prints no mark and loads nothing', function () {
+    Functions\expect('wp_enqueue_script')->never();
+    Functions\expect('wp_enqueue_style')->never();
+    $block = ['blockName' => 'core/media-text', 'attrs' => ['corexReveal' => ['effect' => 'fade']]];
+    Filters\expectApplied('get_the_excerpt')->andReturnUsing(fn (string $text): string => $this->reveal->mark($text, $block));
+
+    expect(apply_filters('get_the_excerpt', '<div>T</div>'))->toBe('<div>T</div>');
 });
 
 it('FR-050, FR-052a, FR-054: the editor gets the lists the page goes by', function () {

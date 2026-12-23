@@ -30,6 +30,9 @@ final class Reveal
     /** In a parsed block, while the page is drawn: the block that holds it gives it a turn. */
     private const TURN = 'corexRevealTurn';
 
+    /** In a parsed carousel, modal or drawer, while the page is drawn: whether the page loaded the sheet and the script before it. */
+    private const LOADED = 'corexRevealLoaded';
+
     /** WordPress draws each card of a Post Template by this name, from a copy of the template. */
     private const CARD = 'core/null';
 
@@ -44,6 +47,7 @@ final class Reveal
     {
         add_filter('register_block_type_args', [$this, 'addAttribute'], 10, 2);
         add_filter('render_block_data', [$this, 'takeTurn'], 10, 3);
+        add_filter('render_block_data', [$this, 'noteLoaded']);
         // After what puts an element around a block, so that the first tag is the outermost.
         add_filter('render_block', [$this, 'mark'], 20, 2);
     }
@@ -84,7 +88,23 @@ final class Reveal
     }
 
     /**
-     * The `render_block` listener.
+     * The `render_block_data` listener of a carousel, a modal and a drawer. What they hold is drawn after it, and may ask for the
+     * sheet and the script before its setting is taken off.
+     *
+     * @param array<string,mixed> $block the block about to be drawn, parsed
+     * @return array<string,mixed>
+     */
+    public function noteLoaded(array $block): array
+    {
+        if (in_array($block['blockName'] ?? null, RevealBlocks::CLOSED, true)) {
+            $block[self::LOADED] = $this->assets->isLoaded();
+        }
+
+        return $block;
+    }
+
+    /**
+     * The `render_block` listener. What WordPress draws to build an excerpt is only read for its words.
      *
      * @param mixed               $html  what the block drew
      * @param array<string,mixed> $block the block, parsed
@@ -92,14 +112,16 @@ final class Reveal
      */
     public function mark(mixed $html, array $block): mixed
     {
-        if (! is_string($html)) {
+        if (! is_string($html) || doing_filter('get_the_excerpt')) {
             return $html;
         }
 
         $name = $block['blockName'] ?? null;
         if (in_array($name, RevealBlocks::CLOSED, true)) {
-            [$html, $blocks] = $this->marks->without($html);
-            $this->assets->release($blocks);
+            $html = $this->marks->without($html);
+            if (($block[self::LOADED] ?? true) === false) {
+                $this->assets->unload();
+            }
         }
 
         if (isset($block[self::TURN]) && $name !== self::CARD) {

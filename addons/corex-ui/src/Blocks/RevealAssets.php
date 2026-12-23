@@ -21,9 +21,6 @@ final class RevealAssets
 
     private const EDITOR = 'corex-reveal-editor';
 
-    /** How many blocks of this page asked for the sheet and the script. */
-    private int $blocksDrawn = 0;
-
     /**
      * @param string $folder  The folder the build writes in.
      * @param string $address Its address.
@@ -51,27 +48,24 @@ final class RevealAssets
         wp_style_add_data(self::HANDLE, 'path', $this->folder . '/reveal.css');
     }
 
+    /** Whether the page is to load the sheet and the script so far. */
+    public function isLoaded(): bool
+    {
+        return wp_script_is(self::HANDLE, 'enqueued');
+    }
+
     /** Loads the sheet and the script: call it for each block that prints the setting. */
     public function load(): void
     {
-        // WordPress takes back what was asked for while it drew a block that came out empty.
-        $this->blocksDrawn = 1 + (wp_script_is(self::HANDLE, 'enqueued') ? $this->blocksDrawn : 0);
         wp_enqueue_style(self::HANDLE);
         wp_enqueue_script(self::HANDLE);
     }
 
-    /**
-     * Takes back what blocks asked for, when the setting is taken off them again.
-     *
-     * @param int $blocks How many.
-     */
-    public function release(int $blocks): void
+    /** Takes them back. */
+    public function unload(): void
     {
-        $this->blocksDrawn -= $blocks;
-        if ($blocks > 0 && $this->blocksDrawn <= 0) {
-            wp_dequeue_style(self::HANDLE);
-            wp_dequeue_script(self::HANDLE);
-        }
+        wp_dequeue_style(self::HANDLE);
+        wp_dequeue_script(self::HANDLE);
     }
 
     /** Adds the setting to the blocks in the editor, with the lists the page goes by. */

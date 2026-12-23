@@ -20,8 +20,8 @@ test.use( {
 /**
  * @param {import('@playwright/test').Page} page        The page.
  * @param {boolean}                         isRevealing Whether its blocks have the setting.
- * @return {Promise<{largest: string, wait: number, shift: number}>} The largest paint, how long after the first it came, and
- *         what shifted to the end of a scroll.
+ * @return {Promise<{opened: string[], largest: string, wait: number, shift: number}>} The strength each block that moved as the page
+ *         opened is set to start at, the largest paint, how long after the first it came, and what shifted to the end of a scroll.
  */
 async function measure( page, isRevealing ) {
 	await page.route( `**${ ADDRESS }`, async ( route ) => {
@@ -40,7 +40,17 @@ async function measure( page, isRevealing ) {
 	// A font that comes late moves the page by itself.
 	await page.route( /\.woff2?(\?|$)/, ( route ) => route.abort() );
 	await page.addInitScript( () => {
-		window.seen = { shift: 0 };
+		window.seen = { shift: 0, opened: [] };
+		document.addEventListener( 'animationstart', ( event ) => {
+			if ( event.animationName === 'corex-reveal' ) {
+				window.seen.opened.push(
+					window
+						.getComputedStyle( event.target )
+						.getPropertyValue( '--corex-reveal-opacity-start' )
+						.trim()
+				);
+			}
+		} );
 		const watch = ( type, note ) =>
 			new window.PerformanceObserver( ( list ) =>
 				list.getEntries().forEach( note )
@@ -55,7 +65,8 @@ async function measure( page, isRevealing ) {
 	} );
 	await page.goto( ADDRESS, { waitUntil: 'load' } );
 	await page.waitForTimeout( DURATION + 500 );
-	const { largest, wait } = await page.evaluate( () => ( {
+	const { opened, largest, wait } = await page.evaluate( () => ( {
+		opened: window.seen.opened,
 		largest: window.seen.largest,
 		wait:
 			window.seen.at -
@@ -71,7 +82,7 @@ async function measure( page, isRevealing ) {
 		return window.seen.shift;
 	} );
 
-	return { largest, wait, shift };
+	return { opened, largest, wait, shift };
 }
 
 for ( const viewport of [ PHONE, DESKTOP ] ) {
@@ -86,7 +97,11 @@ for ( const viewport of [ PHONE, DESKTOP ] ) {
 		await other.setViewportSize( viewport );
 		const still = await measure( other, false );
 
+		// The first screen moves, and from the hardest start there is; nothing on the other page does.
+		expect( moving.opened ).toEqual( [ '0' ] );
+		expect( still.opened ).toEqual( [] );
 		expect( moving.shift ).toBe( 0 );
+		expect( still.largest ).toContain( 'A section of a page' );
 		expect( moving.largest ).toBe( still.largest );
 		expect( moving.wait ).toBeLessThan( DURATION / 4 );
 	} );

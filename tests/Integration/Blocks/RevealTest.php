@@ -210,6 +210,35 @@ it('FR-054: in a carousel, a modal and a drawer a saved one is ignored, however 
     ];
 });
 
+it('FR-054: a mark written by hand in a carousel is taken off, and what the page loaded for another block stays', function () {
+    $html = do_blocks(
+        revealGroup(['effect' => 'fade'], revealWords('Beside'))
+        . '<!-- wp:corex/carousel --><!-- wp:corex/slide --><!-- wp:html --><p data-corex-reveal="rise">Inside</p><!-- /wp:html -->'
+        . '<!-- /wp:corex/slide --><!-- /wp:corex/carousel -->',
+    );
+
+    expect($html)->toContain('Inside')->not->toContain('data-corex-reveal="rise"')
+        ->and($html)->toContain('data-corex-reveal="fade"')
+        ->and(revealIsLoaded())->toBeTrue();
+});
+
+it('FR-051: a page that prints only the excerpt of a post loads nothing', function () {
+    $posts = CreatedPosts::watch('page');
+    $id = wp_insert_post(wp_slash([
+        'post_title' => 'reveal excerpt', 'post_status' => 'publish', 'post_type' => 'page',
+        'post_content' => revealBlock(
+            'media-text',
+            ['effect' => 'fade'],
+            '<div class="wp-block-media-text"><figure class="wp-block-media-text__media"></figure><div class="wp-block-media-text__content">' . revealWords('Words') . '</div></div>',
+        ),
+    ]));
+    $excerpt = get_the_excerpt($id);
+    $isLoaded = revealIsLoaded();
+    $posts->delete();
+
+    expect($excerpt)->toContain('Words')->and($isLoaded)->toBeFalse();
+});
+
 it('FR-054: the carousel itself reveals, as a whole, and a block beside it keeps its own', function () {
     $html = do_blocks(
         revealGroup(['effect' => 'fade'], revealWords('Beside'))

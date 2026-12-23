@@ -3,7 +3,8 @@
  * blocks that reveal, as a browser draws them.
  *
  * One published page holds the blocks of the design between tall spaces, in English and in Arabic; a second has the setting on a
- * first screen, "Also when the page opens" with it; a third has none; a draft is for the editor. A movement is one of the
+ * first screen, "Also when the page opens" with it; a third has none; two more have blocks in what cuts them off, and the
+ * blocks of words beside a picture; a draft is for the editor. A movement is one of the
  * browser's own animations, so a test reads where it is, and puts it where it wants, by its own clock. When the script
  * holds, moves and shows a block is `reveal.test.js`'s; what each block prints, `tests/Integration/Blocks/RevealTest.php`'s.
  *
@@ -138,7 +139,7 @@ const openingOf = ( isOn ) => {
 			block(
 				'heading',
 				{ level: 1 },
-				`<h1 class="wp-block-heading">${ WORDS.en.repeat( 3 ) }</h1>`
+				`<h1 class="wp-block-heading">${ WORDS.en }</h1>`
 			)
 		),
 		group(
@@ -150,6 +151,68 @@ const openingOf = ( isOn ) => {
 		SPACE,
 		group( 'rv149-below', setting, paragraph( WORDS.en ) ),
 		SPACE,
+	].join( '' );
+};
+
+// Each short block is the last in what is around it.
+const cutsOf = () =>
+	[
+		SPACE,
+		group(
+			'rv149-hidden',
+			undefined,
+			space( 200 ) + group( 'rv149-in-hidden', RISE, paragraph( 'A' ) )
+		),
+		SPACE,
+		group(
+			'rv149-closing',
+			undefined,
+			space( 200 ) + group( 'rv149-in-closing', RISE, paragraph( 'A' ) )
+		),
+		SPACE,
+		block(
+			'cover',
+			{ customOverlayColor: '#14151a', isUserOverlayColor: true },
+			`<div class="wp-block-cover"><span aria-hidden="true" class="wp-block-cover__background has-background-dim-100 has-background-dim" style="background-color:#14151a"></span><div class="wp-block-cover__inner-container">${
+				paragraph( WORDS.en ) +
+				group( 'rv149-in-cover', RISE, paragraph( 'A' ) )
+			}</div></div>`
+		),
+		SPACE,
+		group(
+			'rv149-scroller',
+			undefined,
+			space( 600 ) + group( 'rv149-in-scroller', RISE, paragraph( 'A' ) )
+		),
+		SPACE,
+	].join( '' );
+const CUTS_CSS = `.rv149-hidden, .rv149-closing { overflow: hidden; }
+	.rv149-closing { padding-block-end: 60px; }
+	.rv149-scroller { overflow-y: auto; block-size: 200px; }
+	.wp-block-cover { min-block-size: 0 !important; }
+	[data-corex-reveal] { block-size: 20px; margin: 0 !important; }
+	[data-corex-reveal] p { margin: 0; line-height: 20px; }`;
+
+const PICTURE = '/wp-includes/images/media/default.png';
+const wordsOf = () => {
+	const corexReveal = { effect: 'rise', open: true };
+	const hero = {
+		title: WORDS.en,
+		image: { url: PICTURE, alt: '' },
+		corexReveal,
+	};
+
+	return [
+		block(
+			'media-text',
+			{ mediaType: 'image', corexReveal },
+			`<div class="wp-block-media-text is-stacked-on-mobile"><figure class="wp-block-media-text__media"><img src="${ PICTURE }" alt=""/></figure><div class="wp-block-media-text__content">${ paragraph(
+				WORDS.en
+			) }</div></div>`
+		),
+		block( 'corex/hero', { ...hero, layout: 'centered' } ),
+		block( 'corex/hero', { ...hero, layout: 'split' } ),
+		cover( corexReveal ),
 	].join( '' );
 };
 
@@ -181,6 +244,8 @@ test.beforeAll( async ( { browser } ) => {
 	made.ar = await create( 'rv149-ar', 'publish', contentOf( 'ar' ) );
 	made.open = await create( 'rv149-open', 'publish', openingOf( true ) );
 	made.off = await create( 'rv149-off', 'publish', openingOf( false ) );
+	made.cuts = await create( 'rv149-cuts', 'publish', cutsOf() );
+	made.words = await create( 'rv149-words', 'publish', wordsOf() );
 	made.draft = await create(
 		'rv149 editor',
 		'draft',
@@ -478,14 +543,15 @@ async function scrollToEnd( page ) {
 }
 
 /**
- * The blocks drawn on the page that are not at full strength in their place.
+ * The blocks drawn on the page that are not at full strength in their place. What a closed answer holds is not drawn, though
+ * Chromium gives it a box: a visitor sees it when it is opened, which has its own test below.
  *
  * @param {import('@playwright/test').Page} page The page.
  */
 const notShown = ( page ) =>
 	page.locator( ALL_BLOCKS ).evaluateAll( ( all ) =>
 		all
-			.filter( ( one ) => one.getClientRects().length > 0 )
+			.filter( ( one ) => one.checkVisibility() )
 			.filter( ( one ) => {
 				const { opacity, translate } = window.getComputedStyle( one );
 
@@ -562,6 +628,69 @@ for ( const [ name, viewport ] of [
 	} );
 }
 
+for ( const [ name, viewport ] of [
+	[ '1280px', DESKTOP ],
+	[ '375px', PHONE ],
+] ) {
+	test( `FR-053a: a short block at the end of what cuts it off is shown too: in a box, in a Cover, and in a box that closed in since, at ${ name }`, async ( {
+		browser,
+		baseURL,
+	} ) => {
+		// 60px down, from nothing: three times as far as each block is tall.
+		const { context, page } = await visit( browser, {
+			url: made.cuts.link,
+			cookies: baseURL,
+			child: CHILD,
+			css: CUTS_CSS,
+			more: { viewport },
+		} );
+		const inside = '.rv149-in-hidden, .rv149-in-closing, .rv149-in-cover';
+		await expect
+			.poll( async () =>
+				( await states( page, inside ) ).map( ( { is } ) => is )
+			)
+			.toEqual( [ 'held', 'held', 'held' ] );
+		expect( ( await states( page, '.rv149-in-closing' ) )[ 0 ] ).toEqual( {
+			is: 'held',
+			opacity: 0,
+			translate: '0px 60px',
+		} );
+		await page.addStyleTag( {
+			content: '.rv149-closing { padding-block-end: 0 !important; }',
+		} );
+		await scrollToEnd( page );
+		await expect
+			.poll( () => states( page, inside ), { timeout: 10_000 } )
+			.toEqual( [ SHOWN, SHOWN, SHOWN ] );
+		await context.close();
+	} );
+}
+
+test( 'FR-053a: a block in a box that scrolls is held till that box is scrolled to it', async ( {
+	browser,
+	baseURL,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.cuts.link,
+		cookies: baseURL,
+		child: CHILD,
+		css: CUTS_CSS,
+	} );
+	const is = async () =>
+		( await states( page, '.rv149-in-scroller' ) )[ 0 ].is;
+	await expect.poll( is ).toBe( 'held' );
+	await scrollToEnd( page );
+	await bringUp( page, '.rv149-scroller', 0.9 );
+	await page.waitForTimeout( 250 );
+	expect( await is() ).toBe( 'held' );
+	await page.locator( '.rv149-scroller' ).evaluate( ( box ) => {
+		box.scrollTop = box.scrollHeight;
+	} );
+	await expect.poll( is ).toBe( 'moving' );
+	await expect.poll( is, { timeout: 10_000 } ).toBe( 'shown' );
+	await context.close();
+} );
+
 for ( const [ name, change ] of [
 	[ 'the page printed', ( page ) => page.pdf() ],
 	[
@@ -628,23 +757,25 @@ test( 'FR-053a: back to a page left half way finds what is in view shown', async
 	await bringUp( page, '.rv149-turns', 0.9 );
 	await page.goto( made.off.link );
 	await page.goBack();
-	await expect
-		.poll(
-			() =>
-				page.locator( ALL_BLOCKS ).evaluateAll( ( all ) =>
-					all
-						.filter( ( one ) => {
-							const { top, bottom } = one.getBoundingClientRect();
+	const inView = () =>
+		page.locator( ALL_BLOCKS ).evaluateAll( ( all ) =>
+			all
+				.filter( ( one ) => {
+					const { top, bottom } = one.getBoundingClientRect();
 
-							return bottom > 0 && top < window.innerHeight / 2;
-						} )
-						.map(
-							( one ) => window.getComputedStyle( one ).opacity
-						)
-				),
-			{ timeout: 10_000 }
-		)
-		.toEqual( expect.not.arrayContaining( [ '0' ] ) );
+					return bottom > 0 && top < window.innerHeight / 2;
+				} )
+				.map( ( one ) => window.getComputedStyle( one ).opacity )
+		);
+	await expect
+		.poll( () => page.evaluate( () => window.scrollY ) )
+		.toBeGreaterThan( 1000 );
+	// The block that holds them, and two of its inner blocks at the least.
+	expect( ( await inView() ).length ).toBeGreaterThan( 2 );
+	// The movement of this theme takes 2 seconds: all of them are at its end.
+	await expect
+		.poll( async () => new Set( await inView() ), { timeout: 10_000 } )
+		.toEqual( new Set( [ '1' ] ) );
 	await context.close();
 } );
 
@@ -657,10 +788,25 @@ test( 'a block in a closed answer or tab is shown when it is opened', async ( {
 		cookies: baseURL,
 		child: CHILD,
 	} );
-	await page.locator( '.corex-accordion__summary' ).click();
-	await page.getByRole( 'tab', { name: 'Two' } ).click();
-	for ( const inside of [ '.rv149-answer', '.rv149-panel' ] ) {
+	// The titles of tabs, as a phone has them, have the class of a question too.
+	for ( const [ closed, inside ] of [
+		[
+			page.locator( 'details .corex-accordion__summary' ),
+			'.rv149-answer',
+		],
+		[ page.getByRole( 'tab', { name: 'Two' } ), '.rv149-panel' ],
+	] ) {
+		await closed.scrollIntoViewIfNeeded();
+		// Held while nobody can see it, whatever is scrolled to.
+		await expect( page.locator( inside ) ).toBeHidden();
+		expect( await states( page, inside ) ).toEqual( [
+			{ ...HELD, opacity: 0, translate: '0px' },
+		] );
+		await closed.click();
 		await page.locator( inside ).scrollIntoViewIfNeeded();
+		await expect
+			.poll( async () => ( await states( page, inside ) )[ 0 ].is )
+			.toBe( 'moving' );
 		await expect
 			.poll( () => states( page, inside ), { timeout: 10_000 } )
 			.toEqual( [ SHOWN ] );
@@ -810,7 +956,9 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 								list.getEntries().forEach( note )
 							).observe( { type, buffered: true } );
 						watch( 'largest-contentful-paint', ( entry ) => {
-							window.seen.largest = entry.element?.tagName;
+							window.seen.largest = `${
+								entry.element?.tagName
+							} ${ entry.element?.textContent.trim() }`;
 							window.seen.at = entry.startTime;
 						} );
 						watch( 'layout-shift', ( { value } ) => {
@@ -820,12 +968,9 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 							'animationstart',
 							( { target, animationName } ) => {
 								if ( animationName === 'corex-reveal' ) {
-									const [ first ] = target
-										.getAnimations()[ 0 ]
-										.effect.getKeyframes();
 									window.seen.began.push( [
-										target.className || target.textContent,
-										first.opacity,
+										target.className,
+										target.textContent.trim(),
 									] );
 								}
 							}
@@ -833,6 +978,16 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 					} );
 				}
 			);
+			// All of them stand in the first screen, whatever the site puts over them.
+			const places = page.locator(
+				'.rv149-open, .rv149-open-turns, .rv149-cover'
+			);
+			await expect( places ).toHaveCount( 3 );
+			for ( const place of await places.all() ) {
+				expect( ( await place.boundingBox() ).y ).toBeLessThan(
+					viewport.height - 60
+				);
+			}
 			// The setting is over when the movement is.
 			await expect(
 				page.locator( '[data-corex-reveal~="open"]' )
@@ -851,25 +1006,115 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 		const moved = await paintOf( made.open.link );
 
 		expect( still.began ).toEqual( [] );
+		expect( still.largest ).toBe( `H1 ${ WORDS.en }` );
 		expect( moved.largest ).toBe( still.largest );
 		// Half of the movement: one that starts at nothing is painted at its end.
 		expect( moved.at - moved.first ).toBeLessThan( 1000 );
 		expect( moved.shifts ).toBe( 0 );
-		const names = moved.began.map( ( [ name ] ) => name );
-		expect( names ).toEqual(
-			expect.arrayContaining( [
-				expect.stringContaining( 'rv149-open' ),
-				'One',
-				'Two',
-				'Three',
-				expect.stringContaining( 'wp-block-cover__inner-container' ),
-			] )
+		// Each once; and the words of the Cover, not what is behind them.
+		expect( moved.began.map( ( [ , words ] ) => words ).sort() ).toEqual(
+			[ WORDS.en, WORDS.en, 'One', 'Two', 'Three' ].sort()
 		);
-		// The words of a Cover, and not what is behind them; each element once.
-		expect( names.join() ).not.toContain( 'rv149-cover' );
-		expect( new Set( names ).size ).toBe( names.length );
+		const names = moved.began.map( ( [ name ] ) => name ).join();
+		expect( names ).toContain( 'wp-block-cover__inner-container' );
+		expect( names ).not.toContain( 'rv149-cover' );
 	} );
 }
+
+test( 'FR-052a: of a Media and Text, a Cover and a hero in both its layouts the words move, and the picture does not', async ( {
+	browser,
+	baseURL,
+} ) => {
+	const { context, page } = await visit(
+		browser,
+		{ url: made.words.link, cookies: baseURL, child: CHILD },
+		withoutScript
+	);
+	// By its own clock, at the start.
+	const moved = await page.evaluate( () =>
+		document
+			.getAnimations()
+			.filter( ( { animationName } ) => animationName === 'corex-reveal' )
+			.map( ( movement ) => {
+				movement.pause();
+				movement.currentTime = 0;
+				const { target } = movement.effect;
+				const { opacity, translate } =
+					window.getComputedStyle( target );
+
+				return {
+					words: target.classList[ 0 ],
+					pictures: target.querySelectorAll( 'img' ).length,
+					opacity,
+					translate,
+				};
+			} )
+	);
+	const start = { pictures: 0, opacity: '0.3', translate: '0px 60px' };
+	expect( moved ).toEqual( [
+		{ words: 'wp-block-media-text__content', ...start },
+		{ words: 'corex-hero__inner', ...start },
+		{ words: 'corex-hero__inner', ...start },
+		{ words: 'wp-block-cover__inner-container', ...start },
+	] );
+	await expect( page.locator( '.corex-hero--split' ) ).toHaveCount( 1 );
+	const pictures = page.locator(
+		'.wp-block-media-text__media img, .corex-hero__bg, .corex-hero__image'
+	);
+	await expect( pictures ).toHaveCount( 3 );
+	expect(
+		await pictures.evaluateAll( ( all ) =>
+			all.map( ( one ) => {
+				let strength = 1;
+				for ( let at = one; at; at = at.parentElement ) {
+					const { opacity, translate } =
+						window.getComputedStyle( at );
+					strength *= translate === 'none' ? opacity : 0;
+				}
+
+				return strength;
+			} )
+		)
+	).toEqual( [ 1, 1, 1 ] );
+	await context.close();
+} );
+
+test( 'as the page opens no movement is over 4.5 seconds with its wait, whatever a theme sets', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit(
+		browser,
+		{
+			url: made.open.link,
+			css: `.rv149-open { --corex-reveal-duration: 8s; }
+				.rv149-open-turns { --corex-reveal-duration: 4s; --corex-reveal-stagger: 3s; --corex-reveal-stagger-max: 9s; }`,
+		},
+		withoutScript
+	);
+	const ends = await page.evaluate( () =>
+		[ '.rv149-open', '.rv149-open-turns > :last-child' ].map( ( name ) => {
+			const [ movement ] = document.querySelector( name ).getAnimations();
+
+			return movement.effect.getComputedTiming().endTime;
+		} )
+	);
+	expect( ends ).toEqual( [ 4500, 4500 ] );
+	await context.close();
+} );
+
+test( 'a block with its top in the last 24px of the window moves as the page opens: it is read where it stands', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.open.link,
+		css: '.rv149-below { position: fixed; inset: 780px auto auto 0; margin: 0 !important; }',
+	} );
+	const below = page.locator( '.rv149-below' );
+	await expect( below ).toHaveAttribute( 'data-corex-reveal', 'rise' );
+	expect( await states( page, '.rv149-below' ) ).toEqual( [ SHOWN ] );
+	expect( ( await below.boundingBox() ).y ).toBe( 780 );
+	await context.close();
+} );
 
 test( 'FR-052a: the movement starts at 30% for a theme that sets 0, and one below the window reveals on scroll', async ( {
 	browser,

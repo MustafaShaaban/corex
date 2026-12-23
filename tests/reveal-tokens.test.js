@@ -84,11 +84,24 @@ describe( 'FR-085: what a client theme can change', () => {
 	const LITERAL =
 		/#[\da-f]{3,8}\b|\b(?:rgba?|hsla?|cubic-bezier|steps)\(|\d(?:px|r?em|m?s|vw|vh|ch)\b|\bease\b|\blinear\b/i;
 
+	/** The one time that is not a look: how long a movement and its wait are at most. */
+	const LONGEST = /--corex-reveal-longest: (\d+)ms;/;
+
 	test( 'the sheet holds no length, colour, time or easing outside a fallback', () => {
-		// In a selector, not a value: the numbers of the turns.
-		expect( withoutVars( SHEET ).replace( /#\{\$\w+\}/g, '' ) ).not.toMatch(
-			LITERAL
+		expect(
+			withoutVars( SHEET )
+				// In a selector, not a value: the numbers of the turns.
+				.replace( /#\{\$\w+\}/g, '' )
+				.replace( LONGEST, '' )
+		).not.toMatch( LITERAL );
+	} );
+
+	test( 'as the page opens a movement lasts no longer than on scroll', () => {
+		const [ , onScroll ] = /LONGEST = (\d+);/.exec(
+			read( 'addons/corex-ui/src/Blocks/shared/motion.js' )
 		);
+
+		expect( SHEET.match( LONGEST )[ 1 ] ).toBe( onScroll );
 	} );
 
 	test.each( [
@@ -99,6 +112,13 @@ describe( 'FR-085: what a client theme can change', () => {
 		expect( withoutVars( css ) ).toMatch( LITERAL );
 	} );
 } );
+
+test.each( [ '`data-corex-reveal`', '`data-corex-reveal-turn`' ] )(
+	'FR-083: the README of corex-blocks names %s too',
+	( name ) => {
+		expect( read( 'plugins/corex-blocks/README.md' ) ).toContain( name );
+	}
+);
 
 describe( 'FR-083: the public contract, in the README of corex-ui', () => {
 	const section = read( 'addons/corex-ui/README.md' )

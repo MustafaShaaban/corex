@@ -26,6 +26,8 @@ const turns = ( ...tops ) =>
 		)
 		.join( '' );
 
+const { getComputedStyle: styleOf } = window;
+
 let media;
 let observers;
 let movements;
@@ -42,6 +44,27 @@ const states = () =>
 				?.state ?? 'shown'
 	);
 const opacityOf = ( { from } ) => from[ 0 ].opacity;
+/** How far down each that rises is held, in pixels. */
+const falls = () =>
+	movements.map( ( { from } ) =>
+		Number( /^0 (\d+)px$/.exec( from[ 1 ].translate )[ 1 ] )
+	);
+
+/**
+ * A length in pixels, as a browser gives it back.
+ *
+ * @param {string} length The length.
+ */
+const pixels = ( length ) =>
+	Number.parseFloat( length ) * ( length.endsWith( 'rem' ) ? 16 : 1 );
+
+/**
+ * Scrolls the page, or a box in it.
+ *
+ * @param {Document|Element} scroller What scrolls.
+ */
+const scroll = ( scroller = document ) =>
+	scroller.dispatchEvent( new window.Event( 'scroll' ) );
 
 function run( html ) {
 	document.body.innerHTML = html;
@@ -98,8 +121,8 @@ beforeEach( () => {
 		} );
 	window.CSS = {
 		supports: ( property, value ) =>
-			property === 'translate'
-				? /^0 min\((-?[\d.]+(px|r?em)|calc\(.+\)), 0px\)$/.test( value )
+			property === 'outline-offset'
+				? /^min\((-?[\d.]+(px|r?em)|calc\(.+\)), 0px\)$/.test( value )
 				: /^(linear|ease|cubic-bezier\(.+\))$/.test( value ),
 	};
 	window.IntersectionObserver = class {
@@ -116,7 +139,12 @@ beforeEach( () => {
 	};
 	const { prototype } = window.Element;
 	prototype.getBoundingClientRect = function () {
-		const top = Number( this.dataset.top ?? 0 );
+		// The sheet holds a block it is moving 24px low.
+		const isMoving = sheet.some(
+			( { target, currentTime } ) =>
+				target?.contains( this ) && currentTime < 500
+		);
+		const top = Number( this.dataset.top ?? 0 ) + ( isMoving ? 24 : 0 );
 		const height = Number( this.dataset.height ?? 100 );
 
 		return { top, height, bottom: top + height };
@@ -125,7 +153,13 @@ beforeEach( () => {
 		return this.closest( '[data-top="none"]' ) ? [] : [ {} ];
 	};
 	prototype.animate = function ( from, timing ) {
+		if ( Number.isNaN( timing.delay ) ) {
+			throw new TypeError( 'delay' );
+		}
 		const movement = { element: this, from, timing, state: 'moving' };
+		movement.effect = {
+			setKeyframes: ( keyframes ) => ( movement.from = keyframes ),
+		};
 		movements.push( movement );
 
 		return Object.assign( movement, {
@@ -135,6 +169,38 @@ beforeEach( () => {
 		} );
 	};
 	prototype.getAnimations = () => sheet;
+	document.getAnimations = () => sheet;
+	// jsdom knows no `translate`, and no box's size.
+	window.getComputedStyle = ( element ) => {
+		const style = styleOf( element );
+		const [ , distance ] =
+			/^0 max\(0px, (.+)\)$/.exec(
+				movementsOf( element ).at( -1 )?.from[ 0 ].translate
+			) ?? [];
+		style.translate = distance ? `0px ${ pixels( distance ) }px` : 'none';
+
+		return style;
+	};
+	for ( const [ name, size ] of [
+		[ 'clientHeight', 'height' ],
+		[ 'scrollHeight', 'content' ],
+	] ) {
+		Object.defineProperty( prototype, name, {
+			configurable: true,
+			get() {
+				return Number( this.dataset[ size ] ?? 0 );
+			},
+		} );
+	}
+	Object.defineProperty( document, 'scrollingElement', {
+		configurable: true,
+		value: document.documentElement,
+	} );
+	document.documentElement.scrollTop = 0;
+	Object.defineProperty( document.documentElement, 'clientHeight', {
+		configurable: true,
+		value: WINDOW,
+	} );
 	Object.defineProperty( document.documentElement, 'scrollHeight', {
 		configurable: true,
 		value: PAGE,
@@ -157,6 +223,17 @@ describe( 'FR-052: which blocks are held', () => {
 			'held',
 		] );
 		expect( movements ).toHaveLength( 2 );
+	} );
+
+	test( 'one in a closed answer is held till it is seen, though the browser says where it would be', () => {
+		window.Element.prototype.checkVisibility = function () {
+			return ! this.closest( 'details:not([open])' );
+		};
+		run( `<details>${ block( 100 ) }</details>` );
+		delete window.Element.prototype.checkVisibility;
+
+		expect( states() ).toEqual( [ 'held' ] );
+		expect( falls() ).toEqual( [ 0 ] );
 	} );
 
 	test( 'one with no box, in a closed tab, is held till it is seen', () => {
@@ -253,7 +330,7 @@ describe( 'the movement (FR-080 to FR-082, FR-087)', () => {
 				{ offset: 0, opacity: 0.9 },
 				{
 					offset: 0,
-					translate: '0 min(1.5rem, max(0px, 1900px - (0px)))',
+					translate: '0 24px',
 					composite: 'add',
 				},
 			],
@@ -285,7 +362,7 @@ describe( 'the movement (FR-080 to FR-082, FR-087)', () => {
 		document.documentElement.style.cssText = '';
 
 		expect( movements[ 0 ].from[ 0 ].opacity ).toBe( 0.5 );
-		expect( movements[ 0 ].from[ 1 ].translate ).toContain( 'min(4px,' );
+		expect( falls() ).toEqual( [ 4 ] );
 		expect( movements[ 0 ].timing ).toMatchObject( {
 			duration: 1000,
 			easing: 'linear',
@@ -293,20 +370,23 @@ describe( 'the movement (FR-080 to FR-082, FR-087)', () => {
 		expect( observers[ 1 ].options.threshold ).toBe( 0.6 );
 	} );
 
-	test( "takes CoreX's own for a value it cannot read", () => {
-		run(
-			block( 3000, {
-				style: '--corex-reveal-distance: far; --corex-reveal-duration: soon; --corex-reveal-easing: gently; --corex-reveal-threshold: 7',
-			} )
-		);
+	test.each( [ 'far', '50%', 'inherit' ] )(
+		"takes CoreX's own for a value it cannot read, as a distance of %s",
+		( distance ) => {
+			run(
+				block( 3000, {
+					style: `--corex-reveal-distance: ${ distance }; --corex-reveal-duration: soon; --corex-reveal-easing: gently; --corex-reveal-threshold: 7`,
+				} )
+			);
 
-		expect( movements[ 0 ].from[ 1 ].translate ).toContain( 'min(1.5rem,' );
-		expect( movements[ 0 ].timing ).toMatchObject( {
-			duration: 500,
-			easing: 'cubic-bezier(0.2, 0, 0, 1)',
-		} );
-		expect( observers[ 1 ].options.threshold ).toBe( 0.15 );
-	} );
+			expect( falls() ).toEqual( [ 24 ] );
+			expect( movements[ 0 ].timing ).toMatchObject( {
+				duration: 500,
+				easing: 'cubic-bezier(0.2, 0, 0, 1)',
+			} );
+			expect( observers[ 1 ].options.threshold ).toBe( 0.15 );
+		}
+	);
 
 	test( 'a duration of nothing turns it off, and none is over 4.5 seconds, its wait counted', () => {
 		run(
@@ -320,6 +400,21 @@ describe( 'the movement (FR-080 to FR-082, FR-087)', () => {
 
 		expect( movements.map( ( { timing } ) => timing.delay ) ).toEqual( [
 			0, 500,
+		] );
+	} );
+
+	test( 'a turn written by hand that is no number is the first', () => {
+		run(
+			block( 3000 ) +
+				block( 3000, {
+					words: 'fade inner',
+					html: '<p data-corex-reveal-turn="abc"></p><p data-corex-reveal-turn="-4"></p>',
+				} )
+		);
+
+		expect( states() ).toEqual( [ 'held', 'shown' ] );
+		expect( movements.map( ( { timing } ) => timing.delay ) ).toEqual( [
+			0, 0, 0,
 		] );
 	} );
 
@@ -353,38 +448,149 @@ describe( 'FR-053a: the strength it starts at', () => {
 	} );
 } );
 
-describe( 'the page gets no longer (the brief of slice 6)', () => {
-	const falls = () =>
-		movements.map( ( { from } ) => from[ 1 ].translate.slice( 2 ) );
+describe( 'no block is held where nothing can tell of it (review of slice 6)', () => {
+	const box = ( style, inner, more = '' ) =>
+		`<div style="${ style }" data-top="900" data-height="210" ${ more }>${ inner }</div>`;
 
-	test( 'a block goes down no further than the room under it', () => {
+	test( 'a block goes down no further than the room under it, so the page gets no longer', () => {
 		run( block( PAGE - 110 ) );
 
-		expect( falls() ).toEqual( [ 'min(1.5rem, max(0px, 10px - (0px)))' ] );
+		expect( falls() ).toEqual( [ 10 ] );
 	} );
 
-	test( 'nor than the room in a box that scrolls', () => {
-		run(
-			`<div class="box" style="overflow-y: auto" data-top="900">${ block(
-				1000
-			) }</div>`
-		);
-		// jsdom gives the box 0px of content.
-		expect( falls() ).toEqual( [ 'min(1.5rem, max(0px, 0px - (0px)))' ] );
+	test( 'nor up: a distance under 0 is none', () => {
+		run( block( 3000, { style: '--corex-reveal-distance: -3px' } ) );
+
+		expect( falls() ).toEqual( [ 0 ] );
 	} );
+
+	test.each( [
+		'overflow-y: hidden',
+		'overflow-y: clip',
+		'contain: paint',
+		'contain: content',
+		'clip-path: inset(0)',
+	] )( 'nor out of what cuts it off: %s', ( style ) => {
+		run( box( style, `<div>${ block( 1000 ) }</div>` ) );
+
+		expect( falls() ).toEqual( [ 10 ] );
+	} );
+
+	test( 'nor than the room in a box that scrolls, whatever is around that', () => {
+		run(
+			box(
+				'overflow-y: hidden',
+				box( 'overflow-y: auto', block( 1000 ), 'data-content="215"' )
+			)
+		);
+
+		expect( falls() ).toEqual( [ 15 ] );
+	} );
+
+	test.each( [
+		[ '', 'hidden' ],
+		[ 'visible', 'auto' ],
+		[ 'auto', 'visible' ],
+	] )(
+		'the page is as long however it scrolls: root "%s", body "%s"',
+		( root, body ) => {
+			document.documentElement.style.overflowY = root || 'visible';
+			document.body.style.overflowY = body;
+			window.scrollY = 1000;
+			run( block( PAGE - 1110 ) );
+			window.scrollY = 0;
+			document.documentElement.style.overflowY = '';
+			document.body.style.overflowY = '';
+
+			expect( falls() ).toEqual( [ 10 ] );
+		}
+	);
 
 	test( 'one inside another shares the room with it', () => {
-		run( block( 4800, { html: block( 4800 ) } ) );
-
-		expect( falls()[ 1 ] ).toBe(
-			`min(1.5rem, max(0px, 100px - (${ falls()[ 0 ] } + 0px)))`
+		run(
+			block( 4800, {
+				style: '--corex-reveal-distance: 60px',
+				html: block( 4800, { html: block( 4800 ) } ),
+			} )
 		);
+		expect( falls() ).toEqual( [ 60, 24, 16 ] );
 	} );
 
 	test( 'one with no box yet only fades', () => {
 		run( block( 'none' ) );
 
-		expect( falls() ).toEqual( [ 'min(1.5rem, max(0px, 0px - (0px)))' ] );
+		expect( falls() ).toEqual( [ 0 ] );
+	} );
+
+	test( 'one that is cut off after all, when the page has changed, is shown at the next scroll', () => {
+		run(
+			box( 'overflow-y: hidden', block( 970 ), 'id="box"' ) +
+				block( 3000 )
+		);
+		scroll();
+		expect( states() ).toEqual( [ 'held', 'held' ] );
+
+		document.querySelector( '#box' ).dataset.height = '70';
+		scroll();
+		expect( states() ).toEqual( [ 'shown', 'held' ] );
+	} );
+
+	test( 'what cuts it off is read again when the window has another size', () => {
+		run( box( '', block( 970 ), 'id="box"' ) );
+		scroll();
+		const around = document.querySelector( '#box' );
+		around.style.overflowY = 'hidden';
+		around.dataset.height = '70';
+		window.dispatchEvent( new window.Event( 'resize' ) );
+		scroll();
+
+		expect( states() ).toEqual( [ 'shown' ] );
+	} );
+
+	test( 'at the end of the page one with its top in view moves, however little of it is there', () => {
+		run( block( 1500, { html: '' } ) + block( 2000 ) );
+		const [ host ] = hosts();
+		host.dataset.top = 790;
+		scroll();
+		expect( states() ).toEqual( [ 'held', 'held' ] );
+
+		document.documentElement.scrollTop = PAGE - WINDOW;
+		scroll();
+		expect( states() ).toEqual( [ 'moving', 'held' ] );
+	} );
+
+	test( 'but not one in a box that has more to scroll', () => {
+		run(
+			`<div style="overflow-y: auto" data-content="900" data-height="210">${ block(
+				1000
+			) }</div>`
+		);
+		hosts()[ 0 ].dataset.top = 700;
+		document.documentElement.scrollTop = PAGE - WINDOW;
+		scroll();
+
+		expect( states() ).toEqual( [ 'held' ] );
+	} );
+
+	test( 'one that only fades is held on in what cuts it off, as in a row that slides', () => {
+		run( box( 'overflow-y: hidden', block( 3000, { words: 'fade' } ) ) );
+		scroll();
+
+		expect( states() ).toEqual( [ 'held' ] );
+	} );
+
+	test( 'and at the end of a box that scrolls, only what is in it', () => {
+		run(
+			box(
+				'overflow-y: auto',
+				block( 1000 ),
+				'id="box" data-content="210"'
+			) + block( 1000 )
+		);
+		hosts().forEach( ( host ) => ( host.dataset.top = 790 ) );
+		scroll( document.querySelector( '#box' ) );
+
+		expect( states() ).toEqual( [ 'moving', 'held' ] );
 	} );
 } );
 
@@ -519,6 +725,20 @@ describe( 'FR-053a: what fails leaves no block held', () => {
 		expect( movements.length ).toBeGreaterThan( 1 );
 	} );
 
+	test( 'a movement that cannot be read', () => {
+		const { animate } = window.Element.prototype;
+		window.Element.prototype.animate = function ( ...given ) {
+			const movement = animate.apply( this, given );
+			movement.effect.setKeyframes = () => {
+				throw new Error( 'no' );
+			};
+
+			return movement;
+		};
+		failing( block( 3000 ) + block( 3000 ) );
+		expect( movements ).toHaveLength( 2 );
+	} );
+
 	test( 'a movement that cannot start', () => {
 		run( block( 3000 ) + block( 3000 ) );
 		movements[ 0 ].play = () => {
@@ -550,6 +770,25 @@ describe( 'FR-052a: "Also when the page opens"', () => {
 		finish();
 		await settle();
 		expect( hosts()[ 0 ].dataset.corexReveal ).toBe( 'rise inner' );
+	} );
+
+	test( 'one in the last 24px of the window is in view: the sheet holds it lower than it stands', () => {
+		sheet = [
+			{
+				animationName: 'corex-reveal',
+				currentTime: 30,
+				finished: new Promise( () => {} ),
+			},
+		];
+		Object.defineProperty( sheet[ 0 ], 'target', {
+			get: () => hosts()[ 0 ],
+		} );
+		run( block( 790, { words: 'rise open' } ) + block( 3000 ) );
+
+		expect( states() ).toEqual( [ 'shown', 'held' ] );
+		expect( hosts()[ 0 ].dataset.corexReveal ).toBe( 'rise open' );
+		// And it goes on from where it was.
+		expect( sheet[ 0 ].currentTime ).toBe( 30 );
 	} );
 
 	test( 'one below the window reveals on scroll, as any other', () => {

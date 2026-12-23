@@ -10,6 +10,11 @@
  * the focus or the address names it, when it was jumped over, in print, under reduced motion, and when anything here
  * fails. It is held only in the step that begins to watch it.
  *
+ * And a browser can always tell of a block that is held. It starts no lower than what cuts its content off or scrolls it has room
+ * for, so it is where a visitor can see it or scroll to it. The page can change after that, so each scroll is looked at too: a
+ * block that what is around it has come to cut off is shown, and at the end of a scroll every block with its top in view moves,
+ * however little of it is there. One that is not drawn, in a closed tab or answer, only fades, and is told of when it is drawn.
+ *
  * Each movement is one of the browser's own animations and writes nothing on the block. It starts from what the page's CSS says
  * and ends at it, so a block's own opacity, transform and transitions are untouched, and at the end nothing of it is left. While
  * a block is held or moves it has a `translate`, so something `position: fixed` in it stands by the block and not by the
@@ -73,30 +78,78 @@ const readable = ( property, valueOf, text, standard ) =>
 	window.CSS.supports( property, valueOf( text ) ) ? text : standard;
 
 /**
- * @param {Element} host A block that reveals.
- * @return {boolean} Whether a visitor has yet to reach it. One with no box is in a closed tab.
+ * @param {Element} element An element.
+ * @return {boolean} Whether it is drawn. In a closed tab or answer it is not, though some browsers still say where it would be.
  */
-const isAhead = ( host ) =>
-	host.getClientRects().length === 0 ||
-	host.getBoundingClientRect().top >= window.innerHeight;
+const isDrawn = ( element ) =>
+	element.checkVisibility?.() ?? element.getClientRects().length > 0;
 
 /**
- * How far an element can go down before what it stands in, the page or a box that scrolls, has more to scroll.
+ * @param {Element} host A block that reveals.
+ * @return {boolean} Whether a visitor has yet to reach it.
+ */
+const isAhead = ( host ) =>
+	! isDrawn( host ) || host.getBoundingClientRect().top >= window.innerHeight;
+
+/**
+ * @param {Element} element An element.
+ * @return {{cuts: Element[], scroller: ?Element}} What it stands in: the box it scrolls in, null for the page, and what cuts it off
+ *         before that.
+ */
+function placeOf( element ) {
+	const { body, documentElement } = document;
+	const isPageOfBody =
+		window.getComputedStyle( documentElement ).overflowY === 'visible';
+	const cuts = [];
+	for (
+		let around = element.parentElement;
+		around && around !== documentElement;
+		around = around.parentElement
+	) {
+		// The page scrolls by what is set on its body, when nothing is on its root.
+		const isPage = around === body && isPageOfBody;
+		const { overflowY, contain, clipPath } =
+			window.getComputedStyle( around );
+		if ( ! isPage && /auto|scroll/.test( overflowY ) ) {
+			return { cuts, scroller: around };
+		}
+		if (
+			( ! isPage && /hidden|clip/.test( overflowY ) ) ||
+			/paint|strict|content/.test( contain ) ||
+			/\(/.test( clipPath )
+		) {
+			cuts.push( around );
+		}
+	}
+
+	return { cuts, scroller: null };
+}
+
+/**
+ * @param {Element} cut What cuts its content off.
+ * @return {number} How far down the window it does.
+ */
+const footOf = ( cut ) =>
+	cut.getBoundingClientRect().top + cut.clientTop + cut.clientHeight;
+
+/**
+ * @param {Element} scroller The page, or a box that scrolls.
+ * @return {boolean} Whether there is nothing more to scroll down to.
+ */
+const isAtEnd = ( { scrollTop, clientHeight, scrollHeight } ) =>
+	scrollTop + clientHeight >= scrollHeight - 1;
+
+/**
+ * How far an element can go down with all of it still in what cuts it off, and before what it scrolls in has more to scroll.
  *
  * @param {Element} element An element.
- * @return {number} The room under it, in pixels. None for one with no box: where it will stand is not known.
+ * @return {number} The room under it, in pixels. None for one that is not drawn: where it will stand is not known.
  */
 function roomUnder( element ) {
-	if ( element.getClientRects().length === 0 ) {
+	if ( ! isDrawn( element ) ) {
 		return 0;
 	}
-	let scroller = element.parentElement;
-	while (
-		scroller &&
-		! /auto|scroll/.test( window.getComputedStyle( scroller ).overflowY )
-	) {
-		scroller = scroller.parentElement;
-	}
+	const { cuts, scroller } = placeOf( element );
 	const { top, height } = element.getBoundingClientRect();
 	const bottom = top + Math.max( height, element.scrollHeight );
 	const contentTop = scroller
@@ -105,8 +158,9 @@ function roomUnder( element ) {
 			scroller.scrollTop
 		: -window.scrollY;
 	const { scrollHeight } = scroller ?? document.documentElement;
+	const end = Math.min( contentTop + scrollHeight, ...cuts.map( footOf ) );
 
-	return Math.max( Math.floor( scrollHeight - ( bottom - contentTop ) ), 0 );
+	return Math.max( Math.floor( end - bottom ), 0 );
 }
 
 /**
@@ -114,18 +168,19 @@ function roomUnder( element ) {
  * them.
  *
  * @param {Element}              element  An element.
- * @param {string}               distance How far down it would be with room for it: a CSS length.
- * @param {Map<Element, string>} falls    How far down each element before it on the page is held, with what holds it.
- * @return {string} A CSS length.
+ * @param {number}               distance How far down it would be with room for it, in pixels.
+ * @param {number}               room     The room under it.
+ * @param {Map<Element, number>} falls    How far down each element before it on the page is held, with what holds it.
+ * @return {number} Pixels.
  */
-function fallOf( element, distance, falls ) {
-	const around = [ ...falls.keys() ]
-		.reverse()
-		.find( ( other ) => other.contains( element ) );
-	const already = falls.get( around ) ?? '0px';
-	const room = `${ roomUnder( element ) }px - (${ already })`;
-	const fall = `min(${ distance }, max(0px, ${ room }))`;
-	falls.set( element, `${ fall } + ${ already }` );
+function fallOf( element, distance, room, falls ) {
+	let around = element.parentElement;
+	while ( around && ! falls.has( around ) ) {
+		around = around.parentElement;
+	}
+	const already = falls.get( around ) ?? 0;
+	const fall = Math.max( Math.min( distance, room - already ), 0 );
+	falls.set( element, already + fall );
 
 	return fall;
 }
@@ -145,22 +200,25 @@ const durationOf = ( host ) =>
 	millisecondsOf( settingOf( host )( 'duration' ), DURATION );
 
 /**
- * What moves of a block, and how: the block, or its inner blocks one after another.
+ * What moves of a block, and how: the block, or its inner blocks one after another. Read with every block in its place.
  *
  * @param {Element}                  host    A block that reveals.
  * @param {(name: string) => string} setting What is set of a name.
- * @param {Map<Element, string>}     falls   How far down each element before it on the page is held.
- * @return {Array<{element: Element, from: Object[], timing: Object}>} Each as `animate()` takes it. It ends where it stands.
+ * @return {Array<{host: Element, element: Element, opacity: number, distance: ?string, room: number, timing: Object}>} Each element, the strength it
+ *         starts at, how far down it would for a rise, the room it has for that, and its time as `animate()` takes it.
  */
-function movementsOf( host, setting, falls ) {
+function movementsOf( host, setting ) {
 	const isRise = host.getAttribute( BLOCK ).startsWith( 'rise' );
 	const opacityStart = opacityOf( setting( 'opacity-start' ) );
-	const distance = readable(
-		'translate',
-		( text ) => `0 min(${ text }, 0px)`,
-		setting( 'distance' ),
-		DISTANCE
-	);
+	const distance = isRise
+		? readable(
+				// It takes a length, and nothing else a `translate` does.
+				'outline-offset',
+				( text ) => `min(${ text }, 0px)`,
+				setting( 'distance' ),
+				DISTANCE
+			)
+		: null;
 	const easing = readable(
 		'animation-timing-function',
 		( text ) => text,
@@ -178,26 +236,72 @@ function movementsOf( host, setting, falls ) {
 	);
 
 	return ( inner.length ? inner : [ host ] ).map( ( element ) => {
-		const { opacity } = window.getComputedStyle( element );
-		const from = [ { offset: 0, opacity: opacityStart * opacity } ];
-		if ( isRise ) {
+		// A page can be written by hand.
+		const turn = Math.max( Number( element.getAttribute( TURN ) ) || 0, 0 );
+
+		return {
+			host,
+			element,
+			opacity: opacityStart * window.getComputedStyle( element ).opacity,
+			distance,
+			room: isRise ? roomUnder( element ) : 0,
+			timing: {
+				duration,
+				easing,
+				delay: Math.min( turn * step, longestWait ),
+				fill: 'backwards',
+			},
+		};
+	} );
+}
+
+/**
+ * Holds elements where their movements begin.
+ *
+ * @param {Array<Object>}                                 movements As `movementsOf()` gives them, in the order of the page.
+ * @param {(host: Element, animation: Animation) => void} keep      Called with each animation as soon as there is one.
+ * @return {Map<Element, number>} How far down each that rises is held, with what holds it.
+ */
+function holdAll( movements, keep ) {
+	const falls = new Map();
+	const animations = movements.map(
+		( { host, element, opacity, distance, timing } ) => {
+			const translate = distance ? `0 max(0px, ${ distance })` : 'none';
+			const animation = element.animate(
+				[ { offset: 0, opacity, translate } ],
+				timing
+			);
+			keep( host, animation );
+			animation.pause();
+
+			return animation;
+		}
+	);
+	// The browser says what each distance is in pixels, for all of them at once.
+	const distances = movements.map(
+		( { element } ) =>
+			Number.parseFloat(
+				window.getComputedStyle( element ).translate.split( ' ' )[ 1 ]
+			) || 0
+	);
+	movements.forEach( ( { element, opacity, distance, room }, index ) => {
+		const from = [ { offset: 0, opacity } ];
+		if ( distance ) {
 			from.push( {
 				offset: 0,
-				translate: `0 ${ fallOf( element, distance, falls ) }`,
+				translate: `0 ${ fallOf(
+					element,
+					distances[ index ],
+					room,
+					falls
+				) }px`,
 				composite: 'add',
 			} );
 		}
-		const delay = Math.min(
-			element.getAttribute( TURN ) * step,
-			longestWait
-		);
-
-		return {
-			element,
-			from,
-			timing: { duration, easing, delay, fill: 'backwards' },
-		};
+		animations[ index ].effect.setKeyframes( from );
 	} );
+
+	return falls;
 }
 
 /** @return {?Element} What the address names. */
@@ -219,7 +323,9 @@ function start() {
 	// Those of them not reached yet.
 	const waiting = new Set();
 	const watchers = new Map();
-	const falls = new Map();
+	// How far down each block that rises is held, and what cuts it off: read again when the window's size is another.
+	let falls = new Map();
+	const cutsOf = new Map();
 
 	const isOpening = ( host ) =>
 		host.getAttribute( BLOCK ).endsWith( ' open' );
@@ -289,11 +395,9 @@ function start() {
 				watcher( threshold, { threshold } ),
 			] );
 		}
-
-		return () =>
-			watchers
-				.get( threshold )
-				.forEach( ( watcher ) => watcher.observe( host ) );
+		watchers
+			.get( threshold )
+			.forEach( ( watcher ) => watcher.observe( host ) );
 	}
 
 	function reach( { target, boundingClientRect } ) {
@@ -310,30 +414,89 @@ function start() {
 	}
 
 	/**
-	 * Reads what the block's movement is. Nothing on the page changes until what it gives is called.
-	 *
-	 * @param {Element} host A block ahead of the visitor.
-	 * @return {() => void} Holds the block where its movement begins, and watches it.
+	 * @param {Element} host A block that is held.
+	 * @return {boolean} Whether the page has changed, and what is around the block cuts all of it off where it is held.
 	 */
-	function hold( host ) {
-		const setting = settingOf( host );
-		const movements = movementsOf( host, setting, falls );
-		const begin = watch(
-			host,
-			Math.min( shareOf( setting( 'threshold' ), THRESHOLD ), ALL )
-		);
+	function isCutOff( host ) {
+		if ( ! falls.get( host ) ) {
+			return false;
+		}
+		if ( ! cutsOf.has( host ) ) {
+			cutsOf.set( host, placeOf( host ).cuts );
+		}
 
-		return () => {
-			const animations = [];
-			moving.set( host, animations );
+		return cutsOf
+			.get( host )
+			.some(
+				( cut ) => host.getBoundingClientRect().top >= footOf( cut )
+			);
+	}
+
+	// Looks for the blocks no watcher can tell of.
+	function sweep( { target } ) {
+		const scroller = target.scrollingElement ?? target;
+		const isEnd = isAtEnd( scroller );
+		waiting.forEach( ( host ) => {
+			if ( isCutOff( host ) ) {
+				show( host );
+			} else if (
+				isEnd &&
+				scroller.contains( host ) &&
+				! isAhead( host ) &&
+				isAtEnd( placeOf( host ).scroller ?? document.documentElement )
+			) {
+				reach( {
+					target: host,
+					boundingClientRect: host.getBoundingClientRect(),
+				} );
+			}
+		} );
+	}
+
+	/**
+	 * Holds each block where its movement begins, and watches it.
+	 *
+	 * @param {Array<Object>} movements As `movementsOf()` gives them.
+	 */
+	function hold( movements ) {
+		movements.forEach( ( { host } ) => {
+			moving.set( host, [] );
 			waiting.add( host );
-			movements.forEach( ( { element, from, timing } ) => {
-				const movement = element.animate( from, timing );
-				animations.push( movement );
-				movement.pause();
-			} );
-			begin();
-		};
+		} );
+		falls = holdAll( movements, ( host, animation ) =>
+			moving.get( host ).push( animation )
+		);
+		waiting.forEach( ( host ) =>
+			watch(
+				host,
+				Math.min(
+					shareOf( settingOf( host )( 'threshold' ), THRESHOLD ),
+					ALL
+				)
+			)
+		);
+	}
+
+	/**
+	 * Reads the page with every block in its place, also those the sheet is moving.
+	 *
+	 * @param {() => Object} read Reads it.
+	 * @return {Object} What it read.
+	 */
+	function inPlace( read ) {
+		const openings = document
+			.getAnimations()
+			.filter( ( { animationName } ) => animationName === OPENING );
+		const times = openings.map( ( { currentTime } ) => currentTime );
+		openings.forEach( ( opening ) => {
+			opening.currentTime = LONGEST;
+		} );
+		const seen = read();
+		openings.forEach( ( opening, index ) => {
+			opening.currentTime = times[ index ];
+		} );
+
+		return seen;
 	}
 
 	// The sheet's movement of a block in view: shown at once like any other, and never again.
@@ -359,17 +522,25 @@ function start() {
 			showAll();
 			return;
 		}
-		const ahead = hosts.filter(
-			( host ) =>
-				// An element that is no box of its own is never in view.
-				window.getComputedStyle( host ).display !== 'contents' &&
-				durationOf( host ) > 0 &&
-				isAhead( host )
-		);
-		ahead.forEach( endOpening );
-		hosts.filter( isOpening ).forEach( finishOpening );
 		// Every block is read before one is held, so the page is laid out once for all of them.
-		ahead.map( hold ).forEach( ( begin ) => begin() );
+		const ahead = inPlace( () =>
+			hosts
+				.filter(
+					( host ) =>
+						// An element that is no box of its own is never in view.
+						window.getComputedStyle( host ).display !==
+							'contents' &&
+						durationOf( host ) > 0 &&
+						isAhead( host )
+				)
+				.map( ( host ) => ( {
+					host,
+					movements: movementsOf( host, settingOf( host ) ),
+				} ) )
+		);
+		ahead.forEach( ( { host } ) => endOpening( host ) );
+		hosts.filter( isOpening ).forEach( finishOpening );
+		hold( ahead.flatMap( ( { movements } ) => movements ) );
 
 		const showNamed = orShowAll( () => showAround( named() ) );
 		showNamed();
@@ -379,6 +550,12 @@ function start() {
 			orShowAll( ( { target } ) => showAround( target ) )
 		);
 		window.addEventListener( 'hashchange', showNamed );
+		// A box that scrolls tells only those that listen before it does.
+		document.addEventListener( 'scroll', orShowAll( sweep ), {
+			capture: true,
+			passive: true,
+		} );
+		window.addEventListener( 'resize', () => cutsOf.clear() );
 		window.addEventListener( 'beforeprint', showAll );
 		print.addEventListener( 'change', showAll );
 		lessMotion.addEventListener( 'change', showAll );

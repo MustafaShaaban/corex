@@ -80,26 +80,20 @@ final class RevealMarks
         return $tags->get_updated_html();
     }
 
-    /**
-     * Takes every mark out.
-     *
-     * @return array{0: string, 1: int} the markup, and how many blocks had the setting
-     */
-    public function without(string $html): array
+    /** Takes every mark out. */
+    public function without(string $html): string
     {
         if (! str_contains($html, self::BLOCK)) {
-            return [$html, 0];
+            return $html;
         }
 
         $tags = new WP_HTML_Tag_Processor($html);
-        $blocks = 0;
         while ($tags->next_tag()) {
-            $blocks += $tags->get_attribute(self::BLOCK) === null ? 0 : 1;
             $tags->remove_attribute(self::BLOCK);
             $tags->remove_attribute(self::TURN);
         }
 
-        return [$tags->get_updated_html(), $blocks];
+        return $tags->get_updated_html();
     }
 
     private function onFirstTag(string $html, string $name, string|bool $value): string

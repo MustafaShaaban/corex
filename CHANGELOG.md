@@ -379,7 +379,7 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   "Reveal" panel, off by default: "Fade", or "Fade and rise", for the block or its inner blocks one after another, and "Also when
   the page opens" for a block of the first screen. Only a block below the window is held back, by the script, and it is shown at once for the
   focus, the address, print, reduced motion and a script that fails. Seven new tokens, `settings.custom.reveal.*`, and the
-  filter `corex_reveal_blocks`. A block without the setting prints the same bytes as before. The sheet (2.2 KB) and the script (3.9 KB, 1.9 KB
+  filter `corex_reveal_blocks`. A block without the setting prints the same bytes as before. The sheet (2.5 KB) and the script (5.5 KB, 2.5 KB
   compressed) load only on a page with a block that reveals. The new words have a first Arabic draft, waiting for review.
 
 - **A client repository may leave out the assistant files** (gap G-071; DECISIONS #825). `.claude/`, `.agents/`,

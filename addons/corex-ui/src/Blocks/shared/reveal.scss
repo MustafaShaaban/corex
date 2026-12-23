@@ -39,6 +39,11 @@
 		--corex-reveal-opening: none;
 		--corex-reveal-rise: 0;
 		--corex-reveal-turn: 0;
+
+		// As the script: a movement with its wait, whatever a theme sets. One of
+		// five seconds would need a Pause button (WCAG 2.2.2).
+		--corex-reveal-longest: 4500ms; // corex-token-allow: a limit of WCAG, not a look
+		--corex-reveal-time: min(var(--corex-reveal-duration), var(--corex-reveal-longest));
 	}
 
 	[data-corex-reveal~="rise"] {
@@ -55,9 +60,15 @@
 	[data-corex-reveal~="open"]:not([data-corex-reveal~="inner"]) > :is(.wp-block-cover__inner-container, .wp-block-media-text__content, .corex-hero__inner),
 	[data-corex-reveal~="open"]:not([data-corex-reveal~="inner"]) > .corex-hero__split > .corex-hero__inner,
 	[data-corex-reveal~="open"] [data-corex-reveal-turn] {
+		// A step for each block before it, up to the longest a theme sets and to
+		// what the movement leaves of the limit.
+		--corex-reveal-steps: calc(var(--corex-reveal-turn) * var(--corex-reveal-stagger));
+		--corex-reveal-left: calc(var(--corex-reveal-longest) - var(--corex-reveal-time));
+		--corex-reveal-wait: min(var(--corex-reveal-steps), var(--corex-reveal-stagger-max), var(--corex-reveal-left));
+
 		animation:
-			var(--corex-reveal-opening) var(--corex-reveal-duration) var(--corex-reveal-easing)
-			min(var(--corex-reveal-turn) * var(--corex-reveal-stagger), var(--corex-reveal-stagger-max)) backwards;
+			var(--corex-reveal-opening) var(--corex-reveal-time) var(--corex-reveal-easing)
+			var(--corex-reveal-wait) backwards;
 	}
 
 	// The wait stops growing at the sixth block with CoreX's own values, and at

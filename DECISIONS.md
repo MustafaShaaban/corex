@@ -25470,11 +25470,13 @@ Decided in the session, under the owner's delegation of routine choices. The loo
 
 - **One attribute, `corexReveal`,** kept in the block's comment and printed as `data-corex-reveal` on the block's first tag. The inner blocks
   that take turns carry `data-corex-reveal-turn`: FR-051 names one tag, and a turn cannot be told from the page's own markup.
-- **Only the script holds a block back, and only below the window.** It uses the browser's own animations, so nothing is written on the block, and
+- **Only the script holds a block back, and only one a visitor has not reached:** below the window, or in a closed tab or answer. It uses the browser's own animations, so nothing is written on the block, and
   its own opacity, transform and hover styles are as they were. Any failure shows every block.
 - **An inner block's own reveal wins over its turn.** With "Inner blocks one after another" the block itself stands still. A Query Loop's cards
   take the turns, since they are what it shows.
-- **A rise never makes the page longer:** a block starts no lower than the room under it.
+- **A rise never makes the page longer, nor hides a block:** it starts no lower than the room under it, in the page, in a box that scrolls or in what cuts it
+  off. A block cut off later, because the page changed, is shown at the next scroll.
+- **The quality page `/reveal/` may weigh 25,484 bytes:** the sheet (2.5 KB) and the script (5.5 KB) over a page without a block that reveals.
 - **As the page opens the style sheet moves the block,** never from under 0.3, and only where the sheet can be in the page's head: a block theme.
 - **A carousel, a modal and a drawer take the setting off all they hold.** A slide and a mega menu item do not have it. Tabs, a carousel, a modal and a
   drawer may reveal, but give no turns.

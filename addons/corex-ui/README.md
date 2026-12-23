@@ -187,9 +187,15 @@ Inside a carousel, a modal or a drawer the setting is not offered, and a saved o
 
 **A block is never lost.** The page is printed with every block in its place, and only the script holds one back, when it is
 below the window as the page opens. It is shown at once when the focus or the address goes to something in it, when a visitor
-jumps past it, in print, under reduced motion, with scripts off, and when the script fails. While a block waits or moves, something
-`position: fixed` inside it stands by the block and not by the window. `position: sticky` is not changed, and at the end nothing of the
-movement is left on the block.
+jumps past it, in print, under reduced motion, with scripts off, and when the script fails. It starts no lower than there is room for
+in what cuts it off (`overflow: hidden`, a Cover) or scrolls it, so with no room under it a rise only fades. If the page changes and a
+block is cut off after all, the next scroll shows it. In a closed tab or accordion answer a block waits, and fades in when it is opened.
+
+- While a block waits or moves, something `position: fixed` inside it stands by the block and not by the window, and in a block that starts
+  at a strength of 0 it cannot be seen until the block is reached. Put a chat button or a sticky call to action outside such a block.
+  `position: sticky` is not changed, and at the end nothing of the movement is left on the block.
+- Where the page's body scrolls and not the window (`html { overflow: hidden }` with a body that has a height), a block a visitor jumped past
+  is not shown at once: it moves in when the visitor comes back to it.
 
 **The setting** is the attribute `corexReveal`, kept in the block's comment and never in its HTML, so a page stays valid with
 corex-ui off: `{"effect":"rise","inner":true,"open":true}`, with `fade` or `rise`. A site changes which blocks have it with the filter `corex_reveal_blocks`:
@@ -200,11 +206,11 @@ add_filter( 'corex_reveal_blocks', static fn ( array $blocks ): array => [ ...$b
 
 Add the filter before `init`, when blocks are registered. The page has `data-corex-reveal` on the block's first tag, with the words of
 its setting (`fade` or `rise`, then `inner`, then `open`), and `data-corex-reveal-turn` on each inner block that takes a turn, with
-how many come before it. The sheet (2.2 KB) and the script (3.9 KB) load only on a page with such a block.
+how many come before it. The sheet (2.5 KB) and the script (5.5 KB) load only on a page with such a block.
 
 | Token (`settings.custom.reveal`) | Default | What it sets |
 |---|---|---|
-| `distance` | spacing 40 (`1.5rem`) | How far down a rise starts, a CSS length. Less where the page ends sooner, so the page never gets longer |
+| `distance` | spacing 40 (`1.5rem`) | How far down a rise starts, a CSS length of 0 or more and no percentage. Less where the page, or what cuts the block off, ends sooner |
 | `opacityStart` | `0.9` | The strength a block starts at, from 0 to 1. As the page opens it is never under 0.3 |
 | `duration` | `500ms` | How long a block moves, in `ms` or `s`. `0s` turns every reveal off |
 | `easing` | `cubic-bezier(0.2, 0, 0, 1)` | Any CSS easing |
@@ -212,7 +218,7 @@ how many come before it. The sheet (2.2 KB) and the script (3.9 KB) load only on
 | `staggerMax` | `400ms` | The most an inner block waits |
 | `threshold` | `0.15` | How far a block has to be up before it moves: this share of the window's height, or this share of the block in view, whichever is first |
 
-On scroll no block takes over 4.5 seconds, its wait counted, whatever is set. A class or a block style sets one of them for a
+No block takes over 4.5 seconds, its wait counted, whatever is set: on scroll and as the page opens. A class or a block style sets one of them for a
 block, as `--corex-reveal-distance`, `--corex-reveal-opacity-start` and so on, on the block itself. A value the script cannot read is
 the default.
 
