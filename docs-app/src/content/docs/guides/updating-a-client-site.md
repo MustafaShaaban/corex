@@ -184,6 +184,8 @@ site.
 - Page addresses, abilities and settings are unchanged, so bookmarks and role grants keep working.
 - The notification bell moved to the bar at the top of each CoreX screen. What your code adds with
   `corex_admin_header_actions` now stands at the end of the heading's row.
+- Code that draws CoreX's frame takes `AdminPage` from the container. One made with `new AdminPage()` has no bell, mode
+  or unread counts.
 - A page you added with `add_submenu_page('corex-settings', ...)` appears under **More**, unless you place it with the
   [`corex_admin_screens` filter](/guides/option-pages/#where-a-page-stands-in-the-corex-menu).
 

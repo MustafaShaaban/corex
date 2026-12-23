@@ -348,6 +348,8 @@ framework	FAIL	1 drifted	0 accepted exceptions	baseline v1.2.3 <commit>
 - لم تتغير عناوين الصفحات ولا الصلاحيات ولا الإعدادات، فتبقى الإشارات المرجعية وصلاحيات الأدوار تعمل.
 - انتقل جرس الإشعارات إلى الشريط العلوي في كل شاشة من شاشات CoreX. وما يضيفه الكود لديك عبر
   `corex_admin_header_actions` صار في نهاية صف العنوان.
+- الكود الذي يرسم إطار CoreX يأخذ `AdminPage` من الحاوية (container). فالنسخة المصنوعة بـ `new AdminPage()` بلا جرس ولا وضع ولا
+  أعداد غير مقروءة.
 - الصفحة التي أضفتها بـ `add_submenu_page('corex-settings', ...)` تظهر تحت **المزيد** (More) ما لم تضعها في مكان آخر
   بمرشّح `corex_admin_screens`، وهو موصوف في
   [Custom option pages](../../../docs-app/src/content/docs/guides/option-pages.md#where-a-page-stands-in-the-corex-menu).
