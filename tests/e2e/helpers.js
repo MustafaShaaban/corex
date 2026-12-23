@@ -5,30 +5,33 @@
  */
 
 /**
- * Every CoreX admin route, as `[ slug, rail label ]`.
+ * Every CoreX admin route, as `[ slug, name ]`.
  *
  * Lifted out of `admin-command-center.spec.js` by spec 097, which needed the same list to prove no
  * route carries a contextual Help tab. Two copies would drift, and the one that drifted would be
  * whichever spec nobody was editing — so a new screen would quietly go unchecked by one of them.
  *
  * A route added to CoreX belongs here, which is what makes both matrices grow with the product.
+ *
+ * Each row: the address and the screen's one name, in the rail, the heading and the
+ * browser tab (spec 133, FR-017).
  */
 const COREX_ROUTES = [
 	[ 'corex-settings', 'Overview' ],
 	[ 'corex-addons', 'Add-ons' ],
 	[ 'corex-forms', 'Forms & Flows' ],
-	[ 'corex-submissions', 'Submissions' ],
-	[ 'corex-email-studio', 'Email Studio' ],
+	[ 'corex-submissions', 'Inbox' ],
+	[ 'corex-email-studio', 'Email' ],
 	// Spec 069: one Data entry. `corex-data` rendered the same explorer and now redirects here.
 	[ 'corex-data-models', 'Data' ],
-	[ 'corex-operations-security', 'Operations & Security' ],
-	[ 'corex-access', 'Access & Abilities' ],
-	[ 'corex-blog-pro', 'Blog Pro' ],
-	[ 'corex-insights', 'Insights' ],
+	[ 'corex-operations-security', 'Security & mode' ],
+	[ 'corex-access', 'Access' ],
+	[ 'corex-blog-pro', 'Blog' ],
+	[ 'corex-insights', 'Performance' ],
 	[ 'corex-notifications', 'Notifications' ],
-	[ 'corex-releases', 'Releases' ],
+	[ 'corex-releases', 'Updates' ],
 	[ 'corex-guides', 'Guides' ],
-	[ 'corex-setup', 'Setup Wizard' ],
+	[ 'corex-setup', 'Setup' ],
 	[ 'corex-settings-config', 'Settings' ],
 ];
 

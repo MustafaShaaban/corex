@@ -11,37 +11,39 @@ namespace Corex\Config\Notifications;
 defined('ABSPATH') || exit;
 
 use Corex\Notifications\NotificationService;
+use Throwable;
 
 /**
- * The notification bell in the CoreX admin shell header (spec 072 FR-016). A real, keyboard-operable
- * button showing the current actor's unread count — capped visually at 99+, with the true count kept
- * in the accessible label. It contributes through the `corex_admin_header_actions` filter, so it
- * appears only inside the CoreX shell (the WordPress-toolbar entry for other screens is separate).
+ * The notification bell in the top bar of every CoreX screen (spec 072 FR-016, spec 133 FR-013). A real,
+ * keyboard-operable button showing the current actor's unread count, capped visually at 99+, with the
+ * true count kept in the accessible label. {@see \Corex\Config\AdminUi\SiteFrameSignals} hands it to the
+ * frame, so it appears only inside the CoreX shell (the WordPress-toolbar entry is separate).
  *
- * This slice renders the bell and its live count; the drawer it opens is added next. The button
- * already carries the `data-corex-notification-bell` hook and dialog ARIA the drawer will bind to.
+ * The button carries the `data-corex-notification-bell` hook and the dialog ARIA its drawer binds to.
  */
 final class NotificationBell
 {
     private const VISUAL_CAP = 99;
 
+    private ?int $unread = null;
+
     public function __construct(private readonly NotificationService $notifications)
     {
     }
 
-    public function register(): void
+    /** The person's unread notifications, read once: the rail and the bell show the same number. */
+    public function unread(): int
     {
-        add_filter('corex_admin_header_actions', [$this, 'append']);
-    }
-
-    public function append(string $actions): string
-    {
-        return $actions . $this->render();
+        try {
+            return $this->unread ??= max(0, $this->notifications->unreadCountForCurrentActor());
+        } catch (Throwable) {
+            return $this->unread = 0;
+        }
     }
 
     public function render(): string
     {
-        $count = $this->notifications->unreadCountForCurrentActor();
+        $count = $this->unread();
 
         return sprintf(
             '<button type="button" class="corex-notification-bell" data-corex-notification-bell '

@@ -11,6 +11,7 @@ namespace Corex\Guides;
 defined('ABSPATH') || exit;
 
 use Corex\Admin\AdminPage;
+use Corex\Admin\Frame\ScreenList;
 use Corex\Guides\Support\SupportPanel;
 
 /**
@@ -46,8 +47,8 @@ final class GuidesScreen
     {
         $this->hook = (string) add_submenu_page(
             'corex-settings',
-            __('Corex Guides', 'corex'),
-            __('Guides', 'corex'),
+            ScreenList::titleOf('guides'),
+            ScreenList::titleOf('guides'),
             'read',
             'corex-guides',
             [$this, 'render'],
@@ -86,7 +87,7 @@ final class GuidesScreen
 
         echo $this->page->open( // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- AdminPage returns escaped markup.
             'guides',
-            __('Guides', 'corex'),
+            ScreenList::titleOf('guides'),
             __('How to do the things this site is for. Guides appear here for the features that are actually installed.', 'corex'),
         );
 

@@ -540,7 +540,7 @@ export function deleteNotice( deleted, failed ) {
 /** Why somebody who manages the inbox is not offered a permanent delete (FR-010). */
 export function cannotDeleteReason() {
 	return __(
-		'Deleting a submission for good needs a permission you do not have. An administrator can grant it under Access & Abilities, or delete it for you.',
+		'Deleting a submission for good needs a permission you do not have. An administrator can grant it on the Access screen, or delete it for you.',
 		'corex'
 	);
 }

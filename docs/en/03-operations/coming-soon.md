@@ -53,7 +53,7 @@ Three details worth knowing:
 
 ## Turning it on and off
 
-Open **CoreX → Operations & Security → Environment & Maintenance**, choose **Coming soon**, tick
+Open **CoreX → Security & mode → Environment & Maintenance**, choose **Coming soon**, tick
 the acknowledgement that visitors will see the coming-soon page, and apply. The change is recorded
 in the history with your name.
 
@@ -78,7 +78,7 @@ Exactly one mode is in force, so Coming soon and Maintenance cannot be on togeth
 
 If you can edit posts, every front-end page carries a bar: **"Coming soon is on. Visitors see the
 coming-soon page, not this site."** It has a link to **view the coming-soon page** as a visitor
-sees it, and — only if you can change the mode — a link to Operations & Security. It cannot be
+sees it, and — only if you can change the mode — a link to Security & mode. It cannot be
 dismissed. In the admin, the same message is in the toolbar.
 
 The visitor view is the coming-soon page exactly as a signed-out visitor at the home URL gets it:
@@ -89,7 +89,7 @@ argument does nothing for somebody who is a visitor already.
 
 A client's stakeholders need to see the site before launch and should not need an account for it.
 
-On **Operations & Security → Environment & Maintenance**, while the site is in Coming soon, the
+On **Security & mode → Environment & Maintenance**, while the site is in Coming soon, the
 **Preview link** card has **Create preview link**. The link is shown **once**, on the page that
 follows, in a field with a **Copy link** button beside it. Press the button: the page answers
 "Copied." and the link is on the clipboard, ready to paste into a message. Copy it then: CoreX
@@ -208,7 +208,7 @@ the mode on and again when you turn it off.
 
 ## Related
 
-- [Operations & Security](operations-and-security.md) — the screen, the other modes, and the
+- [Security & mode](operations-and-security.md) — the screen, the other modes, and the
   production readiness checks.
 - [Updating CoreX in a client site](../05-deployment/updating-a-client-site.md) — the client theme
   that owns the page is client-owned, so a framework update does not touch it.

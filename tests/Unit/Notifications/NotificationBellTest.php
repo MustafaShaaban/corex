@@ -13,6 +13,7 @@ declare(strict_types=1);
 
 use Brain\Monkey\Functions;
 use Corex\Config\Notifications\NotificationBell;
+use Corex\Notifications\NotificationService;
 use Corex\Tests\Support\RecordingNotificationService;
 
 beforeEach(function () {
@@ -54,12 +55,23 @@ it('shows no badge and a plain label when there is nothing unread', function () 
         ->and($html)->toContain('aria-label="Notifications"');
 });
 
-it('appends itself to the header-actions filter without dropping existing actions', function () {
+it('reads the count once for the rail and the bell (spec 133, FR-013)', function () {
     $service = new RecordingNotificationService();
-    $service->unreadCount = 1;
+    $service->unreadCount = 5;
+    $bell = new NotificationBell($service);
 
-    $appended = (new NotificationBell($service))->append('<span>existing</span>');
+    expect($bell->unread())->toBe(5);
 
-    expect($appended)->toStartWith('<span>existing</span>')
-        ->and($appended)->toContain('corex-notification-bell');
+    $service->unreadCount = 9;
+
+    expect($bell->render())->toContain('Notifications, 5 unread');
+});
+
+it('shows no number when the count cannot be read (spec 133, FR-013)', function () {
+    $service = Mockery::mock(NotificationService::class);
+    $service->shouldReceive('unreadCountForCurrentActor')->andThrow(new RuntimeException('no table'));
+    $bell = new NotificationBell($service);
+
+    expect($bell->unread())->toBe(0)
+        ->and($bell->render())->not->toContain('corex-notification-bell__badge');
 });

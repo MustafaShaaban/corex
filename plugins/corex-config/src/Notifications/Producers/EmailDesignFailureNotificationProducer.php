@@ -84,7 +84,7 @@ final class EmailDesignFailureNotificationProducer implements NotificationProduc
                 'notifications.email.design_failed.action',
                 add_query_arg(['page' => 'corex-email-studio'], admin_url('admin.php')),
                 CorexAbility::MANAGE_EMAIL,
-                __('Open Email Studio', 'corex'),
+                __('Open Email', 'corex'),
             ),
             isCondition: true,
         );
@@ -99,7 +99,7 @@ final class EmailDesignFailureNotificationProducer implements NotificationProduc
         if ($event->reason === EmailDesignFailedEvent::TEMPLATE_FAILED) {
             return sprintf(
                 /* translators: 1: an Email Studio template's slug. 2: why it could not be drawn. */
-                __('The Email Studio template %1$s could not be drawn, so the site\'s own email was sent in its place. %2$s', 'corex'),
+                __('The email template %1$s could not be drawn, so the site\'s own email was sent in its place. %2$s', 'corex'),
                 $event->design,
                 $event->detail,
             );

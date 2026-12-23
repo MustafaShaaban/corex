@@ -16,10 +16,33 @@ user/lock field icons, brass button, reduced-motion-aware motion; no single sign
 dark-first, with the saved CoreX appearance controlling it for logged-out users), and every CoreX admin screen uses
 the full-bleed CoreX shell scoped to CoreX screens only.
 
+## The menu and the frame
+
+Every CoreX screen is drawn inside the same frame (spec 133). A list of screens stands at its side:
+
+| Group | Screens, in order |
+|---|---|
+| (no group) | Overview |
+| Work | Inbox, Forms & Flows, Email, Data, Blog, Assistant |
+| Insights | Performance, Notifications |
+| Site | Security & mode, Updates, Setup |
+| Account | Add-ons, Access, Settings, Guides |
+| More | Pages that are not CoreX's own, such as a client's, unless [they are placed elsewhere](/guides/option-pages/#where-a-page-stands-in-the-corex-menu) |
+
+The list holds only the screens the person may open, and a group with none of them is left out. A screen with pages
+of its own, such as Settings, lists them under its entry. Inbox shows the number of unread submissions and
+Notifications the number the bell shows, up to "99+".
+
+The bar at the top holds the notification bell and, while the site's mode is not Production, a badge naming the mode.
+At 782px and below, the list is behind a menu button. "Skip to content" is the first link on each screen.
+
+On a CoreX screen, WordPress's own menu shows one **CoreX** item. On every other WordPress screen it still lists the
+CoreX screens on hover and focus, without these groups.
+
 ## Current surfaces
 
 - Native WordPress login, lost-password, reset-password, message, and error markup with additive CoreX branding.
-- `COREX FRAMEWORK` Overview with live site stat cards and onboarding/domain status cards.
+- Overview with live site stat cards and onboarding/domain status cards.
 - Add-ons as truthful cards with labelled states and enable/disable controls for installed add-ons only.
 - Data as a truthful explorer: a Sources/Models rail that drives the active source, a real 14-day records chart from
   submission timestamps, a derived field schema, search/source-filter/reset/CSV export, row selection with a
@@ -27,8 +50,8 @@ the full-bleed CoreX shell scoped to CoreX screens only.
   explicit loading/empty/filtered-empty/error states.
 - Settings as real tabs (Brand → Mail → Forms → Captcha → Insights) over state-aware sections, with a live admin
   appearance setting (System/Light/Dark), an admin-logo preview, and write-only secret indicators.
-- Setup Wizard with guided progress, kit cards, empty state, and apply success notice.
-- Readiness & Insights with performance/readiness cards, loading/error/result states, and honest environment gating.
+- Setup with guided progress, kit cards, empty state, and apply success notice.
+- Performance with performance/readiness cards, loading/error/result states, and honest environment gating.
 - Declarative CoreX option pages registered by applications.
 
 ## Truthful add-on states
@@ -85,7 +108,7 @@ A surface that asks the server for its content is in one of four states, and it 
 | `ready` | The answer, which may be the empty state. |
 | `error` | The shared error state, with **Try again** where asking again can help. |
 
-Every CoreX admin screen that asks the server for its content works this way, except the Submissions inbox,
+Every CoreX admin screen that asks the server for its content works this way, except the Inbox,
 which keeps its spinner, and the export dialog it shares with the Data screen, whose counts read "…" until they
 arrive. Both are moved together.
 
@@ -158,10 +181,10 @@ The class names are the contract, for a screen that is not React: `.corex-admin-
 `.corex-loadable__body` round what is dimmed. They are styled in the admin shell stylesheet, for anything inside
 `.corex-admin`.
 
-Insights (`plugins/corex-config/assets/insights.js`) and the setup wizard
+Performance (`plugins/corex-config/assets/insights.js`) and Setup
 (`addons/corex-kit-company/assets/setup-wizard.js`) are written this way and are the examples to copy. Three
 things the React wrapper does are done by hand there: `data-corex-state` and `aria-busy` on the screen's root;
-the placeholder's `aria-hidden`; and, in Insights, a visually hidden `role="status"` line that says a load has
+the placeholder's `aria-hidden`; and, on Performance, a visually hidden `role="status"` line that says a load has
 started once it has lasted a second, and that it ended.
 
 A bar is a share of its parent's width. Where the parent is only as wide as its text (a heading in a flex row, a
@@ -196,7 +219,7 @@ a reason of its own is left alone.
 Say the outcome where the action was taken: a failure the person cannot see is the same as a button that did
 nothing.
 
-Where one flag disables every button on a screen while any request is out (Email Studio, Forms and flows), only
+Where one flag disables every button on a screen while any request is out (Email, Forms & Flows), only
 the button that was pressed works; the others wait. The screen provides the name of the control whose request is
 out through `PendingControl`, from the same file, and each button compares it with its own:
 

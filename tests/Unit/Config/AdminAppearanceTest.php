@@ -38,6 +38,7 @@ it('pins the admin shell theme only for an explicit light/dark appearance', func
         Functions\when($fn)->returnArg(1);
     }
     Functions\when('__')->returnArg(1);
+    Functions\when('_x')->returnArg(1);
     Functions\when('esc_html__')->returnArg(1);
     Functions\when('esc_attr__')->returnArg(1);
     Functions\when('apply_filters')->alias(

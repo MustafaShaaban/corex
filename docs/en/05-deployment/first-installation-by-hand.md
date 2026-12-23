@@ -1,6 +1,6 @@
 ---
 title: The first installation, by hand
-description: Put CoreX on a host with no command line once, so that every release after it is installed from CoreX → Releases — and move a site that has been updated by unpacking zips to the screen.
+description: Put CoreX on a host with no command line once, so that every release after it is installed from CoreX → Updates — and move a site that has been updated by unpacking zips to the screen.
 audience: ops
 stability: draft
 last_verified: null
@@ -54,7 +54,7 @@ for those it does not matter.
 
 The database and PHP 8.3 with the `zip` extension: steps 2 and 3 of
 [Deploy to cPanel shared hosting](./cpanel-shared-hosting.md). The `zip` extension is not
-optional here. Without it the Releases screen cannot open a package.
+optional here. Without it the Updates screen cannot open a package.
 
 ### 3. Put the package on the host
 
@@ -63,7 +63,7 @@ that `wp-load.php`, `wp-content/` and `corex-release.json` are in the web root i
 a folder inside it. Delete the zip afterwards.
 
 Into an empty web root. Extracting adds and overwrites and removes nothing: over an older
-release it leaves that release's files beside the new one's. That is the fault the Releases
+release it leaves that release's files beside the new one's. That is the fault the Updates
 screen exists to end, and this is the last time the site is exposed to it.
 
 Leave `corex-release.json` where it is. Until the site's first installation from the admin it
@@ -79,11 +79,11 @@ the cPanel guide has it. Then decide this, now, while the file is open:
 // Nobody signed in to the admin installs or edits plugins and themes.
 define( 'DISALLOW_FILE_MODS', true );
 
-// A release may still be installed from CoreX → Releases.
+// A release may still be installed from CoreX → Updates.
 define( 'COREX_ALLOW_RELEASE_INSTALL', true );
 ```
 
-With the first line and without the second, the Releases screen reads packages and refuses to
+With the first line and without the second, the Updates screen reads packages and refuses to
 install them. With neither, it installs, and so do WordPress's own installers.
 [Releases from the admin](./releases-from-the-admin.md#a-site-that-sets-disallow_file_mods) says
 what the second line gives and to whom.
@@ -101,9 +101,9 @@ CoreX's tables: nothing has to be typed anywhere for that.
 
 Save **Settings → Permalinks** once, so WordPress writes its `.htaccess`.
 
-### 7. Read the Releases screen
+### 7. Read the Updates screen
 
-Open **CoreX → Releases** and read two sentences under **Running now**.
+Open **CoreX → Updates** and read two sentences under **Running now**.
 
 | It says | It means |
 |---|---|
@@ -123,13 +123,14 @@ screen like this. It does not have to be cleaned first.
 
 ### 1. Take the release that has the screen, the old way, one last time
 
-The Releases screen installs from the release after CoreX 0.44.0 on. A site on 0.44.0 or
+The Updates screen (called Releases up to and including v0.48.1) installs from the release
+after CoreX 0.44.0 on. A site on 0.44.0 or
 earlier gets that release the way it got the others, once more, whatever clean-up that takes
 on the host. After it, the file manager is not needed for a release again.
 
 ### 2. Add the line, if the site sets `DISALLOW_FILE_MODS`
 
-In `wp-config.php`, as in step 4 above. Open **CoreX → Releases** and read the two sentences of
+In `wp-config.php`, as in step 4 above. Open **CoreX → Updates** and read the two sentences of
 step 7. A site unpacked from a package built by CoreX 0.44.0 or later has a `corex-release.json`
 in its web root that names its client and the folders the release owns, which is all the screen
 needs.

@@ -255,7 +255,7 @@ wp corex mode set maintenance --acknowledge
 wp corex mode set production --phrase=PRODUCTION --user=<login>
 ```
 
-The same change the Operations & Security screen makes, by the same rules: both go through
+The same change the Security & mode screen makes, by the same rules: both go through
 `Corex\Config\Operations\ModeChangeService`. The command is not a way round a confirmation.
 
 | The mode | Needs | Without it |

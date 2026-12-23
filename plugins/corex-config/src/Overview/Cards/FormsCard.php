@@ -72,7 +72,7 @@ final class FormsCard implements OverviewCard
 
         if (! $this->guard->authorized(CorexAbility::MANAGE_SUBMISSIONS)) {
             return $this->card(
-                '<p class="corex-overview__muted">' . esc_html__('Submission numbers are shown to people who may open the Submissions inbox.', 'corex') . '</p>',
+                '<p class="corex-overview__muted">' . esc_html__('Submission numbers are shown to people who may open the Inbox.', 'corex') . '</p>',
                 'admin.php?page=corex-forms',
                 __('Open Forms & Flows', 'corex'),
                 $pill,

@@ -4,13 +4,13 @@ description: The six modes of a CoreX site, what each does to visitors, forms, e
 ---
 
 A CoreX site is in one mode at a time. The mode decides who sees the site, whether forms accept anything, where email
-goes and whether search engines are kept out. Change it in **CoreX → Operations & Security → Environment & Maintenance**.
+goes and whether search engines are kept out. Change it in **CoreX → Security & mode → Environment & Maintenance**.
 
 ## What each mode does
 
 | Mode | Visitors get | Forms | Email | Search engines |
 |---|---|---|---|---|
-| **Development** | The site | Accepted | Kept in Email Studio, nothing is sent | Kept out |
+| **Development** | The site | Accepted | Kept on the Email screen, nothing is sent | Kept out |
 | **Staging** | The site | Accepted | Kept, unless live delivery is on with a provider | Kept out |
 | **Production** | The site | Accepted | Sent | Follow **Settings → Reading** |
 | **Coming soon** | [The launch page](/guides/coming-soon/), with a 200 | Accepted | Sent | See only the launch page |

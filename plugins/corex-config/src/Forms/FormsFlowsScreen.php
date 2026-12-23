@@ -12,6 +12,7 @@ defined('ABSPATH') || exit;
 
 use Corex\Access\CorexAbility;
 use Corex\Admin\AdminPage;
+use Corex\Admin\Frame\ScreenList;
 use Corex\Config\AdminUi\ScreenAsset;
 use Corex\Container\ContainerInterface;
 use Corex\Forms\Catalog\FormCatalog;
@@ -47,8 +48,8 @@ final class FormsFlowsScreen
     {
         $this->hook = (string) add_submenu_page(
             'corex-settings',
-            __('CoreX Forms & Flows', 'corex'),
-            __('Forms & Flows', 'corex'),
+            ScreenList::titleOf('forms'),
+            ScreenList::titleOf('forms'),
             CorexAbility::MANAGE_FORMS,
             'corex-forms',
             [$this, 'render'],
@@ -110,7 +111,7 @@ final class FormsFlowsScreen
 
         echo $this->page->open(
             'forms',
-            __('CoreX Forms & Flows', 'corex'),
+            ScreenList::titleOf('forms'),
             __('Create, publish, preview, route, and test versioned visitor flows.', 'corex'),
         );
         if (! $this->formsActive()) {

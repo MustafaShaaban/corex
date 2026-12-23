@@ -17,6 +17,7 @@ use Corex\Admin\AdminPage;
 
 beforeEach(function () {
     Functions\when('__')->returnArg();
+    Functions\when('_x')->returnArg();
     Functions\when('esc_attr')->returnArg();
     Functions\when('esc_attr__')->returnArg();
     Functions\when('esc_html')->returnArg();
@@ -35,7 +36,7 @@ it('draws the chip, the sentence and the request for a screen whose ability can 
     expect($html)->toContain('corex-admin__chip--readonly')
         ->and($html)->toContain('data-corex-readonly="corex-readonly-note"')
         ->and($html)->toContain('id="corex-readonly-note"')
-        ->and($html)->toContain('Changes need “Manage settings”, which site administrators hold and an owner can give in Access & Abilities.')
+        ->and($html)->toContain('Changes need “Manage settings”, which site administrators hold and an owner can give on the Access screen.')
         ->and($html)->toContain('name="corex_access_request_nonce"');
 });
 

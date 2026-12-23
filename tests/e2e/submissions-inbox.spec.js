@@ -17,7 +17,7 @@ test.beforeEach( async ( { page } ) => {
 	expect( seeded.marked.envelope.ok ).toBe( true );
 	await page.goto( '/wp-admin/admin.php?page=corex-submissions' );
 	await expect(
-		page.getByRole( 'heading', { name: 'Submission Inbox' } )
+		page.getByRole( 'heading', { name: 'Inbox', level: 2 } )
 	).toBeVisible();
 	await expect( page.locator( '.corex-inbox' ) ).toHaveAttribute(
 		'data-status',
@@ -163,7 +163,7 @@ test( 'opens pre-filtered when Forms & Flows links to one form’s submissions',
 		'/wp-admin/admin.php?page=corex-submissions&corex_form=slug:contact'
 	);
 	await expect(
-		page.getByRole( 'heading', { name: 'Submission Inbox' } )
+		page.getByRole( 'heading', { name: 'Inbox', level: 2 } )
 	).toBeVisible();
 	await expect( page.locator( '.corex-inbox' ) ).toHaveAttribute(
 		'data-status',
@@ -1529,7 +1529,7 @@ test( 'says how long the trash keeps a submission, and takes the number of days 
 		await days.fill( '45' );
 		await page.getByRole( 'button', { name: 'Save policy' } ).click();
 		await expect(
-			page.getByRole( 'heading', { name: 'Submission Inbox' } )
+			page.getByRole( 'heading', { name: 'Inbox', level: 2 } )
 		).toBeVisible();
 		await expect( days ).toHaveValue( '45' );
 

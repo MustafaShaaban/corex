@@ -14,6 +14,9 @@ use Corex\Access\AbilityNames;
 use Corex\Access\AccessRequestSurfaceState;
 use Corex\Access\RequestableAbilities;
 use Corex\Access\ScreenAbilities;
+use Corex\Admin\Frame\Rail;
+use Corex\Admin\Frame\ScreenList;
+use Corex\Admin\Frame\TopBar;
 use Corex\Support\Facades\AdminDate;
 
 /**
@@ -42,10 +45,16 @@ final class AdminPage
     public function __construct(
         private readonly ?AccessRequestSurfaceState $requestState = null,
         private readonly ?RequestableAbilities $requestable = null,
+        private readonly Rail $rail = new Rail(),
+        private readonly TopBar $bar = new TopBar(),
     ) {
     }
 
     /**
+     * @param string                                            $eyebrow  what stands above the heading: the name of
+     *                                                                  the group the screen is in, unless this
+     *                                                                  names something closer, as each Settings
+     *                                                                  page names Settings
      * @param list<array{label:string,url:string,current:bool}> $subnav   the pages of this screen, drawn
      *                                                                  under its entry in the rail
      *                                                                  (spec 119: the Settings pages)
@@ -60,7 +69,7 @@ final class AdminPage
         string $section,
         string $title,
         string $description = '',
-        string $crumbSuffix = '',
+        string $eyebrow = '',
         array $subnav = [],
         bool $readOnly = false,
     ): string {
@@ -68,8 +77,8 @@ final class AdminPage
             ? ''
             : '<p class="corex-admin__description">' . esc_html($description) . '</p>';
 
-        $breadcrumb = $this->breadcrumb($section)
-            . ($crumbSuffix === '' ? '' : ' / ' . $crumbSuffix);
+        $above = $eyebrow === '' ? $this->rail->groupOf($section) : $eyebrow;
+        $eyebrowHtml = $above === '' ? '' : '<p class="corex-admin__eyebrow">' . esc_html($above) . '</p>';
 
         // Appearance (System/Light/Dark) is a CoreX setting surfaced through a filter so this
         // presentation class stays decoupled from the config layer. 'system' adds no attribute
@@ -79,8 +88,8 @@ final class AdminPage
             ? ' data-corex-theme="' . esc_attr($appearance) . '"'
             : '';
 
-        // Shell header actions (e.g. the notification bell) are contributed as trusted CoreX HTML —
-        // each contributor escapes its own dynamic content, exactly like the WordPress admin bar.
+        // What an add-on or a client's site adds at the end of the heading's row. It is trusted
+        // HTML: each contributor escapes its own content, as in the WordPress admin bar.
         $actions = (string) apply_filters('corex_admin_header_actions', '');
         $actionsHtml = $actions === '' ? '' : '<div class="corex-admin__header-actions">' . $actions . '</div>';
 
@@ -97,16 +106,16 @@ final class AdminPage
         $notices = (string) apply_filters('corex_admin_notices', '');
 
         return sprintf(
-            '<div class="wrap corex-admin corex-admin--%1$s"' . $themeAttr . '><div class="corex-admin__shell">%2$s'
+            '<div class="wrap corex-admin corex-admin--%1$s"' . $themeAttr . '>%11$s<div class="corex-admin__shell">%2$s'
             . '<main class="corex-admin__main" aria-labelledby="corex-page-title">'
             . '<header class="corex-admin__header"><div class="corex-admin__heading">'
-            . '<p class="corex-admin__eyebrow">%3$s</p><h1 id="corex-page-title">%4$s%8$s</h1>%5$s'
+            . '%3$s<h1 id="corex-page-title" tabindex="-1">%4$s%8$s</h1>%5$s'
             . '</div>%6$s</header>'
             . '<div class="corex-admin__notices">%7$s<hr class="wp-header-end" /></div>%9$s'
             . '<div class="corex-admin__content"%10$s>',
             esc_attr($section),
-            $this->rail($section, $subnav),
-            esc_html($breadcrumb),
+            $this->rail->render($section, $subnav) . $this->bar->render(),
+            $eyebrowHtml,
             esc_html($title),
             $descriptionHtml,
             $actionsHtml,
@@ -114,6 +123,8 @@ final class AdminPage
             $readOnly ? ' <span class="corex-admin__chip corex-admin__chip--readonly">' . esc_html__('Read only', 'corex') . '</span>' : '',
             $readOnly ? $this->readOnlyNote($section) : '',
             $readOnly ? ' data-corex-readonly="corex-readonly-note"' : '',
+            // The frame's script moves it to the start of the page (spec 133, FR-015).
+            '<a class="corex-skip-link" href="#corex-page-title">' . esc_html__('Skip to content', 'corex') . '</a>',
         );
     }
 
@@ -151,7 +162,7 @@ final class AdminPage
             . '<p class="corex-readonly-note__text" id="corex-readonly-note">'
             . sprintf(
                 /* translators: %s: the name of the CoreX ability that makes changes, e.g. "Manage settings". */
-                esc_html__('You can read this screen but not change it. Changes need “%s”, which site administrators hold and an owner can give in Access & Abilities.', 'corex'),
+                esc_html__('You can read this screen but not change it. Changes need “%s”, which site administrators hold and an owner can give on the Access screen.', 'corex'),
                 esc_html($name),
             )
             . '</p>' . $ask . '</section>';
@@ -160,105 +171,6 @@ final class AdminPage
     public function close(): string
     {
         return '</div></main></div></div>';
-    }
-
-    /**
-     * The scoped CoreX product rail shown inside the shell (design: admin captures): a
-     * `COREX FRAMEWORK` group with the four primary destinations, each with a real SVG
-     * icon and an explicit active state. It is CoreX-owned chrome inside the framed
-     * surface — the generic wp-admin menu outside it is never restyled.
-     */
-    /**
-     * @param list<array{label:string,url:string,current:bool}> $subnav
-     */
-    private function rail(string $active, array $subnav = []): string
-    {
-        $nav = '';
-        foreach ($this->railItems($active) as [$slug, $icon, $label, $isActive]) {
-            // With pages of its own, the screen's entry is the current place (`true`) and the open
-            // page under it is the current page: one element in a page says `page`.
-            $hasPages = $isActive && $subnav !== [];
-            $current  = $hasPages ? ' aria-current="true"' : ' aria-current="page"';
-            $nav     .= sprintf(
-                '<a class="corex-admin__nav-item%1$s" href="%2$s"%3$s>'
-                . '<span class="corex-admin__nav-icon corex-admin__nav-icon--%4$s" aria-hidden="true"></span>%5$s</a>',
-                $isActive ? ' is-active' : '',
-                esc_url(admin_url('admin.php?page=' . $slug)),
-                $isActive ? $current : '',
-                esc_attr($icon),
-                esc_html($label),
-            );
-
-            if ($hasPages) {
-                $nav .= $this->subnav($label, $subnav);
-            }
-        }
-
-        return '<aside class="corex-admin__rail">'
-            . '<div class="corex-admin__brand">' . $this->mark() . '<span>Corex</span></div>'
-            . '<p class="corex-admin__rail-group">' . esc_html__('COREX FRAMEWORK', 'corex') . '</p>'
-            . '<nav class="corex-admin__nav" aria-label="' . esc_attr__('CoreX framework', 'corex') . '">'
-            . $nav . '</nav></aside>';
-    }
-
-    /**
-     * A screen's own pages, nested under its rail entry as the design draws the Settings pages.
-     *
-     * @param list<array{label:string,url:string,current:bool}> $pages
-     */
-    private function subnav(string $screen, array $pages): string
-    {
-        $items = '';
-        foreach ($pages as $page) {
-            $items .= sprintf(
-                '<li><a class="corex-admin__subnav-item%1$s" href="%2$s"%3$s>%4$s</a></li>',
-                $page['current'] ? ' is-active' : '',
-                esc_url($page['url']),
-                $page['current'] ? ' aria-current="page"' : '',
-                esc_html($page['label']),
-            );
-        }
-
-        /* translators: %s: the name of a CoreX screen, such as Settings. */
-        $name = sprintf(__('%s pages', 'corex'), $screen);
-
-        return '<ul class="corex-admin__subnav" aria-label="' . esc_attr($name) . '">' . $items . '</ul>';
-    }
-
-    /**
-     * slug => [icon mask, section key matching open()'s $active]. Every registered CoreX screen
-     * (including the Spec 063 screens) has a distinct icon and a correct active section — no generic
-     * option-page fallback for a real screen, and no dead entry point (spec 064).
-     *
-     * One map, read both ways: the rail turns a slug into an icon and an active state, and
-     * {@see pageSlugForSection()} turns a section back into the address it came from. Two maps
-     * would drift, and the direction that drifts silently is the redirect — a wrong icon is
-     * visible, a wrong destination is a dead end.
-     *
-     * @return array<string,array{0:string,1:string}>
-     */
-    private static function sectionMeta(): array
-    {
-        return [
-            'corex-settings'            => ['overview', 'overview'],
-            'corex-addons'              => ['addons', 'addons'],
-            'corex-forms'               => ['forms', 'forms'],
-            'corex-submissions'         => ['submissions', 'submissions'],
-            'corex-email-studio'        => ['mail', 'email'],
-            // Spec 069: the standalone Data screen was retired — it rendered the same explorer as
-            // this screen's Records tab — and its address redirects here.
-            'corex-data-models'         => ['data', 'data-models'],
-            'corex-operations-security' => ['security', 'operations-security'],
-            'corex-notifications'       => ['notifications', 'notifications'],
-            'corex-releases'            => ['releases', 'releases'],
-            'corex-access'              => ['access', 'access'],
-            'corex-blog-pro'            => ['blog', 'blog-pro'],
-            'corex-insights'            => ['insights', 'insights'],
-            'corex-setup'               => ['setup', 'setup'],
-            'corex-guides'              => ['guides', 'guides'],
-            'corex-assistant'           => ['assistant', 'assistant'],
-            'corex-settings-config'     => ['settings', 'settings'],
-        ];
     }
 
     /**
@@ -271,122 +183,13 @@ final class AdminPage
      */
     public static function pageSlugForSection(string $section): ?string
     {
-        foreach (self::sectionMeta() as $slug => [, $sectionKey]) {
+        foreach (ScreenList::sections() as $slug => $sectionKey) {
             if ($section === $slug || $section === $sectionKey) {
                 return $slug;
             }
         }
 
         return null;
-    }
-
-    /**
-     * The rail entries, built from the live CoreX submenu (`$submenu['corex-settings']`) so the
-     * inner rail can never disagree with the WordPress submenu — every registered CoreX page
-     * (including Insights and the gated Setup Wizard, and any declarative option page) appears,
-     * in the same order, with its matching icon. Falls back to the known core pages when no admin
-     * menu context exists (e.g. unit tests).
-     *
-     * @return list<array{0:string,1:string,2:string,3:bool}> [slug, icon, label, isActive]
-     */
-    private function railItems(string $active): array
-    {
-        $meta = self::sectionMeta();
-
-        $items = [];
-        global $submenu;
-
-        // WordPress moves the CoreX submenu under the first screen a person may open when they may
-        // not open the Overview, and notes where it went (spec 117, FR-006).
-        $parent = (string) ($GLOBALS['_wp_real_parent_file']['corex-settings'] ?? 'corex-settings');
-
-        if (isset($submenu[$parent]) && is_array($submenu[$parent])) {
-            foreach ($submenu[$parent] as $entry) {
-                $slug  = (string) ($entry[2] ?? '');
-                $label = wp_strip_all_tags((string) ($entry[0] ?? ''));
-                [$icon, $section] = $meta[$slug] ?? ['option-page', 'option-page'];
-                $items[] = [$slug, $icon, $label, $section === $active];
-            }
-
-            return $items;
-        }
-
-        $labels = [
-            'corex-settings'            => __('Overview', 'corex'),
-            'corex-addons'              => __('Add-ons', 'corex'),
-            'corex-forms'               => __('Forms & Flows', 'corex'),
-            'corex-submissions'         => __('Submissions', 'corex'),
-            'corex-email-studio'        => __('Email Studio', 'corex'),
-            'corex-data-models'         => __('Data', 'corex'),
-            'corex-operations-security' => __('Operations & Security', 'corex'),
-            'corex-notifications'       => __('Notifications', 'corex'),
-            'corex-releases'            => __('Releases', 'corex'),
-            'corex-access'              => __('Access & Abilities', 'corex'),
-            'corex-blog-pro'            => __('Blog Pro', 'corex'),
-            'corex-insights'            => __('Insights', 'corex'),
-            'corex-guides'              => __('Guides', 'corex'),
-            'corex-setup'               => __('Setup Wizard', 'corex'),
-            'corex-settings-config'     => __('Settings', 'corex'),
-        ];
-
-        // The fallback is not decoration. This is the second map keyed by the same slugs, which
-        // {@see sectionMeta()} warns about — and until spec 084 the lookup was unguarded, so adding
-        // a screen to `sectionMeta()` without also adding it here raised an undefined-index warning
-        // on every admin page that rendered the rail without a live `$submenu`. Titleising the slug
-        // is a worse label than a written one and an immeasurably better outcome than a warning.
-        foreach ($meta as $slug => [$icon, $section]) {
-            $label = $labels[$slug] ?? ucwords(str_replace('-', ' ', (string) preg_replace('/^corex-/', '', $slug)));
-            $items[] = [$slug, $icon, $label, $section === $active];
-        }
-
-        return $items;
-    }
-
-    /**
-     * The mono breadcrumb kicker shown in the topbar, e.g. "Corex / Overview".
-     */
-    private function breadcrumb(string $section): string
-    {
-        $labels = [
-            'overview' => __('Overview', 'corex'),
-            'addons' => __('Add-ons', 'corex'),
-            'data-models' => __('Data', 'corex'),
-            'forms' => __('Forms & Flows', 'corex'),
-            'submissions' => __('Submissions', 'corex'),
-            'email' => __('Email Studio', 'corex'),
-            'operations-security' => __('Operations & Security', 'corex'),
-            'notifications' => __('Notifications', 'corex'),
-            'releases' => __('Releases', 'corex'),
-            'access' => __('Access & Abilities', 'corex'),
-            'blog-pro' => __('Blog Pro', 'corex'),
-            'settings' => __('Settings', 'corex'),
-            'insights' => __('Insights', 'corex'),
-            'setup' => __('Setup Wizard', 'corex'),
-            // The Guides screen has passed 'guides' since spec 084 and this map never learned it,
-            // so the one screen somebody opens *because they are lost* introduced itself as
-            // "Corex / Framework" while its own heading said Guides. Found by spec 097 widening the
-            // browser route matrix to every CoreX route, which is exactly the kind of gap a matrix
-            // that lists twelve of fourteen screens cannot find.
-            'guides' => __('Guides', 'corex'),
-            'assistant' => __('Assistant', 'corex'),
-            'option-page' => __('Options', 'corex'),
-        ];
-
-        return 'Corex / ' . ($labels[$section] ?? __('Framework', 'corex'));
-    }
-
-    /**
-     * The five-square CoreX mark, inline so it inherits the rail text colour and the brass
-     * core token. Kept as a tiny semantic UI glyph; the exported logo masters are real files.
-     */
-    private function mark(): string
-    {
-        return '<svg viewBox="0 0 48 48" fill="none" aria-hidden="true" focusable="false">'
-            . '<rect x="3" y="3" width="12" height="12" rx="2.5" fill="currentColor"/>'
-            . '<rect x="33" y="3" width="12" height="12" rx="2.5" fill="currentColor"/>'
-            . '<rect x="18" y="18" width="12" height="12" rx="2.5" fill="var(--corex-admin-action)"/>'
-            . '<rect x="3" y="33" width="12" height="12" rx="2.5" fill="currentColor"/>'
-            . '<rect x="33" y="33" width="12" height="12" rx="2.5" fill="currentColor"/></svg>';
     }
 
     public function state(string $tone, string $title, string $message): string
@@ -450,6 +253,8 @@ final class AdminPage
             $section,
             __('Access denied', 'corex'),
             __('This CoreX screen needs a CoreX ability you do not hold.', 'corex'),
+            // The heading does not name the screen here, so the line above it does.
+            ScreenList::nameOf((string) self::pageSlugForSection($section)) ?? '',
         ) . $this->deniedSurface($section) . $this->close();
     }
 
@@ -587,7 +392,7 @@ final class AdminPage
 
         return $this->requestForm($section, $problem)
             . '<p class="corex-denied__reason">'
-            . esc_html__('Your request is tracked in CoreX Access & Abilities so an administrator can approve or deny it.', 'corex')
+            . esc_html__('Your request is tracked on the CoreX Access screen so an administrator can approve or deny it.', 'corex')
             . '</p>';
     }
 

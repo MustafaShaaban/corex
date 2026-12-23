@@ -12,6 +12,7 @@ use Corex\Access\AbilityCheck;
 use Corex\Access\CorexAbility;
 use Corex\Access\SiteAdministration;
 use Corex\Admin\AdminPage;
+use Corex\Admin\Frame\ScreenList;
 use Corex\Config\Access\ScreenAccess;
 use Corex\Config\AdminUi\ScreenAsset;
 use Corex\Config\Overview\OverviewRenderer;
@@ -89,8 +90,8 @@ final class AdminDashboard
 
         add_submenu_page(
             'corex-settings',
-            __('CoreX Overview', 'corex'),
-            __('Overview', 'corex'),
+            ScreenList::titleOf('overview'),
+            ScreenList::titleOf('overview'),
             $this->access->menuCapability(self::OVERVIEW),
             'corex-settings',
             [$this, 'render'],
@@ -99,8 +100,8 @@ final class AdminDashboard
 
         $this->settingsHook = (string) add_submenu_page(
             'corex-settings',
-            __('CoreX Settings', 'corex'),
-            __('Settings', 'corex'),
+            ScreenList::titleOf('settings'),
+            ScreenList::titleOf('settings'),
             $this->access->menuCapability(SettingsPages::SCREEN),
             SettingsPages::SCREEN,
             [$this, 'renderSettings'],
@@ -161,7 +162,7 @@ final class AdminDashboard
 
         echo $this->page->open(
             'overview',
-            __('CoreX Overview', 'corex'),
+            ScreenList::titleOf('overview'),
             __('Framework health, onboarding progress, and the current operational state.', 'corex'),
             readOnly: $this->access->readOnly(self::OVERVIEW),
         );
@@ -184,7 +185,7 @@ final class AdminDashboard
 
         // An address for a page that does not exist, or whose add-on is not installed.
         if ($page === null || $this->states->forPage($page) === SettingsSectionState::Hidden) {
-            echo $this->page->open('settings', __('Settings', 'corex'), '', '', $this->subnav(''), readOnly: $readOnly);
+            echo $this->page->open('settings', ScreenList::titleOf('settings'), '', '', $this->subnav(''), readOnly: $readOnly);
             echo $this->page->state(
                 'info',
                 __('This page is not available', 'corex'),
@@ -195,7 +196,7 @@ final class AdminDashboard
             return;
         }
 
-        echo $this->page->open('settings', $page->title, $page->description, $page->title, $this->subnav($page->key), readOnly: $readOnly);
+        echo $this->page->open('settings', $page->title, $page->description, ScreenList::titleOf('settings'), $this->subnav($page->key), readOnly: $readOnly);
         echo $this->renderer->render(
             $page,
             // The form posts to an address with a new save id, and its save redirects back to it,

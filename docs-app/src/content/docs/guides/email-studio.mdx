@@ -1,10 +1,10 @@
 ---
-title: Email Studio
+title: Email
 description: Create, version, route, preview, capture, test, inspect, and safely resend CoreX transactional email.
 ---
 
-Email Studio turns CoreX transactional mail into an editable, versioned workflow without weakening the mail safety
-boundary. Activate **CoreX Email**, then open **CoreX → Email Studio**.
+The Email screen (Email Studio) turns CoreX transactional mail into an editable, versioned workflow without weakening the mail safety
+boundary. Activate **CoreX Email**, then open **CoreX → Email**.
 
 ## Safe delivery modes
 
@@ -65,7 +65,7 @@ Each record is deleted for good 180 days after its email, by the clean-up that r
 content goes sooner, after 30 days. The mail log, which keeps a line with the recipient and subject of each email sent
 outside Email Studio, is cleaned the same way after 180 days. Neither period is a setting.
 
-All Email Studio REST reads require the CoreX ability "Manage Email Studio" (`corex_manage_email`), which every site
+All Email Studio REST reads require the CoreX ability "Manage email" (`corex_manage_email`), which every site
 administrator holds. Writes require both that ability and a valid WordPress REST nonce. Choosing the delivery
 provider, turning live delivery on or off (Settings → Mail) and the **Capture only CoreX mail** switch stay with site
 administration. The ability lists the captured emails and sends test mail from the site's address; a captured
@@ -74,7 +74,7 @@ routes, and attempts are stored as non-public WordPress records and are not expo
 
 ## Sending and transport
 
-The Email Studio screen shows a **Sending & transport** panel explaining the boundary between CoreX and your mail
+The Email screen shows a **Sending & transport** panel explaining the boundary between CoreX and your mail
 transport:
 
 - CoreX **composes** each message — From name, From address, Reply-To, and body — and hands it to WordPress via

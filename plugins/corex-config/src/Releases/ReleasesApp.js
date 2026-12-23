@@ -150,7 +150,7 @@ function Running( { installed, blockers } ) {
 			) }
 			<p className="corex-releases__line corex-releases__line--quiet">
 				{ __(
-					'Releases replaces the site’s code. It does not back the site up: a backup plugin or the host’s backups are what restore a broken site.',
+					'Installing a release replaces the site’s code. It does not back the site up: a backup plugin or the host’s backups are what restore a broken site.',
 					'corex'
 				) }
 			</p>

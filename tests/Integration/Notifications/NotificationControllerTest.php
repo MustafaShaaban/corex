@@ -227,7 +227,7 @@ it('withholds an action the actor may not use, and does not file it under needs-
             'notifications.submission.new.action',
             admin_url('admin.php?page=corex-submissions'),
             'corex_an_ability_nobody_holds',
-            'Open the Submission Inbox',
+            'Open the Inbox',
         ),
     );
     $this->repo->upsertByDedupKey($note);
@@ -257,7 +257,7 @@ it('offers the action, with its label, to an actor who does hold the ability', f
             'notifications.submission.new.action',
             admin_url('admin.php?page=corex-submissions'),
             CONTROLLER_TEST_ABILITY,
-            'Open the Submission Inbox',
+            'Open the Inbox',
         ),
     );
     $this->repo->upsertByDedupKey($note);
@@ -266,7 +266,7 @@ it('offers the action, with its label, to an actor who does hold the ability', f
 
     // The label the author wrote, all the way through storage to the wire — this is the trip that
     // used to lose it, leaving the client with a translation key it had no way to resolve.
-    expect($item['action']['label'])->toBe('Open the Submission Inbox')
+    expect($item['action']['label'])->toBe('Open the Inbox')
         ->and($item['action']['url'])->toContain('page=corex-submissions')
         ->and($item['user_state']['needs_action'])->toBeTrue();
 });

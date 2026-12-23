@@ -140,7 +140,7 @@ final readonly class EmailStage implements SubmissionStage
 
         return $failed === null
             ? SubmissionStageResult::success($this->key(), $next, match (true) {
-                $context->isTest => __('The emails were held for the test and not sent. They are in the Email Studio log.', 'corex'),
+                $context->isTest => __('The emails were held for the test and not sent. They are in the log on the Email screen.', 'corex'),
                 $headline === null && $notSetUp !== null => __('Not sent: this site is not set up to send email yet.', 'corex'),
                 default => __('Flow email bindings completed.', 'corex'),
             })

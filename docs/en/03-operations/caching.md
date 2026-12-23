@@ -10,7 +10,7 @@ install anything.
 
 ## The seven layers
 
-`CoreX → Operations & Security → Cache & Performance` lists every layer, what it does, whether it is
+`CoreX → Security & mode → Cache & Performance` lists every layer, what it does, whether it is
 active, and whether CoreX can do anything about it.
 
 | Layer | What it is | Can CoreX clear it? |

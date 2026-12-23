@@ -12,6 +12,7 @@ defined('ABSPATH') || exit;
 
 use Corex\Access\CorexAbility;
 use Corex\Admin\AdminPage;
+use Corex\Admin\Frame\ScreenList;
 use Corex\Config\AdminUi\ScreenAsset;
 use Corex\Config\Forms\FlowFilterOptions;
 use Corex\Config\Retention\RetentionController;
@@ -47,8 +48,8 @@ final class SubmissionsInboxScreen
     {
         $this->hook = (string) add_submenu_page(
             'corex-settings',
-            __('CoreX Submissions', 'corex'),
-            __('Submissions', 'corex'),
+            ScreenList::titleOf('submissions'),
+            ScreenList::titleOf('submissions'),
             $this->capability(),
             'corex-submissions',
             [$this, 'render'],
@@ -137,7 +138,7 @@ final class SubmissionsInboxScreen
 
         echo $this->page->open(
             'submissions',
-            __('CoreX Submissions', 'corex'),
+            ScreenList::titleOf('submissions'),
             __('Search, assign, reply, export, and retain every accessible real or marked-test flow response.', 'corex'),
         );
         echo '<div id="corex-submissions-app" aria-live="polite"></div>';

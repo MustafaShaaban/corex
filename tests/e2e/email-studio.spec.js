@@ -9,7 +9,7 @@ const { collectConsoleErrors } = require( './helpers' );
 test.beforeEach( async ( { page } ) => {
 	await page.goto( '/wp-admin/admin.php?page=corex-email-studio' );
 	await expect(
-		page.getByRole( 'heading', { name: 'CoreX Email Studio' } )
+		page.getByRole( 'heading', { name: 'Email', level: 1 } )
 	).toBeVisible();
 	await expect(
 		page.locator( '.corex-email-app > .corex-loadable' )
@@ -100,7 +100,7 @@ test( 'switches light dark and RTL tokens without losing logical layout', async 
 		.locator( 'html' )
 		.evaluate( ( root ) => root.setAttribute( 'dir', 'rtl' ) );
 	await expect(
-		page.getByRole( 'navigation', { name: 'Email Studio sections' } )
+		page.getByRole( 'navigation', { name: 'Email sections' } )
 	).toHaveCSS( 'direction', 'rtl' );
 } );
 

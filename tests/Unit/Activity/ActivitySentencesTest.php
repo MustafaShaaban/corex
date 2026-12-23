@@ -22,6 +22,7 @@ use Corex\Tests\Support\AdminUrlStubs;
 
 beforeEach(function () {
     Functions\when('__')->returnArg();
+    Functions\when('_x')->returnArg();
     Functions\when('_n')->alias(static fn (string $single, string $plural, int $number): string => $number === 1 ? $single : $plural);
     Functions\when('number_format_i18n')->alias(static fn ($number): string => (string) $number);
     AdminUrlStubs::install();
@@ -117,7 +118,7 @@ it('calls a person who no longer exists a deleted user', function () {
 it('says something changed in the area for a kind with no sentence, never its key', function () {
     $said = sentences()->of(activityEvent('submission.something_new', ['area' => ActivityEvent::AREA_EMAIL]));
 
-    expect($said['text'])->toBe('Something changed in Email Studio')
+    expect($said['text'])->toBe('Something changed in Email')
         ->and($said['text'])->not->toContain('.');
 });
 

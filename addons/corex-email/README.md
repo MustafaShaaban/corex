@@ -28,12 +28,12 @@ transport.
 | `mail.live_delivery` | `corex_mail_live_delivery` | `MAIL_LIVE_DELIVERY` |
 
 An empty sender falls back to the site identity. The three `mail.reply.*` values are read by a reply from the
-Submissions inbox only, and each falls back to its general counterpart. For deliberate Production delivery through the built-in driver,
+Inbox only, and each falls back to its general counterpart. For deliberate Production delivery through the built-in driver,
 open **CoreX → Settings → Mail**, select `wp-mail`, verify the site's WordPress transport, then enable live delivery.
 
 ## Functional Email Studio
 
-CoreX → Email Studio provides:
+CoreX → Email provides:
 
 - template identities with immutable numbered drafts and explicit activation, and six templates CoreX ships
   (active on a new site, drafts on an upgraded one, each resettable to its shipped version);
@@ -133,7 +133,7 @@ with the hook's first argument.
 
 ## Security and extension boundaries
 
-- Email Studio REST reads require `manage_options`; mutations also require a valid WordPress REST nonce.
+- Email Studio REST reads require the ability "Manage email" (`corex_manage_email`); mutations also require a valid WordPress REST nonce.
 - Private Studio assets use the non-public `corex_email_asset` post type.
 - Preview iframes have no script permission: the email is the server's document, shown in a sandbox.
 - The driver interface is the extension point for provider APIs.

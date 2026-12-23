@@ -11,6 +11,7 @@ namespace Corex\Config\Notifications;
 defined('ABSPATH') || exit;
 
 use Corex\Access\CorexAbility;
+use Corex\Admin\Frame\ScreenList;
 use Corex\Config\Operations\OperationsMode;
 use Corex\Config\Operations\OperationsModeStore;
 use Corex\Notifications\NotificationQuery;
@@ -217,6 +218,6 @@ final class OptionalDashboardWidgets
         }
 
         echo '<p><a href="' . esc_url(admin_url('admin.php?page=corex-operations-security')) . '">'
-            . esc_html__('Operations & Security', 'corex') . '</a></p>';
+            . esc_html(ScreenList::titleOf('operations-security')) . '</a></p>';
     }
 }

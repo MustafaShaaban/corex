@@ -40,7 +40,7 @@ const NOW = Date.parse( '2026-07-27T12:00:00.000Z' );
 function serverAction( overrides = {} ) {
 	return {
 		label_key: 'notifications.submission.new.action',
-		label: 'Open the Submission Inbox',
+		label: 'Open the Inbox',
 		url: 'https://acme.test/wp-admin/admin.php?page=corex-submissions&corex_form=7',
 		ability: 'corex_manage_submissions',
 		...overrides,
@@ -299,9 +299,7 @@ describe( 'NotificationItem', () => {
 			expect( link.getAttribute( 'href' ) ).toContain(
 				'page=corex-submissions'
 			);
-			expect( link.textContent.trim() ).toBe(
-				'Open the Submission Inbox'
-			);
+			expect( link.textContent.trim() ).toBe( 'Open the Inbox' );
 		} );
 
 		it( 'falls back to "Open" only when the action carries no label', () => {

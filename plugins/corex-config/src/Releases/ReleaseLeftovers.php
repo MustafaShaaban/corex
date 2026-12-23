@@ -90,7 +90,7 @@ final class ReleaseLeftovers
             if (ReleaseProgress::standing($this->store) !== null) {
                 throw new ReleaseRefused(
                     ReleaseInstallation::IN_PROGRESS,
-                    __('An installation is in progress on this site, so nothing it holds is left over. Open Releases again to see where it stands.', 'corex'),
+                    __('An installation is in progress on this site, so nothing it holds is left over. Open Updates again to see where it stands.', 'corex'),
                 );
             }
 

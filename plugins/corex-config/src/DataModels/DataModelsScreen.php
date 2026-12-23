@@ -10,6 +10,7 @@ namespace Corex\Config\DataModels;
 
 use Corex\Access\CorexAbility;
 use Corex\Admin\AdminPage;
+use Corex\Admin\Frame\ScreenList;
 use Corex\Config\AdminUi\ScreenAsset;
 use Corex\Config\Data\DataSourceService;
 use Corex\Config\Forms\FlowFilterOptions;
@@ -57,8 +58,8 @@ final class DataModelsScreen
         // real gate is render(), and each tab is gated on the ability it needs.
         $this->hook = (string) add_submenu_page(
             'corex-settings',
-            __('CoreX Data', 'corex'),
-            __('Data', 'corex'),
+            ScreenList::titleOf('data-models'),
+            ScreenList::titleOf('data-models'),
             $this->menuCapability(),
             'corex-data-models',
             [$this, 'render'],
@@ -86,7 +87,7 @@ final class DataModelsScreen
 
         echo $this->page->open(
             'data-models',
-            __('CoreX Data', 'corex'),
+            ScreenList::titleOf('data-models'),
             __('Browse records and inspect schemas, then run capability-backed import, export, and migration workflows.', 'corex'),
         ) . '<div id="corex-data-models-app"></div>' . $this->page->close();
     }

@@ -31,7 +31,7 @@ test( 'renders launch checklist login policy lockouts recovery and activity with
 		);
 
 		await expect(
-			page.getByRole( 'heading', { name: 'CoreX Operations & Security' } )
+			page.getByRole( 'heading', { name: 'Security & mode', level: 1 } )
 		).toBeVisible();
 		await expect(
 			page.getByTestId( 'corex-security-center' )
@@ -100,7 +100,7 @@ test.describe( 'the Access REST workflow', () => {
 		const errors = collectConsoleErrors( page );
 		await page.goto( '/wp-admin/admin.php?page=corex-access&tab=matrix' );
 		await expect(
-			page.getByRole( 'heading', { name: 'CoreX Access & Abilities' } )
+			page.getByRole( 'heading', { name: 'Access', level: 1 } )
 		).toBeVisible();
 		await expect( page.locator( '#corex-access-app' ) ).toBeVisible();
 

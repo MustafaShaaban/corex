@@ -45,6 +45,10 @@ the editor's words in «», so the reviewer keeps them matching the strings they
 slice 3, UI review)`: the product panel's side card (its eyebrow "Guide", title, line and link) and its pattern's
 description, which now names a guide.
 
+**Added 2026-12-23 (spec 133 slice 2).** `# Drafted 2026-12-23 (spec 133 slice 2)`: the new names of the screens and of
+four abilities, the frame's words (the groups, the counts, the mode, the phone menu), and every sentence that names a
+screen. The names are the approved map's; "More" is المزيد, which the map does not give.
+
 **Added 2026-12-22 (spec 124 slice 10).** `# Drafted 2026-12-22 (spec 124 slice 10)`: the Login Protection tab, the
 Lockouts panel and the Overview's words for login protection, about 110 strings. Recovery is الاسترداد. Off is معطّل,
 as on every other CoreX screen (the drawing had متوقف).
@@ -819,13 +823,13 @@ the drawing's: Analytics is الإحصاءات (the drawing had التحليلا
 - Import, migrate, and configure CoreX data models.
 - Export personal data
 - Take personal data out of the site in an exported file.
-- Manage Email Studio
+- Manage email
 - Configure, test, and inspect CoreX email.
-- Manage Blog Pro
+- Manage the blog
 - Configure editorial and analytics workflows.
-- Manage operations and security
+- Manage security and mode
 - Configure operating modes, security, and recovery.
-- Install releases
+- Install updates
 - Install a release of the site from the admin, and go back to the one before.
 - Run dangerous actions
 - Confirm production-impacting and destructive operations.

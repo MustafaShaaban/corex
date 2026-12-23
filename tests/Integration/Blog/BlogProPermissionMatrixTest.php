@@ -5,7 +5,7 @@
  * and comment moderation needs comment moderation rights (spec 112, User Story 5, FR-024 to
  * FR-028, SC-006).
  *
- * Since spec 117 Blog Pro opens for the holders of "Manage Blog Pro": every account here but the
+ * Since spec 117 Blog Pro opens for the holders of "Manage the blog": every account here but the
  * subscriber is given it, so what WordPress lets each role do with a post or comment is what is
  * measured.
  *
@@ -20,7 +20,7 @@ declare(strict_types=1);
 
 const BLOG_MATRIX_REACHED = 'corex_test_blog_handler_reached';
 
-/** @return int The new account's id, given "Manage Blog Pro" unless it is to be refused it. */
+/** @return int The new account's id, given "Manage the blog" unless it is to be refused it. */
 function blogMatrixUser(string $role, bool $blogPro = true): int
 {
     $id = wp_insert_user([
@@ -165,7 +165,7 @@ it('edits a comment only for people who may edit that comment', function () {
         ->and($edits($this->authorsOwnHeld))->toBe([false, true, true, true]);
 });
 
-it('opens to the holders of "Manage Blog Pro", and to nobody else', function () {
+it('opens to the holders of "Manage the blog", and to nobody else', function () {
     $subscriber = blogMatrixUser('subscriber');
     $this->users['subscriber'] = $subscriber;
     $this->users['plain editor'] = blogMatrixUser('editor', false);

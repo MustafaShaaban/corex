@@ -8,7 +8,7 @@ last_verified: null
 
 # Releases from your machine, in one command
 
-The [Releases screen](./releases-from-the-admin.md) installs a release from the browser: you upload
+The [Updates screen](./releases-from-the-admin.md) installs a release from the browser: you upload
 the package, read what it holds, type the version and keep the page open until it is done. This page
 does the same thing with one command on your machine:
 
@@ -31,7 +31,7 @@ Examples use the neutral **Acme** placeholder, the site `https://acme.example` a
 ## What it needs
 
 - **A site already running a release that has this command's routes.** The release running on a site
-  decides who may use its routes, and releases before this one accept only the Releases screen. So the
+  decides who may use its routes, and releases before this one accept only the Updates screen. So the
   first release that carries this command is installed [from the screen](./releases-from-the-admin.md);
   the ones after it can be installed with the command.
 - **One line in the site's `wp-config.php`** that allows it (below). Without it every request of the
@@ -52,7 +52,7 @@ define( 'COREX_ALLOW_RELEASE_PUSH', true );
 ```
 
 Know what the line gives. Without it, a release is installed only by somebody signed in to the admin,
-on the Releases screen, at that moment. With it, anyone holding an Application Password of an account
+on the Updates screen, at that moment. With it, anyone holding an Application Password of an account
 that may install releases can replace the site's code from anywhere. That is why it is a line in a file
 only the server's owner can edit, and not a setting: a setting could be switched on by the same
 password it lets in. A site that does not install releases this way leaves the line out.
@@ -172,7 +172,7 @@ release it ran, and the installation is over and on record.
 ```text
 The release's folders may already be in place. Either:
   - run this command again with --resume, to go on with the installation; or
-  - put the previous release back: CoreX > Releases on the site, "Go back", or the recovery link:
+  - put the previous release back: CoreX > Updates on the site, "Go back", or the recovery link:
       https://acme.example/?corex_release_key=…&corex_release_recover=1
 ```
 
@@ -186,7 +186,7 @@ when it is needed.
 stands and stops. Run it with `--resume` to go on with it. If the key is not on this machine (the run
 that started it was on another), WordPress lets every request in again by itself about ten minutes after
 the release was put in place, and the command keeps asking for that long before it gives up. An
-installation that stands at **stuck** cannot be gone on with: use the recovery link, or the Releases
+installation that stands at **stuck** cannot be gone on with: use the recovery link, or the Updates
 screen.
 
 ## Take it away
@@ -194,7 +194,7 @@ screen.
 - **Revoke the Application Password** (Users → Profile → Application Passwords). The command is turned
   away at once.
 - **Remove the line** from `wp-config.php`. Every request of the command is refused with `push_off`, and
-  the Releases screen goes on working as before.
+  the Updates screen goes on working as before.
 
 ## For a client site in a fork
 

@@ -11,6 +11,7 @@ namespace Corex\Config\Overview\Cards;
 defined('ABSPATH') || exit;
 
 use Corex\Access\CorexAbility;
+use Corex\Admin\Frame\ScreenList;
 use Corex\Config\Operations\OperationsModeStore;
 use Corex\Config\Operations\ProductionReadinessSnapshotFactory;
 use Corex\Config\Overview\OverviewCard;
@@ -82,6 +83,6 @@ final class ReadinessCard implements OverviewCard
         }
 
         return '<a class="corex-overview__link" href="' . esc_url(admin_url('admin.php?page=corex-setup')) . '">'
-            . esc_html__('Setup Wizard', 'corex') . ' &rarr;</a>';
+            . esc_html(ScreenList::titleOf('setup')) . ' &rarr;</a>';
     }
 }

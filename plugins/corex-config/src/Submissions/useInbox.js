@@ -9,11 +9,37 @@ import {
 	trashNotice,
 } from './inbox.js';
 import { replyOutcome } from './detail/replyState.js';
+import { isOnRail, showOnRail } from '../admin/railCount.js';
 
 function message( result ) {
 	return (
 		result.envelope.message || __( 'The Inbox request failed.', 'corex' )
 	);
+}
+
+const INBOX = 'corex-submissions';
+
+// The answer of an earlier request must not replace the answer of a later one.
+let latestUnread = 0;
+
+/**
+ * Asks how many submissions are still unread and shows it beside Inbox in the menu (spec 133,
+ * FR-013). A total that cannot be read leaves the number as it was.
+ *
+ * @param {Object} config The screen's configuration.
+ */
+async function refreshUnread( config ) {
+	if ( ! isOnRail( INBOX ) ) {
+		return;
+	}
+	const request = ++latestUnread;
+	const { envelope } = await window.Corex.api.get(
+		buildInboxUrl( config.restUrl, { unread: true, perPage: 1 } ),
+		{ nonce: config.nonce }
+	);
+	if ( request === latestUnread && envelope.ok ) {
+		showOnRail( INBOX, Number( envelope.data.total ) || 0 );
+	}
 }
 
 export function useInbox( config, filters ) {
@@ -34,12 +60,17 @@ export function useInbox( config, filters ) {
 				return false;
 			}
 			dispatch( { type: 'loaded', page: result.envelope.data } );
+			if ( ! asked ) {
+				// After what the caller asks next, which is the open submission: a server that
+				// answers one request at a time shows the person their own change first.
+				setTimeout( () => refreshUnread( config ) );
+			}
 			if ( success ) {
 				dispatch( { type: 'message', message: success, undo } );
 			}
 			return true;
 		},
-		[ config.nonce, config.restUrl, filters ]
+		[ config, filters ]
 	);
 
 	useEffect( () => {

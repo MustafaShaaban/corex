@@ -58,9 +58,9 @@ final class SpecialistScreenGuides
                 __('CoreX abilities are separate from WordPress roles, so you can grant one without changing what somebody can do to your posts.', 'corex'),
                 [
                     new GuideStep(
-                        __('In the CoreX menu, choose Access & Abilities, then the Role matrix tab.', 'corex'),
+                        __('In the CoreX menu, choose Access, then the Role matrix tab.', 'corex'),
                         __('A grid of every CoreX ability against every role on the site.', 'corex'),
-                        screenshot: new GuideScreenshot('access', __('Access and Abilities, showing the role matrix.', 'corex')),
+                        screenshot: new GuideScreenshot('access', __('The Access screen, showing the role matrix.', 'corex')),
                     ),
                     new GuideStep(
                         __('Find the ability by what it lets somebody do, not by its name.', 'corex'),
@@ -107,7 +107,7 @@ final class SpecialistScreenGuides
 
     private static function operations(): Guide
     {
-        return Guide::for('corex-operations', __('Operations and security', 'corex'))
+        return Guide::for('corex-operations', __('Security and mode', 'corex'))
             ->withSummary(__('Switching the site between development and live, keeping logins safe, and clearing caches.', 'corex'))
             ->inSection('operations')
             ->onScreen('admin.php?page=corex-operations-security')
@@ -121,7 +121,7 @@ final class SpecialistScreenGuides
                     new GuideStep(
                         __('Open the Environment & Maintenance tab.', 'corex'),
                         __('The current mode is shown with the evidence behind it, not just a label.', 'corex'),
-                        screenshot: new GuideScreenshot('operations-security', __('Operations and Security, showing the operating mode.', 'corex')),
+                        screenshot: new GuideScreenshot('operations-security', __('The Security & mode screen, showing the operating mode.', 'corex')),
                     ),
                     new GuideStep(
                         __('Choose the mode you want and read what it says before confirming.', 'corex'),
@@ -229,7 +229,7 @@ final class SpecialistScreenGuides
                     ),
                     new GuideStep(
                         __('Choose the columns, and confirm what they hold.', 'corex'),
-                        __('A column that holds personal data is offered only if you are allowed to export personal data, a right an administrator gives on Access & Abilities. When you include one, the dialog names the kind of personal data and waits for you to confirm.', 'corex'),
+                        __('A column that holds personal data is offered only if you are allowed to export personal data, a right an administrator gives on the Access screen. When you include one, the dialog names the kind of personal data and waits for you to confirm.', 'corex'),
                     ),
                     new GuideStep(
                         __('Wait for the notification, then download it.', 'corex'),
@@ -260,7 +260,7 @@ final class SpecialistScreenGuides
                     ),
                     new GuideStep(
                         __('Follow the title or the button to go where it is about.', 'corex'),
-                        __('A new submission opens the inbox filtered to that form; a failed job opens Operations. A notification with no link is one you cannot act on from here.', 'corex'),
+                        __('A new submission opens the Inbox filtered to that form; a failed job opens Security & mode. A notification with no link is one you cannot act on from here.', 'corex'),
                     ),
                 ],
             ))
@@ -301,9 +301,9 @@ final class SpecialistScreenGuides
                 '',
                 [
                     new GuideStep(
-                        __('Open Blog Pro and choose the post you are working on.', 'corex'),
+                        __('Open Blog and choose the post you are working on.', 'corex'),
                         __('The choice is in the address, so you can send somebody a link to the exact post.', 'corex'),
-                        screenshot: new GuideScreenshot('blog-pro', __('Blog Pro, showing the editorial workspace.', 'corex')),
+                        screenshot: new GuideScreenshot('blog-pro', __('The Blog screen, showing the editorial workspace.', 'corex')),
                     ),
                     new GuideStep(
                         __('Move it to the next stage, leaving a note.', 'corex'),
@@ -350,9 +350,9 @@ final class SpecialistScreenGuides
                 __('Nothing runs on its own — these cost time and an external call, so you ask for them.', 'corex'),
                 [
                     new GuideStep(
-                        __('Open Insights and choose Run check on the card you want.', 'corex'),
+                        __('Open Performance and choose Run check on the card you want.', 'corex'),
                         __('The result replaces the card, with what was measured and when.', 'corex'),
-                        screenshot: new GuideScreenshot('insights', __('The Insights screen with its two check cards.', 'corex')),
+                        screenshot: new GuideScreenshot('insights', __('The Performance screen with its two check cards.', 'corex')),
                     ),
                     new GuideStep(
                         __('If a check says it could not run, read why.', 'corex'),
@@ -367,7 +367,7 @@ final class SpecialistScreenGuides
                 [
                     new GuideStep(
                         __('Work down the readiness results before going live.', 'corex'),
-                        __('Each names the thing to change and where. The same checks feed the Setup Wizard launch checklist, so clearing them here clears them there.', 'corex'),
+                        __('Each names the thing to change and where. The same checks feed the launch checklist on the Setup screen, so clearing them here clears them there.', 'corex'),
                     ),
                 ],
             ));

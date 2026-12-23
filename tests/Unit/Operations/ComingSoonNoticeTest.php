@@ -89,7 +89,7 @@ it('gives a user who cannot change the mode the visitor view and no link to a sc
         ->and($links)->toHaveCount(1)
         ->and($links[0]['href'])->toBe('https://example.test/?corex_visitor_view=1')
         ->and($html)->not->toContain('wp-admin')
-        ->and($html)->not->toContain('Operations');
+        ->and($html)->not->toContain('Security & mode');
 });
 
 it('is absent for anybody who is not served the real site', function (ComingSoonRequest $request) {
@@ -124,7 +124,7 @@ it('is a named landmark whose links each say where they go', function () {
         ->and($links[0]['text'])->not->toBe($links[1]['text'])
         // Not "click here": the name alone has to say where the link goes (WCAG 2.4.4).
         ->and($links[0]['text'])->toContain('coming-soon page')
-        ->and($links[1]['text'])->toContain('Operations');
+        ->and($links[1]['text'])->toContain('Security & mode');
 });
 
 it('carries the class the CoreX tokens are defined on, and none of its own colours', function () {

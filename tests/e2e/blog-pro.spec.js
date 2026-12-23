@@ -18,7 +18,7 @@ test.describe( 'Blog Pro admin workspace', () => {
 	test.beforeEach( async ( { page } ) => {
 		await page.goto( '/wp-admin/admin.php?page=corex-blog-pro' );
 		await expect(
-			page.getByRole( 'heading', { name: 'CoreX Blog Pro' } )
+			page.getByRole( 'heading', { name: 'Blog', level: 1 } )
 		).toBeVisible();
 	} );
 

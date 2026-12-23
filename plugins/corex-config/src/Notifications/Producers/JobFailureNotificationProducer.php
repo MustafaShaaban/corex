@@ -96,7 +96,7 @@ final class JobFailureNotificationProducer implements NotificationProducer
                 // Deliberately not the raw error summary: it is an unsanitised message from
                 // whatever failed and has been seen to carry connection strings and credentials.
                 // The reason belongs on the Operations screen, behind the ability that guards it.
-                'body'  => __('Open Operations to see what happened and retry it.', 'corex'),
+                'body'  => __('Open Security & mode to see what happened and retry it.', 'corex'),
             ],
             dedupKey: 'job.failed:' . $event->jobId,
             recipient: NotificationRecipient::forAbility(CorexAbility::MANAGE_OPERATIONS),
@@ -111,7 +111,7 @@ final class JobFailureNotificationProducer implements NotificationProducer
                 'notifications.job.failed.action',
                 add_query_arg(['page' => 'corex-operations-security'], admin_url('admin.php')),
                 CorexAbility::MANAGE_OPERATIONS,
-                __('Open Operations & Security', 'corex'),
+                __('Open Security & mode', 'corex'),
             ),
         );
     }

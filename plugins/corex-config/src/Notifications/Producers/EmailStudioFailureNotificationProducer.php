@@ -73,7 +73,7 @@ final class EmailStudioFailureNotificationProducer implements NotificationProduc
                 ),
                 'body'  => sprintf(
                     /* translators: %s: a short, secret-free reason. */
-                    __('The provider said: %s. Check the connection in Email Studio.', 'corex'),
+                    __('The provider said: %s. Check the connection on the Email screen.', 'corex'),
                     $event->safeReason,
                 ),
             ],
@@ -88,7 +88,7 @@ final class EmailStudioFailureNotificationProducer implements NotificationProduc
                 'notifications.email.delivery_failed.action',
                 add_query_arg(['page' => 'corex-email-studio'], admin_url('admin.php')),
                 CorexAbility::MANAGE_EMAIL,
-                __('Open Email Studio', 'corex'),
+                __('Open Email', 'corex'),
             ),
             // Nothing was tried, so nothing failed again: the site is still not set up to send.
             isCondition: $event->provider === MailResult::PROVIDER_NOT_SET_UP,

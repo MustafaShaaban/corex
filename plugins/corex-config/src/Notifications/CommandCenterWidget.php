@@ -11,6 +11,7 @@ namespace Corex\Config\Notifications;
 defined('ABSPATH') || exit;
 
 use Corex\Access\CorexAbility;
+use Corex\Admin\Frame\ScreenList;
 use Corex\Config\Operations\OperationsMode;
 use Corex\Config\Operations\OperationsModeStore;
 use Corex\Config\Operations\ProductionReadinessSnapshotFactory;
@@ -71,7 +72,7 @@ final class CommandCenterWidget
                 esc_html((string) $state['label']),
                 esc_html((string) $state['detail']),
                 admin_url('admin.php?page=corex-operations-security'),
-                esc_html__('Operations & Security', 'corex'),
+                esc_html(ScreenList::titleOf('operations-security')),
             )
             . $this->row(
                 esc_html__('Attention', 'corex'),

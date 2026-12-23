@@ -43,7 +43,7 @@ final class WpEmailStudioStore implements EmailStudioStore, EmailAttemptRemoval,
     public function registerPostType(): void
     {
         register_post_type(self::POST_TYPE, [
-            'label'           => __('Email Studio assets', 'corex'),
+            'label'           => __('Email assets', 'corex'),
             'public'          => false,
             'show_ui'         => false,
             'supports'        => ['title'],
@@ -316,14 +316,14 @@ final class WpEmailStudioStore implements EmailStudioStore, EmailAttemptRemoval,
     {
         if (preg_match('/^[a-z][a-z0-9_]*$/', $value) !== 1) {
             /* translators: %s: Email Studio field name. */
-            throw new \InvalidArgumentException(sprintf(__('Email Studio %s is invalid.', 'corex'), $label));
+            throw new \InvalidArgumentException(sprintf(__('The email %s is invalid.', 'corex'), $label));
         }
     }
 
     private function assertSlug(string $slug): void
     {
         if ($slug === '' || strlen($slug) > 191 || preg_match('/^[a-z0-9][a-z0-9_.-]*$/i', $slug) !== 1) {
-            throw new \InvalidArgumentException(__('Email Studio slug is invalid.', 'corex'));
+            throw new \InvalidArgumentException(__('The email slug is invalid.', 'corex'));
         }
     }
 }
