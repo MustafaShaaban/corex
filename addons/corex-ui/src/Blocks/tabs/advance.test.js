@@ -77,6 +77,7 @@ const point = ( type, element = root() ) =>
 	element.dispatchEvent( new window.Event( type ) );
 
 beforeEach( () => {
+	document.documentElement.getAnimations = () => [];
 	wide = true;
 	reduced = false;
 	hidden = false;

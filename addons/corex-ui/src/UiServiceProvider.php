@@ -16,6 +16,7 @@ use Corex\Blocks\QueryLoopStyles;
 use Corex\Container\ContainerInterface;
 use Corex\Foundation\ServiceProvider;
 use Corex\Support\Config\ConfigInterface;
+use Corex\Theme\NavigationBreakpoint;
 use Corex\Theme\ThemeWidth;
 use Corex\Theme\ThemeWidthSheet;
 use Corex\Ui\Blocks\AccordionGroups;
@@ -36,6 +37,7 @@ use Corex\Ui\Blocks\RevealAssets;
 use Corex\Ui\Blocks\RevealBlocks;
 use Corex\Ui\Blocks\TabFragments;
 use Corex\Ui\Blocks\TabsViewScript;
+use Corex\Ui\Blocks\TabsWaiting;
 use Corex\Ui\Blocks\TemplatePartMegaMenuPanels;
 use Corex\Ui\Blocks\WpPostsProvider;
 use Corex\Ui\Patterns\ActionLinks;
@@ -60,6 +62,15 @@ final class UiServiceProvider extends ServiceProvider
         // One record per request of the tab fragments printed, so each panel's id is unique (spec 136, FR-033).
         $this->container->singleton(TabFragments::class);
         $this->container->singleton(TabsViewScript::class);
+        $this->container->singleton(
+            TabsWaiting::class,
+            static fn (ContainerInterface $c): TabsWaiting => new TabsWaiting(
+                $c->make(NavigationBreakpoint::class),
+                $c->make(ThemeWidthSheet::class),
+                dirname(__DIR__) . '/build/blocks/tabs',
+                plugins_url('build/blocks/tabs', dirname(__DIR__) . '/corex-ui.php'),
+            ),
+        );
 
         // It knows the galleries being drawn that are a carousel's slides (spec 149, FR-011).
         $this->container->singleton(CarouselSources::class);
@@ -155,6 +166,9 @@ final class UiServiceProvider extends ServiceProvider
 
         // Tabs saved in the old shape load no script, as before (spec 136, FR-039).
         $this->container->make(TabsViewScript::class)->register();
+
+        // Until that script arrives, tabs take the room they will have once it has run (spec 136, FR-034a).
+        $this->container->make(TabsWaiting::class)->register();
 
         // A carousel's slides may be the records of a Query Loop or the images of a Gallery (spec 149, FR-010).
         $this->container->make(CarouselSources::class)->register();

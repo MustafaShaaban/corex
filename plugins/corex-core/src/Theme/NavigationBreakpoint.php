@@ -31,8 +31,12 @@ final class NavigationBreakpoint
     {
     }
 
-    public function width(mixed $token): string
+    /**
+     * The width of the first token that is one: a block with a breakpoint of its own gives its token first,
+     * then the menu's (spec 136, FR-034a).
+     */
+    public function width(mixed ...$tokens): string
     {
-        return $this->width->px($token, self::DEFAULT, self::FLOOR);
+        return $this->width->firstPx($tokens, self::DEFAULT, self::FLOOR);
     }
 }

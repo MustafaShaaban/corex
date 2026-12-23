@@ -39,6 +39,7 @@ const THREE = [
 ];
 
 let listeners;
+let movements;
 let wide;
 let query;
 
@@ -97,6 +98,8 @@ const press = ( element, key ) =>
 
 beforeEach( () => {
 	listeners = [];
+	movements = [];
+	document.documentElement.getAnimations = () => movements;
 	window.matchMedia = jest.fn( ( media ) => {
 		query = media;
 
@@ -116,6 +119,21 @@ beforeEach( () => {
 afterEach( () => {
 	document.body.innerHTML = '';
 	document.documentElement.removeAttribute( 'style' );
+} );
+
+test( 'FR-034a: once the tabs are drawn the page waits no longer, and an animation of the site on its root goes on', () => {
+	const drawn = [];
+	const movement = ( animationName ) => ( {
+		animationName,
+		cancel: jest.fn( () => drawn.push( tabsOf( roots()[ 1 ] ).length ) ),
+	} );
+	const [ wait, own ] = [ movement( 'corex-wait' ), movement( 'site-fade' ) ];
+	movements = [ wait, own ];
+	load( tabsHtml( THREE ) + tabsHtml( [ [ 'One', 'one' ] ] ) );
+
+	expect( drawn ).toEqual( [ 1 ] );
+	expect( wait.cancel ).toHaveBeenCalledTimes( 1 );
+	expect( own.cancel ).not.toHaveBeenCalled();
 } );
 
 describe( 'criterion 2: a tab list, each tab with its state, each panel named by its tab', () => {

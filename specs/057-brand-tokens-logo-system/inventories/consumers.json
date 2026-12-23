@@ -19,7 +19,7 @@
     "docs-app/ (recorded in docs-and-brand.json)",
     "tests/ (recorded as fixtures)"
   ],
-  "count": 1699,
+  "count": 1719,
   "consumers": [
     {
       "path": "addons/corex-assistant/assets/assistant-admin.css",
@@ -6048,6 +6048,206 @@
       "owner": "ui-addon",
       "surface": "front-end",
       "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "spacing.40"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 157: border-block-end: $line solid var(--corex-band-ring, var(--wp--preset--color--accent));",
+      "property": "--corex-band-ring",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/assets/section-bands.css"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 179: max-inline-size: min(75%, var(--corex-tabs-phone-label-max, var(--wp--custom--tabs--phone-label-max, 75%)));",
+      "property": "--corex-tabs-phone-label-max",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/tabs/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 31: $hairline: var(--wp--custom--border--width--thin, 1px); // corex-token-allow: fallback only",
+      "property": "--wp--custom--border--width--thin",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "border.width.thin"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 134: min-block-size: var(--wp--custom--control--height, 3rem); // corex-token-allow: fallback only",
+      "property": "--wp--custom--control--height",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "control.height"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 107: overflow-clip-margin: var(--wp--custom--focus--offset, 2px); // corex-token-allow: fallback only",
+      "property": "--wp--custom--focus--offset",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "focus.offset"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 196: border-radius: var(--wp--custom--radius--md);",
+      "property": "--wp--custom--radius--md",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "radius.md"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 179: max-inline-size: min(75%, var(--corex-tabs-phone-label-max, var(--wp--custom--tabs--phone-label-max, 75%)));",
+      "property": "--wp--custom--tabs--phone-label-max",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "tabs.phoneLabelMax"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 157: border-block-end: $line solid var(--corex-band-ring, var(--wp--preset--color--accent));",
+      "property": "--wp--preset--color--accent",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "color.accent"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 152: box-shadow: 0 calc(-1 * #{$hairline}) 0 var(--wp--preset--color--surface-strong, var(--wp--preset--color--border));",
+      "property": "--wp--preset--color--border",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "color.border"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 162: color: var(--wp--preset--color--ink-soft);",
+      "property": "--wp--preset--color--ink-soft",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "color.ink-soft"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 216: background-color: var(--wp--preset--color--surface);",
+      "property": "--wp--preset--color--surface",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "color.surface"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 152: box-shadow: 0 calc(-1 * #{$hairline}) 0 var(--wp--preset--color--surface-strong, var(--wp--preset--color--border));",
+      "property": "--wp--preset--color--surface-strong",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "color.surface-strong"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 171: font-family: var(--wp--preset--font-family--arabic);",
+      "property": "--wp--preset--font-family--arabic",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "font-family.arabic"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 138: font-family: var(--wp--preset--font-family--heading);",
+      "property": "--wp--preset--font-family--heading",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "font-family.heading"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 139: font-size: var(--wp--preset--font-size--base);",
+      "property": "--wp--preset--font-size--base",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "font-size.base"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 211: font-size: var(--wp--preset--font-size--sm);",
+      "property": "--wp--preset--font-size--sm",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "font-size.sm"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 197: box-shadow: var(--wp--preset--shadow--sm);",
+      "property": "--wp--preset--shadow--sm",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "shadow.sm"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 188, 205: margin-block-start: var(--wp--preset--spacing--20); | padding-inline-end: calc(var(--wp--preset--spacing--30) + var(--wp--preset--spacing--20) + 1.25em); // corex-token-allow: the chevron's size",
+      "property": "--wp--preset--spacing--20",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "spacing.20"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 118, 204, 205, 210, 210: row-gap: var(--wp--preset--spacing--30); | padding: var(--wp--preset--spacing--30); | padding-inline-end: calc(var(--wp--preset--spacing--30) + var(--wp--preset--spacing--20) + 1.25em); // corex-token-allow: the chevron's size",
+      "property": "--wp--preset--spacing--30",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "spacing.30"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/tabs/waiting.scss",
+      "selector_or_context": "lines 151: padding: var(--wp--preset--spacing--40) 0 0;",
+      "property": "--wp--preset--spacing--40",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
       "resolution": "valid",
       "target_definition": "spacing.40"
     },

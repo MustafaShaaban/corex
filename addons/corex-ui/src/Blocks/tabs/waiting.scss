@@ -1,0 +1,218 @@
+/**
+ * Tabs that hold blocks, until their script has run (spec 136, FR-034a; gap
+ * G-077).
+ *
+ * The page prints every tab as its title, then its panel. This gives them the
+ * room the script will leave them: the row of tabs with the one panel that
+ * opens, or on a phone the accordion's rows with that panel, so nothing on the
+ * page moves when the script arrives. `TabsWaiting` loads it on a page, never
+ * in the editor.
+ *
+ * The page waits, not each block: one animation on the page's root moves
+ * nothing, and says `--corex-wait: on` for five seconds. Every other rule here
+ * asks for it, so when it is over all of them are gone at once, and with a
+ * script that never comes the page is what it is with scripts off. The tabs'
+ * script ends it as soon as they are drawn. Nothing starts it again, and tabs
+ * put on the page later do not wait. The wait is the animation's delay, which a
+ * theme's reduced-motion reset of durations leaves alone; where a site holds
+ * every animation still, the line of script `TabsWaiting` prints ends it. With
+ * scripts off, on paper, and in a browser that does not know what
+ * this uses, none of it applies.
+ *
+ * No rule may make a block's size not depend on what it holds (`contain`,
+ * `container-type`): in a place that takes its width from the tabs, they would
+ * be lost.
+ *
+ * The one width here is the CoreX theme's: `TabsWaiting` writes the theme's own
+ * in its place.
+ */
+@use "../shared/own-ground" as own;
+
+$hairline: var(--wp--custom--border--width--thin, 1px); // corex-token-allow: fallback only
+$line: calc(2 * #{$hairline});
+
+// Tabs the script has not reached. It gives them `is-tabs` or `is-accordion`.
+$tabs: ".corex-tabs:not(.is-tabs, .is-accordion)";
+$section: ".corex-tabs__section";
+
+// The tab the script will open: the one the address names (`TabsWaiting` has it
+// marked), else the first set to open with the page, else the first.
+$named: "[data-corex-tabs-named]";
+$opens: "[data-corex-tabs-open]";
+$chosen: ":is(#{$named}, #{$tabs}:not(:has(> #{$named})) > #{$opens}:not(#{$opens} ~ *), #{$tabs}:not(:has(> :is(#{$named}, #{$opens}))) > :first-child)";
+
+// Further than any row of tabs is long, as a part of the block's width.
+$far: 9999%;
+
+@keyframes corex-wait {
+
+	0% {
+		--corex-wait: on;
+	}
+
+	// Said, so that a site that keeps the end of every animation keeps no wait.
+	to {
+		--corex-wait: off;
+	}
+}
+
+// Firefox (155) keeps a style query's rules after the animation that turned
+// them on is over, so a panel would stay hidden: nothing waits there.
+@supports not (-moz-appearance: none) {
+
+	@media screen and (scripting: enabled) {
+
+		// A site's own animation of the page's root wins, and then nothing waits.
+		:where(:root) {
+			animation: 1ms 5s backwards corex-wait; // corex-token-allow: nothing moves, it only waits
+		}
+	}
+}
+
+@container style(--corex-wait: on) {
+
+	#{$tabs} > #{$section}:not(#{$chosen}) > .corex-tabs__panel {
+		display: none;
+	}
+
+	// What the panel holds sits flush with it, as it will.
+	#{$tabs} > #{$section} > .corex-tabs__panel {
+		border-radius: 0;
+		background-color: transparent;
+		box-shadow: none;
+
+		> :first-child {
+			margin-block-start: 0;
+		}
+
+		> :last-child {
+			margin-block-end: 0;
+		}
+	}
+
+	// The row of tabs, then the panel, are two lines of one wrapping block. The
+	// first title stands far before the line, so all of them count as fitting in
+	// it, and each is brought back by as much. The panel's far margin keeps it
+	// off that line. A share of the block's width counts for nothing where the
+	// block takes its width from what it holds, so there it cannot vanish.
+	#{$tabs} {
+		--corex-wait-as: row;
+	}
+
+	#{$tabs}:has(> #{$section}) {
+		display: flex !important;
+		flex-flow: row wrap !important;
+		gap: 0 #{own.$space-40};
+		overflow: clip;
+		overflow-clip-margin: var(--wp--custom--focus--offset, 2px); // corex-token-allow: fallback only
+	}
+
+	// The accordion's rows.
+	@media (width < 782px) { // corex-token-allow: a media condition cannot read a token
+
+		#{$tabs}:not([data-corex-tabs-phone]) {
+			--corex-wait-as: rows;
+		}
+
+		#{$tabs}:not([data-corex-tabs-phone]):has(> #{$section}) {
+			row-gap: var(--wp--preset--spacing--30);
+			overflow: visible;
+		}
+	}
+}
+
+@container style(--corex-wait-as: row) {
+
+	#{$tabs} > #{$section} {
+		display: contents;
+
+		> .corex-tabs__title {
+			position: relative;
+			inset-inline-start: $far;
+			flex: none;
+			box-sizing: border-box;
+			min-block-size: var(--wp--custom--control--height, 3rem); // corex-token-allow: fallback only
+			margin: 0;
+			padding-block-end: $line;
+			align-content: center;
+			font-family: var(--wp--preset--font-family--heading);
+			font-size: var(--wp--preset--font-size--base);
+			line-height: normal;
+			text-align: center;
+		}
+
+		&:first-child > .corex-tabs__title {
+			margin-inline-start: -$far;
+		}
+
+		> .corex-tabs__panel {
+			flex: none;
+			margin-inline-end: $far;
+			padding: var(--wp--preset--spacing--40) 0 0;
+			box-shadow: 0 calc(-1 * #{$hairline}) 0 var(--wp--preset--color--surface-strong, var(--wp--preset--color--border));
+		}
+
+		&#{$chosen} > .corex-tabs__title {
+			padding-block-end: 0;
+			border-block-end: $line solid var(--corex-band-ring, var(--wp--preset--color--accent));
+		}
+	}
+
+	#{$tabs}:not(.has-text-color) > #{$section}:not(#{$chosen}) > .corex-tabs__title {
+		color: var(--wp--preset--color--ink-soft);
+	}
+
+	.has-text-color > #{$chosen} > .corex-tabs__title {
+		border-color: currentcolor !important;
+	}
+
+	// The heading face is Latin only: an Arabic page's tabs take the Arabic one.
+	:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) #{$section} > .corex-tabs__title {
+		font-family: var(--wp--preset--font-family--arabic);
+	}
+
+	// Tabs kept as tabs on a phone: a long label wraps. A container unit has no
+	// box to measure yet, so the default is written as a share of the block.
+	@media (width < 782px) { // corex-token-allow: a media condition cannot read a token
+
+		#{$section} > .corex-tabs__title {
+			max-inline-size: min(75%, var(--corex-tabs-phone-label-max, var(--wp--custom--tabs--phone-label-max, 75%)));
+			overflow-wrap: anywhere;
+		}
+	}
+
+	// The Pause button stands higher than the tabs, by the room under it.
+	@media (width >= 782px) and (prefers-reduced-motion: no-preference) { // corex-token-allow: a media condition cannot read a token
+
+		#{$tabs}[data-corex-tabs-advance]:has(> #{$section} + #{$section}) > #{$section} > .corex-tabs__title {
+			margin-block-start: var(--wp--preset--spacing--20);
+		}
+	}
+}
+
+@container style(--corex-wait-as: rows) {
+
+	#{$tabs} > #{$section} {
+		border-radius: var(--wp--custom--radius--md);
+		box-shadow: var(--wp--preset--shadow--sm);
+
+		// The room of the chevron is kept, and not the chevron: a press does nothing
+		// yet.
+		> .corex-tabs__title {
+			min-block-size: 1.25em; // corex-token-allow: the chevron's size
+			margin: 0;
+			padding: var(--wp--preset--spacing--30);
+			padding-inline-end: calc(var(--wp--preset--spacing--30) + var(--wp--preset--spacing--20) + 1.25em); // corex-token-allow: the chevron's size
+			font-weight: inherit;
+		}
+
+		> .corex-tabs__panel {
+			padding: 0 var(--wp--preset--spacing--30) var(--wp--preset--spacing--30);
+			font-size: var(--wp--preset--font-size--sm);
+		}
+	}
+
+	#{$tabs}:not(.has-text-color) > #{$section} {
+		background-color: var(--wp--preset--color--surface);
+	}
+}

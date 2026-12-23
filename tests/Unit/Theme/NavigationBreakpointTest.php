@@ -23,6 +23,8 @@ it('takes a whole or a decimal number of px as it is (FR-004)', function (string
     'a decimal' => ['1023.5px', '1023.5px'],
     'the default written with a decimal' => ['782.0px', '782px'],
     'the floor itself' => ['600px', '600px'],
+    'a space before, which a browser does not keep' => [' 1024px', '1024px'],
+    'a line after' => ["1024px\n", '1024px'],
 ]);
 
 it('reads a width below WordPress\'s 600px as 600px (FR-004)', function (string $token) {
@@ -43,8 +45,6 @@ it('falls back to the default for anything that is not a number of px (FR-004)',
     'negative' => ['-800px'],
     'a word' => ['wide'],
     'empty' => [''],
-    'a space before' => [' 1024px'],
-    'a line after' => ["1024px\n"],
     'CSS after it' => ['1024px) { body { display: none } } @media (width >= 1px'],
     'a custom property' => ['var(--wp--custom--nav--breakpoint)'],
     'a leading dot' => ['.5px'],
@@ -52,4 +52,15 @@ it('falls back to the default for anything that is not a number of px (FR-004)',
     'a number, not a string' => [1024],
     'null' => [null],
     'a number too large to be finite' => [str_repeat('9', 400) . 'px'],
+]);
+
+it('takes the first token that is a width, as tabs read their own before the menu\'s (spec 136, FR-034a)', function (array $tokens, string $width) {
+    expect((new NavigationBreakpoint(new ThemeWidth()))->width(...$tokens))->toBe($width);
+})->with([
+    'the first' => [['640px', '1024px'], '640px'],
+    'the first at the default' => [['782px', '1024px'], '782px'],
+    'the first below the floor' => [['320px', '1024px'], '600px'],
+    'the second, the first not set' => [[['custom' => []], '1024px'], '1024px'],
+    'the second, the first not a width' => [['64em', '900px'], '900px'],
+    'neither' => [['wide', null], '782px'],
 ]);
