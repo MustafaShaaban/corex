@@ -921,7 +921,7 @@
       "target_definition": "color.error",
       "resolution": "alias-required",
       "path": "plugins/corex-blocks/src/blocks/newsletter-signup/style.scss",
-      "context": "lines 69: color: var(--wp--preset--color--danger);"
+      "context": "lines 76: color: var(--wp--preset--color--danger);"
     },
     {
       "legacy_property": "--corex-admin-border",

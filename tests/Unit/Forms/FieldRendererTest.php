@@ -49,6 +49,13 @@ it('FR-001 (spec 138): marks what is typed left to right in every language, and 
     'a long text'    => ['textarea', false],
 ]);
 
+it('FR-001 (spec 138): keeps the direction a site set on a field itself, printed once', function (string $type) {
+    $html = renderField('answer', ['type' => $type, 'attrs' => ['dir' => 'auto']]);
+
+    expect(substr_count($html, ' dir='))->toBe(1)
+        ->and($html)->toContain(' dir="auto"');
+})->with(['email', 'phone', 'url']);
+
 it('renders a textarea and a select with options', function () {
     expect(renderField('note', ['type' => 'textarea']))->toContain('<textarea');
 

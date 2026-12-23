@@ -50,19 +50,21 @@ function Host( { draft } ) {
 }
 
 /**
- * Opens the tab on a form with one field, "Company".
+ * Opens the tab on a form with two fields, "Company" and "Phone".
  *
- * @param {string[]} [saved] The rules the field was saved with; none leaves the field unnamed.
+ * @param {string[]} [saved] The rules "Company" was saved with; none leaves the field unnamed.
+ * @param {Object}   [other] The rest of the saved validation.
  */
-function open( saved ) {
+function open( saved, other = {} ) {
 	const draft = {
 		flow: { id: 7 },
 		version: { version_number: 1, checksum: 'abc' },
 		configuration: {
 			schema: [
 				{ uuid: 'u1', key: 'company', label: 'Company', type: 'text' },
+				{ uuid: 'u2', key: 'phone', label: 'Phone', type: 'phone' },
 			],
-			validation: saved ? { company: saved } : {},
+			validation: saved ? { ...other, company: saved } : other,
 		},
 	};
 	act( () => root.render( <Host draft={ draft } /> ) );
@@ -70,6 +72,15 @@ function open( saved ) {
 
 const field = () => container.querySelector( '#corex-validation-u1' );
 const rules = () => state.draft.configuration.validation.company;
+
+/** What is said of the field beyond the help every field has. */
+const hint = () =>
+	field()
+		.getAttribute( 'aria-describedby' )
+		.split( ' ' )
+		.slice( 1 )
+		.map( ( id ) => document.getElementById( id ).textContent )
+		.join( ' ' );
 
 function enter( value ) {
 	act( () => {
@@ -170,6 +181,51 @@ describe( 'the rules of a field (FR-002)', () => {
 
 		expect( field().value ).toBe( 'required\nmax: 80' );
 		expect( isDirty( state ) ).toBe( false );
+	} );
+
+	it( "leaves another field's rules as they are", () => {
+		open( [ 'required' ], { phone: [ 'required', 'phone:national' ] } );
+		type( '\nemail' );
+
+		expect( state.draft.configuration.validation ).toEqual( {
+			company: [ 'required', 'email' ],
+			phone: [ 'required', 'phone:national' ],
+		} );
+	} );
+
+	it.each( [
+		[ 'max:80, email', 'email' ],
+		[ 'phone:national,  required_if:type,company', 'required_if' ],
+		[ 'max:80, 90, email, required', 'email' ],
+		[ 'required_if:type, email', 'email' ],
+	] )( 'says that "%s" is read as one rule', ( line, rule ) => {
+		open();
+		type( `required\n${ line }` );
+
+		expect( hint() ).toBe(
+			`“${ line }” is read as one rule. If “${ rule }” is a rule of its own, write it on its own line.`
+		);
+		expect( rules() ).toEqual( [ 'required', line ] );
+		expect( container.querySelector( '[role="alert"]' ) ).toBeNull();
+	} );
+
+	it.each( [
+		'required_if:type,email',
+		'required_if:type, email address',
+		'mime:image/png, image/jpeg',
+		'pattern:^a, emails$',
+		'email',
+	] )( 'says nothing of "%s"', ( line ) => {
+		open( [ line ] );
+
+		expect( hint() ).toBe( '' );
+	} );
+
+	it( 'says it of each line, as typed, markup and all', () => {
+		open( [ 'pattern:<b>, email', 'max:80, required' ] );
+
+		expect( hint() ).toContain( '“pattern:<b>, email” is read' );
+		expect( hint() ).toContain( '“max:80, required” is read' );
 	} );
 
 	it( 'says how to write rules, tied to the field, and names the known ones', () => {

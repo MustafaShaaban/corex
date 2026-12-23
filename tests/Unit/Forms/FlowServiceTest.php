@@ -102,6 +102,25 @@ it('publishes only a complete current draft and points to its immutable version'
         ->and($repository->versions($flow->id))->toHaveCount(1);
 });
 
+it('names the field and the rule when it refuses to publish a rule the site does not have', function (array $words, string $name) {
+    $complete = publishableFlowConfiguration();
+    [$service, , $flow] = flowServiceFixture(new FlowConfiguration(
+        schema: [['key' => 'work_email', 'type' => 'email'] + $words],
+        validation: ['work_email' => ['required', 'required, email']],
+        routing: $complete->routing,
+        emailRoutes: [],
+        success: $complete->success,
+        placementSnapshot: [],
+    ));
+
+    expect(fn () => $service->publish(new FlowTransition($flow->id, 1, 11, new DateTimeImmutable('2026-07-04T10:00:00+00:00'))))
+        ->toThrow(DomainException::class, 'The field "' . $name . '" uses a validation rule this site does not have: "required, email".');
+})->with([
+    'by its label'           => [['label' => 'Work email'], 'Work email'],
+    'by its key, unlabelled' => [['label' => ' '], 'work_email'],
+    'by its key, no label'   => [[], 'work_email'],
+]);
+
 it('rejects publishing an incomplete configuration without changing lifecycle state', function () {
     $invalid = new FlowConfiguration(
         schema: [],

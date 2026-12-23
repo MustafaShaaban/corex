@@ -9103,8 +9103,8 @@ msgid "Validation references an unavailable flow field."
 msgstr "يشير التحقق إلى حقل مسار غير متاح."
 
 #: plugins/corex-forms/src/Flow/FlowConfigurationValidator.php
-msgid "A flow field uses an unavailable validation rule."
-msgstr "يستخدم أحد حقول المسار قاعدة تحقق غير متاحة."
+msgid "The field \"%1$s\" uses a validation rule this site does not have: \"%2$s\"."
+msgstr "يستخدم الحقل «%1$s» قاعدة تحقق غير موجودة في هذا الموقع: «%2$s»."
 
 #: plugins/corex-forms/src/Flow/FlowConfigurationValidator.php
 msgid "A published flow requires a routing fallback."
@@ -13200,6 +13200,10 @@ msgstr "تعمل القواعد بالترتيب المعروض، وتتوقف �
 #: plugins/corex-config/src/Forms/tabs/ValidationTab.js
 msgid "Write one rule per line. A comma is part of its rule, so two rules on one line are read as one."
 msgstr "اكتب قاعدة واحدة في كل سطر. الفاصلة جزء من قاعدتها، فتُقرأ القاعدتان في سطر واحد كأنهما قاعدة واحدة."
+
+#: plugins/corex-config/src/Forms/tabs/ValidationTab.js
+msgid "“<line/>” is read as one rule. If “<rule/>” is a rule of its own, write it on its own line."
+msgstr "يُقرأ «<line/>» كقاعدة واحدة. إذا كان «<rule/>» قاعدة مستقلة، فاكتبه في سطر خاص به."
 
 #: plugins/corex-config/src/Forms/tabs/ValidationTab.js
 msgid "Rules you can use:"

@@ -69,7 +69,7 @@ final class NewsletterSignupRenderer implements BlockRenderer
             . '<label class="screen-reader-text" for="corex-newsletter-email">'
             . esc_html__('Email address', 'corex') . '</label>'
             . '<input class="corex-newsletter-signup__email" id="corex-newsletter-email" type="email"'
-            . ' name="email" required autocomplete="email"'
+            . ' name="email" required autocomplete="email" dir="ltr"'
             . ' placeholder="' . esc_attr__('you@example.com', 'corex') . '" />'
             . '<button class="corex-newsletter-signup__submit" type="submit">' . esc_html($button) . '</button>'
             . '</div>'

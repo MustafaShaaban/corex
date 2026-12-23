@@ -13,7 +13,8 @@ first-match routing and fallback, email bindings, and success behavior before pu
 immutable version; a stale browser receives a conflict instead of overwriting another administrator's work.
 
 On the **Validation** tab each field has a box for its rules: write one rule per line, in the order they run. A comma
-is part of its rule, as in `required_if:type,company`, so it never separates two rules. The tab names the rules the
+is part of its rule, as in `required_if:type,company`, so it never separates two rules. When a line may
+hold two, as `max:80, email` does, the tab says under the box that it is read as one. The tab names the rules the
 site has; [Create a form](/guides/forms/) explains them.
 
 Published flows accept the built-in field types: text, email, phone, number, textarea, select, multi-select, radio,

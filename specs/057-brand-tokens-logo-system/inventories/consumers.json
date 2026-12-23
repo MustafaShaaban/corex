@@ -5753,7 +5753,7 @@
     },
     {
       "path": "plugins/corex-blocks/src/blocks/newsletter-signup/style.scss",
-      "selector_or_context": "lines 30, 38: border: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--border); | border: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--accent);",
+      "selector_or_context": "lines 30, 45: border: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--border); | border: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--accent);",
       "property": "--wp--custom--border--width--thin",
       "owner": "blocks-plugin",
       "surface": "front-end",
@@ -5763,7 +5763,7 @@
     },
     {
       "path": "plugins/corex-blocks/src/blocks/newsletter-signup/style.scss",
-      "selector_or_context": "lines 36: color: var(--wp--custom--color--on-accent, var(--wp--preset--color--inverse));",
+      "selector_or_context": "lines 43: color: var(--wp--custom--color--on-accent, var(--wp--preset--color--inverse));",
       "property": "--wp--custom--color--on-accent",
       "owner": "blocks-plugin",
       "surface": "front-end",
@@ -5773,7 +5773,7 @@
     },
     {
       "path": "plugins/corex-blocks/src/blocks/newsletter-signup/style.scss",
-      "selector_or_context": "lines 31, 39: border-radius: var(--wp--custom--radius--md);",
+      "selector_or_context": "lines 31, 46: border-radius: var(--wp--custom--radius--md);",
       "property": "--wp--custom--radius--md",
       "owner": "blocks-plugin",
       "surface": "front-end",
@@ -5783,7 +5783,7 @@
     },
     {
       "path": "plugins/corex-blocks/src/blocks/newsletter-signup/style.scss",
-      "selector_or_context": "lines 37, 38: background: var(--wp--preset--color--accent); | border: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--accent);",
+      "selector_or_context": "lines 44, 45: background: var(--wp--preset--color--accent); | border: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--accent);",
       "property": "--wp--preset--color--accent",
       "owner": "blocks-plugin",
       "surface": "front-end",
@@ -5803,7 +5803,7 @@
     },
     {
       "path": "plugins/corex-blocks/src/blocks/newsletter-signup/style.scss",
-      "selector_or_context": "lines 69: color: var(--wp--preset--color--danger);",
+      "selector_or_context": "lines 76: color: var(--wp--preset--color--danger);",
       "property": "--wp--preset--color--danger",
       "owner": "blocks-plugin",
       "surface": "front-end",
@@ -5823,7 +5823,7 @@
     },
     {
       "path": "plugins/corex-blocks/src/blocks/newsletter-signup/style.scss",
-      "selector_or_context": "lines 48: color: var(--wp--preset--color--ink-soft);",
+      "selector_or_context": "lines 55: color: var(--wp--preset--color--ink-soft);",
       "property": "--wp--preset--color--ink-soft",
       "owner": "blocks-plugin",
       "surface": "front-end",
@@ -5833,7 +5833,7 @@
     },
     {
       "path": "plugins/corex-blocks/src/blocks/newsletter-signup/style.scss",
-      "selector_or_context": "lines 36: color: var(--wp--custom--color--on-accent, var(--wp--preset--color--inverse));",
+      "selector_or_context": "lines 43: color: var(--wp--custom--color--on-accent, var(--wp--preset--color--inverse));",
       "property": "--wp--preset--color--inverse",
       "owner": "blocks-plugin",
       "surface": "front-end",
@@ -5843,7 +5843,7 @@
     },
     {
       "path": "plugins/corex-blocks/src/blocks/newsletter-signup/style.scss",
-      "selector_or_context": "lines 65: color: var(--wp--preset--color--success);",
+      "selector_or_context": "lines 72: color: var(--wp--preset--color--success);",
       "property": "--wp--preset--color--success",
       "owner": "blocks-plugin",
       "surface": "front-end",
@@ -5863,7 +5863,7 @@
     },
     {
       "path": "plugins/corex-blocks/src/blocks/newsletter-signup/style.scss",
-      "selector_or_context": "lines 49, 62: font-size: var(--wp--preset--font-size--sm);",
+      "selector_or_context": "lines 56, 69: font-size: var(--wp--preset--font-size--sm);",
       "property": "--wp--preset--font-size--sm",
       "owner": "blocks-plugin",
       "surface": "front-end",
@@ -5873,7 +5873,7 @@
     },
     {
       "path": "plugins/corex-blocks/src/blocks/newsletter-signup/style.scss",
-      "selector_or_context": "lines 45: gap: var(--wp--preset--spacing--10);",
+      "selector_or_context": "lines 52: gap: var(--wp--preset--spacing--10);",
       "property": "--wp--preset--spacing--10",
       "owner": "blocks-plugin",
       "surface": "front-end",
@@ -5883,7 +5883,7 @@
     },
     {
       "path": "plugins/corex-blocks/src/blocks/newsletter-signup/style.scss",
-      "selector_or_context": "lines 14, 20, 27, 35, 47, 61: margin-block-end: var(--wp--preset--spacing--20); | gap: var(--wp--preset--spacing--20); | padding: var(--wp--preset--spacing--20);",
+      "selector_or_context": "lines 14, 20, 27, 42, 54, 68: margin-block-end: var(--wp--preset--spacing--20); | gap: var(--wp--preset--spacing--20); | padding: var(--wp--preset--spacing--20);",
       "property": "--wp--preset--spacing--20",
       "owner": "blocks-plugin",
       "surface": "front-end",
@@ -5893,7 +5893,7 @@
     },
     {
       "path": "plugins/corex-blocks/src/blocks/newsletter-signup/style.scss",
-      "selector_or_context": "lines 35: padding: var(--wp--preset--spacing--20) var(--wp--preset--spacing--30);",
+      "selector_or_context": "lines 42: padding: var(--wp--preset--spacing--20) var(--wp--preset--spacing--30);",
       "property": "--wp--preset--spacing--30",
       "owner": "blocks-plugin",
       "surface": "front-end",

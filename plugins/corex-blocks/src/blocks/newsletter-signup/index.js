@@ -100,6 +100,7 @@ function Edit( { attributes, setAttributes } ) {
 					<input
 						className="corex-newsletter-signup__email"
 						type="email"
+						dir="ltr"
 						aria-label={ __( 'Email address', 'corex' ) }
 						placeholder={ __( 'you@example.com', 'corex' ) }
 						readOnly

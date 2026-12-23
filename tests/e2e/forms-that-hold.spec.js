@@ -6,7 +6,8 @@
  * - FR-002: the rules of a field are typed one a line, and a rule with commas reads back whole.
  *
  * The flow is one this spec keeps and reuses; the page that shows it is made for the run and
- * removed after it. ENVIRONMENT-GATED: needs the `corex-e2e-arabic.php` fixture in mu-plugins.
+ * removed after it. ENVIRONMENT-GATED: needs the `corex-e2e-arabic.php` fixture in mu-plugins and
+ * the newsletter add-on active.
  */
 const { test, expect } = require( '@playwright/test' );
 const { collectConsoleErrors } = require( './helpers' );
@@ -138,7 +139,7 @@ test( 'FR-001: on an Arabic page an email, a phone and a web address line up wit
 			{
 				title: 'Form that holds',
 				status: 'publish',
-				content: `<!-- wp:corex/flow {"flowId":${ id }} /-->`,
+				content: `<!-- wp:corex/flow {"flowId":${ id }} /--><!-- wp:corex/newsletter-signup /-->`,
 			},
 			{ nonce: window.corexFlows.nonce }
 		);
@@ -176,6 +177,19 @@ test( 'FR-001: on an Arabic page an email, a phone and a web address line up wit
 					`${ name } at ${ width }px: ${ gap }px from the right, the name ${ line }px`
 				).toBeLessThanOrEqual( 3 );
 			}
+
+			// The newsletter signup's email, in a block and a style sheet of its own.
+			const letter = visitor.locator( '.corex-newsletter-signup__email' );
+			await letter.fill( ANSWERS.email );
+			await letter.blur();
+			await expect( letter ).toHaveCSS( 'direction', 'ltr' );
+			const padding = await letter.evaluate( ( element ) =>
+				parseFloat( window.getComputedStyle( element ).paddingRight )
+			);
+			expect(
+				( await gapAtTheRight( letter ) ) - padding,
+				`the newsletter's email at ${ width }px, past its padding`
+			).toBeLessThanOrEqual( 5 );
 		}
 	} finally {
 		await visitorContext.close();
