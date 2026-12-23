@@ -213,7 +213,7 @@ settles a conflict on one of them, and removes one the release added, which come
 
 ```bash
 git rm -rf --ignore-unmatch .claude .agents .specify CLAUDE.md AGENTS.md
-git commit -m "Leave out the assistant files"
+git commit
 ```
 
 ## When a framework defect blocks the client

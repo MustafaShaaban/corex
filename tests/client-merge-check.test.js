@@ -195,6 +195,7 @@ describe( 'the client merge check', () => {
 			);
 			write( framework, 'CLAUDE.md', PROSE );
 			write( framework, '.claude/agents/old.md', PROSE );
+			write( framework, '.claude/agents/résumé.md', PROSE );
 			write( framework, 'shared.txt', PROSE );
 			verifyStandIn( framework );
 			commit( framework, 'release' );
@@ -211,6 +212,7 @@ describe( 'the client merge check', () => {
 		it( 'keeps them deleted when the candidate changed or moved one, and names them', () => {
 			write( framework, 'CLAUDE.md', `${ PROSE }six\n` );
 			git( framework, 'mv', '.claude/agents/old.md', '.claude/new.md' );
+			write( framework, '.claude/agents/résumé.md', `${ PROSE }six\n` );
 			candidate();
 
 			const result = check();
@@ -218,7 +220,12 @@ describe( 'the client merge check', () => {
 			expect( result.merged ).toBe( true );
 			expect( result.passed ).toBe( true );
 			expect( result.conflicts ).toEqual( [] );
-			expect( result.keptDeleted ).toContain( 'CLAUDE.md' );
+			expect( result.keptDeleted ).toEqual(
+				expect.arrayContaining( [
+					'CLAUDE.md',
+					'.claude/agents/résumé.md',
+				] )
+			);
 			expect(
 				git( result.clone, 'ls-files', '.claude', 'CLAUDE.md' )
 			).toBe( '' );

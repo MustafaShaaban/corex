@@ -37,7 +37,10 @@ import {
 } from './repository-ownership.mjs';
 
 const VERIFY = 'node scripts/verify-framework.mjs';
-const IDENTITY = [
+const GIT_OPTIONS = [
+	// A name that is not ASCII is printed as it is, so it can be compared.
+	'-c',
+	'core.quotePath=false',
 	'-c',
 	'user.name=CoreX client merge check',
 	'-c',
@@ -71,7 +74,7 @@ function run( command, args, cwd ) {
 }
 
 function git( cwd, ...args ) {
-	const result = run( 'git', [ ...IDENTITY, ...args ], cwd );
+	const result = run( 'git', [ ...GIT_OPTIONS, ...args ], cwd );
 
 	if ( result.status !== 0 ) {
 		throw new Error(
@@ -243,7 +246,7 @@ export function checkClientMerge( {
 	const merge = run(
 		'git',
 		[
-			...IDENTITY,
+			...GIT_OPTIONS,
 			'merge',
 			'--no-edit',
 			'--no-ff',

@@ -409,11 +409,11 @@ git commit
 
 ```bash
 git rm -rf --ignore-unmatch .claude .agents .specify CLAUDE.md AGENTS.md
-git commit -m "Leave out the assistant files"
+git commit
 ```
 
-A file the release changed or moved stops the merge with a conflict (modify/delete or rename/delete), and the
-command settles it. A file the release added comes back with no conflict, and the command removes it. When none
+A file the release changed, or moved inside those folders, stops the merge with a conflict (modify/delete or
+rename/delete), and the command settles it. A file the release added comes back with no conflict, and the command removes it. When none
 came back, git answers that there is nothing to commit.
 
 A conflict in `corex-baseline.json` cannot happen from a release, because no release ships that
