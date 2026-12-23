@@ -17,10 +17,10 @@ const TAKEN = /^(background-(image|color)|-webkit-text-fill-color)$/;
 
 const OWN_COLOUR = '-webkit-text-fill-color:currentcolor!important;';
 
-/** The most a colour can cover and still not be seen: a number in it would look like no number. */
+/** The most a colour can cover where a gradient was seen: a number in it would look like no number. */
 const FAINT = 0.1;
 
-/** The elements that are changed now, each with what its rule says. */
+/** What is changed for each figure: its elements, each with what its rule says. A site can move them apart while it counts. */
 const changed = new Map();
 
 /** What the rules say, each once. A mark is a place in this list. */
@@ -32,14 +32,17 @@ const styleOf = ( element ) => window.getComputedStyle( element );
 
 /**
  * @param {string} colour A colour, as a computed style has it: `rgba(0, 0, 0, 0)`, `oklch(0.5 0.2 30 / 0)`.
- * @return {boolean} Whether it is not seen, or hardly.
+ * @return {number} How much it covers: 0 for a see-through one, 1 for a full one.
  */
-const isSeeThrough = ( colour ) =>
-	colour === 'transparent' ||
-	/(?:^rgba\(.*,|\/) ([\d.e-]+)\)$/.exec( colour )?.[ 1 ] <= FAINT;
+const coverageOf = ( colour ) =>
+	colour === 'transparent'
+		? 0
+		: Number(
+				/(?:^rgba\(.*,|\/) ([\d.e-]+)\)$/.exec( colour )?.[ 1 ] ?? 1
+			);
 
-const hasNoFill = ( element ) =>
-	isSeeThrough( styleOf( element ).webkitTextFillColor );
+const fillOf = ( element ) =>
+	coverageOf( styleOf( element ).webkitTextFillColor );
 
 /**
  * @param {string} list A list, as a computed style has it.
@@ -77,7 +80,7 @@ function withoutTextLayers( element ) {
 	);
 	// A background's colour is cut out as its last image is.
 	const hasColour =
-		isText( images.length - 1 ) && ! isSeeThrough( style.backgroundColor );
+		isText( images.length - 1 ) && coverageOf( style.backgroundColor ) > 0;
 
 	return (
 		( `${ kept }` === `${ images }`
@@ -101,46 +104,44 @@ function elementsOf( host ) {
 }
 
 /**
- * @param {Element} host An element that holds a value.
- * @return {?Array<Array>} The elements to change, each with what its rule says: none with no gradient. `null` for a figure that is not
- *         to count: its text has no fill and no gradient, or its gradient draws other words too, which would lose it.
+ * @param {{host: Element, text: Text}} figure A figure, with the text its number is in.
+ * @return {?Map} The elements to change, each with what its rule says: none with no gradient. `null` for a figure that is not
+ *         to count: its number has no fill and no gradient, or its gradient draws other words too, which would lose it.
  */
-function changesOf( host ) {
-	const words = host.textContent.trim();
+function changesOf( { host, text } ) {
 	const grounds = [];
-	const changes = [];
+	const changes = new Map();
 	for ( const one of elementsOf( host ) ) {
 		const background = withoutTextLayers( one );
 		if ( background ) {
-			if ( ! host.contains( one ) && one.textContent.trim() !== words ) {
+			if (
+				! host.contains( one ) &&
+				one.textContent.trim() !== host.textContent.trim()
+			) {
 				return null;
 			}
 			grounds.push( one );
 		}
 		// The ground's own fill too, for what a sheet writes in it (`::after`).
 		const isDrawn = grounds.some( ( ground ) => ground.contains( one ) );
-		const isUnseen =
-			( isDrawn || host.contains( one ) ) && hasNoFill( one );
-		if ( isUnseen && ! isDrawn ) {
+		if ( ! isDrawn && one === text.parentElement && fillOf( one ) === 0 ) {
 			return null;
 		}
-		const look = background + ( isUnseen ? OWN_COLOUR : '' );
+		const look =
+			background +
+			( isDrawn && fillOf( one ) <= FAINT ? OWN_COLOUR : '' );
 		if ( look ) {
-			changes.push( [ one, ( changed.get( one ) ?? '' ) + look ] );
+			changes.set(
+				one,
+				( changed.get( host )?.get( one ) ?? '' ) + look
+			);
 		}
 	}
 
 	return changes;
 }
 
-/**
- * @param {Array<Element>} hosts The elements that hold their values.
- * @return {Array<Element>} What is changed for them.
- */
-const changedOf = ( hosts ) =>
-	[ ...changed.keys() ].filter( ( one ) =>
-		hosts.some( ( host ) => one.contains( host ) || host.contains( one ) )
-	);
+const changedOf = ( { host } ) => [ ...( changed.get( host )?.keys() ?? [] ) ];
 
 /**
  * Ends the theme's transitions of what was changed. One that ends can start another in an element that inherits from it.
@@ -180,53 +181,58 @@ function adoptSheet() {
 }
 
 /**
- * @param {Element} host An element that holds a value.
+ * @param {Object} figure A figure.
  * @return {boolean} Whether what was changed for it is so: no gradient of its text is seen, and its text is.
  */
-export const isPlain = ( host ) =>
-	! changedOf( [ host ] ).some(
+export const isPlain = ( figure ) =>
+	! changedOf( figure ).some(
 		( one ) =>
 			withoutTextLayers( one ) ||
-			( host.contains( one ) && hasNoFill( one ) )
+			( figure.host.contains( one ) && fillOf( one ) <= FAINT )
 	);
 
 /**
  * Takes the gradients of figures away, with no transition. Every figure is read before one is changed.
  *
- * @param {Array<Element>} hosts The elements that hold their values.
- * @return {Array<Element>} Those that can count: a rule of the page's can win, or the text have no colour.
+ * @param {Array<Object>} figures The figures.
+ * @return {Array<Object>} Those that can count: a rule of the page's can win, or the text have no colour.
  */
-export function takeGradients( hosts ) {
-	const found = new Map(
-		hosts.map( ( host ) => [ host, changesOf( host ) ] )
-	);
-	const changes = [ ...found.values() ].flatMap( ( one ) => one ?? [] );
-	if ( changes.length > 0 ) {
-		changes.forEach( ( [ element, look ] ) => {
+export function takeGradients( figures ) {
+	const found = figures.map( changesOf );
+	const elements = [];
+	figures.forEach( ( { host }, at ) => {
+		if ( ! found[ at ]?.size ) {
+			return;
+		}
+		changed.set(
+			host,
+			new Map( [ ...( changed.get( host ) ?? [] ), ...found[ at ] ] )
+		);
+		found[ at ].forEach( ( look, element ) => {
 			if ( ! looks.includes( look ) ) {
 				looks.push( look );
 			}
-			changed.set( element, look );
 			element.setAttribute( MARK, looks.indexOf( look ) );
+			elements.push( element );
 		} );
+	} );
+	if ( elements.length > 0 ) {
 		adoptSheet();
-		endTransitions( changes.map( ( [ element ] ) => element ) );
+		endTransitions( elements );
 	}
 
-	return hosts.filter( ( host ) => found.get( host ) && isPlain( host ) );
+	return figures.filter( ( figure, at ) => found[ at ] && isPlain( figure ) );
 }
 
 /**
  * Gives them back, with no transition, and leaves no mark in the page. Before the cover goes: what is in it can have one.
  *
- * @param {Array<Element>} hosts The elements that hold their values.
+ * @param {Array<Object>} figures The figures.
  */
-export function giveGradients( hosts ) {
-	const elements = changedOf( hosts );
-	elements.forEach( ( one ) => {
-		one.removeAttribute( MARK );
-		changed.delete( one );
-	} );
+export function giveGradients( figures ) {
+	const elements = figures.flatMap( changedOf );
+	elements.forEach( ( one ) => one.removeAttribute( MARK ) );
+	figures.forEach( ( { host } ) => changed.delete( host ) );
 	if ( elements.length > 0 ) {
 		endTransitions( elements );
 	}

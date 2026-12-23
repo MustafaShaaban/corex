@@ -309,11 +309,9 @@ function start() {
 	}
 	const counting = new Set();
 
-	const hostsOf = ( figures ) => figures.map( ( { host } ) => host );
-
 	// The value, as the page was printed: the end of every figure, counted or not.
 	function end( figures ) {
-		giveGradients( hostsOf( figures ) );
+		giveGradients( figures );
 		figures.forEach( ( figure ) => {
 			stopWaiting( figure );
 			counting.delete( figure );
@@ -345,7 +343,7 @@ function start() {
 	// has come to take two lines, or its gradient has come back.
 	function place( figures ) {
 		const places = figures.map(
-			( figure ) => isPlain( figure.host ) && figure.cover.measure()
+			( figure ) => isPlain( figure ) && figure.cover.measure()
 		);
 		end( figures.filter( ( _, at ) => ! places[ at ] ) );
 		places.filter( Boolean ).forEach( ( move ) => move() );
@@ -384,14 +382,12 @@ function start() {
 		const opening = figures.filter( ( figure ) => ! figure.cover );
 		// Read each time: a gradient can come while a figure waits, as with a dark theme.
 		const plain = takeGradients(
-			hostsOf(
-				figures.filter(
-					( figure ) =>
-						figure.cover || figure.isAlways || ! isSeen( figure )
-				)
+			figures.filter(
+				( figure ) =>
+					figure.cover || figure.isAlways || ! isSeen( figure )
 			)
 		);
-		const canCount = ( { host } ) => plain.includes( host );
+		const canCount = ( figure ) => plain.includes( figure );
 		end( figures.filter( ( figure ) => ! canCount( figure ) ) );
 		opening.filter( canCount ).forEach( ( figure ) => {
 			figure.cover = cover( figure.text, figure.clip );

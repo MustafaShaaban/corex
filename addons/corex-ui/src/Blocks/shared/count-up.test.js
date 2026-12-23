@@ -22,6 +22,8 @@ let easings;
 let steps;
 // Whether a rule of the page's own beats the script's.
 let isBeaten;
+// Whether it beats only what takes the gradient away.
+let isGroundBeaten;
 
 const host = ( index = 0 ) =>
 	document.querySelectorAll( '[data-corex-count-up]' )[ index ];
@@ -52,6 +54,7 @@ function styleOf( element ) {
 	const own = computedStyle( element );
 	const read = ( name, one = element ) =>
 		( ! isBeaten &&
+			! ( isGroundBeaten && name.startsWith( 'background' ) ) &&
 			ruleOf( one )?.match(
 				new RegExp( `(?:^|;)${ name }:(.*?)!important` )
 			)?.[ 1 ] ) ||
@@ -174,6 +177,7 @@ beforeEach( () => {
 	document.getAnimations = () => [];
 	window.getComputedStyle = styleOf;
 	isBeaten = false;
+	isGroundBeaten = false;
 	window.KeyframeEffect = class {
 		constructor( _target, _keyframes, timing ) {
 			if ( ! /^(linear|ease|cubic-bezier\()/.test( timing.easing ) ) {
@@ -488,18 +492,31 @@ describe( 'FR-042: what counts', () => {
 	} );
 
 	test.each( [
-		[ 'rgba(0, 0, 0, 0.1)', false ],
-		[ 'rgba(0, 0, 0, 0.004)', false ],
+		[ 'transparent', false ],
+		[ 'rgba(0, 0, 0, 0)', false ],
 		[ 'oklch(0.5 0.2 30 / 0)', false ],
-		[ 'color(srgb 1 0 0 / 0.05)', false ],
-		[ 'rgba(0, 0, 0, 0.2)', true ],
+		// Faint is a site's own choice where there is no gradient.
+		[ 'rgba(0, 0, 0, 0.1)', true ],
+		[ 'color(srgb 1 0 0 / 0.05)', true ],
 		[ 'rgb(255, 255, 0)', true ],
 		[ 'color(srgb 0 0 0)', true ],
-	] )( 'in %s a number is seen: %s', ( colour, isSeen ) => {
+	] )( 'in %s a number counts: %s', ( colour, isCounted ) => {
 		run( figure( '120+', `-webkit-text-fill-color: ${ colour }` ) );
 		see( 0 );
-		expect( shown() ).toBe( isSeen ? '0+' : null );
+		expect( shown() ).toBe( isCounted ? '0+' : null );
 	} );
+
+	test.each( [
+		'120<b style="-webkit-text-fill-color: transparent">M</b>',
+		'<i style="-webkit-text-fill-color: transparent"></i>120',
+	] )(
+		'a see-through part beside the number stops nothing: %s',
+		( value ) => {
+			run( figure( value ) );
+			see( 0 );
+			expect( shown() ).toBe( '0' );
+		}
+	);
 } );
 
 describe( 'FR-042a: a value drawn by a gradient counts in its own colour', () => {
@@ -663,6 +680,10 @@ describe( 'FR-042a: a value drawn by a gradient counts in its own colour', () =>
 	test.each( [
 		[ 'a rule of the page wins', () => ( isBeaten = true ) ],
 		[
+			'a rule of the page keeps the gradient, not the fill,',
+			() => ( isGroundBeaten = true ),
+		],
+		[
 			'the browser makes no sheets',
 			() =>
 				( window.CSSStyleSheet = class {
@@ -819,6 +840,36 @@ describe( 'FR-042a: a value drawn by a gradient counts in its own colour', () =>
 		// The second waits under the window still where only the first is on two lines.
 		see( 1, 1 );
 		isAsPrinted( html );
+	} );
+
+	test( 'a value a site replaces while it counts leaves no mark on what the gradient was on', () => {
+		run(
+			`<h2 style="${ GRADIENT }">${ figure( '120+', SEE_THROUGH ) }</h2>`
+		);
+		see( 0 );
+		see( 1 );
+		frame();
+		expect( ruleOf( document.querySelector( 'h2' ) ) ).toBeDefined();
+		lines = 0;
+		document.querySelector( 'h2' ).innerHTML = '<b>130+</b>';
+		frame( 300 );
+		isAsPrinted( `<h2 style="${ GRADIENT }"><b>130+</b></h2>` );
+	} );
+
+	test( 'the gradient is back before the running number goes, so no frame has a value with no colour', () => {
+		const html = figure( '120+', DRAWN );
+		counting( html );
+		const cover = layer().parentElement;
+		const remove = jest
+			.spyOn( cover, 'replaceWith' )
+			.mockImplementation( function ( ...given ) {
+				expect(
+					host().hasAttribute( 'data-corex-count-up-plain' )
+				).toBe( false );
+				window.Element.prototype.replaceWith.apply( this, given );
+			} );
+		frame( 1200 );
+		expect( remove ).toHaveBeenCalledTimes( 1 );
 	} );
 
 	test( 'a page’s own sheets stay where they are', () => {

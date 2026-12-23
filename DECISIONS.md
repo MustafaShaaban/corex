@@ -25565,7 +25565,8 @@ theme's selectors reach.
   `!important` outside a cascade layer loses to it. The page is read again after: where another rule wins, or the browser has no adopted
   sheets, that figure stands at its value and the others count. Transitions the theme has for those properties are ended, so neither change shows on the way.
 - **The figure stands at its value where its `color` is see-through too** (alpha 0.1 or less), or where the gradient also draws words beside it: those would
-  lose it with the figure.
+  lose it with the figure. Without a gradient nothing changes: a faint colour counts as it did, and only a number with no colour at all stands.
+- **What was taken away is kept by figure,** so a site that moves or replaces one while it counts gets its gradient back.
 - **Every running number takes the digits of its value.** Digits of one width made the number jump narrower as the count ended. `corex/stat`
   sets such digits on the value itself, and keeps them.
 
