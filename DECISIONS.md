@@ -25470,7 +25470,8 @@ owner's delegation of routine choices. It draws nothing new.
 
 - **WordPress draws the loop and the gallery.** CoreX marks each record or image as a slide and wraps them in one row. A heading, page
   links or a caption beside them stays outside the row.
-- **The first source counts.** The inserter offers no second one. A paste, a duplicate or the code editor can still leave one: the page shows
+- **The first source counts.** The inserter offers no second one, but for a Query Loop beside a Query Loop:
+  WordPress changes a loop's design by putting another in its place, and asks the same question for both. That, a paste, a duplicate or the code editor can still leave one: the page shows
   the first, and the side panel says so.
 - **A slide is kept out of a loop's or a gallery's carousel with WordPress's `blockEditor.__unstableCanInsertBlockType` filter,** which its
   own blocks use. A slide names the carousel as its parent, so the list of allowed blocks does not stop it. If the filter goes, the rule above

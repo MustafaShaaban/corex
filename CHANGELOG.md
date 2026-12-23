@@ -597,9 +597,6 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
 
 ### Client impact
 
-- **A carousel of records or of images** (spec 149 slice 2). No upgrade step, and no stored data changes. Muva and Perego
-  run no carousel, and nothing changes for Mizzey unless a page has one: its pictures further along the row then load as
-  they come near. A new carousel starts with a question, not with two empty slides.
 - **Tabs' own breakpoint, and Escape on a mega menu panel** (spec 136 FR-046; G-074). No upgrade step, and no stored data
   changes. Muva, Perego and Mizzey: nothing changes. A site whose tabs should not fold with its menu sets
   `settings.custom.tabs.breakpoint` in its theme; a site with a mega menu gets the Escape fix with the update.
@@ -913,6 +910,12 @@ brought back (DECISIONS #793 and #794).
     - **Perego** has `corex-ui` off on its live site, so nothing changes.
     - **Mizzey** is not on this line.
     - **Any other site** can turn it on for a stat, or write `data-corex-count-up="always"` in a block of its own.
+  - **Spec 149 slice 2, a carousel of records or of images (G-010).** No saved content changes and there is no upgrade step.
+    - **Muva** runs no corex-ui block: nothing changes.
+    - **Perego** has `corex-ui` off on its live site, so nothing changes.
+    - **Mizzey** is not on this line.
+    - **Any other site** with a carousel: its slides print what they did, but a picture past the next slide loads as it comes near.
+      A new carousel starts with a question, not with two empty slides. This rests on spec 136 slice 7.
 
 Submissions: anonymizing takes the whole person out (spec 105 slice 5; DECISIONS #771).
 
