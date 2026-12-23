@@ -22,7 +22,7 @@ and recommendations — plus when it was last checked.
 
 ## Configure the providers
 
-Set the optional credentials in **Corex → Settings → Insights** (write-only password fields):
+Set the optional credentials in **CoreX → Settings → Performance checks** (the key and the token are write-only):
 
 | Setting | Used by | Notes |
 |---|---|---|
@@ -45,7 +45,7 @@ by registering another provider — security, SEO, or accessibility — with no 
 
 ## See also
 
-- [Settings & feature flags](./configuration.md) — where the Insights credentials live.
+- [Settings & feature flags](./configuration.md): where the keys for these checks live.
 - [The CLI](./cli.md) — `wp corex doctor` runs the framework health check (distinct from these site audits).
 
 ## Diagnosing a failed performance check

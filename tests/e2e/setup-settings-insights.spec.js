@@ -147,7 +147,9 @@ test( 'Settings renders the real sections including the Advanced diagnostics rea
 	);
 	await expect( pages.getByRole( 'link', { name: 'Media' } ) ).toBeVisible();
 	// The Advanced diagnostics show a real PHP version — never a fabricated value.
-	await expect( page.getByText( 'PHP version' ) ).toBeVisible();
+	await expect(
+		page.locator( '#corex-setting-advanced_php_version' )
+	).toContainText( 'PHP' );
 	await expect( page.getByText( /8\.\d+\.\d+/ ).first() ).toBeVisible();
 
 	expect( errors, `console errors:\n${ errors.join( '\n' ) }` ).toEqual( [] );
@@ -185,11 +187,11 @@ test( 'Settings refuses a reply sender address that is not one, says so until di
 		);
 		await expect(
 			page.locator( '.corex-admin__subnav [aria-current="page"]' )
-		).toHaveText( 'Email' );
+		).toHaveText( 'Email & forms' );
 	};
 	const field = ( name ) => page.locator( `[name="${ name }"]` );
 	const save = () =>
-		page.getByRole( 'button', { name: 'Save changes' } ).click();
+		page.getByRole( 'button', { name: 'Save email & forms' } ).click();
 	await page.setViewportSize( { width: 1280, height: 900 } );
 	await open();
 	const before = {
@@ -219,13 +221,13 @@ test( 'Settings refuses a reply sender address that is not one, says so until di
 			'aria-invalid',
 			'true'
 		);
-		const itsLine = refused.locator(
-			'[data-corex-refused="mail_reply_from_address"]'
-		);
-		await expect( field( 'mail_reply_from_address' ) ).toHaveAttribute(
-			'aria-describedby',
-			new RegExp( `(^| )${ await itsLine.getAttribute( 'id' ) }( |$)` )
-		);
+		// By the line under it, which says why; the notice above names it for the page.
+		await expect(
+			field( 'mail_reply_from_address' )
+		).toHaveAccessibleDescription( /Not an email address\./ );
+		await expect(
+			refused.locator( '[data-corex-refused="mail_reply_from_address"]' )
+		).toBeVisible();
 		await expect( field( 'mail_reply_from_name' ) ).not.toHaveAttribute(
 			'aria-invalid',
 			'true'

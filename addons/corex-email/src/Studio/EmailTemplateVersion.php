@@ -18,7 +18,7 @@ use InvalidArgumentException;
  *
  * `sentFromSite` marks a revision saved before spec 120, when a template's From was stored and
  * never sent: the upgrade sets it ({@see EmailTemplateRepository::keepSiteSender()}) so that such a
- * revision goes on leaving from Settings → Mail's sender. A revision saved since leaves from its
+ * revision goes on leaving from Settings → Email & forms's sender. A revision saved since leaves from its
  * own From (DECISIONS #453, amended 2026-11-11).
  */
 final class EmailTemplateVersion
@@ -64,13 +64,13 @@ final class EmailTemplateVersion
         }
     }
 
-    /** The From address an email of this revision leaves from, or null for Settings → Mail's sender. */
+    /** The From address an email of this revision leaves from, or null for Settings → Email & forms's sender. */
     public function sentFrom(): ?string
     {
         return $this->sentFromSite || $this->fromAddress === '' ? null : $this->fromAddress;
     }
 
-    /** The From name an email of this revision leaves with, or null for Settings → Mail's. */
+    /** The From name an email of this revision leaves with, or null for Settings → Email & forms's. */
     public function sentFromName(): ?string
     {
         return $this->sentFromSite || trim($this->fromName) === '' ? null : $this->fromName;

@@ -60,6 +60,7 @@ final class AdminDashboard
     {
         add_action('admin_menu', [$this, 'menu']);
         add_action('admin_init', [$this, 'maybeSave']);
+        add_action('admin_init', [$this, 'followMovedAddress']);
         add_action('admin_enqueue_scripts', [$this, 'maybeEnqueue']);
         add_filter('removable_query_args', [$this, 'removableQueryArgs']);
     }
@@ -121,19 +122,25 @@ final class AdminDashboard
         $dir  = dirname(__DIR__, 2);
         $base = $dir . '/corex-config.php';
 
-        wp_enqueue_style(
-            'corex-control-panel',
-            plugins_url('assets/control-panel.css', $base),
-            ['corex-admin-shell'],
-            ScreenAsset::version($dir . '/assets/control-panel.css'),
-        );
-
         if ($hook !== $this->settingsHook) {
+            wp_enqueue_style(
+                'corex-control-panel',
+                plugins_url('assets/control-panel.css', $base),
+                ['corex-admin-shell'],
+                ScreenAsset::version($dir . '/assets/control-panel.css'),
+            );
+
             $this->enqueueOverview($base);
 
             return;
         }
 
+        wp_enqueue_style(
+            'corex-settings',
+            plugins_url('assets/settings.css', $base),
+            ['corex-admin-shell'],
+            ScreenAsset::version($dir . '/assets/settings.css'),
+        );
         wp_enqueue_media();
         wp_enqueue_script(
             'corex-settings',
@@ -148,11 +155,7 @@ final class AdminDashboard
             'i18n'    => [
                 'testing'    => __('Testing…', 'corex'),
                 'testFailed' => __('The test request failed. Check your connection and try again.', 'corex'),
-                'remove'     => __('Remove', 'corex'),
-                'keep'       => __('Keep it', 'corex'),
                 'removing'   => __('Removed when you save.', 'corex'),
-                /* translators: %s: what stops working once the saved value is removed. */
-                'confirm'    => __('Remove the saved value? %s', 'corex'),
             ],
         ]);
     }
@@ -222,6 +225,7 @@ final class AdminDashboard
         // An address for a page that does not exist, or whose add-on is not installed.
         if ($page === null || $this->states->forPage($page) === SettingsSectionState::Hidden) {
             echo $this->page->open('settings', ScreenList::titleOf('settings'), '', '', $this->subnav(''), readOnly: $readOnly);
+            echo $this->pageChooser('');
             echo $this->page->state(
                 'info',
                 __('This page is not available', 'corex'),
@@ -233,6 +237,7 @@ final class AdminDashboard
         }
 
         echo $this->page->open('settings', $page->title, $page->description, ScreenList::titleOf('settings'), $this->subnav($page->key), readOnly: $readOnly);
+        echo $this->pageChooser($page->key);
         echo $this->renderer->render(
             $page,
             // The form posts to an address with a new save id, and its save redirects back to it,
@@ -285,6 +290,23 @@ final class AdminDashboard
         exit;
     }
 
+    /** An address of before the six pages goes to where its settings are now (spec 133, FR-033). */
+    public function followMovedAddress(): void
+    {
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- choosing which page to show.
+        $isRead = ($_SERVER['REQUEST_METHOD'] ?? '') === 'GET' && ($_GET['page'] ?? '') === SettingsPages::SCREEN;
+        $page   = isset($_GET['section']) ? sanitize_key(wp_unslash($_GET['section'])) : '';
+        $tab    = isset($_GET['corex_tab']) ? sanitize_key(wp_unslash($_GET['corex_tab'])) : '';
+        // phpcs:enable
+        $moved = $isRead && ! wp_doing_ajax() ? $this->pages->moved($page, $tab) : null;
+        if ($moved === null) {
+            return;
+        }
+
+        wp_safe_redirect($moved);
+        exit;
+    }
+
     /**
      * The save named in the address: the one a form posts, or the one whose result the page
      * drawn after it says. Only an id the flash gives out is taken, so nothing else names a
@@ -326,5 +348,31 @@ final class AdminDashboard
         }
 
         return $links;
+    }
+
+    /**
+     * The same pages as a list to choose from, for a screen too narrow for the rail (spec 133). A
+     * plain GET form, so its button opens the page chosen when scripts are off.
+     */
+    private function pageChooser(string $current): string
+    {
+        // Where no page is shown, the list says so: a browser would otherwise show the first one as chosen.
+        $options = $current === '' ? '<option value="">' . esc_html__('Choose a page', 'corex') . '</option>' : '';
+        foreach ($this->pages->all() as $page) {
+            if ($this->states->forPage($page) !== SettingsSectionState::Hidden) {
+                $options .= sprintf('<option value="%1$s"%2$s>%3$s</option>', esc_attr($page->key), selected($page->key, $current, false), esc_html($page->title));
+            }
+        }
+
+        return sprintf(
+            '<form method="get" action="%1$s" class="corex-settings-chooser" data-corex-settings-chooser>'
+            . '<input type="hidden" name="page" value="%2$s" /><label for="corex-settings-chooser">%3$s</label>'
+            . '<select id="corex-settings-chooser" name="section">%4$s</select><button type="submit" class="button">%5$s</button></form>',
+            esc_url(admin_url('admin.php')),
+            esc_attr(SettingsPages::SCREEN),
+            esc_html__('Section', 'corex'),
+            $options,
+            esc_html__('Open', 'corex'),
+        );
     }
 }

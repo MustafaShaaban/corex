@@ -25330,6 +25330,8 @@ come back with every update. A flag on `make:site` that deletes them: one docume
 *Not chosen.* A cache of the figures: they are asked for by one person at a time, and a cached count beside a live inbox
 would contradict it.
 
+---
+
 ## #828 -- Spec 149 slice 5: how a figure counts up
 
 **Date:** 2026-12-23. **Spec:** 149, slice 5 (FR-040 to FR-046), part of gap G-012, on the drawing 149-D3.
@@ -25353,6 +25355,40 @@ would contradict it.
 
 *Not chosen.* Changing the page's own text, which a screen reader and a copy would get. A currency code, as in "EGP 5M": it cannot be
 told from a word, as in "TOP 10". A value on two lines, or one drawn by a gradient: one running number cannot cover it.
+
+---
+
+## #829 -- Settings is six pages, and an add-on closes its own card
+
+**Date:** 2026-12-23. **Decided** by the session that builds spec 133, slice 6 (FR-030 to FR-041).
+
+- **Slice 6 is built before slice 5.** The Inbox's drawing sends its retention form to Settings, so that page comes first.
+- **The pages keep their keys** (`general`, `email`, `media`, `insights`, `advanced`), because a key is an address and
+  only the words changed. `retention` is new. `section=captcha`, `section=guides` and every `corex_tab=` go to the card
+  that holds the same settings.
+- **An add-on's rule belongs to its card.** Captcha and Guides had a page each, which was read-only while the add-on was
+  off. They now share Email & forms, so only their card is read-only, and a save writes nothing of it.
+- **The two periods are saved by the services that apply them**, not as settings of their own, so Settings, the Inbox and
+  the clean-up cannot disagree. A value that is not a whole number up to 3650 is refused and named, where the Inbox's form
+  still changes it to the nearest one it takes. An empty field is not 0, because 0 keeps submissions for ever.
+- **"Apply it now" posts to the Inbox's handler**, with the same ability, confirmation and scope. A fixed word brings the
+  person back to Settings; an address is never read from the request. The number of due submissions is said only to a person
+  who may change them all, and as "500 or more" when the count stopped there.
+- **"Everything else" is read from what deletes each record.** The drawing's rows were examples.
+- **A switch is off only if the page drew it for changing.** The form names the switches it drew. Without that, an add-on
+  turned on, or CoreX updated, while the page was open would have its switches turned off by the next save.
+- **A refused value is said in the page, above the cards, not in a toast.** On a phone the toast covered the field to put
+  right. The save bar stays at the bottom on a phone, as drawn, and scrolls with the page when the window is low or the
+  text is doubled, where it would cover the fields.
+- **`corex_media_can_write_webp`** is a new filter: the media add-on answers whether this server can write WebP, so
+  Settings shows one word for it without reading the add-on's sentence.
+- **"Allowed hostnames" is shown for reCAPTCHA only**, not for Turnstile as drawn, because only the reCAPTCHA check reads it.
+- **Not built, because CoreX does not have it:** "Say that a person wrote it" and "Sign with the name of whoever replied"
+  (spec 106, not built), and a test email with its last result, which Email Studio has. The card links there.
+
+*Not chosen.* New keys for the renamed pages, with redirects: every bookmark, guide and client link would depend on them.
+
+---
 
 ## #830 -- Spec 136 slice 10a: an accordion item open with the page, and an accordion that always keeps one open
 

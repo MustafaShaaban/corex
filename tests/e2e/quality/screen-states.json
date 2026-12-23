@@ -19,7 +19,8 @@
 		"corex-settings-config": {
 			"title": "Settings",
 			"panels": [
-				{ "name": "Each settings section", "empty": "Every field shows its default and says it is the default.", "loading": "Server-rendered; nothing to wait for.", "failed": "A save that fails says so and keeps what was typed (US-SET-01).", "refused": "access-denied page" }
+				{ "name": "Each settings page", "empty": "Every field shows its default and says it is the default.", "loading": "Server-rendered; nothing to wait for.", "failed": "A save that fails says so and keeps what was typed (US-SET-01).", "refused": "access-denied page" },
+				{ "name": "Data retention: Apply it now", "empty": "No submission is past its period today.", "loading": "Server-rendered; nothing to wait for.", "failed": "A run that is not confirmed or changes nothing says so at the top of the page.", "refused": "The card is not shown to someone who may not run it." }
 			]
 		},
 		"corex-addons": {

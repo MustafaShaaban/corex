@@ -401,7 +401,7 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
 - **`corex_admin_screens`,** a filter that places a client's page in the menu's groups, with an icon and an order.
 - **Each person chooses dark or light for themselves, and the CoreX admin has a search** (spec 133 slice 3, FR-020 and
   FR-021; DECISIONS #823). A button in the top bar, and the foot of the menu on a phone, sets Dark, Light or System for
-  the person signed in, on every computer. The setting in Settings, General and appearance is now for whoever has not
+  the person signed in, on every computer. The setting in Settings, Brand & appearance is now for whoever has not
   chosen, the sign-in page and the pages a visitor sees. A new install starts Dark. The search opens WordPress's command
   palette, which now also finds settings, forms and guides, and submissions by who sent them, each only for a person who
   may open it. `corex_admin_search_results` is a filter for adding results to it.
@@ -412,9 +412,19 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   checks. A number that cannot be read is said to be missing and is never a 0. The Attention required card is gone from
   it: the bell and the Notifications screen hold the same list. The Integrations card is gone too, and what it warned
   of is in "Needs you".
+- **Settings is six pages of cards** (spec 133 slice 6, FR-030 to FR-041; DECISIONS #829): Brand & appearance, Email &
+  forms, Media, Performance checks, Data retention and Advanced. Captcha and the support form of Guides are cards of
+  Email & forms, and an old address of either opens its card. An add-on that is off closes its own card and no other.
+  The save bar counts the unsaved changes, and a link away from them asks first. On a phone the pages are a list to
+  choose from. Every setting keeps its key and its value.
+- **Data retention is a Settings page.** It sets how long submissions and their trash are kept, applies the period for
+  whoever may, and lists how long CoreX keeps everything else, read from what deletes it. A number of days it cannot take
+  is refused by name. The Inbox keeps its own panel.
 
 ### Fixed
 
+- **A CoreX select reads out its field's help and error.** The button drawn over a native select had its name but not what
+  describes it, so a screen reader said neither why a value was refused nor what the field is for (spec 133 slice 6).
 - **Escape closes a mega menu panel the mouse opened, wherever the focus is** (gap G-074, spec 137, US-NAV-04; WCAG 2.2,
   1.4.13). It worked only with the focus inside the menu item. With the focus elsewhere the panel now closes at once, a
   hover about to open one is cancelled, the focus stays where it is, and the panel opens again only when the mouse leaves

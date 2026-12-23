@@ -45,6 +45,21 @@ describe( 'settings select enhancement', () => {
 		expect( document.getElementById( 'd' ).style.display ).toBe( 'none' );
 	} );
 
+	it( 'describes the button by what describes the field: its help and its error', () => {
+		document.body.innerHTML =
+			'<form class="corex-settings-form"><label for="d">Captcha provider</label>' +
+			'<select id="d" aria-describedby="d-help d-error"><option value="none">None</option></select>' +
+			'<label for="e">Other</label><select id="e"><option>One</option></select></form>';
+
+		loadSettings();
+
+		const buttons = document.querySelectorAll( '.corex-select__button' );
+		expect( buttons[ 0 ].getAttribute( 'aria-describedby' ) ).toBe(
+			'd-help d-error'
+		);
+		expect( buttons[ 1 ].hasAttribute( 'aria-describedby' ) ).toBe( false );
+	} );
+
 	it( 'toggles driver-aware rows live when the controlling select changes', () => {
 		document.body.innerHTML =
 			'<form class="corex-settings-form">' +

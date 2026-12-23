@@ -10,6 +10,8 @@ namespace Corex\Config\Settings;
 
 defined('ABSPATH') || exit;
 
+use Corex\Config\Retention\RetentionSettings;
+
 /**
  * The pure per-type sanitization + validation for a settings write (spec 068 T197/T198). It never
  * persists — it returns a clean value to store, or null when the input is invalid and must be
@@ -26,6 +28,11 @@ final class SettingsSanitizer
      */
     public function sanitize(string $raw, string $type, array $options = []): ?string
     {
+        // An empty number of days is not "forever": 0 says that, and it is said on purpose.
+        if ($type === 'days') {
+            return self::days(trim($raw));
+        }
+
         if ($raw === '') {
             return '';
         }
@@ -40,6 +47,12 @@ final class SettingsSanitizer
             'hex-colour'   => preg_match('/^#[0-9a-f]{6}$/i', trim($raw)) === 1 ? strtolower(trim($raw)) : null,
             default        => sanitize_text_field($raw),
         };
+    }
+
+    /** A whole number of days within the limit, or null: never one the person did not type (spec 133). */
+    private static function days(string $raw): ?string
+    {
+        return preg_match('/^\d{1,5}$/', $raw) === 1 && (int) $raw <= RetentionSettings::MAX_DAYS ? (string) (int) $raw : null;
     }
 
     /**

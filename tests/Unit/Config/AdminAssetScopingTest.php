@@ -63,6 +63,7 @@ it('keeps every CoreX admin stylesheet scoped and on the admin adapter', functio
     $files = [
         'plugins/corex-core/assets/css/corex-admin-shell.css',
         'plugins/corex-config/assets/control-panel.css',
+        'plugins/corex-config/assets/settings.css',
         'plugins/corex-config/assets/addons.css',
         'plugins/corex-config/assets/data.css',
         'plugins/corex-config/assets/insights.css',

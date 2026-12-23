@@ -27,19 +27,22 @@ final class SettingsRegistry implements FieldSections
                 'title'  => __('Brand', 'corex'),
                 'fields' => [
                     'brand.company_name' => [
+                        'half' => true,
                         'label' => __('Company name', 'corex'),
                         'type'  => 'text',
-                        'help'  => __('Used across the site chrome, footer, and the brand step of Setup.', 'corex'),
                     ],
                     'brand.tagline' => [
+                        'half' => true,
                         'label' => __('Tagline', 'corex'),
                         'type'  => 'text',
                     ],
                     'brand.phone' => [
+                        'half' => true,
                         'label' => __('Contact phone', 'corex'),
                         'type'  => 'tel',
                     ],
                     'brand.email' => [
+                        'half' => true,
                         'label' => __('Contact email', 'corex'),
                         'type'  => 'email',
                     ],
@@ -48,78 +51,85 @@ final class SettingsRegistry implements FieldSections
                         'type'  => 'text',
                     ],
                     'brand.primary_action_label' => [
-                        'label' => __('Primary action label', 'corex'),
+                        'half' => true,
+                        'label' => __('Button words', 'corex'),
                         'type'  => 'text',
-                        'help'  => __('The call-to-action button label used by kit patterns (e.g. "Get a quote").', 'corex'),
                     ],
                     'brand.primary_action_link' => [
-                        'label' => __('Primary action link', 'corex'),
+                        'half' => true,
+                        'label' => __('Button link', 'corex'),
                         'type'  => 'url',
                     ],
                     'brand.social_links' => [
                         'label' => __('Social links', 'corex'),
                         'type'  => 'text',
-                        'help'  => __('Comma-separated profile URLs.', 'corex'),
+                        'help'  => __('Profile addresses, separated by commas.', 'corex'),
                     ],
                     'brand.logo_url'    => [
-                        'label' => __('Admin logo', 'corex'),
+                        'label' => __('Logo', 'corex'),
                         'type'  => 'media',
-                        'help'  => __('Used on the CoreX admin shell and the WordPress login screen.', 'corex'),
+                        'help'  => __('Used in the CoreX admin and on the sign-in screen.', 'corex'),
                     ],
                     // Where the login screen's logo links (spec 119, US-SET-13). Not the sign-in
                     // address: the Security Center decides that one.
                     'brand.login_url' => [
-                        'label' => __('Login logo link', 'corex'),
+                        'label' => __('Sign-in logo link', 'corex'),
                         'type'  => 'url',
-                        'help'  => __('Where the logo on the login screen takes people. This is the logo\'s link, not the sign-in address. Leave blank for this site\'s home page.', 'corex'),
+                        'placeholder' => 'https://example.com/',
+                        'help'  => __('Where that logo takes people, not the sign-in address. Blank means the home page.', 'corex'),
                     ],
                     'brand.footer_text' => [
                         'label' => __('Admin footer text', 'corex'),
                         'type'  => 'text',
-                        'help'  => __('Replaces the wp-admin footer text. Leave blank for "Powered by Corex".', 'corex'),
+                        'help'  => __('Blank means "Powered by Corex".', 'corex'),
                     ],
                     // The launch checklist's "Terms page published" reads it (spec 118, US-OVR-03).
                     'brand.terms_page' => [
                         'label'   => __('Terms page', 'corex'),
                         'type'    => 'select',
                         'options' => $this->pageChoices(),
-                        'help'    => __('The page with your site\'s terms and conditions. The launch checklist checks that it is published.', 'corex'),
+                        'help'    => __('The launch checklist checks that it is published.', 'corex'),
                     ],
                     'brand.admin_appearance' => [
-                        'label'   => __('CoreX admin appearance', 'corex'),
+                        'label'   => __('Appearance', 'corex'),
                         'type'    => 'select',
+                        'control' => 'segmented',
                         'options' => ['system' => __('System', 'corex'), 'light' => __('Light', 'corex'), 'dark' => __('Dark', 'corex')],
-                        'help'    => __('For whoever has not chosen their own look, and for the sign-in page. System follows each person\'s device, and keeps the sign-in page dark.', 'corex'),
+                        'help'    => __('System follows each person\'s device. Anyone can choose their own from the top bar.', 'corex'),
                     ],
                 ],
             ],
             'mail' => [
                 'title'  => __('Mail', 'corex'),
                 'fields' => [
-                    'mail.from.name'    => ['label' => __('From name', 'corex'), 'type' => 'text'],
-                    'mail.from.address' => ['label' => __('From address', 'corex'), 'type' => 'email'],
+                    'mail.from.name'    => ['half' => true, 'label' => __('From name', 'corex'), 'type' => 'text'],
+                    'mail.from.address' => ['half' => true, 'label' => __('From address', 'corex'), 'type' => 'email'],
                     'mail.reply_to'     => [
+                        'half' => true,
                         'label' => __('Default reply-to address', 'corex'),
                         'type'  => 'email',
                     ],
                     // Who a reply from the Submissions inbox is from (spec 106, story 5).
                     'mail.reply.from_name' => [
+                        'half' => true,
                         'label' => __('Reply sender name', 'corex'),
                         'type'  => 'text',
                         'help'  => __('The name a reply from the Inbox is sent under. Leave blank for the From name above.', 'corex'),
                     ],
                     'mail.reply.from_address' => [
+                        'half' => true,
                         'label' => __('Reply sender address', 'corex'),
                         'type'  => 'email',
-                        'help'  => __('The address a reply is sent from. It has to be a mailbox your mail service may send as, or the reply may be refused or land in spam. Leave blank for the From address above.', 'corex'),
+                        'help'  => __('A mailbox your mail service may send as.', 'corex'),
                     ],
                     'mail.reply.reply_to' => [
                         'label' => __('Replies are answered to', 'corex'),
                         'type'  => 'email',
-                        'help'  => __('Where the person\'s answer to a reply goes. Leave blank for the default reply-to address above.', 'corex'),
+                        'help'  => __('Where the person\'s answer goes.', 'corex'),
                     ],
                     // How the whole site delivers mail: site administration only (spec 117, FR-008).
                     'mail.provider'     => [
+                        'half' => true,
                         'label'   => __('Delivery provider', 'corex'),
                         'type'    => 'select',
                         'site_admin' => true,
@@ -130,40 +140,44 @@ final class SettingsRegistry implements FieldSections
                         'help' => __('Verify the site transport before enabling live delivery.', 'corex'),
                     ],
                     'mail.live_delivery' => [
-                        'label' => __('Enable live delivery', 'corex'),
+                        'half' => true,
+                        'label' => __('Live delivery', 'corex'),
                         'type'  => 'checkbox',
                         'site_admin' => true,
                         'help'  => __('Production mail remains blocked unless a matching provider is also selected.', 'corex'),
                     ],
                     // What a designed email is drawn from (spec 106). Left blank, CoreX's own.
                     'mail.brand.accent' => [
-                        'label' => __('Email accent colour', 'corex'),
+                        'half' => true,
+                        'label' => __('Accent colour', 'corex'),
                         'type'  => 'hex-colour',
-                        'help'  => __('The edge along the top of an email. Six-digit hex, such as #7A7A7A. Leave blank for CoreX\'s.', 'corex'),
+                        'help'  => __('Six-digit hex. Blank means CoreX\'s own.', 'corex'),
                     ],
                     'mail.brand.logo' => [
-                        'label' => __('Email logo', 'corex'),
+                        'label' => __('Logo', 'corex'),
                         'type'  => 'media',
                         'help'  => __('Shown at the top of an email, fitted inside 180 by 48 pixels. Choose a PNG or JPEG: a mail client does not draw an SVG. Leave blank for the site\'s logo.', 'corex'),
                     ],
                     'mail.brand.footer' => [
-                        'label' => __('Email footer line', 'corex'),
+                        'half' => true,
+                        'label' => __('Last line', 'corex'),
                         'type'  => 'text',
-                        'help'  => __('The line under an email. Leave blank for "This message was sent by" and the site\'s name.', 'corex'),
+                        'help'  => __('Blank means "This message was sent by" and the site\'s name.', 'corex'),
                     ],
                 ],
             ],
             'forms' => [
                 'title'  => __('Forms', 'corex'),
                 'fields' => [
-                    'forms.email.recipient' => ['label' => __('Form notification recipient', 'corex'), 'type' => 'email'],
+                    'forms.email.recipient' => ['half' => true, 'label' => __('New submissions are sent to', 'corex'), 'type' => 'email', 'help' => __('Unless a form says otherwise.', 'corex')],
                 ],
             ],
             'captcha' => [
                 'title'  => __('Captcha', 'corex'),
                 'fields' => [
                     'captcha.driver' => [
-                        'label'   => __('Captcha driver', 'corex'),
+                        'half' => true,
+                        'label'   => __('Captcha provider', 'corex'),
                         'type'    => 'select',
                         'options' => [
                             'none'      => __('None', 'corex'),
@@ -172,9 +186,10 @@ final class SettingsRegistry implements FieldSections
                             'turnstile' => 'Cloudflare Turnstile',
                             'hcaptcha'  => 'hCaptcha',
                         ],
-                        'help' => __('Choose a provider, Honeypot (no keys), or None to disable. reCAPTCHA scores a visitor without showing anything; Turnstile and hCaptcha show their widget above a protected form’s button.', 'corex'),
+                        'help' => __('Honeypot needs no keys. None turns the check off.', 'corex'),
                     ],
                     'captcha.site_key' => [
+                        'half' => true,
                         'label'         => __('Site key', 'corex'),
                         'type'          => 'text',
                         'show_for'      => ['key' => 'captcha.driver', 'values' => ['recaptcha', 'turnstile', 'hcaptcha']],
@@ -220,17 +235,19 @@ final class SettingsRegistry implements FieldSections
                         ],
                     ],
                     'captcha.score_threshold' => [
-                        'label'     => __('reCAPTCHA v3 score threshold', 'corex'),
+                        'half' => true,
+                        'label'     => __('Lowest score to accept', 'corex'),
                         'type'      => 'text',
-                        'help'      => __('0.0–1.0. Defaults to 0.3 — conservative for ordinary low-traffic sites. Watch real traffic before raising it; a higher threshold rejects more legitimate visitors. Only protected CoreX forms are covered.', 'corex'),
+                        'help'      => __('From 0.0 to 1.0. Higher refuses more real visitors. Blank uses 0.3.', 'corex'),
                         'help_url'  => 'https://developers.google.com/recaptcha/docs/v3#interpreting_the_score',
                         'help_link' => __('reCAPTCHA v3 score docs', 'corex'),
                         'show_for'  => ['key' => 'captcha.driver', 'values' => ['recaptcha']],
                     ],
                     'captcha.action' => [
-                        'label'     => __('reCAPTCHA v3 action (global default)', 'corex'),
+                        'half' => true,
+                        'label'     => __('Action', 'corex'),
                         'type'      => 'text',
-                        'help'      => __('Optional. Each form derives its own action from its slug (corex_form_<slug>); a form can override it. Leave blank unless you need one shared action.', 'corex'),
+                        'help'      => __('Blank unless every form needs the same one.', 'corex'),
                         'help_url'  => 'https://developers.google.com/recaptcha/docs/v3#actions',
                         'help_link' => __('reCAPTCHA v3 action docs', 'corex'),
                         'show_for'  => ['key' => 'captcha.driver', 'values' => ['recaptcha']],
@@ -238,7 +255,7 @@ final class SettingsRegistry implements FieldSections
                     'captcha.allowed_hostnames' => [
                         'label'     => __('Allowed hostnames', 'corex'),
                         'type'      => 'text',
-                        'help'      => __('Comma-separated exact hostnames a verification may originate from (e.g. example.com, staging.example.com). Leave blank to allow this site’s own host only. Matched exactly, never by partial match. The secret key never reaches the browser.', 'corex'),
+                        'help'      => __('Exact names, separated by commas. Blank allows this site’s own host only.', 'corex'),
                         'show_for'  => ['key' => 'captcha.driver', 'values' => ['recaptcha']],
                     ],
                 ],
@@ -247,24 +264,25 @@ final class SettingsRegistry implements FieldSections
                 'title'  => __('Media', 'corex'),
                 'fields' => [
                     'media.webp.support' => [
-                        'label' => __('Server support', 'corex'),
+                        'label' => __('Can write WebP', 'corex'),
                         'type'  => 'info',
-                        'help'  => __('Live image-support on this server. Also reported under Tools → Site Health.', 'corex'),
                     ],
                     'media.webp.enabled' => [
                         'label' => __('Convert uploads to WebP', 'corex'),
                         'type'  => 'checkbox',
-                        'help'  => __('On upload, write a WebP sibling next to the original. Originals are always kept.', 'corex'),
+                        'help'  => __('Writes a WebP copy next to the original.', 'corex'),
                     ],
                     'media.webp.quality' => [
+                        'half' => true,
                         'label' => __('WebP quality', 'corex'),
                         'type'  => 'text',
-                        'help'  => __('1–100. 82 is a good balance of size and quality.', 'corex'),
+                        'help'  => __('From 1 to 100. 82 balances size and quality.', 'corex'),
                     ],
                     'media.webp.min_saving' => [
-                        'label' => __('Minimum size saving (%)', 'corex'),
+                        'half' => true,
+                        'label' => __('Least size saving, percent', 'corex'),
                         'type'  => 'text',
-                        'help'  => __('A WebP is only served when it is at least this much smaller than the original. Default 5.', 'corex'),
+                        'help'  => __('The WebP copy is used only when it is at least this much smaller.', 'corex'),
                     ],
                     'media.webp.convert_jpeg' => [
                         'label' => __('Convert JPEG uploads', 'corex'),
@@ -280,25 +298,25 @@ final class SettingsRegistry implements FieldSections
                 'title'  => __('Insights', 'corex'),
                 'fields' => [
                     'insights.psi.key' => [
-                        'label'     => __('PageSpeed Insights API key', 'corex'),
+                        'label'     => __('API key', 'corex'),
                         'type'      => 'password',
                         'remove_effect' => __('Performance checks go back to Google\'s shared keyless quota, which is refused when it runs out.', 'corex'),
-                        'help'      => __('Used for performance checks.', 'corex'),
+                        'help'      => __('Without one, checks share Google\'s public quota and are refused when it runs out.', 'corex'),
                         'help_url'  => 'https://developers.google.com/speed/docs/insights/v5/get-started',
-                        'help_link' => __('Get a PageSpeed Insights API key', 'corex'),
+                        'help_link' => __('Get a PageSpeed key', 'corex'),
                     ],
                     'insights.cloudflare.token' => [
-                        'label'     => __('Cloudflare API token', 'corex'),
+                        'label'     => __('API token', 'corex'),
                         'type'      => 'password',
                         'remove_effect' => __('The Cloudflare security scan stops until a new token is saved.', 'corex'),
-                        'help'      => __('Used for the security/readiness scan.', 'corex'),
+                        'help'      => __('Used for the security scan.', 'corex'),
                         'help_url'  => 'https://developers.cloudflare.com/fundamentals/api/get-started/create-token/',
-                        'help_link' => __('Create a Cloudflare API token', 'corex'),
+                        'help_link' => __('Create a Cloudflare token', 'corex'),
                     ],
                     'insights.cloudflare.account_id' => [
-                        'label'     => __('Cloudflare account ID', 'corex'),
+                        'label'     => __('Account ID', 'corex'),
                         'type'      => 'text',
-                        'help'      => __('Found in the Cloudflare dashboard under your account home / API section.', 'corex'),
+                        'help'      => __('On your Cloudflare account home, in the API section.', 'corex'),
                         'help_url'  => 'https://developers.cloudflare.com/fundamentals/setup/find-account-and-zone-ids/',
                         'help_link' => __('Find your Cloudflare account ID', 'corex'),
                     ],
@@ -311,14 +329,14 @@ final class SettingsRegistry implements FieldSections
                 'title'  => __('Dashboard', 'corex'),
                 'fields' => [
                     'dashboard.widgets.attention' => [
-                        'label' => __('Attention widget', 'corex'),
+                        'label' => __('What needs attention', 'corex'),
                         'type'  => 'checkbox',
-                        'help'  => __('Lists your unread CoreX notifications on the WordPress dashboard. Hidden automatically when you have none.', 'corex'),
+                        'help'  => __('Lists your unread CoreX notifications. Hidden when there are none.', 'corex'),
                     ],
                     'dashboard.widgets.development' => [
-                        'label' => __('Development widget', 'corex'),
+                        'label' => __('Development', 'corex'),
                         'type'  => 'checkbox',
-                        'help'  => __('Shows the operating mode and its warnings. Only ever appears while the site is in Development.', 'corex'),
+                        'help'  => __('Shows the mode and its warnings. Appears only while the site is in Development.', 'corex'),
                     ],
                 ],
             ],
@@ -333,12 +351,31 @@ final class SettingsRegistry implements FieldSections
                     'guides.support.email' => [
                         'label' => __('Support email', 'corex'),
                         'type'  => 'email',
-                        'help'  => __('Where "Still stuck?" messages from the Guides screen are sent. Leave blank to use the address the add-on ships with.', 'corex'),
+                        'help'  => __('Blank uses the address the add-on ships with.', 'corex'),
                     ],
                     'guides.support.enabled' => [
                         'label' => __('Offer the support form', 'corex'),
                         'type'  => 'checkbox',
                         'help'  => __('Turn off to remove the contact panel from the Guides screen entirely.', 'corex'),
+                    ],
+                ],
+            ],
+            // How long submissions are kept (spec 133, FR-030). The values belong to the retention
+            // services, which read and write them ({@see SubmissionPeriods}).
+            'retention' => [
+                'title'  => __('Data retention', 'corex'),
+                'fields' => [
+                    'retention.submissions_days' => [
+                        'half' => true,
+                        'label' => __('Keep for days', 'corex'),
+                        'type'  => 'days',
+                        'help'  => __('0 keeps them forever.', 'corex'),
+                    ],
+                    'trash.submissions_days' => [
+                        'half' => true,
+                        'label' => __('Keep in the trash for days', 'corex'),
+                        'type'  => 'days',
+                        'help'  => __('0 keeps them until somebody deletes them.', 'corex'),
                     ],
                 ],
             ],
@@ -349,10 +386,10 @@ final class SettingsRegistry implements FieldSections
             'advanced' => [
                 'title'  => __('Advanced', 'corex'),
                 'fields' => [
-                    'advanced.php_version'  => ['label' => __('PHP version', 'corex'), 'type' => 'info', 'help' => __('The PHP runtime this site is on.', 'corex')],
-                    'advanced.wp_version'   => ['label' => __('WordPress version', 'corex'), 'type' => 'info'],
-                    'advanced.environment'  => ['label' => __('Environment type', 'corex'), 'type' => 'info'],
-                    'advanced.memory_limit' => ['label' => __('PHP memory limit', 'corex'), 'type' => 'info'],
+                    'advanced.php_version'  => ['label' => __('PHP', 'corex'), 'type' => 'info'],
+                    'advanced.wp_version'   => ['label' => __('WordPress', 'corex'), 'type' => 'info'],
+                    'advanced.environment'  => ['label' => __('Environment', 'corex'), 'type' => 'info'],
+                    'advanced.memory_limit' => ['label' => __('Memory limit', 'corex'), 'type' => 'info'],
                     'advanced.multisite'    => ['label' => __('Multisite', 'corex'), 'type' => 'info'],
                 ],
             ],

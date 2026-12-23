@@ -85,6 +85,12 @@ final class ProviderTestService
         return new ProviderTestRecord($at, $worked, $reason);
     }
 
+    /** The provider's latest test of the values in force; null when they were never tested. */
+    public function latest(string $provider): ?ProviderTestRecord
+    {
+        return $this->log->latest($provider);
+    }
+
     /** The line for the provider's latest test of the values in force. */
     public function statusLine(string $provider): string
     {
