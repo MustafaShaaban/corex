@@ -20,6 +20,9 @@ final class ChosenRecords
     /** The key of the loop's `query` that holds the ids, in the order chosen. */
     public const KEY = 'corexChosen';
 
+    /** Marks the query of chosen records, for what is read again when it runs. */
+    public const MARK = 'corex_chosen_records';
+
     /** The most records one loop lists: the most a REST request answers, so the canvas can show them all. */
     public const LIMIT = 100;
 
@@ -74,7 +77,23 @@ final class ChosenRecords
             'post_status'         => 'publish',
             'has_password'        => false,
             'ignore_sticky_posts' => true,
+            self::MARK            => true,
         ]);
+    }
+
+    /**
+     * The chosen ids without those the query excludes. WordPress reads no exclusion beside a list of ids, so
+     * a record another plugin hides from every list would show here.
+     *
+     * @param list<int> $ids
+     * @param mixed     $excluded The query's `post__not_in`.
+     * @return list<int>
+     */
+    public function without(array $ids, mixed $excluded): array
+    {
+        $left = array_values(array_diff($ids, array_map('intval', (array) $excluded)));
+
+        return $left === [] ? [0] : $left;
     }
 
     /**

@@ -178,6 +178,40 @@ it('FR-006: a filter maps the ids on the page and in the request; one that retur
         ->and(restIds(['corexChosen' => [$this->one]]))->toBe([]);
 });
 
+it('FR-003, FR-004: a record another plugin excludes is left out, wherever it says so', function (string $hook) {
+    $exclude = fn (array $query): array => ['post__not_in' => [$this->two]] + $query;
+    $listen = [
+        'the loop'  => fn () => add_filter('query_loop_block_query_vars', $exclude),
+        'REST'      => fn () => add_filter('rest_post_query', $exclude),
+        'any query' => fn () => add_action('pre_get_posts', $this->hide = fn (WP_Query $query) => $query->set('post__not_in', [$this->two])),
+    ];
+    $chosen = ['corexChosen' => [$this->three, $this->two, $this->one]];
+    $listen[$hook]();
+
+    try {
+        if ($hook !== 'REST') {
+            expect(listedTitles(do_blocks(chosenLoop($chosen))))->toBe(['Three', 'One'])
+                ->and(do_blocks(chosenLoop(['corexChosen' => [$this->two]])))->toContain('Nothing here');
+        }
+        if ($hook !== 'the loop') {
+            expect(restIds($chosen))->toBe([$this->three, $this->one])
+                ->and(restIds(['corexChosen' => [$this->two]]))->toBe([]);
+        }
+    } finally {
+        remove_filter('query_loop_block_query_vars', $exclude);
+        remove_filter('rest_post_query', $exclude);
+        remove_action('pre_get_posts', $this->hide ?? '__return_null');
+    }
+})->with(['the loop', 'REST', 'any query']);
+
+it('FR-003: a loop of a type visitors cannot see, or of no one type, lists nothing', function (mixed $type) {
+    register_post_type('chosen_hidden', ['public' => false]);
+    $hidden = ($this->record)('Hidden', ['post_type' => 'chosen_hidden']);
+
+    expect(do_blocks(chosenLoop(['postType' => $type, 'corexChosen' => [$hidden, $this->one]])))
+        ->toContain('Nothing here')->not->toContain('Hidden');
+})->with(['chosen_hidden', [['post']], 'gone']);
+
 it('FR-003: a sticky record does not jump in, nor to the front', function () {
     update_option('sticky_posts', [$this->one, $this->three]);
 

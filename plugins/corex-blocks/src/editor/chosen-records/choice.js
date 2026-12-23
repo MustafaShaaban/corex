@@ -30,10 +30,13 @@ export const listsChosen = ( { namespace, query } ) =>
 
 /**
  * @param {Object} query A loop's query.
- * @return {number[]} The ids it holds, in order; none when it holds no list.
+ * @return {number[]} The ids it holds, in order, as the page reads them: each once, the first hundred;
+ *                    none when it holds no list.
  */
 export const chosenIn = ( query ) =>
-	Array.isArray( query?.[ KEY ] ) ? query[ KEY ] : [];
+	Array.isArray( query?.[ KEY ] )
+		? [ ...new Set( query[ KEY ] ) ].slice( 0, LIMIT )
+		: [];
 
 /**
  * The query of a loop that has just become one of chosen records: its post type stays, and what no

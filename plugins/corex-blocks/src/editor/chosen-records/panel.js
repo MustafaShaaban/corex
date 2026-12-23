@@ -196,7 +196,7 @@ function Row( { record, first, last, onMove, onRemove, button } ) {
 
 export function ChosenRecordsPanel( { query, setQuery } ) {
 	const { postType = 'post' } = query;
-	const ids = chosenIn( query );
+	const ids = useMemo( () => chosenIn( query ), [ query ] );
 	const { records, remember } = useChosen( postType, ids );
 
 	const panel = useRef();

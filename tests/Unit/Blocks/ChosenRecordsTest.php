@@ -57,6 +57,7 @@ it('FR-003: lists the chosen ids in the chosen order, published only, and drops 
         'post_status'         => 'publish',
         'has_password'        => false,
         'ignore_sticky_posts' => true,
+        'corex_chosen_records' => true,
     ]);
 });
 

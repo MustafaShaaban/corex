@@ -10,6 +10,7 @@ namespace Corex\Blocks\ChosenRecords;
 
 defined('ABSPATH') || exit;
 
+use WP_Query;
 use WP_REST_Request;
 
 /**
@@ -17,7 +18,8 @@ use WP_REST_Request;
  * the REST API runs for the editor's canvas (spec 149, FR-003, FR-004). A loop, or a request, without
  * chosen records is left as it is.
  *
- * Both listeners run before the usual priority, so what another plugin adds to the same query is kept.
+ * Both listeners run before the usual priority, so what another plugin adds to the same query is kept. What
+ * one excludes is taken out of the choice last, when the query runs.
  */
 final class ChosenRecordsQuery
 {
@@ -32,6 +34,15 @@ final class ChosenRecordsQuery
         add_filter('render_block_context', [$this, 'ownQuery']);
         add_filter('query_loop_block_query_vars', [$this, 'onPage'], self::EARLY, 2);
         add_action('rest_api_init', [$this, 'listenToRest']);
+        add_action('pre_get_posts', [$this, 'leaveOutExcluded'], PHP_INT_MAX);
+    }
+
+    /** The `pre_get_posts` listener: after every other, so an exclusion added there counts too. */
+    public function leaveOutExcluded(WP_Query $query): void
+    {
+        if ($query->get(ChosenRecords::MARK) === true && $query->get('post__not_in')) {
+            $query->set('post__in', $this->records->without($query->get('post__in'), $query->get('post__not_in')));
+        }
     }
 
     /**
@@ -65,7 +76,8 @@ final class ChosenRecordsQuery
             return $query;
         }
 
-        $postType = (string) ($loop['postType'] ?? 'post');
+        $postType = $loop['postType'] ?? 'post';
+        $postType = is_string($postType) ? $postType : '';
         // WordPress lists posts in place of a type that is gone; the chosen records are not posts.
         $chosen = is_post_type_viewable($postType) ? $loop[ChosenRecords::KEY] : [];
 

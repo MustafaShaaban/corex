@@ -26,6 +26,10 @@ const mockSite = [
 	{ id: 5, title: { rendered: 'Locked' }, content: { protected: true } },
 	{ id: 6, title: { rendered: 'Same' } },
 	{ id: 7, title: { rendered: 'Same' } },
+	{ id: 8, title: { rendered: 'Eight' }, status: 'pending' },
+	{ id: 9, title: { rendered: 'Nine' }, status: 'private' },
+	{ id: 10, title: { rendered: 'Ten' }, status: 'future' },
+	{ id: 11, title: { rendered: 'Eleven' }, status: 'trash' },
 ];
 
 const mockTypes = [
@@ -252,6 +256,27 @@ test( 'FR-002: adds the record picked at the end, and says so', () => {
 	expect( mockSpoken ).toEqual( [ '“Two & more” added. 2 records chosen.' ] );
 } );
 
+test( 'FR-002: counts one record as one', () => {
+	draw( [] );
+	act( () => offered()[ 0 ].click() );
+
+	expect( mockSpoken ).toEqual( [ '“One” added. 1 record chosen.' ] );
+} );
+
+test( 'FR-002: the keyboard goes to the record that filled the list, whose search is gone', () => {
+	draw( Array.from( { length: 99 }, ( _, at ) => at + 100 ) );
+	act( () => offered()[ 0 ].click() );
+
+	expect( search() ).toBeNull();
+	expect( document.activeElement ).toBe( button( 'Remove “One”' ) );
+} );
+
+test( 'FR-003: lists what the page lists of a choice written by hand: each record once, the first hundred', () => {
+	draw( [ 1, 1, ...Array.from( { length: 101 }, ( _, at ) => at + 1 ) ] );
+
+	expect( rows() ).toHaveLength( 100 );
+} );
+
 test( 'FR-002: searches the titles of published records of the post type', () => {
 	draw( [ 1 ] );
 	act( () => {
@@ -336,6 +361,16 @@ test( 'FR-005: names the records the page leaves out, says why, and lets them be
 
 	press( 'Remove “Record 99”' );
 	expect( query.corexChosen ).toEqual( [ 1, 4, 5 ] );
+} );
+
+test( 'FR-005: says "not published" of a pending, private, scheduled and trashed record', () => {
+	draw( [ 8, 9, 10, 11 ] );
+
+	expect( rows() ).toEqual(
+		[ 'Eight', 'Nine', 'Ten', 'Eleven' ].map(
+			( name ) => `${ name }Not shown: it is not published.`
+		)
+	);
 } );
 
 test( 'FR-005: calls no record missing while the site is still answering', () => {

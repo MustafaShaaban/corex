@@ -43,5 +43,6 @@ showing up as a blank editor panel.
 | `QueryLoopStyles` | Loads a retired list block's stylesheet with the Query Loop that took its place, by the loop's class |
 
 The choice is `query.corexChosen` in the block's attributes. `corex_chosen_records` filters the ids (ids, post type, the
-block or `null` over REST); what it returns passes the same rule. Other plug-ins' conditions on the query are kept.
-`query.corexLockPostType` hides the post type choice from an editor, for a pattern. See the docs site's Blocks guide.
+block or `null` over REST); what it returns passes the same rule. What other plug-ins
+add to the query is kept, and a record they exclude (`post__not_in`) is left out.
+`query.corexLockPostType` keeps an editor from changing the post type, for a pattern. See the docs site's Blocks guide.

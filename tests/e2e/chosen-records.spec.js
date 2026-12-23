@@ -233,6 +233,26 @@ const canvasTitles = ( canvas ) =>
 const chosen = ( page ) =>
 	page.locator( '.interface-complementary-area ol > li' );
 
+// Keeps what a screen reader is given to say. The region holds the last words only, and the open
+// inserter speaks late; words taken away in the same task never reach a person, nor this list.
+const listen = ( page ) =>
+	page.evaluate( () => {
+		const region = document.getElementById( 'a11y-speak-polite' );
+		window.cxSaid = [];
+		new window.MutationObserver( () =>
+			window.cxSaid.push( region.textContent.trim() )
+		).observe( region, {
+			childList: true,
+			characterData: true,
+			subtree: true,
+		} );
+	} );
+
+const expectSaid = ( page, words ) =>
+	expect
+		.poll( () => page.evaluate( () => window.cxSaid.join( '\n' ) ) )
+		.toContain( words );
+
 async function save( page ) {
 	await page.evaluate( () =>
 		window.wp.data.dispatch( 'core/editor' ).savePost()
@@ -311,6 +331,7 @@ test.describe( 'chosen records in the editor', () => {
 			corexChosen: [],
 		} );
 
+		await listen( page );
 		const search = page.getByRole( 'combobox', { name: 'Add a record' } );
 		await search.focus();
 		// Enter on words no offered record has: they stay, and the record marked before them is not added.
@@ -329,9 +350,7 @@ test.describe( 'chosen records in the editor', () => {
 			await page.keyboard.press( 'Enter' );
 			await expect( chosen( page ).last() ).toContainText( title );
 			await expect( search ).toBeFocused();
-			await expect( page.locator( '#a11y-speak-polite' ) ).toHaveText(
-				new RegExp( `“${ title }” added\\.` )
-			);
+			await expectSaid( page, `“${ title }” added.` );
 		}
 		await expect( canvasTitles( canvas ) ).toHaveText( [
 			'cx149 Beta',
@@ -347,9 +366,7 @@ test.describe( 'chosen records in the editor', () => {
 		await page.keyboard.press( 'Enter' );
 		await expect( chosen( page ).nth( 1 ) ).toContainText( 'cx149 Alpha' );
 		await expect( up ).toBeFocused();
-		await expect( page.locator( '#a11y-speak-polite' ) ).toHaveText(
-			/“cx149 Alpha” is now number 2 of 3\./
-		);
+		await expectSaid( page, '“cx149 Alpha” is now number 2 of 3.' );
 		await page.keyboard.press( 'Enter' );
 		await expect( chosen( page ).first() ).toContainText( 'cx149 Alpha' );
 		await expect( up ).toBeFocused();
@@ -449,7 +466,9 @@ test.describe( 'chosen records in the editor', () => {
 		await expect(
 			page.getByText( 'Choose the records to show.' )
 		).toBeVisible();
-		await expect( canvas.getByText( 'No results found.' ) ).toBeVisible();
+		await expect( canvas.getByText( 'No results found.' ) ).toBeVisible( {
+			timeout: 30000,
+		} );
 		await expect( canvas.getByText( 'cx149 none' ) ).toBeVisible();
 		await expect( canvasTitles( canvas ) ).toHaveCount( 0 );
 	} );

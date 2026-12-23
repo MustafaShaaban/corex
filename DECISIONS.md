@@ -24258,7 +24258,8 @@ Blackstone site does not need them answered: it starts in English and holds no r
 - **The editor also rewrites the canvas's query.** WordPress sends `corexChosen` to REST, but drops an empty list, which would
   show the latest posts, and cuts the answer to `perPage`. A REST filter alone cannot match the canvas to the page.
 - **Settings that do not apply are ignored,** `inherit` included. Another plugin's own conditions stay: CoreX's listeners run
-  at priority 5.
+  at priority 5. WordPress ignores `post__not_in` beside a list of ids, so CoreX takes what is excluded out of the choice
+  when the query runs (`pre_get_posts`, last).
 - **Changing the post type empties the list.** A pattern can hold the type with `query.corexLockPostType`. Switching a loop to
   this one keeps its type, and "Change design" keeps the choice.
 - **`corex/posts` and `corex/projects` leave the inserter and still print what they printed.** Each offers "Replace with a
