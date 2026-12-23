@@ -1,8 +1,8 @@
 <?php
 
 /**
- * Unit tests for the renderer of corex/hero with a setting of spec 136 slice 9a in use (User Story 7; FR-050 to
- * FR-054 and FR-057; designs D-3 and D-3a): Split, text at the start, a scrim, a second action, and blocks in its
+ * Unit tests for the renderer of corex/hero with a setting of spec 136 slice 9 in use (User Story 7; FR-050 to
+ * FR-057; designs D-3 and D-3a): Split, text at the start, a scrim, a second action, a video, and blocks in its
  * slot. What a hero with none of them prints is compared with today's in
  * `tests/Integration/Blocks/HeroTest.php`; the picture's attributes are `HeroImageTest`'s.
  *
@@ -17,11 +17,13 @@ use Corex\Ui\Blocks\BlockStyles;
 use Corex\Ui\Blocks\HeroImage;
 use Corex\Ui\Blocks\HeroPriority;
 use Corex\Ui\Blocks\HeroRenderer;
+use Corex\Ui\Blocks\HeroVideo;
 use Corex\Ui\Blocks\InnerContent;
 
 const HERO_WORDS = ['eyebrow' => 'New', 'title' => 'Build', 'subtitle' => 'Text', 'ctaText' => 'Go', 'ctaUrl' => '/go'];
 const HERO_PICTURE = ['image' => ['url' => 'https://example.test/a.jpg', 'alt' => 'A view']];
 const HERO_SECOND = ['secondText' => 'See <work>', 'secondUrl' => '/work'];
+const HERO_FOOTAGE = ['videoWebm' => 'https://example.test/a.webm', 'videoMp4' => 'https://example.test/a.mp4'];
 const HERO_BAND = 'is-style-corex-band-dark';
 
 beforeEach(function () {
@@ -40,10 +42,23 @@ beforeEach(function () {
     Functions\when('wp_enqueue_style')->alias(function (string $handle): void {
         $this->loaded[] = $handle;
     });
+    $this->scripts = [];
+    Functions\when('wp_enqueue_script')->alias(function (string $handle): void {
+        $this->scripts[] = $handle;
+    });
+    Functions\when('wp_set_script_translations')->justReturn(true);
     if (! defined('COREX_UI_VERSION')) {
         define('COREX_UI_VERSION', 'test');
     }
-    $this->renderer = new HeroRenderer(new HeroImage(new HeroPriority()), new InnerContent(), new BlockStyles('', ''));
+    $video = new HeroVideo();
+    // As WordPress hands the block's settings on when it registers it.
+    $this->type = $video->keepAssets([
+        'view_script_handles' => ['site-before', 'corex-hero-view-script', 'site-after'],
+        'view_style_handles' => ['corex-hero-view-style', 'site-style'],
+        'editor_style_handles' => ['site-editor'],
+        'title' => 'Hero',
+    ], 'corex/hero');
+    $this->renderer = new HeroRenderer(new HeroImage(new HeroPriority()), new InnerContent(), new BlockStyles('', ''), $video);
     $this->draw = fn (array $attributes): string => $this->renderer->render($attributes, '', (object) []);
     $this->holding = fn (array $attributes, string $drawn): string => $this->renderer->render(
         $attributes,
@@ -53,7 +68,7 @@ beforeEach(function () {
     $this->rootClass = fn (string $html): string => preg_match('/^<section class="([^"]*)"/', $html, $found) === 1 ? $found[1] : '';
 });
 
-it('FR-050 to FR-054: draws the tree of each way to set it', function (array $variant) {
+it('FR-050 to FR-055: draws the tree of each way to set it', function (array $variant) {
     $page = ParityTree::fromMarkup(($this->draw)($variant['attributes']), 'corex-hero');
 
     expect($page['tree'])->toBe(ParityTree::normalize($variant['tree']));
@@ -75,6 +90,8 @@ it('FR-050: takes the kit\'s look only when a new setting is in use', function (
     'text at the start' => [['textAlign' => 'start'], true],
     'a scrim' => [['scrim' => 'light'] + HERO_PICTURE, true],
     'a second action' => [['secondStyle' => 'link'], true],
+    'a video over its poster' => [HERO_FOOTAGE + HERO_PICTURE, true],
+    'a video with no poster' => [HERO_FOOTAGE, false],
 ]);
 
 it('FR-051: draws each action only when its words and its address are set', function (array $set, bool $first, bool $second) {
@@ -161,3 +178,70 @@ it('FR-057: an empty slot changes nothing', function (string $drawn) {
     expect(($this->holding)(HERO_WORDS, $drawn))->toBe(($this->draw)(HERO_WORDS))
         ->and(($this->holding)(['title' => ''] + HERO_WORDS, $drawn))->toBe('');
 })->with(['nothing drawn' => [''], 'a blank paragraph' => ["<p>&nbsp;</p>\n"]]);
+
+it('FR-055: prints the poster as its picture and the video\'s addresses as data, never a video element', function (array $set, string $data) {
+    $html = ($this->draw)($set + HERO_WORDS + HERO_PICTURE);
+
+    expect($html)->toMatch('~^<section class="[^"]*"' . preg_quote($data, '~') . '>~')
+        ->toContain('src="https://example.test/a.jpg" alt="A view" fetchpriority="high"')
+        ->not->toContain('<video')
+        ->not->toContain('<button');
+})->with([
+    'both formats' => [HERO_FOOTAGE, ' data-corex-hero-webm="https://example.test/a.webm" data-corex-hero-mp4="https://example.test/a.mp4"'],
+    'WebM alone' => [['videoWebm' => 'https://example.test/a.webm'], ' data-corex-hero-webm="https://example.test/a.webm"'],
+    'MP4 alone' => [['videoMp4' => 'https://example.test/a.mp4'], ' data-corex-hero-mp4="https://example.test/a.mp4"'],
+    'in Split' => [['layout' => 'split', 'videoMp4' => 'https://example.test/a.mp4'], ' data-corex-hero-mp4="https://example.test/a.mp4"'],
+]);
+
+it('FR-055: a video that will not be drawn prints nothing and loads no script', function (array $set) {
+    Functions\when('esc_url')->alias(fn (string $url, ?array $protocols = null): string => preg_match('~^https?://~', $url) === 1 ? $url : '');
+
+    expect(($this->draw)($set + HERO_WORDS))->toStartWith('<section class="corex-hero"><')
+        ->and($this->scripts)->toBe([]);
+})->with([
+    'no poster' => [HERO_FOOTAGE],
+    'a poster with no address' => [HERO_FOOTAGE + ['image' => ['id' => 4]]],
+    'no address' => [['videoWebm' => ' ', 'videoMp4' => ''] + HERO_PICTURE],
+    'an address that is not of the web' => [['videoWebm' => 'javascript:alert(1)', 'videoMp4' => 'data:video/mp4,x'] + HERO_PICTURE],
+    'a value that is no address' => [['videoWebm' => ['a'], 'videoMp4' => 4] + HERO_PICTURE],
+]);
+
+it('FR-055: asks for a web address, and for no other kind', function () {
+    $asked = [];
+    Functions\when('esc_url')->alias(function (string $url, ?array $protocols = null) use (&$asked): string {
+        $asked[$url] = $protocols;
+
+        return $url;
+    });
+    ($this->draw)(HERO_FOOTAGE + HERO_WORDS + HERO_PICTURE);
+
+    expect($asked)->toMatchArray(array_fill_keys(HERO_FOOTAGE, ['http', 'https']));
+});
+
+it('FR-055, D-3: a hero with its video behind the text keeps room for the button, and one in Split does not', function () {
+    expect(($this->rootClass)(($this->draw)(HERO_FOOTAGE + HERO_WORDS + HERO_PICTURE)))->toBe('corex-hero corex-hero--kit corex-hero--video')
+        ->and(($this->rootClass)(($this->draw)(['layout' => 'split'] + HERO_FOOTAGE + HERO_WORDS + HERO_PICTURE)))->toBe('corex-hero corex-hero--kit corex-hero--split');
+});
+
+it('FR-056: WordPress is given no view script or view style of CoreX\'s to load for every hero, and keeps a site\'s; the editor has the style', function () {
+    expect($this->type)->toBe([
+        'view_script_handles' => ['site-before', 'site-after'],
+        'view_style_handles' => ['site-style'],
+        'editor_style_handles' => ['site-editor', 'corex-hero-view-style'],
+        'title' => 'Hero',
+    ]);
+});
+
+it('FR-056: the renderer loads the script, and the style after the hero\'s own, for a hero with a video', function () {
+    ($this->draw)(HERO_WORDS + HERO_PICTURE);
+    expect([$this->scripts, $this->loaded])->toBe([[], []]);
+
+    ($this->draw)(HERO_FOOTAGE + HERO_WORDS + HERO_PICTURE);
+    expect([$this->scripts, $this->loaded])->toBe([['corex-hero-view-script'], ['corex-hero-style', 'corex-hero-view-style']]);
+});
+
+it('FR-056: another block keeps its view script', function () {
+    $args = ['view_script_handles' => ['corex-tabs-view-script']];
+
+    expect((new HeroVideo())->keepAssets($args, 'corex/tabs'))->toBe($args);
+});

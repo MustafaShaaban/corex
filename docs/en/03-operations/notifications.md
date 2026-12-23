@@ -95,10 +95,27 @@ present simply produces nothing. The shipped producers are:
 | Export finished | `export.ready` | The person who ran it |
 | Sign-in lockout triggered | `security.lockout` (merged per account, or per username fingerprint when the username is no account's; never by the typed username or the address) | Operations managers |
 | Email Studio delivery failed | `email.delivery_failed` (merged per provider) | Email managers |
+| The site's own email design, brand filter or template could not be used | `email.design_failed` (merged per design) | Email managers |
 | Readiness blocker appears / clears | `readiness.blocker` | Operations managers |
 
-Repeated occurrences of the same condition merge into one growing notification (an occurrence count) rather than a
-flood. Condition-based notifications — a readiness blocker, a lockout — clear themselves when the condition ends.
+Repeats merge into one growing notification (an occurrence count) rather than a flood. What a repeat does to a copy you
+have read or dismissed depends on what is repeated:
+
+- **An event that happens again is unread again for everyone.** Another submission of the same form, another failed
+  email or another lockout returns to **Action needed** and counts on the bell, also for a person who read or
+  dismissed the earlier one.
+- **A condition that is only said again changes nothing for you.** A readiness blocker that is still not met, an email
+  design that still cannot be used, or a site that is still not set up to send email stays read or dismissed until it
+  is resolved, and its count does not grow. The same holds when a submission is assigned again to the person who
+  already has it.
+
+A snooze holds in both cases: the notification returns when its time is over. Dismissing a snoozed notification ends
+the snooze.
+
+CoreX resolves a readiness blocker when its check passes. It does not resolve the two email conditions: somebody with
+**Manage notifications** does, with *Mark resolved*, once the design is mended or a provider is set up. Do that before
+dismissing it, since a dismissed notification no longer offers the control: left dismissed and unresolved, it does not
+tell you if the same thing breaks again later.
 
 A readiness blocker is raised once, when the check starts to fail, and resolved when it passes. Opening the screens
 that show the launch checklist does not raise it again or add to its count; it is raised again only if the check
@@ -123,7 +140,8 @@ registered in code (`Corex\Forms\Form`). A form whose listeners do not store rai
 inbox to be told of.
 
 - **One item per form.** The key is `submission.new:<form slug>`, and each further submission of that form adds to
-  the item's count. A notification a site publishes itself under the same key adds to the same item.
+  the item's count and makes it unread again. A notification a site publishes itself under the same key adds to the
+  same item.
 - **The form is named** as the Inbox's form filter names it, and the item's link opens the inbox on that
   form's rows.
 - **`submission.email_failed`** (key `submission.email_failure:<form slug>`) is raised when the form's own
@@ -225,6 +243,11 @@ A producer is any class implementing `Corex\Notifications\NotificationProducer`:
 4. Add it in `ConfigServiceProvider::registerNotificationProducers()`.
 
 Publish a notification with `Notification::create(...)`, choosing a category, a severity, a recipient
-(`NotificationRecipient::forUser`/`forUsers`/`forAbility`), and a **dedup key**: reuse one key for a recurring
-condition so occurrences merge, or a unique key per distinct item. Put a mail-failure notification in the `email`
-category so the channel policy can keep it off email — never email an email failure.
+(`NotificationRecipient::forUser`/`forUsers`/`forAbility`), and a **dedup key**: reuse one key for something that
+recurs so occurrences merge, or a unique key per distinct item. Publishing a key again makes its notification unread
+again for everyone, which is right for an event. If your producer publishes the same open problem each time it looks,
+pass `isCondition: true`: it is then not counted again, and what each person did with it holds until you call
+`NotificationService::resolve()`. A notification whose `expiresAt` has passed stays expired when its key is published
+again, so leave the expiry out of one that recurs.
+Put a mail-failure notification in the `email` category so the channel policy can keep it off email: never email an
+email failure.

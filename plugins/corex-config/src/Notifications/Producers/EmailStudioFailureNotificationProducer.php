@@ -13,6 +13,7 @@ defined('ABSPATH') || exit;
 use Corex\Access\CorexAbility;
 use Corex\Email\Studio\EmailStudioDeliveryFailedEvent;
 use Corex\Events\ListenerProvider;
+use Corex\Mail\MailResult;
 use Corex\Notifications\Notification;
 use Corex\Notifications\NotificationAction;
 use Corex\Notifications\NotificationCategory;
@@ -89,6 +90,8 @@ final class EmailStudioFailureNotificationProducer implements NotificationProduc
                 CorexAbility::MANAGE_EMAIL,
                 __('Open Email', 'corex'),
             ),
+            // Nothing was tried, so nothing failed again: the site is still not set up to send.
+            isCondition: $event->provider === MailResult::PROVIDER_NOT_SET_UP,
         );
     }
 }

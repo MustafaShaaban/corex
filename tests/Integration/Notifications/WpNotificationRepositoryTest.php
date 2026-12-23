@@ -55,7 +55,7 @@ afterEach(function () {
     NotificationRows::forgetPrefixed(REPOSITORY_TEST_DEDUP);
 });
 
-function makeNotification(NotificationRecipient $recipient, string $key = 'contact'): Notification
+function makeNotification(NotificationRecipient $recipient, string $key = 'contact', bool $isCondition = false): Notification
 {
     return Notification::create(
         type: 'submission.new',
@@ -68,6 +68,7 @@ function makeNotification(NotificationRecipient $recipient, string $key = 'conta
         dedupKey: REPOSITORY_TEST_DEDUP . $key,
         recipient: $recipient,
         occurredAt: new DateTimeImmutable('now'),
+        isCondition: $isCondition,
     );
 }
 
@@ -271,24 +272,80 @@ it('prunes resolved notifications older than the cutoff, in bounded batches', fu
         ->and($this->repo->find($stored->id))->toBeNull();
 });
 
-it('shows a condition that ended and came back as new to everyone, whatever they did with the last one', function () {
-    // A person marks only what they can see, and nobody on the install holds this file's ability.
-    $holds = static fn (array $caps): array => [REPOSITORY_TEST_ABILITY => true] + $caps;
-    add_filter('user_has_cap', $holds);
-    $stored = $this->repo->upsertByDedupKey(makeNotification(NotificationRecipient::forAbility(REPOSITORY_TEST_ABILITY), 'came.back'));
+it('shows an event that happened again as unread to everyone who read or dismissed the earlier one', function () {
+    $both   = NotificationRecipient::forUsers([$this->actor, $this->other]);
+    $stored = $this->repo->upsertByDedupKey(makeNotification($both, 'again'));
     $this->repo->dismiss((int) $stored->id, $this->actor);
     $this->repo->markRead((int) $stored->id, $this->other);
-    remove_filter('user_has_cap', $holds);
+
+    $this->repo->upsertByDedupKey(makeNotification($both, 'again'));
+
+    foreach ([$this->actor, $this->other] as $person) {
+        $unread = $this->repo->queryForActor(NotificationQuery::fromRequest(['status' => 'unread']), $person, $this->allow);
+        expect(array_column($unread['items'], 'id'))->toBe([$stored->id])
+            ->and($unread['items'][0]['occurrences'])->toBe(2)
+            ->and($this->repo->unreadCountForActor($person, $this->allow))->toBe(1);
+    }
+});
+
+it('leaves what a person did with another notification alone when an event happens again', function () {
+    $mine  = NotificationRecipient::forUser($this->actor);
+    $other = $this->repo->upsertByDedupKey(makeNotification($mine, 'unrelated'));
+    $this->repo->dismiss((int) $other->id, $this->actor);
+
+    $this->repo->upsertByDedupKey(makeNotification($mine, 'again'));
+    $this->repo->upsertByDedupKey(makeNotification($mine, 'again'));
+
+    expect($this->repo->findForActor((int) $other->id, $this->actor, $this->allow)['user_state']['status'])->toBe('dismissed');
+});
+
+it('keeps what each person did with a condition said again while it is open, and shows it as new once it ended and came back', function () {
+    $both   = NotificationRecipient::forUsers([$this->actor, $this->other]);
+    $stored = $this->repo->upsertByDedupKey(makeNotification($both, 'came.back', isCondition: true));
+    $this->repo->dismiss((int) $stored->id, $this->actor);
+    $this->repo->markRead((int) $stored->id, $this->other);
     $status = fn (int $actor): string => $this->repo->findForActor((int) $stored->id, $actor, $this->allow)['user_state']['status'];
 
-    // The same condition said again while it is open is not news: a dismissal holds.
-    $this->repo->upsertByDedupKey(makeNotification(NotificationRecipient::forAbility(REPOSITORY_TEST_ABILITY), 'came.back'));
-    expect([$status($this->actor), $status($this->other)])->toBe(['dismissed', 'read']);
+    $this->repo->upsertByDedupKey(makeNotification($both, 'came.back', isCondition: true));
+    expect([$status($this->actor), $status($this->other)])->toBe(['dismissed', 'read'])
+        // Said again is not happened again, however many screens or emails say it.
+        ->and($this->repo->find((int) $stored->id)->occurrences)->toBe(1);
 
     $this->repo->resolveByDedupKey(REPOSITORY_TEST_DEDUP . 'came.back', 'It ended.', new DateTimeImmutable('now'));
-    $this->repo->upsertByDedupKey(makeNotification(NotificationRecipient::forAbility(REPOSITORY_TEST_ABILITY), 'came.back'));
+    $this->repo->upsertByDedupKey(makeNotification($both, 'came.back', isCondition: true));
 
     expect([$status($this->actor), $status($this->other)])->toBe(['unread', 'unread']);
+});
+
+it('keeps a snooze until its time when an event happens again, and is unread after it', function () {
+    global $wpdb;
+    $mine   = NotificationRecipient::forUser($this->actor);
+    $stored = $this->repo->upsertByDedupKey(makeNotification($mine, 'snoozed.event'));
+    $this->repo->markRead((int) $stored->id, $this->actor);
+    $this->repo->snooze((int) $stored->id, $this->actor, new DateTimeImmutable('+1 day'));
+    $status = fn (): string => $this->repo->findForActor((int) $stored->id, $this->actor, $this->allow)['user_state']['status'];
+
+    $this->repo->upsertByDedupKey(makeNotification($mine, 'snoozed.event'));
+    expect($status())->toBe('snoozed')
+        ->and($this->repo->unreadCountForActor($this->actor, $this->allow))->toBe(0);
+
+    $wpdb->update(
+        $this->migrator->fullName(NotificationUserStateTable::NAME),
+        ['snoozed_until' => '2000-01-01 00:00:00'],
+        ['notification_id' => $stored->id],
+    );
+    expect($status())->toBe('unread');
+});
+
+it('forgets a snooze when the notification is dismissed, so the next event is unread at once', function () {
+    $mine   = NotificationRecipient::forUser($this->actor);
+    $stored = $this->repo->upsertByDedupKey(makeNotification($mine, 'snoozed.dismissed'));
+    $this->repo->snooze((int) $stored->id, $this->actor, new DateTimeImmutable('+1 day'));
+    $this->repo->dismiss((int) $stored->id, $this->actor);
+
+    $this->repo->upsertByDedupKey(makeNotification($mine, 'snoozed.dismissed'));
+
+    expect($this->repo->findForActor((int) $stored->id, $this->actor, $this->allow)['user_state']['status'])->toBe('unread');
 });
 
 it('keeps a snooze until its time when the condition comes back', function () {

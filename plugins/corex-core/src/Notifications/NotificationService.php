@@ -21,7 +21,10 @@ use DateTimeImmutable;
  */
 interface NotificationService
 {
-    /** Publish a notification (or record another occurrence of an existing condition). */
+    /**
+     * Publish a notification, or record another occurrence of the one its dedup key names. A condition
+     * that is still open is only reworded ({@see Notification::create()}).
+     */
     public function publish(Notification $notification): Notification;
 
     /** Resolve a condition-based notification by its dedup key when the condition ends. */

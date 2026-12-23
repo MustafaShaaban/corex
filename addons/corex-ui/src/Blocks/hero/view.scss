@@ -1,0 +1,95 @@
+/**
+ * The hero's background video and its Pause button (spec 136 slice 9b, design
+ * D-3): token-only, logical CSS.
+ *
+ * `HeroVideo` loads this sheet for a hero that has a video, after the hero's
+ * own (`style.scss`), and in the editor.
+ */
+@use "../shared/own-ground" as *;
+@use "../shared/play-pause";
+
+$border-width: var(--wp--custom--border--width--thin, 1px); // corex-token-allow: fallback only
+$button-height: var(--wp--custom--control--height, 3rem); // corex-token-allow: fallback only
+$ink: var(--wp--preset--color--ink, canvastext);
+
+// Over its poster and under the scrim. It is one pixel until a frame of it has
+// been painted (`view.js`), so nothing flashes between the two. Chromium counts
+// a video once, by its size when it is first painted: at one pixel, and not as
+// the page's largest paint, which would come later than the poster's.
+.corex-hero__video {
+	position: absolute;
+	inset-block-start: 0;
+	inset-inline-start: 0;
+	inline-size: 1px; // corex-token-allow: the least that is painted
+	block-size: 1px; // corex-token-allow: the least that is painted
+	object-fit: cover;
+
+	&.is-shown {
+		inline-size: 100%;
+		block-size: 100%;
+	}
+}
+
+// With a video behind the text the button has the corner under the content, at
+// every width. Its height, the space under it and the same space over it are
+// kept free, whatever the theme's steps are.
+.corex-hero--video {
+	padding-block-end: max(#{$space-80}, #{$button-height} + 2 * #{$space-40});
+}
+
+// In a narrow hero, or with large text, the space beside the button gives way,
+// and then its words wrap.
+.corex-hero__toggle {
+	--corex-hero-toggle-inset: min(#{$space-40}, 9%);
+	position: absolute;
+	inset-block-end: $space-40;
+	inset-inline-end: var(--corex-hero-toggle-inset);
+	z-index: 1;
+	max-inline-size: calc(100% - 2 * var(--corex-hero-toggle-inset));
+
+	.corex-hero__media > & {
+		--corex-hero-toggle-inset: min(#{$space-25}, 5%);
+		inset-block-end: $space-25;
+	}
+}
+
+// It stands on footage, so it has a ground, an edge and a size of its own in
+// any theme, and in a brass band, where such a button elsewhere has no ground.
+// `button` outranks that rule, whichever block's sheet it comes in.
+.corex-hero.corex-hero--kit button.wp-element-button.corex-play-pause.corex-hero__toggle {
+	min-block-size: $button-height;
+	gap: $space-20;
+	padding-inline: min(#{$space-30}, 6%);
+	border: $border-width solid var(--wp--preset--color--border, currentcolor);
+	background-color: var(--wp--preset--color--surface-raised, var(--wp--preset--color--surface, canvas));
+	color: $ink;
+	overflow-wrap: anywhere;
+	text-align: start;
+	white-space: normal;
+
+	&:hover {
+		border-color: $ink;
+		background-color: var(--wp--preset--color--surface-alt, canvas);
+	}
+
+	&:focus-visible {
+		outline: $focus-ring;
+		outline-offset: var(--wp--custom--focus--offset, 2px); // corex-token-allow: fallback only
+	}
+}
+
+// Under a scrim in a theme that cannot draw the bands, as the second action,
+// whatever the theme's own colours are.
+.corex-hero.corex-hero--scrim:not(.is-style-corex-band-dark) button.wp-element-button.corex-play-pause.corex-hero__toggle {
+
+	&,
+	&:hover {
+		border-color: canvastext;
+		background-color: canvas;
+		color: canvastext;
+	}
+
+	&:focus-visible {
+		outline-color: canvastext;
+	}
+}

@@ -27,7 +27,9 @@ use DateTimeImmutable;
  * out in CoreX's standard one instead (spec 106, FR-017).
  *
  * Keyed by the design, so a template that fails on every reply is one notification that says so,
- * not one for each reply. Available only where the email add-on is present.
+ * not one for each reply. It is a condition: the design is broken until somebody mends it, and every
+ * email drawn says so again, a preview too, so a person who dismissed it is not told each time.
+ * Available only where the email add-on is present.
  */
 final class EmailDesignFailureNotificationProducer implements NotificationProducer
 {
@@ -84,6 +86,7 @@ final class EmailDesignFailureNotificationProducer implements NotificationProduc
                 CorexAbility::MANAGE_EMAIL,
                 __('Open Email', 'corex'),
             ),
+            isCondition: true,
         );
     }
 

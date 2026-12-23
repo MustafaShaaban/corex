@@ -89,6 +89,8 @@ final class SubmissionAssignedNotificationProducer implements NotificationProduc
                 CorexAbility::MANAGE_SUBMISSIONS,
                 __('Open the submission', 'corex'),
             ),
+            // Assigning a selection again must not return what they have read or dismissed.
+            isCondition: $event->alreadyTheirs,
         );
     }
 }
