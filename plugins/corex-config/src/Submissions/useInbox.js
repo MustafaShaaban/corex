@@ -51,9 +51,6 @@ export function useInbox( config, filters ) {
 	const load = useCallback(
 		async ( success = '', undo = [], asked = false ) => {
 			dispatch( { type: 'loading', asked } );
-			if ( ! asked ) {
-				refreshUnread( config );
-			}
 			const result = await window.Corex.api.get(
 				buildInboxUrl( config.restUrl, filters ),
 				{ nonce: config.nonce }
@@ -63,6 +60,11 @@ export function useInbox( config, filters ) {
 				return false;
 			}
 			dispatch( { type: 'loaded', page: result.envelope.data } );
+			if ( ! asked ) {
+				// After what the caller asks next, which is the open submission: a server that
+				// answers one request at a time shows the person their own change first.
+				setTimeout( () => refreshUnread( config ) );
+			}
 			if ( success ) {
 				dispatch( { type: 'message', message: success, undo } );
 			}

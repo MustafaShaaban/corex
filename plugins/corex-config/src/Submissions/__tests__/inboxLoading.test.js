@@ -174,7 +174,7 @@ describe( 'the number beside Inbox in the menu', () => {
 	const beside = () =>
 		document.querySelector( `[href$="${ INBOX }"]` ).textContent;
 
-	it( 'is the total still unread once a submission has been read', async () => {
+	it( 'is the total still unread once a submission has been read, asked for after the submission itself', async () => {
 		document.body.insertAdjacentHTML(
 			'afterbegin',
 			`<a class="corex-admin__nav-item" href="/wp-admin/admin.php?page=${ INBOX }"><span class="corex-admin__nav-name">Inbox</span><span class="corex-admin__nav-count" aria-hidden="true">4</span><span class="screen-reader-text">, 4 unread</span></a>`
@@ -185,6 +185,12 @@ describe( 'the number beside Inbox in the menu', () => {
 			ok( { submission: { ...submission, read_at: null } } )
 		);
 		await answer( aChange, ok( { submission } ) );
+		await answer( theList, ok( page( row( 41, 'Salma' ) ) ) );
+		await act( () => new Promise( ( done ) => setTimeout( done ) ) );
+		expect( calls.slice( -2 ).map( ( { url } ) => url ) ).toEqual( [
+			'/41',
+			'?unread=1&per_page=1',
+		] );
 		await answer( theUnreadTotal, ok( { items: [], total: 3 } ) );
 
 		expect( beside() ).toBe( 'Inbox3, 3 unread' );
