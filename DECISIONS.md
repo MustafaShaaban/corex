@@ -25486,7 +25486,7 @@ owner's delegation of routine choices. It draws nothing new.
 *Not chosen.* Loading the records in CoreX's own query: two ways to choose records, and the picker, offsets and inherited queries built
 again. Leaving a gallery's images to its own columns: an image would not be one slide.
 
-## #835 -- Spec 149 slice 6: how a block reveals
+## #838 -- Spec 149 slice 6: how a block reveals
 
 **Date:** 2026-12-23. **Spec:** 149, slice 6 (FR-050 to FR-055, FR-052a, FR-053a), on #726, #752 and #768. Closes gap G-012 with #828.
 Decided in the session, under the owner's delegation of routine choices. The look is 149-D3, as approved.

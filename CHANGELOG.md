@@ -382,7 +382,7 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   On a page with such a figure, in a block theme, the script loads from the head, still deferred; on every other page nothing changes. The new
   words have a first Arabic draft, waiting for review.
 - **Blocks reveal as a visitor scrolls to them** (spec 149 slice 6, closes gap G-012; FR-050 to FR-055; design 149-D3; DECISIONS
-  #726, #768, #835). WordPress's Group, Cover, Columns, Media and Text, Image, Gallery and Query Loop, and CoreX's blocks, have a
+  #726, #768, #838). WordPress's Group, Cover, Columns, Media and Text, Image, Gallery and Query Loop, and CoreX's blocks, have a
   "Reveal" panel, off by default: "Fade", or "Fade and rise", for the block or its inner blocks one after another, and "Also when
   the page opens" for a block of the first screen. Only a block below the window is held back, by the script, and it is shown at once for the
   focus, the address, print, reduced motion and a script that fails. Seven new tokens, `settings.custom.reveal.*`, and the
