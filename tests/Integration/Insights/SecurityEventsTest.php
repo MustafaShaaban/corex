@@ -117,7 +117,7 @@ it('says each event as one sentence a translation can reorder', function () {
     $lines = array_column(Boot::app()->container()->make(InsightWidgetFacts::class)->gather()['securityEvents'], 'text');
     remove_filter('gettext', $reordered, 10);
 
-    expect($lines)->toContain('Insights ← A deleted user');
+    expect($lines)->toContain('Performance ← A deleted user');
 });
 
 it('adds one event for a counted refusal, not one per repeat inside its hour', function () {
