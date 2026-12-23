@@ -3576,14 +3576,19 @@ body.corex-admin-screen .corex-admin__shell {
 /* On a phone every line of a dialog that can be pressed is as tall as a finger
    needs, and all of it answers. */
 @media (max-width: 782px) { /* corex-token-allow: WordPress admin breakpoint */
-	.corex-admin .corex-dialog .components-button,
-	.corex-admin .corex-export :is(.corex-export__check, .corex-export__column) {
+	.corex-admin .corex-dialog .components-button {
 		min-block-size: var(--corex-admin-touch-target);
 	}
 
-	.corex-admin .corex-export :is(.corex-export__check, .corex-export__column) {
+	/* Room around the first line, not centring: words that wrap keep their box
+	   beside the line they begin on. */
+	.corex-admin .corex-export .corex-export__check:not(.corex-export__notice) {
+		padding-block: max(0px, (var(--corex-admin-touch-target) - 1lh) / 2);
+	}
+
+	.corex-admin .corex-export .corex-export__column {
 		position: relative;
-		align-items: center;
+		padding-block: max(0px, (var(--corex-admin-touch-target) - 1.5rem) / 2); /* corex-token-allow: the height of a chip's line */
 	}
 
 	.corex-admin .corex-export__column-name::after {

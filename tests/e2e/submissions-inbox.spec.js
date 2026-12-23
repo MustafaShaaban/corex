@@ -25,6 +25,11 @@ test.beforeEach( async ( { page } ) => {
 	);
 } );
 
+// A panel is read once more after it opens, and that answer may still be on its way.
+test.afterEach( ( { page } ) =>
+	page.unrouteAll( { behavior: 'ignoreErrors' } )
+);
+
 /**
  * Search the inbox, and wait for the answer to that search.
  *
@@ -1392,7 +1397,9 @@ test( 'moves submissions to the trash and restores them, from the pane, in bulk 
 	).not.toBeEmpty();
 
 	// The switch stands on the filters' edge, as far from the heading as from the filters, and
-	// its two buttons are one height. Measured in both directions.
+	// its two buttons are one height. Measured in both directions, without the line of a song that
+	// Hello Dolly prints between them on a new WordPress.
+	await page.evaluate( () => document.querySelector( '#dolly' )?.remove() );
 	for ( const direction of [ 'ltr', 'rtl' ] ) {
 		await page
 			.locator( 'html' )
@@ -2052,9 +2059,10 @@ test( 'holds a loading list on a phone in the shape and height of its cards (spe
 		await route.fulfill( { response, json } );
 	} );
 	await page.reload();
-	const card = await heightOf(
-		rows.filter( { has: page.locator( '.corex-inbox__message' ) } )
-	);
+	// The rows of a list on its way have the same shape: only the real one says these words.
+	const real = rows.filter( { hasText: 'A word about the kitchen.' } );
+	await expect( real ).toBeVisible();
+	const card = await heightOf( real );
 
 	let go;
 	const held = new Promise( ( resolve ) => ( go = resolve ) );
