@@ -66,7 +66,7 @@ it('FR-041, FR-045: a figure with it on prints its final value, marked, and load
         ->and(wp_script_is(COUNT_UP_HANDLE, 'enqueued'))->toBeTrue()
         ->and(wp_scripts()->get_data(COUNT_UP_HANDLE, 'strategy'))->toBe('defer');
     if ($this->isFromCorexUi) {
-        expect(wp_scripts()->registered[COUNT_UP_HANDLE]->src)->toEndWith('/addons/corex-ui/build/count-up.js');
+        expect(wp_scripts()->registered[COUNT_UP_HANDLE]->src)->toEndWith('/corex-ui/build/count-up.js');
     }
 });
 

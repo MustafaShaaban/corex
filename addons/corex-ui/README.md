@@ -113,7 +113,7 @@ around the figure, but the running number changes width and can be wider than th
 itself: a centred one by half at each side, another from the side it is aligned to. The theme's Arabic face has no such
 digits for Arabic-Indic: at 64px `٥٠٬٠٠٠+` is 162px wide and its widest running number 234px, so 36px past the value at each
 side. Near the edge of the page, or of a box that clips, the number moves aside, and it does not make the page scroll
-sideways. WebKit 26 misplaces it on a right-to-left page and can still scroll while such a number counts; WebKit 27.2 does not.
+sideways. In WebKit 26 a right-to-left page can still scroll sideways while such a number counts; in WebKit 27.2 it does not.
 
 | Token (`settings.custom.countUp`) | Default | What it sets |
 |---|---|---|

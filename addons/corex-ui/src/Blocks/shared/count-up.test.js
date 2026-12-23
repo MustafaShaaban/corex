@@ -451,6 +451,44 @@ describe( 'FR-043, FR-044: the value stays in the page, and the running number i
 		);
 	} );
 
+	// A box from 100px to 300px in a page of 375px, with a border of 5px and a scrollbar of 10px at its end, so it shows
+	// what stands from 105px to 285px. The number is 30px wider than its value of 60px, in the middle.
+	test.each( [
+		[ 'in the middle of it', 150, '-15px', '-15px' ],
+		[ 'by its border', 110, '-5px', '-25px' ],
+		[ 'by its scrollbar', 220, '-25px', '-5px' ],
+	] )(
+		'in a box that clips, the running number moves aside at the sides of the box, %s',
+		( _where, left, ...reach ) => {
+			run(
+				'<div style="overflow-x: hidden"><span data-corex-count-up style="overflow-x: visible">120+</span></div>'
+			);
+			const clip = document.querySelector( 'div' );
+			const sizes = { offsetWidth: 200, clientWidth: 180, clientLeft: 5 };
+			for ( const [ side, size ] of Object.entries( sizes ) ) {
+				Object.defineProperty( clip, side, { value: size } );
+			}
+			window.HTMLElement.prototype.getBoundingClientRect = function () {
+				if ( this === clip ) {
+					return { left: 100, right: 300, width: 200 };
+				}
+				const width = this.getRootNode() === document ? 60 : 90;
+
+				return { top: 0, left, right: left + width, width };
+			};
+			see( 0 );
+			jest.spyOn( window, 'getComputedStyle' ).mockReturnValue( {
+				direction: 'ltr',
+				textAlign: 'center',
+				width: '60px',
+			} );
+			see( 1 );
+
+			const { style } = layer();
+			expect( [ style.left, style.right ] ).toEqual( reach );
+		}
+	);
+
 	test( 'a space at the edge of the number’s text stays in the page, and out of the running number', () => {
 		const html = figure( '<small>$</small> 2.5 <b>M</b>' );
 		run( html );
