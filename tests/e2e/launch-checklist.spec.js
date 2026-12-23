@@ -91,7 +91,7 @@ test( 'the Overview and Operations show the same checks in the same states, and 
 	const done = ( entries ) =>
 		entries.filter( ( [ , state ] ) => state === 'done' ).length;
 	const all = Object.entries( operations );
-	expect( count ).toBe( `${ done( counted ) } of ${ counted.length }` );
+	expect( count ).toBe( `${ done( counted ) } of ${ counted.length } done` );
 	expect( ready ).toBe( `${ done( all ) } of ${ all.length } ready` );
 	expect( errors, `console errors:\n${ errors.join( '\n' ) }` ).toEqual( [] );
 } );
@@ -174,15 +174,14 @@ test( 'the hardening checks start clear of their progress bar', async ( {
 	expect( gap ).toBeGreaterThanOrEqual( 20 );
 } );
 
-test( 'the readiness card ends at its last row', async ( { page } ) => {
+test( 'the readiness card ends at the last thing in it', async ( { page } ) => {
 	await page.setViewportSize( { width: 1280, height: 900 } );
 	await page.goto( OVERVIEW );
 
 	const band = await page
 		.locator( '.corex-overview__readiness' )
 		.evaluate( ( card ) => {
-			const rows = card.querySelectorAll( '.corex-checklist__row' );
-			const last = rows[ rows.length - 1 ].getBoundingClientRect();
+			const last = card.lastElementChild.getBoundingClientRect();
 			const padding = parseFloat(
 				window.getComputedStyle( card ).paddingBlockEnd
 			);
@@ -201,7 +200,7 @@ test( 'the Overview opens with four state tiles, each with a word and a link', a
 	await expect( tiles ).toHaveCount( 4 );
 	await expect( tiles.locator( '.corex-overview__tile-label' ) ).toHaveText( [
 		/Site health/,
-		/Environment/,
+		/Mode/,
 		/Login protection/,
 		/Add-ons/,
 	] );
@@ -209,7 +208,8 @@ test( 'the Overview opens with four state tiles, each with a word and a link', a
 		await expect(
 			tile.locator( '.corex-overview__tile-value' )
 		).not.toBeEmpty();
-		await expect( tile.locator( 'a' ) ).toHaveCount( 1 );
+		// The whole tile is the link (spec 133).
+		await expect( tile ).toHaveAttribute( 'href', /.+/ );
 	}
 	await expect( page.locator( '.corex-overview' ) ).not.toContainText(
 		'Published'

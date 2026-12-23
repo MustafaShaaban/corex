@@ -65,8 +65,8 @@ Branch `fix/email-log-retention`; the Arabic of its new strings awaits native re
 
 **The admin redesign, 2026-12-22 (spec 133, DECISIONS #795).** The owner approved the drawings of all sixteen CoreX screens.
 Spec 133 has 15 slices: colours and parts, then the frame, then the screens. Slices 1 (#582,
-DECISIONS #796), 2, the frame and the new names (#596, DECISIONS #820, #821), and 3, search and each person's appearance
-(branch `feat/133-3-search-appearance`, DECISIONS #823), are done. Next: slice 4, Overview. Its screens are the revamp
+DECISIONS #796), 2, the frame and the new names (#596, DECISIONS #820, #821), 3, search and each person's appearance
+(#601, DECISIONS #823), and 4, Overview (branch `feat/133-4-overview`, DECISIONS #824), are done. Next: slice 5, Inbox. Its screens are the revamp
 lane's files too; slice 12 (Security & mode) waited for spec 124, which is complete.
 
 **Dependency advisories, 2026-12-22 (DECISIONS #749).** Six more turned "Validate dependency advisories" red: `fpdi` and

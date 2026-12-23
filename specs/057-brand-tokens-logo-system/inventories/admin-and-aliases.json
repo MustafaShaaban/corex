@@ -76,47 +76,143 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "line": 351,
-      "value": "60rem",
-      "context": "@media (min-width: 60rem) { /* corex-token-allow: responsive breakpoint */",
+      "line": 316,
+      "value": "0.1875rem",
+      "context": "text-underline-offset: 0.1875rem;",
       "classification": "admin-fallback-migration-candidate",
       "target": "scoped --corex-admin-* adapter or documented allowance"
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "line": 507,
-      "value": "260px",
-      "context": "the right column runs ~260px past the readiness card and leaves a block",
-      "classification": "admin-fallback-migration-candidate",
-      "target": "scoped --corex-admin-* adapter or documented allowance"
-    },
-    {
-      "path": "plugins/corex-config/assets/control-panel.css",
-      "line": 682,
-      "value": "60rem",
-      "context": "@media (max-width: 60rem) {",
-      "classification": "admin-fallback-migration-candidate",
-      "target": "scoped --corex-admin-* adapter or documented allowance"
-    },
-    {
-      "path": "plugins/corex-config/assets/control-panel.css",
-      "line": 744,
-      "value": "0.5rem",
-      "context": "inline-size: 0.5rem;",
+      "line": 327,
+      "value": "1.125rem",
+      "context": "inline-size: 1.125rem;",
       "classification": "functional-layout-allowance",
       "target": "scoped --corex-admin-* adapter or documented allowance"
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "line": 745,
-      "value": "0.5rem",
-      "context": "block-size: 0.5rem;",
+      "line": 328,
+      "value": "1.125rem",
+      "context": "block-size: 1.125rem;",
       "classification": "functional-layout-allowance",
       "target": "scoped --corex-admin-* adapter or documented allowance"
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "line": 814,
+      "line": 352,
+      "value": "0.1875rem",
+      "context": "padding: 0.1875rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 361,
+      "value": "2rem",
+      "context": "min-block-size: 2rem;",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 366,
+      "value": "0.8125rem",
+      "context": "font-size: 0.8125rem; /* corex-token-allow: the drawn size, between two steps */",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 405,
+      "value": "0.375rem",
+      "context": "gap: 0.375rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 407,
+      "value": "1.125rem",
+      "context": "padding: var(--corex-admin-space-md) 1.125rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 481,
+      "value": "17rem",
+      "context": "grid-template-columns: minmax(0, 1fr) minmax(17rem, 24%);",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 550,
+      "value": "0.875rem",
+      "context": "padding-block: 0.875rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 555,
+      "value": "0.125rem",
+      "context": "margin-block-start: 0.125rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 581,
+      "value": "0.125rem",
+      "context": "margin-block-start: 0.125rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 588,
+      "value": "2.25rem",
+      "context": "min-block-size: 2.25rem;",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 606,
+      "value": "0.125rem",
+      "context": "gap: 0.125rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 611,
+      "value": "2rem",
+      "context": "font-size: 2rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 637,
+      "value": "9.375rem",
+      "context": "inline-size: 9.375rem;",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 644,
+      "value": "0.625rem",
+      "context": "inset-inline-end: 0.625rem;",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 645,
       "value": "1rem",
       "context": "inline-size: 1rem;",
       "classification": "functional-layout-allowance",
@@ -124,7 +220,7 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "line": 815,
+      "line": 646,
       "value": "1rem",
       "context": "block-size: 1rem;",
       "classification": "functional-layout-allowance",
@@ -132,7 +228,423 @@
     },
     {
       "path": "plugins/corex-config/assets/control-panel.css",
-      "line": 889,
+      "line": 686,
+      "value": "0.125rem",
+      "context": "gap: 0.125rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 696,
+      "value": "0.1875rem",
+      "context": "text-underline-offset: 0.1875rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 702,
+      "value": "18.75rem",
+      "context": "flex: 1 0 18.75rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 704,
+      "value": "1.625rem",
+      "context": "padding-block: 1.625rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 705,
+      "value": "1.75rem",
+      "context": "padding-inline: 1.75rem var(--corex-admin-space-xs);",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 752,
+      "value": "5rem",
+      "context": "inset-block-start: -0.5rem;",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 760,
+      "value": "0.625rem",
+      "context": "inline-size: 0.625rem;",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 761,
+      "value": "0.625rem",
+      "context": "block-size: 0.625rem;",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 762,
+      "value": "4375rem",
+      "context": "margin-block-start: -0.4375rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 763,
+      "value": "4375rem",
+      "context": "margin-inline-start: -0.4375rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 765,
+      "value": "0.125rem",
+      "context": "border: 0.125rem solid var(--corex-admin-surface-raised);",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 771,
+      "value": "0.25rem",
+      "context": "inset-block-end: calc(100% + 0.25rem);",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 781,
+      "value": "0.5625rem",
+      "context": "inset-block-start: calc(100% + 0.5625rem);",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 831,
+      "value": "0.1875rem",
+      "context": "text-underline-offset: 0.1875rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 843,
+      "value": "20rem",
+      "context": "max-block-size: 20rem;",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 880,
+      "value": "0.875rem",
+      "context": "gap: 0.875rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 886,
+      "value": "0.375rem",
+      "context": "gap: 0.375rem var(--corex-admin-space-sm);",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 904,
+      "value": "0.5rem",
+      "context": "block-size: 0.5rem;",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 912,
+      "value": "0.125rem",
+      "context": "min-inline-size: 0.125rem;",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 920,
+      "value": "0.125rem",
+      "context": "gap: 0.125rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 922,
+      "value": "0.75rem",
+      "context": "block-size: 0.75rem;",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 927,
+      "value": "0.5rem",
+      "context": "flex: 1 0 0.5rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 950,
+      "value": "0.3125rem",
+      "context": "gap: 0.3125rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 954,
+      "value": "0.8125rem",
+      "context": "inline-size: 0.8125rem;",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 955,
+      "value": "0.8125rem",
+      "context": "block-size: 0.8125rem;",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 970,
+      "value": "0.125rem",
+      "context": "gap: 0.125rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 971,
+      "value": "2.75rem",
+      "context": "block-size: 2.75rem;",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 976,
+      "value": "0.1875rem",
+      "context": "min-block-size: 0.1875rem;",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 978,
+      "value": "0.125rem",
+      "context": "border-start-start-radius: 0.125rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 979,
+      "value": "0.125rem",
+      "context": "border-start-end-radius: 0.125rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 1053,
+      "value": "0.625rem",
+      "context": "padding-block: 0.625rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 1060,
+      "value": "0.125rem",
+      "context": "padding-block-start: 0.125rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 1069,
+      "value": "0.375rem",
+      "context": "gap: 0.375rem var(--corex-admin-space-card);",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 1074,
+      "value": "0.625rem",
+      "context": "margin-block-start: 0.625rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 1100,
+      "value": "4rem",
+      "context": "block-size: 4rem;",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 1101,
+      "value": "0.375rem",
+      "context": "padding: 0.375rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 1105,
+      "value": "0.5rem",
+      "context": "inline-size: 0.5rem;",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 1106,
+      "value": "0.5rem",
+      "context": "block-size: 0.5rem;",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 1107,
+      "value": "375rem",
+      "context": "margin-block-start: -0.375rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 1108,
+      "value": "375rem",
+      "context": "margin-inline-start: -0.375rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 1114,
+      "value": "4.5rem",
+      "context": "grid-template-columns: minmax(0, 1fr) auto 4.5rem;",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 1139,
+      "value": "60rem",
+      "context": "@media (max-width: 60rem) { /* corex-token-allow: responsive breakpoint */",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 1154,
+      "value": "782px",
+      "context": "@media (max-width: 782px) { /* corex-token-allow: WordPress admin breakpoint */",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 1156,
+      "value": "2.375rem",
+      "context": "min-block-size: 2.375rem;",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 1160,
+      "value": "0.875rem",
+      "context": "padding: 0.875rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 1165,
+      "value": "1.125rem",
+      "context": "font-size: 1.125rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 1173,
+      "value": "12.5rem",
+      "context": "flex-basis: 12.5rem;",
+      "classification": "admin-fallback-migration-candidate",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 1188,
+      "value": "2.5rem",
+      "context": "min-block-size: 2.5rem;",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 1253,
+      "value": "0.5rem",
+      "context": "inline-size: 0.5rem;",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 1254,
+      "value": "0.5rem",
+      "context": "block-size: 0.5rem;",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 1323,
+      "value": "1rem",
+      "context": "inline-size: 1rem;",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 1324,
+      "value": "1rem",
+      "context": "block-size: 1rem;",
+      "classification": "functional-layout-allowance",
+      "target": "scoped --corex-admin-* adapter or documented allowance"
+    },
+    {
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "line": 1398,
       "value": "782px",
       "context": "@media (max-width: 782px) {",
       "classification": "admin-fallback-migration-candidate",
@@ -1561,144 +2073,193 @@
       "context": "lines 74: color: var(--corex-admin-text-subtle);"
     },
     {
+      "legacy_property": "--corex-admin-action",
+      "target_definition": "scoped --corex-admin-* adapter",
+      "resolution": "raw-allowance",
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "context": "lines 590: background: var(--corex-admin-action);"
+    },
+    {
+      "legacy_property": "--corex-admin-action-hover",
+      "target_definition": "scoped --corex-admin-* adapter",
+      "resolution": "raw-allowance",
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "context": "lines 599: background: var(--corex-admin-action-hover);"
+    },
+    {
+      "legacy_property": "--corex-admin-action-ink",
+      "target_definition": "scoped --corex-admin-* adapter",
+      "resolution": "raw-allowance",
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "context": "lines 592: color: var(--corex-admin-action-ink);"
+    },
+    {
       "legacy_property": "--corex-admin-border",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 9, 32, 76, 153, 163, 206, 226, 307, 363, 465, 531, 628, 729, 786, 863: border: var(--corex-admin-border-width) solid var(--corex-admin-border); | border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border); | border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-border);"
+      "context": "lines 9, 32, 76, 153, 163, 206, 226, 393, 394, 551, 740, 1006, 1054, 1121, 1238, 1295, 1372: border: var(--corex-admin-border-width) solid var(--corex-admin-border); | border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border); | background: var(--corex-admin-border);"
     },
     {
       "legacy_property": "--corex-admin-border-soft",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 590, 653: border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);"
+      "context": "lines 859: border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);"
     },
     {
       "legacy_property": "--corex-admin-border-strong",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 129, 244: border: var(--corex-admin-border-width) dashed var(--corex-admin-border-strong);"
+      "context": "lines 129, 244, 354: border: var(--corex-admin-border-width) dashed var(--corex-admin-border-strong); | border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong);"
     },
     {
       "legacy_property": "--corex-admin-border-width",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 9, 32, 76, 129, 153, 163, 206, 226, 244, 363, 465, 531, 590, 628, 653, 729, 786, 863: border: var(--corex-admin-border-width) solid var(--corex-admin-border); | border: var(--corex-admin-border-width) dashed var(--corex-admin-border-strong); | border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border);"
+      "context": "lines 9, 32, 76, 129, 153, 163, 206, 226, 244, 354, 391, 394, 551, 740, 859, 983, 1006, 1054, 1121, 1238, 1295, 1372: border: var(--corex-admin-border-width) solid var(--corex-admin-border); | border: var(--corex-admin-border-width) dashed var(--corex-admin-border-strong); | border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border);"
     },
     {
       "legacy_property": "--corex-admin-chart",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 470: border-color: var(--corex-admin-chart);"
+      "context": "lines 725, 731, 764, 913, 1001: fill: var(--corex-admin-chart); | stroke: var(--corex-admin-chart); | background: var(--corex-admin-chart);"
+    },
+    {
+      "legacy_property": "--corex-admin-control-height",
+      "target_definition": "scoped --corex-admin-* adapter",
+      "resolution": "raw-allowance",
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "context": "lines 1169: min-block-size: var(--corex-admin-control-height);"
     },
     {
       "legacy_property": "--corex-admin-error",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 90, 174, 692, 788: border-inline-start-color: var(--corex-admin-error);"
+      "context": "lines 90, 174, 560, 665, 932, 963, 987, 1297: border-inline-start-color: var(--corex-admin-error); | color: var(--corex-admin-error); | background: var(--corex-admin-error);"
     },
     {
-      "legacy_property": "--corex-admin-font-2xl",
+      "legacy_property": "--corex-admin-field-edge",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 573: font-size: var(--corex-admin-font-2xl);"
+      "context": "lines 455, 977: color: var(--corex-admin-field-edge); | background: var(--corex-admin-field-edge);"
+    },
+    {
+      "legacy_property": "--corex-admin-focus",
+      "target_definition": "scoped --corex-admin-* adapter",
+      "resolution": "raw-allowance",
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "context": "lines 320, 382, 848: outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);"
+    },
+    {
+      "legacy_property": "--corex-admin-focus-offset",
+      "target_definition": "scoped --corex-admin-* adapter",
+      "resolution": "raw-allowance",
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "context": "lines 321, 383: outline-offset: var(--corex-admin-focus-offset);"
+    },
+    {
+      "legacy_property": "--corex-admin-focus-width",
+      "target_definition": "scoped --corex-admin-* adapter",
+      "resolution": "raw-allowance",
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "context": "lines 320, 382, 419, 848, 849: outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus); | outline-offset: calc(-1 * var(--corex-admin-focus-width));"
     },
     {
       "legacy_property": "--corex-admin-font-body",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 408: font-family: var(--corex-admin-font-body);"
+      "context": "lines 433: font-family: var(--corex-admin-font-body);"
     },
     {
       "legacy_property": "--corex-admin-font-display",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 18, 49, 379, 474, 551, 572, 607: font-family: var(--corex-admin-font-display);"
+      "context": "lines 18, 49, 365, 441, 525, 593, 610, 617: font-family: var(--corex-admin-font-display);"
     },
     {
       "legacy_property": "--corex-admin-font-lg",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 121, 191, 380, 552: font-size: var(--corex-admin-font-lg);"
+      "context": "lines 121, 191, 442, 618: font-size: var(--corex-admin-font-lg);"
     },
     {
       "legacy_property": "--corex-admin-font-md",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 816: font-size: var(--corex-admin-font-md);"
+      "context": "lines 526, 1325: font-size: var(--corex-admin-font-md);"
     },
     {
       "legacy_property": "--corex-admin-font-mono",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 39, 113, 181, 208, 250, 323, 370, 497, 601, 670: font-family: var(--corex-admin-font-mono);"
+      "context": "lines 39, 113, 181, 208, 250, 424: font-family: var(--corex-admin-font-mono);"
     },
     {
       "legacy_property": "--corex-admin-font-sm",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 197, 209, 333, 433, 556, 580, 602, 613, 661, 740, 785, 808, 835, 857, 886: font-size: var(--corex-admin-font-sm);"
+      "context": "lines 197, 209, 298, 1249, 1294, 1317, 1344, 1366, 1395: font-size: var(--corex-admin-font-sm);"
     },
     {
       "legacy_property": "--corex-admin-font-xl",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 50, 475: font-size: var(--corex-admin-font-xl);"
+      "context": "lines 50: font-size: var(--corex-admin-font-xl);"
     },
     {
       "legacy_property": "--corex-admin-font-xs",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 40, 114, 182, 251, 324, 371, 387, 427, 482, 487, 493, 671, 678: font-size: var(--corex-admin-font-xs);"
+      "context": "lines 40, 114, 182, 251, 339, 425, 449, 533, 537, 693, 746, 773, 826, 866, 1016, 1035: font-size: var(--corex-admin-font-xs);"
     },
     {
       "legacy_property": "--corex-admin-info",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 77, 165, 319, 421: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-info); | border-inline-start-color: var(--corex-admin-info); | color: var(--corex-admin-info);"
+      "context": "lines 77, 165, 463, 564: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-info); | border-inline-start-color: var(--corex-admin-info); | color: var(--corex-admin-info);"
     },
     {
       "legacy_property": "--corex-admin-letter-wide",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 42, 115, 327, 373: letter-spacing: var(--corex-admin-letter-wide);"
+      "context": "lines 42, 115, 428: letter-spacing: var(--corex-admin-letter-wide);"
     },
     {
-      "legacy_property": "--corex-admin-line-normal",
+      "legacy_property": "--corex-admin-line-base",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 652: line-height: var(--corex-admin-line-normal);"
+      "context": "lines 340, 427, 450, 694, 828: line-height: var(--corex-admin-line-base);"
     },
     {
       "legacy_property": "--corex-admin-line-tight",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 477: line-height: var(--corex-admin-line-tight);"
+      "context": "lines 368, 444, 528, 594, 620, 747, 775: line-height: var(--corex-admin-line-tight);"
     },
     {
       "legacy_property": "--corex-admin-link",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 213: color: var(--corex-admin-link);"
+      "context": "lines 213, 692, 824: color: var(--corex-admin-link);"
     },
     {
       "legacy_property": "--corex-admin-link-hover",
@@ -1708,144 +2269,165 @@
       "context": "lines 218: color: var(--corex-admin-link-hover);"
     },
     {
+      "legacy_property": "--corex-admin-motion-fast",
+      "target_definition": "scoped --corex-admin-* adapter",
+      "resolution": "raw-allowance",
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "context": "lines 657: transition: opacity var(--corex-admin-motion-fast) ease;"
+    },
+    {
+      "legacy_property": "--corex-admin-page-gap",
+      "target_definition": "scoped --corex-admin-* adapter",
+      "resolution": "raw-allowance",
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "context": "lines 297, 476: gap: var(--corex-admin-page-gap);"
+    },
+    {
       "legacy_property": "--corex-admin-radius-md",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 10, 33, 78, 130, 162, 245, 364, 532, 629, 730: border-radius: var(--corex-admin-radius-md);"
+      "context": "lines 10, 33, 78, 130, 162, 245, 395, 1239: border-radius: var(--corex-admin-radius-md);"
     },
     {
       "legacy_property": "--corex-admin-radius-pill",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 747: border-radius: var(--corex-admin-radius-pill);"
+      "context": "lines 766, 1256: border-radius: var(--corex-admin-radius-pill);"
     },
     {
       "legacy_property": "--corex-admin-radius-sm",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 207, 272, 466, 784: border-radius: var(--corex-admin-radius-sm);"
+      "context": "lines 207, 272, 363, 591, 1293: border-radius: var(--corex-admin-radius-sm);"
     },
     {
       "legacy_property": "--corex-admin-shadow-md",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 731: box-shadow: var(--corex-admin-shadow-md);"
+      "context": "lines 1240: box-shadow: var(--corex-admin-shadow-md);"
     },
     {
       "legacy_property": "--corex-admin-space-2xl",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 797: inset-block-end: calc(var(--corex-admin-space-2xl) * 2);"
+      "context": "lines 1306: inset-block-end: calc(var(--corex-admin-space-2xl) * 2);"
     },
     {
       "legacy_property": "--corex-admin-space-2xs",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 111, 195, 377, 395, 459, 567, 650, 806, 873: margin: 0 0 var(--corex-admin-space-2xs); | margin-block: var(--corex-admin-space-2xs) 0; | margin: var(--corex-admin-space-2xs) 0 0;"
+      "context": "lines 111, 195, 521, 571, 589, 906, 923, 944, 1093, 1315, 1382: margin: 0 0 var(--corex-admin-space-2xs); | margin-block: var(--corex-admin-space-2xs) 0; | gap: var(--corex-admin-space-2xs) var(--corex-admin-space-sm);"
     },
     {
       "legacy_property": "--corex-admin-space-card",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 7, 529: padding: var(--corex-admin-space-card);"
+      "context": "lines 7, 1069: padding: var(--corex-admin-space-card); | gap: 0.375rem var(--corex-admin-space-card);"
     },
     {
       "legacy_property": "--corex-admin-space-lg",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 26, 30, 70, 74, 107, 126, 136, 187, 224, 225, 626, 700, 727: margin-block-start: var(--corex-admin-space-lg); | padding: var(--corex-admin-space-lg); | padding-inline-start: var(--corex-admin-space-lg);"
+      "context": "lines 26, 30, 70, 74, 107, 126, 136, 187, 224, 225, 674, 680, 813, 938, 1209, 1236: margin-block-start: var(--corex-admin-space-lg); | padding: var(--corex-admin-space-lg); | padding-inline-start: var(--corex-admin-space-lg);"
     },
     {
       "legacy_property": "--corex-admin-space-md",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 6, 25, 125, 144, 150, 158, 159, 234, 297, 305, 348, 361, 443, 502, 525, 537, 546, 855, 861, 862, 895: margin-block-end: var(--corex-admin-space-md); | gap: var(--corex-admin-space-md); | margin: var(--corex-admin-space-md) 0 0;"
+      "context": "lines 6, 25, 125, 144, 150, 158, 159, 234, 407, 499, 589, 656, 1052, 1116, 1161, 1364, 1370, 1371, 1404: margin-block-end: var(--corex-admin-space-md); | gap: var(--corex-admin-space-md); | margin: var(--corex-admin-space-md) 0 0;"
     },
     {
       "legacy_property": "--corex-admin-space-sm",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 69, 97, 151, 159, 203, 242, 304, 305, 450, 461, 492, 545, 588, 725, 726, 781, 845, 880, 881: margin-block: var(--corex-admin-space-sm) 0; | gap: var(--corex-admin-space-sm); | padding-inline: var(--corex-admin-space-sm);"
+      "context": "lines 69, 97, 151, 159, 203, 242, 362, 509, 521, 543, 549, 674, 813, 839, 886, 938, 1005, 1029, 1179, 1180, 1234, 1235, 1290, 1354, 1389, 1390: margin-block: var(--corex-admin-space-sm) 0; | gap: var(--corex-admin-space-sm); | padding-inline: var(--corex-admin-space-sm);"
     },
     {
       "legacy_property": "--corex-admin-space-xs",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 47, 179, 203, 259, 264, 402, 432, 589, 639, 651, 737, 772, 781, 805, 829, 830: margin: var(--corex-admin-space-xs) 0; | margin-inline-start: var(--corex-admin-space-xs); | padding: var(--corex-admin-space-xs) var(--corex-admin-space-sm);"
+      "context": "lines 47, 179, 203, 259, 264, 355, 440, 513, 544, 628, 705, 753, 858, 871, 1033, 1117, 1246, 1281, 1290, 1314, 1338, 1339: margin: var(--corex-admin-space-xs) 0; | margin-inline-start: var(--corex-admin-space-xs); | padding: var(--corex-admin-space-xs) var(--corex-admin-space-sm);"
     },
     {
       "legacy_property": "--corex-admin-state-border",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 61, 77, 164, 307, 787: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning); | border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-info); | border-inline-start-width: var(--corex-admin-state-border);"
+      "context": "lines 61, 77, 164, 1296: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning); | border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-info); | border-inline-start-width: var(--corex-admin-state-border);"
     },
     {
       "legacy_property": "--corex-admin-success",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 65, 82, 311, 413, 618, 760: border-inline-start-color: var(--corex-admin-success); | color: var(--corex-admin-success); | background: var(--corex-admin-success);"
+      "context": "lines 65, 82, 459, 928, 959, 1269: border-inline-start-color: var(--corex-admin-success); | color: var(--corex-admin-success); | background: var(--corex-admin-success);"
     },
     {
       "legacy_property": "--corex-admin-surface",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 31, 128, 205, 243, 464: background: var(--corex-admin-surface);"
+      "context": "lines 31, 128, 205, 243: background: var(--corex-admin-surface);"
+    },
+    {
+      "legacy_property": "--corex-admin-surface-alt",
+      "target_definition": "scoped --corex-admin-* adapter",
+      "resolution": "raw-allowance",
+      "path": "plugins/corex-config/assets/control-panel.css",
+      "context": "lines 414: background: var(--corex-admin-surface-alt);"
     },
     {
       "legacy_property": "--corex-admin-surface-raised",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 8, 75, 161, 362, 530, 728, 783: background: var(--corex-admin-surface-raised);"
+      "context": "lines 8, 75, 161, 353, 408, 765, 1237, 1292: background: var(--corex-admin-surface-raised); | border: 0.125rem solid var(--corex-admin-surface-raised);"
     },
     {
       "legacy_property": "--corex-admin-text",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 17, 48, 145, 160, 204, 328, 378, 462, 575, 662, 751, 782, 868, 885: color: var(--corex-admin-text);"
+      "context": "lines 17, 48, 145, 160, 204, 374, 409, 687, 1011, 1041, 1125, 1260, 1291, 1377, 1394: color: var(--corex-admin-text);"
     },
     {
       "legacy_property": "--corex-admin-text-muted",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 38, 57, 127, 180, 332, 369, 386, 426, 481, 486, 579, 614, 672, 679, 739, 807, 856: color: var(--corex-admin-text-muted);"
+      "context": "lines 38, 57, 127, 180, 338, 346, 364, 448, 532, 648, 865, 1034, 1248, 1316, 1365: color: var(--corex-admin-text-muted);"
     },
     {
       "legacy_property": "--corex-admin-text-subtle",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 112, 196, 249, 746: color: var(--corex-admin-text-subtle); | background: var(--corex-admin-text-subtle);"
+      "context": "lines 112, 196, 249, 423, 745, 1255: color: var(--corex-admin-text-subtle); | background: var(--corex-admin-text-subtle);"
     },
     {
-      "legacy_property": "--corex-admin-touch-target",
+      "legacy_property": "--corex-admin-track",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 460: min-block-size: var(--corex-admin-touch-target);"
+      "context": "lines 378, 905, 997: background: var(--corex-admin-track);"
     },
     {
       "legacy_property": "--corex-admin-warning",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-config/assets/control-panel.css",
-      "context": "lines 61, 86, 170, 315, 417, 622, 666, 756, 834: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning); | border-inline-start-color: var(--corex-admin-warning); | color: var(--corex-admin-warning);"
+      "context": "lines 61, 86, 170, 467, 556, 1265, 1343: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning); | border-inline-start-color: var(--corex-admin-warning); | color: var(--corex-admin-warning);"
     },
     {
       "legacy_property": "--corex-admin-border-strong",
@@ -5401,28 +5983,28 @@
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 378, 630, 920, 921, 1150, 1249, 1250, 1381, 1382, 1677, 1678, 1723, 1724, 2157, 2158, 2385, 2386, 4131, 4132, 4185, 4186: background: var(--corex-admin-action); | border-color: var(--corex-admin-action); | background: var(--corex-admin-action) !important;"
+      "context": "lines 378, 639, 929, 930, 1159, 1258, 1259, 1390, 1391, 1686, 1687, 1732, 1733, 2166, 2167, 2394, 2395, 4140, 4141, 4194, 4195: background: var(--corex-admin-action); | border-color: var(--corex-admin-action); | background: var(--corex-admin-action) !important;"
     },
     {
       "legacy_property": "--corex-admin-action-hover",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 1260, 1261, 1387, 1388: background: var(--corex-admin-action-hover); | border-color: var(--corex-admin-action-hover);"
+      "context": "lines 1269, 1270, 1396, 1397: background: var(--corex-admin-action-hover); | border-color: var(--corex-admin-action-hover);"
     },
     {
       "legacy_property": "--corex-admin-action-ink",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 377, 629, 1248, 1259, 1380, 1386, 1451, 1694, 2156, 2384, 4137, 4200: color: var(--corex-admin-action-ink); | background: var(--corex-admin-action-ink); | color: var(--corex-admin-action-ink) !important;"
+      "context": "lines 377, 638, 1257, 1268, 1389, 1395, 1460, 1703, 2165, 2393, 4146, 4209: color: var(--corex-admin-action-ink); | background: var(--corex-admin-action-ink); | color: var(--corex-admin-action-ink) !important;"
     },
     {
       "legacy_property": "--corex-admin-action-subtle",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 1240, 1896, 2378, 3388, 3872: background: var(--corex-admin-action-subtle);"
+      "context": "lines 1249, 1905, 2387, 3397, 3881: background: var(--corex-admin-action-subtle);"
     },
     {
       "legacy_property": "--corex-admin-bar-size",
@@ -5436,28 +6018,28 @@
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 102, 139, 657, 717, 796, 1020, 1868, 1908, 1919, 2311, 2323, 2708, 2849, 3016, 3018, 3144, 3180, 3226, 3286, 3382, 3453, 3534, 3545, 3595, 3747, 3848, 3943: border: var(--corex-admin-border-width) solid var(--corex-admin-border); | border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border); | border-inline-start-color: var(--corex-admin-border);"
+      "context": "lines 102, 139, 666, 726, 805, 1029, 1877, 1917, 1928, 2320, 2332, 2717, 2858, 3025, 3027, 3153, 3189, 3235, 3295, 3391, 3462, 3543, 3554, 3604, 3756, 3857, 3952: border: var(--corex-admin-border-width) solid var(--corex-admin-border); | border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border); | border-inline-start-color: var(--corex-admin-border);"
     },
     {
       "legacy_property": "--corex-admin-border-soft",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 2912, 2954, 2977, 4587: border: var(--corex-admin-border-width) solid var(--corex-admin-border-soft); | border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);"
+      "context": "lines 2921, 2963, 2986, 4595: border: var(--corex-admin-border-width) solid var(--corex-admin-border-soft); | border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border-soft);"
     },
     {
       "legacy_property": "--corex-admin-border-strong",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 263, 397, 985, 1192, 1223, 1376, 1400, 1419, 2151, 2372, 2792: border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong); | border-color: var(--corex-admin-border-strong); | border-color: var(--corex-admin-border-strong) !important;"
+      "context": "lines 263, 397, 994, 1201, 1232, 1385, 1409, 1428, 2160, 2381, 2801: border: var(--corex-admin-border-width) solid var(--corex-admin-border-strong); | border-color: var(--corex-admin-border-strong); | border-color: var(--corex-admin-border-strong) !important;"
     },
     {
       "legacy_property": "--corex-admin-border-width",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 102, 139, 150, 205, 263, 285, 397, 655, 717, 741, 796, 905, 953, 985, 1020, 1192, 1376, 1400, 1517, 1586, 1650, 1817, 1868, 1908, 1919, 2311, 2323, 2372, 2555, 2618, 2708, 2723, 2792, 2824, 2849, 2912, 2954, 2977, 3016, 3017, 3144, 3180, 3226, 3286, 3382, 3453, 3534, 3545, 3595, 3747, 3833, 3848, 3859, 3943, 4016, 4047, 4105, 4173, 4278, 4587: border: var(--corex-admin-border-width) solid var(--corex-admin-border); | border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border); | border-inline-end: var(--corex-admin-border-width) solid var(--corex-admin-rail-line);"
+      "context": "lines 102, 139, 150, 205, 263, 285, 397, 664, 726, 750, 805, 914, 962, 994, 1029, 1201, 1385, 1409, 1526, 1595, 1659, 1826, 1877, 1917, 1928, 2320, 2332, 2381, 2564, 2627, 2717, 2732, 2801, 2833, 2858, 2921, 2963, 2986, 3025, 3026, 3153, 3189, 3235, 3295, 3391, 3462, 3543, 3554, 3604, 3756, 3842, 3857, 3868, 3952, 4025, 4056, 4114, 4182, 4286, 4595: border: var(--corex-admin-border-width) solid var(--corex-admin-border); | border-block-end: var(--corex-admin-border-width) solid var(--corex-admin-border); | border-inline-end: var(--corex-admin-border-width) solid var(--corex-admin-rail-line);"
     },
     {
       "legacy_property": "--corex-admin-canvas",
@@ -5471,7 +6053,7 @@
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 1241, 2088, 2220, 2380, 2753, 3389, 3565, 3873, 4337: border-color: var(--corex-admin-chart); | background: linear-gradient(90deg, transparent, var(--corex-admin-chart), transparent) no-repeat; | background: var(--corex-admin-chart);"
+      "context": "lines 1250, 2097, 2229, 2389, 2762, 3398, 3574, 3882, 4345: border-color: var(--corex-admin-chart); | background: linear-gradient(90deg, transparent, var(--corex-admin-chart), transparent) no-repeat; | background: var(--corex-admin-chart);"
     },
     {
       "legacy_property": "--corex-admin-content-max",
@@ -5485,238 +6067,238 @@
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 196, 737, 901, 949, 980, 1187, 1299, 1364, 1509, 1583, 1809, 2022, 2369, 2370, 3877, 4011, 4035: min-block-size: var(--corex-admin-control-height); | block-size: var(--corex-admin-control-height); | inline-size: var(--corex-admin-control-height);"
+      "context": "lines 196, 746, 910, 958, 989, 1196, 1308, 1373, 1518, 1592, 1818, 2031, 2378, 2379, 3886, 4020, 4044: min-block-size: var(--corex-admin-control-height); | block-size: var(--corex-admin-control-height); | inline-size: var(--corex-admin-control-height);"
     },
     {
       "legacy_property": "--corex-admin-disabled-opacity",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 1469, 1718, 2068, 2075, 3267, 3934, 4147, 4250: opacity: var(--corex-admin-disabled-opacity);"
+      "context": "lines 1478, 1727, 2077, 2084, 3276, 3943, 4156, 4259: opacity: var(--corex-admin-disabled-opacity);"
     },
     {
       "legacy_property": "--corex-admin-ease",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 1995, 2052, 2069, 2076, 2092, 2093: animation: corex-loading-appear var(--corex-admin-motion-fast) var(--corex-admin-ease) var(--corex-admin-loading-delay) backwards; | animation: corex-admin-skeleton-shimmer var(--corex-admin-motion-shimmer) var(--corex-admin-ease) infinite; | transition: opacity var(--corex-admin-motion-fast) var(--corex-admin-ease) var(--corex-admin-loading-delay);"
+      "context": "lines 2004, 2061, 2078, 2085, 2101, 2102: animation: corex-loading-appear var(--corex-admin-motion-fast) var(--corex-admin-ease) var(--corex-admin-loading-delay) backwards; | animation: corex-admin-skeleton-shimmer var(--corex-admin-motion-shimmer) var(--corex-admin-ease) infinite; | transition: opacity var(--corex-admin-motion-fast) var(--corex-admin-ease) var(--corex-admin-loading-delay);"
     },
     {
       "legacy_property": "--corex-admin-error",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 821, 839, 938, 1309, 1311, 1320, 1443, 1458, 1460, 1623, 1968, 1973, 2163, 2165, 2267, 2290, 2312, 2871, 3556, 3673, 3764, 3963, 4320, 4494, 4498: border-inline-start-color: var(--corex-admin-error); | color: var(--corex-admin-error); | border-color: var(--corex-admin-error);"
+      "context": "lines 830, 848, 947, 1318, 1320, 1329, 1452, 1467, 1469, 1632, 1977, 1982, 2172, 2174, 2276, 2299, 2321, 2880, 3565, 3682, 3773, 3972, 4328, 4502, 4506: border-inline-start-color: var(--corex-admin-error); | color: var(--corex-admin-error); | border-color: var(--corex-admin-error);"
     },
     {
       "legacy_property": "--corex-admin-error-soft",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 2870, 3555: background: var(--corex-admin-error-soft);"
+      "context": "lines 2879, 3564: background: var(--corex-admin-error-soft);"
     },
     {
       "legacy_property": "--corex-admin-field-edge",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 205, 1517, 1586, 1613, 1650, 1716, 1817, 2824, 3833, 4016, 4105, 4173, 4278: border: var(--corex-admin-border-width) solid var(--corex-admin-field-edge); | border-color: var(--corex-admin-field-edge); | box-shadow: inset 0 0 0 var(--corex-admin-border-width) var(--corex-admin-field-edge);"
+      "context": "lines 205, 1526, 1595, 1622, 1659, 1725, 1826, 2833, 3842, 4025, 4114, 4182, 4286: border: var(--corex-admin-border-width) solid var(--corex-admin-field-edge); | border-color: var(--corex-admin-field-edge); | box-shadow: inset 0 0 0 var(--corex-admin-border-width) var(--corex-admin-field-edge);"
     },
     {
       "legacy_property": "--corex-admin-focus",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 942, 995, 1158, 1231, 1272, 1291, 1344, 1614, 1735, 1836, 2761, 2828, 3069, 3127, 3261, 3398, 3463, 3678, 3794, 3839, 4190: outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);"
+      "context": "lines 951, 1004, 1167, 1240, 1281, 1300, 1353, 1623, 1744, 1845, 2770, 2837, 3078, 3136, 3270, 3407, 3472, 3687, 3803, 3848, 4199: outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);"
     },
     {
       "legacy_property": "--corex-admin-focus-offset",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 419, 420, 943, 996, 1159, 1166, 1232, 1273, 1292, 1345, 1616, 1736, 1837, 2829, 3070, 3128, 3262, 3399, 3464, 3679, 3795, 3840, 4191: outline-offset: var(--corex-admin-focus-offset); | box-shadow: 0 0 0 var(--corex-admin-focus-offset) var(--corex-admin-rail); | scroll-margin: calc(var(--corex-admin-focus-offset) + var(--corex-admin-focus-width));"
+      "context": "lines 419, 420, 952, 1005, 1168, 1175, 1241, 1282, 1301, 1354, 1625, 1745, 1846, 2838, 3079, 3137, 3271, 3408, 3473, 3688, 3804, 3849, 4200: outline-offset: var(--corex-admin-focus-offset); | box-shadow: 0 0 0 var(--corex-admin-focus-offset) var(--corex-admin-rail); | scroll-margin: calc(var(--corex-admin-focus-offset) + var(--corex-admin-focus-width));"
     },
     {
       "legacy_property": "--corex-admin-focus-width",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 418, 942, 995, 1158, 1166, 1231, 1272, 1291, 1344, 1614, 1735, 1836, 2761, 2762, 2828, 3069, 3127, 3261, 3398, 3463, 3678, 3794, 3839, 4190: outline: var(--corex-admin-focus-width) solid var(--corex-admin-rail-focus); | outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus); | scroll-margin: calc(var(--corex-admin-focus-offset) + var(--corex-admin-focus-width));"
+      "context": "lines 418, 951, 1004, 1167, 1175, 1240, 1281, 1300, 1353, 1623, 1744, 1845, 2770, 2771, 2837, 3078, 3136, 3270, 3407, 3472, 3687, 3803, 3848, 4199: outline: var(--corex-admin-focus-width) solid var(--corex-admin-rail-focus); | outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus); | scroll-margin: calc(var(--corex-admin-focus-offset) + var(--corex-admin-focus-width));"
     },
     {
       "legacy_property": "--corex-admin-font-body",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 15, 380, 632, 1477, 4061, 4126, 4280: font-family: var(--corex-admin-font-body);"
+      "context": "lines 15, 380, 641, 1486, 4070, 4135, 4288: font-family: var(--corex-admin-font-body);"
     },
     {
       "legacy_property": "--corex-admin-font-display",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 160, 548, 672, 743, 907, 955, 1078, 2333, 2730, 2803, 2881: font-family: var(--corex-admin-font-display);"
+      "context": "lines 160, 556, 681, 752, 916, 964, 1087, 2342, 2739, 2812, 2890: font-family: var(--corex-admin-font-display);"
     },
     {
       "legacy_property": "--corex-admin-font-lg",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 673, 691, 2882, 3058, 3237: font-size: var(--corex-admin-font-lg);"
+      "context": "lines 682, 700, 2891, 3067, 3246: font-size: var(--corex-admin-font-lg);"
     },
     {
       "legacy_property": "--corex-admin-font-md",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 2248, 3119, 3327, 3882: font-size: var(--corex-admin-font-md);"
+      "context": "lines 2257, 3128, 3336, 3891: font-size: var(--corex-admin-font-md);"
     },
     {
       "legacy_property": "--corex-admin-font-mono",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 340, 530, 2258, 2362, 2857, 2895, 2941, 4018, 4614: font-family: var(--corex-admin-font-mono);"
+      "context": "lines 340, 530, 2267, 2371, 2866, 2904, 2950, 4027, 4622: font-family: var(--corex-admin-font-mono);"
     },
     {
       "legacy_property": "--corex-admin-font-sm",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 202, 310, 356, 400, 563, 703, 730, 744, 773, 872, 908, 956, 969, 988, 1038, 1199, 1301, 1368, 1478, 1771, 1884, 2286, 2299, 2731, 2890, 2970, 2982, 2989, 3336, 3424, 3495, 3594, 3674, 3696, 3751, 3806, 3944, 3991, 3998, 4019, 4603, 4627: font-size: var(--corex-admin-font-sm); | inset-block-start: calc(var(--corex-admin-space-sm) + (var(--corex-admin-font-sm) * var(--corex-admin-line-normal) - var(--corex-admin-notice-dismiss-size)) / 2);"
+      "context": "lines 202, 310, 356, 400, 572, 712, 739, 753, 782, 881, 917, 965, 978, 997, 1047, 1208, 1310, 1377, 1487, 1780, 1893, 2295, 2308, 2740, 2899, 2979, 2991, 2998, 3345, 3433, 3504, 3603, 3683, 3705, 3760, 3815, 3953, 4000, 4007, 4028, 4611, 4635: font-size: var(--corex-admin-font-sm); | inset-block-start: calc(var(--corex-admin-space-sm) + (var(--corex-admin-font-sm) * var(--corex-admin-line-normal) - var(--corex-admin-notice-dismiss-size)) / 2);"
     },
     {
       "legacy_property": "--corex-admin-font-ui",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 28, 399, 987, 1194: font-family: var(--corex-admin-font-ui);"
+      "context": "lines 28, 399, 996, 1203: font-family: var(--corex-admin-font-ui);"
     },
     {
       "legacy_property": "--corex-admin-font-xl",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 2334, 2479: font-size: var(--corex-admin-font-xl);"
+      "context": "lines 2343, 2488: font-size: var(--corex-admin-font-xl);"
     },
     {
       "legacy_property": "--corex-admin-font-xs",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 341, 381, 531, 633, 882, 2259, 2363, 2858, 2896, 2937, 3147, 3571, 3640, 4124, 4281: font-size: var(--corex-admin-font-xs);"
+      "context": "lines 341, 381, 531, 642, 891, 2268, 2372, 2867, 2905, 2946, 3156, 3580, 3649, 4133, 4289: font-size: var(--corex-admin-font-xs);"
     },
     {
       "legacy_property": "--corex-admin-info",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 1920, 1937, 3748, 4235, 4329, 4502, 4506: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-info); | color: var(--corex-admin-info); | border-inline-start: var(--corex-admin-space-2xs) solid var(--corex-admin-info);"
+      "context": "lines 1929, 1946, 3757, 4244, 4337, 4510, 4514: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-info); | color: var(--corex-admin-info); | border-inline-start: var(--corex-admin-space-2xs) solid var(--corex-admin-info);"
     },
     {
       "legacy_property": "--corex-admin-letter-wide",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 344, 533, 2859, 2942, 3572: letter-spacing: var(--corex-admin-letter-wide);"
+      "context": "lines 344, 533, 2868, 2951, 3581: letter-spacing: var(--corex-admin-letter-wide);"
     },
     {
       "legacy_property": "--corex-admin-line-base",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 20, 343, 540, 4063: line-height: var(--corex-admin-line-base);"
+      "context": "lines 20, 343, 540, 4072: line-height: var(--corex-admin-line-base);"
     },
     {
       "legacy_property": "--corex-admin-line-normal",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 34, 2891, 3752, 3806, 3883: line-height: var(--corex-admin-line-normal); | inset-block-start: calc(var(--corex-admin-space-sm) + (var(--corex-admin-font-sm) * var(--corex-admin-line-normal) - var(--corex-admin-notice-dismiss-size)) / 2);"
+      "context": "lines 34, 2900, 3761, 3815, 3892: line-height: var(--corex-admin-line-normal); | inset-block-start: calc(var(--corex-admin-space-sm) + (var(--corex-admin-font-sm) * var(--corex-admin-line-normal) - var(--corex-admin-notice-dismiss-size)) / 2);"
     },
     {
       "legacy_property": "--corex-admin-line-tight",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 551, 692, 746, 910, 958, 990, 1084, 1196, 1302, 1370, 2733, 2806, 3238: line-height: var(--corex-admin-line-tight);"
+      "context": "lines 559, 701, 755, 919, 967, 999, 1093, 1205, 1311, 1379, 2742, 2815, 3247: line-height: var(--corex-admin-line-tight);"
     },
     {
       "legacy_property": "--corex-admin-link",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 739, 886, 903, 951, 1098, 1279, 1286, 1430, 2897, 3929, 4245: color: var(--corex-admin-link);"
+      "context": "lines 748, 895, 912, 960, 1107, 1288, 1295, 1439, 2906, 3938, 4254: color: var(--corex-admin-link);"
     },
     {
       "legacy_property": "--corex-admin-link-hover",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 865, 932, 1105, 1437: color: var(--corex-admin-link-hover);"
+      "context": "lines 874, 941, 1114, 1446: color: var(--corex-admin-link-hover);"
     },
     {
       "legacy_property": "--corex-admin-loading-delay",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 1995, 2069, 2076, 2092, 2221: animation: corex-loading-appear var(--corex-admin-motion-fast) var(--corex-admin-ease) var(--corex-admin-loading-delay) backwards; | transition: opacity var(--corex-admin-motion-fast) var(--corex-admin-ease) var(--corex-admin-loading-delay); | corex-loading-appear var(--corex-admin-motion-fast) var(--corex-admin-ease) var(--corex-admin-loading-delay) backwards,"
+      "context": "lines 2004, 2078, 2085, 2101, 2230: animation: corex-loading-appear var(--corex-admin-motion-fast) var(--corex-admin-ease) var(--corex-admin-loading-delay) backwards; | transition: opacity var(--corex-admin-motion-fast) var(--corex-admin-ease) var(--corex-admin-loading-delay); | corex-loading-appear var(--corex-admin-motion-fast) var(--corex-admin-ease) var(--corex-admin-loading-delay) backwards,"
     },
     {
       "legacy_property": "--corex-admin-measure",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 2415: max-inline-size: var(--corex-admin-measure);"
+      "context": "lines 2424: max-inline-size: var(--corex-admin-measure);"
     },
     {
       "legacy_property": "--corex-admin-motion-fast",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 1100, 1198, 1198, 1198, 1653, 1653, 1995, 2069, 2076, 2092, 2737, 2737, 3150, 4107, 4107, 4119, 4119, 4177, 4177: transition: color var(--corex-admin-motion-fast, 120ms) ease; | transition: background var(--corex-admin-motion-fast) ease, border-color var(--corex-admin-motion-fast) ease, color var(--corex-admin-motion-fast) ease; | transition: background-color var(--corex-admin-motion-fast) ease, border-color var(--corex-admin-motion-fast) ease;"
+      "context": "lines 1109, 1207, 1207, 1207, 1662, 1662, 2004, 2078, 2085, 2101, 2746, 2746, 3159, 4116, 4116, 4128, 4128, 4186, 4186: transition: color var(--corex-admin-motion-fast, 120ms) ease; | transition: background var(--corex-admin-motion-fast) ease, border-color var(--corex-admin-motion-fast) ease, color var(--corex-admin-motion-fast) ease; | transition: background-color var(--corex-admin-motion-fast) ease, border-color var(--corex-admin-motion-fast) ease;"
     },
     {
       "legacy_property": "--corex-admin-motion-shimmer",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 2052, 2093: animation: corex-admin-skeleton-shimmer var(--corex-admin-motion-shimmer) var(--corex-admin-ease) infinite; | corex-waiting-bar var(--corex-admin-motion-shimmer) var(--corex-admin-ease) infinite;"
+      "context": "lines 2061, 2102: animation: corex-admin-skeleton-shimmer var(--corex-admin-motion-shimmer) var(--corex-admin-ease) infinite; | corex-waiting-bar var(--corex-admin-motion-shimmer) var(--corex-admin-ease) infinite;"
     },
     {
       "legacy_property": "--corex-admin-motion-slow",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 3084: animation: corex-toast-in var(--corex-admin-motion-slow) ease;"
+      "context": "lines 3093: animation: corex-toast-in var(--corex-admin-motion-slow) ease;"
     },
     {
       "legacy_property": "--corex-admin-motion-spin",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 2137, 2342: animation: corex-loader-turn var(--corex-admin-motion-spin) linear infinite; | animation: corex-admin-spin var(--corex-admin-motion-spin) linear infinite;"
+      "context": "lines 2146, 2351: animation: corex-loader-turn var(--corex-admin-motion-spin) linear infinite; | animation: corex-admin-spin var(--corex-admin-motion-spin) linear infinite;"
     },
     {
       "legacy_property": "--corex-admin-notice-dismiss-size",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 3802, 3806, 3808, 3809: padding-inline-end: calc(var(--corex-admin-space-sm) * 2 + var(--corex-admin-notice-dismiss-size)); | inset-block-start: calc(var(--corex-admin-space-sm) + (var(--corex-admin-font-sm) * var(--corex-admin-line-normal) - var(--corex-admin-notice-dismiss-size)) / 2); | inline-size: var(--corex-admin-notice-dismiss-size);"
+      "context": "lines 3811, 3815, 3817, 3818: padding-inline-end: calc(var(--corex-admin-space-sm) * 2 + var(--corex-admin-notice-dismiss-size)); | inset-block-start: calc(var(--corex-admin-space-sm) + (var(--corex-admin-font-sm) * var(--corex-admin-line-normal) - var(--corex-admin-notice-dismiss-size)) / 2); | inline-size: var(--corex-admin-notice-dismiss-size);"
     },
     {
       "legacy_property": "--corex-admin-overlay",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 2619, 3186: box-shadow: 0 0 0 100vmax var(--corex-admin-overlay); | background: var(--corex-admin-overlay);"
+      "context": "lines 2628, 3195: box-shadow: 0 0 0 100vmax var(--corex-admin-overlay); | background: var(--corex-admin-overlay);"
     },
     {
       "legacy_property": "--corex-admin-page-gap",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 519, 3735, 4233: margin-block-end: var(--corex-admin-page-gap);"
+      "context": "lines 519, 3744, 4242: margin-block-end: var(--corex-admin-page-gap);"
     },
     {
       "legacy_property": "--corex-admin-page-min-height",
@@ -5737,84 +6319,84 @@
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 2497, 2503: grid-template-rows: var(--corex-admin-phone-bar-size) auto; | background: linear-gradient(var(--corex-admin-rail), var(--corex-admin-rail)) top / 100% var(--corex-admin-phone-bar-size) no-repeat;"
+      "context": "lines 2506, 2512: grid-template-rows: var(--corex-admin-phone-bar-size) auto; | background: linear-gradient(var(--corex-admin-rail), var(--corex-admin-rail)) top / 100% var(--corex-admin-phone-bar-size) no-repeat;"
     },
     {
       "legacy_property": "--corex-admin-radius-lg",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 103, 2324, 2850, 2869: border-radius: var(--corex-admin-radius-lg);"
+      "context": "lines 103, 2333, 2859, 2878: border-radius: var(--corex-admin-radius-lg);"
     },
     {
       "legacy_property": "--corex-admin-radius-md",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 264, 718, 797, 1021, 1869, 1909, 1921, 2313, 2793, 2913, 2956, 2979, 3019, 3181, 3533, 3749: border-radius: var(--corex-admin-radius-md);"
+      "context": "lines 264, 727, 806, 1030, 1878, 1918, 1930, 2322, 2802, 2922, 2965, 2988, 3028, 3190, 3542, 3758: border-radius: var(--corex-admin-radius-md);"
     },
     {
       "legacy_property": "--corex-admin-radius-pill",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 379, 631, 1711, 2090, 2134, 2373, 4106, 4117, 4174, 4279, 4384, 4642: border-radius: var(--corex-admin-radius-pill);"
+      "context": "lines 379, 640, 1720, 2099, 2143, 2382, 4115, 4126, 4183, 4287, 4392, 4650: border-radius: var(--corex-admin-radius-pill);"
     },
     {
       "legacy_property": "--corex-admin-radius-sm",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 206, 242, 286, 355, 398, 593, 690, 742, 815, 816, 906, 954, 986, 1193, 1367, 1518, 1587, 1818, 1883, 2017, 2042, 2361, 2643, 3129, 3145, 3251, 3383, 3454, 3544, 3812, 3834, 3860, 4017, 4060: border-radius: var(--corex-admin-radius-sm); | border-start-start-radius: var(--corex-admin-radius-sm); | border-end-start-radius: var(--corex-admin-radius-sm);"
+      "context": "lines 206, 242, 286, 355, 398, 602, 699, 751, 824, 825, 915, 963, 995, 1202, 1376, 1527, 1596, 1827, 1892, 2026, 2051, 2370, 2652, 3138, 3154, 3260, 3392, 3463, 3553, 3821, 3843, 3869, 4026, 4069: border-radius: var(--corex-admin-radius-sm); | border-start-start-radius: var(--corex-admin-radius-sm); | border-end-start-radius: var(--corex-admin-radius-sm);"
     },
     {
       "legacy_property": "--corex-admin-radius-xs",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 2802: border-radius: var(--corex-admin-radius-xs);"
+      "context": "lines 2811: border-radius: var(--corex-admin-radius-xs);"
     },
     {
       "legacy_property": "--corex-admin-rail",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 149, 420, 2503, 2503: background: var(--corex-admin-rail); | box-shadow: 0 0 0 var(--corex-admin-focus-offset) var(--corex-admin-rail); | background: linear-gradient(var(--corex-admin-rail), var(--corex-admin-rail)) top / 100% var(--corex-admin-phone-bar-size) no-repeat;"
+      "context": "lines 149, 420, 2512, 2512: background: var(--corex-admin-rail); | box-shadow: 0 0 0 var(--corex-admin-focus-offset) var(--corex-admin-rail); | background: linear-gradient(var(--corex-admin-rail), var(--corex-admin-rail)) top / 100% var(--corex-admin-phone-bar-size) no-repeat;"
     },
     {
       "legacy_property": "--corex-admin-rail-focus",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 418, 1154, 2602: outline: var(--corex-admin-focus-width) solid var(--corex-admin-rail-focus); | outline-color: var(--corex-admin-rail-focus);"
+      "context": "lines 418, 1163, 2611: outline: var(--corex-admin-focus-width) solid var(--corex-admin-rail-focus); | outline-color: var(--corex-admin-rail-focus);"
     },
     {
       "legacy_property": "--corex-admin-rail-label",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 339, 2577: color: var(--corex-admin-rail-label); | border-color: var(--corex-admin-rail-label);"
+      "context": "lines 339, 2586: color: var(--corex-admin-rail-label); | border-color: var(--corex-admin-rail-label);"
     },
     {
       "legacy_property": "--corex-admin-rail-line",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 150, 2618: border-inline-end: var(--corex-admin-border-width) solid var(--corex-admin-rail-line);"
+      "context": "lines 150, 2627: border-inline-end: var(--corex-admin-border-width) solid var(--corex-admin-rail-line);"
     },
     {
       "legacy_property": "--corex-admin-rail-link",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 1145: color: var(--corex-admin-rail-link);"
+      "context": "lines 1154: color: var(--corex-admin-rail-link);"
     },
     {
       "legacy_property": "--corex-admin-rail-on",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 1139, 2573, 2598: background: var(--corex-admin-rail-on);"
+      "context": "lines 1148, 2582, 2607: background: var(--corex-admin-rail-on);"
     },
     {
       "legacy_property": "--corex-admin-rail-size",
@@ -5828,35 +6410,35 @@
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 159, 1135, 2518, 2568, 2572, 2590, 2597, 2640: color: var(--corex-admin-rail-strong);"
+      "context": "lines 159, 1144, 2527, 2577, 2581, 2599, 2606, 2649: color: var(--corex-admin-rail-strong);"
     },
     {
       "legacy_property": "--corex-admin-rail-sub-line",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 2555, 2564, 4047: border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-rail-sub-line); | border-color: var(--corex-admin-rail-sub-line); | border-inline-start: var(--corex-admin-border-width) solid var(--corex-admin-rail-sub-line);"
+      "context": "lines 2564, 2573, 4056: border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-rail-sub-line); | border-color: var(--corex-admin-rail-sub-line); | border-inline-start: var(--corex-admin-border-width) solid var(--corex-admin-rail-sub-line);"
     },
     {
       "legacy_property": "--corex-admin-rail-text",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 1131, 2563: color: var(--corex-admin-rail-text);"
+      "context": "lines 1140, 2572: color: var(--corex-admin-rail-text);"
     },
     {
       "legacy_property": "--corex-admin-shadow-lg",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 658, 1870, 3020, 3182: box-shadow: var(--corex-admin-shadow-lg, none); /* corex-token-allow: optional elevation */ | box-shadow: var(--corex-admin-shadow-lg);"
+      "context": "lines 667, 1879, 3029, 3191: box-shadow: var(--corex-admin-shadow-lg, none); /* corex-token-allow: optional elevation */ | box-shadow: var(--corex-admin-shadow-lg);"
     },
     {
       "legacy_property": "--corex-admin-shadow-md",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 3146: box-shadow: var(--corex-admin-shadow-md);"
+      "context": "lines 3155: box-shadow: var(--corex-admin-shadow-md);"
     },
     {
       "legacy_property": "--corex-admin-shell",
@@ -5870,154 +6452,154 @@
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 2003: background: var(--corex-admin-skeleton);"
+      "context": "lines 2012: background: var(--corex-admin-skeleton);"
     },
     {
       "legacy_property": "--corex-admin-skeleton-shine",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 2050: background: linear-gradient(90deg, transparent, var(--corex-admin-skeleton-shine), transparent);"
+      "context": "lines 2059: background: linear-gradient(90deg, transparent, var(--corex-admin-skeleton-shine), transparent);"
     },
     {
       "legacy_property": "--corex-admin-space-2xl",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 2320, 2846: padding: var(--corex-admin-space-2xl) var(--corex-admin-space-xl); | padding-block: var(--corex-admin-space-2xl);"
+      "context": "lines 2329, 2855: padding: var(--corex-admin-space-2xl) var(--corex-admin-space-xl); | padding-block: var(--corex-admin-space-2xl);"
     },
     {
       "legacy_property": "--corex-admin-space-2xs",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 257, 338, 353, 528, 561, 829, 844, 880, 1769, 1860, 1864, 2279, 2285, 2499, 2707, 2951, 3045, 3134, 3140, 3378, 3471, 3610, 3846, 3847, 3977, 4043, 4235, 4584: inset-block-start: calc(100% + var(--corex-admin-space-2xs)); | padding: 0 0.625rem var(--corex-admin-space-2xs); | padding-block: var(--corex-admin-space-2xs);"
+      "context": "lines 257, 338, 353, 528, 570, 838, 853, 889, 1778, 1869, 1873, 2288, 2294, 2508, 2716, 2960, 3054, 3143, 3149, 3387, 3480, 3619, 3855, 3856, 3986, 4052, 4244, 4592: inset-block-start: calc(100% + var(--corex-admin-space-2xs)); | padding: 0 0.625rem var(--corex-admin-space-2xs); | padding-block: var(--corex-admin-space-2xs);"
     },
     {
       "legacy_property": "--corex-admin-space-card",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 1906, 2309, 3225, 3273, 3284: padding: var(--corex-admin-space-card); | padding: var(--corex-admin-space-md) var(--corex-admin-space-card);"
+      "context": "lines 1915, 2318, 3234, 3282, 3293: padding: var(--corex-admin-space-card); | padding: var(--corex-admin-space-md) var(--corex-admin-space-card);"
     },
     {
       "legacy_property": "--corex-admin-space-lg",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 12, 13, 76, 118, 128, 147, 321, 653, 764, 967, 1064, 2712, 2847, 3003, 3010, 3038, 3175, 3272, 3472, 3664, 3913: margin-block-start: var(--corex-admin-space-lg); | margin-inline: 0 var(--corex-admin-space-lg); | margin: var(--corex-admin-space-sm) var(--corex-admin-space-lg) 0;"
+      "context": "lines 12, 13, 76, 118, 128, 147, 321, 662, 773, 976, 1073, 2721, 2856, 3012, 3019, 3047, 3184, 3281, 3481, 3673, 3922: margin-block-start: var(--corex-admin-space-lg); | margin-inline: 0 var(--corex-admin-space-lg); | margin: var(--corex-admin-space-sm) var(--corex-admin-space-lg) 0;"
     },
     {
       "legacy_property": "--corex-admin-space-md",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 146, 147, 327, 394, 518, 666, 751, 757, 763, 806, 807, 966, 982, 1017, 1018, 1175, 1189, 1300, 1366, 1915, 1916, 1929, 2319, 2392, 2431, 2472, 2473, 2554, 2615, 2845, 2911, 2953, 2976, 3013, 3174, 3224, 3225, 3284, 3380, 3458, 3487, 3487, 3531, 3542, 3590, 3650, 3690, 3744, 3880, 4234, 4625: gap: var(--corex-admin-space-md); | padding-block: var(--corex-admin-space-md) var(--corex-admin-space-lg); | padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);"
+      "context": "lines 146, 147, 327, 394, 518, 675, 760, 766, 772, 815, 816, 975, 991, 1026, 1027, 1184, 1198, 1309, 1375, 1924, 1925, 1938, 2328, 2401, 2440, 2481, 2482, 2563, 2624, 2854, 2920, 2962, 2985, 3022, 3183, 3233, 3234, 3293, 3389, 3467, 3496, 3496, 3540, 3551, 3599, 3659, 3699, 3753, 3889, 4243, 4633: gap: var(--corex-admin-space-md); | padding-block: var(--corex-admin-space-md) var(--corex-admin-space-lg); | padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);"
     },
     {
       "legacy_property": "--corex-admin-space-sm",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 76, 148, 394, 576, 709, 728, 787, 806, 1007, 1027, 1060, 1064, 1068, 1514, 1811, 1881, 1916, 2298, 2348, 2358, 2398, 2414, 2430, 2724, 2798, 2904, 2909, 2976, 3008, 3012, 3092, 3141, 3283, 3316, 3324, 3352, 3378, 3380, 3434, 3458, 3471, 3501, 3526, 3531, 3542, 3592, 3636, 3668, 3690, 3705, 3734, 3744, 3802, 3806, 3807, 3879, 3941, 3986, 4013, 4225, 4584, 4586, 4624, 4640: margin: var(--corex-admin-space-sm) var(--corex-admin-space-lg) 0; | padding-inline: var(--corex-admin-space-sm); | padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);"
+      "context": "lines 76, 148, 394, 585, 718, 737, 796, 815, 1016, 1036, 1069, 1073, 1077, 1523, 1820, 1890, 1925, 2307, 2357, 2367, 2407, 2423, 2439, 2733, 2807, 2913, 2918, 2985, 3017, 3021, 3101, 3150, 3292, 3325, 3333, 3361, 3387, 3389, 3443, 3467, 3480, 3510, 3535, 3540, 3551, 3601, 3645, 3677, 3699, 3714, 3743, 3753, 3811, 3815, 3816, 3888, 3950, 3995, 4022, 4234, 4592, 4594, 4632, 4648: margin: var(--corex-admin-space-sm) var(--corex-admin-space-lg) 0; | padding-inline: var(--corex-admin-space-sm); | padding: var(--corex-admin-space-sm) var(--corex-admin-space-md);"
     },
     {
       "legacy_property": "--corex-admin-space-xl",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 128, 1540, 2320, 2349, 3416: padding-block: var(--corex-admin-space-lg) var(--corex-admin-space-xl); | padding-inline-end: var(--corex-admin-space-xl); | padding: var(--corex-admin-space-2xl) var(--corex-admin-space-xl);"
+      "context": "lines 128, 1549, 2329, 2358, 3425: padding-block: var(--corex-admin-space-lg) var(--corex-admin-space-xl); | padding-inline-end: var(--corex-admin-space-xl); | padding: var(--corex-admin-space-2xl) var(--corex-admin-space-xl);"
     },
     {
       "legacy_property": "--corex-admin-space-xs",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 136, 309, 391, 392, 722, 738, 771, 879, 894, 902, 950, 981, 1186, 1188, 1300, 1365, 1523, 1807, 1880, 1946, 2241, 2278, 2357, 2665, 3065, 3216, 3346, 3444, 3493, 3519, 3540, 3569, 3590, 3650, 3672, 3778, 3896, 3940, 3958, 4005, 4013, 4059, 4090, 4232: gap: var(--corex-admin-space-xs); | margin: var(--corex-admin-space-xs) 0 0; | inset-block-start: var(--corex-admin-space-xs);"
+      "context": "lines 136, 309, 391, 392, 546, 731, 747, 780, 888, 903, 911, 959, 990, 1195, 1197, 1309, 1374, 1532, 1816, 1889, 1955, 2250, 2287, 2366, 2674, 3074, 3225, 3355, 3453, 3502, 3528, 3549, 3578, 3599, 3659, 3681, 3787, 3905, 3949, 3967, 4014, 4022, 4068, 4099, 4241: gap: var(--corex-admin-space-xs); | margin: var(--corex-admin-space-xs) 0 0; | inset-block-start: var(--corex-admin-space-xs);"
     },
     {
       "legacy_property": "--corex-admin-state-border",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 814, 1920, 2312, 2955, 2978, 3535, 3546, 3748: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning); | border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-info); | border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-error);"
+      "context": "lines 823, 1929, 2321, 2964, 2987, 3544, 3555, 3757: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning); | border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-info); | border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-error);"
     },
     {
       "legacy_property": "--corex-admin-success",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 1951, 1955, 2443, 2445, 2955, 2963, 3024, 3551, 3756, 4297, 4468, 4474, 4648: border-inline-start-color: var(--corex-admin-success); | color: var(--corex-admin-success); | border-color: var(--corex-admin-success);"
+      "context": "lines 1960, 1964, 2452, 2454, 2964, 2972, 3033, 3560, 3765, 4305, 4476, 4482, 4656: border-inline-start-color: var(--corex-admin-success); | color: var(--corex-admin-success); | border-color: var(--corex-admin-success);"
     },
     {
       "legacy_property": "--corex-admin-success-soft",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 3550: background: var(--corex-admin-success-soft);"
+      "context": "lines 3559: background: var(--corex-admin-success-soft);"
     },
     {
       "legacy_property": "--corex-admin-surface",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 204, 716, 1516, 1574, 1585, 1649, 1816, 2914, 2957, 2980, 3285, 3381, 3452, 3543, 3832, 4015, 4104, 4172: background: var(--corex-admin-surface); | background-color: var(--corex-admin-surface);"
+      "context": "lines 204, 725, 1525, 1583, 1594, 1658, 1825, 2923, 2966, 2989, 3294, 3390, 3461, 3552, 3841, 4024, 4113, 4181: background: var(--corex-admin-surface); | background-color: var(--corex-admin-surface);"
     },
     {
       "legacy_property": "--corex-admin-surface-alt",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 247, 291, 600, 698, 933, 1000, 1089, 1124, 1207, 1315, 1356, 1405, 1464, 1529, 1890, 2360, 3257, 3866, 3942, 4641: background: var(--corex-admin-surface-alt);"
+      "context": "lines 247, 291, 609, 707, 942, 1009, 1098, 1133, 1216, 1324, 1365, 1414, 1473, 1538, 1899, 2369, 3266, 3875, 3951, 4649: background: var(--corex-admin-surface-alt);"
     },
     {
       "legacy_property": "--corex-admin-surface-raised",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 138, 262, 396, 654, 795, 984, 1019, 1191, 1375, 1399, 1867, 1907, 1918, 2150, 2310, 2322, 2444, 2791, 2848, 3015, 3143, 3179, 3532, 3746: background: var(--corex-admin-surface-raised); | background: var(--corex-admin-surface-raised) !important;"
+      "context": "lines 138, 262, 396, 663, 804, 993, 1028, 1200, 1384, 1408, 1876, 1916, 1927, 2159, 2319, 2331, 2453, 2800, 2857, 3024, 3152, 3188, 3541, 3755: background: var(--corex-admin-surface-raised); | background: var(--corex-admin-surface-raised) !important;"
     },
     {
       "legacy_property": "--corex-admin-text",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 14, 211, 239, 280, 395, 414, 547, 590, 599, 671, 687, 697, 723, 772, 850, 860, 983, 1028, 1077, 1120, 1190, 1206, 1222, 1239, 1333, 1355, 1398, 1404, 1515, 1573, 1584, 1672, 1770, 1812, 1889, 1895, 1917, 2149, 2242, 2371, 2377, 2439, 2745, 2771, 2819, 2919, 2981, 3014, 3142, 3178, 3236, 3256, 3326, 3477, 3622, 3745, 3821, 3831, 3865, 3871, 3990, 4014, 4141, 4240, 4276, 4626: color: var(--corex-admin-text); | border-color: var(--corex-admin-text); | color: var(--corex-admin-text) !important;"
+      "context": "lines 14, 211, 239, 280, 395, 414, 555, 599, 608, 680, 696, 706, 732, 781, 859, 869, 992, 1037, 1086, 1129, 1199, 1215, 1231, 1248, 1342, 1364, 1407, 1413, 1524, 1582, 1593, 1681, 1779, 1821, 1898, 1904, 1926, 2158, 2251, 2380, 2386, 2448, 2754, 2780, 2828, 2928, 2990, 3023, 3151, 3187, 3245, 3265, 3335, 3486, 3631, 3754, 3830, 3840, 3874, 3880, 3999, 4023, 4150, 4249, 4284, 4634: color: var(--corex-admin-text); | border-color: var(--corex-admin-text); | color: var(--corex-admin-text) !important;"
     },
     {
       "legacy_property": "--corex-admin-text-muted",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 200, 295, 562, 568, 702, 729, 781, 830, 871, 881, 968, 1001, 1037, 1208, 1426, 1545, 1546, 1593, 1683, 1832, 1882, 1947, 2254, 2359, 2424, 2725, 2767, 2799, 2889, 3057, 3248, 3393, 3408, 3423, 3494, 3570, 3593, 3628, 3695, 3811, 3857, 3997, 4095, 4116, 4456, 4602, 4632: color: var(--corex-admin-text-muted); | border-color: var(--corex-admin-text-muted); | linear-gradient(45deg, transparent 40%, var(--corex-admin-text-muted) 40% 60%, transparent 60%),"
+      "context": "lines 200, 295, 547, 571, 577, 711, 738, 790, 839, 880, 890, 977, 1010, 1046, 1217, 1435, 1554, 1555, 1602, 1692, 1841, 1891, 1956, 2263, 2368, 2433, 2734, 2776, 2808, 2898, 3066, 3257, 3402, 3417, 3432, 3503, 3579, 3602, 3637, 3704, 3820, 3866, 4006, 4104, 4125, 4464, 4610, 4640: color: var(--corex-admin-text-muted); | border-color: var(--corex-admin-text-muted); | linear-gradient(45deg, transparent 40%, var(--corex-admin-text-muted) 40% 60%, transparent 60%),"
     },
     {
       "legacy_property": "--corex-admin-text-subtle",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 529, 538, 1597, 2856, 2936, 2969, 3118: color: var(--corex-admin-text-subtle);"
+      "context": "lines 529, 538, 1606, 2865, 2945, 2978, 3127: color: var(--corex-admin-text-subtle);"
     },
     {
       "legacy_property": "--corex-admin-touch-target",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 236, 237, 277, 587, 588, 685, 686, 1174, 2483, 2515, 2516, 2614, 2637, 2638, 2653, 2654, 2722, 2814, 3063, 3064, 3076, 3077, 3245, 3246, 3724, 3854, 3855, 4070, 4091: inline-size: var(--corex-admin-touch-target); | block-size: var(--corex-admin-touch-target); | min-block-size: var(--corex-admin-touch-target);"
+      "context": "lines 236, 237, 277, 596, 597, 694, 695, 1183, 2492, 2524, 2525, 2623, 2646, 2647, 2662, 2663, 2731, 2823, 3072, 3073, 3085, 3086, 3254, 3255, 3733, 3863, 3864, 4079, 4100: inline-size: var(--corex-admin-touch-target); | block-size: var(--corex-admin-touch-target); | min-block-size: var(--corex-admin-touch-target);"
     },
     {
       "legacy_property": "--corex-admin-track",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 2823: background: var(--corex-admin-track);"
+      "context": "lines 2832: background: var(--corex-admin-track);"
     },
     {
       "legacy_property": "--corex-admin-warning",
       "target_definition": "scoped --corex-admin-* adapter",
       "resolution": "raw-allowance",
       "path": "plugins/corex-core/assets/css/corex-admin-shell.css",
-      "context": "lines 814, 834, 1959, 1963, 2978, 2988, 2993, 3028, 3535, 3760, 4309, 4482, 4490: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning); | color: var(--corex-admin-warning); | border-inline-start-color: var(--corex-admin-warning);"
+      "context": "lines 823, 843, 1968, 1972, 2987, 2997, 3002, 3037, 3544, 3769, 4317, 4490, 4498: border-inline-start: var(--corex-admin-state-border) solid var(--corex-admin-warning); | color: var(--corex-admin-warning); | border-inline-start-color: var(--corex-admin-warning);"
     },
     {
       "legacy_property": "--corex-admin-action",

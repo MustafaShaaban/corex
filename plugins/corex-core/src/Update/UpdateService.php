@@ -22,6 +22,9 @@ use Corex\Support\Config\ConfigInterface;
  */
 final class UpdateService
 {
+    /** Set on WordPress's record of updates when CoreX's source gave no answer, which is not "no update". */
+    public const FAILED = 'corex_check_failed';
+
     public function __construct(
         private readonly UpdateChecker $checker,
         private readonly string $pluginFile,
@@ -48,7 +51,13 @@ final class UpdateService
             return $transient;
         }
 
-        $update = $this->checker->check($this->currentVersion, $this->fetchManifest());
+        $manifest = $this->manifest();
+        $update   = $this->checker->check($this->currentVersion, $manifest ?? []);
+
+        unset($transient->{self::FAILED});
+        if ($manifest === null) {
+            $transient->{self::FAILED} = true;
+        }
 
         if ($update !== null) {
             if (! isset($transient->response) || ! is_array($transient->response)) {
@@ -116,6 +125,12 @@ final class UpdateService
      */
     public function fetchManifest(): array
     {
+        return $this->manifest() ?? [];
+    }
+
+    /** @return array<string,mixed>|null null when there is a source and it gave no manifest */
+    private function manifest(): ?array
+    {
         $endpoint = trim((string) $this->config->get('updates.endpoint', ''));
 
         if ($endpoint === '') {
@@ -125,11 +140,11 @@ final class UpdateService
         $response = wp_remote_get($endpoint, ['timeout' => 10]);
 
         if (is_wp_error($response)) {
-            return [];
+            return null;
         }
 
         $data = json_decode((string) wp_remote_retrieve_body($response), true);
 
-        return is_array($data) ? $data : [];
+        return is_array($data) ? $data : null;
     }
 }

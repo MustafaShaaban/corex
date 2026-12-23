@@ -5269,7 +5269,7 @@ msgstr "فعّل الوحدة الإضافية بريد CoreX لاستخدام �
 #: plugins/corex-config/src/Email/EmailStudioScreen.php
 #: plugins/corex-config/src/Forms/FormsFlowsScreen.php
 msgid "Open Add-ons"
-msgstr "فتح الوحدات الإضافية"
+msgstr "فتح الإضافات"
 
 #: plugins/corex-config/src/Email/EmailStudioScreen.php
 msgid "Mail transport guidance"
@@ -24128,3 +24128,838 @@ msgstr "جارٍ تحميل المشاريع…"
 #: addons/corex-kit-portfolio/src/Blocks/projects/index.js
 msgid "No projects to show."
 msgstr "لا توجد مشاريع لعرضها."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/DataSourcesCard.php
+msgid "Your data"
+msgstr "بياناتك"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/EmailCard.php
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "Email delivery"
+msgstr "تسليم البريد"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/EmailCard.php
+msgid "The email add-on is off, so CoreX keeps no record of emails."
+msgstr "وحدة البريد الإضافية متوقفة، لذا لا يحتفظ CoreX بأي سجل للرسائل."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/EmailCard.php
+msgid "Waiting"
+msgstr "قيد الانتظار"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/EmailCard.php
+msgid "Kept, not sent"
+msgstr "محفوظة ولم تُرسل"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/EmailCard.php
+msgid "%1$s sent, %2$s failed"
+msgstr "المُرسَلة: %1$s، الفاشلة: %2$s"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/EmailCard.php
+msgid "No email was sent in this period."
+msgstr "لم تُرسل أي رسالة بريد في هذه المدة."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/EmailCard.php
+msgid "Waiting is what is in the queue now."
+msgstr "«قيد الانتظار» هو ما في قائمة الإرسال الآن."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/EmailCard.php
+msgid "The %s failed one went to the same address."
+msgid_plural "The %s failed ones went to the same address."
+msgstr[0] "كانت الرسائل الفاشلة الـ%s إلى العنوان نفسه."
+msgstr[1] "كانت الرسالة الفاشلة (%s) إلى عنوان واحد."
+msgstr[2] "كانت الرسالتان الفاشلتان (%s) إلى العنوان نفسه."
+msgstr[3] "كانت الرسائل الفاشلة الـ%s إلى العنوان نفسه."
+msgstr[4] "كانت الرسائل الفاشلة الـ%s إلى العنوان نفسه."
+msgstr[5] "كانت الرسائل الفاشلة الـ%s إلى العنوان نفسه."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/EmailCard.php
+msgid "The failed ones went to %s address."
+msgid_plural "The failed ones went to %s addresses."
+msgstr[0] "كانت الرسائل الفاشلة إلى %s عنوان."
+msgstr[1] "كانت الرسائل الفاشلة إلى عنوان واحد (%s)."
+msgstr[2] "كانت الرسائل الفاشلة إلى عنوانين (%s)."
+msgstr[3] "كانت الرسائل الفاشلة إلى %s عناوين."
+msgstr[4] "كانت الرسائل الفاشلة إلى %s عنوانًا."
+msgstr[5] "كانت الرسائل الفاشلة إلى %s عنوان."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/FormsCard.php
+msgid "By form"
+msgstr "حسب النموذج"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/FormsCard.php
+msgid "No form received anything in this period."
+msgstr "لم يستقبل أي نموذج شيئًا في هذه المدة."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/FormsCard.php
+msgid "Show all %s form"
+msgid_plural "Show all %s forms"
+msgstr[0] "عرض كل النماذج (%s)"
+msgstr[1] "عرض النموذج كله (%s)"
+msgstr[2] "عرض النموذجين (%s)"
+msgstr[3] "عرض كل النماذج (%s)"
+msgstr[4] "عرض كل النماذج (%s)"
+msgstr[5] "عرض كل النماذج (%s)"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/FormsCard.php
+msgid "The other forms"
+msgstr "النماذج الأخرى"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/NeedsYouCard.php
+msgid "Needs you"
+msgstr "يحتاج إليك"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/NeedsYouCard.php
+msgid "Could not check: %s."
+msgstr "تعذّر فحص: %s."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/PerformanceCard.php
+msgid "The speed of the site has not been checked yet."
+msgstr "لم تُفحص سرعة الموقع بعد."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/PerformanceCard.php
+msgid "Open Performance"
+msgstr "فتح الأداء"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/PerformanceCard.php
+msgid "No check has given a score yet."
+msgstr "لم يُعطِ أي فحص درجة بعد."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/PerformanceCard.php
+msgid "Last check failed"
+msgstr "فشل آخر فحص"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/PerformanceCard.php
+msgid "The last %1$s check, from %2$s to %3$s"
+msgid_plural "The last %1$s checks, from %2$s to %3$s"
+msgstr[0] "آخر %1$s فحص، من %2$s إلى %3$s"
+msgstr[1] "آخر فحص (%1$s)، من %2$s إلى %3$s"
+msgstr[2] "آخر فحصين (%1$s)، من %2$s إلى %3$s"
+msgstr[3] "آخر %1$s فحوص، من %2$s إلى %3$s"
+msgstr[4] "آخر %1$s فحصًا، من %2$s إلى %3$s"
+msgstr[5] "آخر %1$s فحص، من %2$s إلى %3$s"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/PerformanceCard.php
+msgid "Last %1$s check, from %2$s"
+msgid_plural "Last %1$s checks, from %2$s"
+msgstr[0] "آخر %1$s فحص، بدءًا من %2$s"
+msgstr[1] "آخر فحص (%1$s)، بدءًا من %2$s"
+msgstr[2] "آخر فحصين (%1$s)، بدءًا من %2$s"
+msgstr[3] "آخر %1$s فحوص، بدءًا من %2$s"
+msgstr[4] "آخر %1$s فحصًا، بدءًا من %2$s"
+msgstr[5] "آخر %1$s فحص، بدءًا من %2$s"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/PerformanceCard.php
+msgid "Phone score"
+msgstr "درجة الهاتف"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/PerformanceCard.php
+msgid "Phone score, today"
+msgstr "درجة الهاتف، اليوم"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/PerformanceCard.php
+msgid "Phone score, yesterday"
+msgstr "درجة الهاتف، أمس"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/PerformanceCard.php
+msgid "Phone score, %s"
+msgstr "درجة الهاتف، %s"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/PerformanceCard.php
+#: plugins/corex-config/src/Overview/Drawing/DayTable.php
+msgid "Show as a table"
+msgstr "العرض في جدول"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/PerformanceCard.php
+msgid "Last checks"
+msgstr "آخر الفحوص"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/ReadinessCard.php
+msgid "%1$s of %2$s done"
+msgid_plural "%1$s of %2$s done"
+msgstr[0] "أُنجز %1$s من %2$s"
+msgstr[1] "أُنجز %1$s من %2$s"
+msgstr[2] "أُنجز %1$s من %2$s"
+msgstr[3] "أُنجز %1$s من %2$s"
+msgstr[4] "أُنجز %1$s من %2$s"
+msgstr[5] "أُنجز %1$s من %2$s"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/ReadinessCard.php
+msgid "Everything on the list is done."
+msgstr "أُنجز كل ما في القائمة."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/ReadinessCard.php
+msgid "Show the other %s"
+msgid_plural "Show the other %s"
+msgstr[0] "عرض البنود الأخرى (%s)"
+msgstr[1] "عرض البنود الأخرى (%s)"
+msgstr[2] "عرض البنود الأخرى (%s)"
+msgstr[3] "عرض البنود الأخرى (%s)"
+msgstr[4] "عرض البنود الأخرى (%s)"
+msgstr[5] "عرض البنود الأخرى (%s)"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/ReadinessCard.php
+msgid "Show %s more to do"
+msgid_plural "Show %s more to do"
+msgstr[0] "عرض الباقي (%s)"
+msgstr[1] "عرض الباقي (%s)"
+msgstr[2] "عرض الباقي (%s)"
+msgstr[3] "عرض الباقي (%s)"
+msgstr[4] "عرض الباقي (%s)"
+msgstr[5] "عرض الباقي (%s)"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SignInsCard.php
+msgid "Sign-ins refused"
+msgstr "محاولات الدخول المرفوضة"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SignInsCard.php
+msgid "Failed sign-ins are not limited on this site, so none is refused or counted."
+msgstr "محاولات تسجيل الدخول الفاشلة غير محدودة في هذا الموقع، لذا لا يُرفض منها شيء ولا يُحسب."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SignInsCard.php
+msgid "Open login protection"
+msgstr "فتح حماية تسجيل الدخول"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SignInsCard.php
+msgid "No refused sign-in has been recorded yet."
+msgstr "لم تُسجّل أي محاولة دخول مرفوضة بعد."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SignInsCard.php
+msgid "No sign-in was refused in this period."
+msgstr "لم تُرفض أي محاولة دخول في هذه المدة."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SignInsCard.php
+msgid "Recorded for %1$s of the %2$s days."
+msgid_plural "Recorded for %1$s of the %2$s days."
+msgstr[0] "عدد الأيام المسجّلة: %1$s من %2$s."
+msgstr[1] "عدد الأيام المسجّلة: %1$s من %2$s."
+msgstr[2] "عدد الأيام المسجّلة: %1$s من %2$s."
+msgstr[3] "عدد الأيام المسجّلة: %1$s من %2$s."
+msgstr[4] "عدد الأيام المسجّلة: %1$s من %2$s."
+msgstr[5] "عدد الأيام المسجّلة: %1$s من %2$s."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SignInsCard.php
+msgid "Refused sign-ins per day over %1$s day, with %2$s on %3$s"
+msgid_plural "Refused sign-ins per day over %1$s days, with %2$s on %3$s"
+msgstr[0] "محاولات الدخول المرفوضة يوميًا خلال %1$s يوم، وكان عددها %2$s %3$s"
+msgstr[1] "محاولات الدخول المرفوضة يوميًا خلال يوم واحد (%1$s)، وكان عددها %2$s %3$s"
+msgstr[2] "محاولات الدخول المرفوضة يوميًا خلال يومين (%1$s)، وكان عددها %2$s %3$s"
+msgstr[3] "محاولات الدخول المرفوضة يوميًا خلال %1$s أيام، وكان عددها %2$s %3$s"
+msgstr[4] "محاولات الدخول المرفوضة يوميًا خلال %1$s يومًا، وكان عددها %2$s %3$s"
+msgstr[5] "محاولات الدخول المرفوضة يوميًا خلال %1$s يوم، وكان عددها %2$s %3$s"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SignInsCard.php
+msgid "%1$s on %2$s."
+msgstr "%1$s يوم %2$s."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SignInsCard.php
+msgid "%1$s on %2$s, from %3$s network."
+msgid_plural "%1$s on %2$s, from %3$s networks."
+msgstr[0] "%1$s يوم %2$s، من %3$s شبكة."
+msgstr[1] "%1$s يوم %2$s، من شبكة واحدة (%3$s)."
+msgstr[2] "%1$s يوم %2$s، من شبكتين (%3$s)."
+msgstr[3] "%1$s يوم %2$s، من %3$s شبكات."
+msgstr[4] "%1$s يوم %2$s، من %3$s شبكة."
+msgstr[5] "%1$s يوم %2$s، من %3$s شبكة."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SignInsCard.php
+msgid "None was locked out."
+msgstr "لم تُقفل أي منها."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SignInsCard.php
+msgid "It was locked out."
+msgstr "وقد قُفلت."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SignInsCard.php
+msgid "All of them were locked out."
+msgstr "وقد قُفلت كلها."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SignInsCard.php
+msgid "%s of them was locked out."
+msgid_plural "%s of them were locked out."
+msgstr[0] "عدد ما قُفل منها: %s."
+msgstr[1] "عدد ما قُفل منها: %s."
+msgstr[2] "عدد ما قُفل منها: %s."
+msgstr[3] "عدد ما قُفل منها: %s."
+msgstr[4] "عدد ما قُفل منها: %s."
+msgstr[5] "عدد ما قُفل منها: %s."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SubmissionsCard.php
+msgid "The forms add-on is off, so there are no submissions to count."
+msgstr "وحدة النماذج الإضافية متوقفة، لذا لا توجد إرسالات لحسابها."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SubmissionsCard.php
+msgid "Show"
+msgstr "عرض"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SubmissionsCard.php
+msgctxt "submissions still to be dealt with"
+msgid "Open"
+msgstr "مفتوحة"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SubmissionsCard.php
+msgid "Yours"
+msgstr "المسندة إليك"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SubmissionsCard.php
+msgctxt "submissions not read yet"
+msgid "Unread"
+msgstr "غير مقروءة"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SubmissionsCard.php
+msgid "These three count every form."
+msgstr "هذه الأعداد الثلاثة لكل النماذج."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SubmissionsCard.php
+msgid "No submissions in this %s day."
+msgid_plural "No submissions in these %s days."
+msgstr[0] "لا توجد إرسالات خلال %s يوم."
+msgstr[1] "لا توجد إرسالات خلال هذا اليوم (%s)."
+msgstr[2] "لا توجد إرسالات خلال هذين اليومين (%s)."
+msgstr[3] "لا توجد إرسالات خلال هذه الأيام الـ%s."
+msgstr[4] "لا توجد إرسالات خلال %s يومًا."
+msgstr[5] "لا توجد إرسالات خلال %s يوم."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SubmissionsCard.php
+msgid "%1$s submission in the last %2$s days"
+msgid_plural "%1$s submissions in the last %2$s days"
+msgstr[0] "عدد الإرسالات في آخر %2$s من الأيام: %1$s"
+msgstr[1] "عدد الإرسالات في آخر %2$s من الأيام: %1$s"
+msgstr[2] "عدد الإرسالات في آخر %2$s من الأيام: %1$s"
+msgstr[3] "عدد الإرسالات في آخر %2$s من الأيام: %1$s"
+msgstr[4] "عدد الإرسالات في آخر %2$s من الأيام: %1$s"
+msgstr[5] "عدد الإرسالات في آخر %2$s من الأيام: %1$s"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SubmissionsCard.php
+msgid "In the last %s day"
+msgid_plural "In the last %s days"
+msgstr[0] "في آخر %s يوم"
+msgstr[1] "في آخر يوم (%s)"
+msgstr[2] "في آخر يومين (%s)"
+msgstr[3] "في آخر %s أيام"
+msgstr[4] "في آخر %s يومًا"
+msgstr[5] "في آخر %s يوم"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SubmissionsCard.php
+msgid "%1$s%% more than the %2$s day before"
+msgid_plural "%1$s%% more than the %2$s days before"
+msgstr[0] "أكثر بنسبة %1$s%% من %2$s يوم قبلها"
+msgstr[1] "أكثر بنسبة %1$s%% من اليوم السابق (%2$s)"
+msgstr[2] "أكثر بنسبة %1$s%% من اليومين السابقين (%2$s)"
+msgstr[3] "أكثر بنسبة %1$s%% من %2$s أيام قبلها"
+msgstr[4] "أكثر بنسبة %1$s%% من %2$s يومًا قبلها"
+msgstr[5] "أكثر بنسبة %1$s%% من %2$s يوم قبلها"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SubmissionsCard.php
+msgid "%1$s%% fewer than the %2$s day before"
+msgid_plural "%1$s%% fewer than the %2$s days before"
+msgstr[0] "أقل بنسبة %1$s%% من %2$s يوم قبلها"
+msgstr[1] "أقل بنسبة %1$s%% من اليوم السابق (%2$s)"
+msgstr[2] "أقل بنسبة %1$s%% من اليومين السابقين (%2$s)"
+msgstr[3] "أقل بنسبة %1$s%% من %2$s أيام قبلها"
+msgstr[4] "أقل بنسبة %1$s%% من %2$s يومًا قبلها"
+msgstr[5] "أقل بنسبة %1$s%% من %2$s يوم قبلها"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SubmissionsCard.php
+msgid "The same as the %2$s day before"
+msgid_plural "The same as the %2$s days before"
+msgstr[0] "مثل %2$s يوم قبلها"
+msgstr[1] "مثل اليوم السابق (%2$s)"
+msgstr[2] "مثل اليومين السابقين (%2$s)"
+msgstr[3] "مثل %2$s أيام قبلها"
+msgstr[4] "مثل %2$s يومًا قبلها"
+msgstr[5] "مثل %2$s يوم قبلها"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SubmissionsCard.php
+msgid "Submissions per day over %1$s day: between %2$s and %3$s, highest on %4$s"
+msgid_plural "Submissions per day over %1$s days: between %2$s and %3$s, highest on %4$s"
+msgstr[0] "الإرسالات يوميًا خلال %1$s يوم: بين %2$s و%3$s، وأعلاها %4$s"
+msgstr[1] "الإرسالات يوميًا خلال يوم واحد (%1$s): بين %2$s و%3$s، وأعلاها %4$s"
+msgstr[2] "الإرسالات يوميًا خلال يومين (%1$s): بين %2$s و%3$s، وأعلاها %4$s"
+msgstr[3] "الإرسالات يوميًا خلال %1$s أيام: بين %2$s و%3$s، وأعلاها %4$s"
+msgstr[4] "الإرسالات يوميًا خلال %1$s يومًا: بين %2$s و%3$s، وأعلاها %4$s"
+msgstr[5] "الإرسالات يوميًا خلال %1$s يوم: بين %2$s و%3$s، وأعلاها %4$s"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Drawing/DayAreaChart.php
+msgid "Today"
+msgstr "اليوم"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Drawing/DayTable.php
+msgid "Day"
+msgstr "اليوم (التاريخ)"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Drawing/DayWords.php
+msgctxt "a day on a chart, as a PHP date format: 9 Dec"
+msgid "j M"
+msgstr "j M"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Drawing/DayWords.php
+msgctxt "a day over a chart, as a PHP date format: Wed 9 Dec"
+msgid "D j M"
+msgstr "l j M"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Drawing/DayWords.php
+msgctxt "a day inside a sentence, as a PHP date format: 9 December"
+msgid "j F"
+msgstr "j F"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Drawing/DayWords.php
+msgctxt "a day with its name inside a sentence, as a PHP date format: Wednesday 9 December"
+msgid "l j F"
+msgstr "l j F"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Drawing/DayWords.php
+msgctxt "a day in a table, as a PHP date format: Wed 9 Dec 2026"
+msgid "D j M Y"
+msgstr "l j M Y"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Drawing/DayWords.php
+msgid "Today, %s"
+msgstr "اليوم، %s"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Drawing/DayWords.php
+msgid "Yesterday"
+msgstr "أمس"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Drawing/DayWords.php
+msgctxt "a day of another year, as a PHP date format: 9 Dec 2025"
+msgid "j M Y"
+msgstr "j M Y"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "Waiting submissions"
+msgstr "الإرسالات المنتظرة"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "CoreX updates"
+msgstr "تحديثات CoreX"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "The From address of email"
+msgstr "عنوان المرسل في البريد"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "Site health needs attention"
+msgstr "سلامة الموقع تحتاج إلى انتباه"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "%s submission has waited more than 2 days"
+msgid_plural "%s submissions have waited more than 2 days"
+msgstr[0] "%s إرسال تنتظر منذ أكثر من يومين"
+msgstr[1] "إرسال واحد (%s) ينتظر منذ أكثر من يومين"
+msgstr[2] "إرسالان (%s) ينتظران منذ أكثر من يومين"
+msgstr[3] "%s إرسالات تنتظر منذ أكثر من يومين"
+msgstr[4] "%s إرسالًا تنتظر منذ أكثر من يومين"
+msgstr[5] "%s إرسال تنتظر منذ أكثر من يومين"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "It has an owner."
+msgstr "له مالك."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "It has no owner."
+msgstr "ليس له مالك."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "Each has an owner."
+msgstr "لكل منها مالك."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "None has an owner."
+msgstr "ليس لأي منها مالك."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "One has no owner."
+msgstr "واحد منها بلا مالك."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "%s has no owner."
+msgid_plural "%s have no owner."
+msgstr[0] "عدد ما ليس له مالك: %s."
+msgstr[1] "عدد ما ليس له مالك: %s."
+msgstr[2] "عدد ما ليس له مالك: %s."
+msgstr[3] "عدد ما ليس له مالك: %s."
+msgstr[4] "عدد ما ليس له مالك: %s."
+msgstr[5] "عدد ما ليس له مالك: %s."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "%s email failed this week"
+msgid_plural "%s emails failed this week"
+msgstr[0] "فشلت %s رسالة بريد هذا الأسبوع"
+msgstr[1] "فشلت رسالة بريد واحدة (%s) هذا الأسبوع"
+msgstr[2] "فشلت رسالتا بريد (%s) هذا الأسبوع"
+msgstr[3] "فشلت %s رسائل بريد هذا الأسبوع"
+msgstr[4] "فشلت %s رسالة بريد هذا الأسبوع"
+msgstr[5] "فشلت %s رسالة بريد هذا الأسبوع"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "See the email log"
+msgstr "عرض سجل البريد"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "The email log says what went wrong."
+msgstr "يوضح سجل البريد سبب الخطأ."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "All were to one address."
+msgstr "كانت كلها إلى عنوان واحد."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "They were to %s address."
+msgid_plural "They were to %s different addresses."
+msgstr[0] "كانت إلى %s عنوان مختلف."
+msgstr[1] "كانت إلى عنوان واحد (%s)."
+msgstr[2] "كانت إلى عنوانين مختلفين (%s)."
+msgstr[3] "كانت إلى %s عناوين مختلفة."
+msgstr[4] "كانت إلى %s عنوانًا مختلفًا."
+msgstr[5] "كانت إلى %s عنوان مختلف."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "It is not in that log: it was not sent with Email Studio."
+msgstr "ليست في ذلك السجل، لأنها لم تُرسل عبر استوديو البريد."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "None of them is in that log: they were not sent with Email Studio."
+msgstr "ليس أي منها في ذلك السجل، لأنها لم تُرسل عبر استوديو البريد."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "%s of them is not in that log: it was not sent with Email Studio."
+msgid_plural "%s of them are not in that log: they were not sent with Email Studio."
+msgstr[0] "عدد ما ليس منها في ذلك السجل: %s، لأنه لم يُرسل عبر استوديو البريد."
+msgstr[1] "عدد ما ليس منها في ذلك السجل: %s، لأنه لم يُرسل عبر استوديو البريد."
+msgstr[2] "عدد ما ليس منها في ذلك السجل: %s، لأنه لم يُرسل عبر استوديو البريد."
+msgstr[3] "عدد ما ليس منها في ذلك السجل: %s، لأنه لم يُرسل عبر استوديو البريد."
+msgstr[4] "عدد ما ليس منها في ذلك السجل: %s، لأنه لم يُرسل عبر استوديو البريد."
+msgstr[5] "عدد ما ليس منها في ذلك السجل: %s، لأنه لم يُرسل عبر استوديو البريد."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "A CoreX update is ready"
+msgstr "يتوفر تحديث لـCoreX"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "Read what changed before you install it."
+msgstr "اقرأ ما تغيّر قبل تثبيته."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "Review the update"
+msgstr "مراجعة التحديث"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "Captcha setup is not finished"
+msgstr "لم يكتمل إعداد اختبار التحقق"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "The site key is missing."
+msgstr "مفتاح الموقع ناقص."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "The secret key is missing."
+msgstr "المفتاح السري ناقص."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "The site key and the secret key are missing."
+msgstr "مفتاح الموقع والمفتاح السري ناقصان."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "No From address is set for email"
+msgstr "لم يُحدَّد عنوان المرسل للبريد"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "Email goes out from an address WordPress makes up, which mail services often refuse."
+msgstr "يخرج البريد من عنوان يكوّنه WordPress تلقائيًا، وكثيرًا ما ترفضه خدمات البريد."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "Set the From address"
+msgstr "تحديد عنوان المرسل"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "The site is live and failed sign-ins are not limited."
+msgstr "الموقع مفتوح للزوار ومحاولات تسجيل الدخول الفاشلة غير محدودة."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/NeedsYou.php
+msgid "Set up login protection"
+msgstr "إعداد حماية تسجيل الدخول"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/OverviewHeadline.php
+msgid "Could not check everything."
+msgstr "تعذّر فحص كل شيء."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/OverviewHeadline.php
+msgid "Your site is being built."
+msgstr "موقعك قيد البناء."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/OverviewHeadline.php
+msgid "Your site is up for review."
+msgstr "موقعك جاهز للمراجعة."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/OverviewHeadline.php
+msgid "Your site is closed for maintenance."
+msgstr "موقعك مغلق للصيانة."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/OverviewHeadline.php
+msgid "Your site is not open yet."
+msgstr "لم يُفتح موقعك بعد."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/OverviewHeadline.php
+msgid "Your site is open, and its forms are paused."
+msgstr "موقعك مفتوح، ونماذجه متوقفة مؤقتًا."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/OverviewHeadline.php
+msgid "Your site is live."
+msgstr "موقعك يعمل."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/OverviewHeadline.php
+msgid "Nothing needs you."
+msgstr "لا شيء يحتاج إليك."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/OverviewHeadline.php
+msgid "One thing needs you."
+msgstr "أمر واحد يحتاج إليك."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/OverviewHeadline.php
+msgid "Two things need you."
+msgstr "أمران يحتاجان إليك."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/OverviewHeadline.php
+msgid "Three things need you."
+msgstr "ثلاثة أمور تحتاج إليك."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/OverviewHeadline.php
+msgid "Four things need you."
+msgstr "أربعة أمور تحتاج إليك."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/OverviewHeadline.php
+msgid "Five things need you."
+msgstr "خمسة أمور تحتاج إليك."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/OverviewHeadline.php
+msgid "Six things need you."
+msgstr "ستة أمور تحتاج إليك."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/OverviewHeadline.php
+msgid "Seven things need you."
+msgstr "سبعة أمور تحتاج إليك."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/OverviewHeadline.php
+msgid "Eight things need you."
+msgstr "ثمانية أمور تحتاج إليك."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/OverviewHeadline.php
+msgid "Nine things need you."
+msgstr "تسعة أمور تحتاج إليك."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/OverviewHeadline.php
+msgid "%s thing needs you."
+msgid_plural "%s things need you."
+msgstr[0] "%s أمر يحتاج إليك."
+msgstr[1] "أمر واحد (%s) يحتاج إليك."
+msgstr[2] "أمران (%s) يحتاجان إليك."
+msgstr[3] "%s أمور تحتاج إليك."
+msgstr[4] "%s أمرًا يحتاج إليك."
+msgstr[5] "%s أمر يحتاج إليك."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Facts/SubmissionFacts.php
+msgid "No form"
+msgstr "بلا نموذج"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/OverviewHeader.php
+msgid "%s day"
+msgid_plural "%s days"
+msgstr[0] "%s يوم"
+msgstr[1] "يوم واحد (%s)"
+msgstr[2] "يومان (%s)"
+msgstr[3] "%s أيام"
+msgstr[4] "%s يومًا"
+msgstr[5] "%s يوم"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/OverviewHeader.php
+msgid "Period"
+msgstr "المدة"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/OverviewTiles.php
+msgid "No fatal errors in 7 days"
+msgstr "لا أخطاء فادحة خلال 7 أيام"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/OverviewTiles.php
+msgid "of %s installed"
+msgid_plural "of %s installed"
+msgstr[0] "من %s مثبّتة"
+msgstr[1] "من %s مثبّتة"
+msgstr[2] "من %s مثبّتة"
+msgstr[3] "من %s مثبّتة"
+msgstr[4] "من %s مثبّتة"
+msgstr[5] "من %s مثبّتة"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/AdminDashboard.php
+msgid "The numbers could not be loaded. These are still for: %s."
+msgstr "تعذّر تحميل الأرقام. ما زالت هذه لـ: %s."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/EverydayScreenGuides.php
+msgid "The heading says how the site stands and how many things need you. The four boxes under it are site health, the mode, login protection and add-ons; choose one to open its screen."
+msgstr "يقول العنوان ما حال الموقع وكم أمرًا يحتاج إليك. والمربعات الأربعة تحته هي سلامة الموقع والوضع وحماية تسجيل الدخول والوحدات الإضافية؛ اختر أحدها لفتح شاشته."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/EverydayScreenGuides.php
+msgid "Start with Needs you."
+msgstr "ابدأ بقسم «يحتاج إليك»."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/EverydayScreenGuides.php
+msgid "It lists what waits for you, each with a link to where it is settled. When something could not be checked it says so, so an empty list means that everything was looked at."
+msgstr "يعرض ما ينتظرك، ومع كل أمر رابط إلى حيث يُنجز. وإذا تعذّر فحص شيء فإنه يذكر ذلك، لذا تعني القائمة الفارغة أن كل شيء قد فُحص."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/EverydayScreenGuides.php
+msgid "Choose 7, 30 or 90 days."
+msgstr "اختر 7 أو 30 أو 90 يومًا."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/EverydayScreenGuides.php
+msgid "Submissions, forms, email and refused sign-ins are then counted for those days. Spam, tests and deleted submissions are left out. To see one form, choose it on the Submissions card."
+msgstr "تُحسب عندئذٍ الإرسالات والنماذج والبريد ومحاولات الدخول المرفوضة لتلك الأيام. ولا تُحسب الإرسالات المزعجة والتجريبية والمحذوفة. ولرؤية نموذج واحد، اختره في بطاقة الإرسالات."
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SubmissionsCard.php
+msgctxt "a number and its day"
+msgid "%1$s on %2$s"
+msgstr "%1$s يوم %2$s"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/OverviewTiles.php
+msgctxt "add-ons"
+msgid "%s active"
+msgid_plural "%s active"
+msgstr[0] "%s مفعّلة"
+msgstr[1] "%s مفعّلة"
+msgstr[2] "%s مفعّلتان"
+msgstr[3] "%s مفعّلة"
+msgstr[4] "%s مفعّلة"
+msgstr[5] "%s مفعّلة"
+
+# Drafted 2026-12-23 (spec 133 slice 4); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Overview/Cards/SubmissionsCard.php
+msgid "Deleted submissions and those in the trash are not counted."
+msgstr "لا تُحسب الإرسالات المحذوفة ولا الموجودة في سلة المهملات."

@@ -1,11 +1,11 @@
 <?php
 
 /**
- * The Overview's state tiles (spec 118, US-OVR-04). No WordPress.
+ * The Overview's four state tiles (spec 118, US-OVR-04; spec 133, FR-033). No WordPress.
  *
- * Contract: four tiles, Site health, Environment, Login protection and Add-ons; a missing brand.json
+ * Contract: four tiles, Site health, Mode, Login protection and Add-ons; a missing brand.json
  * is not a health problem (that is the facts' rule, held in the integration test); a recent fatal
- * error is said with its date, and its source only when it was given; the Environment tile names the
+ * error is said with its date, and its source only when it was given; the Mode tile names the
  * WordPress environment only when it differs; a fact that could not be read says "Could not check".
  *
  * @package Corex\Tests\Unit\Overview
@@ -22,6 +22,7 @@ beforeEach(function () {
     Functions\when('__')->returnArg();
     Functions\when('_x')->returnArg();
     Functions\when('_n')->alias(static fn (string $single, string $plural, int $number): string => $number === 1 ? $single : $plural);
+    Functions\when('_nx')->alias(static fn (string $single, string $plural, int $number): string => $number === 1 ? $single : $plural);
     Functions\when('number_format_i18n')->alias(static fn ($number): string => (string) $number);
 });
 
@@ -29,7 +30,7 @@ function tileFacts(array $overrides = []): array
 {
     return array_merge([
         'health'      => ['issues' => [], 'fatal' => null],
-        'environment' => ['label' => 'Production', 'detail' => 'Live environment.', 'wpType' => 'production', 'differs' => false],
+        'environment' => ['mode' => 'production', 'label' => 'Production', 'standing' => 'Live', 'wpType' => 'production', 'differs' => false],
         'login'       => LoginProtectionSummary::of(new LoginSwitches(true, true, true), false),
         'addons'      => ['active' => 3, 'total' => 12],
     ], $overrides);
@@ -46,12 +47,13 @@ it('draws four state tiles where the counts were', function () {
 
     expect(array_keys($tiles))->toBe(['health', 'environment', 'login', 'addons'])
         ->and($tiles['health']['value'])->toBe('Healthy')
-        ->and($tiles['health']['meta'])->toBe('No PHP fatal errors in the last 7 days')
+        ->and($tiles['health']['detail'])->toBe('No fatal errors in 7 days')
         ->and($tiles['health']['href'])->toBe('site-health.php')
         ->and($tiles['login']['value'])->toBe('On')
         ->and($tiles['login']['tone'])->toBe('success')
         ->and($tiles['login']['detail'])->toBe('Failed sign-ins limited, login address private')
-        ->and($tiles['addons']['value'])->toBe('3 of 12 active');
+        ->and($tiles['addons']['value'])->toBe('3 active')
+        ->and($tiles['addons']['detail'])->toBe('of 12 installed');
 });
 
 it('names what needs attention from the health checks', function () {
@@ -61,10 +63,10 @@ it('names what needs attention from the health checks', function () {
         ->and($health['detail'])->toBe('The uploads directory is not writable.');
 });
 
-it('says the date of the last fatal error, and where it came from only when it was given', function (string $source, string $meta) {
+it('says the date of the last fatal error, and where it came from only when it was given', function (string $source, string $said) {
     $health = tilesByKey(['health' => ['issues' => [], 'fatal' => ['date' => 'October 22, 2026', 'source' => $source]]])['health'];
 
-    expect($health['meta'])->toBe($meta)
+    expect($health['detail'])->toBe($said)
         ->and($health['value'])->toBe('Needs attention');
 })->with([
     'an administrator' => ['Hello Dolly', 'Last PHP fatal error: October 22, 2026, in Hello Dolly'],
@@ -72,12 +74,12 @@ it('says the date of the last fatal error, and where it came from only when it w
 ]);
 
 it('names the WordPress environment beside the mode only when the two differ', function () {
-    $differs = tilesByKey(['environment' => ['label' => 'Development', 'detail' => 'Not a live site.', 'wpType' => 'production', 'differs' => true]])['environment'];
+    $differs = tilesByKey(['environment' => ['mode' => 'development', 'label' => 'Development', 'standing' => 'Not live', 'wpType' => 'production', 'differs' => true]])['environment'];
     $same    = tilesByKey()['environment'];
 
     expect($differs['value'])->toBe('Development')
         ->and($differs['detail'])->toBe('WordPress environment: production')
-        ->and($same['detail'])->toBe('Live environment.');
+        ->and($same['detail'])->toBe('Open to visitors');
 });
 
 it('says "Could not check" on a tile whose fact could not be read, and the others still say theirs', function () {
@@ -85,5 +87,5 @@ it('says "Could not check" on a tile whose fact could not be read, and the other
 
     expect($tiles['health']['value'])->toBe('Could not check')
         ->and($tiles['login']['value'])->toBe('Could not check')
-        ->and($tiles['addons']['value'])->toBe('3 of 12 active');
+        ->and($tiles['addons']['value'])->toBe('3 active');
 });

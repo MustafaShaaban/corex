@@ -21,6 +21,7 @@ use Corex\Config\Operations\OperationsModeStore;
 use Corex\Config\Operations\ProductionReadinessSnapshotFactory;
 use Corex\Config\Operations\ReadinessSnapshot;
 use Corex\Config\Overview\Cards\ReadinessCard;
+use Corex\Config\Overview\Drawing\OverviewCardMarkup;
 use Corex\Config\Readiness\ChecklistMarkup;
 use Corex\Config\Readiness\HardeningFactSource;
 use Corex\Config\Readiness\LaunchChecklist;
@@ -32,6 +33,7 @@ use Corex\Config\Security\OperationsSecurityScreen;
 use Corex\Multisite\PluginActivationInspector;
 use Corex\Tests\Fixtures\Operations\FixedHardeningFacts;
 use Corex\Tests\Support\RecordingNotificationService;
+use Corex\Tests\Support\OverviewReadings;
 
 beforeEach(function () {
     $this->container = Boot::app()->container();
@@ -78,7 +80,8 @@ function overviewReadiness(string ...$failing): DOMXPath
         new ChecklistMarkup(),
         $container->make(PluginActivationInspector::class),
         $container->make(OperationsModeStore::class),
-    ))->render([]));
+        $container->make(OverviewCardMarkup::class),
+    ))->render(OverviewReadings::week()));
 }
 
 function modeMarkup(string $html): DOMXPath
@@ -135,9 +138,10 @@ it('spec 124 US9.2: leaves the live-only checks out of the Hardening, Overview a
     $count    = modeTexts($overview, '//span[@class="corex-overview__count"]');
 
     expect($count)->toBe(modeTexts(overviewReadiness('fileEditDisabled'), '//span[@class="corex-overview__count"]'))
-        ->and(modeTexts($overview, '//h3/span[1]'))->toBe(['Security and hosting', 'Before going live', 'Site and content'])
-        ->and(modeTexts($overview, '//h3[2]/span'))->toBe(['Before going live'])
-        ->and(modeTexts($overview, '//h3[2]/following-sibling::ul[1]/li/@data-check'))->toBe(LIVE_ONLY_KEYS);
+        // The live-only checks stand in the open, outside "Show the ... done", whatever their state.
+        ->and(modeTexts($overview, '//h3[not(ancestor::details)]'))->toBe(['Before going live'])
+        ->and(modeTexts($overview, '//h3[.="Before going live"]/following-sibling::ul[1]/li/@data-check'))->toBe(LIVE_ONLY_KEYS)
+        ->and(modeTexts($overview, '//section/ul/li[@data-check="ssl"]'))->toBe([]);
 })->with([OperationsMode::DEVELOPMENT, OperationsMode::STAGING]);
 
 it('spec 124 US9.3: says Staging keeps search engines out, with no warning', function () {
@@ -183,8 +187,9 @@ it('spec 124 US9.5: counts all seven in one group in every other mode', function
         ->and(modeTexts($card, '//span[@class="corex-opsec__count"]'))->toBe(['6 of 7 ready'])
         ->and(modeTexts($card, '//p'))->toBe([])
         ->and(hardeningSummary(modeSnapshot('ssl')))->toBe('1')
-        ->and(modeTexts(overviewReadiness('ssl'), '//h3[1]/span'))->toBe(['Security and hosting', '6 of 7'])
-        ->and(modeTexts(overviewReadiness('ssl'), '//h3'))->toHaveCount(2);
+        ->and(modeTexts(overviewReadiness('ssl'), '//h3[.="Security and hosting"]/following-sibling::ul[1]/li'))->toHaveCount(6)
+        ->and(modeTexts(overviewReadiness('ssl'), '//h3[.="Before going live"]'))->toBe([])
+        ->and(modeTexts(overviewReadiness('ssl'), '//section/ul/li[@data-check="ssl"]'))->toHaveCount(1);
 })->with([OperationsMode::PRODUCTION, OperationsMode::COMING_SOON, OperationsMode::FORMS_PAUSED, OperationsMode::MAINTENANCE]);
 
 it('spec 124 FR-018: says "Could not check" in both groups in Staging when the facts cannot be read', function () {

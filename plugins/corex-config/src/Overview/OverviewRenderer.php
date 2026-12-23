@@ -8,54 +8,52 @@ declare(strict_types=1);
 
 namespace Corex\Config\Overview;
 
-use Corex\Config\Operations\OperationsMode;
-use Corex\Config\Operations\OperationsModeStore;
-
 defined('ABSPATH') || exit;
 
+use Corex\Config\Overview\Facts\OverviewReading;
+
 /**
- * Lays out the CoreX Overview (spec 064, rebuilt by spec 118): the mode bar, the four state tiles,
- * then the launch readiness card beside the forms and data cards, then attention, analytics and
- * security, and recent activity.
+ * Lays out the CoreX Overview (spec 133, FR-030): the site's state, what needs the person beside
+ * the submissions, then three rows of cards. The order is the reading order at every width; what
+ * needs the person is before the submissions, and only the stylesheet sets it beside them.
  *
  * Each card is drawn on its own (US-OVR-06). A card that throws is replaced by a "Could not load"
  * card from {@see OverviewCardFailure}, which logs a reference; every other card still renders and
- * the page never becomes a critical error. A failed card never shows a 0 or an empty state.
+ * the page never becomes a critical error. A card the person does not have leaves no hole: its row
+ * is laid out for the cards it holds.
  */
 final class OverviewRenderer
 {
-    /**
-     * @param array<string,OverviewCard> $cards keyed by place: tiles, readiness, forms, data,
-     *                                          attention, integrations, activity
-     */
-    public function __construct(
-        private readonly OperationsMode $mode,
-        private readonly OperationsModeStore $modeStore,
-        private readonly OverviewCardFailure $failure,
-        private readonly array $cards,
-    ) {
-    }
+    private const ROWS = [
+        'lead'   => ['needs', 'submissions'],
+        'thirds' => ['forms', 'email', 'signIns'],
+        'halves' => ['readiness', 'activity'],
+        'last'   => ['performance', 'data'],
+    ];
 
     /**
-     * @param array<string,mixed> $settingValues settings values keyed by Config dot-key
+     * @param array<string,OverviewCard> $cards keyed by place: `tiles` and the places of {@see ROWS}
      */
-    public function render(array $settingValues): string
+    public function __construct(private readonly OverviewCardFailure $failure, private readonly array $cards)
     {
-        $card = fn (string $place): string => $this->drawn($place, $settingValues);
-
-        return '<div class="corex-overview">'
-            . $this->envBar($this->mode->describe($this->modeStore->current()))
-            . $card('tiles')
-            . '<div class="corex-overview__grid corex-overview__grid--primary">'
-            . $card('readiness')
-            . '<div class="corex-overview__col">' . $card('forms') . $card('data') . '</div></div>'
-            . '<div class="corex-overview__grid corex-overview__grid--secondary">'
-            . $card('attention') . $card('integrations') . $card('activity')
-            . '</div></div>';
     }
 
-    /** @param array<string,mixed> $settingValues */
-    private function drawn(string $place, array $settingValues): string
+    public function render(OverviewReading $reading): string
+    {
+        $rows = '';
+        foreach (self::ROWS as $name => $places) {
+            $drawn = array_filter(array_map(fn (string $place): string => $this->drawn($place, $reading), $places));
+            $rows .= $drawn === []
+                ? ''
+                : '<div class="corex-overview__row corex-overview__row--' . $name . '">' . implode('', $drawn) . '</div>';
+        }
+
+        // Outside the cards, so what it says survives the script putting a new card in place.
+        return '<div class="corex-overview">' . $this->drawn('tiles', $reading) . $rows
+            . '<p class="screen-reader-text" role="status" data-overview-status></p></div>';
+    }
+
+    private function drawn(string $place, OverviewReading $reading): string
     {
         $card = $this->cards[$place] ?? null;
         if ($card === null) {
@@ -63,38 +61,9 @@ final class OverviewRenderer
         }
 
         try {
-            return $card->render($settingValues);
+            return $card->render($reading);
         } catch (\Throwable $error) {
             return $this->failure->report($card, $error);
         }
-    }
-
-    /**
-     * @param array{mode:string,label:string,tone:string,detail:string} $env
-     */
-    private function envBar(array $env): string
-    {
-        return '<section class="corex-overview__env corex-surface is-' . esc_attr($env['tone']) . '">'
-            . '<span class="corex-overview__env-badge">' . esc_html($env['label']) . '</span>'
-            . '<span class="corex-overview__env-detail">' . esc_html($env['detail']) . '</span>'
-            . $this->versionBadge() . '</section>';
-    }
-
-    /**
-     * The real installed CoreX framework version, from the corex-core plugin constant. It
-     * renders in the environment bar so operators can confirm exactly which build is live.
-     */
-    private function versionBadge(): string
-    {
-        $version = defined('COREX_CORE_VERSION') ? (string) COREX_CORE_VERSION : '';
-        if ($version === '') {
-            return '';
-        }
-
-        return '<span class="corex-overview__env-version">' . esc_html(sprintf(
-            /* translators: %s: the installed CoreX framework version, e.g. 0.33.0 */
-            __('CoreX v%s', 'corex'),
-            $version,
-        )) . '</span>';
     }
 }

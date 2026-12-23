@@ -77,6 +77,17 @@ it('is a safe no-op when the manifest is malformed JSON', function () {
     expect(service('https://updates.corex.dev/manifest.json')->checkUpdates($transient)->response)->toBe([]);
 });
 
+it('says that the source gave no answer, until it gives one', function () {
+    $service = service('https://updates.corex.dev/manifest.json');
+
+    stubManifest(null);
+    $record = $service->checkUpdates((object) ['response' => []]);
+    expect($record->{UpdateService::FAILED})->toBeTrue();
+
+    stubManifest(['version' => '0.20.0']);
+    expect($service->checkUpdates($record))->not->toHaveProperty(UpdateService::FAILED);
+});
+
 it('builds a WP update object with the plugin file and package', function () {
     $obj = service('')->toUpdateObject([
         'new_version' => '0.21.0',

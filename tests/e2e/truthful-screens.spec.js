@@ -49,18 +49,18 @@ test.describe( 'the Overview and the Security Center say what is so', () => {
 		// Since spec 118 the hardening checks are the "Security and hosting" group of the one
 		// launch checklist, each by its own name.
 		await expect(
-			overview.locator( '.corex-checklist__group-head', {
+			overview.locator( '.corex-overview__checks-group h3', {
 				hasText: 'Security and hosting',
 			} )
 		).toHaveCount( 1 );
 
-		const login = overview
-			.locator( '.corex-overview__integration' )
-			.filter( { hasText: 'Login protection' } )
-			.locator( '.corex-overview__integration-note' );
-		// One word on both screens; the Overview says why after it: "Off: failed sign-ins not limited, ...".
-		const [ word ] = ( await login.innerText() ).split( ':' );
-		expect( protection.split( '\n' )[ 0 ] ).toBe( word );
+		const login = overview.locator(
+			'[data-tile="login"] .corex-overview__tile-value'
+		);
+		// One word on both screens; the Overview says why under it.
+		expect( protection.split( '\n' )[ 0 ].split( ':' )[ 0 ] ).toBe(
+			( await login.innerText() ).trim()
+		);
 
 		// The states that were drawn whatever was set.
 		await expect( overview ).not.toContainText( 'Provider connected' );
