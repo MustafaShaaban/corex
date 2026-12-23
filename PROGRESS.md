@@ -65,8 +65,8 @@ Branch `fix/email-log-retention`; the Arabic of its new strings awaits native re
 
 **The admin redesign, 2026-12-22 (spec 133, DECISIONS #795).** The owner approved the drawings of all sixteen CoreX screens.
 Spec 133 has 15 slices: colours and parts, then the frame, then the screens. Slices 1 (#582,
-DECISIONS #796) and 2, the frame and the new names (#596, DECISIONS #820, #821), are done. Next: slice 3,
-search and the appearance control in the top bar. Its screens are the revamp
+DECISIONS #796), 2, the frame and the new names (#596, DECISIONS #820, #821), and 3, search and each person's appearance
+(branch `feat/133-3-search-appearance`, DECISIONS #823), are done. Next: slice 4, Overview. Its screens are the revamp
 lane's files too; slice 12 (Security & mode) waited for spec 124, which is complete.
 
 **Dependency advisories, 2026-12-22 (DECISIONS #749).** Six more turned "Validate dependency advisories" red: `fpdi` and
@@ -244,7 +244,7 @@ file `corex-gap-programme-rules.md` (side-session notes of the Blackstone sessio
 | G-066 | Medium | Options as cards with an icon and a second line | `v0.52.0` | 138 | 7b | | | specced. Drawing 138-D1 approved by the owner 2026-12-23 (DECISIONS #806, `design/handoffs/spec-138-forms.md`). Ready after slices 6 and 7a |
 | G-067 | Medium | A first value from the page's address, and short buttons that fill a field | `v0.52.0` | 138 | 7a, 7b | | | specced (DECISIONS #803). 7a is ready after slice 4; 7b after slices 6 and 7a, its drawing 138-D1 approved by the owner 2026-12-23 (DECISIONS #806, `design/handoffs/spec-138-forms.md`) |
 | G-068 | Medium | A form cannot send to a mailbox chosen by an answer | `v0.52.0` | 138 | 10 | | | specced (DECISIONS #804). Ready |
-| G-071 | Low | A client repository cannot leave out the assistant files CoreX is built with (`.claude/`, `.agents/`, `.specify/`, `CLAUDE.md`, `AGENTS.md`) | next release | 102 | | | | built (DECISIONS #823), not merged. No CoreX behaviour changes |
+| G-071 | Low | A client repository cannot leave out the assistant files CoreX is built with (`.claude/`, `.agents/`, `.specify/`, `CLAUDE.md`, `AGENTS.md`) | next release | 102 | | | | built (DECISIONS #825), not merged. No CoreX behaviour changes |
 
 State is one of: open, specced (the spec is on `main`), built (every slice on `main`), released (in the tag
 named), not fixed (with the reason beside it). A row with two specs is released when both are.

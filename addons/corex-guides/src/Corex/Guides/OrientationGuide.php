@@ -84,6 +84,14 @@ final class OrientationGuide
                         __('The rest: Access, Security & mode, Data, Notifications, Blog, Performance.', 'corex'),
                         __('Specialist screens. You will be sent to one when you need it; you do not need to explore them first.', 'corex'),
                     ),
+                    new GuideStep(
+                        __('Not sure where something is? Search for it, from the bar at the top of any CoreX screen.', 'corex'),
+                        __('Type part of a name and choose from the list. It finds screens, settings, forms and guides, and messages by who sent them, and it only lists what you may open.', 'corex'),
+                    ),
+                    new GuideStep(
+                        __('Choose dark or light for yourself.', 'corex'),
+                        __('The half-filled circle in the same bar sets how the CoreX screens look to you, on every computer you sign in from. On a phone it is at the foot of the CoreX menu. Nobody else\'s screens change.', 'corex'),
+                    ),
                 ],
             ))
             ->withTopic(GuideTopic::for(

@@ -234,6 +234,15 @@ final class ConfigServiceProvider extends ServiceProvider
         );
 
         $this->container->singleton(AdminBranding::class);
+        $this->container->singleton(\Corex\Config\AdminUi\PersonalAppearance::class);
+        $this->container->singleton(
+            \Corex\Config\AdminUi\Search\AdminSearch::class,
+            static fn (ContainerInterface $c): \Corex\Config\AdminUi\Search\AdminSearch => new \Corex\Config\AdminUi\Search\AdminSearch([
+                $c->make(\Corex\Config\AdminUi\Search\SettingsSource::class),
+                $c->make(\Corex\Config\AdminUi\Search\FormsSource::class),
+                $c->make(\Corex\Config\AdminUi\Search\SubmissionsSource::class),
+            ]),
+        );
         $this->container->singleton(
             CorexAdminAssets::class,
             static fn ($c): CorexAdminAssets => new CorexAdminAssets(
@@ -1291,7 +1300,14 @@ final class ConfigServiceProvider extends ServiceProvider
                 $notificationUserStateTable->schema(),
             ],
             self::FOUNDATION_SCHEMA_OPTION,
-            [$this->container->make(\Corex\Config\Notifications\Lockouts\LockoutNoticeRewrite::class)],
+            [
+                $this->container->make(\Corex\Config\Notifications\Lockouts\LockoutNoticeRewrite::class),
+                new \Corex\Config\AdminUi\NewInstallAppearance(
+                    $this->container->make(\Corex\Config\Settings\SettingsStore::class),
+                    $this->container->make(\Corex\Support\Config\ConfigInterface::class),
+                    self::FOUNDATION_SCHEMA_OPTION,
+                ),
+            ],
         ));
         $this->container->make(AbilityCompatibility::class)->register();
         $this->registerNotificationProducers();
@@ -1344,6 +1360,7 @@ final class ConfigServiceProvider extends ServiceProvider
         );
 
         $this->container->make(AdminBranding::class)->register();
+        $this->container->make(\Corex\Config\AdminUi\PersonalAppearance::class)->register();
         $this->container->make(CorexAdminAssets::class)->register();
         $this->container->make(\Corex\Config\AdminUi\WordPressMenuWord::class)->register();
         // Always, not only when corex-guides is active: spec 084's help tabs were one source of
@@ -1415,6 +1432,8 @@ final class ConfigServiceProvider extends ServiceProvider
 
         add_action('rest_api_init', function (): void {
             $this->container->make(ActivityController::class)->register();
+            $this->container->make(\Corex\Config\AdminUi\PersonalAppearance::class)->registerRoute();
+            $this->container->make(\Corex\Config\AdminUi\Search\AdminSearchController::class)->register();
             $this->container->make(JobController::class)->register();
             $this->container->make(DataManagementController::class)->register();
             $this->container->make(\Corex\Config\DataModels\DataExportSetController::class)->register();

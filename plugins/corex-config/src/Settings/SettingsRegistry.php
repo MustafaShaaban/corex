@@ -89,7 +89,7 @@ final class SettingsRegistry implements FieldSections
                         'label'   => __('CoreX admin appearance', 'corex'),
                         'type'    => 'select',
                         'options' => ['system' => __('System', 'corex'), 'light' => __('Light', 'corex'), 'dark' => __('Dark', 'corex')],
-                        'help'    => __('System follows your operating-system colour scheme.', 'corex'),
+                        'help'    => __('For whoever has not chosen their own look, and for the sign-in page. System follows each person\'s device, and keeps the sign-in page dark.', 'corex'),
                     ],
                 ],
             ],

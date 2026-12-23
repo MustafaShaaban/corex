@@ -1711,8 +1711,8 @@ msgid "CoreX admin appearance — System, Light, or Dark."
 msgstr "مظهر لوحة إدارة CoreX: حسب النظام، أو فاتح، أو داكن."
 
 #: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
-msgid "System follows whatever your computer is set to. This is your own preference and does not change what visitors see."
-msgstr "يتبع خيار حسب النظام ما ضُبط عليه جهازك. هذا تفضيلك الشخصي ولا يغيّر ما يراه الزوار."
+msgid "How the CoreX screens look to everyone who has not chosen for themselves, and how the sign-in page looks. System follows whatever each person's computer is set to, and keeps the sign-in page dark. Your own choice is in the bar at the top of every CoreX screen, or at the foot of the CoreX menu on a phone."
+msgstr "مظهر شاشات CoreX لكل من لم يختر لنفسه، ومظهر صفحة تسجيل الدخول. يتبع خيار حسب النظام ما ضُبط عليه جهاز كل شخص، وتبقى معه صفحة تسجيل الدخول داكنة. أما اختيارك أنت فمن الشريط أعلى كل شاشة من شاشات CoreX، أو من أسفل قائمة CoreX على الهاتف."
 
 #: addons/corex-guides/src/Corex/Guides/SettingsGuide.php
 msgid "Enable SSO login section — leave this off."
@@ -19350,8 +19350,8 @@ msgstr "داكن"
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-config/src/Settings/SettingsRegistry.php:92
-msgid "System follows your operating-system colour scheme."
-msgstr "حسب النظام يتبع نظام ألوان نظام التشغيل لديك."
+msgid "For whoever has not chosen their own look, and for the sign-in page. System follows each person's device, and keeps the sign-in page dark."
+msgstr "لكل من لم يختر مظهره، ولصفحة تسجيل الدخول. يتبع خيار حسب النظام جهاز كل شخص، وتبقى معه صفحة تسجيل الدخول داكنة."
 
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
@@ -23892,6 +23892,75 @@ msgstr[2] "يبقى فحصان قبل الإطلاق، ولا يُحسبان ا�
 msgstr[3] "تبقى %s فحوص قبل الإطلاق، ولا تُحسب الآن"
 msgstr[4] "يبقى %s فحصًا قبل الإطلاق، ولا تُحسب الآن"
 msgstr[5] "يبقى %s فحص قبل الإطلاق، ولا تُحسب الآن"
+
+# On the approved board (spec 133 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/TopBar.php
+msgid "Search screens, settings, forms and submissions"
+msgstr "ابحث في الشاشات والإعدادات والنماذج والرسائل"
+
+# On the approved board (spec 133 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/AppearanceControl.php
+msgid "Appearance: dark, light or system"
+msgstr "المظهر: داكن أو فاتح أو حسب النظام"
+
+# On the approved board (spec 133 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/AppearanceControl.php
+msgid "Appearance"
+msgstr "المظهر"
+
+# On the approved board (spec 133 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/AppearanceControl.php
+msgctxt "admin appearance"
+msgid "Dark"
+msgstr "داكن"
+
+# On the approved board (spec 133 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/AppearanceControl.php
+msgctxt "admin appearance"
+msgid "Light"
+msgstr "فاتح"
+
+# On the approved board (spec 133 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/AppearanceControl.php
+msgctxt "admin appearance"
+msgid "System"
+msgstr "النظام"
+
+# Drafted 2026-12-23 (spec 133 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-core/src/Admin/Frame/SearchText.php
+#, php-format
+msgid "%1$s > %2$s"
+msgstr "%1$s > %2$s"
+
+# Drafted 2026-12-23 (spec 133 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/AdminUi/Search/SubmissionsSource.php
+msgid "No name"
+msgstr "بلا اسم"
+
+# Drafted 2026-12-23 (spec 133 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/admin-bar/appearance.js
+msgid "Your choice was not saved. Try again."
+msgstr "لم يُحفظ اختيارك. حاول مرة أخرى."
+
+# Drafted 2026-12-23 (spec 133 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/OrientationGuide.php
+msgid "Not sure where something is? Search for it, from the bar at the top of any CoreX screen."
+msgstr "لا تعرف مكان شيء ما؟ ابحث عنه من الشريط أعلى أي شاشة من شاشات CoreX."
+
+# Drafted 2026-12-23 (spec 133 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/OrientationGuide.php
+msgid "Type part of a name and choose from the list. It finds screens, settings, forms and guides, and messages by who sent them, and it only lists what you may open."
+msgstr "اكتب جزءًا من الاسم ثم اختر من القائمة. يجد البحث الشاشات والإعدادات والنماذج والأدلة، ويجد الرسائل باسم مرسلها، ولا يعرض إلا ما يحق لك فتحه."
+
+# Drafted 2026-12-23 (spec 133 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/OrientationGuide.php
+msgid "Choose dark or light for yourself."
+msgstr "اختر لنفسك المظهر الداكن أو الفاتح."
+
+# Drafted 2026-12-23 (spec 133 slice 3); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-guides/src/Corex/Guides/OrientationGuide.php
+msgid "The half-filled circle in the same bar sets how the CoreX screens look to you, on every computer you sign in from. On a phone it is at the foot of the CoreX menu. Nobody else's screens change."
+msgstr "تحدد الدائرة نصف الممتلئة في الشريط نفسه كيف تبدو لك شاشات CoreX على كل جهاز تسجّل الدخول منه. وتجد الاختيار على الهاتف أسفل قائمة CoreX. ولا تتغير شاشات أي شخص آخر."
 
 # Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: plugins/corex-blocks/src/editor/chosen-records/index.js

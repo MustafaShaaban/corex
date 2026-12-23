@@ -19,6 +19,9 @@ defined('ABSPATH') || exit;
  */
 final class SettingsForm
 {
+    /** What a row's id begins with, before its field's name: a control's own id may be on an element that is not drawn. */
+    public const ROW = 'corex-setting-';
+
     public function __construct(
         private readonly FieldSections $registry,
         private readonly SettingsControls $controls = new SettingsControls(),
@@ -99,7 +102,7 @@ final class SettingsForm
             $locked     = ! $siteAdministrator && ! empty($field['site_admin']);
 
             $html .= sprintf(
-                '<tr%5$s><th><label for="%1$s">%2$s</label></th><td>%3$s%4$s%6$s</td></tr>',
+                '<tr id="' . self::ROW . '%1$s"%5$s><th><label for="%1$s">%2$s</label></th><td>%3$s%4$s%6$s</td></tr>',
                 esc_attr($name),
                 esc_html((string) $field['label']),
                 $this->controls->control($key, $field, $fieldState, $readOnly || $locked),

@@ -25209,7 +25209,37 @@ sentence is really drawn in, and the files a page in English asks for.
 
 *Not chosen.* Widening the range to spaces and digits: Latin names would still change font from one system to the next.
 
-## #823 -- A client repository may leave out the assistant files
+## #823 -- The admin's appearance is each person's, and its search is WordPress's own palette
+
+**Date:** 2026-12-23. **Decided** by the session that builds spec 133, slice 3 (FR-020, FR-021).
+
+- **A choice is kept with the account** (user meta `corex_admin_appearance`), and applied through the filter that carried
+  the site's setting. Only the admin applies it: the sign-in page, the Maintenance page and the other pages a visitor sees
+  are drawn with the site's setting whoever is signed in. On a network the choice is the person's on every site of it,
+  unlike notification preferences, because it is about their eyes and not about a site.
+- **A new install is made Dark by a data step of the product foundation's schema.** It writes the setting only when no
+  version of that schema is stored and nothing answers the setting, `.env` and the network included. The default that is
+  read stays System, so no updated site changes. A site last updated before that schema existed (2026-07-03) and never
+  given an appearance would count as new; no client site is that old.
+- **The drawing has no opened state for the desktop button.** It opens the phone menu's three choices in a small panel.
+- **The search adds one loader to the palette and one route, `GET corex/v1/admin-search`.** The palette already lists the
+  screens a person may open, so the route answers with settings, forms and submissions, and add-ons add theirs through
+  `corex_admin_search_results`, as Guides does. Each part checks what the person may open. The route asks only that they
+  are signed in, and records no refusal: a search that finds nothing for someone is not an attempt to open anything.
+- **A submission is found by who sent it, not by its form.** The Inbox's own search looks at the form's name too, so
+  typing a form's name would have listed five of its messages under it.
+- **What is shown of a submission is the sender's name, or the address when there is no name, and the day.**
+- **What CoreX found is not in the palette's "Recent" list.** WordPress keeps the names used there, and shows the five
+  newest it can find with nothing typed. These are found by typing alone, so each would have left an empty place and
+  pushed out a screen. CoreX takes its own names out again.
+- **The search lists a setting only while its page shows it.** The keys of a captcha provider are not found while another
+  provider is chosen.
+- **CI's sites follow the device.** They are new installs, so they would be Dark, and the checks that set the device's
+  light or dark would have looked at Dark twice. Their jobs set System.
+
+*Not chosen.* A palette of CoreX's own (SHL-D4). A choice kept in the browser: it would be lost on another computer.
+
+## #825 -- A client repository may leave out the assistant files
 
 **Date:** 2026-12-23. **Decided** by the session that builds the Blackstone gap programme. Gap G-071.
 
