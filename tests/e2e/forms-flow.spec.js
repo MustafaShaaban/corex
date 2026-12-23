@@ -84,9 +84,7 @@ test( 'creates publishes tests and submits a persisted flow without console erro
 		// Field type is a CorexSelect now (spec 069) — an in-DOM listbox rather than a native
 		// <select>, so it is opened and picked rather than driven with selectOption().
 		await page.getByRole( 'combobox', { name: 'Field type' } ).click();
-		await page
-			.getByRole( 'option', { name: 'Email', exact: true } )
-			.click();
+		await page.getByRole( 'option', { name: /^email$/i } ).click();
 		await page.getByRole( 'button', { name: 'Add field' } ).click();
 		await page
 			.getByLabel( 'Label', { exact: true } )
