@@ -1,8 +1,8 @@
 <?php
 
 /**
- * The accordion through WordPress (spec 136 slices 5 and 10a, User Story 4; FR-030, FR-031, FR-032, FR-039
- * to FR-042, FR-044; TC-BLK-02-01 to 03 and 06 as far as markup reaches; the browser cases are in
+ * The accordion through WordPress (spec 136 slices 5 and 10, User Story 4; FR-030, FR-031, FR-032, FR-039
+ * to FR-044; TC-BLK-02-01 to 03 and 06 as far as markup reaches; the browser cases are in
  * `tests/e2e/accordion.spec.js`).
  *
  * The new shape, an accordion holding accordion items whose answers hold any blocks, and the old
@@ -227,7 +227,7 @@ it("FR-040: the hidden sample accordion loads no style sheet for a visitor; an e
         ->and($editor)->toBeTrue();
 });
 
-/** What a page printed for two items before slice 10a, written out; the name is the accordion's own. */
+/** What a page printed for two items before slice 10, written out; the name is the accordion's own. */
 function accordionBefore(string $name, string $itemClass): string
 {
     $item = static fn (string $question, string $answer): string => '<details class="corex-accordion__item' . $itemClass . '"'
@@ -255,6 +255,7 @@ it('FR-044: with the settings off, or saved as off, an accordion prints the same
 })->with([
     'not saved' => [[], []],
     'saved as off' => [['keepOneOpen' => false], ['openByDefault' => false]],
+    'a picture chosen, then removed' => [[], ['picture' => new stdClass(), 'pictureAlt' => '']],
 ]);
 
 it('FR-041: an item set to open when the page loads is printed open; with "Open one at a time" off, every one that asks is', function () {
@@ -342,4 +343,83 @@ it('FR-042: only an accordion that always keeps one open, and prints something, 
         ->and($isLoaded($two, $keep))->toBeTrue()
         ->and(wp_scripts()->registered[$handle]->src)->toEndWith('/accordion/view.js');
     wp_dequeue_script($handle);
+});
+
+/**
+ * A picture of the media library, 1200 by 600, with its medium size. The test that asks for it deletes it.
+ *
+ * @return array{id: int, file: string} its id and its file's name, without the extension
+ */
+function accordionTestPicture(): array
+{
+    $uploads = wp_upload_dir();
+    $name = 'corex-accordion-' . bin2hex(random_bytes(4));
+    $file = $uploads['path'] . "/{$name}.jpg";
+    imagejpeg(imagecreatetruecolor(1200, 600), $file, 60);
+    $id = (int) wp_insert_attachment(['post_mime_type' => 'image/jpeg', 'post_title' => $name, 'post_status' => 'inherit'], $file);
+    update_post_meta($id, '_wp_attachment_image_alt', 'The words of the library');
+    wp_update_attachment_metadata($id, [
+        'width' => 1200,
+        'height' => 600,
+        'file' => _wp_relative_upload_path($file),
+        'sizes' => ['medium' => ['file' => "{$name}-300x150.jpg", 'width' => 300, 'height' => 150, 'mime-type' => 'image/jpeg']],
+    ]);
+
+    return ['id' => $id, 'file' => $name];
+}
+
+/** The first image of the markup, as its attributes. */
+function accordionTestImage(string $html): array
+{
+    $tags = new WP_HTML_Tag_Processor($html);
+    if (! $tags->next_tag('IMG')) {
+        return [];
+    }
+    $names = $tags->get_attribute_names_with_prefix('') ?? [];
+
+    return array_combine($names, array_map([$tags, 'get_attribute'], $names));
+}
+
+it('FR-043: an item prints its picture from the library, small, sized and lazy, at the start of its question, and nothing once it is deleted', function () {
+    ['id' => $id, 'file' => $file] = accordionTestPicture();
+    $url = (string) wp_get_attachment_url($id);
+    $content = accordionTestBlock(
+        accordionTestItem('Q1', accordionTestParagraph('A'), ['picture' => ['id' => $id, 'url' => $url]]) . accordionTestItem('Q2', ''),
+        ['headingLevel' => 3],
+    );
+
+    try {
+        $html = do_blocks($content);
+        $image = accordionTestImage($html);
+        // WordPress goes over the content once more, and adds "auto" to the sizes of a lazy image.
+        $later = accordionTestImage(wp_filter_content_tags($html, 'the_content'));
+    } finally {
+        wp_delete_attachment($id, true);
+    }
+    $gone = do_blocks($content);
+
+    expect($image)->toMatchArray([
+        'class' => 'corex-accordion__picture', 'alt' => '', 'width' => '300', 'height' => '150', 'loading' => 'lazy', 'decoding' => 'async',
+        // Twice as wide as it is tall: drawn at twice the side of its square.
+        'sizes' => 'calc(3rem * 2)',
+    ])->not->toHaveKey('fetchpriority')
+        ->and($image['src'])->toEndWith("/{$file}-300x150.jpg")
+        ->and($image['srcset'])->toContain('300w')->toContain('1200w')
+        ->and($later['sizes'])->toBe('calc(3rem * 2)')
+        ->and($html)->toMatch('~<summary class="corex-accordion__summary"><img [^>]+><h3 class="corex-accordion__question">Q1</h3><svg ~')
+        ->and($html)->toContain('<summary class="corex-accordion__summary"><h3 class="corex-accordion__question">Q2</h3>')
+        ->and($gone)->not->toContain('<img')
+        ->and($gone)->toBe(preg_replace('~<img [^>]+>~', '', $html));
+});
+
+it('FR-043: a picture an editor described has those words, escaped, and not the library\'s', function () {
+    ['id' => $id] = accordionTestPicture();
+    try {
+        $html = do_blocks(accordionTestBlock(accordionTestItem('Q', '', ['picture' => ['id' => $id], 'pictureAlt' => 'Our "main" office'])));
+    } finally {
+        wp_delete_attachment($id, true);
+    }
+
+    expect($html)->toContain('alt="Our &quot;main&quot; office"')
+        ->and($html)->not->toContain('The words of the library');
 });

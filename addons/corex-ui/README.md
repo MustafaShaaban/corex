@@ -18,7 +18,7 @@ are composed of these units. Optional add-on; requires `corex-core` and the `cor
 | `corex/stat` | A single statistic — `value`, `label`, optional `description` |
 | `corex/testimonial` | A quote with attribution — accessible `figure`/`blockquote`/`figcaption` (`quote`/`author`/`role`) |
 | `corex/pricing` | A pricing card — `plan`, `price`, `period`, `features` (one per line), optional CTA |
-| `corex/accordion` | Questions that open to show their answers: it holds `corex/accordion-item` blocks, each a question typed in place and an answer that holds any blocks. Native `<details>`, no JS but for the setting below that says so. Settings: "Open one at a time" (`oneOpen`, the `name` of `<details>`, off by default); with it, "Always keep one open" (`keepOneOpen`, off by default): the first item opens with the page unless another is set to, and one view script, loaded only there, refuses the press that would close the open question and marks that question `aria-disabled` (with scripts off a visitor can close it); and the questions' heading level (none by default). An item can be "Open when the page loads" (`openByDefault`, off by default, the `open` attribute of `<details>`; where one opens at a time, only the first printed item that asks) (spec 136 slice 10a, DECISIONS #830). An accordion saved with its `items` attribute (the spec-029 list) is drawn from it until it is opened in the editor, which migrates it; the older text shape (one `Question | Answer` per line) prints nothing until then (spec 136 slice 5, DECISIONS #683) |
+| `corex/accordion` | Questions that open to show their answers: it holds `corex/accordion-item` blocks, each a question typed in place and an answer that holds any blocks. Native `<details>`, no JS but for the setting below that says so. Settings: "Open one at a time" (`oneOpen`, the `name` of `<details>`, off by default); with it, "Always keep one open" (`keepOneOpen`, off by default): the first item opens with the page unless another is set to, and one view script, loaded only there, refuses the press that would close the open question and marks that question `aria-disabled` (with scripts off a visitor can close it); and the questions' heading level (none by default). An item can be "Open when the page loads" (`openByDefault`, off by default, the `open` attribute of `<details>`; where one opens at a time, only the first printed item that asks) (spec 136 slice 10a, DECISIONS #830). An item can have a picture beside its question (`picture`, `{id, url}`, and `pictureAlt`, none by default); see [A picture beside a question](#a-picture-beside-a-question) (spec 136 slice 10b, DECISIONS #831). An accordion saved with its `items` attribute (the spec-029 list) is drawn from it until it is opened in the editor, which migrates it; the older text shape (one `Question | Answer` per line) prints nothing until then (spec 136 slice 5, DECISIONS #683) |
 | `corex/hero` | A page hero: `eyebrow`/`title`/`subtitle`, a gated CTA and a gated second action (`secondStyle` `outline` or `link`), an optional `image` behind the text or beside it (`layout` `split`), text at the `start` (`textAlign`), a `scrim` over the image (`light`, `medium`, `strong`), a silent background video over the image, which is then its poster (`videoWebm`, `videoMp4`), with a Pause button, and a slot for the blocks a site names in `allowed_blocks` |
 | `corex/cta` | A call-to-action banner — `title`/`text` + a gated button |
 | `corex/team` | A responsive grid of `members[]` — media-library photo, `name`/`role`/`bio`; nameless skipped |
@@ -38,6 +38,32 @@ Image blocks pick from the **media library** (storing `{id, url, alt}`, renderin
 lazy loading). The
 `corex/form` block **selects a form from a dropdown** (the cap-gated `corex/v1/forms` route), not a typed slug.
 (Specs 029, 035.)
+
+### A picture beside a question
+
+An accordion item can show one picture of the media library at the start of its question, closed and open (spec 136
+slice 10b, design D-4). It is a square, filled by the middle of the picture. WordPress prints it from its attachment,
+lazy, with a `sizes` for the size it is drawn at; one deleted from the library prints nothing, and the item's panel says
+so. It is decoration (`alt=""`) unless the editor describes it. An item with none prints the same markup as before, and an
+accordion saved in the old shape has none.
+
+| Token (`settings.custom.accordion`) | Default | What it sets |
+|---|---|---|
+| `pictureSize` | `3rem` | The side of the square. The browser is told it before any style, so write a length or a `clamp()`: with a percentage, a container unit or a `var()` the square is drawn at that size and its file is chosen for `3rem` |
+| `pictureRadius` | the `sm` radius | Its corners |
+| `pictureGap` | the `30` space | The space before the question. Write the unit: `0px`, not `0` |
+
+A class or a block style can set `--corex-accordion-picture-size`, `--corex-accordion-picture-radius` and
+`--corex-accordion-picture-gap` on one accordion; the file is still chosen for the theme's `pictureSize`.
+
+The picture's class is `corex-accordion__picture`, on an item of the class `corex-accordion__item`. A theme that wants it
+on closed items only hides it with the item's `open` attribute:
+
+```css
+.corex-accordion__item[open] > .corex-accordion__summary > .corex-accordion__picture { display: none; }
+```
+
+A hidden picture that has a description takes those words out of the question's name while the item is open.
 
 ### Tabs on a phone
 

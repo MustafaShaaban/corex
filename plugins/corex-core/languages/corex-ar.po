@@ -22202,6 +22202,21 @@ msgstr "مفتوح عند تحميل الصفحة"
 msgid "You see it on the page, not here. In an accordion that opens one at a time, only the first item set to this opens."
 msgstr "ترى ذلك في الصفحة، لا هنا. وفي الأكورديون الذي يفتح سؤالًا واحدًا في كل مرة، يُفتح أول عنصر ضُبط على ذلك فقط."
 
+# Drafted 2026-12-23 (spec 136 slice 10b); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/accordion-item/picture.js
+msgid "This picture is no longer in the media library, so the page shows none. Choose another or remove it."
+msgstr "لم تعد هذه الصورة في مكتبة الوسائط، فلا تُظهر الصفحة أي صورة. اختر صورة أخرى أو أزلها."
+
+# Drafted 2026-12-23 (spec 136 slice 10b); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/accordion-item/picture.js
+msgid "Picture description"
+msgstr "وصف الصورة"
+
+# Drafted 2026-12-23 (spec 136 slice 10b); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/accordion-item/picture.js
+msgid "Leave it empty for decoration, which a screen reader passes over. Fill it only when the picture says something the question does not: the words are read as part of the question."
+msgstr "اتركه فارغًا إذا كانت الصورة للزينة، فيتجاوزها قارئ الشاشة. املأه فقط إذا كانت الصورة تقول ما لا يقوله السؤال: تُقرأ الكلمات جزءًا من السؤال."
+
 # Drafted 2026-11-24 (spec 136 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-ui/src/Patterns/PatternLibrary.php
 msgid "Describe what you offer and who it is for, in a sentence or two."

@@ -13,6 +13,7 @@ declare(strict_types=1);
 use Brain\Monkey\Functions;
 use Corex\Ui\Blocks\HeroImage;
 use Corex\Ui\Blocks\HeroPriority;
+use Corex\Ui\Blocks\OwnSizes;
 
 beforeEach(function () {
     Functions\when('esc_attr')->returnArg();
@@ -38,7 +39,7 @@ beforeEach(function () {
         return '<img from="library">';
     });
     $this->priority = new HeroPriority();
-    $this->image = new HeroImage($this->priority);
+    $this->image = new HeroImage($this->priority, new OwnSizes());
     $this->address = ['url' => 'https://example.test/b.jpg', 'alt' => 'A view'];
     $this->library = ['id' => 7, 'url' => 'https://old.test/uploads/2026/12/a.jpg', 'alt' => 'A view'];
 });
@@ -111,14 +112,10 @@ it('FR-052: a picture of the library is printed from its attachment, with the si
     'beside the text' => ['beside', 'corex-hero__image', '(min-width: 928px) 864px, 150vw'],
 ]);
 
-it('FR-052: a later picture keeps its sizes, to which WordPress adds the width of its box, and no other image\'s change', function () {
+it('FR-052: a later picture keeps its sizes, without the width of its box, which WordPress adds', function () {
     Functions\when('wp_get_attachment_image')->justReturn('<img class="corex-hero__bg" sizes="auto, max(100vw, 150vh)">');
-    $this->image->register();
 
-    expect($this->image->behind($this->library))->toBe('<img class="corex-hero__bg" sizes="max(100vw, 150vh)">')
-        ->and(has_filter('wp_content_img_tag', [$this->image, 'ownSizes']))->toBe(10)
-        ->and($this->image->ownSizes('<img class="wp-image-7" sizes="auto, 100vw">'))->toBe('<img class="wp-image-7" sizes="auto, 100vw">')
-        ->and($this->image->ownSizes(null))->toBeNull();
+    expect($this->image->behind($this->library))->toBe('<img class="corex-hero__bg" sizes="max(100vw, 150vh)">');
 });
 
 it('FR-052: an address with no attachment, or whose id is another picture, is drawn from the address', function (array $image) {

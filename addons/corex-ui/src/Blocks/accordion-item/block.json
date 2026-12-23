@@ -10,7 +10,9 @@
 	"textdomain": "corex",
 	"attributes": {
 		"question": { "type": "string", "default": "" },
-		"openByDefault": { "type": "boolean", "default": false }
+		"openByDefault": { "type": "boolean", "default": false },
+		"picture": { "type": "object", "default": {} },
+		"pictureAlt": { "type": "string", "default": "" }
 	},
 	"usesContext": [ "corex/accordionHeadingLevel", "corex/accordionName" ],
 	"supports": {

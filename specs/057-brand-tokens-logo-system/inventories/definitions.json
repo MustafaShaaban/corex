@@ -1,8 +1,50 @@
 {
   "generated_at": "source-controlled",
   "canonical_source": "theme/theme.json",
-  "count": 112,
+  "count": 115,
   "definitions": [
+    {
+      "id": "accordion.pictureGap",
+      "group": "layout",
+      "source_path": "theme/theme.json#settings.custom.accordion.pictureGap",
+      "generated_property": "--wp--custom--accordion--picture-gap",
+      "semantic_role": "accordion-pictureGap",
+      "default_mapping": "var(--wp--preset--spacing--30)",
+      "dark_mapping": null,
+      "classification": "retained",
+      "replacement_id": null,
+      "introduced_version": null,
+      "remove_after_version": null,
+      "evidence_status": "planned"
+    },
+    {
+      "id": "accordion.pictureRadius",
+      "group": "layout",
+      "source_path": "theme/theme.json#settings.custom.accordion.pictureRadius",
+      "generated_property": "--wp--custom--accordion--picture-radius",
+      "semantic_role": "accordion-pictureRadius",
+      "default_mapping": "var(--wp--custom--radius--sm)",
+      "dark_mapping": null,
+      "classification": "retained",
+      "replacement_id": null,
+      "introduced_version": null,
+      "remove_after_version": null,
+      "evidence_status": "planned"
+    },
+    {
+      "id": "accordion.pictureSize",
+      "group": "layout",
+      "source_path": "theme/theme.json#settings.custom.accordion.pictureSize",
+      "generated_property": "--wp--custom--accordion--picture-size",
+      "semantic_role": "accordion-pictureSize",
+      "default_mapping": "3rem",
+      "dark_mapping": null,
+      "classification": "retained",
+      "replacement_id": null,
+      "introduced_version": null,
+      "remove_after_version": null,
+      "evidence_status": "planned"
+    },
     {
       "id": "border.width.strong",
       "group": "border",

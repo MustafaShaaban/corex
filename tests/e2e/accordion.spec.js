@@ -1,5 +1,5 @@
 /**
- * Spec 136, slices 5 and 10a (User Story 4, FR-030 to FR-032, FR-039, FR-041, FR-042): the accordion as a browser draws it,
+ * Spec 136, slices 5 and 10 (User Story 4, FR-030 to FR-032, FR-039, FR-041 to FR-044): the accordion as a browser draws it,
  * TC-BLK-02-01 to 06 as far as one site reaches (06 on Perego's database is the owner's).
  *
  * A published page holds two accordions: the first with "Open one at a time" on and its questions
@@ -26,7 +26,10 @@
  * - FR-041, FR-042 (a third page): the items that open with the page, scripts on and off; an accordion
  *   that always keeps one open refuses the press that would close it, by mouse, touch, Enter and Space,
  *   keeps the focus and moves "unavailable" with the open question; a link into a closed answer, a
- *   script of the site and an accordion inside an answer; and the two settings in the editor.
+ *   script of the site and an accordion inside an answer; and the two settings in the editor;
+ * - FR-043, FR-044 (a fourth page): a picture beside a question, measured against design D-4 in English and
+ *   Arabic, wide and on a phone, beside an item with none; the file a browser asks for; pressing it; the
+ *   question's name; a theme that hides it on an open item; and the picture in the editor.
  *
  * The spec makes the pages and the drafts and removes them. ENVIRONMENT-GATED: needs the site at
  * COREX_BASE_URL.
@@ -145,7 +148,51 @@ const OLD = `<!-- wp:corex/accordion ${ JSON.stringify( {
 	],
 } ) } /-->`;
 
-const made = { page: null, old: null, keep: null, draft: null, saved: null };
+/**
+ * Pictures beside questions (slice 10b): a wide one and a tall one, a question of several lines, one with a
+ * picture its editor described, and one with none.
+ *
+ * @param {Object} wide A picture of the library four times as wide as it is tall.
+ * @param {Object} tall One four times as tall as it is wide.
+ * @return {string} The page's content.
+ */
+const picturePage = ( wide, tall ) => {
+	const picture = ( { id, source_url: url }, pictureAlt = '' ) => ( {
+		picture: { id, url },
+		...( pictureAlt ? { pictureAlt } : {} ),
+	} );
+
+	return block(
+		'corex/accordion',
+		{ headingLevel: 3, className: 'cx136-pictures' },
+		item( 'Wide?', paragraph( 'The answer.' ), {
+			...picture( wide ),
+			...OPEN,
+		} ) +
+			item(
+				`${ 'A question of several lines, '.repeat( 6 ) }is it?`,
+				paragraph( 'Yes.' ),
+				picture( tall )
+			) +
+			item( 'None?', paragraph( 'None.' ) ) +
+			item(
+				'Described?',
+				paragraph( 'Yes.' ),
+				picture( wide, 'Our office' )
+			)
+	);
+};
+
+const made = {
+	page: null,
+	old: null,
+	keep: null,
+	draft: null,
+	saved: null,
+	pictures: null,
+	wide: null,
+	tall: null,
+};
 
 async function adminSession( browser ) {
 	// The test beside it may run with scripts off; this session reads the REST nonce, so it keeps them.
@@ -197,6 +244,38 @@ test.beforeAll( async ( { browser } ) => {
 		status: 'draft',
 		content: PAGE,
 	} );
+	for ( const [ name, width, height ] of [
+		[ 'wide', 1200, 300 ],
+		[ 'tall', 300, 1200 ],
+	] ) {
+		const dataUrl = await page.evaluate(
+			( [ w, h ] ) => {
+				const canvas = document.createElement( 'canvas' );
+				Object.assign( canvas, { width: w, height: h } );
+				const pen = canvas.getContext( '2d' );
+				pen.fillStyle = 'teal';
+				pen.fillRect( 0, 0, w, h );
+
+				return canvas.toDataURL( 'image/png' );
+			},
+			[ width, height ]
+		);
+		const answer = await page.request.post( route( 'wp/v2/media' ), {
+			headers: {
+				'X-WP-Nonce': nonce,
+				'Content-Disposition': `attachment; filename="cx136-${ name }.png"`,
+				'Content-Type': 'image/png',
+			},
+			data: Buffer.from( dataUrl.split( ',' )[ 1 ], 'base64' ),
+		} );
+		expect( answer.ok(), await answer.text() ).toBe( true );
+		made[ name ] = await answer.json();
+	}
+	made.pictures = await create( 'pages', {
+		title: 'cx136-accordion-pictures',
+		status: 'publish',
+		content: picturePage( made.wide, made.tall ),
+	} );
 	await context.close();
 } );
 
@@ -208,6 +287,9 @@ test.afterAll( async ( { browser } ) => {
 		[ 'pages', made.keep ],
 		[ 'posts', made.draft ],
 		[ 'posts', made.saved ],
+		[ 'pages', made.pictures ],
+		[ 'media', made.wide ],
+		[ 'media', made.tall ],
 	] ) {
 		if ( entry?.id ) {
 			await page.request.delete(
@@ -229,16 +311,24 @@ test.afterAll( async ( { browser } ) => {
  * @param {boolean}                            [options.arabic]  Whether the request is in Arabic.
  * @param {string}                             [options.baseURL] The site, for the locale cookie.
  * @param {boolean}                            [options.touch]   Whether the screen is touched.
+ * @param {number}                             [options.width]   The window's width.
  * @return {Promise<{context: import('@playwright/test').BrowserContext, page: import('@playwright/test').Page}>} The page, loaded.
  */
 async function visit(
 	browser,
-	{ url, scripts = true, arabic = false, baseURL, touch = false }
+	{
+		url,
+		scripts = true,
+		arabic = false,
+		baseURL,
+		touch = false,
+		width = DESKTOP.width,
+	}
 ) {
 	const context = await browser.newContext( {
 		storageState: VISITOR,
 		javaScriptEnabled: scripts,
-		viewport: DESKTOP,
+		viewport: { ...DESKTOP, width },
 		hasTouch: touch,
 	} );
 	if ( arabic ) {
@@ -975,4 +1065,415 @@ test( 'FR-041, FR-042: the two settings in the editor, whose canvas keeps every 
 	).toContain( '{"question":"Does not ask?","openByDefault":true}' );
 	await select( 1 );
 	await expect( setting( 'Open when the page loads' ) ).toBeChecked();
+} );
+
+for ( const arabic of [ false, true ] ) {
+	for ( const width of [ DESKTOP.width, 375 ] ) {
+		test( `FR-043: a picture stands beside its question as drawn, ${
+			arabic ? 'in Arabic' : 'in English'
+		}, at ${ width }px`, async ( { browser, baseURL } ) => {
+			const { context, page } = await visit( browser, {
+				url: made.pictures.link,
+				arabic,
+				baseURL,
+				width,
+			} );
+			const measured = await itemsOf( page, 'pictures' ).evaluateAll(
+				( all, rtl ) =>
+					all.map( ( details ) => {
+						const box = ( element ) =>
+							element.getBoundingClientRect();
+						const startOf = ( element ) =>
+							Math.round(
+								rtl
+									? box( details ).right -
+											box( element ).right
+									: box( element ).left - box( details ).left
+							);
+						const middleOf = ( element ) =>
+							box( element ).top + box( element ).height / 2;
+						const [ summary, answer ] = details.children;
+						const picture = summary.querySelector( 'img' );
+						const question = summary.querySelector( 'h3' );
+						const icon = summary.querySelector( 'svg' );
+
+						return {
+							square: picture && [
+								box( picture ).width,
+								box( picture ).height,
+							],
+							look:
+								picture &&
+								[ 'borderRadius', 'objectFit' ].map(
+									( name ) =>
+										window.getComputedStyle( picture )[
+											name
+										]
+								),
+							pictureStart: picture && startOf( picture ),
+							questionStart: startOf( question ),
+							answerStart: details.open
+								? startOf( answer.firstElementChild )
+								: null,
+							isOneLine: box( question ).height < 48,
+							line: box( summary ).height,
+							inTheMiddle: [ picture, icon ]
+								.filter( Boolean )
+								.every(
+									( element ) =>
+										Math.abs(
+											middleOf( element ) -
+												middleOf( summary )
+										) < 1
+								),
+						};
+					} ),
+				arabic
+			);
+			const drawn = {
+				square: [ 48, 48 ],
+				look: [ '6px', 'cover' ],
+				pictureStart: 16,
+				questionStart: 80,
+				answerStart: null,
+				inTheMiddle: true,
+			};
+
+			expect( measured ).toMatchObject( [
+				{ ...drawn, isOneLine: true, line: 80, answerStart: 16 },
+				{ ...drawn, isOneLine: false },
+				{ square: null, questionStart: 16, inTheMiddle: true },
+				drawn,
+			] );
+			expect(
+				await page.evaluate(
+					() =>
+						document.documentElement.scrollWidth <=
+						window.innerWidth
+				)
+			).toBe( true );
+			await context.close();
+		} );
+	}
+}
+
+test( 'FR-043: the place of a picture is kept while it loads, and a small file is asked for', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, { url: made.keep.link } );
+	const asked = [];
+	const waiting = [];
+	await page.route( /cx136-(wide|tall)/, async ( route ) => {
+		asked.push( route.request().url() );
+		await new Promise( ( resolve ) => waiting.push( resolve ) );
+		await route.continue();
+	} );
+	await page.goto( made.pictures.link, { waitUntil: 'domcontentloaded' } );
+	await expect.poll( () => waiting.length ).toBeGreaterThan( 1 );
+	await page.evaluate( () => document.fonts.ready );
+	const places = () =>
+		page
+			.locator( '.cx136-pictures, .cx136-pictures *' )
+			.evaluateAll( ( all ) =>
+				all.map( ( element ) => {
+					const { x, y, width, height } =
+						element.getBoundingClientRect();
+
+					return [ x, y, width, height ];
+				} )
+			);
+
+	const before = await places();
+	waiting.forEach( ( resolve ) => resolve() );
+	const pictures = page.locator( '.cx136-pictures img' );
+	await expect
+		.poll( () =>
+			pictures.evaluateAll( ( all ) =>
+				all.every( ( image ) => image.naturalWidth > 0 )
+			)
+		)
+		.toBe( true );
+	expect( await places() ).toEqual( before );
+	expect( asked ).not.toContain( made.wide.source_url );
+	expect( asked ).not.toContain( made.tall.source_url );
+	await context.close();
+} );
+
+test( 'FR-043, FR-061: with text at 200% on a phone the question goes under its picture, wide enough to read', async ( {
+	browser,
+	baseURL,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.pictures.link,
+		baseURL,
+		width: 375,
+	} );
+	await page.addStyleTag( { content: 'html { font-size: 200% }' } );
+	const boxes = await itemsOf( page, 'pictures' )
+		.first()
+		.locator( 'summary' )
+		.evaluate( ( summary ) =>
+			[ 'img', 'h3', 'svg' ].map( ( name ) => {
+				const { top, bottom, width } = summary
+					.querySelector( name )
+					.getBoundingClientRect();
+
+				return { top, bottom, width };
+			} )
+		);
+	const [ picture, question, icon ] = boxes;
+
+	expect( question.top ).toBeGreaterThanOrEqual( picture.bottom );
+	// Beside the picture it had 26px, less than a letter and a half.
+	expect( question.width ).toBeGreaterThan( 120 );
+	expect( icon.top ).toBeGreaterThanOrEqual( picture.bottom );
+	await context.close();
+} );
+
+test( 'FR-043: a press on the picture opens and closes its question, and the picture takes no focus', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.pictures.link,
+	} );
+	const items = itemsOf( page, 'pictures' );
+	const picture = items.nth( 1 ).locator( 'img' );
+
+	await press( page, picture );
+	expect( await openStates( items ) ).toEqual( [ true, true, false, false ] );
+	await press( page, picture );
+	expect( await openStates( items ) ).toEqual( [
+		true,
+		false,
+		false,
+		false,
+	] );
+	await questionOf( page, 'pictures', 0 ).focus();
+	await page.keyboard.press( 'Tab' );
+	await expect( questionOf( page, 'pictures', 1 ) ).toBeFocused();
+	await context.close();
+} );
+
+test( 'FR-043: a picture is not in the name of its question unless it is described', async ( {
+	browser,
+	browserName,
+} ) => {
+	test.skip(
+		browserName !== 'chromium',
+		"Chromium's own accessibility tree is read over CDP"
+	);
+	const { context, page } = await visit( browser, {
+		url: made.pictures.link,
+	} );
+	const names = ( await accessibilityTree( page ) )
+		.filter(
+			( node ) =>
+				! node.ignored &&
+				/^DisclosureTriangle/.test( node.role?.value ?? '' )
+		)
+		.map( ( node ) => node.name?.value );
+
+	expect( names ).toContain( 'Wide?' );
+	expect( names ).toContain( 'Our office Described?' );
+	await context.close();
+} );
+
+test( 'FR-043: a theme hides the picture on an open item with its class and the open attribute alone', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.pictures.link,
+	} );
+	await page.addStyleTag( {
+		content:
+			'.corex-accordion__item[open] > .corex-accordion__summary > .corex-accordion__picture { display: none; }',
+	} );
+	const items = itemsOf( page, 'pictures' );
+	const startOf = ( index ) =>
+		items
+			.nth( index )
+			.evaluate( ( details ) =>
+				Math.round(
+					details.querySelector( 'h3' ).getBoundingClientRect().left -
+						details.getBoundingClientRect().left
+				)
+			);
+
+	expect( [ await startOf( 0 ), await startOf( 3 ) ] ).toEqual( [ 16, 80 ] );
+	await questionOf( page, 'pictures', 0 ).click();
+	expect( await startOf( 0 ) ).toBe( 80 );
+	await context.close();
+} );
+
+test( 'FR-043: in the editor a picture is drawn as on the page, described, removed and brought back', async ( {
+	page,
+} ) => {
+	await page.setViewportSize( DESKTOP );
+	await page.goto(
+		`/wp-admin/post.php?post=${ made.pictures.id }&action=edit`
+	);
+	const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+	const picture = canvas
+		.locator( '.cx136-pictures .corex-accordion__item' )
+		.first()
+		.locator( '.corex-accordion__summary > img' );
+	await expect( picture ).toBeVisible( { timeout: 45_000 } );
+	await expect( canvas.locator( '.block-editor-warning' ) ).toHaveCount( 0 );
+	expect(
+		await picture.evaluate( ( image ) => {
+			const { width, height } = image.getBoundingClientRect();
+			const { borderRadius, objectFit } = image.ownerDocument.defaultView // the canvas is a frame
+				.getComputedStyle( image );
+
+			return [ width, height, borderRadius, objectFit ];
+		} )
+	).toEqual( [ 48, 48, '6px', 'cover' ] );
+
+	const saved = () =>
+		page.evaluate( () => {
+			const [ root ] = window.wp.data
+				.select( 'core/block-editor' )
+				.getBlocks();
+			const { attributes } = root.innerBlocks[ 0 ];
+
+			return {
+				picture: attributes.picture,
+				pictureAlt: attributes.pictureAlt,
+			};
+		} );
+	await page.evaluate( () => {
+		const { select, dispatch } = window.wp.data;
+		dispatch( 'core/preferences' ).set(
+			'core/edit-post',
+			'welcomeGuide',
+			false
+		);
+		dispatch( 'core/block-editor' ).selectBlock(
+			select( 'core/block-editor' ).getBlocks()[ 0 ].innerBlocks[ 0 ]
+				.clientId
+		);
+		dispatch( 'core/interface' ).enableComplementaryArea(
+			'core',
+			'edit-post/block'
+		);
+	} );
+	const description = page.getByRole( 'textbox', {
+		name: 'Picture description',
+	} );
+	await description.fill( 'Our office' );
+	await expect( picture ).toHaveAttribute( 'alt', 'Our office' );
+
+	await page.getByRole( 'button', { name: 'Remove picture' } ).click();
+	await expect( picture ).toHaveCount( 0 );
+	await expect( description ).toHaveCount( 0 );
+	await expect(
+		page.getByRole( 'button', { name: 'Add a picture' } )
+	).toBeFocused();
+	expect( await saved() ).toEqual( { picture: {}, pictureAlt: '' } );
+
+	await page.evaluate( () =>
+		window.wp.data.dispatch( 'core/editor' ).undo()
+	);
+	await expect( picture ).toBeVisible();
+	expect( await saved() ).toEqual( {
+		picture: { id: made.wide.id, url: made.wide.source_url },
+		pictureAlt: 'Our office',
+	} );
+} );
+
+test( 'FR-043: a picture chosen in the library is set as decoration, and one that was deleted says so', async ( {
+	page,
+	browser,
+} ) => {
+	const {
+		context,
+		page: admin,
+		nonce,
+		route,
+	} = await adminSession( browser );
+	const headers = { 'X-WP-Nonce': nonce };
+	const draft = await (
+		await admin.request.post( route( 'wp/v2/posts' ), {
+			headers,
+			data: {
+				title: 'cx136 a picture that is gone',
+				status: 'draft',
+				// No picture has this id.
+				content: block(
+					'corex/accordion',
+					null,
+					item( 'Gone?', paragraph( 'Yes.' ), {
+						picture: {
+							id: 2147483000,
+							url: made.wide.source_url,
+						},
+					} )
+				),
+			},
+		} )
+	).json();
+
+	try {
+		await page.setViewportSize( DESKTOP );
+		await page.goto( `/wp-admin/post.php?post=${ draft.id }&action=edit` );
+		const canvas = page.frameLocator( 'iframe[name="editor-canvas"]' );
+		await expect(
+			canvas.locator( '.corex-accordion__question' )
+		).toBeVisible( { timeout: 45_000 } );
+		await page.evaluate( () => {
+			const { select, dispatch } = window.wp.data;
+			dispatch( 'core/preferences' ).set(
+				'core/edit-post',
+				'welcomeGuide',
+				false
+			);
+			dispatch( 'core/block-editor' ).selectBlock(
+				select( 'core/block-editor' ).getBlocks()[ 0 ].innerBlocks[ 0 ]
+					.clientId
+			);
+			dispatch( 'core/interface' ).enableComplementaryArea(
+				'core',
+				'edit-post/block'
+			);
+		} );
+		const settings = page.getByRole( 'region', {
+			name: 'Editor settings',
+		} );
+		await expect( settings ).toContainText(
+			'This picture is no longer in the media library'
+		);
+		await expect(
+			canvas.locator( '.corex-accordion__picture' )
+		).toHaveCount( 0 );
+
+		await page.getByRole( 'button', { name: 'Replace picture' } ).click();
+		const library = page.getByRole( 'dialog' );
+		await library.getByRole( 'tab', { name: 'Media Library' } ).click();
+		await library
+			.getByRole( 'checkbox', { name: 'cx136-tall' } )
+			.first()
+			.click();
+		await library.getByRole( 'button', { name: 'Select' } ).last().click();
+		await expect(
+			canvas.locator( '.corex-accordion__picture' )
+		).toBeVisible();
+		await expect( settings ).not.toContainText( 'no longer in the media' );
+		expect(
+			await page.evaluate(
+				() =>
+					window.wp.data
+						.select( 'core/block-editor' )
+						.getBlocks()[ 0 ].innerBlocks[ 0 ].attributes
+			)
+		).toMatchObject( {
+			picture: { id: made.tall.id, url: made.tall.source_url },
+			pictureAlt: '',
+		} );
+	} finally {
+		await admin.request.delete(
+			route( `wp/v2/posts/${ draft.id }`, 'force=true' ),
+			{ headers }
+		);
+		await context.close();
+	}
 } );

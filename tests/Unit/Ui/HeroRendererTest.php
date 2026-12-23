@@ -19,6 +19,7 @@ use Corex\Ui\Blocks\HeroPriority;
 use Corex\Ui\Blocks\HeroRenderer;
 use Corex\Ui\Blocks\HeroVideo;
 use Corex\Ui\Blocks\InnerContent;
+use Corex\Ui\Blocks\OwnSizes;
 
 const HERO_WORDS = ['eyebrow' => 'New', 'title' => 'Build', 'subtitle' => 'Text', 'ctaText' => 'Go', 'ctaUrl' => '/go'];
 const HERO_PICTURE = ['image' => ['url' => 'https://example.test/a.jpg', 'alt' => 'A view']];
@@ -58,7 +59,7 @@ beforeEach(function () {
         'editor_style_handles' => ['site-editor'],
         'title' => 'Hero',
     ], 'corex/hero');
-    $this->renderer = new HeroRenderer(new HeroImage(new HeroPriority()), new InnerContent(), new BlockStyles('', ''), $video);
+    $this->renderer = new HeroRenderer(new HeroImage(new HeroPriority(), new OwnSizes()), new InnerContent(), new BlockStyles('', ''), $video);
     $this->draw = fn (array $attributes): string => $this->renderer->render($attributes, '', (object) []);
     $this->holding = fn (array $attributes, string $drawn): string => $this->renderer->render(
         $attributes,

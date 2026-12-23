@@ -25344,3 +25344,20 @@ would contradict it.
 
 *Not chosen.* Opening an item again when something other than a press closed it: a site's script and CoreX's would work
 against each other.
+
+## #831 -- Spec 136 slice 10b: a picture beside an accordion item's question
+
+**Date:** 2026-12-23. **Spec:** 136, slice 10b (FR-043, FR-044), on the drawing D-4 (#766). Closes gap G-056 with #830.
+
+- **`picture` (`{id, url}`) and `pictureAlt` are two attributes,** so undoing the words keeps the picture. The library's own alt
+  text is not copied: words in a `<summary>` become part of the question's name.
+- **WordPress prints the medium size, by id.** `sizes` follows the token `pictureSize`, or is `3rem` where a browser could not
+  read the token there (a percentage, a container unit, a custom property).
+- **`OwnSizes`, taken out of the hero's code, keeps the `sizes` a block wrote for a picture it crops.** WordPress's `auto` would ask for
+  too small a file.
+- **With text at 200% on a phone the question and its chevron go under the picture.** Beside it they had 26px, and each letter a
+  line of its own (WCAG 1.4.4). The drawing does not show this state. At normal text nothing moves, measured from 320 to 1280px.
+  Decided in the session, under the owner's delegation of routine choices.
+
+*Not chosen.* Corex Media's WebP filter for this picture: it wraps the image and offers one file for every screen density. A
+picture of a fixed pixel size: the theme's sizes follow the reader's text size.
