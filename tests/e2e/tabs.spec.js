@@ -2931,10 +2931,10 @@ test( 'FR-034a: whatever a site does to every animation, each panel comes back',
 
 	for ( const { context, page, content } of visits ) {
 		await expect
-			.poll(
-				() => shownPanels( page.locator( '.cx136-waits-three' ) ),
-				{ timeout: 10_000, message: content }
-			)
+			.poll( () => shownPanels( page.locator( '.cx136-waits-three' ) ), {
+				timeout: 10_000,
+				message: content,
+			} )
 			.toEqual( [ true, true, true ] );
 		await context.close();
 	}
