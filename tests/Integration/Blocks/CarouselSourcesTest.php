@@ -124,6 +124,9 @@ beforeEach(function () {
     $this->globalPost = $GLOBALS['post'] ?? null;
     $this->globalQuery = $GLOBALS['wp_query'];
     $this->sticky = get_option('sticky_posts');
+    // What a visitor's page draws: with an admin screen left by another test, WordPress puts no sticky post first.
+    $this->screen = $GLOBALS['current_screen'] ?? null;
+    unset($GLOBALS['current_screen']);
     $this->created = CreatedPosts::watch('post', 'page', 'attachment');
     $this->terms = [];
     $this->files = [];
@@ -152,6 +155,9 @@ beforeEach(function () {
 afterEach(function () {
     $GLOBALS['post'] = $this->globalPost;
     $GLOBALS['wp_query'] = $this->globalQuery;
+    if ($this->screen !== null) {
+        $GLOBALS['current_screen'] = $this->screen;
+    }
     $this->created->delete();
     SavedOption::restore('sticky_posts', $this->sticky);
     array_map(static fn (int $term) => wp_delete_term($term, 'category'), $this->terms);
