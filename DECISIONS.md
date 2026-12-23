@@ -25239,7 +25239,7 @@ sentence is really drawn in, and the files a page in English asks for.
 
 *Not chosen.* A palette of CoreX's own (SHL-D4). A choice kept in the browser: it would be lost on another computer.
 
-## #824 -- The Overview says what needs the person, and never a number it could not read
+## #827 -- The Overview says what needs the person, and never a number it could not read
 
 **Date:** 2026-12-23. **Decided** by the session that builds spec 133, slice 4 (FR-030 to FR-036, FR-050).
 

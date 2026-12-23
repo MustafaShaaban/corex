@@ -269,6 +269,7 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
     {
         $found = $this->found($this->inboxArgs($query), [
             ...$this->noOtherValue($this->inboxFields($query)),
+            ...$this->ownedBy($query->owner),
             ...$this->scopeConditions($scope),
         ]);
 
@@ -655,10 +656,6 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
         if (! in_array($query->status, ['', 'new', SubmissionInboxQuery::OPEN], true)) {
             $clauses[] = ['key' => 'corex_submission_status', 'value' => $query->status, 'compare' => '='];
         }
-        if ($query->owner !== '') {
-            [$ownerType, $ownerKey] = explode(':', $query->owner, 2);
-            $clauses[] = $this->ownerClause($ownerType, $ownerKey);
-        }
         if ($query->search !== '') {
             $clauses[] = $query->senderOnly
                 ? $this->anyOf($this->senderKeys(), $query->search)
@@ -667,13 +664,17 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
         return $clauses;
     }
 
-    /** @return array<string,mixed> */
-    private function ownerClause(string $type, string $key): array
+    /** @return list<string> the owner asked for, as `type:key`, as a prepared SQL condition on the posts table */
+    private function ownedBy(string $owner): array
     {
-        return ['relation' => 'AND',
-            ['key' => 'corex_owner_type', 'value' => $type, 'compare' => '='],
-            ['key' => 'corex_owner_key', 'value' => $key, 'compare' => '='],
-        ];
+        global $wpdb;
+
+        if ($owner === '') {
+            return [];
+        }
+
+        return ["{$wpdb->posts}.ID IN (SELECT held.post_id FROM {$this->assignments()} WHERE "
+            . $wpdb->prepare('held.owner_type = %s AND held.owner_key = %s)', ...explode(':', $owner, 2))];
     }
 
     /**
@@ -732,16 +733,23 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
             return [];
         }
 
-        $value = static fn (string $key): string => "MIN(CASE WHEN meta_key = '{$key}' THEN LEFT(meta_value, 201) END)";
-        $where = '(' . implode(' OR ', $this->ownerConditions($scope, 'held.owner_type', 'held.owner_key')) . ')'
+        $where = '(' . implode(' OR ', $this->ownerConditions($scope)) . ')'
             // An assigned-only inbox holds flow submissions only (spec 122, FR-013).
             . ($scope->flowsOnly ? ' AND CAST(held.flow_id AS UNSIGNED) > 0' : '');
 
-        return [
-            "{$wpdb->posts}.ID IN (SELECT held.post_id FROM (SELECT post_id, {$value('corex_owner_type')} AS owner_type,"
-            . " {$value('corex_owner_key')} AS owner_key, {$value('corex_flow_id')} AS flow_id FROM {$wpdb->postmeta}"
-            . " WHERE meta_key IN ('corex_owner_type', 'corex_owner_key', 'corex_flow_id') GROUP BY post_id) held WHERE {$where})",
-        ];
+        return ["{$wpdb->posts}.ID IN (SELECT held.post_id FROM {$this->assignments()} WHERE {$where})"];
+    }
+
+    /** Each submission's owner and flow, read in one pass: a join for each field multiplies. */
+    private function assignments(): string
+    {
+        global $wpdb;
+
+        $value = static fn (string $key): string => "MIN(CASE WHEN meta_key = '{$key}' THEN LEFT(meta_value, 201) END)";
+
+        return "(SELECT post_id, {$value('corex_owner_type')} AS owner_type, {$value('corex_owner_key')} AS owner_key,"
+            . " {$value('corex_flow_id')} AS flow_id FROM {$wpdb->postmeta}"
+            . " WHERE meta_key IN ('corex_owner_type', 'corex_owner_key', 'corex_flow_id') GROUP BY post_id) held";
     }
 
     /**
@@ -755,39 +763,36 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
     {
         global $wpdb;
 
-        $joins = ["INNER JOIN {$wpdb->postmeta} flow ON flow.post_id = p.ID AND flow.meta_key = 'corex_flow_id'"];
         $where = [
             "p.post_type = 'corex_submission'",
             "p.post_status IN ('private', 'trash')",
-            'CAST(flow.meta_value AS UNSIGNED) > 0',
+            'CAST(held.flow_id AS UNSIGNED) > 0',
         ];
         if (! $scope->manageAll) {
-            $joins[] = "INNER JOIN {$wpdb->postmeta} type ON type.post_id = p.ID AND type.meta_key = 'corex_owner_type'";
-            $joins[] = "INNER JOIN {$wpdb->postmeta} owner ON owner.post_id = p.ID AND owner.meta_key = 'corex_owner_key'";
-            $where[] = '(' . implode(' OR ', $this->ownerConditions($scope, 'type.meta_value', 'owner.meta_value')) . ')';
+            $where[] = '(' . implode(' OR ', $this->ownerConditions($scope)) . ')';
         }
 
         return array_map('intval', $wpdb->get_col(
-            "SELECT DISTINCT CAST(flow.meta_value AS UNSIGNED) FROM {$wpdb->posts} p "
-            . implode(' ', $joins) . ' WHERE ' . implode(' AND ', $where),
+            "SELECT DISTINCT CAST(held.flow_id AS UNSIGNED) FROM {$this->assignments()}"
+            . " INNER JOIN {$wpdb->posts} p ON p.ID = held.post_id WHERE " . implode(' AND ', $where),
         ));
     }
 
     /**
-     * The scope's owners, a user, their teams and their roles, as prepared SQL conditions on the
-     * `type` and `owner` joins of the meta table.
+     * The scope's owners, a user, their teams and their roles, as prepared SQL conditions on
+     * {@see assignments()}.
      *
      * @return list<string>
      */
-    private function ownerConditions(SubmissionAccessScope $scope, string $type, string $key): array
+    private function ownerConditions(SubmissionAccessScope $scope): array
     {
         global $wpdb;
 
-        $conditions = [$wpdb->prepare("({$type} = 'user' AND {$key} = %s)", (string) $scope->actorId)];
+        $conditions = [$wpdb->prepare("(held.owner_type = 'user' AND held.owner_key = %s)", (string) $scope->actorId)];
         foreach (['team' => $scope->teamKeys, 'role' => $scope->roleKeys] as $kind => $keys) {
             if ($keys !== []) {
                 $conditions[] = $wpdb->prepare(
-                    "({$type} = %s AND {$key} IN (" . implode(', ', array_fill(0, count($keys), '%s')) . '))',
+                    '(held.owner_type = %s AND held.owner_key IN (' . implode(', ', array_fill(0, count($keys), '%s')) . '))',
                     $kind,
                     ...$keys,
                 );

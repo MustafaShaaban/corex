@@ -343,7 +343,7 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   chosen, the sign-in page and the pages a visitor sees. A new install starts Dark. The search opens WordPress's command
   palette, which now also finds settings, forms and guides, and submissions by who sent them, each only for a person who
   may open it. `corex_admin_search_results` is a filter for adding results to it.
-- **The Overview is drawn anew** (spec 133 slice 4, FR-030 to FR-036; DECISIONS #824). Its heading says how the site
+- **The Overview is drawn anew** (spec 133 slice 4, FR-030 to FR-036; DECISIONS #827). Its heading says how the site
   stands and how many things need the person: site health, submissions waiting more than two days, failed email, a CoreX
   update, captcha keys, the From address, and login protection on a live site. It counts submissions, by day and by form,
   email and refused sign-ins for 7, 30 or 90 days, each chart with a table under it, and shows the last performance
@@ -374,7 +374,8 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
 - **Overview and the Inbox open fast on a site with many submissions** (DECISIONS #821). With 500 submissions of a form
   defined in code, the open and unread ones were not counted in 12 seconds. They are counted in about 20 ms with 2,000.
   The Inbox of someone who sees only what was given to them did not answer in 8 seconds with 2,000, and takes about half a
-  second. That person's submissions are now found three to four times faster again (DECISIONS #824).
+  second. That person's submissions are now found three to four times faster again, and so are the ones one person
+  owns (DECISIONS #827).
 
 - **A notification of something that happened again has the button it has now.** Its words were brought up to date and its
   button kept the label and the address of the first time.
