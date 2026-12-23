@@ -19,6 +19,15 @@ function siteStubsDir(): string
     return dirname(__DIR__, 3) . '/packages/cli/stubs';
 }
 
+/**
+ * A client repository may leave the assistant files out (G-071). A test that reads one is skipped only
+ * when it is absent; `tests/repo-hygiene.test.js` fails when the framework's own repository lacks one.
+ */
+function assistantFileRemoved(string $file): string
+{
+    return "{$file} is not in this repository: a client repository may leave it out (G-071).";
+}
+
 function tempSiteBase(): string
 {
     $dir = sys_get_temp_dir() . '/corex_site_' . uniqid('', true);
@@ -319,7 +328,7 @@ it('FR-005: the builder agent may work in a client site when its brief says so',
         ->and($builder)->toContain('except the site\'s workflow when the brief gives it to you.')
         // The rule it replaces refused every client folder outright.
         ->and($builder)->not->toContain('Edit `wp/wp-content/`, `dist/`, `sites/<client>/` or another slice\'s files.');
-});
+})->skip(! is_file(dirname(__DIR__, 3) . '/.claude/agents/corex-builder.md'), assistantFileRemoved('.claude/agents/corex-builder.md'));
 
 it('FR-006: carries the UI steps for a client site, in the site\'s own text domain', function () {
     $agents     = generatedAgentFiles()['agents'];
@@ -392,7 +401,7 @@ it('FR-005: names every agent in `.claude/agents/` with the model and effort its
 
     expect($definitions)->not->toBe([])
         ->and($missing)->toBe([]);
-});
+})->skip((glob(dirname(__DIR__, 3) . '/.claude/agents/*.md') ?: []) === [], assistantFileRemoved('.claude/agents/'));
 
 it('FR-004: cites two sections the root `AGENTS.md` really has', function () {
     $root   = (string) file_get_contents(dirname(__DIR__, 3) . '/AGENTS.md');
@@ -402,7 +411,7 @@ it('FR-004: cites two sections the root `AGENTS.md` really has', function () {
         expect(preg_match('/^#{2,3} ' . preg_quote($section, '/') . '/m', $root))->toBe(1)
             ->and($agents)->toContain('The root `AGENTS.md`, "' . $section . '"');
     }
-});
+})->skip(! is_file(dirname(__DIR__, 3) . '/AGENTS.md'), assistantFileRemoved('AGENTS.md'));
 
 /**
  * User Story 4, scenario 2: nothing `make:site` writes names the retired chain. Read from the stub

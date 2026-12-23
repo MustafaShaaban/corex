@@ -40,11 +40,14 @@ git push -u origin main
 
 `upstream` is now the framework, fetch-only: a push to it fails instead of reaching the framework.
 
-The two files removed before the first push are the only framework files a client repository may
-delete (`clientMayRemove` in `.github/repository-ownership.json`). Left in place, Dependabot opens
-weekly pull requests against the framework's lockfiles, which a client must never merge, and
-CODEOWNERS asks the framework's reviewer to review the client's work. The check reports each as
-`REMOVED` and passes; editing one is still drift.
+Remove those two files before the first push. Left in place, Dependabot opens weekly pull requests
+against the framework's lockfiles, which a client must never merge, and CODEOWNERS asks the
+framework's reviewer to review the client's work.
+
+A repository that uses no coding assistant may also remove `.claude/`, `.agents/`, `.specify/`,
+`CLAUDE.md` and `AGENTS.md`. An update may bring one back: `git rm` it again. A client may delete no
+other framework file (`clientMayRemove` in `.github/repository-ownership.json` lists them all). The
+check reports each as `REMOVED` and passes; editing one is still drift.
 
 In the new repository the framework's CI runs on every push and pull request. The scheduled runs,
 the documentation deploy and the dependency advisory check do not run there, and CodeQL runs only

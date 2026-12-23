@@ -50,6 +50,30 @@ asks the framework's reviewer to review the client's work. `.github/repository-o
 lists both under `clientMayRemove`. Deleting one is not drift: the check prints `REMOVED` for it
 and passes. Editing one still is.
 
+**The assistant files may go too.** `.claude/`, `.agents/`, `.specify/`, and the root `CLAUDE.md` and
+`AGENTS.md` are what CoreX is built with by coding assistants. No CoreX behaviour reads them, and a client
+repository that does not want them removes them; the same list names them, and the check and the root
+tests accept that they are gone:
+
+```bash
+git rm -r .claude .agents .specify CLAUDE.md AGENTS.md
+git commit -m "Leave out the assistant files"
+```
+
+An update can bring them back in two ways. A file you removed and the release changed stops the merge with a
+modify/delete conflict: `git rm` it again. A file the release adds, such as a new one under `.claude/`, arrives
+with no conflict, so look before you finish the merge:
+
+```bash
+git ls-files .claude .agents .specify CLAUDE.md AGENTS.md
+```
+
+It prints nothing when none came back; otherwise `git rm -r` what it lists.
+
+A client that works with an assistant keeps them: the `AGENTS.md` that `make:site` writes under
+`sites/<client>/` cites the root one for the CoreX loop and the UI steps, and `specs/constitution.md` only
+points to the constitution, which is in `.specify/`.
+
 That includes the root documents. `README.md`, `PROGRESS.md`, `DECISIONS.md` and `CHANGELOG.md` at
 the root are the framework's. The client's own are in `sites/acme/`, generated for you. Design
 handoffs, notes and anything else of the client's belong under `sites/acme/` too, which has its own

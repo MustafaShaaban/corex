@@ -62,6 +62,15 @@ const clientRepository = () => {
 	write( root, 'plugins/core/core.php', '<?php // framework\n' );
 	// A file the framework keeps for its own repository, which a client is allowed to remove.
 	write( root, '.github/dependabot.yml', 'version: 2\n' );
+	for ( const file of [
+		'.claude/agents/corex-builder.md',
+		'.agents/skills/tdd/SKILL.md',
+		'.specify/extensions.yml',
+		'CLAUDE.md',
+		'AGENTS.md',
+	] ) {
+		write( root, file, 'For an assistant.\n' );
+	}
 	const frameworkCommit = commitAll( root, 'framework' );
 	git( root, 'tag', 'v1.0.0' );
 
@@ -215,6 +224,38 @@ describe( 'a file the framework keeps for its own repository', () => {
 		const outcome = verify( root );
 
 		expect( outcome.stdout ).toContain( 'DRIFT\t.github/dependabot.yml' );
+		expect( outcome.status ).toBe( 1 );
+	} );
+} );
+
+/**
+ * The assistant files CoreX is built with may be left out of a client repository (G-071), and are
+ * the framework's like any other file while they are there.
+ */
+describe.each( [
+	'.claude/agents/corex-builder.md',
+	'.agents/skills/tdd/SKILL.md',
+	'.specify/extensions.yml',
+	'CLAUDE.md',
+	'AGENTS.md',
+] )( 'the assistant file %s in a client repository (G-071)', ( file ) => {
+	it( 'may be removed', () => {
+		const { root } = clientRepository();
+		git( root, 'rm', '-q', file );
+		commitAll( root, 'no assistant files here' );
+		const outcome = verify( root );
+
+		expect( outcome.stdout ).toContain( `REMOVED\t${ file }` );
+		expect( outcome.stdout ).toContain( 'framework\tPASS\t0 drifted' );
+		expect( outcome.status ).toBe( 0 );
+	} );
+
+	it( 'is still drift when it is edited instead of removed', () => {
+		const { root } = clientRepository();
+		write( root, file, 'Edited by the client.\n' );
+		const outcome = verify( root );
+
+		expect( outcome.stdout ).toContain( `DRIFT\t${ file }` );
 		expect( outcome.status ).toBe( 1 );
 	} );
 } );
