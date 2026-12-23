@@ -403,22 +403,27 @@ left, keyboard only, with a screen reader.
 - **FR-024**: "Advance by itself" MUST take seconds with a floor of 4, MUST show a Pause button that becomes Play,
   MUST stop on hover, on focus and when the tab is hidden, and MUST never run under reduced motion. Hover and focus
   mean the slides: the focus on Pause or Play MUST NOT hold it (149-D1). After Pause
-  only Play starts it again: hover out and focus out do not (today `view.js:121-124` restarts it on both, a WCAG
-  2.2.2 defect).
+  only Play starts it again: hover out and focus out do not (before slice 3 `view.js` restarted it on both, a WCAG
+  2.2.2 defect). An arrow, a dot and a swipe MUST stop it until Play too (149-D1), and an open dialog that the carousel is
+  not in, such as WordPress's larger view, MUST hold it. The page prints the button, so that nothing moves as the script runs.
 - **FR-025**: "Loop" is off by default, as today. Off: the arrows stop at the ends (the control at an end uses
   `aria-disabled`, never `disabled`, so focus is not lost, WCAG 2.4.3) and advancing by itself goes back to the first slide after the last. On: the arrows and advancing both
   wrap. A new carousel turned on to advance by itself does so every 5 seconds.
 - **FR-026**: An edge fade MUST be offered at the start, the end, both or neither, drawn with a mask whose gradient
   direction is chosen from the page direction (a rule for `[dir="rtl"]`), since CSS gradients have no logical
   direction, and MUST never cover a control. When focus moves to an item under a fade,
-  the row MUST scroll it fully into view (WCAG 2.4.11). Below the tablet width no start fade is drawn (149-D1).
+  the row MUST scroll it fully into view (WCAG 2.4.11). Below the tablet width no start fade is drawn (149-D1). A fade
+  shows only on a side where slides are hidden, and the current slide stands clear of the one at the start, unless it is as
+  wide as the row. A slide too wide to stand clear MUST NOT be faded while it holds the focus.
 - **FR-027**: With scripts off no arrow, dot or Pause MUST be shown, and the row MUST scroll by swipe and keyboard.
-  The per-screen widths of FR-020 work without scripts.
+  The per-screen widths of FR-020 work without scripts. Where scripts run the row shows no scrollbar (149-D1 draws none),
+  except in a carousel with no arrows, no dots and no fade at the end, where nothing else says there is more.
 - **FR-028**: In right-to-left pages the slide order, the arrows and the direction of advance MUST follow the page.
 - **FR-029**: A carousel saved before the change MUST keep today's layout and loop: `perView` stays the count at
   every width unless an editor sets the tablet or phone count; the arrows clamp at the ends and advancing by itself
   wraps, as today. Only two changes reach it, because they are WCAG 2.2 AA defects: the Pause button when it
-  advances by itself, with "Pause stays until Play" (2.2.2), and the 24px dot and 44px arrow targets (2.5.8). With scripts off its dead controls
+  advances by itself, with "Pause stays until Play" (2.2.2), on a line of its own under the other controls, and the 24px dot
+  and 44px arrow targets (2.5.8). Its arrows and dots do not stop it for good, as they did not. With scripts off its dead controls
   are also hidden (a dead control is a defect). FR-023's hidden arrows on touch screens and FR-025's disabled end
   control do not apply to it: its arrows stay shown and clamp without being disabled, as today. It gains the
   in-view classes and `aria-current` of FR-022, which change nothing a visitor sees. A saved carousel is one with
@@ -727,7 +732,7 @@ CoreX's. So every visible value of every block this spec adds or changes is a to
   threshold) MUST be read by the script from the computed property when it starts, never written in the script.
 - **FR-083**: The markup MUST carry stable classes for every part a style may target (`corex-carousel__row`,
   `__arrow`, `__arrow--prev`, `__arrow--next`, `__dot`, `__pause`, `__fade`, `__slide`, `is-current`, `is-in-view`,
-  `is-opening`; `corex-filters__control`, `__panel`, `__chip`, `__count`, `__clear`, `__sheet`, `__more`; the reveal
+  `__line`, `is-opening`, and on the root `is-still`, `has-more-before` and `has-more-after`; `corex-filters__control`, `__panel`, `__chip`, `__count`, `__clear`, `__sheet`, `__more`; the reveal
   and count-up data attributes), and these MUST be listed in `addons/corex-ui/README.md` and
   `plugins/corex-blocks/README.md` as a public contract.
 - **FR-084**: The tokens are at least:

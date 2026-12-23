@@ -22,7 +22,7 @@ $slide: min(100%, var(--corex-carousel-slide-width, calc((100% + var(--corex-car
 	overflow-y: hidden;
 	scroll-snap-type: x mandatory;
 	scroll-behavior: smooth;
-	scrollbar-width: thin;
+	scrollbar-width: var(--corex-carousel-bar, thin);
 
 	@media (prefers-reduced-motion: reduce) {
 

@@ -1,6 +1,7 @@
 /**
  * The carousel's arrows and dots in the editor (spec 136, FR-036; spec 149, FR-023, FR-025): the elements and the words
- * `CarouselControls.php` prints on the page, one dot per slide, so every slide is in reach. The page's are moved by the
+ * `CarouselControls.php` prints on the page, one dot per slide, so every slide is in reach. The Pause button is not here,
+ * where nothing advances (FR-029a). The page's are moved by the
  * view script, which the editor does not load; here a press goes to a slide of the block's own.
  */
 import { __, sprintf } from '@wordpress/i18n';
@@ -92,7 +93,8 @@ function Dots( { count, current, onGo } ) {
  */
 export function CarouselControls( { attributes, count, current, onGo } ) {
 	const isNew = sizesOf( attributes ).areSet;
-	const { hasArrows, hasDots, isLoop } = optionsOf( attributes );
+	const { hasArrows, hasSideArrows, hasDots, isLoop } =
+		optionsOf( attributes );
 	const stops = isNew && ! isLoop;
 	const go = ( index ) => onGo( isLoop ? ( index + count ) % count : index );
 
@@ -125,7 +127,11 @@ export function CarouselControls( { attributes, count, current, onGo } ) {
 		<div className="corex-carousel__controls">
 			{ isNew ? (
 				<>
-					{ dots }
+					{ hasSideArrows && dots ? (
+						<div className="corex-carousel__line">{ dots }</div>
+					) : (
+						dots
+					) }
 					{ hasArrows && (
 						<div className="corex-carousel__buttons">
 							{ previous }

@@ -23,6 +23,8 @@
 		"dots": { "type": "boolean", "default": true },
 		"loop": { "type": "boolean", "default": false },
 		"autoplay": { "type": "boolean", "default": false },
+		"seconds": { "type": "number", "default": 5 },
+		"fade": { "type": "string", "enum": [ "none", "start", "end", "both" ], "default": "none" },
 		"label": { "type": "string", "default": "" }
 	},
 	"allowedBlocks": [ "corex/slide", "core/query", "core/gallery" ],

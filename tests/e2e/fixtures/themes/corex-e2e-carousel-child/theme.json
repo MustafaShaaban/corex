@@ -6,6 +6,7 @@
             "carousel": {
                 "gap": "10px",
                 "peek": "4rem",
+                "fadeSize": "3.75rem",
                 "arrowSize": "3.5rem",
                 "arrowIconSize": "2rem",
                 "arrowColor": "rgb(1, 2, 3)",
@@ -24,6 +25,14 @@
                 "dotRadius": "2px",
                 "controlsGap": "21px",
                 "controlsOffset": "33px",
+                "pauseSize": "4rem",
+                "pauseColor": "rgb(13, 14, 15)",
+                "pauseBackground": "rgb(213, 223, 233)",
+                "pauseRadius": "3px",
+                "pauseInsetBlock": "9px",
+                "pauseInsetInline": "19px",
+                "slideDuration": "900ms",
+                "slideEasing": "linear",
                 "tabletWidth": "700px",
                 "desktopWidth": "1300px"
             }

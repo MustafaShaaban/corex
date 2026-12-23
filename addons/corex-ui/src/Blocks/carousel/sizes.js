@@ -1,11 +1,14 @@
 /**
  * How many slides a carousel shows on a desktop, a tablet and a phone, or how wide each is (spec 149, FR-020 to FR-021a):
- * the editor's copy of `CarouselSizes.php`, and of what `CarouselOptions.php` makes of the root (FR-022 to FR-025), held to
+ * the editor's copy of `CarouselSizes.php`, and of what `CarouselOptions.php` makes of the root (FR-022 to FR-026), held to
  * them by `tests/Fixtures/Blocks/carousel-sizes.json`.
  */
 export const MIN_PER_VIEW = 1;
 export const MAX_PER_VIEW = 6;
 export const SLIDE_WIDTH = '20rem';
+export const DEFAULT_SECONDS = 5;
+export const MIN_SECONDS = 4;
+export const MAX_SECONDS = 60;
 
 /** The slides on a tablet and on a phone for each number on a desktop (design 149-D1). */
 const FIT = {
@@ -41,10 +44,21 @@ function widthOf( width ) {
 }
 
 /**
+ * @param {number|undefined} seconds The seconds chosen, or nothing when the field was emptied.
+ * @return {number} The seconds to keep.
+ */
+export const secondsOf = ( seconds ) =>
+	Number.isFinite( seconds )
+		? Math.trunc(
+				Math.max( MIN_SECONDS, Math.min( MAX_SECONDS, seconds ) )
+			)
+		: DEFAULT_SECONDS;
+
+/**
  * @param {Object} attributes The carousel's.
- * @return {{isCentred: boolean, hasArrows: boolean, hasSideArrows: boolean, hasDots: boolean, isLoop: boolean, areSet: boolean}}
- *         Where its current slide and its arrows stand, which controls it has, and whether any of these is not as a
- *         carousel saved before them has it.
+ * @return {{isCentred: boolean, hasArrows: boolean, hasSideArrows: boolean, hasDots: boolean, isLoop: boolean, fadesStart: boolean, fadesEnd: boolean, seconds: number, areSet: boolean}}
+ *         Where its current slide and its arrows stand, which controls it has, where it fades, the seconds each slide
+ *         stays, and whether any of these is not as a carousel saved before them has it.
  */
 export function optionsOf( attributes ) {
 	const isCentred = attributes.slideAlign === 'center';
@@ -52,6 +66,9 @@ export function optionsOf( attributes ) {
 	const hasSideArrows = hasArrows && attributes.arrowsAt === 'sides';
 	const hasDots = attributes.dots !== false;
 	const isLoop = attributes.loop === true;
+	const fadesStart = [ 'start', 'both' ].includes( attributes.fade );
+	const fadesEnd = [ 'end', 'both' ].includes( attributes.fade );
+	const seconds = secondsOf( attributes.seconds );
 
 	return {
 		isCentred,
@@ -59,13 +76,19 @@ export function optionsOf( attributes ) {
 		hasSideArrows,
 		hasDots,
 		isLoop,
+		fadesStart,
+		fadesEnd,
+		seconds,
 		areSet:
 			isCentred ||
 			attributes.openingSlide > 1 ||
 			! hasArrows ||
 			hasSideArrows ||
 			! hasDots ||
-			isLoop,
+			isLoop ||
+			fadesStart ||
+			fadesEnd ||
+			( attributes.autoplay === true && seconds !== DEFAULT_SECONDS ),
 	};
 }
 
@@ -114,7 +137,14 @@ export function sizesOf( attributes ) {
 export function rootOf( attributes, total ) {
 	const { perView, tablet, phone, hasPeek, width, stack, areSet } =
 		sizesOf( attributes );
-	const { isCentred, hasSideArrows } = optionsOf( attributes );
+	const {
+		isCentred,
+		hasArrows,
+		hasSideArrows,
+		hasDots,
+		fadesStart,
+		fadesEnd,
+	} = optionsOf( attributes );
 	const isCounted = width === null;
 	const classes = [ 'corex-carousel', `corex-carousel--per-${ perView }` ];
 	if ( ! areSet ) {
@@ -130,6 +160,9 @@ export function rootOf( attributes, total ) {
 		'still-phone': stack > 0 || ( isCounted && total <= phone ),
 		center: isCentred,
 		sides: hasSideArrows,
+		'fade-start': fadesStart,
+		'fade-end': fadesEnd,
+		bar: ! hasArrows && ! hasDots && ! fadesEnd,
 	};
 	Object.keys( when ).forEach( ( name ) => {
 		if ( when[ name ] ) {

@@ -16,10 +16,11 @@ const tokensOf = ( file ) =>
 const withoutComments = ( css ) =>
 	css.replace( /\/\*[\s\S]*?\*\/|\/\/.*$/gm, '' );
 
-/** Design 149-D1, `design/handoffs/spec-149-carousel.md`: those the block reads so far. */
+/** Design 149-D1, `design/handoffs/spec-149-carousel.md`. */
 const APPROVED = {
 	gap: 'var(--wp--preset--spacing--40)',
 	peek: '2.5rem',
+	fadeSize: 'min(6rem, 10vw)',
 	arrowSize: '2.75rem',
 	arrowIconSize: '1.25rem',
 	arrowColor: 'var(--wp--preset--color--ink)',
@@ -38,6 +39,14 @@ const APPROVED = {
 	dotRadius: 'var(--wp--custom--radius--full)',
 	controlsGap: 'var(--wp--preset--spacing--30)',
 	controlsOffset: 'var(--wp--preset--spacing--40)',
+	pauseSize: '3rem',
+	pauseColor: 'var(--wp--preset--color--ink)',
+	pauseBackground: 'var(--wp--preset--color--surface-raised)',
+	pauseRadius: 'var(--wp--custom--radius--md)',
+	pauseInsetBlock: '0',
+	pauseInsetInline: 'var(--wp--preset--spacing--20)',
+	slideDuration: '320ms',
+	slideEasing: 'cubic-bezier(0.2, 0, 0, 1)',
 	tabletWidth: '782px',
 	desktopWidth: '1200px',
 };
@@ -56,13 +65,17 @@ const WIDTHS = withoutComments(
  * @return {string} The sheet with every `var()` taken out, and its fallback with it.
  */
 function withoutVars( css ) {
-	let left = css;
-	let before;
-	// The innermost calls first, then those that held them.
-	do {
-		before = left;
-		left = left.replace( /\b(?:var|calc)\([^()]*\)/g, '' );
-	} while ( left !== before );
+	let left = '';
+	let depth = 0;
+	for ( const part of css.split( /(\bvar\(|[()])/ ) ) {
+		const isInside = depth > 0;
+		if ( part === 'var(' || ( isInside && part === '(' ) ) {
+			depth++;
+		} else if ( isInside && part === ')' ) {
+			depth--;
+		}
+		left += isInside || depth > 0 ? '' : part;
+	}
 
 	return left;
 }
@@ -74,8 +87,10 @@ describe( 'FR-080, FR-084, FR-087: the tokens', () => {
 
 	/** The literal each preset of a default ends in, where a theme has none of them (FR-080, FR-087). */
 	const LAST = {
+		'--wp--preset--spacing--20': '0.5rem',
 		'--wp--preset--spacing--30': '1rem',
 		'--wp--preset--spacing--40': '1.5rem',
+		'--wp--custom--radius--md': '0.625rem',
 		'--wp--custom--radius--full': '9999px',
 		'--wp--preset--color--ink': 'currentcolor',
 		'--wp--preset--color--border': 'currentcolor',
@@ -136,7 +151,7 @@ describe( 'FR-085: what a client theme can change', () => {
 	} );
 
 	const LITERAL =
-		/#[\da-f]{3,8}\b(?!\{)|\b(?:rgba?|hsla?|cubic-bezier|steps)\(|(?:[1-9]|\d\.)\d*(?:px|r?em|m?s|ch)\b|\bease\b|\blinear\b/i;
+		/#[\da-f]{3,8}\b(?!\{)|\b(?:rgba?|hsla?|cubic-bezier|steps)\(|(?:[1-9]|\d\.)\d*(?:px|r?em|m?s|ch)\b|\bease\b|\blinear\b(?!-gradient)/i;
 
 	test( 'the sheets hold no length, colour, time or easing outside a fallback', () => {
 		expect( withoutVars( SHEET ) ).not.toMatch( LITERAL );
@@ -152,6 +167,8 @@ describe( 'FR-085: what a client theme can change', () => {
 		'a { --x: cubic-bezier(0, 0, 1, 1) }',
 		'a { gap: var(--y, var(--z, 1rem)) 4px }',
 		'a { inline-size: min(100%, 0.5rem) }',
+		'a { inline-size: calc(100% - 4px) }',
+		'a { transition-timing-function: linear }',
 	] )( 'that check finds the literal in "%s"', ( css ) => {
 		expect( withoutVars( css ) ).toMatch( LITERAL );
 	} );

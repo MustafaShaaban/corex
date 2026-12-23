@@ -10,7 +10,7 @@
  *
  * In place of slides it may hold one Query Loop or one Gallery (spec 149, FR-010; `./sources`), edited
  * where it stands as anywhere else (`./track`). With nothing in it, it asks which. What its settings make of
- * its root, on each screen, is `./sizes` (spec 149, FR-020 to FR-025); one put in from the inserter fits the
+ * its root, on each screen, is `./sizes` (spec 149, FR-020 to FR-026); one put in from the inserter fits the
  * screen, and one saved before those settings stays as it was.
  */
 import './style.scss';
@@ -32,7 +32,6 @@ import {
 	PanelBody,
 	Placeholder,
 	TextControl,
-	ToggleControl,
 	ToolbarButton,
 	ToolbarGroup,
 } from '@wordpress/components';
@@ -41,7 +40,7 @@ import { useEffect, useState } from '@wordpress/element';
 import { __ } from '@wordpress/i18n';
 import metadata from './block.json';
 import { CarouselControls } from './controls';
-import { OptionsPanel } from './option-controls';
+import { AdvanceControls, OptionsPanel } from './option-controls';
 import { SizeControls, SmallScreensPanel } from './size-controls';
 import { rootOf } from './sizes';
 import { savedAsText } from './deprecated';
@@ -239,7 +238,7 @@ function carouselOf( source ) {
 }
 
 function Edit( { attributes, setAttributes, clientId } ) {
-	const { autoplay, label } = attributes;
+	const { label } = attributes;
 	const { source, isMixed } = useSelect(
 		( select ) => {
 			const blocks = select( blockEditorStore ).getBlocks( clientId );
@@ -269,16 +268,9 @@ function Edit( { attributes, setAttributes, clientId } ) {
 						attributes={ attributes }
 						setAttributes={ setAttributes }
 					/>
-					<ToggleControl
-						__nextHasNoMarginBottom
-						label={ __(
-							'Autoplay (pauses on hover/focus)',
-							'corex'
-						) }
-						checked={ autoplay }
-						onChange={ ( value ) =>
-							setAttributes( { autoplay: value } )
-						}
+					<AdvanceControls
+						attributes={ attributes }
+						setAttributes={ setAttributes }
 					/>
 					<TextControl
 						__nextHasNoMarginBottom

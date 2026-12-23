@@ -15,9 +15,8 @@ use Corex\Blocks\BlockRenderer;
 /**
  * Renders the corex/carousel block (spec 068, US9 / FR-154, FR-162; spec 136, FR-036, FR-039), the one
  * slider primitive the design asks for: a CSS scroll-snap row that is swipeable and keyboard-scrollable
- * with NO JavaScript, progressively enhanced by its viewScript with prev/next/dot buttons and opt-in
- * autoplay. Autoplay is off by default and, when enabled, pauses on hover/focus/blur and is disabled
- * under reduced motion. Configurable slides-per-view (1 to 6), on each screen its own if the editor wants it
+ * with NO JavaScript, progressively enhanced by its viewScript with prev/next/dot buttons. It advances by itself
+ * only when an editor asks for it, with a Pause button, and never under reduced motion (spec 149, FR-024). Configurable slides-per-view (1 to 6), on each screen its own if the editor wants it
  * ({@see CarouselSizes}), powers the 1-up testimonial, 2-up project, 4-up product, and 6-up logo layouts from
  * one engine. Token-only, logical properties (RTL-correct),
  * escaped, i18n. Every slide is present in the DOM as a scrollable row, so nothing is lost before
@@ -78,7 +77,7 @@ final class CarouselRenderer implements BlockRenderer
             ])),
             esc_attr__('carousel', 'corex'),
             esc_attr($this->row->label($attributes)),
-            (($attributes['autoplay'] ?? false) === true ? ' data-corex-carousel-autoplay' : '')
+            $this->advances($attributes)
                 . ($this->options->loops($attributes) ? ' data-corex-carousel-loop' : ''),
             $this->markup->number(
                 $row,
@@ -88,6 +87,22 @@ final class CarouselRenderer implements BlockRenderer
             $this->controls->render($attributes, $total),
             $style === '' ? '' : ' style="' . esc_attr($style) . '"',
         );
+    }
+
+    /**
+     * That it advances by itself, and after how many seconds. One saved before its options does not say (FR-029).
+     *
+     * @param array<string,mixed> $attributes
+     */
+    private function advances(array $attributes): string
+    {
+        $seconds = $this->options->seconds($attributes);
+
+        return match (true) {
+            $seconds === null => '',
+            $this->sizes->areSet($attributes) => ' data-corex-carousel-autoplay="' . esc_attr((string) $seconds) . '"',
+            default => ' data-corex-carousel-autoplay',
+        };
     }
 
     /**

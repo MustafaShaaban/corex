@@ -11,15 +11,16 @@ namespace Corex\Ui\Blocks;
 defined('ABSPATH') || exit;
 
 /**
- * A carousel's arrows and dots (spec 068, US9; spec 149, FR-023, FR-025). They are real buttons, moved by the view script;
- * with scripts off the style sheet shows none of them (FR-027). A new carousel has what its settings ask for: the dots,
- * then the two arrows, with the kit's icons. One saved before the options keeps the markup it printed (FR-029).
- * `carousel/controls.js` draws the same in the editor.
+ * A carousel's arrows, dots and Pause button (spec 068, US9; spec 149, FR-023 to FR-025). They are real buttons, moved by
+ * the view script; with scripts off the style sheet shows none of them (FR-027). A new carousel has what its settings ask
+ * for: the dots, Pause where it advances by itself, then the two arrows, with the kit's icons. One saved before the options
+ * keeps the markup it printed, and takes its Pause from the script (FR-029). `carousel/controls.js` draws the arrows and the
+ * dots in the editor, where nothing advances.
  */
 final class CarouselControls
 {
-    /** The kit's chevrons, for a page read from left to right; the style sheet turns them the other way. */
-    private const ICONS = ['prev' => 'm15 18-6-6 6-6', 'next' => 'm9 18 6-6-6-6'];
+    /** The kit's chevrons, for a page read from left to right, which the style sheet turns the other way, and its pause mark. */
+    private const ICONS = ['prev' => 'm15 18-6-6 6-6', 'next' => 'm9 18 6-6-6-6', 'pause' => 'M9 6v12M15 6v12'];
 
     public function __construct(
         private readonly CarouselSizes $sizes,
@@ -34,24 +35,42 @@ final class CarouselControls
     public function render(array $attributes, int $total): string
     {
         if (! $this->sizes->areSet($attributes)) {
-            return $this->line($this->arrow('prev', '&lsaquo;') . $this->dots($total, 0) . $this->arrow('next', '&rsaquo;'));
+            return $this->controls($this->arrow('prev', '&lsaquo;') . $this->dots($total, 0) . $this->arrow('next', '&rsaquo;'));
         }
 
         $opening = $this->options->opening($attributes, $total);
         $stops = ! $this->options->loops($attributes);
-        $html = $this->options->hasDots($attributes) ? $this->dots($total, $opening) : '';
+        $dots = $this->options->hasDots($attributes) ? $this->dots($total, $opening) : '';
+        $pause = $this->options->seconds($attributes) === null ? '' : $this->pause();
+        $arrows = ! $this->options->hasArrows($attributes) ? '' : $this->arrow('prev', $this->icon('prev'), $stops && $opening === 0)
+            . $this->arrow('next', $this->icon('next'), $stops && $opening === $total - 1);
 
-        if ($this->options->hasArrows($attributes)) {
-            $html .= '<div class="corex-carousel__buttons">'
-                . $this->arrow('prev', $this->icon('prev'), $stops && $opening === 0)
-                . $this->arrow('next', $this->icon('next'), $stops && $opening === $total - 1)
-                . '</div>';
-        }
+        // Beside the arrows under the row; with the arrows at the sides, at the end of the dots' own line (149-D1).
+        $html = $this->options->hasSideArrows($attributes)
+            ? $this->box('line', $dots . $this->box('buttons', $pause)) . $this->box('buttons', $arrows)
+            : $dots . $this->box('buttons', $pause . $arrows);
 
-        return $html === '' ? '' : $this->line($html);
+        return $html === '' ? '' : $this->controls($html);
     }
 
-    private function line(string $controlsHtml): string
+    /** A part of the controls that keeps together, or nothing where it holds nothing. */
+    private function box(string $part, string $innerHtml): string
+    {
+        return $innerHtml === '' ? '' : '<div class="corex-carousel__' . $part . '">' . $innerHtml . '</div>';
+    }
+
+    /**
+     * The kit's Pause button as `shared/play-pause.js` first draws it, which takes this one's place: printed so that nothing
+     * moves as the script runs.
+     */
+    private function pause(): string
+    {
+        return '<button type="button" class="wp-element-button is-style-corex-secondary corex-play-pause corex-carousel__pause"'
+            . ' aria-label="' . esc_attr__('Pause the slides', 'corex') . '">'
+            . $this->icon('pause', 'corex-play-pause__icon') . esc_html__('Pause', 'corex') . '</button>';
+    }
+
+    private function controls(string $controlsHtml): string
     {
         return '<div class="corex-carousel__controls">' . $controlsHtml . '</div>';
     }
@@ -69,10 +88,10 @@ final class CarouselControls
         );
     }
 
-    private function icon(string $way): string
+    private function icon(string $mark, string $class = 'corex-carousel__arrow-icon'): string
     {
-        return '<svg class="corex-carousel__arrow-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
-            . '<path d="' . self::ICONS[$way] . '" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
+        return '<svg class="' . $class . '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+            . '<path d="' . self::ICONS[$mark] . '" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
     }
 
     /** One for each slide: which of them the row can stop at, only the page can tell, and its script leaves out the rest. */

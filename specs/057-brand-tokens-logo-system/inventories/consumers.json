@@ -19,7 +19,7 @@
     "docs-app/ (recorded in docs-and-brand.json)",
     "tests/ (recorded as fixtures)"
   ],
-  "count": 1719,
+  "count": 1749,
   "consumers": [
     {
       "path": "addons/corex-assistant/assets/assistant-admin.css",
@@ -2143,7 +2143,7 @@
     },
     {
       "path": "addons/corex-ui/assets/carousel-widths.css",
-      "selector_or_context": "lines 41: --corex-carousel-per: var(--corex-carousel-tablet);",
+      "selector_or_context": "lines 46: --corex-carousel-per: var(--corex-carousel-tablet);",
       "property": "--corex-carousel-tablet",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -2923,6 +2923,16 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/_row.scss",
+      "selector_or_context": "lines 25: scrollbar-width: var(--corex-carousel-bar, thin);",
+      "property": "--corex-carousel-bar",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/carousel/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/_row.scss",
       "selector_or_context": "lines 5: $gap: var(--corex-carousel-gap);",
       "property": "--corex-carousel-gap",
       "owner": "ui-addon",
@@ -2983,7 +2993,17 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 266, 297: background: var(--corex-carousel-arrow-background);",
+      "selector_or_context": "lines 218, 226: mask-image: linear-gradient(to right, transparent, canvastext var(--corex-carousel-before), canvastext calc(100% - var(--corex-carousel-after)), transparent); | mask-image: linear-gradient(to left, transparent, canvastext var(--corex-carousel-before), canvastext calc(100% - var(--corex-carousel-after)), transparent);",
+      "property": "--corex-carousel-after",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "ltr-only",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/carousel/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 367: background: var(--corex-carousel-arrow-background);",
       "property": "--corex-carousel-arrow-background",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -2993,7 +3013,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 278: background: var(--corex-carousel-arrow-background-active);",
+      "selector_or_context": "lines 380: background: var(--corex-carousel-arrow-background-active);",
       "property": "--corex-carousel-arrow-background-active",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3003,7 +3023,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 39, 274: --corex-carousel-arrow-background-active: var(--corex-carousel-arrow-background-hover); | background: var(--corex-carousel-arrow-background-hover);",
+      "selector_or_context": "lines 46, 376: --corex-carousel-arrow-background-active: var(--corex-carousel-arrow-background-hover); | background: var(--corex-carousel-arrow-background-hover);",
       "property": "--corex-carousel-arrow-background-hover",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3013,7 +3033,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 264, 304: border: var(--corex-carousel-arrow-border);",
+      "selector_or_context": "lines 365: border: var(--corex-carousel-arrow-border);",
       "property": "--corex-carousel-arrow-border",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3023,7 +3043,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 267: color: var(--corex-carousel-arrow-color);",
+      "selector_or_context": "lines 368: color: var(--corex-carousel-arrow-color);",
       "property": "--corex-carousel-arrow-color",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3033,7 +3053,17 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 283, 284: inline-size: var(--corex-carousel-arrow-icon-size); | block-size: var(--corex-carousel-arrow-icon-size);",
+      "selector_or_context": "lines 375: border-color: var(--corex-carousel-arrow-edge-hover);",
+      "property": "--corex-carousel-arrow-edge-hover",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/carousel/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 385, 386: inline-size: var(--corex-carousel-arrow-icon-size); | block-size: var(--corex-carousel-arrow-icon-size);",
       "property": "--corex-carousel-arrow-icon-size",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3043,7 +3073,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 394, 400: margin-inline-end: var(--corex-carousel-arrow-inset); | margin-inline: var(--corex-carousel-arrow-inset) 0;",
+      "selector_or_context": "lines 566, 572: margin-inline-end: var(--corex-carousel-arrow-inset); | margin-inline: var(--corex-carousel-arrow-inset) 0;",
       "property": "--corex-carousel-arrow-inset",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3053,7 +3083,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 265: border-radius: var(--corex-carousel-arrow-radius);",
+      "selector_or_context": "lines 366: border-radius: var(--corex-carousel-arrow-radius);",
       "property": "--corex-carousel-arrow-radius",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3063,7 +3093,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 261, 262, 329: inline-size: var(--corex-carousel-arrow-size); | block-size: var(--corex-carousel-arrow-size);",
+      "selector_or_context": "lines 362, 363, 417: inline-size: var(--corex-carousel-arrow-size); | block-size: var(--corex-carousel-arrow-size);",
       "property": "--corex-carousel-arrow-size",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3073,18 +3103,18 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 126, 135: --corex-carousel-ends: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, var(--corex-carousel-beside))); // corex-token-allow: none, in a unit a sum can take | scroll-padding-inline: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, var(--corex-carousel-beside) + var(--corex-carousel-ring))); // corex-token-allow: as above",
-      "property": "--corex-carousel-beside",
+      "selector_or_context": "lines 218, 226: mask-image: linear-gradient(to right, transparent, canvastext var(--corex-carousel-before), canvastext calc(100% - var(--corex-carousel-after)), transparent); | mask-image: linear-gradient(to left, transparent, canvastext var(--corex-carousel-before), canvastext calc(100% - var(--corex-carousel-after)), transparent);",
+      "property": "--corex-carousel-before",
       "owner": "ui-addon",
       "surface": "front-end",
-      "direction_context": "logical",
+      "direction_context": "ltr-only",
       "resolution": "valid",
       "target_definition": "component property declared in addons/corex-ui/src/Blocks/carousel/style.scss"
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 240: gap: var(--corex-carousel-controls-gap);",
-      "property": "--corex-carousel-controls-gap",
+      "selector_or_context": "lines 195, 207: --corex-carousel-ends: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, var(--corex-carousel-beside))); // corex-token-allow: none, in a unit a sum can take | --corex-carousel-stand: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, var(--corex-carousel-beside) + var(--corex-carousel-ring))); // corex-token-allow: as above",
+      "property": "--corex-carousel-beside",
       "owner": "ui-addon",
       "surface": "front-end",
       "direction_context": "not-applicable",
@@ -3093,7 +3123,27 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 113: gap: var(--corex-carousel-controls-offset);",
+      "selector_or_context": "lines 209: scroll-padding-inline: calc(var(--corex-carousel-stand) + min(var(--corex-carousel-clear), 100% - var(--corex-carousel-wide))) var(--corex-carousel-stand);",
+      "property": "--corex-carousel-clear",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/carousel/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 337, 500, 537, 555: gap: var(--corex-carousel-controls-gap); | padding-block-end: calc(var(--corex-carousel-pause-size) + var(--corex-carousel-controls-gap)); | row-gap: var(--corex-carousel-controls-gap);",
+      "property": "--corex-carousel-controls-gap",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/carousel/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 182: gap: var(--corex-carousel-controls-offset);",
       "property": "--corex-carousel-controls-offset",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3103,7 +3153,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 342: background: var(--corex-carousel-dot-color);",
+      "selector_or_context": "lines 431: background: var(--corex-carousel-dot-color);",
       "property": "--corex-carousel-dot-color",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3113,7 +3163,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 348, 349: border-color: var(--corex-carousel-dot-color-current); | background: var(--corex-carousel-dot-color-current);",
+      "selector_or_context": "lines 445, 446: border-color: var(--corex-carousel-dot-color-current); | background: var(--corex-carousel-dot-color-current);",
       "property": "--corex-carousel-dot-color-current",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3123,7 +3173,17 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 340: border: var(--wp--custom--border--width--thin, 1px) solid var(--corex-carousel-dot-edge); // corex-token-allow: fallback only",
+      "selector_or_context": "lines 439: background: var(--corex-carousel-dot-color-hover);",
+      "property": "--corex-carousel-dot-color-hover",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/carousel/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 429: border: var(--wp--custom--border--width--thin, 1px) solid var(--corex-carousel-dot-edge); // corex-token-allow: fallback only",
       "property": "--corex-carousel-dot-edge",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3133,7 +3193,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 319: gap: var(--corex-carousel-dot-gap);",
+      "selector_or_context": "lines 407: gap: var(--corex-carousel-dot-gap);",
       "property": "--corex-carousel-dot-gap",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3143,7 +3203,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 341: border-radius: var(--corex-carousel-dot-radius);",
+      "selector_or_context": "lines 430: border-radius: var(--corex-carousel-dot-radius);",
       "property": "--corex-carousel-dot-radius",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3153,7 +3213,27 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 45, 338, 339: --corex-carousel-dot-size-current: var(--corex-carousel-dot-size); | inline-size: var(--corex-carousel-dot-size); | block-size: var(--corex-carousel-dot-size);",
+      "selector_or_context": "lines 462: outline-offset: var(--corex-carousel-dot-ring-offset);",
+      "property": "--corex-carousel-dot-ring-offset",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/carousel/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 420: border-radius: var(--corex-carousel-dot-ring-radius);",
+      "property": "--corex-carousel-dot-ring-radius",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/carousel/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 53, 427, 428: --corex-carousel-dot-size-current: var(--corex-carousel-dot-size); | inline-size: var(--corex-carousel-dot-size); | block-size: var(--corex-carousel-dot-size);",
       "property": "--corex-carousel-dot-size",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3163,7 +3243,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 347: inline-size: var(--corex-carousel-dot-size-current);",
+      "selector_or_context": "lines 444: inline-size: var(--corex-carousel-dot-size-current);",
       "property": "--corex-carousel-dot-size-current",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3173,7 +3253,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 328: min-inline-size: var(--corex-carousel-dot-target);",
+      "selector_or_context": "lines 416: min-inline-size: var(--corex-carousel-dot-target);",
       "property": "--corex-carousel-dot-target",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3183,7 +3263,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 166: content: var(--corex-carousel-end);",
+      "selector_or_context": "lines 263: content: var(--corex-carousel-end);",
       "property": "--corex-carousel-end",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3193,7 +3273,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 131, 132, 168: margin-inline: calc(-1 * var(--corex-carousel-ends)); | padding-inline: var(--corex-carousel-ends); | inline-size: calc(var(--corex-carousel-room) + var(--corex-carousel-ends));",
+      "selector_or_context": "lines 200, 201, 265: margin-inline: calc(-1 * var(--corex-carousel-ends)); | padding-inline: var(--corex-carousel-ends); | inline-size: calc(var(--corex-carousel-room) + var(--corex-carousel-ends));",
       "property": "--corex-carousel-ends",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3203,7 +3283,37 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 150: flex-direction: var(--corex-carousel-flow);",
+      "selector_or_context": "lines 164, 222: --corex-carousel-after: var(--corex-carousel-fade-end); | scroll-padding-block: var(--corex-carousel-fade-start) var(--corex-carousel-fade-end);",
+      "property": "--corex-carousel-fade-end",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/carousel/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 152, 156: --corex-carousel-fade-start: var(--corex-carousel-fade-size); | --corex-carousel-fade-end: var(--corex-carousel-fade-size);",
+      "property": "--corex-carousel-fade-size",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/carousel/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 36, 160, 222: --corex-carousel-clear: var(--corex-carousel-fade-start); | --corex-carousel-before: var(--corex-carousel-fade-start); | scroll-padding-block: var(--corex-carousel-fade-start) var(--corex-carousel-fade-end);",
+      "property": "--corex-carousel-fade-start",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/carousel/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 247: flex-direction: var(--corex-carousel-flow);",
       "property": "--corex-carousel-flow",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3213,18 +3323,38 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 24, 126, 135, 162, 169: --corex-carousel-past: var(--corex-carousel-gap); | --corex-carousel-ends: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, var(--corex-carousel-beside))); // corex-token-allow: none, in a unit a sum can take | scroll-padding-inline: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, var(--corex-carousel-beside) + var(--corex-carousel-ring))); // corex-token-allow: as above",
+      "selector_or_context": "lines 25, 195, 207, 259, 266: --corex-carousel-past: var(--corex-carousel-gap); | --corex-carousel-ends: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, var(--corex-carousel-beside))); // corex-token-allow: none, in a unit a sum can take | --corex-carousel-stand: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, var(--corex-carousel-beside) + var(--corex-carousel-ring))); // corex-token-allow: as above",
       "property": "--corex-carousel-gap",
       "owner": "ui-addon",
       "surface": "front-end",
-      "direction_context": "logical",
+      "direction_context": "not-applicable",
       "resolution": "valid",
       "target_definition": "component property declared in addons/corex-ui/src/Blocks/carousel/style.scss"
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 125, 126, 135, 135: --corex-carousel-beside: calc((100vw - 100%) / 2 - 5 * var(--corex-carousel-ring)); | --corex-carousel-ends: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, var(--corex-carousel-beside))); // corex-token-allow: none, in a unit a sum can take | scroll-padding-inline: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, var(--corex-carousel-beside) + var(--corex-carousel-ring))); // corex-token-allow: as above",
-      "property": "--corex-carousel-ring",
+      "selector_or_context": "lines 472: background-color: var(--corex-carousel-pause-background);",
+      "property": "--corex-carousel-pause-background",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/carousel/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 473: color: var(--corex-carousel-pause-color);",
+      "property": "--corex-carousel-pause-color",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/carousel/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 469: margin-block: var(--corex-carousel-pause-inset-block) 0;",
+      "property": "--corex-carousel-pause-inset-block",
       "owner": "ui-addon",
       "surface": "front-end",
       "direction_context": "logical",
@@ -3233,7 +3363,47 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 161, 168: inline-size: var(--corex-carousel-room); | inline-size: calc(var(--corex-carousel-room) + var(--corex-carousel-ends));",
+      "selector_or_context": "lines 470: margin-inline-end: var(--corex-carousel-pause-inset-inline);",
+      "property": "--corex-carousel-pause-inset-inline",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/carousel/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 471: border-radius: var(--corex-carousel-pause-radius);",
+      "property": "--corex-carousel-pause-radius",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/carousel/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 468, 500: min-block-size: var(--corex-carousel-pause-size); | padding-block-end: calc(var(--corex-carousel-pause-size) + var(--corex-carousel-controls-gap));",
+      "property": "--corex-carousel-pause-size",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/carousel/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 194, 195, 207, 207: --corex-carousel-beside: calc((100vw - 100%) / 2 - 5 * var(--corex-carousel-ring)); | --corex-carousel-ends: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, var(--corex-carousel-beside))); // corex-token-allow: none, in a unit a sum can take | --corex-carousel-stand: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, var(--corex-carousel-beside) + var(--corex-carousel-ring))); // corex-token-allow: as above",
+      "property": "--corex-carousel-ring",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/carousel/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 258, 265: inline-size: var(--corex-carousel-room); | inline-size: calc(var(--corex-carousel-room) + var(--corex-carousel-ends));",
       "property": "--corex-carousel-room",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3243,7 +3413,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 103: --corex-carousel-room: calc((100% - var(--corex-carousel-slide)) / 2);",
+      "selector_or_context": "lines 144: --corex-carousel-room: calc((100% - var(--corex-carousel-slide)) / 2);",
       "property": "--corex-carousel-slide",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3253,7 +3423,17 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 159: content: var(--corex-carousel-start);",
+      "selector_or_context": "lines 209, 209: scroll-padding-inline: calc(var(--corex-carousel-stand) + min(var(--corex-carousel-clear), 100% - var(--corex-carousel-wide))) var(--corex-carousel-stand);",
+      "property": "--corex-carousel-stand",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/carousel/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 256: content: var(--corex-carousel-start);",
       "property": "--corex-carousel-start",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3263,7 +3443,17 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 40, 87, 340: --corex-carousel-arrow-border: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--border); | --corex-carousel-arrow-border: var(--wp--custom--border--width--thin, 1px) solid var(--wp--preset--color--border, currentcolor); // corex-token-allow: fallback only | border: var(--wp--custom--border--width--thin, 1px) solid var(--corex-carousel-dot-edge); // corex-token-allow: fallback only",
+      "selector_or_context": "lines 209: scroll-padding-inline: calc(var(--corex-carousel-stand) + min(var(--corex-carousel-clear), 100% - var(--corex-carousel-wide))) var(--corex-carousel-stand);",
+      "property": "--corex-carousel-wide",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/carousel/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 47, 123, 429: --corex-carousel-arrow-border: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--border); | --corex-carousel-arrow-border: var(--wp--custom--border--width--thin, 1px) solid var(--wp--preset--color--border, currentcolor); // corex-token-allow: fallback only | border: var(--wp--custom--border--width--thin, 1px) solid var(--corex-carousel-dot-edge); // corex-token-allow: fallback only",
       "property": "--wp--custom--border--width--thin",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3273,7 +3463,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 64: --corex-carousel-arrow-background: var(--wp--custom--carousel--arrow-background, var(--wp--preset--color--surface-raised, transparent));",
+      "selector_or_context": "lines 86: --corex-carousel-arrow-background: var(--wp--custom--carousel--arrow-background, var(--wp--preset--color--surface-raised, transparent));",
       "property": "--wp--custom--carousel--arrow-background",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3283,7 +3473,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 66: --corex-carousel-arrow-background-active: var(--wp--custom--carousel--arrow-background-active, var(--wp--preset--color--surface-strong, transparent));",
+      "selector_or_context": "lines 88: --corex-carousel-arrow-background-active: var(--wp--custom--carousel--arrow-background-active, var(--wp--preset--color--surface-strong, transparent));",
       "property": "--wp--custom--carousel--arrow-background-active",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3293,7 +3483,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 65: --corex-carousel-arrow-background-hover: var(--wp--custom--carousel--arrow-background-hover, var(--wp--preset--color--surface-alt, transparent));",
+      "selector_or_context": "lines 87: --corex-carousel-arrow-background-hover: var(--wp--custom--carousel--arrow-background-hover, var(--wp--preset--color--surface-alt, transparent));",
       "property": "--wp--custom--carousel--arrow-background-hover",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3303,7 +3493,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 67: --corex-carousel-arrow-border: var(--wp--custom--carousel--arrow-border, 1px solid var(--wp--preset--color--border, currentcolor)); // corex-token-allow: fallback only",
+      "selector_or_context": "lines 89: --corex-carousel-arrow-border: var(--wp--custom--carousel--arrow-border, 1px solid var(--wp--preset--color--border, currentcolor)); // corex-token-allow: fallback only",
       "property": "--wp--custom--carousel--arrow-border",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3313,7 +3503,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 63: --corex-carousel-arrow-color: var(--wp--custom--carousel--arrow-color, var(--wp--preset--color--ink, currentcolor));",
+      "selector_or_context": "lines 85: --corex-carousel-arrow-color: var(--wp--custom--carousel--arrow-color, var(--wp--preset--color--ink, currentcolor));",
       "property": "--wp--custom--carousel--arrow-color",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3323,7 +3513,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 62: --corex-carousel-arrow-icon-size: var(--wp--custom--carousel--arrow-icon-size, 1.25rem); // corex-token-allow: fallback only",
+      "selector_or_context": "lines 84: --corex-carousel-arrow-icon-size: var(--wp--custom--carousel--arrow-icon-size, 1.25rem); // corex-token-allow: fallback only",
       "property": "--wp--custom--carousel--arrow-icon-size",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3333,7 +3523,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 69: --corex-carousel-arrow-inset: var(--wp--custom--carousel--arrow-inset, var(--wp--preset--spacing--30, 1rem)); // corex-token-allow: fallback only",
+      "selector_or_context": "lines 92: --corex-carousel-arrow-inset: var(--wp--custom--carousel--arrow-inset, var(--wp--preset--spacing--30, 1rem)); // corex-token-allow: fallback only",
       "property": "--wp--custom--carousel--arrow-inset",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3343,7 +3533,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 68: --corex-carousel-arrow-radius: var(--wp--custom--carousel--arrow-radius, var(--wp--custom--radius--full, 9999px)); // corex-token-allow: fallback only",
+      "selector_or_context": "lines 91: --corex-carousel-arrow-radius: var(--wp--custom--carousel--arrow-radius, var(--wp--custom--radius--full, 9999px)); // corex-token-allow: fallback only",
       "property": "--wp--custom--carousel--arrow-radius",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3353,7 +3543,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 35: --corex-carousel-arrow-size: var(--wp--custom--carousel--arrow-size, 2.75rem); // corex-token-allow: fallback only",
+      "selector_or_context": "lines 42: --corex-carousel-arrow-size: var(--wp--custom--carousel--arrow-size, 2.75rem); // corex-token-allow: fallback only",
       "property": "--wp--custom--carousel--arrow-size",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3363,7 +3553,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 60: --corex-carousel-controls-gap: var(--wp--custom--carousel--controls-gap, var(--wp--preset--spacing--30, 1rem)); // corex-token-allow: fallback only",
+      "selector_or_context": "lines 82: --corex-carousel-controls-gap: var(--wp--custom--carousel--controls-gap, var(--wp--preset--spacing--30, 1rem)); // corex-token-allow: fallback only",
       "property": "--wp--custom--carousel--controls-gap",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3373,7 +3563,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 61: --corex-carousel-controls-offset: var(--wp--custom--carousel--controls-offset, var(--wp--preset--spacing--40, 1.5rem)); // corex-token-allow: fallback only",
+      "selector_or_context": "lines 83: --corex-carousel-controls-offset: var(--wp--custom--carousel--controls-offset, var(--wp--preset--spacing--40, 1.5rem)); // corex-token-allow: fallback only",
       "property": "--wp--custom--carousel--controls-offset",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3383,7 +3573,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 73: --corex-carousel-dot-color: var(--wp--custom--carousel--dot-color, var(--wp--preset--color--border, currentcolor));",
+      "selector_or_context": "lines 96: --corex-carousel-dot-color: var(--wp--custom--carousel--dot-color, var(--wp--preset--color--border, currentcolor));",
       "property": "--wp--custom--carousel--dot-color",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3393,7 +3583,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 74: --corex-carousel-dot-color-current: var(--wp--custom--carousel--dot-color-current, var(--wp--preset--color--accent, currentcolor));",
+      "selector_or_context": "lines 97: --corex-carousel-dot-color-current: var(--wp--custom--carousel--dot-color-current, var(--wp--preset--color--accent, currentcolor));",
       "property": "--wp--custom--carousel--dot-color-current",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3403,7 +3593,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 70: --corex-carousel-dot-gap: var(--wp--custom--carousel--dot-gap, 0);",
+      "selector_or_context": "lines 93: --corex-carousel-dot-gap: var(--wp--custom--carousel--dot-gap, 0);",
       "property": "--wp--custom--carousel--dot-gap",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3413,7 +3603,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 76: --corex-carousel-dot-radius: var(--wp--custom--carousel--dot-radius, var(--wp--custom--radius--full, 9999px)); // corex-token-allow: fallback only",
+      "selector_or_context": "lines 100: --corex-carousel-dot-radius: var(--wp--custom--carousel--dot-radius, var(--wp--custom--radius--full, 9999px)); // corex-token-allow: fallback only",
       "property": "--wp--custom--carousel--dot-radius",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3423,7 +3613,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 71: --corex-carousel-dot-size: var(--wp--custom--carousel--dot-size, 0.5rem); // corex-token-allow: fallback only",
+      "selector_or_context": "lines 94: --corex-carousel-dot-size: var(--wp--custom--carousel--dot-size, 0.5rem); // corex-token-allow: fallback only",
       "property": "--wp--custom--carousel--dot-size",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3433,7 +3623,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 72: --corex-carousel-dot-size-current: var(--wp--custom--carousel--dot-size-current, 1.25rem); // corex-token-allow: fallback only",
+      "selector_or_context": "lines 95: --corex-carousel-dot-size-current: var(--wp--custom--carousel--dot-size-current, 1.25rem); // corex-token-allow: fallback only",
       "property": "--wp--custom--carousel--dot-size-current",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3443,7 +3633,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 42: --corex-carousel-dot-target: var(--wp--custom--carousel--dot-target, 1.5rem); // corex-token-allow: fallback only",
+      "selector_or_context": "lines 50: --corex-carousel-dot-target: var(--wp--custom--carousel--dot-target, 1.5rem); // corex-token-allow: fallback only",
       "property": "--wp--custom--carousel--dot-target",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3453,7 +3643,17 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 53: --corex-carousel-gap: var(--wp--custom--carousel--gap, var(--wp--preset--spacing--40, 1.5rem)); // corex-token-allow: fallback only",
+      "selector_or_context": "lines 74: --corex-carousel-fade-size: var(--wp--custom--carousel--fade-size, min(6rem, 10vw)); // corex-token-allow: fallback only",
+      "property": "--wp--custom--carousel--fade-size",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "carousel.fadeSize"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 72: --corex-carousel-gap: var(--wp--custom--carousel--gap, var(--wp--preset--spacing--40, 1.5rem)); // corex-token-allow: fallback only",
       "property": "--wp--custom--carousel--gap",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3463,7 +3663,67 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 54: --corex-carousel-peek: var(--wp--custom--carousel--peek, 2.5rem); // corex-token-allow: fallback only",
+      "selector_or_context": "lines 65: --corex-carousel-pause-background: var(--wp--custom--carousel--pause-background, var(--wp--preset--color--surface-raised, transparent));",
+      "property": "--wp--custom--carousel--pause-background",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "carousel.pauseBackground"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 64: --corex-carousel-pause-color: var(--wp--custom--carousel--pause-color, var(--wp--preset--color--ink, currentcolor));",
+      "property": "--wp--custom--carousel--pause-color",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "carousel.pauseColor"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 67: --corex-carousel-pause-inset-block: var(--wp--custom--carousel--pause-inset-block, 0);",
+      "property": "--wp--custom--carousel--pause-inset-block",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "carousel.pauseInsetBlock"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 68: --corex-carousel-pause-inset-inline: var(--wp--custom--carousel--pause-inset-inline, var(--wp--preset--spacing--20, 0.5rem)); // corex-token-allow: fallback only",
+      "property": "--wp--custom--carousel--pause-inset-inline",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "carousel.pauseInsetInline"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 66: --corex-carousel-pause-radius: var(--wp--custom--carousel--pause-radius, var(--wp--custom--radius--md, 0.625rem)); // corex-token-allow: fallback only",
+      "property": "--wp--custom--carousel--pause-radius",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "carousel.pauseRadius"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 63: --corex-carousel-pause-size: var(--wp--custom--carousel--pause-size, 3rem); // corex-token-allow: fallback only",
+      "property": "--wp--custom--carousel--pause-size",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "carousel.pauseSize"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 73: --corex-carousel-peek: var(--wp--custom--carousel--peek, 2.5rem); // corex-token-allow: fallback only",
       "property": "--wp--custom--carousel--peek",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3473,7 +3733,27 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 89, 143, 359: --corex-carousel-dot-color-current: var(--wp--custom--focus--color, currentcolor); | outline: var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);",
+      "selector_or_context": "lines 75: --corex-carousel-slide-duration: var(--wp--custom--carousel--slide-duration, 320ms); // corex-token-allow: fallback only",
+      "property": "--wp--custom--carousel--slide-duration",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "carousel.slideDuration"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 76: --corex-carousel-slide-easing: var(--wp--custom--carousel--slide-easing, cubic-bezier(0.2, 0, 0, 1)); // corex-token-allow: fallback only",
+      "property": "--wp--custom--carousel--slide-easing",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "carousel.slideEasing"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 125, 240, 456: --corex-carousel-dot-color-current: var(--wp--custom--focus--color, currentcolor); | outline: var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);",
       "property": "--wp--custom--focus--color",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3483,7 +3763,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 14, 360: $ring: calc(var(--wp--custom--focus--width, 2px) + var(--wp--custom--focus--offset, 2px)); // corex-token-allow: fallback only | outline-offset: var(--wp--custom--focus--offset);",
+      "selector_or_context": "lines 15, 59, 457: $ring: calc(var(--wp--custom--focus--width, 2px) + var(--wp--custom--focus--offset, 2px)); // corex-token-allow: fallback only | --corex-carousel-dot-ring-offset: var(--wp--custom--focus--offset); | outline-offset: var(--wp--custom--focus--offset);",
       "property": "--wp--custom--focus--offset",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3493,7 +3773,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 14, 143, 144, 359: $ring: calc(var(--wp--custom--focus--width, 2px) + var(--wp--custom--focus--offset, 2px)); // corex-token-allow: fallback only | outline: var(--wp--custom--focus--width) solid var(--wp--custom--focus--color); | outline-offset: calc(-1 * var(--wp--custom--focus--width));",
+      "selector_or_context": "lines 15, 240, 241, 456: $ring: calc(var(--wp--custom--focus--width, 2px) + var(--wp--custom--focus--offset, 2px)); // corex-token-allow: fallback only | outline: var(--wp--custom--focus--width) solid var(--wp--custom--focus--color); | outline-offset: calc(-1 * var(--wp--custom--focus--width));",
       "property": "--wp--custom--focus--width",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3503,7 +3783,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 41, 49, 68, 76: --corex-carousel-arrow-radius: var(--wp--custom--radius--full); | --corex-carousel-dot-radius: var(--wp--custom--radius--full); | --corex-carousel-arrow-radius: var(--wp--custom--carousel--arrow-radius, var(--wp--custom--radius--full, 9999px)); // corex-token-allow: fallback only",
+      "selector_or_context": "lines 49, 58, 91, 100: --corex-carousel-arrow-radius: var(--wp--custom--radius--full); | --corex-carousel-dot-radius: var(--wp--custom--radius--full); | --corex-carousel-arrow-radius: var(--wp--custom--carousel--arrow-radius, var(--wp--custom--radius--full, 9999px)); // corex-token-allow: fallback only",
       "property": "--wp--custom--radius--full",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3513,7 +3793,27 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 74: --corex-carousel-dot-color-current: var(--wp--custom--carousel--dot-color-current, var(--wp--preset--color--accent, currentcolor));",
+      "selector_or_context": "lines 66: --corex-carousel-pause-radius: var(--wp--custom--carousel--pause-radius, var(--wp--custom--radius--md, 0.625rem)); // corex-token-allow: fallback only",
+      "property": "--wp--custom--radius--md",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "radius.md"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 102: --corex-carousel-dot-ring-radius: var(--wp--custom--radius--sm, 0.375rem); // corex-token-allow: fallback only",
+      "property": "--wp--custom--radius--sm",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "radius.sm"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 97: --corex-carousel-dot-color-current: var(--wp--custom--carousel--dot-color-current, var(--wp--preset--color--accent, currentcolor));",
       "property": "--wp--preset--color--accent",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3523,7 +3823,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 40, 48, 67, 73, 87, 88: --corex-carousel-arrow-border: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--border); | --corex-carousel-dot-edge: var(--wp--preset--color--border); | --corex-carousel-arrow-border: var(--wp--custom--carousel--arrow-border, 1px solid var(--wp--preset--color--border, currentcolor)); // corex-token-allow: fallback only",
+      "selector_or_context": "lines 47, 48, 57, 89, 96, 123, 124, 398: --corex-carousel-arrow-border: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--border); | --corex-carousel-arrow-edge-hover: var(--wp--preset--color--border); | --corex-carousel-dot-edge: var(--wp--preset--color--border);",
       "property": "--wp--preset--color--border",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3533,7 +3833,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 36, 63, 83: --corex-carousel-arrow-color: var(--wp--preset--color--ink); | --corex-carousel-arrow-color: var(--wp--custom--carousel--arrow-color, var(--wp--preset--color--ink, currentcolor)); | --corex-carousel-arrow-color: var(--wp--preset--color--ink, currentcolor);",
+      "selector_or_context": "lines 43, 64, 85, 90, 98, 119, 129, 481: --corex-carousel-arrow-color: var(--wp--preset--color--ink); | --corex-carousel-pause-color: var(--wp--custom--carousel--pause-color, var(--wp--preset--color--ink, currentcolor)); | --corex-carousel-arrow-color: var(--wp--custom--carousel--arrow-color, var(--wp--preset--color--ink, currentcolor));",
       "property": "--wp--preset--color--ink",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3543,7 +3843,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 94: --corex-carousel-dot-color: var(--wp--preset--color--ink-soft, currentcolor);",
+      "selector_or_context": "lines 135: --corex-carousel-dot-color: var(--wp--preset--color--ink-soft, currentcolor);",
       "property": "--wp--preset--color--ink-soft",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3553,7 +3853,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 47: --corex-carousel-dot-color-current: var(--wp--preset--color--primary);",
+      "selector_or_context": "lines 56: --corex-carousel-dot-color-current: var(--wp--preset--color--primary);",
       "property": "--wp--preset--color--primary",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3563,7 +3863,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 37: --corex-carousel-arrow-background: var(--wp--preset--color--surface);",
+      "selector_or_context": "lines 44: --corex-carousel-arrow-background: var(--wp--preset--color--surface);",
       "property": "--wp--preset--color--surface",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3573,7 +3873,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 38, 65, 85: --corex-carousel-arrow-background-hover: var(--wp--preset--color--surface-alt); | --corex-carousel-arrow-background-hover: var(--wp--custom--carousel--arrow-background-hover, var(--wp--preset--color--surface-alt, transparent)); | --corex-carousel-arrow-background-hover: var(--wp--preset--color--surface-alt, transparent);",
+      "selector_or_context": "lines 45, 87, 121: --corex-carousel-arrow-background-hover: var(--wp--preset--color--surface-alt); | --corex-carousel-arrow-background-hover: var(--wp--custom--carousel--arrow-background-hover, var(--wp--preset--color--surface-alt, transparent)); | --corex-carousel-arrow-background-hover: var(--wp--preset--color--surface-alt, transparent);",
       "property": "--wp--preset--color--surface-alt",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3583,7 +3883,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 64, 84: --corex-carousel-arrow-background: var(--wp--custom--carousel--arrow-background, var(--wp--preset--color--surface-raised, transparent)); | --corex-carousel-arrow-background: var(--wp--preset--color--surface-raised, transparent);",
+      "selector_or_context": "lines 65, 86, 120, 130: --corex-carousel-pause-background: var(--wp--custom--carousel--pause-background, var(--wp--preset--color--surface-raised, transparent)); | --corex-carousel-arrow-background: var(--wp--custom--carousel--arrow-background, var(--wp--preset--color--surface-raised, transparent)); | --corex-carousel-arrow-background: var(--wp--preset--color--surface-raised, transparent);",
       "property": "--wp--preset--color--surface-raised",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3593,7 +3893,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 66, 86: --corex-carousel-arrow-background-active: var(--wp--custom--carousel--arrow-background-active, var(--wp--preset--color--surface-strong, transparent)); | --corex-carousel-arrow-background-active: var(--wp--preset--color--surface-strong, transparent);",
+      "selector_or_context": "lines 88, 122, 396, 482: --corex-carousel-arrow-background-active: var(--wp--custom--carousel--arrow-background-active, var(--wp--preset--color--surface-strong, transparent)); | --corex-carousel-arrow-background-active: var(--wp--preset--color--surface-strong, transparent); | border-color: var(--wp--preset--color--surface-strong, currentcolor);",
       "property": "--wp--preset--color--surface-strong",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3603,7 +3903,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 268: font-size: var(--wp--preset--font-size--lg);",
+      "selector_or_context": "lines 369: font-size: var(--wp--preset--font-size--lg);",
       "property": "--wp--preset--font-size--lg",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3613,7 +3913,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 33, 34, 44: --corex-carousel-controls-gap: var(--wp--preset--spacing--20); | --corex-carousel-controls-offset: var(--wp--preset--spacing--20); | --corex-carousel-dot-size: var(--wp--preset--spacing--20);",
+      "selector_or_context": "lines 40, 41, 52, 68, 341: --corex-carousel-controls-gap: var(--wp--preset--spacing--20); | --corex-carousel-controls-offset: var(--wp--preset--spacing--20); | --corex-carousel-dot-size: var(--wp--preset--spacing--20);",
       "property": "--wp--preset--spacing--20",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3623,7 +3923,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 23, 60, 69: --corex-carousel-gap: var(--wp--preset--spacing--30, 1rem); // corex-token-allow: fallback only | --corex-carousel-controls-gap: var(--wp--custom--carousel--controls-gap, var(--wp--preset--spacing--30, 1rem)); // corex-token-allow: fallback only | --corex-carousel-arrow-inset: var(--wp--custom--carousel--arrow-inset, var(--wp--preset--spacing--30, 1rem)); // corex-token-allow: fallback only",
+      "selector_or_context": "lines 24, 82, 92: --corex-carousel-gap: var(--wp--preset--spacing--30, 1rem); // corex-token-allow: fallback only | --corex-carousel-controls-gap: var(--wp--custom--carousel--controls-gap, var(--wp--preset--spacing--30, 1rem)); // corex-token-allow: fallback only | --corex-carousel-arrow-inset: var(--wp--custom--carousel--arrow-inset, var(--wp--preset--spacing--30, 1rem)); // corex-token-allow: fallback only",
       "property": "--wp--preset--spacing--30",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3633,7 +3933,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 53, 61: --corex-carousel-gap: var(--wp--custom--carousel--gap, var(--wp--preset--spacing--40, 1.5rem)); // corex-token-allow: fallback only | --corex-carousel-controls-offset: var(--wp--custom--carousel--controls-offset, var(--wp--preset--spacing--40, 1.5rem)); // corex-token-allow: fallback only",
+      "selector_or_context": "lines 72, 83: --corex-carousel-gap: var(--wp--custom--carousel--gap, var(--wp--preset--spacing--40, 1.5rem)); // corex-token-allow: fallback only | --corex-carousel-controls-offset: var(--wp--custom--carousel--controls-offset, var(--wp--preset--spacing--40, 1.5rem)); // corex-token-allow: fallback only",
       "property": "--wp--preset--spacing--40",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -16803,7 +17103,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 321, 360: \"width\": \"var(--wp--custom--border--width--thin)\", | \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
+      "selector_or_context": "lines 330, 369: \"width\": \"var(--wp--custom--border--width--thin)\", | \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
       "property": "--wp--custom--border--width--thin",
       "owner": "theme",
       "surface": "front-end",
@@ -16813,7 +17113,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 341: \"background\": \"var(--wp--custom--color--accent-hover)\",",
+      "selector_or_context": "lines 350: \"background\": \"var(--wp--custom--color--accent-hover)\",",
       "property": "--wp--custom--color--accent-hover",
       "owner": "theme",
       "surface": "front-end",
@@ -16823,7 +17123,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 317, 342: \"text\": \"var(--wp--custom--color--on-accent)\"",
+      "selector_or_context": "lines 326, 351: \"text\": \"var(--wp--custom--color--on-accent)\"",
       "property": "--wp--custom--color--on-accent",
       "owner": "theme",
       "surface": "front-end",
@@ -16833,7 +17133,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 360: \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
+      "selector_or_context": "lines 369: \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
       "property": "--wp--custom--control--height",
       "owner": "theme",
       "surface": "front-end",
@@ -16843,7 +17143,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 307, 347, 360: \"color\": \"var(--wp--custom--focus--color)\", | \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
+      "selector_or_context": "lines 316, 356, 369: \"color\": \"var(--wp--custom--focus--color)\", | \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
       "property": "--wp--custom--focus--color",
       "owner": "theme",
       "surface": "front-end",
@@ -16853,7 +17153,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 308, 348, 360: \"offset\": \"var(--wp--custom--focus--offset)\", | \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
+      "selector_or_context": "lines 317, 357, 369: \"offset\": \"var(--wp--custom--focus--offset)\", | \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
       "property": "--wp--custom--focus--offset",
       "owner": "theme",
       "surface": "front-end",
@@ -16863,7 +17163,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 310, 350, 360: \"width\": \"var(--wp--custom--focus--width)\" | \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
+      "selector_or_context": "lines 319, 359, 369: \"width\": \"var(--wp--custom--focus--width)\" | \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
       "property": "--wp--custom--focus--width",
       "owner": "theme",
       "surface": "front-end",
@@ -16873,7 +17173,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 360, 360: \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
+      "selector_or_context": "lines 369, 369: \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
       "property": "--wp--custom--motion--duration--fast",
       "owner": "theme",
       "surface": "front-end",
@@ -16883,7 +17183,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 360, 360: \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
+      "selector_or_context": "lines 369, 369: \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
       "property": "--wp--custom--motion--easing--standard",
       "owner": "theme",
       "surface": "front-end",
@@ -16893,7 +17193,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 240, 248: \"arrowRadius\": \"var(--wp--custom--radius--full)\", | \"dotRadius\": \"var(--wp--custom--radius--full)\",",
+      "selector_or_context": "lines 241, 249: \"arrowRadius\": \"var(--wp--custom--radius--full)\", | \"dotRadius\": \"var(--wp--custom--radius--full)\",",
       "property": "--wp--custom--radius--full",
       "owner": "theme",
       "surface": "front-end",
@@ -16903,7 +17203,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 320: \"radius\": \"var(--wp--custom--radius--md)\",",
+      "selector_or_context": "lines 255, 329: \"pauseRadius\": \"var(--wp--custom--radius--md)\", | \"radius\": \"var(--wp--custom--radius--md)\",",
       "property": "--wp--custom--radius--md",
       "owner": "theme",
       "surface": "front-end",
@@ -16923,7 +17223,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 298: \"h4\": { \"typography\": { \"fontSize\": \"var(--wp--preset--font-size--xl)\", \"lineHeight\": \"1.3\", \"letterSpacing\": \"var(--wp--custom--tracking--close)\" } },",
+      "selector_or_context": "lines 307: \"h4\": { \"typography\": { \"fontSize\": \"var(--wp--preset--font-size--xl)\", \"lineHeight\": \"1.3\", \"letterSpacing\": \"var(--wp--custom--tracking--close)\" } },",
       "property": "--wp--custom--tracking--close",
       "owner": "theme",
       "surface": "front-end",
@@ -16933,7 +17233,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 299, 300: \"h5\": { \"typography\": { \"fontSize\": \"var(--wp--preset--font-size--lg)\", \"lineHeight\": \"1.4\", \"letterSpacing\": \"var(--wp--custom--tracking--slight)\" } }, | \"h6\": { \"typography\": { \"fontSize\": \"var(--wp--preset--font-size--base)\", \"lineHeight\": \"1.5\", \"letterSpacing\": \"var(--wp--custom--tracking--slight)\" } },",
+      "selector_or_context": "lines 308, 309: \"h5\": { \"typography\": { \"fontSize\": \"var(--wp--preset--font-size--lg)\", \"lineHeight\": \"1.4\", \"letterSpacing\": \"var(--wp--custom--tracking--slight)\" } }, | \"h6\": { \"typography\": { \"fontSize\": \"var(--wp--preset--font-size--base)\", \"lineHeight\": \"1.5\", \"letterSpacing\": \"var(--wp--custom--tracking--slight)\" } },",
       "property": "--wp--custom--tracking--slight",
       "owner": "theme",
       "surface": "front-end",
@@ -16943,7 +17243,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 297: \"h3\": { \"typography\": { \"fontSize\": \"var(--wp--preset--font-size--2-xl)\", \"lineHeight\": \"1.2\", \"letterSpacing\": \"var(--wp--custom--tracking--snug)\" } },",
+      "selector_or_context": "lines 306: \"h3\": { \"typography\": { \"fontSize\": \"var(--wp--preset--font-size--2-xl)\", \"lineHeight\": \"1.2\", \"letterSpacing\": \"var(--wp--custom--tracking--snug)\" } },",
       "property": "--wp--custom--tracking--snug",
       "owner": "theme",
       "surface": "front-end",
@@ -16953,7 +17253,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 296: \"h2\": { \"typography\": { \"fontSize\": \"var(--wp--preset--font-size--3-xl)\", \"lineHeight\": \"1.15\", \"letterSpacing\": \"var(--wp--custom--tracking--tight)\" } },",
+      "selector_or_context": "lines 305: \"h2\": { \"typography\": { \"fontSize\": \"var(--wp--preset--font-size--3-xl)\", \"lineHeight\": \"1.15\", \"letterSpacing\": \"var(--wp--custom--tracking--tight)\" } },",
       "property": "--wp--custom--tracking--tight",
       "owner": "theme",
       "surface": "front-end",
@@ -16963,7 +17263,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 295: \"h1\": { \"typography\": { \"fontSize\": \"var(--wp--preset--font-size--hero)\", \"lineHeight\": \"1.05\", \"letterSpacing\": \"var(--wp--custom--tracking--tighter)\" } },",
+      "selector_or_context": "lines 304: \"h1\": { \"typography\": { \"fontSize\": \"var(--wp--preset--font-size--hero)\", \"lineHeight\": \"1.05\", \"letterSpacing\": \"var(--wp--custom--tracking--tighter)\" } },",
       "property": "--wp--custom--tracking--tighter",
       "owner": "theme",
       "surface": "front-end",
@@ -16973,7 +17273,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 194, 247, 316, 360: \"color\": \"var(--wp--preset--color--accent)\", | \"dotColorCurrent\": \"var(--wp--preset--color--accent)\", | \"background\": \"var(--wp--preset--color--accent)\",",
+      "selector_or_context": "lines 194, 248, 325, 369: \"color\": \"var(--wp--preset--color--accent)\", | \"dotColorCurrent\": \"var(--wp--preset--color--accent)\", | \"background\": \"var(--wp--preset--color--accent)\",",
       "property": "--wp--preset--color--accent",
       "owner": "theme",
       "surface": "front-end",
@@ -16983,7 +17283,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 302: \"color\": { \"text\": \"var(--wp--preset--color--accent-dark)\" },",
+      "selector_or_context": "lines 311: \"color\": { \"text\": \"var(--wp--preset--color--accent-dark)\" },",
       "property": "--wp--preset--color--accent-dark",
       "owner": "theme",
       "surface": "front-end",
@@ -16993,7 +17293,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 239, 246: \"arrowBorder\": \"1px solid var(--wp--preset--color--border)\", | \"dotColor\": \"var(--wp--preset--color--border)\",",
+      "selector_or_context": "lines 240, 247: \"arrowBorder\": \"1px solid var(--wp--preset--color--border)\", | \"dotColor\": \"var(--wp--preset--color--border)\",",
       "property": "--wp--preset--color--border",
       "owner": "theme",
       "surface": "front-end",
@@ -17003,17 +17303,17 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 235, 277, 360: \"arrowColor\": \"var(--wp--preset--color--ink)\", | \"text\": \"var(--wp--preset--color--ink)\" | \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
+      "selector_or_context": "lines 236, 253, 286, 369: \"arrowColor\": \"var(--wp--preset--color--ink)\", | \"pauseColor\": \"var(--wp--preset--color--ink)\", | \"text\": \"var(--wp--preset--color--ink)\"",
       "property": "--wp--preset--color--ink",
       "owner": "theme",
       "surface": "front-end",
-      "direction_context": "logical",
+      "direction_context": "not-applicable",
       "resolution": "valid",
       "target_definition": "color.ink"
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 360: \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
+      "selector_or_context": "lines 369: \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
       "property": "--wp--preset--color--ink-soft",
       "owner": "theme",
       "surface": "front-end",
@@ -17023,7 +17323,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 288, 304: \"color\": { \"text\": \"var(--wp--preset--color--primary)\" }, | \":hover\": { \"color\": { \"text\": \"var(--wp--preset--color--primary)\" } },",
+      "selector_or_context": "lines 297, 313: \"color\": { \"text\": \"var(--wp--preset--color--primary)\" }, | \":hover\": { \"color\": { \"text\": \"var(--wp--preset--color--primary)\" } },",
       "property": "--wp--preset--color--primary",
       "owner": "theme",
       "surface": "front-end",
@@ -17033,7 +17333,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 360: \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
+      "selector_or_context": "lines 369: \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
       "property": "--wp--preset--color--selection",
       "owner": "theme",
       "surface": "front-end",
@@ -17043,7 +17343,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 360: \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
+      "selector_or_context": "lines 369: \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
       "property": "--wp--preset--color--selection-text",
       "owner": "theme",
       "surface": "front-end",
@@ -17053,7 +17353,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 276: \"background\": \"var(--wp--preset--color--surface)\",",
+      "selector_or_context": "lines 285: \"background\": \"var(--wp--preset--color--surface)\",",
       "property": "--wp--preset--color--surface",
       "owner": "theme",
       "surface": "front-end",
@@ -17063,7 +17363,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 237, 360: \"arrowBackgroundHover\": \"var(--wp--preset--color--surface-alt)\", | \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
+      "selector_or_context": "lines 238, 369: \"arrowBackgroundHover\": \"var(--wp--preset--color--surface-alt)\", | \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
       "property": "--wp--preset--color--surface-alt",
       "owner": "theme",
       "surface": "front-end",
@@ -17073,7 +17373,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 236: \"arrowBackground\": \"var(--wp--preset--color--surface-raised)\",",
+      "selector_or_context": "lines 237, 254: \"arrowBackground\": \"var(--wp--preset--color--surface-raised)\", | \"pauseBackground\": \"var(--wp--preset--color--surface-raised)\",",
       "property": "--wp--preset--color--surface-raised",
       "owner": "theme",
       "surface": "front-end",
@@ -17083,7 +17383,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 238, 360: \"arrowBackgroundActive\": \"var(--wp--preset--color--surface-strong)\", | \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
+      "selector_or_context": "lines 239, 369: \"arrowBackgroundActive\": \"var(--wp--preset--color--surface-strong)\", | \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
       "property": "--wp--preset--color--surface-strong",
       "owner": "theme",
       "surface": "front-end",
@@ -17093,7 +17393,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 360, 360: \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
+      "selector_or_context": "lines 369, 369: \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
       "property": "--wp--preset--font-family--arabic",
       "owner": "theme",
       "surface": "front-end",
@@ -17103,7 +17403,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 272: \"fontFamily\": \"var(--wp--preset--font-family--body)\",",
+      "selector_or_context": "lines 281: \"fontFamily\": \"var(--wp--preset--font-family--body)\",",
       "property": "--wp--preset--font-family--body",
       "owner": "theme",
       "surface": "front-end",
@@ -17113,7 +17413,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 290, 326, 357, 360: \"fontFamily\": \"var(--wp--preset--font-family--heading)\", | \"typography\": { \"fontFamily\": \"var(--wp--preset--font-family--heading)\" } | \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
+      "selector_or_context": "lines 299, 335, 366, 369: \"fontFamily\": \"var(--wp--preset--font-family--heading)\", | \"typography\": { \"fontFamily\": \"var(--wp--preset--font-family--heading)\" } | \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
       "property": "--wp--preset--font-family--heading",
       "owner": "theme",
       "surface": "front-end",
@@ -17123,7 +17423,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 297: \"h3\": { \"typography\": { \"fontSize\": \"var(--wp--preset--font-size--2-xl)\", \"lineHeight\": \"1.2\", \"letterSpacing\": \"var(--wp--custom--tracking--snug)\" } },",
+      "selector_or_context": "lines 306: \"h3\": { \"typography\": { \"fontSize\": \"var(--wp--preset--font-size--2-xl)\", \"lineHeight\": \"1.2\", \"letterSpacing\": \"var(--wp--custom--tracking--snug)\" } },",
       "property": "--wp--preset--font-size--2-xl",
       "owner": "theme",
       "surface": "front-end",
@@ -17133,7 +17433,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 296: \"h2\": { \"typography\": { \"fontSize\": \"var(--wp--preset--font-size--3-xl)\", \"lineHeight\": \"1.15\", \"letterSpacing\": \"var(--wp--custom--tracking--tight)\" } },",
+      "selector_or_context": "lines 305: \"h2\": { \"typography\": { \"fontSize\": \"var(--wp--preset--font-size--3-xl)\", \"lineHeight\": \"1.15\", \"letterSpacing\": \"var(--wp--custom--tracking--tight)\" } },",
       "property": "--wp--preset--font-size--3-xl",
       "owner": "theme",
       "surface": "front-end",
@@ -17143,7 +17443,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 300, 327: \"h6\": { \"typography\": { \"fontSize\": \"var(--wp--preset--font-size--base)\", \"lineHeight\": \"1.5\", \"letterSpacing\": \"var(--wp--custom--tracking--slight)\" } }, | \"fontSize\": \"var(--wp--preset--font-size--base)\",",
+      "selector_or_context": "lines 309, 336: \"h6\": { \"typography\": { \"fontSize\": \"var(--wp--preset--font-size--base)\", \"lineHeight\": \"1.5\", \"letterSpacing\": \"var(--wp--custom--tracking--slight)\" } }, | \"fontSize\": \"var(--wp--preset--font-size--base)\",",
       "property": "--wp--preset--font-size--base",
       "owner": "theme",
       "surface": "front-end",
@@ -17153,7 +17453,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 295: \"h1\": { \"typography\": { \"fontSize\": \"var(--wp--preset--font-size--hero)\", \"lineHeight\": \"1.05\", \"letterSpacing\": \"var(--wp--custom--tracking--tighter)\" } },",
+      "selector_or_context": "lines 304: \"h1\": { \"typography\": { \"fontSize\": \"var(--wp--preset--font-size--hero)\", \"lineHeight\": \"1.05\", \"letterSpacing\": \"var(--wp--custom--tracking--tighter)\" } },",
       "property": "--wp--preset--font-size--hero",
       "owner": "theme",
       "surface": "front-end",
@@ -17163,7 +17463,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 299: \"h5\": { \"typography\": { \"fontSize\": \"var(--wp--preset--font-size--lg)\", \"lineHeight\": \"1.4\", \"letterSpacing\": \"var(--wp--custom--tracking--slight)\" } },",
+      "selector_or_context": "lines 308: \"h5\": { \"typography\": { \"fontSize\": \"var(--wp--preset--font-size--lg)\", \"lineHeight\": \"1.4\", \"letterSpacing\": \"var(--wp--custom--tracking--slight)\" } },",
       "property": "--wp--preset--font-size--lg",
       "owner": "theme",
       "surface": "front-end",
@@ -17173,7 +17473,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 298: \"h4\": { \"typography\": { \"fontSize\": \"var(--wp--preset--font-size--xl)\", \"lineHeight\": \"1.3\", \"letterSpacing\": \"var(--wp--custom--tracking--close)\" } },",
+      "selector_or_context": "lines 307: \"h4\": { \"typography\": { \"fontSize\": \"var(--wp--preset--font-size--xl)\", \"lineHeight\": \"1.3\", \"letterSpacing\": \"var(--wp--custom--tracking--close)\" } },",
       "property": "--wp--preset--font-size--xl",
       "owner": "theme",
       "surface": "front-end",
@@ -17183,7 +17483,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 360: \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
+      "selector_or_context": "lines 257, 369: \"pauseInsetInline\": \"var(--wp--preset--spacing--20)\", | \"css\": \"::selection{background-color:var(--wp--preset--color--selection, var(--wp--preset--color--accent));color:var(--wp--preset--color--selection-text, var(--wp--preset--color--ink));}:root :where(.wp-element-button, .wp-block-button__link){display:inline-flex;align-items:center;justify-content:center;gap:var(--wp--preset--spacing--20);box-sizing:border-box;min-block-size:var(--wp--custom--control--height);}a:where(:not(.wp-element-button)){text-decoration-thickness:var(--wp--custom--border--width--thin);}:where(button, input, select, textarea, summary, [tabindex]):focus-visible{outline:var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);outline-offset:var(--wp--custom--focus--offset);}:where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]), :where(.wp-element-button, .wp-block-button__link):is(:disabled, [aria-disabled=\\\"true\\\"]):hover{background-color:var(--wp--preset--color--surface-strong, var(--wp--preset--color--surface-alt));color:var(--wp--preset--color--ink-soft);cursor:not-allowed;}:where(.wp-element-button, .wp-block-button__link)[aria-disabled=\\\"true\\\"]{pointer-events:none;}:where(label, legend){font-family:var(--wp--preset--font-family--heading);}:where(.wp-element-button, .wp-block-button__link){transition:background-color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard), color var(--wp--custom--motion--duration--fast) var(--wp--custom--motion--easing--standard);}@media (prefers-reduced-motion: reduce){:where(.wp-element-button, .wp-block-button__link){transition:none;}}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) body{font-family:var(--wp--preset--font-family--arabic);line-height:1.8;}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title, .wp-block-site-title, label, legend, .wp-element-button, .wp-block-button__link, .wp-block-navigation){font-family:var(--wp--preset--font-family--arabic);}:root:is(:lang(ar), :lang(fa), :lang(ur), :lang(ps), :lang(ckb), :lang(ug)) :is(h1, h2, h3, h4, h5, h6, .wp-block-heading, .wp-block-post-title){line-height:1.3;letter-spacing:0;}\"",
       "property": "--wp--preset--spacing--20",
       "owner": "theme",
       "surface": "front-end",
@@ -17193,7 +17493,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 221, 241, 249: \"pictureGap\": \"var(--wp--preset--spacing--30)\" | \"arrowInset\": \"var(--wp--preset--spacing--30)\", | \"controlsGap\": \"var(--wp--preset--spacing--30)\",",
+      "selector_or_context": "lines 221, 242, 250: \"pictureGap\": \"var(--wp--preset--spacing--30)\" | \"arrowInset\": \"var(--wp--preset--spacing--30)\", | \"controlsGap\": \"var(--wp--preset--spacing--30)\",",
       "property": "--wp--preset--spacing--30",
       "owner": "theme",
       "surface": "front-end",
@@ -17203,7 +17503,7 @@
     },
     {
       "path": "theme/theme.json",
-      "selector_or_context": "lines 231, 250, 260, 280, 282, 283, 335, 336: \"gap\": \"var(--wp--preset--spacing--40)\", | \"controlsOffset\": \"var(--wp--preset--spacing--40)\", | \"distance\": \"var(--wp--preset--spacing--40)\",",
+      "selector_or_context": "lines 231, 251, 269, 289, 291, 292, 344, 345: \"gap\": \"var(--wp--preset--spacing--40)\", | \"controlsOffset\": \"var(--wp--preset--spacing--40)\", | \"distance\": \"var(--wp--preset--spacing--40)\",",
       "property": "--wp--preset--spacing--40",
       "owner": "theme",
       "surface": "front-end",

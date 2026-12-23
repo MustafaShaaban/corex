@@ -1,6 +1,6 @@
 {
   "generated_at": "source-controlled",
-  "count": 147,
+  "count": 156,
   "properties": [
     {
       "id": "accordion.pictureGap",
@@ -171,6 +171,13 @@
       "status": "observed"
     },
     {
+      "id": "carousel.fadeSize",
+      "source_path": "theme/theme.json#settings.custom.carousel.fadeSize",
+      "generated_property": "--wp--custom--carousel--fade-size",
+      "unique": true,
+      "status": "observed"
+    },
+    {
       "id": "carousel.gap",
       "source_path": "theme/theme.json#settings.custom.carousel.gap",
       "generated_property": "--wp--custom--carousel--gap",
@@ -178,9 +185,65 @@
       "status": "observed"
     },
     {
+      "id": "carousel.pauseBackground",
+      "source_path": "theme/theme.json#settings.custom.carousel.pauseBackground",
+      "generated_property": "--wp--custom--carousel--pause-background",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "carousel.pauseColor",
+      "source_path": "theme/theme.json#settings.custom.carousel.pauseColor",
+      "generated_property": "--wp--custom--carousel--pause-color",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "carousel.pauseInsetBlock",
+      "source_path": "theme/theme.json#settings.custom.carousel.pauseInsetBlock",
+      "generated_property": "--wp--custom--carousel--pause-inset-block",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "carousel.pauseInsetInline",
+      "source_path": "theme/theme.json#settings.custom.carousel.pauseInsetInline",
+      "generated_property": "--wp--custom--carousel--pause-inset-inline",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "carousel.pauseRadius",
+      "source_path": "theme/theme.json#settings.custom.carousel.pauseRadius",
+      "generated_property": "--wp--custom--carousel--pause-radius",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "carousel.pauseSize",
+      "source_path": "theme/theme.json#settings.custom.carousel.pauseSize",
+      "generated_property": "--wp--custom--carousel--pause-size",
+      "unique": true,
+      "status": "observed"
+    },
+    {
       "id": "carousel.peek",
       "source_path": "theme/theme.json#settings.custom.carousel.peek",
       "generated_property": "--wp--custom--carousel--peek",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "carousel.slideDuration",
+      "source_path": "theme/theme.json#settings.custom.carousel.slideDuration",
+      "generated_property": "--wp--custom--carousel--slide-duration",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "carousel.slideEasing",
+      "source_path": "theme/theme.json#settings.custom.carousel.slideEasing",
+      "generated_property": "--wp--custom--carousel--slide-easing",
       "unique": true,
       "status": "observed"
     },

@@ -33,10 +33,11 @@ final class CarouselRow
         $near = $this->options->near($attributes, $this->markup->count($trackHtml), $this->sizes->mostInView($attributes));
 
         return sprintf(
-            '<div id="%1$s" class="corex-carousel__viewport" tabindex="0" role="group" aria-label="%2$s">%3$s</div>',
+            '<div id="%1$s" class="corex-carousel__viewport%4$s" tabindex="0" role="group" aria-label="%2$s">%3$s</div>',
             esc_attr(uniqid('corex-carousel-')),
             esc_attr($this->label($attributes)),
             $this->markup->lazyOutside($trackHtml, ...$near),
+            $this->options->fades($attributes) ? ' corex-carousel__fade' : '',
         );
     }
 

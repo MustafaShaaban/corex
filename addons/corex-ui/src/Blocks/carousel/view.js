@@ -2,20 +2,28 @@
  * corex/carousel front-end behavior. Progressive enhancement over a native scroll-snap row:
  * without JS the viewport is already swipeable and keyboard-scrollable and every slide is in the
  * DOM. This wires the prev/next arrows and dot buttons, which scroll the carousel's own row and never
- * the page, marks the slides in view, the current one and its dot, and runs opt-in autoplay that pauses on hover /
- * focus / tab-blur and never runs under reduced motion. A slide holds any blocks, a carousel among
- * them, so each carousel wires its own slides and controls and leaves those of a carousel inside it.
+ * the page, marks the slides in view, the current one and its dot, and advances one an editor asked it of (`./advance`).
+ * A slide holds any blocks, a carousel among them, so each carousel wires its own slides and controls and leaves those of a
+ * carousel inside it.
  *
  * A carousel with any option of spec 149 (`corex-carousel--kit`) goes from one place its row can stop to the next, with a
  * dot for each (FR-023), opens on the slide the editor chose (FR-022a), and at its ends goes round or says there is no
- * more (FR-025). One whose slides all fit is marked `is-still`: it has no control and does not move (FR-020). One saved
- * before those options has a dot for each slide and arrows that stop at the ends, as it had (FR-029).
+ * more (FR-025). It moves as the theme says (`./glide`), says at which ends slides are hidden, where it may fade (FR-026),
+ * and brings what takes the focus clear of a fade and of an arrow. One whose slides all fit is marked `is-still`: it has no
+ * control and does not move (FR-020). One saved before those options has a dot for each slide and arrows that stop at the
+ * ends, as it had (FR-029).
  * Loaded only where the block renders (viewScript).
  */
+import { advance } from './advance';
+import { canGlide, glide } from './glide';
+
 ( function () {
 	const reduceMotion = window.matchMedia
 		? window.matchMedia( '(prefers-reduced-motion: reduce)' )
 		: { matches: false };
+
+	// The seconds each slide stays in a carousel saved before it could set them.
+	const SECONDS = 5;
 
 	// The share of a slide that must show for it to count as in view.
 	const SEEN = 0.6;
@@ -43,6 +51,9 @@
 		];
 		const isNew = root.classList.contains( 'corex-carousel--kit' );
 		const isCentred = root.classList.contains( 'corex-carousel--center' );
+		const hasSideArrows = root.classList.contains(
+			'corex-carousel--sides'
+		);
 		const isLoop = root.hasAttribute( 'data-corex-carousel-loop' );
 		const opening = Math.max(
 			0,
@@ -66,6 +77,12 @@
 		// A slide gone to stays the current one until a person scrolls the row themselves: at the end
 		// of the row the last slides can be gone to and yet never be the first in view.
 		let held = opening > 0;
+		// Whether the row moves next by a person's own hand, wheel or key.
+		let isByHand = false;
+		// The row's movement to a slide, while there is one.
+		let movement = null;
+		// The carousel's advancing by itself, where it does.
+		let advancing = null;
 
 		// The stop of the current slide: near the end of a row several slides share the last.
 		function stop() {
@@ -101,20 +118,27 @@
 			}
 		}
 
-		// The edges the slides stand between. The row keeps room at both ends for a focus ring.
+		// The edges the slides stand between, and how much a fade covers at the row's start and at its end. The row
+		// keeps room at both ends for a focus ring.
 		function frame() {
 			const box = viewport.getBoundingClientRect();
 			const style = window.getComputedStyle( viewport );
+			const px = function ( name ) {
+				return parseFloat( style.getPropertyValue( name ) ) || 0;
+			};
 
 			return {
-				left: box.left + ( parseFloat( style.paddingLeft ) || 0 ),
-				right: box.right - ( parseFloat( style.paddingRight ) || 0 ),
+				left: box.left + px( 'padding-left' ),
+				right: box.right - px( 'padding-right' ),
 				isRtl: style.direction === 'rtl',
+				// `style.scss` says them there, where a length can be read and nothing scrolls by it.
+				before: px( 'scroll-padding-top' ),
+				after: px( 'scroll-padding-bottom' ),
 			};
 		}
 
 		// How far the row has to scroll for a slide to stand where the current one does: its start at the
-		// row's, or its middle at the row's.
+		// row's, clear of a fade, or its middle at the row's.
 		function distanceTo( index ) {
 			const slide = slides[ index ].getBoundingClientRect();
 			const row = frame();
@@ -122,7 +146,18 @@
 				return ( slide.left + slide.right - row.left - row.right ) / 2;
 			}
 
-			return row.isRtl ? slide.right - row.right : slide.left - row.left;
+			// One as wide as the row has no room to be clear of it.
+			const clear = Math.max(
+				0,
+				Math.min(
+					row.before,
+					row.right - row.left - ( slide.right - slide.left )
+				)
+			);
+
+			return row.isRtl
+				? slide.right - row.right + clear
+				: slide.left - row.left - clear;
 		}
 
 		// 1 where the row scrolls to the right, -1 where it scrolls to the left.
@@ -134,8 +169,20 @@
 			return viewport.getClientRects().length > 0;
 		}
 
+		// How far the row can scroll.
+		function length() {
+			return viewport.scrollWidth - viewport.clientWidth;
+		}
+
+		// Says at which ends slides are hidden, for the fade. A part of a pixel is none.
+		function showMore() {
+			const at = Math.abs( viewport.scrollLeft );
+			root.classList.toggle( 'has-more-before', at > 1 );
+			root.classList.toggle( 'has-more-after', at < length() - 1 );
+		}
+
 		function measure() {
-			const end = viewport.scrollWidth - viewport.clientWidth;
+			const end = length();
 			const way = sign();
 			stops = [];
 			slides.some( function ( _slide, index ) {
@@ -167,6 +214,18 @@
 			} );
 		}
 
+		// Moves the row by the theme's time and curve. From where it stands, if it is on its way elsewhere.
+		function moveRow( distance ) {
+			if ( ! isNew || reduceMotion.matches || ! canGlide() ) {
+				scrollRow( distance );
+				return;
+			}
+			if ( movement ) {
+				movement.leave();
+			}
+			movement = glide( root, viewport, distance );
+		}
+
 		// Whether all the slides fit, as last measured. A part of a pixel is not a slide, and the room a
 		// centred row keeps at its ends is none.
 		let isStill = false;
@@ -177,7 +236,7 @@
 			const row = frame();
 
 			return (
-				viewport.scrollWidth - viewport.clientWidth <= 1 ||
+				length() <= 1 ||
 				( isCentred &&
 					Math.max( first.right, last.right ) -
 						Math.min( first.left, last.left ) <=
@@ -208,6 +267,7 @@
 			} else {
 				settle();
 			}
+			showMore();
 		}
 
 		read();
@@ -219,6 +279,10 @@
 					if ( ! held ) {
 						settle();
 					}
+					if ( isByHand && advancing ) {
+						advancing.stop();
+					}
+					showMore();
 				},
 				{ passive: true }
 			);
@@ -239,8 +303,9 @@
 		// Only the row scrolls: scrollIntoView would scroll the page and an outer carousel too.
 		function go( index ) {
 			held = true;
+			isByHand = false;
 			mark( Math.max( 0, Math.min( stops.length - 1, index ) ) );
-			scrollRow( distanceTo( current ) );
+			moveRow( distanceTo( current ) );
 		}
 
 		// To the stop before or after. Past an end it goes round, or stays.
@@ -259,11 +324,89 @@
 					type,
 					function () {
 						held = false;
+						// The focus moves the row too, and is no wish to move it.
+						isByHand = type !== 'focusin';
+						if ( movement ) {
+							movement.finish();
+						}
 					},
 					{ passive: true }
 				);
 			}
 		);
+
+		// How much an arrow that a theme lays over the slides covers at the row's start and at its end (FR-023a).
+		function underArrows( row ) {
+			return arrows.map( function ( arrow, index ) {
+				const box =
+					arrow && hasSideArrows && arrow.getBoundingClientRect();
+				if ( ! box || ! box.width ) {
+					return 0;
+				}
+
+				return Math.max(
+					0,
+					( index === 0 ) === row.isRtl
+						? row.right - box.left
+						: box.right - row.left
+				);
+			} );
+		}
+
+		// Brings a slide that takes the focus to the nearest stop where it stands whole, clear of a fade and of an arrow
+		// (WCAG 2.4.11). At its two ends the row fades nothing on that side, and can go no further from an arrow. A slide
+		// that is whole nowhere goes to its own stop, and what it holds is not faded.
+		function showFocused( index ) {
+			const box = slides[ index ].getBoundingClientRect();
+			const row = frame();
+			const at = Math.abs( viewport.scrollLeft );
+			const end = length();
+			const [ first, last ] = underArrows( row );
+			const start =
+				at +
+				( row.isRtl ? row.right - box.right : box.left - row.left );
+			const isWhole = function ( place ) {
+				const before = place > 1 ? Math.max( row.before, first ) : 0;
+				const after = place < end - 1 ? Math.max( row.after, last ) : 0;
+
+				return (
+					start - place >= before - 1 &&
+					start + box.right - box.left - place <=
+						row.right - row.left - after + 1
+				);
+			};
+			if ( isWhole( at ) ) {
+				return;
+			}
+			const ownPlace = Math.max(
+				0,
+				Math.min( end, at + sign() * distanceTo( index ) )
+			);
+			const place = ( isCentred ? [] : stops )
+				.filter( isWhole )
+				.reduce( function ( near, one ) {
+					return near === undefined ||
+						Math.abs( one - at ) < Math.abs( near - at )
+						? one
+						: near;
+				}, undefined );
+			const to = place === undefined ? ownPlace : place;
+			root.classList.toggle( 'is-unfaded', ! isWhole( to ) );
+			if ( Math.abs( to - at ) >= 1 ) {
+				// Not the browser's smooth scroll, which WebKit ends as it gives the focus.
+				moveRow( sign() * ( to - at ) );
+			}
+		}
+
+		let isPressed = false;
+		viewport.addEventListener( 'pointerdown', function () {
+			isPressed = true;
+		} );
+		[ 'pointerup', 'pointercancel' ].forEach( function ( type ) {
+			document.addEventListener( type, function () {
+				isPressed = false;
+			} );
+		} );
 
 		// Bring a slide that takes the focus into view, by the shortest way. A browser does so itself, but
 		// WordPress's larger view of an image hands the focus back and asks it not to, and the row may have
@@ -275,39 +418,45 @@
 			if ( index === -1 ) {
 				return;
 			}
+			if ( isNew ) {
+				// A press gives the focus too, and would miss what it is on if the row moved from under it.
+				if ( ! isPressed ) {
+					showFocused( index );
+				}
+				return;
+			}
 			const box = slides[ index ].getBoundingClientRect();
 			const row = frame();
-			let distance =
+			const distance =
 				box.right > row.right
 					? box.right - row.right
 					: Math.min( 0, box.left - row.left );
-			if ( Math.abs( distance ) < 1 ) {
-				return;
+			if ( Math.abs( distance ) >= 1 ) {
+				scrollRow( distance );
 			}
-			// A row that stops between two stops snaps back, and the slide with it: on to the stop that shows it.
-			if ( isNew && ( isCentred || sign() * distance < 0 ) ) {
-				distance = distanceTo( index );
-			} else if ( isNew ) {
-				const at = Math.abs( viewport.scrollLeft );
-				const place = stops.find( function ( one ) {
-					return one >= at + Math.abs( distance ) - 1;
-				} );
-				distance = sign() * ( place - at );
-			}
-			scrollRow( distance );
 		} );
+		viewport.addEventListener( 'focusout', function () {
+			root.classList.remove( 'is-unfaded' );
+		} );
+
+		// A person chose a slide: the carousel leaves them there. One saved before its options goes on, as it did.
+		function choose() {
+			if ( isNew && advancing ) {
+				advancing.stop();
+			}
+		}
 
 		arrows.forEach( function ( arrow, index ) {
 			if ( arrow ) {
 				arrow.addEventListener( 'click', function () {
-					pause();
+					choose();
 					step( index ? 1 : -1 );
 				} );
 			}
 		} );
 		dots.forEach( function ( dot ) {
 			dot.addEventListener( 'click', function () {
-				pause();
+				choose();
 				go(
 					parseInt(
 						dot.getAttribute( 'data-corex-carousel-goto' ),
@@ -338,15 +487,9 @@
 			} );
 		}
 
-		// Opt-in autoplay — never under reduced motion; pauses on interaction and tab-blur.
-		let timer = null;
-		const autoplay =
-			root.hasAttribute( 'data-corex-carousel-autoplay' ) &&
-			! reduceMotion.matches;
-
-		function tick() {
-			// Not drawn, in a tab not chosen for one, or with every slide in view: there is no row to scroll.
-			if ( isStill || ! isDrawn() ) {
+		// With every slide in view there is nothing to go to.
+		function next() {
+			if ( isStill ) {
 				return;
 			}
 			const isLast =
@@ -354,31 +497,28 @@
 				( ! isNew && inView[ slides.length - 1 ] );
 			go( isLast ? 0 : stop() + 1 );
 		}
-		function start() {
-			if ( autoplay && ! timer ) {
-				timer = window.setInterval( tick, 5000 );
-			}
-		}
-		function pause() {
-			if ( timer ) {
-				window.clearInterval( timer );
-				timer = null;
-			}
-		}
 
-		if ( autoplay ) {
-			root.addEventListener( 'mouseenter', pause );
-			root.addEventListener( 'mouseleave', start );
-			root.addEventListener( 'focusin', pause );
-			root.addEventListener( 'focusout', start );
-			document.addEventListener( 'visibilitychange', function () {
-				if ( document.hidden ) {
-					pause();
-				} else {
-					start();
-				}
+		if ( root.hasAttribute( 'data-corex-carousel-autoplay' ) ) {
+			advancing = advance( {
+				root,
+				// One saved before its options was held by the pointer and the focus on its controls too.
+				area: isNew ? viewport : root,
+				reduceMotion,
+				seconds:
+					Number(
+						root.getAttribute( 'data-corex-carousel-autoplay' )
+					) || SECONDS,
+				isDrawn,
+				next,
 			} );
-			start();
+			// In the place of the button the page printed, so nothing moves.
+			const printed = own( '.corex-carousel__pause' )[ 0 ];
+			const controls = own( '.corex-carousel__controls' )[ 0 ];
+			if ( printed ) {
+				printed.replaceWith( advancing.element );
+			} else if ( controls ) {
+				controls.append( advancing.element );
+			}
 		}
 	}
 

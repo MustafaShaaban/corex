@@ -348,11 +348,10 @@ The carousel holds blocks as well (spec 136 slice 7). Each slide is a **Corex Sl
 holds any blocks, such as a testimonial, an image, a logo, columns or text. The editor draws the
 slides one after another in the same row as the page: the arrows and the dots under it go to a slide,
 and **Add slide** in the carousel's toolbar puts one at the end; move or remove a slide as any block.
-Nothing moves by itself in the editor. The carousel's settings, in the side panel: **Slides per view**
-(1 to 6), **Autoplay** (off by default; it stops under the pointer and the focus, and never runs under
-reduced motion) and **Accessible label**, the name a screen reader gives the carousel. A slide with
+Nothing moves by itself in the editor. The carousel's settings are described below; **Accessible label** is
+the name a screen reader gives it. A slide with
 nothing in it is shown in the editor so it can be filled, and is not printed or counted. A carousel
-inside a slide has its own slides, arrows, dots and **Autoplay**: each moves its own row, never the one
+inside a slide has its own slides, controls and settings: each moves its own row, never the one
 around it or the page. The marked dot is the first slide in view. A carousel saved before slides held
 blocks prints its slides as before, and each becomes a Corex Slide holding its text as a paragraph the
 first time the page is opened in the editor.
@@ -373,6 +372,25 @@ shows the first and the side panel says so.
 
 In every carousel, the pictures of the slides in view and of the next one load as WordPress decides, and
 those further along load as they come near, with their space kept.
+
+A carousel's settings (spec 149 slice 3), in the side panel:
+
+- **Size the slides by**: **How many are in view**, 1 to 6, or **One width**, with as many in view as fit. With **Fit the
+  screen**, on for a new carousel, a tablet shows at most four and a phone at most two, and a phone shows one slide and part of
+  the next for a carousel of two to four. Turn it off to set a tablet's and a phone's number yourself, under **On a
+  tablet and a phone**. **Stack the first slides on a phone** shows that many under each other there, and no others.
+- **Advance by itself**: goes to the next slide after a few seconds, 5 unless you set others and never fewer than 4, and from the
+  last back to the first. The page shows a **Pause** button. Pause, an arrow, a dot or a swipe stops it until the visitor presses
+  **Play**; the pointer or the keyboard on the slides only holds it. It never moves for a visitor who asked for less motion.
+- **Where the current slide stands**: at the start, or in the middle.
+- **Opening slide**: the slide the page opens on. The order stays.
+- **Show the arrows**, **Where the arrows stand** (under the slides or at the sides) and **Show the dots**. There is a dot for
+  each place the row can stop. A touch screen shows no arrows.
+- **Loop**: the arrows go round. Without it, the arrow at an end is dimmed.
+- **Fade the edges**: at the start, the end or both, only where more slides are hidden that way. A phone fades at the end only.
+
+A carousel whose slides all fit shows no controls and does not move. One saved before these settings keeps its look until you change
+one of them. Two things about it are new: larger arrows and dots, and the Pause button if it advances by itself.
 
 The modal holds blocks too (spec 136 slice 8a): text, an image, a list, a form, a video. The editor draws
 the button and, under it, the open panel, and you type the button's label, the title and the content where

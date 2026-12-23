@@ -17,6 +17,11 @@
 		--corex-carousel-past: calc(-1 * var(--corex-carousel-peek));
 	}
 
+	/* It would cover the current slide. */
+	.corex-carousel.corex-carousel--fade-start {
+		--corex-carousel-fade-start: 0px; /* corex-token-allow: none, in a unit a sum can take */
+	}
+
 	/* The first ones under each other, and the rest not shown. */
 	.corex-carousel.corex-carousel--stack {
 		--corex-carousel-flow: column;

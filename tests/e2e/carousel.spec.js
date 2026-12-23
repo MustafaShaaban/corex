@@ -235,6 +235,21 @@ const PLACED = [
 		slideAlign: 'center',
 	} ),
 	sized( 'open-last', { ...THREE, openingSlide: 99 } ),
+	sized( 'no-controls', { ...THREE, arrows: false, dots: false } ),
+	sized( 'fade', { ...THREE, fade: 'both' }, slide( BUTTON ).repeat( 8 ) ),
+	sized(
+		'fade-over',
+		{ ...THREE, arrowsAt: 'sides' },
+		slide( BUTTON ).repeat( 8 )
+	),
+	sized( 'moving', { ...THREE, autoplay: true, seconds: 4 } ),
+	sized( 'moving-sides', {
+		...THREE,
+		arrowsAt: 'sides',
+		autoplay: true,
+		seconds: 60,
+	} ),
+	sized( 'moving-before', { perView: 3, autoplay: true } ),
 ].join( '' );
 
 const made = {
@@ -307,6 +322,7 @@ test.afterAll( async ( { browser } ) => {
  * @param {string}                             [options.baseURL]  The site, for the cookies.
  * @param {string}                             [options.child]    A child theme of the fixtures to draw it under.
  * @param {boolean}                            [options.touch]    Whether the screen is touched, with no pointer.
+ * @param {string}                             [options.motion]   What the visitor asked of motion.
  * @return {Promise<{context: import('@playwright/test').BrowserContext, page: import('@playwright/test').Page}>} The page, loaded.
  */
 async function visit(
@@ -319,12 +335,14 @@ async function visit(
 		baseURL,
 		child,
 		touch = false,
+		motion = 'no-preference',
 	}
 ) {
 	const context = await browser.newContext( {
 		storageState: VISITOR,
 		javaScriptEnabled: scripts,
 		viewport,
+		reducedMotion: motion,
 		...( touch ? { hasTouch: true, isMobile: true } : {} ),
 	} );
 	if ( arabic ) {
@@ -347,7 +365,7 @@ async function visit(
  * A carousel's own elements, not those of a carousel inside one of its slides.
  *
  * @param {import('@playwright/test').Locator} carousel The carousel's root.
- * @return {Object} Its viewport, slides, arrows and dots.
+ * @return {Object} Its viewport, slides, arrows, dots and Pause button.
  */
 function partsOf( carousel ) {
 	const viewport = carousel.locator( ':scope > .corex-carousel__viewport' );
@@ -361,6 +379,7 @@ function partsOf( carousel ) {
 		prev: controls.locator( '.corex-carousel__arrow--prev' ),
 		next: controls.locator( '.corex-carousel__arrow--next' ),
 		dots: controls.locator( '.corex-carousel__dot' ),
+		pause: controls.locator( '.corex-carousel__pause' ),
 	};
 }
 
@@ -1537,6 +1556,7 @@ test( 'spec 149 FR-027, FR-029: with scripts off no carousel shows a control', a
 async function drawnTokens( page ) {
 	const root = placed( page, 'stops' );
 	const { next, dots, viewport: row } = partsOf( root );
+	const controls = root.locator( ':scope > .corex-carousel__controls' );
 	const css = ( locator, property, pseudo ) =>
 		locator.evaluate(
 			( one, [ name, part ] ) =>
@@ -1550,7 +1570,16 @@ async function drawnTokens( page ) {
 		dots.nth( 2 ).boundingBox(),
 		row.boundingBox(),
 	] );
-	const previous = await partsOf( root ).prev.boundingBox();
+	const moving = partsOf( placed( page, 'moving' ) );
+	const pause = await moving.pause.boundingBox();
+	const after = await moving.prev.boundingBox();
+	const fade = partsOf( placed( page, 'fade' ) ).viewport;
+	const property = ( name ) =>
+		root.evaluate(
+			( one, asked ) =>
+				window.getComputedStyle( one ).getPropertyValue( asked ).trim(),
+			`--corex-carousel-${ name }`
+		);
 	await next.hover();
 	const hover = await css( next, 'background-color' );
 	await page.mouse.down();
@@ -1583,11 +1612,22 @@ async function drawnTokens( page ) {
 			'border-top-left-radius',
 			'::before'
 		),
-		controlsGap: Math.round( arrow.x - previous.x - previous.width ),
+		controlsGap: await css( controls, 'column-gap' ),
 		// The row keeps 4px of room for a focus ring in its own box, which takes none of the page's.
 		controlsOffset: Math.round(
 			Math.min( arrow.y, current.y ) - line.y - line.height + 4
 		),
+		pauseSize: pause.height,
+		pauseColor: await css( moving.pause, 'color' ),
+		pauseBackground: await css( moving.pause, 'background-color' ),
+		pauseRadius: await css( moving.pause, 'border-top-left-radius' ),
+		pauseInsetBlock: await css( moving.pause, 'margin-top' ),
+		// The two arrows stand 8px apart, and Pause that much more from them; a touch screen has no arrow.
+		pauseInsetInline: Math.round( after.x - pause.x - pause.width - 8 ),
+		fadeSize: parseFloat( await css( fade, 'scroll-padding-bottom' ) ),
+		// What the script moves by; how it reads them is `view.test.js`'s.
+		slideDuration: await property( 'slide-duration' ),
+		slideEasing: await property( 'slide-easing' ),
 	};
 }
 
@@ -1617,8 +1657,15 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 			dotSizeCurrent: '20px',
 			dotTarget: 24,
 			dotGap: 0,
-			controlsGap: 16,
+			controlsGap: '16px',
 			controlsOffset: 24,
+			pauseSize: 48,
+			pauseRadius: '10px',
+			pauseInsetBlock: '0px',
+			pauseInsetInline: 8,
+			// min(6rem, 10vw)
+			fadeSize: viewport === PHONE ? 37.5 : 96,
+			slideDuration: '320ms',
 		} );
 		expect( drawn[ 1 ] ).toEqual( {
 			arrowSize: 56,
@@ -1638,8 +1685,17 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 			dotColor: 'rgb(7, 8, 9)',
 			dotColorCurrent: 'rgb(10, 11, 12)',
 			dotRadius: '2px',
-			controlsGap: 21,
+			controlsGap: '21px',
 			controlsOffset: 33,
+			pauseSize: 64,
+			pauseColor: 'rgb(13, 14, 15)',
+			pauseBackground: 'rgb(213, 223, 233)',
+			pauseRadius: '3px',
+			pauseInsetBlock: '9px',
+			pauseInsetInline: 19,
+			fadeSize: 60,
+			slideDuration: '900ms',
+			slideEasing: 'linear',
 		} );
 		Object.keys( drawn[ 1 ] ).forEach( ( name ) => {
 			expect( drawn[ 0 ][ name ], name ).not.toBe( drawn[ 1 ][ name ] );
@@ -1688,3 +1744,422 @@ test( 'spec 149, 149-D1: on the quiet band a dot is ink-soft, and on the dark ba
 	expect( dark.icon[ 0 ] ).not.toBe( quiet.icon[ 0 ] );
 	await context.close();
 } );
+
+/**
+ * What an element computes to, and the palette it stands in.
+ *
+ * @param {import('@playwright/test').Locator} element The element.
+ * @param {string}                             [part]  A pseudo-element of it.
+ * @return {Promise<Object>} Its colours, each in the browser's words, and what `border`, `surface-strong` and `ink` are there.
+ */
+const coloursOf = ( element, part ) =>
+	element.evaluate( ( one, pseudo ) => {
+		const probe = one.ownerDocument.createElement( 'i' );
+		one.parentElement.append( probe );
+		const palette = ( slug ) => {
+			probe.style.color = `var(--wp--preset--color--${ slug })`;
+
+			return window.getComputedStyle( probe ).color;
+		};
+		const style = window.getComputedStyle( one, pseudo );
+		const read = {
+			color: style.color,
+			ground: style.backgroundColor,
+			edge: style.borderTopColor,
+			opacity: style.opacity,
+			cursor: style.cursor,
+			border: palette( 'border' ),
+			strong: palette( 'surface-strong' ),
+			ink: palette( 'ink' ),
+		};
+		probe.remove();
+
+		return read;
+	}, part );
+
+test( 'spec 149 FR-025, 149-D1: an arrow at an end dims its icon and its edge on any ground, and its ring is whole', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, { url: made.placed.link } );
+
+	for ( const name of [ 'stops', 'on-dark' ] ) {
+		const { prev } = partsOf( placed( page, name ) );
+		await prev.focus();
+		await prev.hover();
+		const { color, ground, edge, opacity, cursor, border, strong } =
+			await coloursOf( prev );
+		expect( { color, ground, edge, opacity, cursor }, name ).toEqual( {
+			color: border,
+			ground: 'rgba(0, 0, 0, 0)',
+			edge: strong,
+			opacity: '1',
+			cursor: 'not-allowed',
+		} );
+	}
+	await context.close();
+} );
+
+test( 'spec 149 FR-023, 149-D1: under the pointer an arrow has an ink edge and a dot an ink mark, and one saved before stays as it was', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, { url: made.placed.link } );
+	const { prev, next, dots } = partsOf( placed( page, 'stops' ) );
+
+	await next.hover();
+	const arrow = await coloursOf( next );
+	expect( arrow.edge ).toBe( arrow.ink );
+	await dots.nth( 2 ).hover();
+	const dot = await coloursOf( dots.nth( 2 ), '::before' );
+	expect( dot.ground ).toBe( dot.ink );
+	// The two arrows are a pair, and each dot's ring stays in its own place.
+	const [ first, second ] = [
+		await prev.boundingBox(),
+		await next.boundingBox(),
+	];
+	expect( Math.round( second.x - first.x - first.width ) ).toBe( 8 );
+	await dots.nth( 1 ).focus();
+	await page.keyboard.press( 'Tab' );
+	expect(
+		await dots.nth( 2 ).evaluate( ( one ) => {
+			const { outlineOffset, outlineStyle, borderTopLeftRadius } =
+				window.getComputedStyle( one );
+
+			return [ outlineOffset, outlineStyle, borderTopLeftRadius ];
+		} )
+	).toEqual( [ '0px', 'solid', '6px' ] );
+
+	const before = partsOf( placed( page, 'before' ) );
+	await before.next.hover();
+	const old = await coloursOf( before.next );
+	expect( old.edge ).toBe( old.border );
+	await context.close();
+} );
+
+test( 'spec 149 149-D1: a scrollbar shows only where nothing else says there is more, and scripts change no height', async ( {
+	browser,
+} ) => {
+	const heights = [];
+	for ( const scripts of [ true, false ] ) {
+		const { context, page } = await visit( browser, {
+			url: made.placed.link,
+			scripts,
+		} );
+		const barOf = ( name ) =>
+			partsOf( placed( page, name ) ).viewport.evaluate(
+				( row ) => window.getComputedStyle( row ).scrollbarWidth
+			);
+		expect( await barOf( 'stops' ) ).toBe( scripts ? 'none' : 'thin' );
+		expect( await barOf( 'fade' ) ).toBe( scripts ? 'none' : 'thin' );
+		expect( await barOf( 'no-controls' ) ).toBe( 'thin' );
+		expect( await barOf( 'before' ) ).toBe( 'thin' );
+		heights.push(
+			(
+				await partsOf( placed( page, 'stops' ) )
+					.slides.first()
+					.boundingBox()
+			).height
+		);
+		await context.close();
+	}
+	expect( heights[ 0 ] ).toBe( heights[ 1 ] );
+} );
+
+for ( const arabic of [ false, true ] ) {
+	const language = arabic ? 'right to left' : 'left to right';
+	const start = arabic ? 'right' : 'left';
+	const end = arabic ? 'left' : 'right';
+
+	test( `spec 149 149-D1: with the arrows at the sides the dots are in the middle and Pause at the end of their line, ${ language }`, async ( {
+		browser,
+		baseURL,
+	} ) => {
+		const { context, page } = await visit( browser, {
+			url: made.placed.link,
+			arabic,
+			baseURL,
+		} );
+		const { viewport, dots, pause } = partsOf(
+			placed( page, 'moving-sides' )
+		);
+		const row = await viewport.boundingBox();
+		const line = await dots.first().locator( '..' ).boundingBox();
+		const button = await pause.boundingBox();
+		const shown = dots.locator( 'visible=true' );
+		const boxes = [
+			await shown.first().boundingBox(),
+			await shown.last().boundingBox(),
+		].sort( ( one, other ) => one.x - other.x );
+
+		expect(
+			Math.abs(
+				( boxes[ 0 ].x + boxes[ 1 ].x + boxes[ 1 ].width ) / 2 -
+					( row.x + row.width / 2 )
+			)
+		).toBeLessThanOrEqual( 1 );
+		expect(
+			Math.abs( button.y + button.height / 2 - line.y - line.height / 2 )
+		).toBeLessThanOrEqual( 1 );
+		// Less the 4px the row keeps for a focus ring.
+		expect(
+			Math.abs(
+				arabic
+					? button.x - row.x - 4
+					: row.x + row.width - 4 - button.x - button.width
+			)
+		).toBeLessThanOrEqual( 1 );
+		await context.close();
+	} );
+
+	test( `spec 149 FR-024, FR-028: it advances, held by the pointer on its slides, and Pause stops it until Play, ${ language }`, async ( {
+		browser,
+		baseURL,
+	} ) => {
+		const { context, page } = await visit( browser, {
+			url: made.placed.link,
+			arabic,
+			baseURL,
+		} );
+		const moving = placed( page, 'moving' );
+		const { slides, pause, prev, dots } = partsOf( moving );
+		const at = async () => ( await currentDots( dots ) )[ 0 ];
+		await pause.scrollIntoViewIfNeeded();
+		await expect( pause ).toHaveAccessibleName( 'Pause the slides' );
+		await expect.poll( at, { timeout: 6000 } ).toBe( 1 );
+		await expect.poll( () => inView( moving ) ).toEqual( [ 1, 2, 3 ] );
+
+		await slides.nth( 2 ).hover();
+		await page.waitForTimeout( 5000 );
+		expect( await at() ).toBe( 1 );
+
+		// What the eye meets, the keyboard meets: slides, dots, Pause, previous, next.
+		await dots.locator( 'visible=true' ).last().focus();
+		await page.keyboard.press( 'Tab' );
+		await expect( pause ).toBeFocused();
+		await page.keyboard.press( 'Enter' );
+		await expect( pause ).toBeFocused();
+		await expect( pause ).toHaveAccessibleName( 'Play the slides' );
+		await page.mouse.move( 0, 0 );
+		await page.waitForTimeout( 5000 );
+		expect( await at() ).toBe( 1 );
+
+		await page.keyboard.press( 'Enter' );
+		await expect.poll( at, { timeout: 6000 } ).toBe( 2 );
+		await page.keyboard.press( 'Tab' );
+		await expect( prev ).toBeFocused();
+		await page.keyboard.press( 'Enter' );
+		await expect( pause ).toHaveAccessibleName( 'Play the slides' );
+		expect( await at() ).toBe( 1 );
+		await context.close();
+	} );
+
+	test( `spec 149 FR-026: a fade only on a side where slides are hidden, by the page's direction, ${ language }`, async ( {
+		browser,
+		baseURL,
+	} ) => {
+		const { context, page } = await visit( browser, {
+			url: made.placed.link,
+			arabic,
+			baseURL,
+		} );
+		const fade = placed( page, 'fade' );
+		const { viewport, slides, dots, next } = partsOf( fade );
+		/** The two lengths the mask fades over, from the left. */
+		const mask = () =>
+			viewport.evaluate( ( row ) => {
+				const drawn = window.getComputedStyle( row ).maskImage;
+
+				return {
+					way: /to (left|right)|^linear-gradient\(rgb/
+						.exec( drawn )
+						?.at( 1 ),
+					// Its end is written as `calc(100% - 96px)`, and as `100%` with no fade there.
+					stops: [
+						...drawn.matchAll(
+							/([\d.]+)px(?=[,)])|(?<=\) )100%(?=,)/g
+						),
+					].map( ( [ , px = '0' ] ) => parseFloat( px ) ),
+				};
+			} );
+		await expect.poll( mask ).toEqual( { way: end, stops: [ 0, 96 ] } );
+
+		await next.click();
+		await expect.poll( mask ).toEqual( { way: end, stops: [ 96, 96 ] } );
+		// The current slide stands clear of the fade.
+		await expect
+			.poll( async () => ( await placeOf( fade ) ).start )
+			.toBe( 96 );
+		await dots.locator( 'visible=true' ).last().click();
+		await expect.poll( mask ).toEqual( { way: end, stops: [ 96, 0 ] } );
+
+		// What takes the focus comes out from under one.
+		await dots.first().click();
+		await expect.poll( mask ).toEqual( { way: end, stops: [ 0, 96 ] } );
+		for ( let index = 1; index < 8; index++ ) {
+			const link = slides.nth( index ).getByRole( 'link' );
+			await link.focus();
+			await expect
+				.poll(
+					async () => {
+						const row = await viewport.boundingBox();
+						const box = await link.boundingBox();
+						const [ before, after ] = ( await mask() ).stops;
+						const [ left, right ] =
+							start === 'left'
+								? [ before, after ]
+								: [ after, before ];
+
+						return (
+							box.x >= row.x + left - 1 &&
+							box.x + box.width <= row.x + row.width - right + 1
+						);
+					},
+					`the link of slide ${ index + 1 }`
+				)
+				.toBe( true );
+		}
+
+		// A click on what a fade covers does not miss it.
+		await dots.first().click();
+		await expect.poll( mask ).toEqual( { way: end, stops: [ 0, 96 ] } );
+		await fade.evaluate( ( root ) =>
+			root.addEventListener( 'click', ( event ) => {
+				event.preventDefault();
+				root.dataset.clicked = event.target.closest( 'a' )
+					? 'link'
+					: 'nothing';
+			} )
+		);
+		const covered = await slides.nth( 2 ).getByRole( 'link' ).boundingBox();
+		await page.mouse.move(
+			covered.x + ( arabic ? 8 : covered.width - 8 ),
+			covered.y + covered.height / 2
+		);
+		await page.mouse.down();
+		await page.waitForTimeout( 200 );
+		await page.mouse.up();
+		await expect( fade ).toHaveAttribute( 'data-clicked', 'link' );
+
+		// A phone fades at the end only.
+		await page.setViewportSize( PHONE );
+		await dots.nth( 2 ).click();
+		await expect.poll( mask ).toEqual( { way: end, stops: [ 0, 37.5 ] } );
+		await expect
+			.poll( async () => ( await placeOf( fade ) ).start )
+			.toBe( 0 );
+		await context.close();
+	} );
+}
+
+test( 'spec 149 FR-023a: what takes the focus comes out from under an arrow laid over the slides', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, { url: made.placed.link } );
+	await page.addStyleTag( {
+		content: '.cx149-fade-over { --corex-carousel-arrow-inset: -60px }',
+	} );
+	const { slides, prev, next } = partsOf( placed( page, 'fade-over' ) );
+	for ( let index = 1; index < 7; index++ ) {
+		const link = slides.nth( index ).getByRole( 'link' );
+		await link.focus();
+		await expect
+			.poll(
+				async () => {
+					const box = await link.boundingBox();
+					const [ first, last ] = [
+						await prev.boundingBox(),
+						await next.boundingBox(),
+					];
+
+					return (
+						box.x >= first.x + first.width - 1 &&
+						box.x + box.width <= last.x + 1
+					);
+				},
+				`the link of slide ${ index + 1 }`
+			)
+			.toBe( true );
+	}
+	await context.close();
+} );
+
+test( 'spec 149 FR-024: under reduced motion nothing advances, there is no Pause, and an arrow jumps', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.placed.link,
+		motion: 'reduce',
+	} );
+	const moving = placed( page, 'moving' );
+	const { pause, next, viewport } = partsOf( moving );
+	await expect( pause ).toBeHidden();
+	await expect(
+		partsOf( placed( page, 'moving-before' ) ).pause
+	).toBeHidden();
+	await page.waitForTimeout( 5000 );
+	expect( await inView( moving ) ).toEqual( [ 0, 1, 2 ] );
+	const [ before, after ] = await next.evaluate(
+		( arrow, row ) => {
+			const from = row.scrollLeft;
+			arrow.click();
+
+			return [ from, row.scrollLeft ];
+		},
+		await viewport.elementHandle()
+	);
+	expect( after ).toBeGreaterThan( before + 100 );
+	await context.close();
+} );
+
+test( 'spec 149 FR-029: one saved before that advances has a Pause button under its other controls, and Pause stays until Play', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, { url: made.placed.link } );
+	const before = placed( page, 'moving-before' );
+	const { pause, prev, next, viewport, dots } = partsOf( before );
+	await pause.scrollIntoViewIfNeeded();
+	const [ button, first, last, row ] = [
+		await pause.boundingBox(),
+		await prev.boundingBox(),
+		await next.boundingBox(),
+		await viewport.boundingBox(),
+	];
+	expect( button.height ).toBe( 48 );
+	expect( button.y ).toBeGreaterThanOrEqual( last.y + last.height );
+	// The others stand in the middle as they did, and it under them.
+	for ( const middle of [
+		( first.x + last.x + last.width ) / 2,
+		button.x + button.width / 2,
+	] ) {
+		expect(
+			Math.abs( middle - row.x - row.width / 2 )
+		).toBeLessThanOrEqual( 1 );
+	}
+	await pause.click();
+	await page.mouse.move( 0, 0 );
+	await page.waitForTimeout( 6000 );
+	expect( await currentDots( dots ) ).toEqual( [ 0 ] );
+	await context.close();
+} );
+
+for ( const viewport of [ DESKTOP, PHONE ] ) {
+	test( `spec 149 SC-003: no layout shift as the scripts run, at ${ viewport.width }px`, async ( {
+		browser,
+	} ) => {
+		const { context, page } = await visit( browser, {
+			url: 'about:blank',
+			viewport: { ...viewport, height: 6000 },
+		} );
+		await page.addInitScript( () => {
+			window.shifted = 0;
+			new window.PerformanceObserver( ( list ) =>
+				list.getEntries().forEach( ( { value } ) => {
+					window.shifted += value;
+				} )
+			).observe( { type: 'layout-shift', buffered: true } );
+		} );
+		await page.goto( made.placed.link );
+		await page.waitForTimeout( 1000 );
+		expect( await page.evaluate( () => window.shifted ) ).toBe( 0 );
+		await context.close();
+	} );
+}

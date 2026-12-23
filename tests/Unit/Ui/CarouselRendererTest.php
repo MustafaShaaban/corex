@@ -28,6 +28,7 @@ use Corex\Ui\Blocks\SlideRenderer;
 beforeEach(function () {
     Functions\when('__')->returnArg();
     Functions\when('esc_attr__')->returnArg();
+    Functions\when('esc_html__')->returnArg();
     Functions\when('wp_kses_post')->returnArg();
     Functions\when('esc_html')->alias(fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES));
     Functions\when('esc_attr')->alias(fn ($s) => htmlspecialchars((string) $s, ENT_QUOTES));
@@ -246,7 +247,8 @@ describe('FR-029: a carousel saved before its options', function () {
             ->and($this->lazySlides)->toBe($saved['lazySlides'])
             // As WordPress hands it over: each option at its default.
             ->and(($this->print)($saved, ['fitScreen' => false, 'sizeBy' => 'count', 'slideWidth' => '20rem', 'stackPhone' => 0,
-                'slideAlign' => 'start', 'openingSlide' => 1, 'arrows' => true, 'dots' => true, 'arrowsAt' => 'below', 'loop' => false]))->toBe($saved['markup']);
+                'slideAlign' => 'start', 'openingSlide' => 1, 'arrows' => true, 'dots' => true, 'arrowsAt' => 'below', 'loop' => false,
+                'seconds' => 5, 'fade' => 'none']))->toBe($saved['markup']);
     })->with(array_combine(array_column($saved, 'name'), array_map(static fn (array $case): array => [$case], $saved)));
 
     it('becomes a new one with any option set, and its slides stay as they were', function (array $option) use ($saved) {
@@ -263,6 +265,8 @@ describe('FR-029: a carousel saved before its options', function () {
         'no dots'                 => [['dots' => false]],
         'the arrows at the sides' => [['arrowsAt' => 'sides']],
         'loop'                    => [['loop' => true]],
+        'a fade'                  => [['fade' => 'end']],
+        'seconds of its own'      => [['autoplay' => true, 'seconds' => 6]],
     ]);
 });
 
@@ -305,7 +309,7 @@ function corexCarouselOf(CarouselRenderer $r, int $slides, array $attributes): s
 /** @return list<string> the classes of each control, in the order printed */
 function corexControls(string $html): array
 {
-    preg_match_all('/<(?:button|div)[^>]* class="corex-carousel__((?:arrow|dots)[^"]*)"/', $html, $found);
+    preg_match_all('/<(?:button|div)[^>]* class="(?:wp-element-button [^"]*)?corex-carousel__((?:arrow|dots|pause)[^"]*)"/', $html, $found);
 
     return array_map(static fn (string $class): string => (string) preg_replace('/^.*--/', '', $class), $found[1]);
 }
@@ -367,7 +371,18 @@ describe('FR-023, FR-025: the controls of a new carousel', function () {
         'no arrows'               => [['arrows' => false], ['dots']],
         'no dots'                 => [['dots' => false], ['prev', 'next']],
         'none'                    => [['arrows' => false, 'dots' => false], []],
+        // FR-024: what the eye meets is what the keyboard meets.
+        'advancing'               => [['autoplay' => true], ['dots', 'pause', 'prev', 'next']],
+        'advancing, at the sides' => [['autoplay' => true, 'arrowsAt' => 'sides'], ['dots', 'pause', 'prev', 'next']],
+        'advancing, no arrows'    => [['autoplay' => true, 'arrows' => false], ['dots', 'pause']],
+        'advancing, nothing else' => [['autoplay' => true, 'arrows' => false, 'dots' => false], ['pause']],
     ]);
+
+    it('149-D1: with the arrows at the sides, the dots and Pause are a line of their own under the slides', function () {
+        $html = corexCarouselOf($this->renderer, 3, ['fitScreen' => true, 'arrowsAt' => 'sides', 'autoplay' => true]);
+
+        expect($html)->toMatch('/<div class="corex-carousel__line"><div class="corex-carousel__dots".*<\/div><div class="corex-carousel__buttons"><button[^>]*corex-carousel__pause[^>]*>.*Pause<\/button><\/div><\/div><div class="corex-carousel__buttons"><button[^>]*prev/');
+    });
 
     it('an arrow is named, and its icon is not read out', function () {
         $html = corexCarouselOf($this->renderer, 3, ['fitScreen' => true]);
@@ -392,3 +407,33 @@ describe('FR-023, FR-025: the controls of a new carousel', function () {
         'loop'         => [['loop' => true], []],
     ]);
 });
+
+describe('FR-024, FR-025: a carousel that advances by itself', function () {
+    it('takes its seconds, 5 unless set and never under 4', function (mixed $seconds, string $printed) {
+        $html = corexCarouselOf($this->renderer, 3, ['fitScreen' => true, 'autoplay' => true, 'seconds' => $seconds]);
+
+        expect($html)->toContain(' data-corex-carousel-autoplay="' . $printed . '"');
+    })->with(['not set' => [null, '5'], 'seven' => [7, '7'], 'one' => [1, '4'], 'an hour' => [3600, '60'], 'no number' => ['soon', '5']]);
+
+    it('has its Pause button from the start, so the script moves nothing', function () {
+        $html = corexCarouselOf($this->renderer, 3, ['fitScreen' => true, 'autoplay' => true]);
+
+        expect($html)->toMatch('/<button type="button" class="wp-element-button is-style-corex-secondary corex-play-pause corex-carousel__pause" aria-label="Pause the slides"><svg class="corex-play-pause__icon"[^>]* aria-hidden="true".*<\/svg>Pause<\/button>/');
+    });
+
+    it('FR-029: one saved before its options prints no button, and its seconds are not said', function () {
+        $html = corexCarouselOf($this->renderer, 3, ['autoplay' => true]);
+
+        expect($html)->toContain(' data-corex-carousel-autoplay>')->not->toContain('corex-carousel__pause');
+    });
+
+    it('seconds left from a carousel that no longer advances change nothing', function () {
+        expect(corexCarouselOf($this->renderer, 3, ['autoplay' => false, 'seconds' => 9]))->not->toContain('--kit');
+    });
+});
+
+it('FR-026, FR-083: the row that fades has the class a theme may style', function (string $fade, bool $fades) {
+    $html = corexCarouselOf($this->renderer, 3, ['fitScreen' => true, 'fade' => $fade]);
+
+    expect(str_contains($html, 'class="corex-carousel__viewport corex-carousel__fade"'))->toBe($fades);
+})->with(['none' => ['none', false], 'the start' => ['start', true], 'the end' => ['end', true], 'both' => ['both', true], 'a word it does not know' => ['up', false]]);

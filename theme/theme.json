@@ -230,6 +230,7 @@
             "carousel": {
                 "gap": "var(--wp--preset--spacing--40)",
                 "peek": "2.5rem",
+                "fadeSize": "min(6rem, 10vw)",
                 "arrowSize": "2.75rem",
                 "arrowIconSize": "1.25rem",
                 "arrowColor": "var(--wp--preset--color--ink)",
@@ -248,6 +249,14 @@
                 "dotRadius": "var(--wp--custom--radius--full)",
                 "controlsGap": "var(--wp--preset--spacing--30)",
                 "controlsOffset": "var(--wp--preset--spacing--40)",
+                "pauseSize": "3rem",
+                "pauseColor": "var(--wp--preset--color--ink)",
+                "pauseBackground": "var(--wp--preset--color--surface-raised)",
+                "pauseRadius": "var(--wp--custom--radius--md)",
+                "pauseInsetBlock": "0",
+                "pauseInsetInline": "var(--wp--preset--spacing--20)",
+                "slideDuration": "320ms",
+                "slideEasing": "cubic-bezier(0.2, 0, 0, 1)",
                 "tabletWidth": "782px",
                 "desktopWidth": "1200px"
             },

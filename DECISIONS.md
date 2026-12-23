@@ -25578,3 +25578,33 @@ first takes room and the row of tabs keeps its own; with scripts off every panel
 *Not chosen.* New markup from PHP: it breaks FR-047, and a panel hidden in the markup stays hidden where the script fails. Hiding by an inline script: a
 content policy that refuses it would leave the jump for every tab, not only for those the address names. Size containment, to measure the row: it can lose
 the tabs. An animation on each part: some of its rules stayed after the wait, and a resize started it again.
+
+## #839 -- Spec 149 slice 3: a carousel's sizes, controls, timing and fade
+
+**Date:** 2026-12-23. **Spec:** 149, slice 3 (FR-020 to FR-029a, FR-080 to FR-087), on #724, #752 and #767. Part of gap G-010.
+Decided in the session, under the owner's delegation of routine choices. The look is 149-D1, as approved.
+
+- **A carousel is new once any size or option is set,** and has the class `corex-carousel--kit`; every new look hangs on it. One saved before prints
+  the same bytes. The seconds count only while it advances.
+- **Sizes.** Turning "Fit the screen" off saves the tablet's and the phone's number it had. A phone number set by hand shows whole slides, with no part of the
+  next. "Stack the first slides" leaves the others out on a phone. The gap is a token, not a setting. A slide's width takes px, rem, em, vw or
+  a spacing size, else 20rem. A window of 768px is a phone, under the tag's 782px.
+- **An opening slide near the end** is the current one, with the last dot marked. The script puts right what Chromium gets wrong in a page read from right to
+  left, so with scripts off there the row opens at its first slide.
+- **Controls.** A dot is as tall as an arrow. Loop is not offered with no arrows. The dark and the brass band give the controls their own palette, since a theme's
+  token holds the page's colour. The brass band's current dot takes the ring's colour, and the quiet band's dots `ink-soft`. The arrows at the sides stand
+  by the middle of a whole loop or gallery. On a phone a centred slide shows 8px of its neighbours.
+- **The scrollbar is left out where scripts run,** by `@media (scripting)`, so nothing moves as the script comes. A carousel with no arrows, no dots and no fade at the end
+  keeps the thin one: nothing else there says there is more.
+- **The page prints the Pause button of a new carousel,** and the script puts the kit's own in its place, so nothing moves. A saved one gets it from the script, on a
+  line of its own, for which the sheet keeps the room.
+- **A saved carousel's arrows and dots do not stop it for good,** as they did not: #724 lets only Pause reach it.
+- **The row moves by the theme's time and curve, a step for each frame,** in place of the browser's smooth scroll, which takes neither. The easing is read by the
+  browser itself (`KeyframeEffect`), as count-up does. It does not snap on the way, and a finger, a key or the wheel ends it at its place.
+- **The start fade moves the current slide in,** but not one as wide as the row, whose end would be cut off for good. A slide too wide to stand clear of a fade is not
+  faded while it holds the focus.
+- **A mouse press never moves the row** to clear a fade, or the click would land on nothing. Only the keyboard's focus does.
+
+*Not chosen.* Scrolling at once and animating the track back to where it was: until it ends the slides are not where the row says, so the slides in view, the
+place of a press and the snapping would each need a correction. A class from the script to hide the scrollbar: the row would change its height as
+the script runs. A `scroll-margin` on each slide for the start fade: Chromium does not use it as the page opens.

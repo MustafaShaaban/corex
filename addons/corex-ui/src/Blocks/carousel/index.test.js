@@ -593,7 +593,7 @@ describe( 'FR-036: its options stay as they were', () => {
 		).toEqual(
 			expect.arrayContaining( [
 				'Slides per view',
-				'Autoplay (pauses on hover/focus)',
+				'Advance by itself',
 				'Accessible label',
 			] )
 		);
@@ -602,13 +602,11 @@ describe( 'FR-036: its options stay as they were', () => {
 			min: 1,
 			max: 6,
 		} );
-		expect(
-			mockControls[ 'Autoplay (pauses on hover/focus)' ].checked
-		).toBe( true );
+		expect( mockControls[ 'Advance by itself' ].checked ).toBe( true );
 		expect( mockControls[ 'Accessible label' ].value ).toBe( 'News' );
 
 		mockControls[ 'Slides per view' ].onChange( 4 );
-		mockControls[ 'Autoplay (pauses on hover/focus)' ].onChange( false );
+		mockControls[ 'Advance by itself' ].onChange( false );
 		mockControls[ 'Accessible label' ].onChange( 'Partners' );
 		expect( setAttributes.mock.calls.flat() ).toEqual( [
 			{ perView: 4 },
@@ -773,6 +771,7 @@ describe( 'spec 149, FR-022 to FR-025: the position and the controls in the side
 	const arrowsAt = 'Where the arrows stand';
 	const dots = 'Show the dots';
 	const loop = 'Loop';
+	const fade = 'Fade the edges';
 
 	test( 'each has the default a saved carousel has', () => {
 		draw( {} );
@@ -783,6 +782,7 @@ describe( 'spec 149, FR-022 to FR-025: the position and the controls in the side
 		expect( mockControls[ arrowsAt ].value ).toBe( 'below' );
 		expect( mockControls[ dots ].checked ).toBe( true );
 		expect( mockControls[ loop ].checked ).toBe( false );
+		expect( mockControls[ fade ].value ).toBe( 'none' );
 		expect(
 			[
 				'slideAlign',
@@ -791,8 +791,10 @@ describe( 'spec 149, FR-022 to FR-025: the position and the controls in the side
 				'arrowsAt',
 				'dots',
 				'loop',
+				'fade',
+				'seconds',
 			].map( ( key ) => metadata.attributes[ key ].default )
-		).toEqual( [ 'start', 1, true, 'below', true, false ] );
+		).toEqual( [ 'start', 1, true, 'below', true, false, 'none', 5 ] );
 	} );
 
 	test( 'each sets its own', () => {
@@ -814,6 +816,30 @@ describe( 'spec 149, FR-022 to FR-025: the position and the controls in the side
 		expect( lastSet() ).toEqual( { dots: false } );
 		mockControls[ loop ].onChange( true );
 		expect( lastSet() ).toEqual( { loop: true } );
+		mockControls[ fade ].onChange( 'both' );
+		expect( lastSet() ).toEqual( { fade: 'both' } );
+	} );
+
+	test( 'FR-024, FR-025: the seconds are asked once it advances, 5 to start with and never under 4', () => {
+		const seconds = 'Seconds for each slide';
+
+		expect( controlsFor( {} ) ).not.toContain( seconds );
+		expect( controlsFor( { autoplay: true } ) ).toContain( seconds );
+		expect( mockControls[ seconds ] ).toMatchObject( {
+			value: 5,
+			min: 4,
+			max: 60,
+		} );
+		[
+			[ 7, 7 ],
+			[ 1, 4 ],
+			[ 90, 60 ],
+			// An emptied field.
+			[ undefined, 5 ],
+		].forEach( ( [ typed, kept ] ) => {
+			mockControls[ seconds ].onChange( typed );
+			expect( lastSet() ).toEqual( { seconds: kept } );
+		} );
 	} );
 
 	test( 'with no arrows there is nowhere for them to stand, and nothing to go round', () => {
@@ -850,6 +876,25 @@ describe( 'spec 149, FR-023, FR-025: the controls of a new carousel in the canva
 		expect( controls() ).toEqual( [ 'prev', 'dots', 'next' ] );
 		expect( all( '.corex-carousel__arrow-icon' ) ).toHaveLength( 0 );
 		expect( disabled() ).toEqual( [ null, null ] );
+	} );
+
+	test( 'at the sides, the dots are a line of their own under the slides', () => {
+		draw( { fitScreen: true, arrowsAt: 'sides' } );
+		expect(
+			all( '.corex-carousel__line > .corex-carousel__dots' )
+		).toHaveLength( 1 );
+		expect( controls() ).toEqual( [ 'dots', 'prev', 'next' ] );
+	} );
+
+	test( 'FR-029a: one that advances stands still here, with no Pause button to press', () => {
+		jest.useFakeTimers();
+		draw( { fitScreen: true, autoplay: true, seconds: 4 } );
+		jest.advanceTimersByTime( 60000 );
+		jest.useRealTimers();
+
+		expect( controls() ).toEqual( [ 'dots', 'prev', 'next' ] );
+		expect( disabled() ).toEqual( [ 'true', null ] );
+		expect( mockActions.selectBlock ).not.toHaveBeenCalled();
 	} );
 
 	test( 'an arrow at an end says there is no more', () => {

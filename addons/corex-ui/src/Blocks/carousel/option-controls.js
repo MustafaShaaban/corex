@@ -1,15 +1,55 @@
 /**
- * Where the carousel's current slide and its arrows stand, and which controls it has, in the side panel (spec 149,
- * FR-022 to FR-025). A control is shown only while it changes something.
+ * Whether the carousel advances by itself, where its current slide and its arrows stand, which controls it has and where it
+ * fades, in the side panel (spec 149, FR-022 to FR-026). A control is shown only while it changes something.
  */
 import {
 	PanelBody,
+	RangeControl,
 	SelectControl,
 	TextControl,
 	ToggleControl,
 } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
-import { optionsOf } from './sizes';
+import { MAX_SECONDS, MIN_SECONDS, optionsOf, secondsOf } from './sizes';
+
+/**
+ * @param {Object}                    props
+ * @param {Object}                    props.attributes    The carousel's.
+ * @param {(changes: Object) => void} props.setAttributes Sets them.
+ */
+export function AdvanceControls( { attributes, setAttributes } ) {
+	return (
+		<>
+			<ToggleControl
+				__nextHasNoMarginBottom
+				label={ __( 'Advance by itself', 'corex' ) }
+				help={ __(
+					'Goes to the next slide after a few seconds, with a Pause button. It never moves for a visitor who asked for less motion, or here in the editor.',
+					'corex'
+				) }
+				checked={ attributes.autoplay === true }
+				onChange={ ( value ) => setAttributes( { autoplay: value } ) }
+			/>
+			{ attributes.autoplay === true && (
+				<RangeControl
+					__nextHasNoMarginBottom
+					__next40pxDefaultSize
+					label={ __( 'Seconds for each slide', 'corex' ) }
+					help={ __(
+						'Give a visitor time to read the longest slide.',
+						'corex'
+					) }
+					value={ optionsOf( attributes ).seconds }
+					min={ MIN_SECONDS }
+					max={ MAX_SECONDS }
+					onChange={ ( value ) =>
+						setAttributes( { seconds: secondsOf( value ) } )
+					}
+				/>
+			) }
+		</>
+	);
+}
 
 /**
  * @param {Object}                    props
@@ -103,6 +143,23 @@ export function OptionsPanel( { attributes, setAttributes } ) {
 				label={ __( 'Show the dots', 'corex' ) }
 				checked={ hasDots }
 				onChange={ ( value ) => setAttributes( { dots: value } ) }
+			/>
+			<SelectControl
+				__nextHasNoMarginBottom
+				__next40pxDefaultSize
+				label={ __( 'Fade the edges', 'corex' ) }
+				help={ __(
+					'Only on a side where more slides are hidden, and on a phone at the end only. You see it on the page, not here.',
+					'corex'
+				) }
+				value={ attributes.fade ?? 'none' }
+				options={ [
+					{ value: 'none', label: __( 'No fade', 'corex' ) },
+					{ value: 'start', label: __( 'At the start', 'corex' ) },
+					{ value: 'end', label: __( 'At the end', 'corex' ) },
+					{ value: 'both', label: __( 'At both ends', 'corex' ) },
+				] }
+				onChange={ ( value ) => setAttributes( { fade: value } ) }
 			/>
 		</PanelBody>
 	);

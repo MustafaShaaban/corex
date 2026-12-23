@@ -11,11 +11,20 @@ namespace Corex\Ui\Blocks;
 defined('ABSPATH') || exit;
 
 /**
- * Where a carousel's current slide stands, which slide it opens on, and which controls it has (spec 149, FR-022 to
- * FR-023, FR-025), as its settings say. `carousel/sizes.js` holds the editor's copy of what they make of the root.
+ * Where a carousel's current slide stands, which slide it opens on, which controls it has, how it advances and where it
+ * fades (spec 149, FR-022 to FR-026), as its settings say. `carousel/sizes.js` holds the editor's copy of what they make of the root.
  */
 final class CarouselOptions
 {
+    /** The seconds each slide stays, when none are set: the default in `block.json` (FR-025). */
+    private const DEFAULT_SECONDS = 5;
+
+    /** The fewest (FR-024); the editor's field has the same floor and top. */
+    private const MIN_SECONDS = 4;
+
+    /** The most. A browser's timer runs at once when asked to wait longer than it can count. */
+    private const MAX_SECONDS = 60;
+
     /**
      * Whether any of them is not as a carousel saved before them has it.
      *
@@ -28,7 +37,9 @@ final class CarouselOptions
             || ! $this->hasArrows($attributes)
             || ! $this->hasDots($attributes)
             || $this->hasSideArrows($attributes)
-            || $this->loops($attributes);
+            || $this->loops($attributes)
+            || $this->fades($attributes)
+            || ! in_array($this->seconds($attributes), [null, self::DEFAULT_SECONDS], true);
     }
 
     /**
@@ -42,6 +53,12 @@ final class CarouselOptions
         return array_keys(array_filter([
             'corex-carousel--center' => $this->isCentred($attributes),
             'corex-carousel--sides' => $this->hasSideArrows($attributes),
+            'corex-carousel--fade-start' => $this->fadesAt('start', $attributes),
+            'corex-carousel--fade-end' => $this->fadesAt('end', $attributes),
+            // Nothing else says there are more slides, so its scrollbar shows.
+            'corex-carousel--bar' => ! $this->hasArrows($attributes)
+                && ! $this->hasDots($attributes)
+                && ! $this->fadesAt('end', $attributes),
         ]));
     }
 
@@ -98,15 +115,48 @@ final class CarouselOptions
         return ($attributes['loop'] ?? false) === true;
     }
 
+    /**
+     * The seconds each slide stays, or nothing for a carousel that does not advance by itself (FR-024).
+     *
+     * @param array<string,mixed> $attributes
+     */
+    public function seconds(array $attributes): ?int
+    {
+        if (($attributes['autoplay'] ?? false) !== true) {
+            return null;
+        }
+        $seconds = $attributes['seconds'] ?? null;
+
+        return is_numeric($seconds)
+            ? (int) max(self::MIN_SECONDS, min(self::MAX_SECONDS, (float) $seconds))
+            : self::DEFAULT_SECONDS;
+    }
+
+    /**
+     * Whether the row fades at either end (FR-026).
+     *
+     * @param array<string,mixed> $attributes
+     */
+    public function fades(array $attributes): bool
+    {
+        return $this->fadesAt('start', $attributes) || $this->fadesAt('end', $attributes);
+    }
+
+    /** @param array<string,mixed> $attributes */
+    public function hasSideArrows(array $attributes): bool
+    {
+        return ($attributes['arrowsAt'] ?? null) === 'sides' && $this->hasArrows($attributes);
+    }
+
+    /** @param array<string,mixed> $attributes */
+    private function fadesAt(string $end, array $attributes): bool
+    {
+        return in_array($attributes['fade'] ?? null, [$end, 'both'], true);
+    }
+
     /** @param array<string,mixed> $attributes */
     private function isCentred(array $attributes): bool
     {
         return ($attributes['slideAlign'] ?? null) === 'center';
-    }
-
-    /** @param array<string,mixed> $attributes */
-    private function hasSideArrows(array $attributes): bool
-    {
-        return ($attributes['arrowsAt'] ?? null) === 'sides' && $this->hasArrows($attributes);
     }
 }
