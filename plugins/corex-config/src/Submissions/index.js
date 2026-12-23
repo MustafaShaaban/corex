@@ -30,18 +30,22 @@ import {
 import {
 	VIEW_INBOX,
 	VIEW_TRASH,
+	anonymizeConfirmation,
 	bulkActionsFor,
 	deleteConfirmation,
 	inboxSubmissionFromUrl,
 	listStatus,
 	ownerOf,
 	pageInReach,
+	foundWords,
+	shownOf,
 	trashConfirmation,
 	trashKeeps,
 	trashNotice,
 } from './inbox.js';
 import { receivedRange } from './received.js';
 import { useInbox } from './useInbox.js';
+import { useNeighbours } from './useNeighbours.js';
 
 const config = window.corexSubmissions || { restUrl: '', nonce: '', flows: [] };
 // Empty when the forms add-on is absent (Principle IX) — the form filter simply does not render.
@@ -85,6 +89,8 @@ export function InboxApp() {
 	// cancel. Not the record itself: opening a submission marks it read, which changes it, and a
 	// copy taken at the click was refused as stale when the confirmation came.
 	const [ trashing, setTrashing ] = useState( false );
+	// Whether somebody asked to anonymize the open submission, until they confirm or cancel.
+	const [ anonymizing, setAnonymizing ] = useState( false );
 	const view = filters.view;
 	// The ids somebody asked to delete for good, until they confirm or cancel.
 	const [ deleting, setDeleting ] = useState( null );
@@ -119,6 +125,12 @@ export function InboxApp() {
 			[ key ]: value,
 			page: key === 'page' ? value : 1,
 		} ) );
+	const place = useNeighbours(
+		inbox.state,
+		( page ) => updateFilter( 'page', page ),
+		openDetail
+	);
+	useFocusBackOnRow( inbox.state.drawer );
 
 	return (
 		<div className="corex-inbox" data-status={ inbox.state.status }>
@@ -154,6 +166,7 @@ export function InboxApp() {
 						onRetry={ () => inbox.load() }
 					/>
 				) }
+			<FoundSaid state={ inbox.state } filters={ filters } />
 			<Views view={ view } setView={ setView } />
 			<InboxFilters
 				filters={ filters }
@@ -240,7 +253,9 @@ export function InboxApp() {
 					id={ DETAIL_ID }
 					drawer={ inbox.state.drawer }
 					inbox={ inbox }
+					place={ place }
 					onTrash={ () => setTrashing( true ) }
+					onAnonymize={ () => setAnonymizing( true ) }
 					mayDelete={ inbox.state.mayDelete }
 					onDelete={ () =>
 						setDeleting( [ inbox.state.drawer.record.id ] )
@@ -275,9 +290,26 @@ export function InboxApp() {
 					} }
 				/>
 			) }
+			{ anonymizing && inbox.state.drawer.record && (
+				<ConfirmForGood
+					words={ anonymizeConfirmation() }
+					loadExports={ inbox.loadExports }
+					close={ () => setAnonymizing( false ) }
+					apply={ async () => {
+						const done = await inbox.anonymize(
+							inbox.state.drawer.record
+						);
+						setAnonymizing( false );
+						if ( done ) {
+							// The button that asked is gone with what it removed.
+							window.requestAnimationFrame( focusOnPane );
+						}
+					} }
+				/>
+			) }
 			{ deleting && (
-				<ConfirmDelete
-					count={ deleting.length }
+				<ConfirmForGood
+					words={ deleteConfirmation( deleting.length ) }
 					loadExports={ inbox.loadExports }
 					close={ () => setDeleting( null ) }
 					apply={ async () => {
@@ -299,6 +331,38 @@ export function InboxApp() {
 			) }
 		</div>
 	);
+}
+
+/** Puts focus in the open panel, on the one control it always has. */
+function focusOnPane() {
+	document
+		.getElementById( DETAIL_ID )
+		?.querySelector( '.corex-dialog__close' )
+		?.focus();
+}
+
+/**
+ * Puts focus on the row of the submission that was open when the panel closes (spec 133, FR-030).
+ * The browser puts it on the row the panel was opened from, which is another one after "Next".
+ *
+ * @param {Object} drawer The panel's state.
+ */
+function useFocusBackOnRow( drawer ) {
+	const last = useRef( 0 );
+	useEffect( () => {
+		if ( drawer.open ) {
+			last.current = drawer.id;
+			return;
+		}
+		if ( last.current ) {
+			document
+				.querySelector(
+					`.corex-inbox [data-submission="${ last.current }"]`
+				)
+				?.focus();
+			last.current = 0;
+		}
+	}, [ drawer.open, drawer.id ] );
 }
 
 /**
@@ -341,6 +405,49 @@ function useArrivalSaid() {
 		outcome.replaceChildren();
 		window.requestAnimationFrame( () => outcome.append( ...words ) );
 	}, [] );
+}
+
+/**
+ * Says how many submissions a changed filter or another page found (spec 133, FR-030): once,
+ * when the answer is there, and never for the list somebody arrived at.
+ *
+ * @param {Object} props
+ * @param {Object} props.state   The inbox's state.
+ * @param {Object} props.filters The filters in force.
+ * @return {import('react').ReactElement} The live region, empty until there is something to say.
+ */
+function FoundSaid( { state, filters } ) {
+	const arrived = useRef( filters );
+	const waiting = useRef( false );
+	const [ said, setSaid ] = useState( '' );
+
+	useEffect( () => {
+		if ( arrived.current === filters ) {
+			return;
+		}
+		arrived.current = null;
+		waiting.current = true;
+		// Emptied while it waits, so the same number found twice is read out twice.
+		setSaid( '' );
+	}, [ filters ] );
+
+	// Every answer brings a list of its own, so a new list is the answer.
+	const { items } = state;
+	const words = foundWords( state, filters );
+	useEffect( () => {
+		if ( waiting.current ) {
+			waiting.current = false;
+			setSaid( words );
+		}
+		// The words are of this answer: they change with it, and with nothing else said here.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [ items ] );
+
+	return (
+		<p className="screen-reader-text" role="status" data-corex-found>
+			{ said }
+		</p>
+	);
 }
 
 /**
@@ -544,8 +651,7 @@ function BulkToolbar( props ) {
 }
 
 function Pagination( { state, filters, update } ) {
-	const first = ( filters.page - 1 ) * filters.perPage + 1;
-	const last = Math.min( state.total, first + filters.perPage - 1 );
+	const { first, last } = shownOf( state, filters );
 
 	return (
 		<nav
@@ -556,7 +662,7 @@ function Pagination( { state, filters, update } ) {
 				{ sprintf(
 					/* translators: 1: the first submission shown. 2: the last. 3: how many there are. */
 					__( '%1$d to %2$d of %3$d', 'corex' ),
-					Math.min( first, last ),
+					first,
 					last,
 					state.total
 				) }
@@ -618,18 +724,17 @@ function ConfirmTrash( { close, apply } ) {
 }
 
 /**
- * Asked before submissions are deleted for good (spec 105, FR-012 and FR-014): what goes with
- * them, that it cannot be undone, and a box to tick before the action can be taken.
+ * Asked before submissions are deleted for good (spec 105, FR-012 and FR-014) or one is anonymized
+ * (spec 133, FR-030): what goes, what stays, that it cannot be undone, and a box to tick before the action can be taken.
  *
  * @param {Object}   props
- * @param {number}   props.count       How many submissions.
+ * @param {Object}   props.words       What the dialog says: `deleteConfirmation()` or `anonymizeConfirmation()`.
  * @param {Function} props.loadExports Asks for the export files that are kept.
- * @param {Function} props.close       Leaves without deleting.
- * @param {Function} props.apply       Deletes.
+ * @param {Function} props.close       Leaves without doing it.
+ * @param {Function} props.apply       Does it.
  * @return {import('react').ReactElement} The dialog.
  */
-function ConfirmDelete( { count, loadExports, close, apply } ) {
-	const words = deleteConfirmation( count );
+function ConfirmForGood( { words, loadExports, close, apply } ) {
 	const acknowledgeId = useId();
 	const [ acknowledged, setAcknowledged ] = useState( false );
 	const [ pending, during ] = usePending();
@@ -685,6 +790,16 @@ function ConfirmDelete( { count, loadExports, close, apply } ) {
 						) ) }
 					</ul>
 				</div>
+				{ words.keeps && (
+					<div>
+						<p>{ __( 'What stays:', 'corex' ) }</p>
+						<ul>
+							{ words.keeps.map( ( line ) => (
+								<li key={ line }>{ line }</li>
+							) ) }
+						</ul>
+					</div>
+				) }
 				{ keptExports && (
 					<p className="corex-inbox__deletion-note">
 						{ words.exports }

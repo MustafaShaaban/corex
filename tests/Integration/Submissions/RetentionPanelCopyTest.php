@@ -183,3 +183,9 @@ it('FR-024c: says nothing of files when none was left', function (string $left) 
     expect($notice)->toContain('corex-state--success')
         ->and($notice)->not->toContain('could not be removed');
 })->with(['none' => '0', 'not a number' => 'some']);
+
+it('spec 133 FR-036: leaves the list out of any live region, so a filter announces the number found and not every row', function () {
+    preg_match('/<div id="corex-submissions-app"[^>]*>/', inboxPagePrinted(), $mount);
+
+    expect($mount[0] ?? '')->toBe('<div id="corex-submissions-app">');
+});

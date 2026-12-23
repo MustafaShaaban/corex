@@ -74,13 +74,18 @@ describe( 'the filters kept in the address (US3)', () => {
 } );
 
 describe( 'how many filters are in use (US3)', () => {
-	it( 'counts what the phone hides, so not the search nor the checkboxes', () => {
+	it( 'counts everything the panel holds on a phone, so not the search', () => {
 		expect( filtersInUse( inForce( { search: 'salma' } ) ) ).toBe( 0 );
 		expect(
 			filtersInUse(
-				inForce( { status: 'new', flow: '4', unread: true } )
+				inForce( {
+					status: 'new',
+					flow: '4',
+					unread: true,
+					includeTest: true,
+				} )
 			)
-		).toBe( 2 );
+		).toBe( 4 );
 	} );
 
 	it( 'takes an empty list for the filters’ doing only when one can hide a row', () => {

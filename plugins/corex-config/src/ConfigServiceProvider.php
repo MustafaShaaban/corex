@@ -941,6 +941,12 @@ final class ConfigServiceProvider extends ServiceProvider
                 $c->make(\Corex\Config\Submissions\SubmissionTrashRetention::class),
                 $c->make(\Corex\Config\Submissions\SubmissionReplyView::class),
                 $c->make(\Corex\Config\Submissions\SubmissionFileAnswers::class),
+                // Handed the container: corex-forms is optional, and is looked for when asked.
+                new \Corex\Config\Submissions\WpSubmissionDetailContext(
+                    $c,
+                    $c->make(\Corex\Config\Submissions\SubmissionOwnerDirectory::class),
+                    $c->make(\Corex\Config\Retention\SubmissionRetention::class),
+                ),
             ),
         );
         // A file uploaded with a submission, wherever a submission is read: the pane, an export,

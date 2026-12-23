@@ -16,11 +16,11 @@ use Corex\Config\Submissions\SubmissionFigures;
 use Corex\Config\Submissions\SubmissionOwnerReader;
 use Corex\Config\Submissions\SubmissionInboxQuery;
 use Corex\Config\Submissions\SubmissionWorkflowStore;
+use Corex\Config\Submissions\SubmissionsNotRead;
 use Corex\Config\Submissions\UnreadSubmissions;
 use Corex\Config\Retention\AnonymizedMeta;
 use Corex\Config\Retention\SubmissionRetentionStore;
 use DomainException;
-use RuntimeException;
 use WP_Query;
 
 /**
@@ -412,7 +412,7 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
 
         $rows = $wpdb->get_results($sql, ARRAY_A);
         if (! is_array($rows) || $wpdb->last_error !== '') {
-            throw new RuntimeException('CoreX could not count the submissions.');
+            throw new SubmissionsNotRead('CoreX could not count the submissions.');
         }
 
         return $rows;
@@ -549,11 +549,16 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
      * a submission with every one of its fields. Two or three such joins multiply: with 500
      * submissions the open ones were not counted in twelve seconds. These are looked up by key.
      *
+     * A query the database refused is no answer: WP_Query would hand it on as "none found".
+     *
      * @param array<string,mixed> $args
      * @param list<string>        $conditions prepared SQL conditions on the posts table
      */
     private function found(array $args, array $conditions): WP_Query
     {
+        // Kept by WordPress for every failed query. `$wpdb->last_error` holds the last query's
+        // alone, and WP_Query runs several.
+        $failures = count($GLOBALS['EZSQL_ERROR'] ?? []);
         $query = new WP_Query();
         $where = static fn (string $sql, WP_Query $running): string => $running === $query && $conditions !== []
             ? $sql . ' AND ' . implode(' AND ', $conditions)
@@ -564,6 +569,9 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
             $query->query($args);
         } finally {
             remove_filter('posts_where', $where);
+        }
+        if (count($GLOBALS['EZSQL_ERROR'] ?? []) > $failures) {
+            throw new SubmissionsNotRead('CoreX could not read the submissions.');
         }
 
         return $query;
@@ -1068,7 +1076,8 @@ final class WpSubmissionsReader implements SubmissionsReader, SubmissionWorkflow
             'submission_id' => $submissionId,
             'stage' => 'retention',
             'outcome' => 'success',
-            'summary' => ['state' => $state],
+            // Who did it, when a person did: a scheduled run has nobody signed in.
+            'summary' => ['state' => $state] + array_filter(['actor_id' => get_current_user_id()]),
             'created_at' => gmdate(DATE_ATOM),
         ];
         // As in {@see \Corex\Config\Submissions\SubmissionTimelineRepository::append()}.

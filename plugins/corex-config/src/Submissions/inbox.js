@@ -79,6 +79,10 @@ export function inboxReducer( state, action ) {
 		case 'detailLoading':
 			return {
 				...state,
+				// Why something failed on the one before is not about this one.
+				...( state.hasPage && state.status === 'error'
+					? { status: 'ready', error: '' }
+					: {} ),
 				drawer: {
 					open: true,
 					id: action.id,
@@ -87,7 +91,15 @@ export function inboxReducer( state, action ) {
 					error: '',
 				},
 			};
+		// Two submissions can be on their way when somebody moves on quickly: only the one asked
+		// for last is shown, and none once the panel is closed.
 		case 'detailLoaded':
+			if (
+				! state.drawer.open ||
+				Number( action.record.id ) !== Number( state.drawer.id )
+			) {
+				return state;
+			}
 			return {
 				...state,
 				drawer: {
@@ -98,6 +110,9 @@ export function inboxReducer( state, action ) {
 				},
 			};
 		case 'detailFailed':
+			if ( Number( action.id ) !== Number( state.drawer.id ) ) {
+				return state;
+			}
 			return {
 				...state,
 				drawer: {
@@ -142,6 +157,49 @@ export function listStatus( state ) {
 	}
 
 	return state.status === 'loading' && state.asked ? 'refreshing' : 'ready';
+}
+
+/**
+ * Which of the submissions found a page shows: its first and its last, counted from one.
+ *
+ * @param {{total:number}}                state   How many there are.
+ * @param {{page:number, perPage:number}} filters The page shown.
+ * @return {{first:number,last:number}} The two places.
+ */
+export function shownOf( { total }, { page, perPage } ) {
+	const first = ( page - 1 ) * perPage + 1;
+	const last = Math.min( total, first + perPage - 1 );
+
+	return { first: Math.min( first, last ), last };
+}
+
+/**
+ * What a changed filter or another page found, for somebody who cannot see the list change.
+ *
+ * @param {{total:number}}                state   How many there are.
+ * @param {{page:number, perPage:number}} filters The page shown.
+ * @return {string} One sentence.
+ */
+export function foundWords( state, filters ) {
+	const { total } = state;
+	if ( total === 0 ) {
+		return __( 'No submissions found.', 'corex' );
+	}
+	const { first, last } = shownOf( state, filters );
+	const found = sprintf(
+		/* translators: %d: how many submissions were found. */
+		_n( '%d submission found.', '%d submissions found.', total, 'corex' ),
+		total
+	);
+
+	return total === 1
+		? found
+		: `${ found } ${ sprintf(
+				/* translators: 1: the place of the first submission shown. 2: of the last. */
+				__( 'Showing %1$d to %2$d.', 'corex' ),
+				first,
+				last
+			) }`;
 }
 
 /**
@@ -408,6 +466,46 @@ export function trashNotice( action, count ) {
 				),
 				count
 			);
+}
+
+/**
+ * What a person is told before a submission is anonymized: what goes, what stays, that it cannot
+ * be undone, and where a copy may still be (spec 133, FR-030).
+ *
+ * @return {{title:string,body:string,removes:string[],keeps:string[],exports:string,acknowledge:string,confirm:string}} The dialog's words.
+ */
+export function anonymizeConfirmation() {
+	return {
+		title: __( 'Anonymize this submission', 'corex' ),
+		body: __(
+			'Who sent it and what they said are removed for good. This cannot be undone.',
+			'corex'
+		),
+		removes: [
+			__( 'The sender’s name and address', 'corex' ),
+			__(
+				'The answers, with any hidden fields, campaign data, consent record and spam check',
+				'corex'
+			),
+			__( 'Files that were uploaded with it', 'corex' ),
+			__( 'Team notes, replies and drafts', 'corex' ),
+			__(
+				'The records and captured copies of emails sent about it',
+				'corex'
+			),
+		],
+		keeps: [
+			__( 'The form it came from and when it was sent', 'corex' ),
+			__( 'Its status and its owner', 'corex' ),
+			__( 'What was done with it, when and by whom', 'corex' ),
+		],
+		exports: __(
+			'Export files made earlier may still hold what is removed here. Each is kept 30 days from the day it was made, and can be deleted sooner under Export, Recent exports.',
+			'corex'
+		),
+		acknowledge: __( 'I understand this cannot be undone', 'corex' ),
+		confirm: __( 'Anonymize', 'corex' ),
+	};
 }
 
 /**

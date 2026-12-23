@@ -258,6 +258,28 @@ describe( 'the counts under the title (US3)', () => {
 	} );
 } );
 
+describe( 'what a changed list says to a screen reader (FR-030)', () => {
+	const said = () =>
+		container.querySelector( '[role="status"][data-corex-found]' )
+			.textContent;
+
+	it( 'is nothing on arrival, then how many another page or filter found, once each', async () => {
+		await answer( theList, ok( page( row( 41, 'Salma' ) ) ) );
+		expect( said() ).toBe( '' );
+
+		press( 'Next' );
+		expect( said() ).toBe( '' );
+		await answer( theList, ok( page( row( 42, 'Omar' ) ) ) );
+		expect( said() ).toBe( '60 submissions found. Showing 26 to 50.' );
+
+		// Emptied while it waits: the same words again are then a change, and read out.
+		press( 'Previous' );
+		expect( said() ).toBe( '' );
+		await answer( theList, ok( nothing() ) );
+		expect( said() ).toBe( 'No submissions found.' );
+	} );
+} );
+
 describe( 'the filters (US3, US-INB-01)', () => {
 	const searchBox = () => container.querySelector( 'input[type="search"]' );
 	const wait = ( ms ) =>
@@ -323,17 +345,20 @@ describe( 'the filters (US3, US-INB-01)', () => {
 		window.history.replaceState(
 			null,
 			'',
-			'/?status=new&owner=none&unread=1'
+			'/?status=new&owner=none&unread=1&include_test=1'
 		);
 		start();
-		const toggle = button( 'Filters, 2' );
+		const toggle = button( 'Filters, 4' );
 
 		expect( toggle.getAttribute( 'aria-expanded' ) ).toBe( 'false' );
 		act( () => toggle.click() );
 		expect( toggle.getAttribute( 'aria-expanded' ) ).toBe( 'true' );
-		expect(
-			document.getElementById( toggle.getAttribute( 'aria-controls' ) )
-		).not.toBeNull();
+		toggle
+			.getAttribute( 'aria-controls' )
+			.split( ' ' )
+			.forEach( ( id ) =>
+				expect( document.getElementById( id ) ).not.toBeNull()
+			);
 	} );
 } );
 
@@ -672,5 +697,202 @@ describe( 'the export dialog', () => {
 		await answer( thePastExports, ok( { exports: [] } ) );
 
 		expect( dialog().querySelector( '.corex-export__recent' ) ).toBeNull();
+	} );
+} );
+
+describe( 'the panel over the list (spec 133, FR-030)', () => {
+	const pane = () => document.querySelector( '.corex-pane' );
+	const way = ( name ) =>
+		document.querySelector( `.corex-pane [aria-label="${ name }"]` );
+	const go = ( name ) => act( () => way( name ).click() );
+	const position = () =>
+		document.querySelector( '.corex-pane__position' ).textContent;
+	const theOne = ( id ) => ( call ) =>
+		call.method === 'get' && call.url === `/${ id }`;
+	const holding = ( id, name, more = {} ) =>
+		ok( {
+			submission: {
+				...submission,
+				id,
+				submitter_name: name,
+				reply_delivery: { mode: 'deliver', code: 'live', reason: '' },
+				...more,
+			},
+		} );
+	const pageOf = ( number, ...rows ) =>
+		ok( { ...page( ...rows ), page: number, total: 3, per_page: 2 } );
+
+	async function openFirst( more = {} ) {
+		await answer(
+			theList,
+			pageOf( 1, row( 41, 'Salma' ), row( 40, 'Omar' ) )
+		);
+		act( () => {
+			container.querySelector( '[data-submission="41"]' ).click();
+		} );
+		await answer( theOne( 41 ), holding( 41, 'Salma', more ) );
+	}
+
+	it( 'goes to the next one, across a page and back, and stops at the ends', async () => {
+		await openFirst();
+		expect( position() ).toBe( '1 of 3' );
+		expect(
+			way( 'Previous submission' ).getAttribute( 'aria-disabled' )
+		).toBe( 'true' );
+		go( 'Previous submission' );
+		expect( asked( theOne( 41 ) ) ).toBe( 1 );
+
+		go( 'Next submission' );
+		await answer( theOne( 40 ), holding( 40, 'Omar' ) );
+		expect( position() ).toBe( '2 of 3' );
+		expect( pane().textContent ).toContain( 'Omar, 2 of 3' );
+
+		const lists = asked( theList );
+		go( 'Next submission' );
+		expect( asked( theList ) ).toBe( lists + 1 );
+		await answer( theList, pageOf( 2, row( 39, 'Lina' ) ) );
+		await answer( theOne( 39 ), holding( 39, 'Lina' ) );
+		expect( position() ).toBe( '3 of 3' );
+		expect( way( 'Next submission' ).getAttribute( 'aria-disabled' ) ).toBe(
+			'true'
+		);
+
+		go( 'Previous submission' );
+		await answer(
+			theList,
+			pageOf( 1, row( 41, 'Salma' ), row( 40, 'Omar' ) )
+		);
+		await answer( theOne( 40 ), holding( 40, 'Omar' ) );
+		expect( position() ).toBe( '2 of 3' );
+	} );
+
+	it( 'leaves focus on the button that was pressed, and puts it on the open row when it closes', async () => {
+		await openFirst();
+		way( 'Next submission' ).focus();
+		go( 'Next submission' );
+		expect( document.activeElement ).toBe( way( 'Next submission' ) );
+		await answer( theOne( 40 ), holding( 40, 'Omar' ) );
+		expect( document.activeElement ).toBe( way( 'Next submission' ) );
+
+		act( () => document.querySelector( '.corex-dialog__close' ).click() );
+		expect( document.activeElement.dataset.submission ).toBe( '40' );
+	} );
+
+	it( 'keeps a reply being written as a draft when moving on', async () => {
+		await openFirst();
+		type(
+			pane().querySelector( '.corex-pane__card input[type="text"]' ),
+			'About your logo'
+		);
+		go( 'Next submission' );
+		await answer( theOne( 40 ), holding( 40, 'Omar' ) );
+
+		const saved = calls.filter( ( call ) => call.url.startsWith( '/41/' ) );
+		expect( saved ).toHaveLength( 1 );
+		expect( JSON.stringify( saved[ 0 ].body ) ).toContain(
+			'About your logo'
+		);
+	} );
+
+	it( 'shows the submission asked for last, whichever is answered first', async () => {
+		await answer(
+			theList,
+			pageOf( 1, row( 41, 'Salma' ), row( 40, 'Omar' ) )
+		);
+		act( () => {
+			container.querySelector( '[data-submission="41"]' ).click();
+		} );
+		go( 'Next submission' );
+		await answer( theOne( 40 ), holding( 40, 'Omar' ) );
+		await answer( theOne( 41 ), holding( 41, 'Salma' ) );
+
+		expect( pane().querySelector( 'h2' ).textContent ).toBe( 'Omar' );
+	} );
+
+	it( 'can be tried again when it could not be read (FR-036)', async () => {
+		await answer( theList, pageOf( 1, row( 41, 'Salma' ) ) );
+		act( () => {
+			container.querySelector( '[data-submission="41"]' ).click();
+		} );
+		await answer( theOne( 41 ), failed( 'The server is away.' ) );
+		expect( pane().textContent ).toContain( 'The server is away.' );
+
+		act( () =>
+			[ ...pane().querySelectorAll( 'button' ) ]
+				.find( ( { textContent } ) =>
+					/retry|again/i.test( textContent )
+				)
+				.click()
+		);
+		await answer( theOne( 41 ), holding( 41, 'Salma' ) );
+		expect( pane().querySelector( 'h2' ).textContent ).toBe( 'Salma' );
+	} );
+
+	it( 'names the owner it has, and never a stored key (FR-030)', async () => {
+		await openFirst( { owner_type: 'user', owner_key: '977' } );
+
+		expect( pane().textContent ).toContain(
+			'Someone who is no longer on the site'
+		);
+		expect( pane().textContent ).not.toContain( '977' );
+	} );
+} );
+
+describe( 'anonymizing the open submission (spec 133, FR-030)', () => {
+	const dialog = () => document.querySelector( '.corex-inbox__deletion' );
+
+	async function openAs( mayDelete ) {
+		await answer(
+			theList,
+			ok( {
+				...page( row( 41, 'Salma' ) ),
+				can_delete_permanently: mayDelete,
+			} )
+		);
+		act( () => {
+			container.querySelector( '.corex-inbox__row-button' ).click();
+		} );
+		await answer( theSubmission, ok( { submission } ) );
+	}
+
+	it( 'is offered only to somebody who may delete for good', async () => {
+		await openAs( false );
+		expect( button( 'Anonymize' ) ).toBeUndefined();
+		expect( button( 'Move to trash' ) ).toBeDefined();
+	} );
+
+	it( 'says what goes and what stays, waits for the box, then sends the state it was read in', async () => {
+		await openAs( true );
+		press( 'Anonymize' );
+		expect( dialog().textContent ).toContain( 'cannot be undone' );
+		expect( dialog().textContent ).toContain( 'What stays:' );
+		const confirm = [ ...document.querySelectorAll( 'button' ) ]
+			.filter( ( { textContent } ) => textContent.trim() === 'Anonymize' )
+			.at( -1 );
+		expect( confirm.disabled ).toBe( true );
+		act( () => dialog().querySelector( 'input' ).click() );
+		act( () => confirm.click() );
+
+		const sent = calls.find( aChange );
+		expect( sent.url ).toBe( '/41/anonymize' );
+		expect( sent.body ).toEqual( {
+			expected_updated_at: submission.updated_at,
+		} );
+		await answer( aChange, ok( { anonymized: [ 41 ] } ) );
+		// The list is read again, then the submission.
+		await answer( theList, ok( page( row( 41, '' ) ) ) );
+		await answer(
+			theSubmission,
+			ok( {
+				submission: {
+					...submission,
+					submitter_name: '',
+					values: {},
+					retention_state: 'anonymized',
+				},
+			} )
+		);
+		expect( dialog() ).toBeNull();
+		expect( button( 'Anonymize' ) ).toBeUndefined();
 	} );
 } );

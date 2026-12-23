@@ -133,16 +133,21 @@ export function addressWithFilters( url, filters ) {
 }
 
 /**
- * How many filters the phone's "Filters" button stands for. The search box and the two
- * checkboxes are always in view, so they are not among them.
+ * How many filters the phone's "Filters" button stands for: everything its panel holds. The
+ * search box is always in view, so it is not among them.
  *
  * @param {Object} filters The filters in force.
  * @return {number} How many are in use.
  */
 export function filtersInUse( filters ) {
-	return [ 'flow', 'status', 'owner', 'received' ].filter(
-		( key ) => filters[ key ]
-	).length;
+	return [
+		'flow',
+		'status',
+		'owner',
+		'received',
+		'includeTest',
+		'unread',
+	].filter( ( key ) => filters[ key ] ).length;
 }
 
 /**

@@ -104,6 +104,23 @@ describe( 'the three scopes', () => {
 		expect( options[ 1 ].detail ).toBe( 'Form: Lead form · Status: New' );
 	} );
 
+	it( 'says that a file does not follow "Unread only", with a filter on or none (FR-037)', () => {
+		const detail = ( filters ) =>
+			scopeOptions( {
+				counts,
+				selectedCount: 0,
+				filters,
+				unread: true,
+			} )[ 1 ].detail;
+
+		expect( detail( [ 'Status: New' ] ) ).toBe(
+			'Status: New. “Unread only” is not followed: the ones already read are in the file too.'
+		);
+		expect( detail( [] ) ).toBe(
+			'“Unread only” is not followed: the ones already read are in the file too.'
+		);
+	} );
+
 	it( 'cannot offer a selection when no row is ticked, and says what to do', () => {
 		const [ selected, filtered ] = scopeOptions( {
 			counts,

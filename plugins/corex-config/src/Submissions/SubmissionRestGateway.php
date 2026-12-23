@@ -94,6 +94,8 @@ final readonly class SubmissionRestGateway
         } catch (DomainException $exception) {
             $message = strtolower($exception->getMessage());
             $status = match (true) {
+                // A refusal that says its own status can be worded in any language.
+                in_array($exception->getCode(), [403, 404, 409], true) => $exception->getCode(),
                 str_contains($message, 'may not') => 403,
                 // Before "in the trash": "not found in the trash" is something that is not there.
                 str_contains($message, 'not found'), str_contains($message, 'unavailable') => 404,
@@ -104,6 +106,8 @@ final readonly class SubmissionRestGateway
             return Response::reject($exception->getMessage(), $status);
         } catch (InvalidArgumentException $exception) {
             return Response::reject($exception->getMessage(), 422);
+        } catch (SubmissionsNotRead) {
+            return Response::reject(__('The submissions could not be read. Try again in a moment.', 'corex'), 500);
         }
     }
 

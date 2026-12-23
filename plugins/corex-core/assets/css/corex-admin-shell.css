@@ -2802,10 +2802,43 @@ body.corex-admin-screen .corex-admin__shell {
 	}
 }
 
+/* Forced colours draw every tab's hidden line, so all would look current. The
+   others lose theirs, and the current one stands in the reader's own selection
+   colours. */
+@media (forced-colors: active) {
+
+	.corex-admin :is(
+		.corex-admin__tab, .corex-settings-tab, .corex-email-app__tabs button,
+		.corex-data-models__tabs button, .corex-notifications-screen__view,
+		.corex-flows-app__views button
+	) {
+		border-block-end-color: Canvas;
+	}
+
+	.corex-admin.corex-admin.corex-admin :is(
+		.corex-admin__tab, .corex-settings-tab, .corex-email-app__tabs button,
+		.corex-data-models__tabs button, .corex-notifications-screen__view,
+		.corex-flows-app__views button
+	).is-active {
+		color: HighlightText;
+		forced-color-adjust: none;
+		background: Highlight;
+		border-block-end-color: Highlight;
+	}
+
+	.corex-admin.corex-admin.corex-admin :is(
+		.corex-admin__tab, .corex-settings-tab, .corex-email-app__tabs button,
+		.corex-data-models__tabs button, .corex-notifications-screen__view,
+		.corex-flows-app__views button
+	).is-active:focus-visible {
+		outline-color: HighlightText;
+	}
+}
+
 /* A choice of two or three views of one thing, in a box. The current one has
    the drawn ground and a line round it: the ground alone is too close to the
    box's to say so (spec 133, FR-006). */
-.corex-admin :is(.corex-inbox__views, .corex-email-app__segmented) {
+.corex-admin .corex-email-app__segmented {
 	display: inline-flex;
 	padding: 0.1875rem; /* corex-token-allow: the drawn inset of the box */
 	background: var(--corex-admin-surface-raised);
@@ -2813,7 +2846,7 @@ body.corex-admin-screen .corex-admin__shell {
 	border-radius: var(--corex-admin-radius-md);
 }
 
-.corex-admin :is(.corex-inbox__view, .corex-email-app__segmented button) {
+.corex-admin .corex-email-app__segmented button {
 	min-block-size: 2rem;
 	padding: 0 var(--corex-admin-space-sm);
 	color: var(--corex-admin-text-muted);
@@ -2830,21 +2863,21 @@ body.corex-admin-screen .corex-admin__shell {
 
 @media (max-width: 782px) {
 
-	.corex-admin :is(.corex-inbox__view, .corex-email-app__segmented button) {
+	.corex-admin .corex-email-app__segmented button {
 		min-block-size: var(--corex-admin-touch-target);
 	}
 }
 
-.corex-admin :is(.corex-inbox__view, .corex-email-app__segmented button):is(:hover, .is-active, [aria-pressed="true"]) {
+.corex-admin .corex-email-app__segmented button:is(:hover, .is-active, [aria-pressed="true"]) {
 	color: var(--corex-admin-text);
 }
 
-.corex-admin :is(.corex-inbox__view, .corex-email-app__segmented button):is(.is-active, [aria-pressed="true"]) {
+.corex-admin .corex-email-app__segmented button:is(.is-active, [aria-pressed="true"]) {
 	background: var(--corex-admin-track);
 	box-shadow: inset 0 0 0 var(--corex-admin-border-width) var(--corex-admin-field-edge);
 }
 
-.corex-admin :is(.corex-inbox__view, .corex-email-app__segmented button):focus-visible {
+.corex-admin .corex-email-app__segmented button:focus-visible {
 	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
 	outline-offset: var(--corex-admin-focus-offset);
 }

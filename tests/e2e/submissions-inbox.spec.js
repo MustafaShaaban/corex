@@ -428,6 +428,23 @@ test( 'opens a submission from any cell of its row, and marks the row that is op
 		await expect( row ).not.toHaveAttribute( 'aria-current', 'true' );
 	}
 
+	// The mark of the open row is drawn in it and moves nothing: its cells stand under the same
+	// headings as every other row's.
+	const starts = ( line ) =>
+		line
+			.locator( 'td' )
+			.evaluateAll( ( drawn ) =>
+				drawn.map( ( cell ) =>
+					Math.round( cell.getBoundingClientRect().left )
+				)
+			);
+	const closed = await starts( row );
+	await row.getByRole( 'button' ).click();
+	await expect( row ).toHaveClass( /is-open/ );
+	expect( await starts( row ) ).toEqual( closed );
+	await page.keyboard.press( 'Escape' );
+	await expect( drawer ).toBeHidden();
+
 	// The checkbox selects the row and opens nothing.
 	await row.getByLabel( /Select submission/ ).check();
 	await expect( row.getByLabel( /Select submission/ ) ).toBeChecked();
@@ -491,10 +508,13 @@ test( 'reads a submission in the pane: the answer first, the parts evenly spaced
 			parseFloat( window.getComputedStyle( node ).fontSize );
 		const parts = Array.from(
 			dialog.querySelector( '.corex-dialog__body' ).children
+			// What is said and not seen takes no place among the parts.
+		).filter(
+			( part ) => window.getComputedStyle( part ).position !== 'absolute'
 		);
-		// What is drawn: a question inside a closed group has no box to measure.
+		// The reply is a card, so what is in it starts inside its edge.
 		const aligned = dialog.querySelectorAll(
-			'.corex-dialog__title, .corex-pane__header > *, .corex-pane__section > h3, .corex-pane__section dt, .corex-pane__more > summary, .corex-pane__facts'
+			'.corex-dialog__title, .corex-pane__contact, .corex-pane__state, .corex-pane__triage, .corex-pane__section:not(.corex-pane__card) > h3, .corex-pane__section dt, .corex-pane__card, .corex-pane__kept'
 		);
 
 		return {
@@ -548,10 +568,13 @@ test( 'reads a submission in the pane: the answer first, the parts evenly spaced
 	expect( measured.readToggle ).toBeGreaterThanOrEqual( 24 );
 	expect( measured.emptySections, 'no section with nothing in it' ).toBe( 0 );
 
-	// The history is sentences, not the stage and outcome it was stored as.
-	await pane.getByText( 'History', { exact: true } ).click();
+	// The history is open, and is sentences that name who did it, not the stage and outcome it
+	// was stored as (spec 133, FR-030).
 	await expect(
-		pane.getByText( 'Marked read', { exact: true } )
+		pane.getByRole( 'heading', { name: 'History' } )
+	).toBeVisible();
+	await expect(
+		pane.locator( '.corex-pane__history' ).getByText( /^Marked read, by / )
 	).toBeVisible();
 	await expect( pane.getByText( /read success/ ) ).toHaveCount( 0 );
 
@@ -584,6 +607,95 @@ test( 'reads a submission in the pane: the answer first, the parts evenly spaced
 	await page.keyboard.press( 'Escape' );
 	await expect( pane ).toBeHidden();
 	await expect( opener ).toBeFocused();
+} );
+
+/**
+ * From one submission to the next without closing the panel (spec 133, FR-030): the list's own
+ * order, an end that says so, a reply that is kept, and focus back on the row that is open last.
+ */
+test( 'moves to the submission beside the open one, keeps the reply being written, and closes onto the row it ended on', async ( {
+	page,
+} ) => {
+	// Two at least, whichever tests of this file ran before.
+	await seedSubmission( page, FLOW_SLUG, EMAIL );
+	await page.goto( '/wp-admin/admin.php?page=corex-submissions' );
+	await searchFor( page, EMAIL.split( '@' )[ 0 ] );
+	await expect( page.locator( '.corex-inbox' ) ).toHaveAttribute(
+		'data-status',
+		'ready'
+	);
+	const rows = page.locator( '.corex-inbox__row-button' );
+	const count = await rows.count();
+	expect( count ).toBeGreaterThan( 1 );
+
+	await rows.first().click();
+	const pane = page.locator( '.corex-pane' );
+	const previous = pane.getByRole( 'button', {
+		name: 'Previous submission',
+	} );
+	const next = pane.getByRole( 'button', { name: 'Next submission' } );
+	const position = pane.locator( '.corex-pane__position' );
+	await expect( position ).toHaveText( `1 of ${ count }` );
+	await expect( previous ).toHaveAttribute( 'aria-disabled', 'true' );
+	await expect( next ).toHaveAttribute( 'aria-disabled', 'false' );
+	await expect(
+		pane.getByRole( 'button', { name: 'Mark unread' } )
+	).toBeVisible();
+
+	await pane.getByLabel( 'Subject' ).fill( 'Re: written on the way past' );
+	await next.click();
+	await expect( position ).toHaveText( `2 of ${ count }` );
+	await expect( next ).toBeFocused();
+	await expect( pane.getByLabel( 'Subject' ) ).not.toHaveValue(
+		'Re: written on the way past'
+	);
+
+	await previous.click();
+	await expect( position ).toHaveText( `1 of ${ count }` );
+	await expect( pane.getByLabel( 'Subject' ) ).toHaveValue(
+		'Re: written on the way past'
+	);
+
+	await next.click();
+	await expect( position ).toHaveText( `2 of ${ count }` );
+	await page.keyboard.press( 'Escape' );
+	await expect( pane ).toHaveCount( 0 );
+	await expect( rows.nth( 1 ) ).toBeFocused();
+} );
+
+/**
+ * One submission without the person in it (spec 133, FR-030): asked first, and then gone from
+ * what is on the page and from what the search finds.
+ */
+test( 'anonymizes one submission from its panel after the box is ticked', async ( {
+	page,
+} ) => {
+	await searchFor( page, EMAIL );
+	await page
+		.getByRole( 'button', { name: new RegExp( EMAIL ) } )
+		.first()
+		.click();
+	const pane = page.locator( '.corex-pane' );
+	await expect(
+		pane.getByRole( 'button', { name: 'Mark unread' } )
+	).toBeVisible();
+	await pane.getByRole( 'button', { name: 'Anonymize' } ).click();
+
+	const asking = page.getByRole( 'dialog', { name: /^Anonymize/ } );
+	const confirm = asking.getByRole( 'button', { name: /^Anonymize/ } );
+	await expect( asking ).toContainText( 'cannot be undone' );
+	await expect( confirm ).toBeDisabled();
+	await asking.getByRole( 'checkbox' ).check();
+	await confirm.click();
+
+	await expect( asking ).toHaveCount( 0 );
+	await expect( pane.getByText( EMAIL ) ).toHaveCount( 0 );
+	await expect(
+		pane.getByRole( 'button', { name: 'Anonymize' } )
+	).toHaveCount( 0 );
+	await expect( pane.locator( '.corex-pane__history' ) ).toContainText(
+		/anonymized/i
+	);
 } );
 
 /**
@@ -761,7 +873,7 @@ test( 'says why an action in the pane failed in the pane itself, where it can be
 					} )
 	);
 
-	// Notes are at the foot of the pane, a screen below where the reason is drawn.
+	// Notes are a screen below where the reason is drawn.
 	await pane.locator( 'textarea[id$="-note"]' ).fill( 'Called her.' );
 	await pane.getByRole( 'button', { name: 'Add note' } ).click();
 
@@ -1336,7 +1448,7 @@ test( 'moves submissions to the trash and restores them, from the pane, in bulk 
 	);
 
 	// Restored from its pane.
-	await line.getByRole( 'button', { name: 'Restore' } ).click();
+	await pane.getByRole( 'button', { name: 'Restore' } ).click();
 	await expect( notice ).toContainText( '1 submission restored.' );
 	await expect( rows ).toHaveCount( 1 );
 

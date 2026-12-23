@@ -168,7 +168,7 @@ final class SubmissionsInboxScreen
         remove_filter('corex_admin_header_actions', $export);
 
         echo ($this->manages() ? $this->retentionOutcome->notice() : '')
-            . '<div id="corex-submissions-app" aria-live="polite"></div>'
+            . '<div id="corex-submissions-app"></div>'
             . $this->retentionCards->onInbox();
         echo $this->page->close();
     }

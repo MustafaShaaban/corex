@@ -114,7 +114,10 @@ export default function ExportDialog( {
 	const [ chosen, setChosen ] = useState( DEFAULT_CHOICES );
 	const [ format, setFormat ] = useState( 'xlsx' );
 	const [ separator, setSeparator ] = useState( 'comma' );
-	const [ includeTest, setIncludeTest ] = useState( false );
+	// As the list somebody is looking at: with the marked tests in it, or without.
+	const [ includeTest, setIncludeTest ] = useState(
+		Boolean( filters.includeTest )
+	);
 	const [ acknowledged, setAcknowledged ] = useState( false );
 	const [ preview, setPreview ] = useState( null );
 	const [ history, setHistory ] = useState( null );
@@ -181,6 +184,7 @@ export default function ExportDialog( {
 		counts: preview?.counts ?? null,
 		selectedCount: selectedIds.length,
 		filters: describe( filters ),
+		unread: Boolean( filters.unread ),
 	} );
 	const count =
 		options.find( ( option ) => option.value === scope )?.count ?? null;

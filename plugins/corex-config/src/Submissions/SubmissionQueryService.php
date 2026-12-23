@@ -21,6 +21,7 @@ final readonly class SubmissionQueryService
      * @param SubmissionQuestions|null  $questions Asked for a form's wording, when there is somebody to ask.
      * @param SubmissionOwnerNames|null $owners    Asked who an owner is, and who can be one.
      * @param SubmissionFileAnswers|null $files    Asked which answer is an uploaded file.
+     * @param SubmissionDetailContext|null $context Asked who is in its history, and how long it is kept.
      */
     public function __construct(
         private SubmissionInboxReader $reader,
@@ -30,6 +31,7 @@ final readonly class SubmissionQueryService
         private ?SubmissionTrashRetention $trash = null,
         private ?SubmissionReplyView $replies = null,
         private ?SubmissionFileAnswers $files = null,
+        private ?SubmissionDetailContext $context = null,
     ) {
     }
 
@@ -101,7 +103,7 @@ final readonly class SubmissionQueryService
             'owners' => $this->owners?->people() ?? [],
             // What was answered, what would happen to an answer sent now, and the answer
             // this person began and did not send (spec 106).
-        ] + ($this->replies?->of($record, $actorId) ?? []);
+        ] + ($this->replies?->of($record, $actorId) ?? []) + ($this->context?->of($record) ?? []);
     }
 
     /**

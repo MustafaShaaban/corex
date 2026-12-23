@@ -955,10 +955,6 @@ msgid "Select a row."
 msgstr "اختر صفًا."
 
 #: addons/corex-guides/src/Corex/CorexGuides.php
-msgid "A panel opens beside the list with everything the sender filled in."
-msgstr "تُفتح لوحة بجانب القائمة فيها كل ما ملأه المرسِل."
-
-#: addons/corex-guides/src/Corex/CorexGuides.php
 msgid "Reply to somebody"
 msgstr "الرد على أحدهم"
 
@@ -1021,10 +1017,6 @@ msgstr "تصدير الرسائل إلى جدول بيانات"
 #: addons/corex-guides/src/Corex/CorexGuides.php
 msgid "Filter the list down to what you want, then choose Export."
 msgstr "صفِّ القائمة لتعرض ما تريده فقط، ثم اختر «تصدير»."
-
-#: addons/corex-guides/src/Corex/CorexGuides.php
-msgid "A CSV file downloads, containing only the rows currently listed."
-msgstr "يُنزَّل ملف CSV يحتوي فقط على الصفوف المعروضة حاليًا."
 
 #: addons/corex-guides/src/Corex/CorexGuides.php
 msgid "The file contains personal information people sent you. It is recorded in the audit log, and how you store it is your responsibility under your privacy policy."
@@ -26113,3 +26105,446 @@ msgstr "عدّ تصاعدي"
 #: addons/corex-ui/src/Blocks/stat/index.js
 msgid "The value counts from zero when a visitor scrolls to it. Only a number counts, with a sign or a short unit if you like: 120+, 99.9%, or $2.5M. Anything else is shown as typed."
 msgstr "تُعدّ القيمة من الصفر عندما يصل إليها الزائر أثناء التمرير. يُعدّ الرقم وحده، ومعه إشارة أو وحدة قصيرة إن أردت: ⁦120+⁩ أو ⁦99.9%⁩ أو ⁦$2.5M⁩. وكل ما عدا ذلك يظهر كما كُتب."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/SubmissionAnonymizer.php
+msgid "You may not anonymize submissions."
+msgstr "لا يمكنك إخفاء هوية الإرسالات."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/SubmissionAnonymizer.php
+msgid "This submission was changed after you opened it. Reload it and try again."
+msgstr "تغيّر هذا الإرسال بعد أن فتحته. أعد تحميله وحاول مرة أخرى."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/SubmissionAnonymizer.php
+msgid "This submission is already anonymized."
+msgstr "أُخفيت هوية هذا الإرسال من قبل."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/SubmissionRestGateway.php
+msgid "The submissions could not be read. Try again in a moment."
+msgstr "تعذّرت قراءة الإرسالات. حاول مرة أخرى بعد قليل."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/SubmissionsController.php
+msgid "A file uploaded with this submission could not be removed, so the submission was not anonymized. The site’s host can remove the file."
+msgstr "تعذّر حذف ملف مرفوع مع هذا الإرسال، لذا لم تُخفَ هوية الإرسال. يمكن لمستضيف الموقع حذف الملف."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/ChecksAndEmails.js
+msgid "Checks and emails"
+msgstr "الفحوص والرسائل"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/DetailPane.js
+msgid "Previous submission"
+msgstr "الإرسال السابق"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/DetailPane.js
+msgid "Next submission"
+msgstr "الإرسال التالي"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/PaneFoot.js
+msgid "Anonymize"
+msgstr "إخفاء الهوية"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+#, js-format
+msgid "Your team was told: %s"
+msgstr "أُبلغ فريقك: %s"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+msgid "Your team was told by email."
+msgstr "أُبلغ فريقك بالبريد."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+msgid "The email to your team was kept on this site, not delivered."
+msgstr "حُفظت الرسالة الموجّهة إلى فريقك على هذا الموقع ولم تُسلَّم."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+msgid "The email to your team is waiting to be sent."
+msgstr "الرسالة الموجّهة إلى فريقك في انتظار الإرسال."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+msgid "The email to your team was not sent."
+msgstr "لم تُرسل الرسالة الموجّهة إلى فريقك."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+msgid "The email to your team was returned undelivered."
+msgstr "عادت الرسالة الموجّهة إلى فريقك دون تسليم."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+msgid "No email was sent to your team: nobody is set to receive it."
+msgstr "لم تُرسل رسالة إلى فريقك: لم يُحدَّد من يستلمها."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+msgid "No email was sent to your team."
+msgstr "لم تُرسل رسالة إلى فريقك."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+#, js-format
+msgid "Confirmation sent to %s"
+msgstr "أُرسل التأكيد إلى %s"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+msgid "Confirmation sent to the sender."
+msgstr "أُرسل التأكيد إلى المرسل."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+msgid "The confirmation to the sender was kept on this site, not delivered."
+msgstr "حُفظت رسالة التأكيد الموجّهة إلى المرسل على هذا الموقع ولم تُسلَّم."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+msgid "The confirmation to the sender is waiting to be sent."
+msgstr "رسالة التأكيد الموجّهة إلى المرسل في انتظار الإرسال."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+msgid "The confirmation to the sender was not sent."
+msgstr "لم تُرسل رسالة التأكيد إلى المرسل."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+msgid "The confirmation to the sender was returned undelivered."
+msgstr "عادت رسالة التأكيد الموجّهة إلى المرسل دون تسليم."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+msgid "No confirmation was sent: there is no address to send it to."
+msgstr "لم يُرسل تأكيد: لا يوجد عنوان يُرسل إليه."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+msgid "No confirmation was sent to the sender."
+msgstr "لم يُرسل تأكيد إلى المرسل."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+#, js-format
+msgid "Failure notice sent to %s"
+msgstr "أُرسل إشعار الإخفاق إلى %s"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+msgid "Failure notice sent."
+msgstr "أُرسل إشعار الإخفاق."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+msgid "The failure notice was kept on this site, not delivered."
+msgstr "حُفظ إشعار الإخفاق على هذا الموقع ولم يُسلَّم."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+msgid "The failure notice is waiting to be sent."
+msgstr "إشعار الإخفاق في انتظار الإرسال."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+msgid "The failure notice was not sent."
+msgstr "لم يُرسل إشعار الإخفاق."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+msgid "The failure notice was returned undelivered."
+msgstr "عاد إشعار الإخفاق دون تسليم."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+msgid "No failure notice was sent: nobody is set to receive it."
+msgstr "لم يُرسل إشعار الإخفاق: لم يُحدَّد من يستلمه."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+msgid "No failure notice was sent."
+msgstr "لم يُرسل إشعار الإخفاق."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+msgid "honeypot"
+msgstr "الحقل الخفي"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+msgid "captcha"
+msgstr "اختبار التحقق"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+#, js-format
+msgid "Did not pass the spam check: %s."
+msgstr "لم يجتز فحص الرسائل المزعجة: %s."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+msgid "No spam check was recorded."
+msgstr "لم يُسجَّل فحص للرسائل المزعجة."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+msgid "Checked by the site’s own form."
+msgstr "فحصه نموذج الموقع نفسه."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+#, js-format
+msgid "Passed the spam check: %s. No captcha is set up."
+msgstr "اجتاز فحص الرسائل المزعجة: %s. لم يُعدّ اختبار تحقق."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+#, js-format
+msgid "Passed the spam check: %s."
+msgstr "اجتاز فحص الرسائل المزعجة: %s."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+msgid "someone who is no longer on the site"
+msgstr "شخص لم يعد في الموقع"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+#, js-format
+msgid "Marked as spam by %s"
+msgstr "علّمه كمزعج: %s"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+msgid "Marked as spam"
+msgstr "عُلّم كمزعج"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+#, js-format
+msgid "Agreed to: %s"
+msgstr "وافق على: %s"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/checks.js
+#, js-format
+msgid "No consent recorded: %s"
+msgstr "لا موافقة مسجّلة: %s"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/detailState.js
+msgid "Someone who is no longer on the site"
+msgstr "شخص لم يعد في الموقع"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/detailState.js
+msgid "An owner that is no longer on the site"
+msgstr "مالك لم يعد في الموقع"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/detailState.js
+msgid "Moved to the trash"
+msgstr "نُقل إلى سلة المهملات"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/detailState.js
+msgid "Restored from the trash"
+msgstr "استُعيد من سلة المهملات"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/detailState.js
+msgid "Anonymized"
+msgstr "أُخفيت الهوية"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/detailState.js
+msgid "Another change was recorded"
+msgstr "سُجّل تغيير آخر"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/detailState.js
+msgid "Moved to the trash when its period ended"
+msgstr "نُقل إلى سلة المهملات عند انتهاء مدته"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/detailState.js
+#, js-format
+msgid "%1$s, by %2$s"
+msgstr "%1$s، بواسطة %2$s"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/detailState.js
+#, js-format
+msgid "Sent with version %1$d of the form, saved %2$s"
+msgstr "أُرسل بالإصدار %1$d من النموذج، المحفوظ في %2$s"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/detailState.js
+#, js-format
+msgid "Sent with version %d of the form"
+msgstr "أُرسل بالإصدار %d من النموذج"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/detailState.js
+#, js-format
+msgid "Anonymized on %s"
+msgstr "أُخفيت الهوية في %s"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/detailState.js
+msgid "Kept until someone deletes it"
+msgstr "يُحفظ حتى يحذفه أحد"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/detailState.js
+#, js-format
+msgid "Past its period from %s, when someone applies it"
+msgstr "تنتهي مدته في %s، وينفَّذ ذلك عندما يطبّقه أحد"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/detailState.js
+#, js-format
+msgid "Past its period since %s, until someone applies it"
+msgstr "انتهت مدته منذ %s، ويبقى حتى يطبّق ذلك أحد"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/detail/detailState.js
+#, js-format
+msgid "Exported on %s"
+msgstr "صُدّر في %s"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/export/exportState.js
+msgid "“Unread only” is not followed: the ones already read are in the file too."
+msgstr "لا يُطبَّق «غير المقروءة فقط»: الإرسالات المقروءة في الملف أيضًا."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/inbox.js
+msgid "No submissions found."
+msgstr "لم يُعثر على إرسالات."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/inbox.js
+#, js-format
+msgid "Showing %1$d to %2$d."
+msgstr "المعروض من %1$d إلى %2$d."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/inbox.js
+msgid "Anonymize this submission"
+msgstr "إخفاء هوية هذا الإرسال"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/inbox.js
+msgid "Who sent it and what they said are removed for good. This cannot be undone."
+msgstr "يُحذف نهائيًا من أرسله وما قاله. لا يمكن التراجع عن ذلك."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/inbox.js
+msgid "The sender’s name and address"
+msgstr "اسم المرسل وعنوانه"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/inbox.js
+msgid "The answers, with any hidden fields, campaign data, consent record and spam check"
+msgstr "الإجابات، ومعها أي حقول مخفية وبيانات الحملات وسجل الموافقة وفحص الرسائل المزعجة"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/inbox.js
+msgid "Team notes, replies and drafts"
+msgstr "ملاحظات الفريق والردود والمسودات"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/inbox.js
+msgid "The form it came from and when it was sent"
+msgstr "النموذج الذي جاء منه ووقت إرساله"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/inbox.js
+msgid "Its status and its owner"
+msgstr "حالته ومالكه"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/inbox.js
+msgid "What was done with it, when and by whom"
+msgstr "ما جرى له، ومتى، ومن فعله"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/inbox.js
+msgid "Export files made earlier may still hold what is removed here. Each is kept 30 days from the day it was made, and can be deleted sooner under Export, Recent exports."
+msgstr "قد تبقى في ملفات التصدير السابقة نسخة مما يُحذف هنا. يُحفظ كل ملف 30 يومًا من يوم إنشائه، ويمكن حذفه قبل ذلك من «التصدير»، «عمليات التصدير الأخيرة»."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/index.js
+msgid "What stays:"
+msgstr "ما يبقى:"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/useInbox.js
+msgid "Submission anonymized."
+msgstr "أُخفيت هوية الإرسال."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Submissions/inbox.js
+#, js-format
+msgid "%d submission found."
+msgid_plural "%d submissions found."
+msgstr[0] "لم يُعثر على إرسالات (%d)."
+msgstr[1] "عُثر على إرسال واحد (%d)."
+msgstr[2] "عُثر على إرسالين (%d)."
+msgstr[3] "عُثر على %d إرسالات."
+msgstr[4] "عُثر على %d إرسالًا."
+msgstr[5] "عُثر على %d إرسال."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "A panel opens over the list with who sent it, everything they filled in, and what became of the emails about it."
+msgstr "تُفتح لوحة فوق القائمة فيها مَن أرسلها، وكل ما ملأه، وما حدث لرسائل البريد المتعلقة بها."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "Use Previous submission and Next submission to go on without closing the panel."
+msgstr "استخدم «الإرسال السابق» و«الإرسال التالي» للمتابعة دون إغلاق اللوحة."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "They follow the list as you filtered it. A reply you are writing is kept as your draft."
+msgstr "يتبعان القائمة كما صفّيتها. ويُحفظ الرد الذي تكتبه مسودةً لك."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "Choose what to export, the columns and the format. The file is saved when it is ready."
+msgstr "اختر ما تريد تصديره والأعمدة والصيغة. ويُحفظ الملف حين يجهز."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "Remove a message, or the person in it"
+msgstr "إزالة رسالة، أو إزالة صاحبها منها"
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "Both are at the foot of the panel. Move to trash can be undone. Anonymize cannot."
+msgstr "كلاهما في أسفل اللوحة. يمكن التراجع عن النقل إلى سلة المهملات، ولا يمكن التراجع عن إخفاء الهوية."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "Choose Move to trash to take the message out of the inbox."
+msgstr "اختر «نقل إلى سلة المهملات» لإخراج الرسالة من الوارد."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "It is listed under Trash, where you can restore it."
+msgstr "تظهر في سلة المهملات، ومنها يمكنك استعادتها."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "Choose Anonymize when somebody asks to be forgotten and you want to keep the count."
+msgstr "اختر «إخفاء الهوية» حين يطلب شخص حذف بياناته وتريد إبقاء العدد صحيحًا."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "Who sent it and what they said are removed. The form, the date, the status and the owner stay."
+msgstr "يُحذف مَن أرسلها وما قاله. ويبقى النموذج والتاريخ والحالة والمسؤول."
+
+# Drafted 2026-12-23 (spec 133 slice 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+msgid "This cannot be undone. Files you exported earlier may still hold the message."
+msgstr "لا يمكن التراجع عن هذا. وقد تبقى الرسالة في ملفات صدّرتها من قبل."

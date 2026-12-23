@@ -7,6 +7,8 @@
  */
 import { __, sprintf } from '@wordpress/i18n';
 import { DELIVERY_META, STATUS_LABELS } from '../badges.js';
+import { formatDateTime } from '../../admin/adminDateTime.js';
+import { actorOf, lastEvent } from './checks.js';
 import { emailHistoryLine } from './replyState.js';
 
 /** Question types whose answer is a way to reach the sender. */
@@ -95,9 +97,10 @@ function ownerLabel( record ) {
 		return __( 'The form’s owner', 'corex' );
 	}
 
-	return record.owner_key
-		? `${ record.owner_type }: ${ record.owner_key }`
-		: String( record.owner_type );
+	// Never the stored type and key, which name nobody (spec 133, FR-030).
+	return record.owner_type === 'user'
+		? __( 'Someone who is no longer on the site', 'corex' )
+		: __( 'An owner that is no longer on the site', 'corex' );
 }
 
 /**
@@ -177,82 +180,46 @@ export function technicalGroups( record ) {
 		.filter( ( group ) => group.entries.length > 0 );
 }
 
-/**
- * Why no delivery is shown for a submission, in words (FR-043).
- *
- * "Delivery unavailable" was the answer for every submission of a form defined in code. It is
- * not a failure and nothing is wrong with the site: those forms write how each email went on the
- * submission's history, and one received before spec 105's fifth slice has nothing written.
- *
- * @param {Object} record One submission.
- * @return {string} The explanation, or '' when a delivery was recorded.
- */
-export function untrackedReason( record ) {
-	const status = record.delivery?.status || 'unavailable';
-
-	if ( status !== 'unavailable' ) {
-		return '';
-	}
-
-	return Number( record.flow_version_id ) > 0
-		? __( 'No notification was recorded for this submission.', 'corex' )
-		: __(
-				'This form is defined in code. When the result of its notification was recorded, it is in the history of this submission.',
-				'corex'
-			);
-}
-
-/**
- * The line under the sender's name: which form, and which submission.
- *
- * @param {Object} record One submission.
- * @return {string} For example "Lead form · #41".
- */
-export function identityOf( record ) {
-	return sprintf(
-		/* translators: 1: a form's name. 2: a submission's number. */
-		__( '%1$s · #%2$d', 'corex' ),
-		record.flow || record.form || __( 'Unknown form', 'corex' ),
-		record.id
-	);
-}
-
 /** What the history says for the events that carry nothing but the fact that they happened. */
 const HISTORY_LINES = {
 	submitted: __( 'Submitted', 'corex' ),
 	read: __( 'Marked read', 'corex' ),
 	unread: __( 'Marked unread', 'corex' ),
 	note: __( 'Note added', 'corex' ),
+	trash: __( 'Moved to the trash', 'corex' ),
+	restore: __( 'Restored from the trash', 'corex' ),
 };
 
 function assignmentLine( to, record ) {
 	if ( to === UNASSIGNED ) {
 		return __( 'Unassigned', 'corex' );
 	}
-	const person = ownerOptions( record ).find(
-		( option ) => option.value === to
-	);
+	const name =
+		ownerOptions( record ).find( ( option ) => option.value === to )
+			?.label || ( record.owner_names || {} )[ to ];
 
 	// The event stores a type and a key. Somebody who can no longer own submissions has no name
 	// here, and "user:99" is not one.
-	return person
+	return name
 		? sprintf(
 				/* translators: %s: the person a submission was assigned to. */
 				__( 'Assigned to %s', 'corex' ),
-				person.label
+				name
 			)
 		: __( 'Assignment changed', 'corex' );
 }
 
-/**
- * One event of a submission's history as a sentence. The pane used to print the stored stage and
- * outcome side by side, which read "read success".
- *
- * @param {Object} event  One stored event: its stage, its outcome and what it recorded.
- * @param {Object} record The submission it belongs to.
- * @return {string} What happened.
- */
-export function historyLine( event, record ) {
+function retentionLine( state ) {
+	if ( state === 'anonymized' ) {
+		return __( 'Anonymized', 'corex' );
+	}
+
+	return state === 'archived'
+		? __( 'Archived', 'corex' )
+		: __( 'Another change was recorded', 'corex' );
+}
+
+function whatHappened( event, record ) {
 	const stage = event.stage || event.kind || '';
 	const summary = event.summary || {};
 
@@ -276,9 +243,152 @@ export function historyLine( event, record ) {
 	if ( stage === 'email' ) {
 		return emailHistoryLine( event );
 	}
+	if ( stage === 'trash' && summary.via === 'retention' ) {
+		return __( 'Moved to the trash when its period ended', 'corex' );
+	}
+	if ( stage === 'retention' ) {
+		return retentionLine( summary.state );
+	}
 
 	return (
-		HISTORY_LINES[ stage ] ||
-		[ stage, event.outcome || event.state ].filter( Boolean ).join( ': ' )
+		HISTORY_LINES[ stage ] || __( 'Another change was recorded', 'corex' )
+	);
+}
+
+/**
+ * One event of a submission's history as a sentence: what happened and, where it was recorded, who
+ * did it (spec 133, FR-030).
+ *
+ * @param {Object} event  One stored event: its stage, its outcome and what it recorded.
+ * @param {Object} record The submission it belongs to.
+ * @return {string} What happened.
+ */
+export function historyLine( event, record ) {
+	const what = whatHappened( event, record );
+	const actor = actorOf( event, record );
+
+	return actor
+		? sprintf(
+				/* translators: 1: what happened, e.g. "Marked read". 2: who did it. */
+				__( '%1$s, by %2$s', 'corex' ),
+				what,
+				actor
+			)
+		: what;
+}
+
+/**
+ * Which version of the form a submission was sent with. The date is when that version was saved,
+ * which is the one kept: when it was published is not.
+ *
+ * @param {Object} record One submission.
+ * @return {string} The line, or '' when no version is known.
+ */
+export function formVersionLine( record ) {
+	const version = record.form_version;
+	if ( ! version ) {
+		return '';
+	}
+	const saved = formatDateTime( version.saved_at, 'date', '' );
+
+	return saved.isPresent
+		? sprintf(
+				/* translators: 1: a version number. 2: a date. */
+				__( 'Sent with version %1$d of the form, saved %2$s', 'corex' ),
+				version.number,
+				saved.human
+			)
+		: sprintf(
+				/* translators: %d: a version number. */
+				__( 'Sent with version %d of the form', 'corex' ),
+				version.number
+			);
+}
+
+/**
+ * How long a submission is kept, in words (spec 133, FR-030). A period is applied by a person, so
+ * its end is when that becomes possible and not when something happens.
+ *
+ * @param {Object} record One submission.
+ * @param {number} now    The time now, in milliseconds.
+ * @return {string} The words; '' in the trash, whose own period the list says.
+ */
+export function keptWords( record, now = Date.now() ) {
+	if ( record.retention_state === 'anonymized' ) {
+		const done = formatDateTime(
+			lastEvent(
+				record,
+				( { stage, summary } ) =>
+					stage === 'retention' && summary?.state === 'anonymized'
+			)?.created_at,
+			'date',
+			''
+		);
+
+		return done.isPresent
+			? sprintf(
+					/* translators: %s: a date. */
+					__( 'Anonymized on %s', 'corex' ),
+					done.human
+				)
+			: __( 'Anonymized', 'corex' );
+	}
+	if ( record.trashed ) {
+		return '';
+	}
+	if ( record.retention_state === 'archived' ) {
+		return __( 'Archived', 'corex' );
+	}
+	const due = formatDateTime( record.retention?.due_at, 'date', '' );
+	if ( ! due.isPresent ) {
+		return __( 'Kept until someone deletes it', 'corex' );
+	}
+
+	return Date.parse( record.retention.due_at ) > now
+		? sprintf(
+				/* translators: %s: a date to come. */
+				__(
+					'Past its period from %s, when someone applies it',
+					'corex'
+				),
+				due.human
+			)
+		: sprintf(
+				/* translators: %s: a date that has passed. */
+				__(
+					'Past its period since %s, until someone applies it',
+					'corex'
+				),
+				due.human
+			);
+}
+
+/**
+ * @param {Object} record One submission.
+ * @return {string} Whether it is in an export file, and since when.
+ */
+export function exportedWords( record ) {
+	const exported = formatDateTime( record.exported_at, 'date', '' );
+
+	return exported.isPresent
+		? sprintf(
+				/* translators: %s: a date. */
+				__( 'Exported on %s', 'corex' ),
+				exported.human
+			)
+		: __( 'Not exported', 'corex' );
+}
+
+/**
+ * @param {number} at    A place in the list, counted from one.
+ * @param {number} total How many the list holds.
+ * @return {string} For example "1 of 223".
+ */
+export function positionWords( at, total ) {
+	return sprintf(
+		/* translators: 1: a submission's place in the list. 2: how many the list holds. */
+		__( '%1$d of %2$d', 'corex' ),
+		at,
+		total
 	);
 }

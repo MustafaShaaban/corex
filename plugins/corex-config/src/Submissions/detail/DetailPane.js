@@ -1,12 +1,15 @@
 /**
- * The detail pane: one submission, in the order it is read (spec 103, US5).
+ * The submission panel: one submission over the list, in the order it is read (spec 133,
+ * FR-030; spec 103, US5).
  *
- * Who sent it and how to reach them, then what they said, under the questions the form asked.
- * Then what somebody does about it: reply, note, triage. Then what happened to its notification,
- * and last the details almost nobody opens.
+ * Who sent it and how to reach them, where it stands and whose it is, then what they said, under
+ * the questions the form asked. Then what was checked and sent for it, the reply, the team's own
+ * notes and what has happened since. How long it is kept, and what ends it, stay in view at the
+ * foot.
  *
- * It is a drawer form of `CorexDialog`, so the browser moves focus in, keeps it there, closes on
- * Escape and hands focus back to the row it was opened from.
+ * It is one `CorexDialog` whether the submission is being read, was read or could not be: moving
+ * on to the next one leaves focus on the button that was pressed. The browser moves focus in,
+ * keeps it there and closes on Escape.
  */
 import { useEffect, useId, useRef, useState } from '@wordpress/element';
 import { Button } from '@wordpress/components';
@@ -15,50 +18,54 @@ import CorexDialog from '../../admin/components/CorexDialog.js';
 import CorexErrorState from '../../admin/components/CorexErrorState.js';
 import CorexLoadable from '../../admin/components/CorexLoadable.js';
 import { usePending, workingProps } from '../../admin/components/working.js';
+import ChecksAndEmails from './ChecksAndEmails.js';
+import PaneFoot from './PaneFoot.js';
 import PaneSkeleton from './PaneSkeleton.js';
 import Reply from './Reply.js';
 import Section from './Section.js';
 import CorexSelect from '../../admin/components/CorexSelect.js';
 import CorexTime from '../../admin/components/CorexTime.js';
 import FieldValue from '../../admin/components/FieldValue.js';
-import { DeliveryBadge, STATUS_OPTIONS, StatusBadge } from '../badges.js';
+import { STATUS_OPTIONS, StatusBadge } from '../badges.js';
+import { sizeOf } from '../export/exportState.js';
 import { cannotDeleteReason } from '../inbox.js';
 import {
 	answersOf,
 	assignmentOf,
 	contactOf,
+	formVersionLine,
 	historyLine,
-	identityOf,
 	ownerOptions,
 	ownerValue,
+	positionWords,
 	technicalGroups,
-	untrackedReason,
 } from './detailState.js';
+
+const isFile = ( item ) =>
+	item !== null &&
+	typeof item === 'object' &&
+	typeof item.id === 'number' &&
+	'missing' in item;
 
 /**
  * What `FieldValue` should be handed for one stored value.
  *
  * A described attachment goes through untouched so it renders as a link; anything else that is an
- * object is still JSON, which is unlovely but honest — better than "[object Object]" and better
+ * object is still JSON, which is unlovely but honest: better than "[object Object]" and better
  * than dropping a value nobody anticipated (#138 item 6).
  *
  * @param {*} item One stored value.
  * @return {*} The value, or its JSON.
  */
 function displayable( item ) {
-	if ( item !== null && typeof item === 'object' ) {
-		if (
-			Array.isArray( item ) &&
-			item.every( ( part ) => typeof part !== 'object' )
-		) {
-			return item.join( ', ' );
-		}
-		return typeof item.id === 'number' && 'missing' in item
-			? item
-			: JSON.stringify( item );
+	if ( item === null || typeof item !== 'object' || isFile( item ) ) {
+		return item;
 	}
 
-	return item;
+	return Array.isArray( item ) &&
+		item.every( ( part ) => typeof part !== 'object' )
+		? item.join( ', ' )
+		: JSON.stringify( item );
 }
 
 function Fields( { entries } ) {
@@ -66,14 +73,25 @@ function Fields( { entries } ) {
 		<dl className="corex-pane__fields">
 			{ entries.map( ( { key, label, value } ) => (
 				<div key={ key }>
-					<dt>{ label }</dt>
+					<dt>
+						<bdi>{ label }</bdi>
+					</dt>
 					<dd>
+						{ isFile( value ) && ! value.missing && (
+							<span
+								className="dashicons dashicons-media-default"
+								aria-hidden="true"
+							/>
+						) }
 						{ /* A visitor writes in their language, not the admin's: an
 						     English answer in an Arabic admin had its full stop on the
 						     wrong side. */ }
 						<bdi>
 							<FieldValue value={ displayable( value ) } />
 						</bdi>
+						{ isFile( value ) && value.size > 0 && (
+							<small>{ sizeOf( value.size ) }</small>
+						) }
 					</dd>
 				</div>
 			) ) }
@@ -81,22 +99,29 @@ function Fields( { entries } ) {
 	);
 }
 
+const nameOf = ( record ) =>
+	record.submitter_name || __( 'Anonymous submission', 'corex' );
+
 /**
- * @param {Object}   props
- * @param {Object}   props.drawer            The pane's state: which submission, loading or not, and the record.
- * @param {Object}   props.inbox             The inbox's data and requests.
- * @param {string}   props.id                The id the row's button says it controls.
- * @param {Function} props.onTrash           Called when somebody wants the open submission in the trash.
- * @param {boolean}  [props.mayDelete]       Whether this person may delete a submission for good.
- * @param {Function} props.onDelete          Called when somebody wants the open submission deleted for good.
- * @param {string}   [props.mailSettingsUrl] The Mail settings, for a person who may change them.
+ * @param {Object}      props
+ * @param {Object}      props.drawer            The pane's state: which submission, loading or not, and the record.
+ * @param {Object}      props.inbox             The inbox's data and requests.
+ * @param {string}      props.id                The id the row's button says it controls.
+ * @param {Object|null} [props.place]           Where the submission is in the list, and the ways on from it.
+ * @param {Function}    props.onTrash           Called when somebody wants the open submission in the trash.
+ * @param {Function}    props.onAnonymize       Called when somebody wants who sent it removed.
+ * @param {boolean}     [props.mayDelete]       Whether this person may delete a submission for good.
+ * @param {Function}    props.onDelete          Called when somebody wants the open submission deleted for good.
+ * @param {string}      [props.mailSettingsUrl] The Mail settings, for a person who may change them.
  * @return {import('react').ReactElement} The pane.
  */
 export default function DetailPane( {
 	drawer,
 	inbox,
 	id,
+	place = null,
 	onTrash,
+	onAnonymize,
 	mayDelete = false,
 	onDelete,
 	mailSettingsUrl = '',
@@ -106,16 +131,93 @@ export default function DetailPane( {
 	// submission it was made on, and a second sent before the first is read back is refused.
 	const [ pending, during ] = usePending();
 	const work = { pending, during };
+	const top = useRef( null );
+	const moved = useRef( false );
+	const [ said, setSaid ] = useState( '' );
+	const position = place?.listed
+		? positionWords( place.at + 1, place.total )
+		: '';
 
-	if ( ! record ) {
-		return (
-			<CorexDialog
-				id={ id }
-				variant="drawer"
-				className="corex-inbox__drawer corex-pane"
-				title={ __( 'Submission', 'corex' ) }
-				onClose={ inbox.close }
-			>
+	// Another submission is read from its beginning, and who it is from is said once: focus is
+	// still on the button that was pressed.
+	const shown = record?.id || 0;
+	useEffect( () => {
+		const body = top.current?.closest( '.corex-dialog__body' );
+		if ( body ) {
+			body.scrollTop = 0;
+		}
+		if ( shown && moved.current ) {
+			moved.current = false;
+			setSaid(
+				[ nameOf( record ), position ].filter( Boolean ).join( ', ' )
+			);
+		}
+		// Said when another submission is there, not each time that one is read again.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [ shown ] );
+
+	const move = ( go ) => {
+		moved.current = true;
+		setSaid( '' );
+		go();
+	};
+
+	return (
+		<CorexDialog
+			id={ id }
+			variant="drawer"
+			className="corex-inbox__drawer corex-pane"
+			lead={
+				<PaneLead
+					position={ position }
+					place={ place }
+					busy={ work.pending !== '' }
+					onMove={ move }
+				/>
+			}
+			title={
+				record ? (
+					<bdi translate="no">{ nameOf( record ) }</bdi>
+				) : (
+					__( 'Submission', 'corex' )
+				)
+			}
+			subtitle={
+				record && (
+					<PaneHeader
+						record={ record }
+						inbox={ inbox }
+						work={ work }
+					/>
+				)
+			}
+			onClose={ inbox.close }
+			footer={
+				record && (
+					<PaneFoot
+						record={ record }
+						inbox={ inbox }
+						work={ work }
+						mayDelete={ mayDelete }
+						onTrash={ onTrash }
+						onAnonymize={ onAnonymize }
+						onDelete={ onDelete }
+					/>
+				)
+			}
+		>
+			<p ref={ top } className="screen-reader-text" role="status">
+				{ said }
+			</p>
+			{ record ? (
+				<Read
+					record={ record }
+					inbox={ inbox }
+					work={ work }
+					mayDelete={ mayDelete }
+					mailSettingsUrl={ mailSettingsUrl }
+				/>
+			) : (
 				<CorexLoadable
 					status={ drawer.status === 'loading' ? 'loading' : 'error' }
 					skeleton={ <PaneSkeleton /> }
@@ -124,40 +226,90 @@ export default function DetailPane( {
 						drawer.error ||
 						__( 'The submission could not be loaded.', 'corex' )
 					}
+					onRetry={ () => inbox.open( drawer.id ) }
 				/>
-			</CorexDialog>
-		);
-	}
+			) }
+		</CorexDialog>
+	);
+}
+
+/**
+ * Where the open submission is in the list, and the way to the ones beside it (FR-030).
+ *
+ * At an end, and while a change is on its way, a button says it is off and does nothing. It is not
+ * `disabled`: that takes focus from whoever has just pressed it.
+ *
+ * @param {Object}      props
+ * @param {string}      props.position "1 of 223", or '' when the list does not hold it.
+ * @param {Object|null} props.place    The ways on from here, or null when it did not come from the list.
+ * @param {boolean}     props.busy     Whether a change is on its way.
+ * @param {Function}    props.onMove   Takes the way asked for.
+ * @return {import('react').ReactElement} The line at the head of the panel.
+ */
+function PaneLead( { position, place, busy, onMove } ) {
+	const ways = [
+		{
+			key: 'previous',
+			label: __( 'Previous submission', 'corex' ),
+			icon: 'arrow-left-alt2',
+			go: place?.previous,
+		},
+		{
+			key: 'next',
+			label: __( 'Next submission', 'corex' ),
+			icon: 'arrow-right-alt2',
+			go: place?.next,
+		},
+	];
 
 	return (
-		<CorexDialog
-			id={ id }
-			variant="drawer"
-			className="corex-inbox__drawer corex-pane"
-			title={
-				record.submitter_name || __( 'Anonymous submission', 'corex' )
-			}
-			subtitle={
-				<PaneHeader record={ record } inbox={ inbox } work={ work } />
-			}
-			onClose={ inbox.close }
-		>
+		<>
+			<span className="corex-pane__position">{ position }</span>
+			{ place &&
+				ways.map( ( { key, label, icon, go } ) => {
+					const off = ! go || busy || place.moving;
+
+					return (
+						<button
+							key={ key }
+							type="button"
+							className="corex-pane__move"
+							aria-label={ label }
+							aria-disabled={ off }
+							onClick={ () => {
+								if ( ! off ) {
+									onMove( go );
+								}
+							} }
+						>
+							<span
+								className={ `dashicons dashicons-${ icon }` }
+								aria-hidden="true"
+							/>
+						</button>
+					);
+				} ) }
+		</>
+	);
+}
+
+function Read( { record, inbox, work, mayDelete, mailSettingsUrl } ) {
+	const readOnly = Boolean( record.trashed );
+
+	return (
+		<>
 			{ inbox.state.error && (
 				<PaneFailure reason={ inbox.state.error } />
 			) }
 			{ /* A trashed submission is read and nothing else, until it is restored (spec 105,
 			     FR-006): no reply, no new note, no status or owner to change. */ }
-			{ record.trashed && (
-				<TrashLine
-					record={ record }
-					inbox={ inbox }
-					work={ work }
-					mayDelete={ mayDelete }
-					onDelete={ onDelete }
-				/>
+			{ readOnly && (
+				<TrashLine record={ record } mayDelete={ mayDelete } />
 			) }
+			<StatusAndOwner record={ record } inbox={ inbox } work={ work } />
 			<Answers record={ record } />
-			{ ! record.trashed && (
+			<ChecksAndEmails record={ record } inbox={ inbox } work={ work } />
+			{ ! readOnly && (
 				<Reply
 					// A reply being written is to one submission: another starts its own.
 					key={ record.id }
@@ -168,37 +320,15 @@ export default function DetailPane( {
 				/>
 			) }
 			<Notes
+				key={ `notes-${ record.id }` }
 				record={ record }
 				inbox={ inbox }
 				work={ work }
-				readOnly={ Boolean( record.trashed ) }
+				readOnly={ readOnly }
 			/>
-			{ ! record.trashed && (
-				<Triage
-					record={ record }
-					inbox={ inbox }
-					work={ work }
-					onTrash={ onTrash }
-				/>
-			) }
-			<Delivery record={ record } />
-			<TechnicalDetails record={ record } />
 			<History record={ record } />
-			<footer className="corex-pane__facts">
-				<span>
-					{ sprintf(
-						/* translators: %s: how a submission is being retained, e.g. "active". */
-						__( 'Retention: %s', 'corex' ),
-						record.retention_state
-					) }
-				</span>
-				<span>
-					{ record.exported_at
-						? __( 'Exported', 'corex' )
-						: __( 'Not exported', 'corex' ) }
-				</span>
-			</footer>
-		</CorexDialog>
+			<TechnicalDetails record={ record } />
+		</>
 	);
 }
 
@@ -227,18 +357,15 @@ function PaneFailure( { reason } ) {
 }
 
 /**
- * Says a submission is in the trash, since when and by whom, and offers the one thing that can
- * be done with it there.
+ * Says a submission is in the trash, since when and by whom. What can be done with it there is at
+ * the foot of the panel.
  *
- * @param {Object}   props
- * @param {Object}   props.record    The trashed submission.
- * @param {Object}   props.inbox     The inbox's requests.
- * @param {Object}   props.work      The pane's `{ pending, during }`: which control's request is out.
- * @param {boolean}  props.mayDelete Whether this person may delete it for good.
- * @param {Function} props.onDelete  Called when they ask to.
+ * @param {Object}  props
+ * @param {Object}  props.record    The trashed submission.
+ * @param {boolean} props.mayDelete Whether this person may delete it for good.
  * @return {import('react').ReactElement} The line.
  */
-function TrashLine( { record, inbox, work, mayDelete, onDelete } ) {
+function TrashLine( { record, mayDelete } ) {
 	return (
 		<div className="corex-pane__trash" role="note">
 			<p>
@@ -260,29 +387,6 @@ function TrashLine( { record, inbox, work, mayDelete, onDelete } ) {
 					'corex'
 				) }
 			</p>
-			<div className="corex-pane__trash-actions">
-				<Button
-					variant="primary"
-					onClick={ () =>
-						work.during( 'restore', () =>
-							inbox.restore( [ record.id ] )
-						)
-					}
-					{ ...workingProps( work.pending === 'restore' ) }
-				>
-					{ __( 'Restore', 'corex' ) }
-				</Button>
-				{ mayDelete && (
-					<Button
-						variant="secondary"
-						isDestructive
-						disabled={ work.pending !== '' }
-						onClick={ onDelete }
-					>
-						{ __( 'Delete permanently', 'corex' ) }
-					</Button>
-				) }
-			</div>
 			{ ! mayDelete && (
 				<p className="corex-pane__muted">{ cannotDeleteReason() }</p>
 			) }
@@ -290,35 +394,49 @@ function TrashLine( { record, inbox, work, mayDelete, onDelete } ) {
 	);
 }
 
+/**
+ * How to reach the sender, through which form it came and when; under it, quietly, the
+ * submission's number and whether it has been read.
+ *
+ * @param {Object} props
+ * @param {Object} props.record The open submission.
+ * @param {Object} props.inbox  The inbox's requests.
+ * @param {Object} props.work   The pane's `{ pending, during }`.
+ * @return {import('react').ReactElement} The two lines.
+ */
 function PaneHeader( { record, inbox, work } ) {
 	const contact = contactOf( record );
 	const read = Boolean( record.read_at );
 
 	return (
 		<div className="corex-pane__header">
-			{ ( contact.email || contact.phone ) && (
-				<p className="corex-pane__contact">
-					{ contact.email && (
-						<a href={ `mailto:${ contact.email }` }>
-							{ contact.email }
-						</a>
-					) }
-					{ contact.phone && (
-						<a href={ `tel:${ contact.phoneHref }` }>
-							{ contact.phone }
-						</a>
-					) }
-				</p>
-			) }
-			<p className="corex-pane__identity">
-				<span>{ identityOf( record ) }</span>
+			<p className="corex-pane__contact">
+				{ contact.email && (
+					<a href={ `mailto:${ contact.email }` } translate="no">
+						<bdi>{ contact.email }</bdi>
+					</a>
+				) }
+				{ contact.phone && (
+					<a href={ `tel:${ contact.phoneHref }` }>
+						<bdi dir="ltr">{ contact.phone }</bdi>
+					</a>
+				) }
+				<span>
+					<bdi>
+						{ record.flow ||
+							record.form ||
+							__( 'Unknown form', 'corex' ) }
+					</bdi>
+				</span>
 				<CorexTime
 					value={ record.created_at }
 					absent={ __( 'Date not recorded', 'corex' ) }
 				/>
 			</p>
 			<div className="corex-pane__state">
-				<StatusBadge status={ record.status } />
+				<span>
+					<bdi dir="ltr">{ `#${ record.id }` }</bdi>
+				</span>
 				<span className="corex-pane__read">
 					{ read ? __( 'Read', 'corex' ) : __( 'Unread', 'corex' ) }
 				</span>
@@ -343,6 +461,74 @@ function PaneHeader( { record, inbox, work } ) {
 					</Button>
 				) }
 			</div>
+		</div>
+	);
+}
+
+/**
+ * Where the submission stands and whose it is, side by side at the top (FR-030). In the trash they
+ * are words: there is nothing to change until it is restored.
+ *
+ * @param {Object} props
+ * @param {Object} props.record The open submission.
+ * @param {Object} props.inbox  The inbox's requests.
+ * @param {Object} props.work   The pane's `{ pending, during }`.
+ * @return {import('react').ReactElement} The two.
+ */
+function StatusAndOwner( { record, inbox, work } ) {
+	const owners = ownerOptions( record );
+	const owner = ownerValue( record );
+	const change = ( key, values ) =>
+		work.during( key, () =>
+			inbox.update( record.id, {
+				...values,
+				expected_updated_at: record.updated_at,
+			} )
+		);
+	const fields = [
+		{
+			key: 'status',
+			label: __( 'Status', 'corex' ),
+			value: record.status,
+			options: STATUS_OPTIONS,
+			words: <StatusBadge status={ record.status } />,
+			sent: ( status ) => ( { status } ),
+		},
+		{
+			key: 'owner',
+			label: __( 'Owner', 'corex' ),
+			value: owner,
+			options: owners,
+			words: (
+				<bdi>
+					{ owners.find( ( { value } ) => value === owner )?.label }
+				</bdi>
+			),
+			sent: assignmentOf,
+		},
+	];
+
+	return (
+		<div className="corex-pane__triage">
+			{ fields.map( ( field ) => (
+				<div key={ field.key } className="corex-field">
+					<span>{ field.label }</span>
+					{ record.trashed ? (
+						<div>{ field.words }</div>
+					) : (
+						<CorexSelect
+							label={ field.label }
+							value={ field.value }
+							options={ field.options }
+							block
+							disabled={ work.pending !== '' }
+							onChange={ ( value ) =>
+								change( field.key, field.sent( value ) )
+							}
+						/>
+					) }
+				</div>
+			) ) }
 		</div>
 	);
 }
@@ -374,7 +560,7 @@ function Notes( { record, inbox, work, readOnly = false } ) {
 				<ul className="corex-pane__timeline">
 					{ notes.map( ( item ) => (
 						<li key={ item.id }>
-							<span>{ item.body }</span>
+							<bdi>{ item.body }</bdi>
 							<small>
 								<CorexTime
 									value={ item.created_at }
@@ -431,80 +617,49 @@ function Notes( { record, inbox, work, readOnly = false } ) {
 	);
 }
 
-function Triage( { record, inbox, work, onTrash } ) {
+/**
+ * Who did what, and when, open (FR-030). Which version of the form it was sent with is where it
+ * began, so it is the last line.
+ *
+ * @param {Object} props
+ * @param {Object} props.record The open submission.
+ * @return {import('react').ReactElement|null} The history, or nothing when nothing was recorded.
+ */
+function History( { record } ) {
+	const events = record.timeline || [];
+	const version = formVersionLine( record );
+
+	if ( events.length === 0 && version === '' ) {
+		return null;
+	}
+
 	return (
-		<Section title={ __( 'Triage', 'corex' ) }>
-			<div className="corex-pane__triage">
-				<div className="corex-field">
-					<span>{ __( 'Status', 'corex' ) }</span>
-					<CorexSelect
-						label={ __( 'Status', 'corex' ) }
-						value={ record.status }
-						options={ STATUS_OPTIONS }
-						block
-						disabled={ work.pending !== '' }
-						onChange={ ( status ) =>
-							work.during( 'status', () =>
-								inbox.update( record.id, {
-									status,
-									expected_updated_at: record.updated_at,
-								} )
-							)
-						}
-					/>
-				</div>
-				<div className="corex-field">
-					<span>{ __( 'Assigned to', 'corex' ) }</span>
-					<CorexSelect
-						label={ __( 'Assigned to', 'corex' ) }
-						value={ ownerValue( record ) }
-						options={ ownerOptions( record ) }
-						block
-						disabled={ work.pending !== '' }
-						onChange={ ( value ) =>
-							work.during( 'owner', () =>
-								inbox.update( record.id, {
-									...assignmentOf( value ),
-									expected_updated_at: record.updated_at,
-								} )
-							)
-						}
-					/>
-				</div>
-			</div>
-			<div className="corex-pane__actions">
-				<Button
-					variant="secondary"
-					isDestructive
-					disabled={ work.pending !== '' }
-					onClick={ onTrash }
-				>
-					{ __( 'Move to trash', 'corex' ) }
-				</Button>
-			</div>
+		<Section title={ __( 'History', 'corex' ) }>
+			<ul className="corex-pane__timeline corex-pane__history">
+				{ events.map( ( event, index ) => (
+					<li key={ event.id || index }>
+						<bdi>{ historyLine( event, record ) }</bdi>
+						<small>
+							<CorexTime
+								value={ event.created_at || event.occurred_at }
+								absent={ __( 'Not recorded', 'corex' ) }
+							/>
+						</small>
+					</li>
+				) ) }
+				{ version !== '' && <li>{ version }</li> }
+			</ul>
 		</Section>
 	);
 }
 
-function Delivery( { record } ) {
-	const untracked = untrackedReason( record );
-
-	return (
-		<Section title={ __( 'Notification', 'corex' ) }>
-			<p className="corex-pane__delivery">
-				<DeliveryBadge delivery={ record.delivery } />
-				{ record.delivery?.attempted_at && (
-					<CorexTime value={ record.delivery.attempted_at } />
-				) }
-			</p>
-			{ ( untracked || record.delivery?.safe_reason ) && (
-				<p className="corex-pane__muted">
-					{ untracked || record.delivery.safe_reason }
-				</p>
-			) }
-		</Section>
-	);
-}
+/**
+ * A consent is kept as what was asked and what was answered: words, not its stored shape.
+ * @param {Object} consent One stored consent.
+ * @return {string} The words.
+ */
+const consentWords = ( consent ) =>
+	[ consent?.statement, consent?.value ].filter( Boolean ).join( ' · ' );
 
 function TechnicalDetails( { record } ) {
 	const groups = technicalGroups( record );
@@ -527,41 +682,18 @@ function TechnicalDetails( { record } ) {
 				<div key={ group.id } className="corex-pane__group">
 					<h4>{ group.title }</h4>
 					<Fields
-						entries={ group.entries.map( ( [ key, value ] ) => ( {
-							key,
-							label: key,
-							value,
-						} ) ) }
+						entries={ group.entries.map( ( [ key, value ] ) =>
+							group.id === 'consent_snapshot'
+								? {
+										key,
+										label: value?.label || key,
+										value: consentWords( value ),
+									}
+								: { key, label: key, value }
+						) }
 					/>
 				</div>
 			) ) }
-		</details>
-	);
-}
-
-function History( { record } ) {
-	const events = record.timeline || [];
-
-	if ( events.length === 0 ) {
-		return null;
-	}
-
-	return (
-		<details className="corex-pane__more">
-			<summary>{ __( 'History', 'corex' ) }</summary>
-			<ul className="corex-pane__timeline">
-				{ events.map( ( event, index ) => (
-					<li key={ event.id || index }>
-						<span>{ historyLine( event, record ) }</span>
-						<small>
-							<CorexTime
-								value={ event.created_at || event.occurred_at }
-								absent={ __( 'Not recorded', 'corex' ) }
-							/>
-						</small>
-					</li>
-				) ) }
-			</ul>
 		</details>
 	);
 }

@@ -6,12 +6,21 @@ import {
 	assignmentOf,
 	contactOf,
 	historyLine,
-	identityOf,
 	ownerOptions,
 	ownerValue,
 	technicalGroups,
-	untrackedReason,
+	exportedWords,
+	formVersionLine,
+	keptWords,
+	positionWords,
 } from '../detail/detailState.js';
+import {
+	installDateTimeConfig,
+	removeDateTimeConfig,
+} from '../../../../../tests/Support/adminDateTimeConfig.js';
+
+beforeAll( installDateTimeConfig );
+afterAll( removeDateTimeConfig );
 
 const lead = ( overrides = {} ) => ( {
 	id: 41,
@@ -138,7 +147,10 @@ describe( 'the assignment control', () => {
 		[
 			'a team',
 			{ owner_type: 'team', owner_key: 'sales' },
-			{ value: 'team:sales', label: 'team: sales' },
+			{
+				value: 'team:sales',
+				label: 'An owner that is no longer on the site',
+			},
 		],
 		[
 			'the form’s owner',
@@ -187,29 +199,6 @@ describe( 'the technical details', () => {
 	it( 'are none at all when nothing was recorded', () => {
 		expect( technicalGroups( lead() ) ).toEqual( [] );
 	} );
-} );
-
-describe( 'a submission with no delivery recorded', () => {
-	it( 'says a form defined in code does not record one', () => {
-		expect( untrackedReason( lead() ) ).toMatch( /defined in code/ );
-	} );
-
-	it( 'says only that none was recorded for a flow', () => {
-		expect( untrackedReason( lead( { flow_version_id: 9 } ) ) ).toBe(
-			'No notification was recorded for this submission.'
-		);
-	} );
-
-	it( 'says nothing when a delivery was recorded', () => {
-		expect(
-			untrackedReason( lead( { delivery: { status: 'failed' } } ) )
-		).toBe( '' );
-	} );
-} );
-
-it( 'names the form and the submission', () => {
-	expect( identityOf( lead() ) ).toBe( 'Lead form · #41' );
-	expect( identityOf( lead( { flow: '' } ) ) ).toBe( 'lead · #41' );
 } );
 
 describe( 'a line of the history', () => {
@@ -265,9 +254,120 @@ describe( 'a line of the history', () => {
 		).toBe( 'Notification bounced' );
 	} );
 
-	it( 'keeps an event it does not know, as it was recorded', () => {
+	it( 'says of an event it does not know that there was one, and never a stored code', () => {
 		expect( said( { stage: 'imported', outcome: 'success' } ) ).toBe(
-			'imported: success'
+			'Another change was recorded'
 		);
 	} );
+
+	it.each( [
+		[ { stage: 'trash' }, 'Moved to the trash' ],
+		[
+			{ stage: 'trash', summary: { via: 'retention' } },
+			'Moved to the trash when its period ended',
+		],
+		[ { stage: 'restore' }, 'Restored from the trash' ],
+		[
+			{ stage: 'retention', summary: { state: 'anonymized' } },
+			'Anonymized',
+		],
+		[ { stage: 'retention', summary: { state: 'archived' } }, 'Archived' ],
+	] )( 'says what became of it (FR-030): %j', ( event, line ) => {
+		expect( said( event ) ).toBe( line );
+	} );
+
+	it( 'names who did it, and says so when that account is gone (FR-030)', () => {
+		const record = lead( { actors: { 7: 'Mona Adel', 8: '' } } );
+
+		expect(
+			said( { stage: 'read', summary: { actor_id: 7 } }, record )
+		).toBe( 'Marked read, by Mona Adel' );
+		expect(
+			said( { stage: 'note', summary: { actor_id: 8 } }, record )
+		).toBe( 'Note added, by someone who is no longer on the site' );
+	} );
+
+	it( 'names an owner who can no longer be given a submission', () => {
+		expect(
+			said(
+				{ stage: 'assignment', summary: { to: 'user:7' } },
+				lead( { owner_names: { 'user:7': 'Mona Adel' } } )
+			)
+		).toContain( 'Mona Adel' );
+	} );
+} );
+
+describe( 'the form a submission was sent with (FR-030)', () => {
+	it( 'names its version and when that was saved, or only the version', () => {
+		expect(
+			formVersionLine( {
+				form_version: { number: 3, saved_at: '2026-10-01 10:00:00' },
+			} )
+		).toMatch( /^Sent with version 3 of the form, saved .*October/ );
+		expect(
+			formVersionLine( { form_version: { number: 3, saved_at: '' } } )
+		).toBe( 'Sent with version 3 of the form' );
+	} );
+
+	it( 'is nothing when no version is known', () => {
+		expect( formVersionLine( { form_version: null } ) ).toBe( '' );
+	} );
+} );
+
+describe( 'how long a submission is kept (spec 133, FR-030)', () => {
+	const now = Date.parse( '2026-12-22T00:00:00Z' );
+	const due = ( at ) => ( {
+		retention_state: 'active',
+		retention: { days: 365, due_at: at },
+	} );
+
+	it( 'says it is kept when no period is set', () => {
+		expect( keptWords( due( null ), now ) ).toBe(
+			'Kept until someone deletes it'
+		);
+	} );
+
+	it( 'says a period ends when somebody applies it, before it and after', () => {
+		expect( keptWords( due( '2027-12-22T00:00:00+00:00' ), now ) ).toMatch(
+			/^Past its period from .*2027.*, when someone applies it$/
+		);
+		expect( keptWords( due( '2026-12-01T00:00:00+00:00' ), now ) ).toMatch(
+			/^Past its period since .*2026.*, until someone applies it$/
+		);
+	} );
+
+	it( 'says when it was anonymized, where that was recorded', () => {
+		const record = { retention_state: 'anonymized' };
+		expect( keptWords( record ) ).toBe( 'Anonymized' );
+		expect(
+			keptWords( {
+				...record,
+				timeline: [
+					{
+						stage: 'retention',
+						summary: { state: 'anonymized' },
+						created_at: '2026-12-20 10:00:00',
+					},
+				],
+			} )
+		).toMatch( /^Anonymized on .*December/ );
+	} );
+
+	it( 'says archived, and nothing in the trash, whose own period the list says', () => {
+		expect( keptWords( { retention_state: 'archived' } ) ).toBe(
+			'Archived'
+		);
+		expect( keptWords( { ...due( null ), trashed: true } ) ).toBe( '' );
+	} );
+
+	it( 'says whether it was exported, and when', () => {
+		expect( exportedWords( { exported_at: null } ) ).toBe( 'Not exported' );
+		expect(
+			exportedWords( { exported_at: '2026-12-20 10:00:00' } )
+		).toMatch( /^Exported on .*December/ );
+	} );
+} );
+
+it( 'FR-030 says where a submission is in the list', () => {
+	expect( positionWords( 1, 223 ) ).toBe( '1 of 223' );
 } );

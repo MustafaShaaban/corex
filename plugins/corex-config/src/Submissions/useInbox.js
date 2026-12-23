@@ -101,6 +101,7 @@ export function useInbox( config, filters ) {
 			if ( ! result.envelope.ok ) {
 				dispatch( {
 					type: 'detailFailed',
+					id,
 					message: message( result ),
 				} );
 				return null;
@@ -322,6 +323,20 @@ export function useInbox( config, filters ) {
 				await load(
 					done.message || __( 'Bulk action applied.', 'corex' ),
 					done.undo || []
+				);
+			}
+			return result;
+		},
+		// Who sent it and what they said, removed for good (spec 133, FR-030). The panel stays on
+		// what is left of it.
+		anonymize: async ( record ) => {
+			const result = await mutate( `/${ record.id }/anonymize`, {
+				expected_updated_at: record.updated_at,
+			} );
+			if ( result ) {
+				await refreshRecord(
+					record.id,
+					__( 'Submission anonymized.', 'corex' )
 				);
 			}
 			return result;

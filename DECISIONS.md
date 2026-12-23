@@ -25424,3 +25424,31 @@ against each other.
 
 *Not chosen.* Corex Media's WebP filter for this picture: it wraps the image and offers one file for every screen density. A
 picture of a fixed pixel size: the theme's sizes follow the reader's text size.
+
+## #834 -- Spec 133 slice 5: the Inbox, its list and one submission
+
+**Date:** 2026-12-23. **Spec:** 133, slice 5 (FR-030 to FR-041). #832 and #833 belong to other open work.
+
+- **The panel lies over the list, and its Previous and Next follow the list as filtered,** across pages. Moving on keeps
+  the reply being written as the person's draft, and closing puts focus on the row of the submission open last. The place
+  in the list is not shown once the list no longer holds the submission.
+- **"Checks and emails" says only what was recorded.** "Sent" is never "delivered": the mail path accepted it. A reason is
+  given where one was stored. Nothing is said of a check on an anonymized submission.
+- **Anonymize takes one submission through the service the retention run uses,** for whoever may delete for good, and only
+  as it was read (`expected_updated_at`). A file that cannot be removed leaves the submission whole, as a deletion does.
+- **It keeps** the form, the test mark, the status, the owner, the dates and a history of codes, dates and people. **It
+  removes** the name and address, answers, hidden fields, campaign data, consent, the spam record, notes, replies, drafts,
+  files and email records.
+- **People are named, never shown as a stored key.** The detail answer gained `actors` and `owner_names`, with
+  `form_version`, `retention` and each file's `url` and `size`. Nothing in it was renamed or removed.
+- **The foot says when a submission's period ends, not that it will then go.** The period is applied by a person.
+- **A list that cannot be read is an error, not an empty list.** The export and the admin's search read the same way, so
+  they fail too.
+- **The export does not follow "Unread only", and its dialog says so.** Its route accepts what it did before.
+- **Status and Owner, the submission's number, "Mark unread" and Team notes stay** where the drawing left some of them out
+  (FR-031).
+- **Not built, because CoreX does not have it:** saved replies (spec 106 slice 6), and the time a draft was saved. The
+  version line gives the date the form's version was saved, because the date it was published is not kept.
+
+*Not chosen.* Reading the next submission's id from a route of its own: the list already holds the order, and a second
+answer could disagree with it.

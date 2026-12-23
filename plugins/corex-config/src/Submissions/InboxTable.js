@@ -82,6 +82,7 @@ function Sender( { item, isOpen, onOpen } ) {
 		<button
 			type="button"
 			className="corex-inbox__row-button"
+			data-submission={ item.id }
 			aria-expanded={ isOpen }
 			aria-controls={ DETAIL_ID }
 			onClick={ onOpen }

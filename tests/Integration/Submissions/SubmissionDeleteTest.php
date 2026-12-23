@@ -209,3 +209,87 @@ it('declares the delete route with the inbox’s guard', function () {
         expect($handler['permission_callback'])->not->toBe('__return_true');
     }
 });
+
+/** @param array<string,mixed> $body */
+function anonymizeThroughItsRoute(int $id, array $body): WP_REST_Response
+{
+    $request = new WP_REST_Request('POST', '/corex/v1/submissions/' . $id . '/anonymize');
+    $request->set_url_params(['id' => $id]);
+    $request->set_header('X-WP-Nonce', wp_create_nonce('wp_rest'));
+    $request->set_header('Content-Type', 'application/json');
+    $request->set_body((string) wp_json_encode($body));
+
+    return Boot::app()->container()->make(SubmissionsController::class)->anonymize($request);
+}
+
+it('spec 133 FR-030: anonymizes one submission through its route, only as it was read and only for who may delete for good', function () {
+    $this->made[] = $cv = uploadedWithAForm();
+    $file = (string) get_attached_file($cv);
+    $this->made[] = $id = deletableSubmission(['corex_field_cv' => (string) $cv]);
+    $version = ['expected_updated_at' => '2026-10-01T09:30:00+00:00'];
+
+    $stale = anonymizeThroughItsRoute($id, ['expected_updated_at' => '2026-10-01T09:00:00+00:00']);
+    add_filter('corex_submission_delete_permanently', '__return_false');
+    $refused = anonymizeThroughItsRoute($id, $version);
+    remove_all_filters('corex_submission_delete_permanently');
+    $stillThere = is_file($file);
+
+    $done = anonymizeThroughItsRoute($id, $version);
+    $again = anonymizeThroughItsRoute($id, ['expected_updated_at' => (string) get_post_meta($id, 'corex_submission_updated_at', true)]);
+    $event = array_slice((array) get_post_meta($id, 'corex_submission_timeline', true), -1)[0];
+
+    expect([$stale->get_status(), $refused->get_status()])->toBe([409, 403])
+        ->and($stillThere)->toBeTrue()
+        ->and($done->get_status())->toBe(200)
+        ->and(is_file($file))->toBeFalse()
+        ->and(get_post_meta($id, 'corex_field_email', true))->toBe('')
+        ->and($event['summary'])->toBe(['state' => 'anonymized', 'actor_id' => get_current_user_id()])
+        ->and($again->get_status())->toBe(409);
+});
+
+it('spec 133 FR-030: does not anonymize a submission in the trash, nor one that is not there', function () {
+    $this->made[] = $id = deletableSubmission();
+    wp_trash_post($id);
+
+    expect(anonymizeThroughItsRoute($id, ['expected_updated_at' => '2026-10-01T09:30:00+00:00'])->get_status())->toBe(409)
+        ->and(anonymizeThroughItsRoute(PHP_INT_MAX, ['expected_updated_at' => ''])->get_status())->toBe(404);
+});
+
+it('spec 133 FR-030: gives the panel the people of the history by name, the owner’s name and how long it is kept', function () {
+    $me = wp_get_current_user();
+    $this->made[] = $id = deletableSubmission([
+        'corex_owner_type' => 'user',
+        'corex_owner_key' => (string) $me->ID,
+        'corex_flow_id' => 987654321,
+        'corex_flow_version_id' => 987654322,
+        'corex_submission_timeline' => [
+            ['id' => 1, 'stage' => 'read', 'outcome' => 'success', 'summary' => ['actor_id' => $me->ID], 'created_at' => '2026-10-01T10:00:00+00:00'],
+            ['id' => 2, 'stage' => 'status', 'outcome' => 'success', 'summary' => ['from' => 'new', 'to' => 'spam', 'actor_id' => 987654321], 'created_at' => '2026-10-01T11:00:00+00:00'],
+        ],
+    ]);
+    $days = get_option('corex_retention_submissions_days');
+    $read = static function () use ($id): array {
+        $request = new WP_REST_Request('GET', '/corex/v1/submissions/' . $id);
+        $request->set_url_params(['id' => $id]);
+        $request->set_header('X-WP-Nonce', wp_create_nonce('wp_rest'));
+
+        return Boot::app()->container()->make(SubmissionsController::class)->show($request)->get_data()['data']['submission'];
+    };
+
+    try {
+        update_option('corex_retention_submissions_days', 0);
+        $forever = $read();
+        update_option('corex_retention_submissions_days', 365);
+        $dated = $read();
+    } finally {
+        update_option('corex_retention_submissions_days', $days);
+    }
+
+    expect($forever['actors'])->toBe([$me->ID => $me->display_name, 987654321 => ''])
+        ->and($forever['owner_names'])->toBe(['user:' . $me->ID => $me->display_name])
+        // A form that is not there has no version to name.
+        ->and($forever['form_version'])->toBeNull()
+        ->and($forever['retention'])->toBe(['days' => 0, 'due_at' => null])
+        ->and($dated['retention']['days'])->toBe(365)
+        ->and(strtotime($dated['retention']['due_at']) - strtotime(get_post($id)->post_date_gmt . ' UTC'))->toBe(365 * DAY_IN_SECONDS);
+});

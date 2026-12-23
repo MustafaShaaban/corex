@@ -187,6 +187,26 @@
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
 		gap: var(--corex-admin-space-xs);
 	}
+
+	/* The two checkboxes are the panel's last line here: they open with it. */
+	.corex-admin .corex-inbox__under {
+		display: contents;
+	}
+
+	.corex-admin .corex-inbox__checks {
+		gap: var(--corex-admin-space-2xs) var(--corex-admin-space-lg);
+		order: 1;
+	}
+
+	.corex-admin .corex-inbox__keeping {
+		order: 2;
+		color: var(--corex-admin-text-muted);
+		font-size: var(--corex-admin-font-xs);
+	}
+
+	.corex-admin .corex-inbox__filters[data-expanded="false"] .corex-inbox__checks {
+		display: none;
+	}
 }
 
 .corex-admin .corex-inbox__drawer label {
@@ -328,13 +348,20 @@
 	background: var(--corex-admin-action-subtle);
 }
 
-.corex-admin .corex-inbox__table tbody tr.is-open::before {
+/* Drawn in the row's first cell: anything a table row itself generates takes a
+   column, and moves every cell after it. A card has no columns. */
+.corex-admin .corex-inbox__table tbody tr.is-open::before,
+.corex-admin .corex-inbox__table tbody tr.is-open .corex-inbox__select-cell::before {
 	content: "";
 	position: absolute;
 	inset-block: 0;
 	inset-inline-start: 0;
 	inline-size: var(--corex-admin-space-2xs);
 	background: var(--corex-admin-chart);
+}
+
+.corex-admin .corex-inbox__table tbody tr.is-open::before {
+	display: none;
 }
 
 .corex-admin .corex-inbox__table .corex-inbox__select-cell {
@@ -527,6 +554,14 @@
 		inline-size: var(--corex-admin-touch-target);
 	}
 
+	.corex-admin .corex-inbox__table tbody tr.is-open::before {
+		display: block;
+	}
+
+	.corex-admin .corex-inbox__table tbody tr.is-open .corex-inbox__select-cell::before {
+		display: none;
+	}
+
 	.corex-admin .corex-inbox__table td.is-from {
 		flex: 1 1 8rem; /* corex-token-allow: least room for a name */
 		min-inline-size: 0;
@@ -690,37 +725,119 @@
 	margin: 0;
 }
 
-/* A rule and the same space above every part after the first. */
-.corex-admin .corex-pane .corex-dialog__body > * + * {
-	padding-block-start: var(--corex-admin-space-lg);
-	border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border);
+/* The panel is as wide as it is drawn, and a phone's whole window. Its parts
+   answer to its own width, so the text a person made larger counts too. */
+.corex-admin .corex-dialog.corex-pane {
+	inline-size: min(37.5rem, 100%); /* corex-token-allow: the panel's own width */
+	background: var(--corex-admin-canvas);
+	border-inline-start-color: var(--corex-admin-border-strong);
 }
 
-/* The placeholder for a submission that is being read is a box around
-   the parts, so it spaces and rules them as the pane does its own. */
-.corex-admin .corex-pane .corex-admin-skeleton {
+.corex-admin .corex-pane .corex-dialog__panel {
+	container: corex-pane / inline-size;
+}
+
+/* The head says where the submission is in the list, and holds the ways on
+   from it. Whose it is begins what scrolls. */
+.corex-admin .corex-pane.is-drawer .corex-dialog__header {
+	align-items: center;
+	gap: 0;
+	padding: var(--corex-admin-space-xs) var(--corex-admin-space-lg);
+}
+
+.corex-admin .corex-pane__position {
+	margin-inline-end: auto;
+	color: var(--corex-admin-text-muted);
+	font-size: var(--corex-admin-font-xs);
+}
+
+.corex-admin .corex-pane__move {
+	display: grid;
+	flex: none;
+	place-items: center;
+	inline-size: var(--corex-admin-touch-target);
+	block-size: var(--corex-admin-touch-target);
+	padding: 0;
+	color: var(--corex-admin-text-muted);
+	background: transparent;
+	border: 0;
+	border-radius: var(--corex-admin-radius-sm);
+	cursor: pointer;
+}
+
+.corex-admin .corex-pane__move:not([aria-disabled="true"]):hover {
+	color: var(--corex-admin-text);
+	background: var(--corex-admin-surface-alt);
+}
+
+.corex-admin .corex-pane__move:focus-visible {
+	outline: var(--corex-admin-focus-width) solid var(--corex-admin-focus);
+	outline-offset: var(--corex-admin-focus-offset);
+}
+
+.corex-admin .corex-pane__move[aria-disabled="true"] {
+	cursor: not-allowed;
+	opacity: var(--corex-admin-disabled-opacity);
+}
+
+@media (forced-colors: active) {
+
+	.corex-admin .corex-pane__move[aria-disabled="true"] {
+		color: GrayText;
+		opacity: 1;
+	}
+}
+
+/* "Next" points the way the reading goes. */
+[dir="rtl"] .corex-admin .corex-pane__move .dashicons,
+.corex-admin[dir="rtl"] .corex-pane__move .dashicons {
+	transform: scaleX(-1);
+}
+
+.corex-admin .corex-pane .corex-dialog__body {
+	align-content: start;
+	padding: var(--corex-admin-space-card) var(--corex-admin-space-lg) var(--corex-admin-space-lg);
+}
+
+.corex-admin .corex-pane .corex-dialog__heading {
+	gap: var(--corex-admin-space-2xs);
+}
+
+.corex-admin .corex-pane .corex-dialog__title {
+	font-family: var(--corex-admin-font-display);
+	font-size: var(--corex-admin-font-xl);
+	overflow-wrap: anywhere;
+}
+
+/* A submission that is being read is one box around the parts, so it spaces
+   them as the panel does its own. */
+.corex-admin .corex-pane__coming {
 	display: grid;
 	gap: var(--corex-admin-space-lg);
 }
 
-.corex-admin .corex-pane .corex-admin-skeleton > * + * {
-	padding-block-start: var(--corex-admin-space-lg);
-	border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border);
-}
-
 .corex-admin .corex-pane__header {
 	display: grid;
-	gap: var(--corex-admin-space-xs);
+	gap: var(--corex-admin-space-2xs);
 }
 
 .corex-admin .corex-pane__contact,
-.corex-admin .corex-pane__identity,
-.corex-admin .corex-pane__state,
-.corex-admin .corex-pane__delivery {
+.corex-admin .corex-pane__state {
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	gap: var(--corex-admin-space-2xs) var(--corex-admin-space-md);
+	color: var(--corex-admin-text-muted);
+	font-size: var(--corex-admin-font-sm);
+}
+
+/* One line of what belongs together, a point after each but the last, so that a
+   line never begins with one. Its own box takes no underline from a link. */
+.corex-admin :is(.corex-pane__contact, .corex-pane__state) > :not(:last-child)::after {
+	display: inline-block;
+	margin-inline: var(--corex-admin-space-xs);
+	color: var(--corex-admin-text-muted);
+	text-decoration: none;
+	content: "\00B7" / "";
 }
 
 .corex-admin .corex-pane__contact a {
@@ -733,8 +850,6 @@
 	min-block-size: var(--corex-admin-space-lg);
 }
 
-.corex-admin .corex-pane__identity,
-.corex-admin .corex-pane__read,
 .corex-admin .corex-pane__muted {
 	color: var(--corex-admin-text-muted);
 	font-size: var(--corex-admin-font-sm);
@@ -742,58 +857,175 @@
 
 .corex-admin .corex-pane__section {
 	display: grid;
+	gap: var(--corex-admin-space-xs);
+	min-inline-size: 0;
+}
+
+/* The reply is where something is written, so it stands apart as a card. */
+.corex-admin .corex-pane__card {
 	gap: var(--corex-admin-space-sm);
+	padding: var(--corex-admin-space-md);
+	background: var(--corex-admin-surface-raised);
+	border: var(--corex-admin-border-width) solid var(--corex-admin-border);
+	border-radius: var(--corex-admin-radius-md);
 }
 
 .corex-admin .corex-pane__section h3 {
 	color: var(--corex-admin-text);
+	font-family: var(--corex-admin-font-display);
 	font-size: var(--corex-admin-font-md);
 }
 
-/* A question above its answer: a question is a sentence, and a narrow column
-   beside the answer broke it over four lines. */
+/* A link in a line of text is told from the words by more than its colour. */
+.corex-admin .corex-pane .corex-pane__contact a[href],
+.corex-admin .corex-pane .corex-pane__fields dd a[href] {
+	text-decoration: underline;
+	text-underline-offset: 0.2em; /* corex-token-allow: under the letters, whatever their size */
+}
+
+.corex-admin .corex-pane__checks time {
+	white-space: nowrap;
+}
+
+/* A question beside its answer, a line between one and the next. */
 .corex-admin .corex-pane__fields {
 	display: grid;
-	gap: var(--corex-admin-space-sm);
 	margin: 0;
 }
 
 .corex-admin .corex-pane__fields > div {
 	display: grid;
-	gap: var(--corex-admin-space-2xs);
+	grid-template-columns: 8.75rem minmax(0, 1fr); /* corex-token-allow: the questions' own column */
+	gap: var(--corex-admin-space-2xs) var(--corex-admin-space-md);
+	padding-block: var(--corex-admin-space-sm);
+}
+
+.corex-admin .corex-pane__fields > div + div {
+	border-block-start: var(--corex-admin-border-width) solid var(--corex-admin-border);
 }
 
 .corex-admin .corex-pane__fields dt {
 	color: var(--corex-admin-text-muted);
 	font-size: var(--corex-admin-font-sm);
-	font-weight: 600;
+	line-height: var(--corex-admin-line-normal);
+	overflow-wrap: anywhere;
 }
 
-/* The answer is what the pane is opened for, so it is the larger of the two. */
 .corex-admin .corex-pane__fields dd {
 	margin: 0;
 	color: var(--corex-admin-text);
-	font-size: var(--corex-admin-font-md);
+	font-size: var(--corex-admin-font-sm);
 	line-height: var(--corex-admin-line-normal);
 	overflow-wrap: anywhere;
 	white-space: pre-wrap;
 }
 
+.corex-admin .corex-pane__fields dd > .dashicons {
+	margin-inline-end: var(--corex-admin-space-2xs);
+	color: var(--corex-admin-text-muted);
+}
+
+.corex-admin .corex-pane__fields dd > small {
+	margin-inline-start: var(--corex-admin-space-xs);
+	color: var(--corex-admin-text-muted);
+}
+
 .corex-admin .corex-pane__triage {
 	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: var(--corex-admin-space-sm);
+}
+
+@container corex-pane (max-width: 30rem) { /* corex-token-allow: the panel as narrow as a phone */
+
+	.corex-admin .corex-pane__fields > div {
+		grid-template-columns: 6.75rem minmax(0, 1fr); /* corex-token-allow: the questions' own column on a phone */
+	}
+}
+
+/* Text made twice as large leaves no room for two of anything on a phone. */
+@container corex-pane (max-width: 15rem) { /* corex-token-allow: a phone with its text twice as large */
+
+	.corex-admin .corex-pane__fields > div,
+	.corex-admin .corex-pane__triage {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}
+
+/* What was checked and sent: a sign, and the words that say the same. */
+.corex-admin .corex-pane__checks {
+	display: grid;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.corex-admin .corex-pane__checks li {
+	display: flex;
+	align-items: flex-start;
+	gap: var(--corex-admin-space-xs);
+	margin: 0;
+	padding-block: var(--corex-admin-space-2xs);
+	color: var(--corex-admin-text);
+	font-size: var(--corex-admin-font-sm);
+	line-height: var(--corex-admin-line-normal);
+}
+
+.corex-admin .corex-pane__checks li > div {
+	flex: 1;
+	min-inline-size: 0;
+	overflow-wrap: anywhere;
+}
+
+.corex-admin .corex-pane__checks small {
+	color: var(--corex-admin-text-muted);
+}
+
+.corex-admin .corex-pane__checks small.corex-pane__muted {
+	display: block;
+}
+
+/* As tall as the first line of its words, so it is level with them. */
+.corex-admin .corex-pane__check-icon.dashicons {
+	display: grid;
+	flex: none;
+	place-items: center;
+	inline-size: var(--corex-admin-space-md);
+	block-size: calc(var(--corex-admin-line-normal) * var(--corex-admin-font-sm));
+	color: var(--corex-admin-text-muted);
+	font-size: var(--corex-admin-font-md);
+}
+
+.corex-admin .corex-pane__check-icon.is-success {
+	color: var(--corex-admin-success);
+}
+
+.corex-admin .corex-pane__check-icon.is-warning {
+	color: var(--corex-admin-warning);
+}
+
+.corex-admin .corex-pane__check-icon.is-danger {
+	color: var(--corex-admin-danger);
+}
+
+.corex-admin .corex-pane__check-actions {
+	display: inline-flex;
+	flex-wrap: wrap;
+	gap: 0 var(--corex-admin-space-sm);
+}
+
+.corex-admin .corex-pane__check-actions .components-button.is-link {
+	min-block-size: var(--corex-admin-space-lg);
 }
 
 .corex-admin .corex-pane__actions {
 	display: flex;
 	flex-wrap: wrap;
-	justify-content: flex-end;
+	align-items: center;
 	gap: var(--corex-admin-space-sm);
 }
 
-.corex-admin .corex-pane__timeline,
-.corex-admin .corex-pane__emails {
+.corex-admin .corex-pane__timeline {
 	display: grid;
 	gap: var(--corex-admin-space-sm);
 	margin: 0;
@@ -813,21 +1045,20 @@
 	color: var(--corex-admin-text-muted);
 }
 
-.corex-admin .corex-pane__emails li {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: var(--corex-admin-space-sm);
-	margin: 0;
+/* The history is read down as one quiet list, each line with its time. */
+.corex-admin .corex-pane__history {
+	gap: 0;
 }
 
-/* Why an email of the flow is not offered to be sent again (spec 112),
-   under its name. */
-.corex-admin .corex-pane__email-why {
-	display: block;
+.corex-admin .corex-pane__history li {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: baseline;
+	gap: 0 var(--corex-admin-space-xs);
+	padding: var(--corex-admin-space-2xs) 0;
+	border: 0;
 	color: var(--corex-admin-text-muted);
-	font-size: var(--corex-admin-font-xs);
+	font-size: var(--corex-admin-font-sm);
 }
 
 .corex-admin .corex-pane__log {
@@ -870,12 +1101,41 @@
 	text-transform: uppercase;
 }
 
-.corex-admin .corex-pane__facts {
+/* The foot stays in view: how long this is kept, and what ends it. */
+.corex-admin .corex-pane .corex-dialog__footer {
+	padding: var(--corex-admin-space-sm) var(--corex-admin-space-lg);
+	background: var(--corex-admin-canvas);
+}
+
+.corex-admin .corex-pane__foot,
+.corex-admin .corex-pane__foot-actions {
 	display: flex;
 	flex-wrap: wrap;
-	gap: var(--corex-admin-space-2xs) var(--corex-admin-space-md);
+	align-items: center;
+	gap: var(--corex-admin-space-xs) var(--corex-admin-space-sm);
+}
+
+.corex-admin .corex-pane__kept {
+	display: grid;
+	flex: 1 1 12rem; /* corex-token-allow: the measure under which the actions wrap below the text */
 	color: var(--corex-admin-text-muted);
 	font-size: var(--corex-admin-font-xs);
+}
+
+@container corex-pane (max-width: 30rem) { /* corex-token-allow: the panel as narrow as a phone */
+
+	.corex-admin .corex-pane.is-drawer .corex-dialog__header,
+	.corex-admin .corex-pane .corex-dialog__footer {
+		padding-inline: var(--corex-admin-space-md);
+	}
+
+	.corex-admin .corex-pane .corex-dialog__body {
+		padding-inline: var(--corex-admin-space-md);
+	}
+
+	.corex-admin .corex-pane__foot-actions .components-button {
+		min-block-size: var(--corex-admin-touch-target);
+	}
 }
 
 /*
@@ -977,6 +1237,35 @@
 	.corex-admin .corex-inbox__check,
 	.corex-admin .corex-retention-check {
 		min-block-size: var(--corex-admin-touch-target);
+	}
+
+	/* In a line of text, so the target grows and the line does not. */
+	.corex-admin .corex-pane__contact a,
+	.corex-admin .corex-pane__fields dd a {
+		display: inline-flex;
+		align-items: center;
+		min-block-size: var(--corex-admin-touch-target);
+		margin-block: calc(-1 * var(--corex-admin-space-sm));
+	}
+
+	.corex-admin .corex-pane__state .components-button.is-link,
+	.corex-admin .corex-pane__check-actions .components-button.is-link,
+	.corex-admin .corex-pane__reply-notice a,
+	.corex-admin .corex-pane__more > summary {
+		min-block-size: var(--corex-admin-touch-target);
+	}
+
+	.corex-admin .corex-pane__check-actions {
+		margin-block: calc(-1 * var(--corex-admin-space-sm));
+	}
+
+	.corex-admin .corex-pane__reply-notice a {
+		display: inline-flex;
+		align-items: center;
+	}
+
+	.corex-admin .corex-pane__more > summary {
+		align-content: center;
 	}
 }
 
@@ -1168,9 +1457,9 @@
 	display: flex;
 	flex-wrap: wrap;
 	align-items: center;
-	justify-content: flex-end;
 	gap: var(--corex-admin-space-xs) var(--corex-admin-space-sm);
 	margin: 0;
+	margin-inline-start: auto;
 }
 
 /* A button drawn as a link is as tall as its text. This one stands alone at
@@ -1238,13 +1527,6 @@
 
 .corex-admin .corex-pane__trash p {
 	margin: 0;
-}
-
-/* A trashed submission's two actions, side by side. */
-.corex-admin .corex-pane__trash-actions {
-	display: flex;
-	flex-wrap: wrap;
-	gap: var(--corex-admin-space-sm);
 }
 
 /*

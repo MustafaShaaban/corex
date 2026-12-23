@@ -150,6 +150,7 @@ export default function InboxFilters( {
 } ) {
 	const [ expanded, setExpanded ] = useState( false );
 	const restId = useId();
+	const checksId = useId();
 	const inUse = filtersInUse( filters );
 
 	return (
@@ -167,7 +168,7 @@ export default function InboxFilters( {
 					type="button"
 					className="button corex-inbox__filters-toggle"
 					aria-expanded={ expanded }
-					aria-controls={ restId }
+					aria-controls={ `${ restId } ${ checksId }` }
 					onClick={ () => setExpanded( ! expanded ) }
 				>
 					{ inUse > 0
@@ -239,7 +240,7 @@ export default function InboxFilters( {
 						) }
 					</p>
 				) }
-				<div className="corex-inbox__checks">
+				<div className="corex-inbox__checks" id={ checksId }>
 					<Checkbox
 						label={ __( 'Include marked tests', 'corex' ) }
 						checked={ filters.includeTest }
