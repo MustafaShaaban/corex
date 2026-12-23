@@ -1,5 +1,5 @@
 /**
- * Spec 136, slices 6a and 6b (User Story 5; FR-033, FR-034, FR-035, FR-039): the tabs as a browser
+ * Spec 136, slices 6a, 6b and 11b (User Story 5; FR-033 to FR-035, FR-039, FR-046, FR-047): the tabs as a browser
  * draws them, TC-BLK-01-01 to 07 as far as one site reaches (07 on Perego's database is the owner's).
  *
  * A published page holds two tabs blocks: the first with "Overview", "Pricing" (two pricing plans in
@@ -26,6 +26,12 @@
  * and the focus hold it; a person choosing a tab stops it; the address and the history stay as they
  * were; none of it under reduced motion, at 375px or with scripts off; its words, its side and its mark
  * in Arabic; and the row's sizes and colours, in both themes, against the drawing's numbers.
+ *
+ * Criterion 11, tabs kept as tabs on a phone (FR-046, design D-5), on a page of its own at 375px and
+ * 320px, in English and in Arabic: the roles, the keys and the touch; what the drawing gives numbers
+ * for; the fade, read from the pixels, in both themes; the chosen tab in view however the block comes to
+ * be shown; and under a child of the CoreX theme that gives the whole line a ground and no fade
+ * (`corex-e2e-tabs-child`).
  *
  * The spec makes the pages and the drafts and removes them. ENVIRONMENT-GATED: needs the site at
  * COREX_BASE_URL.
@@ -217,7 +223,90 @@ const ADVANCE = [
 	) }<!-- wp:html --></details><!-- /wp:html -->`,
 ].join( '' );
 
-const made = { page: null, old: null, draft: null, saved: null, advance: null };
+/** Tabs an editor kept as tabs on a phone: seven short labels, one of 61 letters among four, and one alone. */
+const LONG_LABEL =
+	'Everything the plan includes, what it costs and how to change';
+const PHONE_LABELS = {
+	short: [
+		'Plan',
+		'Design',
+		'Build',
+		'Launch',
+		'Support',
+		'Prices',
+		'Contact',
+	],
+	long: [ 'Plan', LONG_LABEL, 'Prices', 'Contact' ],
+	arabic: [
+		'سعر',
+		'التصميم',
+		'البناء والتطوير',
+		'الإطلاق',
+		'الدعم',
+		'الأسعار',
+		'اتصل بنا',
+	],
+	one: [ 'Plan' ],
+};
+const phoneTabs = ( name, labels, attributes = {}, first = '' ) =>
+	block(
+		'corex/tabs',
+		{ className: `cx136-${ name }`, phone: 'tabs', ...attributes },
+		labels
+			.map( ( label, index ) =>
+				tab(
+					label,
+					`${ name }-${ index + 1 }`,
+					index === 0 && first ? first : paragraph( `${ label }.` )
+				)
+			)
+			.join( '' )
+	);
+const KEPT = [
+	phoneTabs( 'short', PHONE_LABELS.short ),
+	phoneTabs( 'long', PHONE_LABELS.long ),
+	phoneTabs( 'arabic', PHONE_LABELS.arabic ),
+	phoneTabs( 'one', PHONE_LABELS.one ),
+	phoneTabs( 'moving', PHONE_LABELS.short, {
+		advance: true,
+		seconds: SECONDS,
+	} ),
+	// The same tabs with the accordion, the default, for what the wide page must keep.
+	phoneTabs( 'folded', PHONE_LABELS.short, { phone: 'accordion' } ),
+	block(
+		'group',
+		{ layout: { type: 'flex', orientation: 'vertical' } },
+		`<div class="wp-block-group">${ phoneTabs(
+			'stacked',
+			PHONE_LABELS.short
+		) }</div>`
+	),
+	// Places that start closed: a tab not chosen, an answer, a dialog.
+	phoneTabs(
+		'around',
+		[ 'Outer', 'Holder' ],
+		{},
+		phoneTabs( 'inside', PHONE_LABELS.short )
+	),
+	`<!-- wp:html --><details class="cx136-answer"><summary>An answer</summary><!-- /wp:html -->${ phoneTabs(
+		'answered',
+		PHONE_LABELS.short
+	) }<!-- wp:html --></details><!-- /wp:html -->`,
+	block(
+		'corex/modal',
+		{ title: 'A dialog', triggerLabel: 'Open the dialog' },
+		phoneTabs( 'dialog', PHONE_LABELS.short )
+	),
+].join( '' );
+
+const made = {
+	page: null,
+	old: null,
+	draft: null,
+	saved: null,
+	advance: null,
+	kept: null,
+};
 
 async function adminSession( browser ) {
 	// The test beside it may run with scripts off; this session reads the REST nonce, so it keeps them.
@@ -259,6 +348,11 @@ test.beforeAll( async ( { browser } ) => {
 		status: 'publish',
 		content: ADVANCE,
 	} );
+	made.kept = await create( 'pages', {
+		title: 'cx136-tabs-phone',
+		status: 'publish',
+		content: KEPT,
+	} );
 	made.draft = await create( 'posts', {
 		title: 'cx136 old tabs in the editor',
 		status: 'draft',
@@ -278,6 +372,7 @@ test.afterAll( async ( { browser } ) => {
 		[ 'pages', made.page ],
 		[ 'pages', made.old ],
 		[ 'pages', made.advance ],
+		[ 'pages', made.kept ],
 		[ 'posts', made.draft ],
 		[ 'posts', made.saved ],
 	] ) {
@@ -303,6 +398,9 @@ test.afterAll( async ( { browser } ) => {
  * @param {Object}                             [options.viewport] The window's size.
  * @param {string}                             [options.motion]   What the visitor asked of motion.
  * @param {boolean}                            [options.clock]    Whether time stands still until the test moves it.
+ * @param {boolean}                            [options.touch]    Whether the screen takes a finger.
+ * @param {number}                             [options.scale]    The screen's pixels to one of the page's.
+ * @param {string}                             [options.child]    A child of the CoreX theme to draw the page under.
  * @return {Promise<{context: import('@playwright/test').BrowserContext, page: import('@playwright/test').Page}>} The page, loaded.
  */
 async function visit(
@@ -315,6 +413,9 @@ async function visit(
 		viewport = DESKTOP,
 		motion = 'no-preference',
 		clock = false,
+		touch = false,
+		scale = 1,
+		child = '',
 	}
 ) {
 	const context = await browser.newContext( {
@@ -322,7 +423,14 @@ async function visit(
 		javaScriptEnabled: scripts,
 		viewport,
 		reducedMotion: motion,
+		hasTouch: touch,
+		deviceScaleFactor: scale,
 	} );
+	if ( child ) {
+		await context.addCookies( [
+			{ name: 'corex_e2e_child', value: child, url: baseURL },
+		] );
+	}
 	if ( arabic ) {
 		await context.addCookies( [
 			{ name: 'corex_e2e_locale', value: 'ar', url: baseURL },
@@ -1354,6 +1462,725 @@ test( 'FR-035, FR-060: in Arabic the button is at the left, its words are Arabic
 } );
 
 /**
+ * What a phone shows of tabs kept as tabs: every place is from the box's start edge, in either direction.
+ *
+ * @param {import('@playwright/test').Locator} root A tabs block.
+ * @return {Promise<Object>} The box, the line, the tabs, the chosen one, the room round it, and the page's width.
+ */
+const onPhone = ( root ) =>
+	root.evaluate( ( element ) => {
+		const { getComputedStyle, innerWidth } =
+			element.ownerDocument.defaultView;
+		const box = element.querySelector( '.corex-tabs__scroll' );
+		const line = box.querySelector( ':scope > .corex-tabs__list' );
+		const rtl = getComputedStyle( element ).direction === 'rtl';
+		const around = element.getBoundingClientRect();
+		const view = box.getBoundingClientRect();
+		const from = ( part ) => {
+			const place = part.getBoundingClientRect();
+
+			return {
+				start: rtl ? view.right - place.right : place.left - view.left,
+				end: rtl ? view.right - place.left : place.right - view.left,
+				top: place.top - view.top,
+				bottom: place.bottom - view.top,
+				width: place.width,
+				height: place.height,
+			};
+		};
+		const linesOf = ( part ) => {
+			const range = element.ownerDocument.createRange();
+			range.selectNodeContents( part );
+
+			return new Set(
+				[ ...range.getClientRects() ].map( ( { top } ) => top )
+			).size;
+		};
+		const all = [ ...line.children ];
+		const chosen = all.findIndex(
+			( one ) => one.getAttribute( 'aria-selected' ) === 'true'
+		);
+		const style = getComputedStyle( all[ chosen ] );
+
+		return {
+			block: around.width,
+			view: { width: view.width, height: view.height },
+			line: from( line ),
+			tabs: all.map( ( one ) => ( {
+				...from( one ),
+				cut: one.scrollWidth > one.clientWidth,
+				lines: linesOf( one ),
+				align: getComputedStyle( one ).textAlign,
+			} ) ),
+			chosen,
+			ring:
+				style.outlineStyle === 'none'
+					? 0
+					: parseFloat( style.outlineWidth ) +
+						parseFloat( style.outlineOffset ),
+			ends: [ 'left', 'right' ].filter( ( side ) =>
+				box.classList.contains( `has-more-${ side }` )
+			),
+			pageScrolls:
+				element.ownerDocument.documentElement.scrollWidth >
+					innerWidth ||
+				element.ownerDocument.defaultView.scrollX !== 0,
+		};
+	} );
+
+/**
+ * @param {Object} measured What `onPhone()` read.
+ * @param {number} index    A tab.
+ * @return {number} How much of it the box shows, in pixels.
+ */
+const shownPart = ( measured, index ) =>
+	Math.min( measured.tabs[ index ].end, measured.view.width ) -
+	Math.max( measured.tabs[ index ].start, 0 );
+
+/**
+ * The chosen tab is whole, with the room of its ring and a part of each tab beside it; the page has not moved.
+ *
+ * @param {Object} measured What `onPhone()` read.
+ */
+function expectInView( measured ) {
+	const { chosen, tabs, view, pageScrolls } = measured;
+	expect( tabs[ chosen ].start ).toBeGreaterThanOrEqual( 4 );
+	expect( tabs[ chosen ].end ).toBeLessThanOrEqual( view.width - 4 );
+	for ( const beside of [ chosen - 1, chosen + 1 ] ) {
+		if ( tabs[ beside ] ) {
+			expect( shownPart( measured, beside ) ).toBeGreaterThan( 9 );
+		}
+	}
+	expect( pageScrolls ).toBe( false );
+}
+
+const visitKept = ( browser, options ) =>
+	visit( browser, { url: made.kept.link, viewport: PHONE, ...options } );
+
+for ( const width of [ 375, 320 ] ) {
+	for ( const arabic of [ false, true ] ) {
+		const where = `at ${ width }px, ${ arabic ? 'Arabic' : 'English' }`;
+
+		test( `FR-046, D-5: one line inside the block, 48px tall, 24px between labels, a long label wrapped at three quarters, ${ where }`, async ( {
+			browser,
+			baseURL,
+		} ) => {
+			const { context, page } = await visitKept( browser, {
+				viewport: { width, height: 800 },
+				arabic,
+				baseURL,
+			} );
+			const near = ( value, wanted ) =>
+				expect( Math.abs( value - wanted ) ).toBeLessThan( 0.6 );
+
+			for ( const name of [
+				'short',
+				'long',
+				'arabic',
+				'one',
+				'moving',
+				'stacked',
+			] ) {
+				const {
+					block: blockWidth,
+					view,
+					line,
+					tabs,
+					pageScrolls,
+				} = await onPhone( page.locator( `.cx136-${ name }` ) );
+				near( blockWidth, width - 48 );
+				// 4px more at the start, the room of a focus ring; none at the end, or a page with no margin scrolls.
+				near( view.width, blockWidth + 4 );
+				// Right to left, Chromium rests a line of a broken width 1px in.
+				expect( tabs[ 0 ].start ).toBeGreaterThanOrEqual( 4 - 0.1 );
+				expect( tabs[ 0 ].start ).toBeLessThanOrEqual( 5 + 0.1 );
+				expect( line.width ).toBeGreaterThanOrEqual( blockWidth - 0.6 );
+				expect( line.end ).toBeGreaterThanOrEqual(
+					tabs[ tabs.length - 1 ].end
+				);
+				expect( pageScrolls ).toBe( false );
+				tabs.forEach( ( one, index ) => {
+					expect( one.height ).toBeGreaterThanOrEqual( 48 );
+					near( one.top, tabs[ 0 ].top );
+					near( one.bottom, tabs[ 0 ].bottom );
+					expect( one.cut ).toBe( false );
+					expect( one.width ).toBeLessThanOrEqual(
+						blockWidth * 0.75 + 0.6
+					);
+					if ( index > 0 ) {
+						near( one.start - tabs[ index - 1 ].end, 24 );
+					}
+				} );
+			}
+			const { tabs, block: blockWidth } = await onPhone(
+				page.locator( '.cx136-long' )
+			);
+			near( tabs[ 1 ].width, blockWidth * 0.75 );
+			expect( tabs[ 1 ].lines ).toBeGreaterThan( 1 );
+			expect( tabs[ 1 ].align ).toBe( 'center' );
+			await context.close();
+		} );
+
+		test( `FR-046: the chosen tab is in view with a part of its neighbour, by a key and by a press, its ring whole, ${ where }`, async ( {
+			browser,
+			baseURL,
+		} ) => {
+			const { context, page } = await visitKept( browser, {
+				viewport: { width, height: 800 },
+				scale: width === 375 ? 2 : 1,
+				arabic,
+				baseURL,
+			} );
+			for ( const name of [ 'short', 'long', 'arabic' ] ) {
+				const root = page.locator( `.cx136-${ name }` );
+				const all = root.getByRole( 'tab' );
+				const count = await all.count();
+				await all.first().focus();
+				const y = await page.evaluate( () => window.scrollY );
+				for ( const [ key, wanted ] of [
+					...Array.from( { length: count - 1 }, ( _, index ) => [
+						arabic ? 'ArrowLeft' : 'ArrowRight',
+						index + 1,
+					] ),
+					[ 'Home', 0 ],
+					[ 'End', count - 1 ],
+					[ arabic ? 'ArrowRight' : 'ArrowLeft', count - 2 ],
+				] ) {
+					await page.keyboard.press( key );
+					const measured = await onPhone( root );
+					expect( measured.chosen ).toBe( wanted );
+					expect( measured.ring ).toBe( 4 );
+					expectInView( measured );
+					expect(
+						measured.tabs[ wanted ].top
+					).toBeGreaterThanOrEqual( 4 );
+					expect(
+						measured.view.height - measured.tabs[ wanted ].bottom
+					).toBeGreaterThanOrEqual( 4 );
+				}
+				for ( let index = 0; index < count; index++ ) {
+					await all.nth( index ).click();
+					expectInView( await onPhone( root ) );
+				}
+				expect( await page.evaluate( () => window.scrollY ) ).toBe( y );
+			}
+			await context.close();
+		} );
+	}
+}
+
+for ( const arabic of [ false, true ] ) {
+	const language = arabic ? 'Arabic' : 'English';
+
+	test( `FR-046: the wide page's roles, nothing of the accordion, and Tab into the panel, at 375px, ${ language }`, async ( {
+		browser,
+		baseURL,
+	} ) => {
+		const { context, page } = await visitKept( browser, {
+			arabic,
+			baseURL,
+		} );
+		const root = page.locator( '.cx136-short' );
+		await root.getByRole( 'tab', { name: 'Design' } ).click();
+		const nodes = ( await accessibilityTree( page ) ).filter(
+			( node ) => ! node.ignored
+		);
+		const named = ( role ) =>
+			nodes
+				.filter( ( node ) => node.role?.value === role )
+				.map( ( node ) => node.name?.value );
+
+		await expect( root.getByRole( 'tablist' ) ).toHaveCount( 1 );
+		await expect( root.getByRole( 'tab' ) ).toHaveCount( 7 );
+		await expect( root.getByRole( 'button' ) ).toHaveCount( 0 );
+		await expect( root.getByRole( 'heading' ) ).toHaveCount( 0 );
+		expect( named( 'tabpanel' ) ).toContain( 'Design' );
+		// The one block that is an accordion has the only buttons that open a section.
+		expect(
+			named( 'button' ).filter( ( name ) => name === 'Contact' )
+		).toHaveLength( 1 );
+
+		await page.keyboard.press( 'Tab' );
+		await expect( page.locator( '#short-2' ) ).toBeFocused();
+		await context.close();
+	} );
+
+	test( `FR-046: a finger swipes the line, and the page stands still, ${ language }`, async ( {
+		browser,
+		baseURL,
+	} ) => {
+		const { context, page } = await visitKept( browser, {
+			arabic,
+			baseURL,
+			touch: true,
+		} );
+		const root = page.locator( '.cx136-short' );
+		await root.scrollIntoViewIfNeeded();
+		const place = await root.locator( '.corex-tabs__scroll' ).boundingBox();
+		const cdp = await context.newCDPSession( page );
+		// A finger across the line, forwards: to the left, or to the right in Arabic.
+		const swipe = async () => {
+			const y = Math.round( place.y + place.height / 2 );
+			const from = place.x + place.width * ( arabic ? 0.2 : 0.8 );
+			const step = ( arabic ? 1 : -1 ) * 10;
+			const touch = ( type, at ) =>
+				cdp.send( 'Input.dispatchTouchEvent', {
+					type,
+					touchPoints:
+						at === null
+							? []
+							: [ { x: Math.round( from + step * at ), y } ],
+				} );
+			await touch( 'touchStart', 0 );
+			for ( let at = 1; at <= 12; at++ ) {
+				await touch( 'touchMove', at );
+			}
+			await touch( 'touchEnd', null );
+		};
+		const [ before, after ] = arabic
+			? [ 'right', 'left' ]
+			: [ 'left', 'right' ];
+
+		expect( ( await onPhone( root ) ).ends ).toEqual( [ after ] );
+		await swipe();
+		await expect
+			.poll( async () => ( await onPhone( root ) ).ends )
+			.toEqual( [ 'left', 'right' ] );
+		const moved = await onPhone( root );
+		expect( moved.tabs[ 0 ].start ).toBeLessThan( -60 );
+		expect( moved.chosen ).toBe( 0 );
+		expect( moved.pageScrolls ).toBe( false );
+		// Past the end: the line stops, and the page does not take over.
+		await expect
+			.poll( async () => {
+				await swipe();
+
+				return ( await onPhone( root ) ).ends;
+			} )
+			.toEqual( [ before ] );
+		await swipe();
+		expect( ( await onPhone( root ) ).pageScrolls ).toBe( false );
+		await context.close();
+	} );
+
+	test( `FR-046: a press between two labels chooses the nearer one, a three-letter label is wide enough to press, ${ language }`, async ( {
+		browser,
+		baseURL,
+	} ) => {
+		const { context, page } = await visitKept( browser, {
+			arabic,
+			baseURL,
+			touch: true,
+		} );
+		const root = page.locator( '.cx136-arabic' );
+		const all = root.getByRole( 'tab' );
+		await root.scrollIntoViewIfNeeded();
+		// So many pixels into the gap after a tab.
+		const pressBeside = async ( press, index, step ) => {
+			const place = await all.nth( index ).boundingBox();
+			await press(
+				arabic ? place.x - step : place.x + place.width + step,
+				place.y + place.height / 2
+			);
+		};
+		const chosen = async () => ( await onPhone( root ) ).chosen;
+
+		// A browser may move a finger's press to the button beside it; a mouse's it leaves where it is.
+		for ( const press of [
+			( x, y ) => page.mouse.click( x, y ),
+			( x, y ) => page.touchscreen.tap( x, y ),
+		] ) {
+			await pressBeside( press, 0, 18 );
+			expect( await chosen() ).toBe( 1 );
+			await pressBeside( press, 0, 6 );
+			expect( await chosen() ).toBe( 0 );
+		}
+		await context.close();
+	} );
+}
+
+/**
+ * The colours along a line of pixels, as the screen draws them.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ * @param {Object}                          clip Where, in CSS pixels, one pixel tall.
+ * @return {Promise<Array<Array<number>>>} Red, green and blue, from the left.
+ */
+async function pixels( page, clip ) {
+	const shot = await page.screenshot( { clip } );
+
+	return page.evaluate(
+		async ( data ) => {
+			const image = new window.Image();
+			image.src = data;
+			await image.decode();
+			const canvas = document.createElement( 'canvas' );
+			canvas.width = image.width;
+			canvas.height = 1;
+			const context = canvas.getContext( '2d' );
+			context.drawImage( image, 0, 0 );
+			const { data: all } = context.getImageData( 0, 0, image.width, 1 );
+
+			return Array.from( { length: image.width }, ( _, at ) => [
+				...all.slice( at * 4, at * 4 + 3 ),
+			] );
+		},
+		`data:image/png;base64,${ shot.toString( 'base64' ) }`
+	);
+}
+
+for ( const mode of Object.keys( MODES ) ) {
+	for ( const arabic of [ false, true ] ) {
+		test( `FR-046, D-5: the line fades over 32px where there are more tabs, never the hairline or the chosen tab, ${ mode }, ${
+			arabic ? 'Arabic' : 'English'
+		}`, async ( { browser, baseURL } ) => {
+			const { context, page } = await visitKept( browser, {
+				arabic,
+				baseURL,
+			} );
+			if ( mode === 'dark' ) {
+				await showDarkVariation( page );
+			}
+			// The labels are thin: a solid line shows the fade's strength at every pixel.
+			await page.addStyleTag( {
+				content: `.cx136-short .corex-tabs__list { background: ${
+					mode === 'dark' ? '#fff' : '#f00'
+				} !important; }`,
+			} );
+			const root = page.locator( '.cx136-short' );
+			const box = root.locator( '.corex-tabs__scroll' );
+			await root.scrollIntoViewIfNeeded();
+			const place = await box.boundingBox();
+			const row = ( fromTop ) =>
+				pixels( page, {
+					x: Math.round( place.x ),
+					y: Math.round( place.y + fromTop ),
+					width: Math.floor( place.width ),
+					height: 1,
+				} );
+			// From the end that has more tabs, inwards; the labels' letters are lower than 6px from the top.
+			const inwards = ( line, side ) =>
+				side === 'right' ? [ ...line ].reverse() : line;
+			const [ ground ] = await pixels( page, {
+				x: 2,
+				y: Math.round( place.y + 10 ),
+				width: 1,
+				height: 1,
+			} );
+			const whole = mode === 'dark' ? [ 255, 255, 255 ] : [ 255, 0, 0 ];
+			const left = ( pixel ) =>
+				( pixel[ 2 ] - ground[ 2 ] ) / ( whole[ 2 ] - ground[ 2 ] );
+			const scrollTo = ( share ) =>
+				box.evaluate( async ( element, part ) => {
+					const most = element.scrollWidth - element.clientWidth;
+					const rtl =
+						element.ownerDocument.defaultView.getComputedStyle(
+							element
+						).direction === 'rtl';
+					element.scrollLeft = ( rtl ? -1 : 1 ) * most * part;
+					await new Promise( ( drawn ) =>
+						window.requestAnimationFrame( () =>
+							window.requestAnimationFrame( drawn )
+						)
+					);
+				}, share );
+			const near = ( value, wanted ) =>
+				expect( Math.abs( value - wanted ) ).toBeLessThan( 0.06 );
+			const expectFade = ( line, side ) => {
+				const from = inwards( line, side );
+				near( left( from[ 0 ] ), 0.02 );
+				near( left( from[ 16 ] ), 0.5 );
+				near( left( from[ 34 ] ), 1 );
+			};
+			const [ start, end ] = arabic
+				? [ 'right', 'left' ]
+				: [ 'left', 'right' ];
+
+			// At the start: one fade, at the end; the first tab, which is chosen, is whole.
+			const atStart = await row( 8 );
+			expectFade( atStart, end );
+			near( left( inwards( atStart, start )[ 6 ] ), 1 );
+			// At the end: the other way round.
+			await scrollTo( 1 );
+			const atEnd = await row( 8 );
+			expectFade( atEnd, start );
+			near( left( inwards( atEnd, end )[ 6 ] ), 1 );
+
+			// The chosen tab swiped under the fade: whole, with its ring; past it the line fades.
+			await root.getByRole( 'tab' ).nth( 2 ).click();
+			await box.evaluate( ( element ) => {
+				const chosen = element.querySelector(
+					'[aria-selected="true"]'
+				);
+				const rtl =
+					element.ownerDocument.defaultView.getComputedStyle(
+						element
+					).direction === 'rtl';
+				const view = element.getBoundingClientRect();
+				const at = chosen.getBoundingClientRect();
+				element.scrollLeft += rtl
+					? at.right - ( view.right - 10 )
+					: at.left - ( view.left + 10 );
+			} );
+			await page.evaluate(
+				() =>
+					new Promise( ( drawn ) =>
+						window.requestAnimationFrame( () =>
+							window.requestAnimationFrame( drawn )
+						)
+					)
+			);
+			const under = inwards( await row( 8 ), start );
+			expect( left( under[ 1 ] ) ).toBeLessThan( 0.2 );
+			near( left( under[ 7 ] ), 1 );
+			near( left( under[ 20 ] ), 1 );
+
+			// The hairline, from edge to edge, is one colour: the tabs' line is over it only under the chosen one.
+			await page.addStyleTag( {
+				content:
+					'.cx136-short .corex-tabs__list { background: none !important; }',
+			} );
+			await scrollTo( 1 );
+			await root.getByRole( 'tab' ).last().click();
+			const { tabs, view } = await onPhone( root );
+			const hairline = inwards(
+				await row( tabs[ 0 ].bottom - 1 ),
+				start
+			).slice( 5, Math.floor( tabs[ 6 ].start ) - 2 );
+			expect( view.width ).toBeGreaterThan( 300 );
+			expect(
+				new Set( hairline.map( ( pixel ) => pixel.join() ) ).size
+			).toBe( 1 );
+			expect( hairline[ 0 ] ).not.toEqual( ground );
+			await context.close();
+		} );
+	}
+}
+
+test( 'FR-046: in forced colours nothing fades, and the row keeps one hairline', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visitKept( browser );
+	await page.emulateMedia( { forcedColors: 'active' } );
+	const root = page.locator( '.cx136-short' );
+	const box = root.locator( '.corex-tabs__scroll' );
+
+	expect( ( await onPhone( root ) ).ends ).toEqual( [ 'right' ] );
+	await expect( box ).toHaveCSS( 'mask-image', 'none' );
+	await expect( box ).toHaveCSS( 'background-image', /linear-gradient/ );
+	await expect( root.locator( '.corex-tabs__list' ) ).toHaveCSS(
+		'background-image',
+		'none'
+	);
+	await context.close();
+} );
+
+test( 'FR-046: the chosen tab is in view when its place opens: a tab, an answer, a dialog; and after the phone turns', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visitKept( browser );
+	const chooseLast = ( name ) =>
+		page
+			.locator( `.cx136-${ name }` )
+			.evaluate( ( element ) =>
+				element
+					.querySelector( '.corex-tabs__list > :last-child' )
+					.click()
+			);
+	const expectLast = async ( name ) => {
+		const root = page.locator( `.cx136-${ name }` );
+		await expect
+			.poll( async () => {
+				const measured = await onPhone( root );
+
+				return [
+					measured.chosen,
+					shownPart( measured, 6 ) > measured.tabs[ 6 ].width - 1,
+				];
+			} )
+			.toEqual( [ 6, true ] );
+		expectInView( await onPhone( root ) );
+	};
+
+	await page.getByRole( 'tab', { name: 'Holder' } ).click();
+	await chooseLast( 'inside' );
+	await page.getByRole( 'tab', { name: 'Outer' } ).click();
+	await expectLast( 'inside' );
+
+	await chooseLast( 'answered' );
+	await page.getByText( 'An answer' ).click();
+	await expectLast( 'answered' );
+
+	await chooseLast( 'dialog' );
+	await page.getByRole( 'button', { name: 'Open the dialog' } ).click();
+	await expectLast( 'dialog' );
+	await page.keyboard.press( 'Escape' );
+
+	await chooseLast( 'short' );
+	await page.setViewportSize( { width: 700, height: 375 } );
+	await expect
+		.poll(
+			async () => ( await onPhone( page.locator( '.cx136-short' ) ) ).ends
+		)
+		.toEqual( [] );
+	await page.setViewportSize( { width: 320, height: 700 } );
+	await expectLast( 'short' );
+	await context.close();
+} );
+
+test( 'FR-046: an address that names a tab opens it, in view', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visitKept( browser, {
+		url: `${ made.kept.link }#short-6`,
+	} );
+	const measured = await onPhone( page.locator( '.cx136-short' ) );
+
+	expect( measured.chosen ).toBe( 5 );
+	expectInView( measured );
+	await context.close();
+} );
+
+test( 'FR-046: a wider font that arrives late leaves the chosen tab in view', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visitKept( browser );
+	const root = page.locator( '.cx136-short' );
+	await root.getByRole( 'tab', { name: 'Support' } ).click();
+	await page.addStyleTag( {
+		content: '.corex-tabs__label { letter-spacing: 6px; }',
+	} );
+	await expect
+		.poll( async () => {
+			const { chosen, tabs, view } = await onPhone( root );
+
+			return tabs[ chosen ].start > 0 && tabs[ chosen ].end < view.width;
+		} )
+		.toBe( true );
+	await context.close();
+} );
+
+test( 'FR-046: tabs that advance stand still on a phone, with no button; widened, they go on', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visitKept( browser, { clock: true } );
+	const root = page.locator( '.cx136-moving' );
+	const button = root.locator( '.corex-play-pause' );
+
+	await expect( button ).toHaveCount( 0 );
+	await page.clock.runFor( SECONDS * 3000 );
+	expect( ( await onPhone( root ) ).chosen ).toBe( 0 );
+	await page.setViewportSize( DESKTOP );
+	await expect( button ).toHaveText( 'Pause' );
+	await page.clock.runFor( SECONDS * 1000 );
+	expect( ( await onPhone( root ) ).chosen ).toBe( 1 );
+	await context.close();
+} );
+
+test( 'FR-046, FR-047: on the wide page the setting changes nothing, and the focus stays on its tab across the breakpoint', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visitKept( browser, { viewport: DESKTOP } );
+	const same = async ( name ) => {
+		const { text, ...measured } = await measure(
+			page.locator( `.cx136-${ name }` )
+		);
+
+		return measured;
+	};
+	expect( await same( 'short' ) ).toEqual( await same( 'folded' ) );
+
+	const last = page.locator( '.cx136-short' ).getByRole( 'tab' ).last();
+	await last.focus();
+	await page.keyboard.press( 'End' );
+	await page.setViewportSize( PHONE );
+	await expect( last ).toBeFocused();
+	const root = page.locator( '.cx136-short' );
+	await expect
+		.poll( async () => ( await onPhone( root ) ).ends )
+		.toEqual( [ 'left' ] );
+	expectInView( await onPhone( root ) );
+	await page.setViewportSize( DESKTOP );
+	await expect( last ).toBeFocused();
+	expect( await same( 'short' ) ).toMatchObject( {
+		scrolls: [ false, false ],
+	} );
+	await context.close();
+} );
+
+test( 'FR-046: with scripts off, every panel is shown under its label on a phone', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visitKept( browser, { scripts: false } );
+	const root = page.locator( '.cx136-short' );
+
+	await expect( root.locator( '.corex-tabs__title' ) ).toHaveText(
+		PHONE_LABELS.short
+	);
+	expect( await shownPanels( root ) ).toEqual( Array( 7 ).fill( true ) );
+	await context.close();
+} );
+
+for ( const arabic of [ false, true ] ) {
+	test( `FR-046: a theme gives the whole line its own ground, edge and shadow: it moves with the tabs, does not fade, and cuts no ring, ${
+		arabic ? 'Arabic' : 'English'
+	}`, async ( { browser, baseURL } ) => {
+		const { context, page } = await visitKept( browser, {
+			arabic,
+			baseURL,
+			child: 'corex-e2e-tabs-child',
+		} );
+		const root = page.locator( '.cx136-short' );
+		const box = root.locator( '.corex-tabs__scroll' );
+		await expect( root.locator( '.corex-tabs__list' ) ).toHaveCSS(
+			'background-color',
+			'rgb(219, 234, 254)'
+		);
+		const few = await onPhone( page.locator( '.cx136-one' ) );
+		expect( few.line.width ).toBeGreaterThanOrEqual( few.block - 0.6 );
+
+		// The ground reaches the end that has more tabs at its full strength: `0px` is no fade.
+		await root.scrollIntoViewIfNeeded();
+		const place = await box.boundingBox();
+		const measured = await onPhone( root );
+		expect( measured.ends ).toEqual( [ arabic ? 'left' : 'right' ] );
+		const along = await pixels( page, {
+			x: Math.round( place.x ),
+			y: Math.round( place.y + 9 ),
+			width: Math.floor( place.width ),
+			height: 1,
+		} );
+		const fromEnd = arabic ? along : [ ...along ].reverse();
+		fromEnd
+			.slice( 1, 40 )
+			.forEach( ( pixel ) =>
+				expect( pixel ).toEqual( [ 219, 234, 254 ] )
+			);
+
+		// The line and its tabs move as one piece.
+		const before = await onPhone( root );
+		await root.getByRole( 'tab' ).last().click();
+		const after = await onPhone( root );
+		expect( before.line.start - after.line.start ).toBeGreaterThan( 60 );
+		expect(
+			Math.abs(
+				before.line.start -
+					after.line.start -
+					( before.tabs[ 0 ].start - after.tabs[ 0 ].start )
+			)
+		).toBeLessThan( 0.6 );
+		for ( const key of [ 'Home', 'End' ] ) {
+			await root.getByRole( 'tab' ).last().focus();
+			await page.keyboard.press( key );
+			const focused = await onPhone( root );
+			expect( focused.ring ).toBe( 4 );
+			expectInView( focused );
+		}
+		await context.close();
+	} );
+}
+
+/**
  * Opens a draft in the editor and waits for its tabs.
  *
  * @param {import('@playwright/test').Page} page The admin's page.
@@ -1501,4 +2328,44 @@ test( 'FR-035: "Advance by itself" and its seconds are set in the sidebar and sa
 			return { advance, seconds: kept };
 		} );
 	await expect.poll( saved ).toEqual( { advance: true, seconds: 4 } );
+} );
+
+test( 'FR-046, FR-047: "On a phone" starts at Accordion, and Tabs is saved with the block; the canvas shows every tab at a phone\'s width', async ( {
+	page,
+} ) => {
+	const canvas = await openInEditor( page, made.saved.id );
+	await page.evaluate( () => {
+		const [ tabs ] = window.wp.data
+			.select( 'core/block-editor' )
+			.getBlocks();
+		window.wp.data
+			.dispatch( 'core/block-editor' )
+			.selectBlock( tabs.clientId );
+		window.wp.data
+			.dispatch( 'core/interface' )
+			.enableComplementaryArea( 'core', 'edit-post/block' );
+	} );
+	const choice = page.getByRole( 'combobox', { name: 'On a phone' } );
+	const content = () =>
+		page.evaluate( () =>
+			window.wp.data.select( 'core/editor' ).getEditedPostContent()
+		);
+
+	await expect( choice ).toHaveValue( 'accordion' );
+	expect( await content() ).not.toContain( '"phone"' );
+	await choice.selectOption( { label: 'Tabs' } );
+	await expect.poll( content ).toContain( '"phone":"tabs"' );
+	await page.evaluate( () =>
+		window.wp.data.dispatch( 'core/editor' ).setDeviceType( 'Mobile' )
+	);
+	await expect(
+		canvas.locator( '.cx136-tabs .corex-tabs__title' )
+	).toHaveText( [ 'Overview', 'Pricing', 'FAQ' ] );
+	for ( const panel of await canvas
+		.locator( '.cx136-tabs > .corex-tabs__section > .corex-tabs__panel' )
+		.all() ) {
+		await expect( panel ).toBeVisible();
+	}
+	await choice.selectOption( { label: 'Accordion' } );
+	await expect.poll( content ).not.toContain( '"phone"' );
 } );

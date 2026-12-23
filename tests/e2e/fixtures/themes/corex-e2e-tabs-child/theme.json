@@ -1,0 +1,14 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/theme.json",
+    "version": 3,
+    "settings": {
+        "custom": {
+            "tabs": {
+                "phoneFade": "0px"
+            }
+        }
+    },
+    "styles": {
+        "css": ".corex-tabs.is-phone-tabs .corex-tabs__scroll { background-image: none; } .corex-tabs.is-phone-tabs .corex-tabs__list { border: 2px solid #1e40af; border-radius: 999px; background-color: #dbeafe; box-shadow: 0 1px 3px #1e40af; }"
+    }
+}

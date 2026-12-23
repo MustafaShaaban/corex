@@ -144,6 +144,18 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   They keep 24px of room at the sides at full width, and all round on a background, unless an editor sets a padding; in
   forced colours only the chosen tab has a line. Their panel no longer reaches past the page on a phone.
   Tabs in the old shape are as they were. The new words have a first Arabic draft, waiting for review.
+- **Tabs can stay tabs on a phone** (spec 136 slice 11b, gap G-059, US-BLK-01; FR-046, FR-047; design D-5; DECISIONS
+  #764). `corex/tabs` has a setting, "On a phone": "Accordion", the default and what it does today, or "Tabs". With
+  "Tabs", below the theme's navigation breakpoint the tab list, its roles and its keys are the wide page's, on one line
+  that a person swipes; the page does not move sideways. The line fades over 32px at an end while there are more tabs that
+  way, never over the chosen tab, its focus ring or the hairline, and not in forced colours. A label takes at most three
+  quarters of the line and then wraps. The chosen tab is brought into view with a part of its neighbour: on load, by a
+  key, by a press, when the phone turns, and when a dialog, an answer or a tab around it opens. A press between two labels
+  chooses the nearer one. Tabs that advance stand still there, with no Pause button. Two new tokens,
+  `settings.custom.tabs.phoneFade` (2rem; `0px` turns the fade off) and `phoneLabelMax` (75cqi), and two elements with a
+  class each, `corex-tabs__scroll` and `corex-tabs__list`, let a client theme draw the line its own way. Tabs at the
+  default print the same bytes as before; tabs in the old shape offer the setting once they are converted. The new words
+  have a first Arabic draft, waiting for review.
 - **A carousel slide holds any blocks** (spec 136 slice 7, gap G-004, US-BLK-03; FR-036, FR-039; DECISIONS #675,
   #750). `corex/carousel` holds a new child block, `corex/slide` ("Corex Slide"), which holds any blocks: a
   testimonial, an image, a logo, columns, text. The page's markup, the options (slides per view, autoplay, the
@@ -597,6 +609,11 @@ brought back (DECISIONS #793 and #794).
     - **Muva** and **Perego**: nothing changes. The new look and "Advance by itself" reach only tabs that hold
       blocks, which no release has had; tabs saved in the old shape print and look exactly as before until an editor
       presses "Convert".
+    - **Mizzey** is not on this line.
+  - **Spec 136 slice 11b (G-059).** No upgrade step, and no stored data changes.
+    - **Muva** and **Perego**: nothing changes. "On a phone" starts at the accordion, where the page prints the same
+      markup, and tabs saved in the old shape offer it only after "Convert". A site that wants tabs on a phone sets it on
+      the block; its own theme can set the two tokens, or leave them out: each has a fallback.
     - **Mizzey** is not on this line.
   - **Spec 136 slice 7 (G-004).** No upgrade step, and no stored data changes until an editor opens a page.
     - **Muva** runs no corex-ui block: nothing changes.

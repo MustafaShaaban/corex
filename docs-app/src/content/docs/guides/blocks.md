@@ -223,6 +223,14 @@ browser's history. Below the breakpoint they are an accordion, one section open 
 scripts off every panel is shown under its label, in order. A tab with no label is shown in the editor
 so it can be filled, and is not printed.
 
+To keep the tabs as tabs on a phone, set **On a phone** in the tabs' side panel to **Tabs** (spec 136 slice
+11b). It is **Accordion** unless you change it. A phone is any screen narrower than the breakpoint. The tabs
+then stand on one line that a visitor swipes, with the same keys as on a wide screen. The line fades at an
+end while there are more tabs that way, a long label goes on to a second or third line, and the chosen tab
+is brought into view with a part of its neighbour. The editor shows every tab under its label at any width,
+so look at the page to see it. A client theme can change the fade and the most a label takes with the tokens
+`settings.custom.tabs.phoneFade` (`0px` turns it off) and `phoneLabelMax`.
+
 Tabs that hold blocks can advance by themselves (spec 136 slice 6b): turn on **Advance by itself** in
 the tabs' side panel, and set the seconds each tab stays, from 4 to 60. It is off by default. A **Pause**
 button then stands in the row of tabs. Pause stops the tabs until **Play** is pressed, and so does a

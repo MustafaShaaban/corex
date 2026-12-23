@@ -10,7 +10,8 @@
 	"attributes": {
 		"tabs": { "type": "array", "default": [] },
 		"advance": { "type": "boolean", "default": false },
-		"seconds": { "type": "number", "default": 5 }
+		"seconds": { "type": "number", "default": 5 },
+		"phone": { "type": "string", "enum": [ "accordion", "tabs" ], "default": "accordion" }
 	},
 	"allowedBlocks": [ "corex/tab" ],
 	"supports": {
