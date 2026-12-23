@@ -316,20 +316,18 @@ async function visit(
 	}
 	const page = await context.newPage();
 	if ( css ) {
-		// Before the page's deferred scripts, as a sheet in its head is.
-		await page.addInitScript(
-			( text ) =>
-				document.addEventListener(
-					'readystatechange',
-					() => {
-						const sheet = document.createElement( 'style' );
-						sheet.textContent = text;
-						document.head.append( sheet );
-					},
-					{ once: true }
+		// In the page's head from the start: added later, it would set off the transitions it names.
+		await page.route( url, async ( route ) => {
+			const response = await route.fetch();
+			const html = await response.text();
+			await route.fulfill( {
+				response,
+				body: html.replace(
+					'</head>',
+					() => `<style>${ css }</style></head>`
 				),
-			css
-		);
+			} );
+		} );
 	}
 	await prepare?.( page );
 	await page.goto( url );
