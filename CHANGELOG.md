@@ -300,8 +300,26 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   `settings.custom.scrim` holds `light` (`0.75`), `medium` (`0.82`) and `strong` (`0.9`), the opacity of a layer in
   the band colour between a picture and the text over it. A test holds the band's text and links at 4.5:1 and its
   brass edge at 3:1 over a white picture. No block uses them yet, so no page changes and there is no upgrade step.
+- **Chosen records: a list of records picked by hand** (spec 149 slice 1, gap G-008; FR-001 to FR-008; DECISIONS
+  #722, #759). The inserter has "Chosen records", a variation of WordPress's Query Loop from `corex-blocks`. Its
+  settings choose a post type and search its records by title; buttons move a record up, move it down and remove it,
+  every change is said to a screen reader, and the keyboard is never lost. The canvas and the page list the same
+  records in the same order: published ones without a password only, up to 100, with no pages and no sticky posts
+  pushed in. A chosen record that is unpublished or deleted leaves the page and is named in the panel; nothing chosen
+  shows the loop's "No results". Any Query Loop can become one and keeps its post type, and "Change design" keeps the
+  records. Filter: `corex_chosen_records` (ids, post type, block). A pattern may fix the post type with
+  `query.corexLockPostType`. The REST request the canvas makes is changed only when it carries `corexChosen`, and
+  never lists more than a visitor sees.
+- **"Replace with a Query Loop"** in the toolbar of `corex/posts` and `corex/projects` writes a Query Loop with the same
+  records, count and look (spec 149, FR-007). The block's stylesheet loads where such a loop is, and nowhere else.
 
 ### Changed
+
+- **`corex/posts` and `corex/projects` are retired** (spec 149 slice 1, FR-007, FR-008; DECISIONS #722). They are out of
+  the inserter; a page saved with one prints what it printed, and nothing converts by itself. The "Latest news" pattern,
+  the "Selected work" pattern and the portfolio kit's pages are written with Query Loops of the same look. Without the
+  portfolio kit, "Selected work" shows its heading and no list. The editor's preview of `corex/projects` is inert
+  now, as the other record blocks' previews are.
 
 - **The CoreX admin has its new colours, type and parts** (spec 133 slice 1, FR-001 to FR-006; DECISIONS #795, #796).
   Every CoreX screen, the sign-in page and the access-denied page take the approved values, dark and light. A main button
@@ -705,6 +723,24 @@ brought back (DECISIONS #793 and #794).
     - **Mizzey** is not on this line.
     - **A site on the CoreX theme**: its transparent and sticky headers turn at 8px as before. A child theme that
       sets `custom.header.scrollDistance` moves that point; one that does not is read as 8px.
+- **Gap programme, v0.50.0.**
+  - **A child of the CoreX theme: what its own `theme.json` needs since v0.48.1.** Where it declares its own lists, add the
+    font sizes `3xl` and `display` and the spacing step `25`; `npm run verify:client-theme` names each one missing. The
+    palette has no new name. These new `settings.custom` values come from the parent unless the child sets them:
+    `color.onAccent`, `accentHover`, `accentSubtle`, the four soft status colours, every `color.band*`, and `scrim.light`,
+    `scrim.medium` and `scrim.strong`. Check the hero's scrim with your own colours: a bright `bandLink` such as `#00C1FF`
+    has 3.98 to 1 on the Light scrim over a white picture, and passes on Medium and Strong. A heading font is preloaded
+    only when the family with the slug `heading` declares a WOFF2 file of the theme.
+  - **The hero's video in Safari and Firefox.** They do not report the connection's speed, so a visitor on a slow one is sent
+    the video too, unless they asked for less motion. Keep the file small.
+  - **Spec 149 slice 1, chosen records (G-008).** No saved content changes and there is no upgrade step.
+    - **Muva** runs neither `corex/posts` nor `corex/projects`, and the portfolio kit is off. With `corex-blocks`
+      active, its editors see "Chosen records" in the inserter. No page changes.
+    - **Perego** has `corex-ui` and `corex-blocks` off on its live site, so nothing changes.
+    - **Mizzey** is not on this line.
+    - **Any other site** with `corex/posts` or `corex/projects` on a page: the page looks as it did. Editors no longer
+      find the two in the inserter; they use a Query Loop, or "Replace with a Query Loop" on the block. This rests on
+      spec 136 slices 1, 2a, 3 and 4.
 
 Submissions: anonymizing takes the whole person out (spec 105 slice 5; DECISIONS #771).
 

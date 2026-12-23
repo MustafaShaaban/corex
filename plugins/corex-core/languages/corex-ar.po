@@ -15121,8 +15121,8 @@ msgstr "مشاريع Corex"
 
 #: addons/corex-kit-portfolio/src/Blocks/projects/block.json
 msgctxt "block description"
-msgid "A grid of recent portfolio projects as accessible cards (dynamic, bounded)."
-msgstr "شبكة بأحدث مشاريع معرض الأعمال في شكل بطاقات سهلة الوصول (ديناميكي، محدود العدد)."
+msgid "Retired: use a Query Loop. A grid of recent portfolio projects as accessible cards (dynamic, bounded)."
+msgstr "متقاعد: استخدم حلقة استعلام. شبكة بأحدث مشاريع معرض الأعمال في شكل بطاقات سهلة الوصول (ديناميكي، محدود العدد)."
 
 #: addons/corex-ui/src/Blocks/accordion/block.json
 msgctxt "block title"
@@ -15244,8 +15244,8 @@ msgstr "مقالات Corex"
 
 #: addons/corex-ui/src/Blocks/posts/block.json
 msgctxt "block description"
-msgid "A list of recent posts as accessible cards (dynamic, bounded)."
-msgstr "قائمة بأحدث المقالات في شكل بطاقات سهلة الوصول (ديناميكي، محدود العدد)."
+msgid "Retired: use a Query Loop. A list of recent posts as accessible cards (dynamic, bounded)."
+msgstr "متقاعد: استخدم حلقة استعلام. قائمة بأحدث المقالات في شكل بطاقات سهلة الوصول (ديناميكي، محدود العدد)."
 
 #: addons/corex-ui/src/Blocks/pricing/block.json
 msgctxt "block title"
@@ -16038,8 +16038,8 @@ msgstr "أعمال مختارة"
 
 #: theme/patterns/section-selected-work.php
 msgctxt "Pattern description"
-msgid "A section header and a grid of recent portfolio projects (the dynamic corex/projects block — real projects, or an honest empty state), plus a link to the full projects archive."
-msgstr "رأس للقسم وشبكة من أحدث مشاريع معرض الأعمال (المكوّن الديناميكي corex/projects: مشاريع حقيقية، أو حالة فارغة صادقة)، مع رابط إلى أرشيف المشاريع كاملًا."
+msgid "A section header and a grid of recent portfolio projects (a Query Loop: real projects, or an honest empty state), plus a link to the full projects archive."
+msgstr "رأس للقسم وشبكة من أحدث مشاريع معرض الأعمال (حلقة استعلام: مشاريع حقيقية، أو حالة فارغة صادقة)، مع رابط إلى أرشيف المشاريع كاملًا."
 
 #: theme/patterns/section-services-grid.php
 msgctxt "Pattern title"
@@ -23949,3 +23949,170 @@ msgstr "اختر لنفسك المظهر الداكن أو الفاتح."
 #: addons/corex-guides/src/Corex/Guides/OrientationGuide.php
 msgid "The half-filled circle in the same bar sets how the CoreX screens look to you, on every computer you sign in from. On a phone it is at the foot of the CoreX menu. Nobody else's screens change."
 msgstr "تحدد الدائرة نصف الممتلئة في الشريط نفسه كيف تبدو لك شاشات CoreX على كل جهاز تسجّل الدخول منه. وتجد الاختيار على الهاتف أسفل قائمة CoreX. ولا تتغير شاشات أي شخص آخر."
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/index.js
+#: plugins/corex-blocks/src/editor/chosen-records/panel.js
+msgid "Chosen records"
+msgstr "العناصر المختارة"
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/index.js
+msgid "Lists the records you choose by hand, in the order you set."
+msgstr "يعرض العناصر التي تختارها بنفسك، بالترتيب الذي تحدده."
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/index.js
+msgid "list"
+msgstr "قائمة"
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/index.js
+msgid "posts"
+msgstr "مقالات"
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/index.js
+msgid "featured"
+msgstr "مميّز"
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/index.js
+msgid "Nothing to show yet."
+msgstr "لا يوجد ما يُعرض بعد."
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/panel.js
+msgid "Set by the pattern this list came from."
+msgstr "يحدده النمط الذي جاءت منه هذه القائمة."
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/panel.js
+msgid "This post type is not on the site any more. Choose another."
+msgstr "لم يعد نوع المحتوى هذا موجودًا في الموقع. اختر نوعًا آخر."
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/panel.js
+msgid "Changing this empties the list."
+msgstr "تغيير هذا الخيار يُفرغ القائمة."
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/panel.js
+msgid "Post type"
+msgstr "نوع المحتوى"
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/panel.js
+msgid "Add a record"
+msgstr "إضافة عنصر"
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/panel.js
+#, php-format
+msgid "Search by title. A list holds up to %d records."
+msgstr "ابحث بالعنوان. تتسع القائمة لعدد من العناصر أقصاه %d."
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/panel.js
+#, php-format
+msgid "Move “%s” up"
+msgstr "نقل «%s» إلى أعلى"
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/panel.js
+#, php-format
+msgid "Move “%s” down"
+msgstr "نقل «%s» إلى أسفل"
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/panel.js
+#, php-format
+msgid "Remove “%s”"
+msgstr "إزالة «%s»"
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/panel.js
+#, php-format
+msgid "“%1$s” added. %2$d record chosen."
+msgid_plural "“%1$s” added. %2$d records chosen."
+msgstr[0] "أُضيف «%1$s». لا توجد عناصر مختارة (%2$d)."
+msgstr[1] "أُضيف «%1$s». عدد العناصر المختارة: %2$d."
+msgstr[2] "أُضيف «%1$s». عدد العناصر المختارة: %2$d."
+msgstr[3] "أُضيف «%1$s». اختير %2$d عناصر."
+msgstr[4] "أُضيف «%1$s». اختير %2$d عنصرًا."
+msgstr[5] "أُضيف «%1$s». اختير %2$d عنصر."
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/panel.js
+#, php-format
+msgid "“%1$s” is now number %2$d of %3$d."
+msgstr "أصبح «%1$s» في الموضع %2$d من %3$d."
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/panel.js
+#, php-format
+msgid "“%s” removed."
+msgstr "أُزيل «%s»."
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/panel.js
+msgid "The list is empty."
+msgstr "القائمة فارغة."
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/panel.js
+#, php-format
+msgid "The list holds %d records, the most it can. Remove one to add another."
+msgstr "بلغت القائمة أقصى عدد من العناصر، وهو %d. أزل عنصرًا لتضيف غيره."
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/panel.js
+msgid "Choose the records to show. Until you do, the page shows what the “No results” block says."
+msgstr "اختر العناصر التي تريد عرضها. وحتى تختارها، تعرض الصفحة ما كُتب في مكوّن «لا توجد نتائج»."
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/records.js
+msgid "(no title)"
+msgstr "(بلا عنوان)"
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/records.js
+#, php-format
+msgid "Record %d"
+msgstr "العنصر %d"
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/records.js
+msgid "Loading its title…"
+msgstr "جارٍ تحميل عنوانه…"
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/records.js
+msgid "Not shown: it has a password."
+msgstr "غير معروض: محمي بكلمة مرور."
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/records.js
+msgid "Not shown: it is not published."
+msgstr "غير معروض: لم يُنشر."
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-blocks/src/editor/chosen-records/records.js
+msgid "Not shown: it was deleted, or is of another type."
+msgstr "غير معروض: حُذف، أو هو من نوع آخر."
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-ui/src/Blocks/shared/replace-with-query-loop.js
+#: addons/corex-kit-portfolio/src/Blocks/shared/replace-with-query-loop.js
+msgid "Replace with a Query Loop"
+msgstr "استبداله بحلقة استعلام"
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-kit-portfolio/src/Blocks/projects/index.js
+msgid "Loading projects…"
+msgstr "جارٍ تحميل المشاريع…"
+
+# Drafted 2026-12-23 (spec 149 slice 1); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: addons/corex-kit-portfolio/src/Blocks/projects/index.js
+msgid "No projects to show."
+msgstr "لا توجد مشاريع لعرضها."
