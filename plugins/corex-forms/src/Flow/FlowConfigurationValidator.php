@@ -84,10 +84,24 @@ final readonly class FlowConfigurationValidator
             foreach ((array) $specs as $spec) {
                 $rule = $this->rules->parse((string) $spec);
                 if (! $this->rules->has($rule['name'])) {
-                    throw new DomainException(__('A flow field uses an unavailable validation rule.', 'corex'));
+                    throw new DomainException(sprintf(
+                        /* translators: 1: a form field's label, or its key without one. 2: the validation rule as typed. */
+                        __('The field "%1$s" uses a validation rule this site does not have: "%2$s".', 'corex'),
+                        $this->fieldName($configuration, (string) $fieldKey),
+                        (string) $spec,
+                    ));
                 }
             }
         }
+    }
+
+    /** What a person calls the field: its label, or its key without one. */
+    private function fieldName(FlowConfiguration $configuration, string $key): string
+    {
+        $labels = array_column($configuration->schema, 'label', 'key');
+        $label = trim((string) ($labels[$key] ?? ''));
+
+        return $label === '' ? $key : $label;
     }
 
     /** @param list<string> $fieldKeys */

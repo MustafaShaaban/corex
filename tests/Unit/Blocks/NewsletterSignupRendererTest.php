@@ -47,6 +47,10 @@ it('renders a real double opt-in form wired to the subscribe endpoint when the a
         ->and($html)->toContain('aria-live="polite"');
 });
 
+it('FR-001 (spec 138): marks the email as typed left to right in every language', function () {
+    expect(renderNewsletter())->toMatch('/<input class="corex-newsletter-signup__email"[^>]* dir="ltr"/');
+});
+
 it('includes an accessible honeypot that must stay empty', function () {
     $html = renderNewsletter();
 

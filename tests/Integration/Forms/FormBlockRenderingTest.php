@@ -28,6 +28,13 @@ it('renders the registered contact form for a formSlug block despite the flow de
         ->and($html)->toContain('name="corex_hp"');
 });
 
+// Spec 138, FR-001 (G-065 c).
+it('FR-001: marks the email of a form as typed left to right', function () {
+    $html = do_blocks('<!-- wp:corex/form {"formSlug":"contact"} /-->');
+
+    expect($html)->toMatch('/<input[^>]* type="email"[^>]* dir="ltr"/');
+});
+
 it('renders the contact form through the registered corex/contact pattern', function () {
     $pattern = WP_Block_Patterns_Registry::get_instance()->get_registered('corex/contact');
 
