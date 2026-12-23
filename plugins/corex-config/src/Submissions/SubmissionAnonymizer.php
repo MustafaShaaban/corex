@@ -14,6 +14,7 @@ use Corex\Activity\ActivityEvent;
 use Corex\Config\Retention\SubmissionRetentionAnonymizer;
 use Corex\Config\Retention\SubmissionRetentionRun;
 use Corex\Config\Retention\SubmissionRetentionStore;
+use DomainException;
 
 /**
  * Takes a person out of their submissions and leaves the record that one was received (spec 105,
@@ -63,5 +64,30 @@ final readonly class SubmissionAnonymizer implements SubmissionRetentionAnonymiz
         }
 
         return new SubmissionRetentionRun(count($anonymized), count($left));
+    }
+
+    /**
+     * Anonymize one submission from its panel (spec 133, FR-030): for a person who may delete one
+     * for good, since what goes does not come back, and only as they last read it.
+     *
+     * @throws DomainException When the person may not, or the submission is not as they read it.
+     */
+    public function anonymizeOne(SubmissionAccessScope $scope, int $id, string $version): SubmissionRetentionRun
+    {
+        if (! $scope->canDeletePermanently) {
+            throw new DomainException(__('You may not anonymize submissions.', 'corex'), 403);
+        }
+        $record = $this->submissions->findInbox($id, $scope);
+        if ($record === null || ! $scope->allows($record)) {
+            throw new DomainException(__('Submission was not found.', 'corex'), 404);
+        }
+        if (! hash_equals((string) ($record['updated_at'] ?? ''), $version)) {
+            throw new DomainException(__('This submission was changed after you opened it. Reload it and try again.', 'corex'), 409);
+        }
+        if (($record['retention_state'] ?? '') === 'anonymized') {
+            throw new DomainException(__('This submission is already anonymized.', 'corex'), 409);
+        }
+
+        return $this->anonymizeForRetention($scope, [$id]);
     }
 }

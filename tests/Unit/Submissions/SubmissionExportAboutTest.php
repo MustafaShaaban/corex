@@ -73,6 +73,9 @@ it('says what was exported, in words', function (array $request, string $words) 
         ['scope' => 'filtered', 'query' => ['flow' => 'slug:contact', 'status' => 'in_progress', 'date_from' => '2026-10-01', 'date_to' => '2026-10-07', 'search' => 'salma']],
         'Form: Contact; Status: In progress; 2026-10-01 to 2026-10-07; Search: salma',
     ],
+    'a filter on a person, by their name' => [['scope' => 'filtered', 'query' => ['owner' => 'user:7']], 'Owner: Salma Adel'],
+    'a filter on a team that is gone, never by its key' => [['scope' => 'filtered', 'query' => ['owner' => 'team:sales']], 'Owner: Unnamed team'],
+    'a filter on nobody' => [['scope' => 'filtered', 'query' => ['owner' => 'none']], 'Owner: Unassigned'],
     'filters, when none was on' => [['scope' => 'filtered', 'query' => []], 'Every submission in view, with no filter on'],
     'tests, when they were included' => [
         ['scope' => 'accessible', 'include_test' => true],

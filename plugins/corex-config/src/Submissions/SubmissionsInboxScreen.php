@@ -15,13 +15,15 @@ use Corex\Admin\AdminPage;
 use Corex\Admin\Frame\ScreenList;
 use Corex\Config\AdminUi\ScreenAsset;
 use Corex\Config\Forms\FlowFilterOptions;
-use Corex\Config\Retention\RetentionController;
-use Corex\Config\Retention\RetentionSettings;
+use Corex\Config\Retention\RetentionCards;
+use Corex\Config\Retention\RetentionOutcome;
 use Corex\Config\Retention\SubmissionRetention;
+use Corex\Config\Settings\SettingsPages;
 use Corex\Security\Admin\AdminGuard;
 
 /**
- * Guarded mount for the functional Inbox client and confirmed retention controls.
+ * The Inbox's page: its heading with the line of counts, the mount of its client, and, while
+ * submissions are past their period, applying the retention to them.
  */
 final class SubmissionsInboxScreen
 {
@@ -32,7 +34,10 @@ final class SubmissionsInboxScreen
         private readonly AdminPage $page,
         private readonly SubmissionRetention $retention,
         private readonly FlowFilterOptions $flows,
-        private readonly SubmissionTrashRetention $trash,
+        private readonly RetentionCards $retentionCards,
+        private readonly RetentionOutcome $retentionOutcome,
+        private readonly SettingsPages $settings,
+        private readonly SubmissionCounts $counts,
         private readonly SubmissionAccessPolicy $access,
         private readonly SubmissionInboxReader $submissions,
     ) {
@@ -90,7 +95,7 @@ final class SubmissionsInboxScreen
     /**
      * What the inbox's script is told about this site and this person.
      *
-     * @return array{restUrl:string,nonce:string,flows:array<int|string,mixed>,mailSettingsUrl:string}
+     * @return array{restUrl:string,nonce:string,flows:array<int|string,mixed>,mailSettingsUrl:string,keeping:array{text:string,url:string}}
      */
     public function configuration(): array
     {
@@ -105,6 +110,26 @@ final class SubmissionsInboxScreen
             'mailSettingsUrl' => $this->guard->authorized(CorexAbility::MANAGE_SETTINGS)
                 ? esc_url_raw(admin_url('admin.php?page=corex-settings-config&corex_tab=mail'))
                 : '',
+            'keeping' => $this->keeping(),
+        ];
+    }
+
+    /**
+     * How long submissions are kept, and the page where that is set for a person who may open it
+     * (spec 133, FR-041).
+     *
+     * @return array{text:string,url:string}
+     */
+    private function keeping(): array
+    {
+        $days = $this->retention->days();
+
+        return [
+            'text' => $days > 0
+                /* translators: %d: how many days a submission is kept. */
+                ? sprintf(_n('Kept for %d day. Applied by hand.', 'Kept for %d days. Applied by hand.', $days, 'corex'), $days)
+                : __('Kept until someone deletes them.', 'corex'),
+            'url' => $this->guard->authorized(CorexAbility::MANAGE_SETTINGS) ? esc_url_raw($this->settings->url('retention')) : '',
         ];
     }
 
@@ -136,16 +161,24 @@ final class SubmissionsInboxScreen
             return;
         }
 
-        echo $this->page->open(
-            'submissions',
-            ScreenList::titleOf('submissions'),
-            __('Search, assign, reply, export, and retain every accessible real or marked-test flow response.', 'corex'),
-        );
-        echo '<div id="corex-submissions-app" aria-live="polite"></div>';
-        if ($this->manages()) {
-            echo $this->retentionNotice() . $this->retentionPanel();
-        }
+        // The client draws Export here: what it exports is what the person has filtered or ticked.
+        $export = static fn (string $actions): string => $actions . '<span id="corex-inbox-export"></span>';
+        add_filter('corex_admin_header_actions', $export);
+        echo $this->page->open('submissions', ScreenList::titleOf('submissions'), $this->countsLine());
+        remove_filter('corex_admin_header_actions', $export);
+
+        echo ($this->manages() ? $this->retentionOutcome->notice() : '')
+            . '<div id="corex-submissions-app"></div>'
+            . $this->retentionCards->onInbox();
         echo $this->page->close();
+    }
+
+    /** The counts as the page opens. The client writes them again with each answer of the list. */
+    private function countsLine(): string
+    {
+        $scope = $this->access->scopeFor(get_current_user_id());
+
+        return $scope === null ? '' : $this->counts->of($scope)['line'];
     }
 
     /**
@@ -167,146 +200,5 @@ final class SubmissionsInboxScreen
     private function authorized(): bool
     {
         return $this->manages() || $this->access->scopeFor(get_current_user_id()) !== null;
-    }
-
-    private function retentionPanel(): string
-    {
-        $days = $this->retention->days();
-        $preview = $this->retention->preview();
-        $status = $preview['enabled']
-            ? sprintf(
-                /* translators: 1: retention days, 2: matching submissions */
-                __('%1$d-day policy · %2$d currently due', 'corex'),
-                $days,
-                (int) $preview['count'],
-            )
-            : __('Retention is off; submissions are kept indefinitely.', 'corex');
-        // Each form only for the people its handler lets use it (spec 117, FR-004): saving the
-        // policy is a setting; applying it removes or rewrites submissions.
-        $prune = $preview['willPrune'] && $this->guard->authorized(CorexAbility::RUN_DANGEROUS_ACTIONS) ? $this->pruneForm() : '';
-        $save  = $this->guard->authorized(CorexAbility::MANAGE_SETTINGS) ? $this->retentionForm($days) : '';
-
-        return '<section class="corex-inbox-retention corex-surface">'
-            // The same heading class the inbox header uses, so the eyebrow and the title get the one
-            // grid rhythm rather than two. Without it the bare div fell through to the panel's
-            // generic paragraph margin and the two lines collided (spec 087, FR-020).
-            . '<header><div class="corex-inbox__heading"><p class="corex-inbox__eyebrow">'
-            . esc_html__('Privacy operations', 'corex') . '</p>'
-            . '<h2>' . esc_html__('Submission retention', 'corex') . '</h2></div><span>' . esc_html($status) . '</span></header>'
-            . $save . $prune . '</section>';
-    }
-
-    private function retentionForm(int $days): string
-    {
-        return '<form method="post" action="' . esc_url(admin_url('admin-post.php')) . '">'
-            . '<input type="hidden" name="action" value="' . esc_attr(RetentionController::SAVE_ACTION) . '" />'
-            . wp_nonce_field(RetentionController::SAVE_ACTION, RetentionController::NONCE, true, false)
-            . '<label for="corex-retention-days">' . esc_html__('Keep for days (0 = forever)', 'corex') . '</label>'
-            . '<input id="corex-retention-days" type="number" name="corex_retention_days" min="0" max="'
-            . esc_attr((string) RetentionSettings::MAX_DAYS) . '" value="' . esc_attr((string) $days) . '" />'
-            // How long the trash keeps a submission before deleting it for good (spec 105, FR-018).
-            . '<label for="corex-trash-days">' . esc_html__('Keep in the trash for days (0 = until somebody deletes it)', 'corex') . '</label>'
-            . '<input id="corex-trash-days" type="number" name="corex_trash_days" min="0" max="'
-            . esc_attr((string) RetentionSettings::MAX_DAYS) . '" value="' . esc_attr((string) $this->trash->retentionDays()) . '" />'
-            . '<button type="submit" class="button button-primary">' . esc_html__('Save policy', 'corex') . '</button>'
-            . '</form>';
-    }
-
-    private function pruneForm(): string
-    {
-        return '<form class="corex-inbox-retention__apply" method="post" action="'
-            . esc_url(admin_url('admin-post.php')) . '">'
-            . '<input type="hidden" name="action" value="' . esc_attr(RetentionController::PRUNE_ACTION) . '" />'
-            . wp_nonce_field(RetentionController::PRUNE_ACTION, RetentionController::NONCE, true, false)
-            . '<label>' . esc_html__('Action', 'corex') . '<select name="corex_retention_action" data-corex-select>'
-            . '<option value="archive">' . esc_html__('Archive', 'corex') . '</option>'
-            . '<option value="trash">' . esc_html__('Move to trash', 'corex') . '</option>'
-            . '<option value="anonymize">' . esc_html__('Anonymize personal data', 'corex') . '</option></select></label>'
-            . '<label><input type="checkbox" name="corex_include_test" value="1" /> '
-            . esc_html__('Include marked-test submissions', 'corex') . '</label>'
-            . '<label><input type="checkbox" name="corex_confirm" value="1" /> '
-            . esc_html__(
-                'Confirm applying the selected action to the due submissions. Anonymizing also deletes the files people uploaded and cannot be undone. An export made earlier keeps its copy until it expires.',
-                'corex',
-            ) . '</label>'
-            . '<button type="submit" class="button">' . esc_html__('Apply retention', 'corex') . '</button></form>';
-    }
-
-    private function retentionNotice(): string
-    {
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only PRG result.
-        $status = isset($_GET['corex_status']) ? sanitize_key(wp_unslash($_GET['corex_status'])) : '';
-        if (! str_starts_with($status, 'retention-')) {
-            return '';
-        }
-        [$tone, $message] = match ($status) {
-            'retention-saved' => ['success', __('Retention policy saved.', 'corex')],
-            // Not a success: the box was not ticked, so nothing ran.
-            'retention-confirm' => ['warning', __('Confirm the retention action before applying it.', 'corex')],
-            'retention-invalid' => [
-                'error',
-                __('That is not a valid retention action. Nothing was changed.', 'corex'),
-            ],
-            'retention-pruned' => $this->prunedNotice(),
-            default => ['', ''],
-        };
-
-        return $message === '' ? '' : $this->page->state($tone, __('Retention', 'corex'), $message);
-    }
-
-    /**
-     * A run that left submissions because a file could not be removed is a warning that says so
-     * after what it did (spec 105, FR-024c).
-     *
-     * @return array{0:string,1:string} the notice's tone and its message
-     */
-    private function prunedNotice(): array
-    {
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only PRG result.
-        $left = isset($_GET['corex_left']) ? absint(wp_unslash($_GET['corex_left'])) : 0;
-        if ($left === 0) {
-            return ['success', $this->prunedMessage()];
-        }
-
-        return ['warning', $this->prunedMessage() . ' ' . sprintf(
-            /* translators: %d: number of submissions left unchanged because a file uploaded with them could not be removed */
-            _n(
-                '%d submission was left as it was: a file could not be removed.',
-                '%d submissions were left as they were: a file could not be removed.',
-                $left,
-                'corex',
-            ),
-            $left,
-        )];
-    }
-
-    /**
-     * What a retention run did, in the words of the action that ran. The action arrives in the
-     * address bar, so one this screen does not offer — or none, on a link saved before the redirect
-     * carried it — gets a sentence that names no action rather than a guess at one.
-     */
-    private function prunedMessage(): string
-    {
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only PRG result.
-        $count = isset($_GET['corex_count']) ? absint(wp_unslash($_GET['corex_count'])) : 0;
-        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only PRG result.
-        $action = isset($_GET['corex_action']) ? sanitize_key(wp_unslash($_GET['corex_action'])) : '';
-        $sentence = match ($action) {
-            /* translators: %d: number of submissions archived */
-            'archive' => _n('%d submission archived.', '%d submissions archived.', $count, 'corex'),
-            /* translators: %d: number of submissions moved to trash */
-            'trash' => _n('%d submission moved to trash.', '%d submissions moved to trash.', $count, 'corex'),
-            /* translators: %d: number of submissions whose personal data was removed */
-            'anonymize' => _n('%d submission anonymized.', '%d submissions anonymized.', $count, 'corex'),
-            /* translators: %d: number of submissions a retention action was applied to */
-            default => _n(
-                'Retention applied to %d submission.',
-                'Retention applied to %d submissions.',
-                $count,
-                'corex',
-            ),
-        };
-
-        return sprintf($sentence, $count);
     }
 }

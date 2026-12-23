@@ -56,7 +56,11 @@ function open( record ) {
 			<DetailPane
 				id="pane"
 				drawer={ { status: 'ready', record } }
-				inbox={ { state: {}, close: jest.fn() } }
+				inbox={ {
+					state: {},
+					close: jest.fn(),
+					notes: { get: () => '', set: jest.fn() },
+				} }
 				onTrash={ jest.fn() }
 				onDelete={ jest.fn() }
 			/>

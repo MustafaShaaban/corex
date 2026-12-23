@@ -26,13 +26,17 @@ use Corex\Mail\ReplyReadiness;
 use Corex\Mail\SubmissionEmailGateway;
 
 /** One submission, 31, owned by the sales team. */
-function draftedSubmissions(): SubmissionWorkflowStore
+function draftedSubmissions(string $retention = 'active'): SubmissionWorkflowStore
 {
-    return new class() implements SubmissionWorkflowStore {
+    return new class($retention) implements SubmissionWorkflowStore {
+        public function __construct(private string $retention)
+        {
+        }
+
         public function findWorkflow(int $id): ?array
         {
             return $id === 31
-                ? ['id' => 31, 'owner_type' => 'team', 'owner_key' => 'sales', 'submitter_email' => 'sam@example.com']
+                ? ['id' => 31, 'retention_state' => $this->retention, 'owner_type' => 'team', 'owner_key' => 'sales', 'submitter_email' => 'sam@example.com']
                 : null;
         }
 
@@ -166,6 +170,20 @@ it('keeps what one person has written to one submission, and gives it back to th
         ->and($kept['body'])->toBe('<p>Hello Sam,</p>')
         ->and(strtotime($kept['saved_at']))->toBeGreaterThan(0)
         ->and($drafts->of(7, 31))->toBe($kept);
+});
+
+// Spec 133: what was removed must not be written back by whoever still has the panel open.
+it('keeps no draft for a submission that was anonymized, and lets one be discarded', function () {
+    Brain\Monkey\Functions\when('__')->returnArg();
+    $store = draftStore();
+    $drafts = new SubmissionReplyDrafts(draftedSubmissions('anonymized'), $store);
+    $scope = new SubmissionAccessScope(7, false, SALES);
+
+    expect(fn () => $drafts->keep($scope, 31, 'Re: Contact', '<p>Hello Sam,</p>'))
+        ->toThrow(DomainException::class, 'This submission is already anonymized.');
+    $drafts->discard($scope, 31);
+
+    expect($store->kept)->toBe([]);
 });
 
 // Spec 106, FR-039: somebody who chose a new email and comes back to their draft must not find

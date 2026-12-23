@@ -22,14 +22,7 @@ import ReplyPreview from './ReplyPreview.js';
 import Section from './Section.js';
 import { contactOf } from './detailState.js';
 import { cleanReplyHtml, hasWords } from '../../admin/components/replyHtml.js';
-import {
-	canSendReply,
-	hasNoRecord,
-	readinessNotice,
-	relatedEmailName,
-	replyStateOf,
-	whyNotResent,
-} from './replyState.js';
+import { canSendReply, readinessNotice, replyStateOf } from './replyState.js';
 import { draftOf, untouchedReply, useReplyDraft } from './useReplyDraft.js';
 
 /**
@@ -72,12 +65,15 @@ export default function Reply( { record, inbox, work, mailSettingsUrl = '' } ) {
 		() => ( { ...reply, thread: chosen ?? '' } ),
 		[ reply, chosen ]
 	);
+	// Who sent it was removed, here or by a colleague: a draft may still name them, so it is let
+	// go of, and nothing more is written down.
+	const anonymized = record.retention_state === 'anonymized';
 	const draft = useReplyDraft( {
 		id: record.id,
 		stored: record.reply_draft,
 		reply: begun,
 		inbox,
-		held: work.pending === 'reply',
+		held: work.pending === 'reply' || anonymized,
 		untouched,
 		startingSubjects: starts,
 	} );
@@ -99,6 +95,17 @@ export default function Reply( { record, inbox, work, mailSettingsUrl = '' } ) {
 		setChosen( null );
 		setEmptyOwed( true );
 	};
+
+	const letGo = useRef( null );
+	letGo.current = () => {
+		draft.forget();
+		startOver();
+	};
+	useEffect( () => {
+		if ( anonymized ) {
+			letGo.current();
+		}
+	}, [ anonymized ] );
 
 	// The way changed and nobody chose: the pane read the submission again, and there is
 	// now an email to continue from, or there no longer is. A subject nobody wrote follows.
@@ -270,7 +277,7 @@ export default function Reply( { record, inbox, work, mailSettingsUrl = '' } ) {
 	const subjectHintId = `${ fieldId }-subject-hint`;
 
 	return (
-		<Section title={ __( 'Reply', 'corex' ) }>
+		<Section title={ __( 'Reply', 'corex' ) } className="corex-pane__card">
 			<Replies
 				replies={ record.replies || [] }
 				again={ {
@@ -355,15 +362,6 @@ export default function Reply( { record, inbox, work, mailSettingsUrl = '' } ) {
 					</div>
 					<div className="corex-pane__actions">
 						<Button
-							ref={ previewButton }
-							variant="secondary"
-							disabled={ ! written || work.pending !== '' }
-							onClick={ look }
-							{ ...workingProps( work.pending === 'preview' ) }
-						>
-							{ __( 'Preview', 'corex' ) }
-						</Button>
-						<Button
 							variant="primary"
 							disabled={
 								! canSendReply( delivery ) ||
@@ -375,16 +373,25 @@ export default function Reply( { record, inbox, work, mailSettingsUrl = '' } ) {
 						>
 							{ __( 'Send reply', 'corex' ) }
 						</Button>
+						<Button
+							ref={ previewButton }
+							variant="secondary"
+							disabled={ ! written || work.pending !== '' }
+							onClick={ look }
+							{ ...workingProps( work.pending === 'preview' ) }
+						>
+							{ __( 'Preview', 'corex' ) }
+						</Button>
+						{ draft.state !== 'none' && (
+							<DraftLine
+								id={ draftId }
+								state={ draft.state }
+								work={ work }
+								button={ discardButton }
+								onDiscard={ discard }
+							/>
+						) }
 					</div>
-					{ draft.state !== 'none' && (
-						<DraftLine
-							id={ draftId }
-							state={ draft.state }
-							work={ work }
-							button={ discardButton }
-							onDiscard={ discard }
-						/>
-					) }
 					{ preview && (
 						<ReplyPreview
 							email={ preview }
@@ -414,7 +421,6 @@ export default function Reply( { record, inbox, work, mailSettingsUrl = '' } ) {
 					{ outcome && <Outcome outcome={ outcome } /> }
 				</>
 			) }
-			<RelatedEmails record={ record } inbox={ inbox } work={ work } />
 		</Section>
 	);
 }
@@ -706,104 +712,5 @@ function Replies( { replies, again } ) {
 				);
 			} ) }
 		</ul>
-	);
-}
-
-/**
- * The emails the form itself sent for this submission: each can be sent again and its record
- * opened.
- *
- * @param {Object} props
- * @param {Object} props.record The open submission.
- * @param {Object} props.inbox  The inbox's requests.
- * @param {Object} props.work   The pane's `{ pending, during }`.
- * @return {import('react').ReactElement|null} The list, or nothing when the form sent none.
- */
-function RelatedEmails( { record, inbox, work } ) {
-	const [ log, setLog ] = useState( null );
-	const emails = Object.values(
-		record.related_emails?.bindings || {}
-	).filter( ( item ) => item?.attempt_id );
-
-	if ( emails.length === 0 ) {
-		return null;
-	}
-
-	return (
-		<>
-			<ul className="corex-pane__emails">
-				{ emails.map( ( email ) => (
-					<li key={ email.attempt_id }>
-						<span>
-							{ relatedEmailName( email ) }: { email.state }
-							{ whyNotResent( email ) !== '' && (
-								<small className="corex-pane__email-why">
-									{ whyNotResent( email ) }
-								</small>
-							) }
-						</span>
-						{ ! hasNoRecord( email ) && (
-							<span className="corex-pane__actions">
-								<Button
-									variant="link"
-									onClick={ () =>
-										work.during(
-											`resend:${ email.attempt_id }`,
-											() =>
-												inbox.resend(
-													record.id,
-													email.attempt_id
-												)
-										)
-									}
-									disabled={
-										! (
-											email.resendable ?? email.retryable
-										) || work.pending !== ''
-									}
-									{ ...workingProps(
-										work.pending ===
-											`resend:${ email.attempt_id }`
-									) }
-								>
-									{ __( 'Resend', 'corex' ) }
-								</Button>
-								<Button
-									variant="link"
-									disabled={ work.pending !== '' }
-									onClick={ () =>
-										work.during(
-											`log:${ email.attempt_id }`,
-											async () => {
-												const result = await inbox.log(
-													record.id,
-													email.attempt_id
-												);
-												if ( result.envelope.ok ) {
-													setLog(
-														result.envelope.data.log
-													);
-												}
-											}
-										)
-									}
-									{ ...workingProps(
-										work.pending ===
-											`log:${ email.attempt_id }`
-									) }
-								>
-									{ __( 'Open log', 'corex' ) }
-								</Button>
-							</span>
-						) }
-					</li>
-				) ) }
-			</ul>
-			{ log && (
-				<pre className="corex-pane__log">
-					{ JSON.stringify( log, null, 2 ) }
-				</pre>
-			) }
-		</>
 	);
 }

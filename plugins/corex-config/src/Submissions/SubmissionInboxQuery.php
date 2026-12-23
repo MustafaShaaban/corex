@@ -34,6 +34,10 @@ final readonly class SubmissionInboxQuery
     public const VIEW_INBOX = 'inbox';
     public const VIEW_TRASH = 'trash';
 
+    /** Owner filters that name nobody: owned by no one, and left to a form's owner who was never set. */
+    public const OWNED_BY_NOBODY = 'none';
+    public const OWNED_BY_FORM_OWNER = 'flow_owner';
+
     private const MAX_PAGE_SIZE = 100;
 
     private function __construct(
@@ -70,7 +74,7 @@ final readonly class SubmissionInboxQuery
         }
 
         $owner = trim((string) ($input['owner'] ?? ''));
-        if ($owner !== '' && preg_match('/^(user|team|role):[a-z0-9_-]+$/', $owner) !== 1) {
+        if ($owner !== '' && preg_match('/^(none|flow_owner|(user|team|role):[a-z0-9_-]+)$/D', $owner) !== 1) {
             throw new InvalidArgumentException('The submission owner filter is invalid.');
         }
 

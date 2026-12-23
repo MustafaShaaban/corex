@@ -134,13 +134,17 @@ it('says the fixed columns in words a person reads', function (array $record, ar
         ['owner_type' => 'user', 'owner_key' => '7', 'read_at' => '2026-10-07T10:00:00+00:00', 'status' => 'in_progress'],
         ['41', '2026-10-07 09:30', 'Lead form', 'In progress', 'Mona Adel', 'Yes', 'No'],
     ],
-    'an owner nobody can name falls back to what is stored' => [
+    'a team that is gone, never by its key' => [
         ['owner_type' => 'team', 'owner_key' => 'sales'],
-        ['41', '2026-10-07 09:30', 'Lead form', 'New', 'team: sales', 'No', 'No'],
+        ['41', '2026-10-07 09:30', 'Lead form', 'New', 'Unnamed team', 'No', 'No'],
+    ],
+    'a person who is gone, never by their id' => [
+        ['owner_type' => 'user', 'owner_key' => '99'],
+        ['41', '2026-10-07 09:30', 'Lead form', 'New', 'Former user', 'No', 'No'],
     ],
     'one routed to the form’s owner, who has no key' => [
         ['owner_type' => 'flow_owner', 'owner_key' => ''],
-        ['41', '2026-10-07 09:30', 'Lead form', 'New', 'The form’s owner', 'No', 'No'],
+        ['41', '2026-10-07 09:30', 'Lead form', 'New', 'Form owner (not set)', 'No', 'No'],
     ],
     'a marked test' => [
         ['is_test' => true],

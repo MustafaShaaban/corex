@@ -1,84 +1,73 @@
 import {
+	createPortal,
 	createRoot,
 	render,
 	useEffect,
 	useId,
+	useMemo,
 	useRef,
 	useState,
 } from '@wordpress/element';
 import { Button } from '@wordpress/components';
-import { __, _x, sprintf } from '@wordpress/i18n';
+import { __, sprintf } from '@wordpress/i18n';
 import CorexDialog from '../admin/components/CorexDialog.js';
 import CorexSelect from '../admin/components/CorexSelect.js';
-import CorexTime from '../admin/components/CorexTime.js';
 import CorexErrorState from '../admin/components/CorexErrorState.js';
 import CorexLoadable from '../admin/components/CorexLoadable.js';
-import CorexSkeleton, {
-	SkeletonBar,
-} from '../admin/components/CorexSkeleton.js';
 import { usePending, workingProps } from '../admin/components/working.js';
 import DetailPane from './detail/DetailPane.js';
 import ExportDialog from './export/ExportDialog.js';
+import InboxFilters from './InboxFilters.js';
 import InboxSkeleton from './InboxSkeleton.js';
+import InboxTable, { DETAIL_ID } from './InboxTable.js';
+import { STATUS_LABELS } from './badges.js';
 import {
-	DeliveryBadge,
-	STATUS_LABELS,
-	STATUSES,
-	StatusBadge,
-} from './badges.js';
+	NO_FILTERS,
+	addressWithFilters,
+	inboxFiltersFromUrl,
+	isNarrowed,
+} from './filters.js';
 import {
 	VIEW_INBOX,
 	VIEW_TRASH,
+	anonymizeConfirmation,
 	bulkActionsFor,
 	deleteConfirmation,
-	deletesAt,
-	inboxFiltersFromUrl,
 	inboxSubmissionFromUrl,
 	listStatus,
-	toggleSubmission,
+	ownerOf,
+	pageInReach,
+	foundWords,
+	shownOf,
 	trashConfirmation,
 	trashKeeps,
 	trashNotice,
-	viewCount,
 } from './inbox.js';
+import { receivedRange } from './received.js';
 import { useInbox } from './useInbox.js';
+import { useNeighbours } from './useNeighbours.js';
 
 const config = window.corexSubmissions || { restUrl: '', nonce: '', flows: [] };
 // Empty when the forms add-on is absent (Principle IX) — the form filter simply does not render.
 const FLOWS = Array.isArray( config.flows ) ? config.flows : [];
-const OWNER_TYPES = [
-	{ value: 'user', label: __( 'User', 'corex' ) },
-	{ value: 'team', label: __( 'Team', 'corex' ) },
-	{ value: 'role', label: __( 'Role', 'corex' ) },
-	{ value: 'none', label: __( 'Unassigned', 'corex' ) },
-];
+// How long submissions are kept, and the page that sets it for whoever may open that page.
+const KEEPING = config.keeping || { text: '', url: '' };
 
 export function InboxApp() {
 	const [ filters, setFilters ] = useState( () => ( {
-		search: '',
-		flow: '',
-		status: '',
-		owner: '',
-		dateFrom: '',
-		dateTo: '',
-		includeTest: false,
-		unread: false,
+		...NO_FILTERS,
 		view: VIEW_INBOX,
 		page: 1,
 		perPage: 25,
-		...inboxFiltersFromUrl(
-			typeof window === 'undefined' ? '' : window.location.href
-		),
+		...inboxFiltersFromUrl( window.location.href ),
 	} ) );
 	const inbox = useInbox( config, filters );
+	useKeptInAddress( filters );
+	useArrivalSaid();
 	// A `corex_submission` in the address opens that row's detail once, on arrival. Deliberately not
 	// in the filter state above: this is where you were sent, not what you are filtering by, and
 	// re-running it on every filter change would reopen a drawer somebody had closed.
-	const deepLinked = useRef(
-		inboxSubmissionFromUrl(
-			typeof window === 'undefined' ? '' : window.location.href
-		)
-	);
+	const deepLinked = useRef( inboxSubmissionFromUrl( window.location.href ) );
 	const openDetail = inbox.open;
 	useEffect( () => {
 		if ( deepLinked.current ) {
@@ -88,16 +77,21 @@ export function InboxApp() {
 		}
 	}, [ openDetail ] );
 	const [ bulkAction, setBulkAction ] = useState( 'mark_read' );
-	const [ bulkOwner, setBulkOwner ] = useState( {
-		owner_type: 'user',
-		owner_key: '',
-	} );
+	const [ bulkOwner, setBulkOwner ] = useState( '' );
 	const [ preview, setPreview ] = useState( null );
 	const [ exportOpen, setExportOpen ] = useState( false );
+	// What an export is of: the range chosen, as the two days it means when the export is opened.
+	const exported = useMemo(
+		() => ( { ...filters, ...receivedRange( filters ) } ),
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+		[ filters, exportOpen ]
+	);
 	// Whether somebody asked to move the open submission to the trash, until they confirm or
 	// cancel. Not the record itself: opening a submission marks it read, which changes it, and a
 	// copy taken at the click was refused as stale when the confirmation came.
 	const [ trashing, setTrashing ] = useState( false );
+	// Whether somebody asked to anonymize the open submission, until they confirm or cancel.
+	const [ anonymizing, setAnonymizing ] = useState( false );
 	const view = filters.view;
 	// The ids somebody asked to delete for good, until they confirm or cancel.
 	const [ deleting, setDeleting ] = useState( null );
@@ -110,6 +104,19 @@ export function InboxApp() {
 		inbox.dispatch( { type: 'viewChanged' } );
 		setFilters( ( current ) => ( { ...current, view: next, page: 1 } ) );
 	};
+	const { assignable, owners } = inbox.state;
+	const owner = assignable.some( ( { value } ) => value === bulkOwner )
+		? bulkOwner
+		: assignable[ 0 ]?.value || 'none';
+	// The last row of the last page can be moved away: the list then goes to the page before.
+	const reachable = pageInReach( inbox.state, filters.page );
+	useEffect( () => {
+		setFilters( ( current ) =>
+			current.page === reachable
+				? current
+				: { ...current, page: Math.min( current.page, reachable ) }
+		);
+	}, [ reachable ] );
 	// The control above the list whose request is out: Undo, or the bulk preview.
 	const [ pending, during ] = usePending();
 	const status = listStatus( inbox.state );
@@ -119,26 +126,41 @@ export function InboxApp() {
 			[ key ]: value,
 			page: key === 'page' ? value : 1,
 		} ) );
+	const place = useNeighbours(
+		inbox.state,
+		( page ) => updateFilter( 'page', page ),
+		openDetail
+	);
+	useFocusBackOnRow( inbox.state.drawer );
+	const notice = useRef( null );
+	const settle = useFocusOnOutcome( notice );
 
 	return (
 		<div className="corex-inbox" data-status={ inbox.state.status }>
-			<InboxHeader
-				view={ view }
-				total={ inbox.state.total }
-				status={ status }
-				onExport={ () => setExportOpen( true ) }
-			/>
+			{ view === VIEW_INBOX && (
+				<ExportButton onExport={ () => setExportOpen( true ) } />
+			) }
 			{ inbox.state.message && (
-				<div className="corex-inbox__notice is-success" role="status">
+				<div
+					ref={ notice }
+					className="corex-inbox__notice is-success"
+					role="status"
+					tabIndex={ -1 }
+				>
 					<span>{ inbox.state.message }</span>
 					{ inbox.state.undo.length > 0 && (
 						<Button
 							variant="link"
 							disabled={ pending !== '' }
 							onClick={ () =>
-								during( 'undo', () =>
-									inbox.restore( inbox.state.undo )
-								)
+								during( 'undo', async () => {
+									const [ id ] = inbox.state.undo;
+									if (
+										await inbox.restore( inbox.state.undo )
+									) {
+										settle( id );
+									}
+								} )
 							}
 							{ ...workingProps( pending === 'undo' ) }
 						>
@@ -148,6 +170,12 @@ export function InboxApp() {
 				</div>
 			) }
 			{ /* While the pane is open it covers this, and says the reason itself (#306). */ }
+			{ inbox.state.refused && ! inbox.state.drawer.open && (
+				<CorexErrorState
+					scale="action"
+					message={ inbox.state.refused }
+				/>
+			) }
 			{ inbox.state.error &&
 				status !== 'error' &&
 				! inbox.state.drawer.open && (
@@ -157,18 +185,22 @@ export function InboxApp() {
 						onRetry={ () => inbox.load() }
 					/>
 				) }
+			<FoundSaid state={ inbox.state } filters={ filters } />
 			<Views view={ view } setView={ setView } />
-			<Filters
+			<InboxFilters
 				filters={ filters }
 				update={ updateFilter }
 				flows={ FLOWS }
+				owners={ owners }
+				keeping={ keepingOf( view, inbox.state ) }
 			/>
 			<BulkToolbar
 				count={ inbox.state.selectedIds.length }
 				actions={ actions }
 				action={ action }
 				setAction={ setBulkAction }
-				owner={ bulkOwner }
+				owner={ owner }
+				owners={ assignable }
 				setOwner={ setBulkOwner }
 				pending={ pending }
 				onClear={ () =>
@@ -185,7 +217,7 @@ export function InboxApp() {
 						inbox.previewBulk(
 							action,
 							ids,
-							action === 'assign' ? bulkOwner : {}
+							action === 'assign' ? ownerOf( owner ) : {}
 						)
 					);
 					if ( data ) {
@@ -194,11 +226,6 @@ export function InboxApp() {
 					}
 				} }
 			/>
-			{ view === VIEW_TRASH && inbox.state.hasPage && (
-				<p className="corex-inbox__trash-keeps">
-					{ trashKeeps( inbox.state.trashDays ) }
-				</p>
-			) }
 			<CorexLoadable
 				status={ status }
 				skeleton={ <InboxSkeleton /> }
@@ -210,14 +237,30 @@ export function InboxApp() {
 				errorMessage={ inbox.state.error }
 				onRetry={ () => inbox.load() }
 			>
-				<InboxTable
-					view={ view }
-					state={ inbox.state }
-					dispatch={ inbox.dispatch }
-					open={ inbox.open }
-				/>
+				{ inbox.state.items.length > 0 ? (
+					<InboxTable
+						view={ view }
+						state={ inbox.state }
+						onSelect={ ( ids ) =>
+							inbox.dispatch( { type: 'selectionChanged', ids } )
+						}
+						onOpen={ inbox.open }
+					/>
+				) : (
+					<NothingHere
+						view={ view }
+						narrowed={ isNarrowed( filters ) }
+						onClear={ () =>
+							setFilters( ( current ) => ( {
+								...current,
+								...NO_FILTERS,
+								page: 1,
+							} ) )
+						}
+					/>
+				) }
 			</CorexLoadable>
-			{ inbox.state.hasPage && (
+			{ inbox.state.hasPage && inbox.state.total > 0 && (
 				<Pagination
 					state={ inbox.state }
 					filters={ filters }
@@ -226,10 +269,12 @@ export function InboxApp() {
 			) }
 			{ inbox.state.drawer.open && (
 				<DetailPane
-					id={ DRAWER_ID }
+					id={ DETAIL_ID }
 					drawer={ inbox.state.drawer }
 					inbox={ inbox }
+					place={ place }
 					onTrash={ () => setTrashing( true ) }
+					onAnonymize={ () => setAnonymizing( true ) }
 					mayDelete={ inbox.state.mayDelete }
 					onDelete={ () =>
 						setDeleting( [ inbox.state.drawer.record.id ] )
@@ -240,6 +285,11 @@ export function InboxApp() {
 			{ preview && (
 				<ConfirmBulk
 					preview={ preview }
+					actionLabel={
+						actions.find(
+							( { value } ) => value === preview.action
+						)?.label || preview.action
+					}
 					close={ () => setPreview( null ) }
 					apply={ async () => {
 						await inbox.applyBulk(
@@ -247,6 +297,11 @@ export function InboxApp() {
 							bulkOutcome( preview )
 						);
 						setPreview( null );
+						if (
+							[ 'trash', 'restore' ].includes( preview.action )
+						) {
+							settle();
+						}
 					} }
 				/>
 			) }
@@ -254,19 +309,44 @@ export function InboxApp() {
 				<ConfirmTrash
 					close={ () => setTrashing( false ) }
 					apply={ async () => {
-						await inbox.trash( inbox.state.drawer.record );
+						const done = await inbox.trash(
+							inbox.state.drawer.record
+						);
 						setTrashing( false );
+						if ( done ) {
+							settle();
+						}
+					} }
+				/>
+			) }
+			{ anonymizing && inbox.state.drawer.record && (
+				<ConfirmForGood
+					words={ anonymizeConfirmation() }
+					loadExports={ inbox.loadExports }
+					close={ () => setAnonymizing( false ) }
+					apply={ async () => {
+						const done = await inbox.anonymize(
+							inbox.state.drawer.record
+						);
+						setAnonymizing( false );
+						if ( done ) {
+							// The button that asked is gone with what it removed.
+							window.requestAnimationFrame( focusOnPane );
+						}
 					} }
 				/>
 			) }
 			{ deleting && (
-				<ConfirmDelete
-					count={ deleting.length }
+				<ConfirmForGood
+					words={ deleteConfirmation( deleting.length ) }
 					loadExports={ inbox.loadExports }
 					close={ () => setDeleting( null ) }
 					apply={ async () => {
-						await inbox.destroy( deleting );
+						const done = await inbox.destroy( deleting );
 						setDeleting( null );
+						if ( done ) {
+							settle();
+						}
 					} }
 				/>
 			) }
@@ -274,12 +354,258 @@ export function InboxApp() {
 				<ExportDialog
 					close={ () => setExportOpen( false ) }
 					inbox={ inbox }
-					filters={ filters }
+					filters={ exported }
 					selectedIds={ inbox.state.selectedIds }
 					flows={ FLOWS }
+					owners={ owners }
 					statusLabels={ STATUS_LABELS }
 				/>
 			) }
+		</div>
+	);
+}
+
+/** Puts focus in the open panel, on the one control it always has. */
+function focusOnPane() {
+	document
+		.getElementById( DETAIL_ID )
+		?.querySelector( '.corex-dialog__close' )
+		?.focus();
+}
+
+/**
+ * Puts focus on the row of the submission that was open when the panel closes (spec 133, FR-030).
+ * The browser puts it on the row the panel was opened from, which is another one after "Next".
+ *
+ * @param {Object} drawer The panel's state.
+ */
+function useFocusBackOnRow( drawer ) {
+	const last = useRef( 0 );
+	useEffect( () => {
+		if ( drawer.open ) {
+			last.current = drawer.id;
+			return;
+		}
+		if ( last.current ) {
+			document
+				.querySelector(
+					`.corex-inbox [data-submission="${ last.current }"]`
+				)
+				?.focus();
+			last.current = 0;
+		}
+	}, [ drawer.open, drawer.id ] );
+}
+
+/**
+ * Puts focus on what came of an action that took its own button away with it: the row that came
+ * back, where there is one, or else the notice that says what was done (spec 133, FR-030).
+ *
+ * @param {Object} notice The notice's ref.
+ * @return {Function} Called with the id of the row, if any, once the action is done.
+ */
+function useFocusOnOutcome( notice ) {
+	const [ outcome, setOutcome ] = useState( null );
+	useEffect( () => {
+		if ( ! outcome ) {
+			return undefined;
+		}
+		// After the panel and the dialog have closed, and put focus where they do.
+		const frame = window.requestAnimationFrame( () => {
+			const place =
+				document.querySelector(
+					`.corex-inbox [data-submission="${ outcome.id }"]`
+				) ||
+				notice.current ||
+				document.querySelector( '.corex-inbox .corex-admin__tab' );
+			place?.focus();
+			place?.scrollIntoView( { block: 'nearest' } );
+		} );
+
+		return () => window.cancelAnimationFrame( frame );
+	}, [ outcome, notice ] );
+
+	return ( id = 0 ) => setOutcome( { id } );
+}
+
+/**
+ * Keeps the filters in the address, so a reload or a shared link opens the same list.
+ *
+ * @param {Object} filters The filters in force.
+ */
+function useKeptInAddress( filters ) {
+	const arrived = useRef( filters );
+	useEffect( () => {
+		// The address somebody arrived at is left as it was until they change something.
+		if ( arrived.current === filters ) {
+			return;
+		}
+		arrived.current = null;
+		window.history.replaceState(
+			window.history.state,
+			'',
+			addressWithFilters( window.location.href, filters )
+		);
+	}, [ filters ] );
+}
+
+/**
+ * Says what came of applying the retention period, which the server prints when it sends somebody
+ * back here (spec 105, FR-024). A failure takes focus; anything else is put in place again,
+ * because a live region already full when the page loads is not read out.
+ */
+function useArrivalSaid() {
+	useEffect( () => {
+		// Said once: a reload, or a link copied from here, does not say it again.
+		const address = new URL( window.location.href );
+		if ( address.searchParams.has( 'corex_status' ) ) {
+			address.searchParams.delete( 'corex_status' );
+			address.searchParams.delete( 'corex_count' );
+			window.history.replaceState( window.history.state, '', address );
+		}
+		const outcome = document.querySelector( '[data-corex-arrived]' );
+		if ( ! outcome ) {
+			return;
+		}
+		if ( outcome.getAttribute( 'role' ) === 'alert' ) {
+			outcome.focus();
+			return;
+		}
+		const words = [ ...outcome.childNodes ];
+		outcome.replaceChildren();
+		window.requestAnimationFrame( () => outcome.append( ...words ) );
+	}, [] );
+}
+
+/**
+ * Says how many submissions a changed filter or another page found (spec 133, FR-030): once,
+ * when the answer is there, and never for the list somebody arrived at.
+ *
+ * @param {Object} props
+ * @param {Object} props.state   The inbox's state.
+ * @param {Object} props.filters The filters in force.
+ * @return {import('react').ReactElement} The live region, empty until there is something to say.
+ */
+function FoundSaid( { state, filters } ) {
+	const arrived = useRef( filters );
+	const waiting = useRef( false );
+	const [ said, setSaid ] = useState( '' );
+
+	useEffect( () => {
+		if ( arrived.current === filters ) {
+			return;
+		}
+		arrived.current = null;
+		waiting.current = true;
+		// Emptied while it waits, so the same number found twice is read out twice.
+		setSaid( '' );
+	}, [ filters ] );
+
+	const { answers, status } = state;
+	const words = foundWords( state, filters );
+	useEffect( () => {
+		if ( waiting.current && status === 'ready' ) {
+			waiting.current = false;
+			setSaid( words );
+		}
+		// The words are of this answer: they change with it, and with nothing else said here.
+		// eslint-disable-next-line react-hooks/exhaustive-deps
+	}, [ answers ] );
+
+	return (
+		<p className="screen-reader-text" role="status" data-corex-found>
+			{ said }
+		</p>
+	);
+}
+
+/**
+ * What the line under the filters says of keeping: the inbox's period, or the trash's own once the
+ * server has said it.
+ *
+ * @param {string} view  The view shown.
+ * @param {Object} state The inbox's state.
+ * @return {{text:string,url:string}} The words, and where the period is set.
+ */
+function keepingOf( view, state ) {
+	if ( view === VIEW_INBOX ) {
+		return KEEPING;
+	}
+
+	return {
+		text: state.hasPage ? trashKeeps( state.trashDays ) : '',
+		url: KEEPING.url,
+	};
+}
+
+/**
+ * Export, in the page's own heading row, which the server draws. An export is of what is in the
+ * inbox: the trash holds what was taken out of it, and has none.
+ *
+ * @param {Object}   props
+ * @param {Function} props.onExport Opens the export.
+ * @return {import('react').ReactPortal|null} The button.
+ */
+function ExportButton( { onExport } ) {
+	const place = document.getElementById( 'corex-inbox-export' );
+
+	return (
+		place &&
+		createPortal(
+			<Button variant="secondary" onClick={ onExport }>
+				<span
+					className="dashicons dashicons-upload"
+					aria-hidden="true"
+				/>
+				{ __( 'Export', 'corex' ) }
+			</Button>,
+			place
+		)
+	);
+}
+
+/**
+ * Said in place of the list when there is nothing in it, and why (spec 133, FR-036).
+ *
+ * @param {Object}   props
+ * @param {string}   props.view     The view shown.
+ * @param {boolean}  props.narrowed Whether the filters may be the reason.
+ * @param {Function} props.onClear  Clears the filters.
+ * @return {import('react').ReactElement} The words.
+ */
+function NothingHere( { view, narrowed, onClear } ) {
+	if ( narrowed ) {
+		return (
+			<div className="corex-inbox__state">
+				<h2>{ __( 'No matching submissions', 'corex' ) }</h2>
+				<p>
+					{ __( 'Nothing here fits the filters in use.', 'corex' ) }
+				</p>
+				<Button variant="secondary" onClick={ onClear }>
+					{ __( 'Clear filters', 'corex' ) }
+				</Button>
+			</div>
+		);
+	}
+
+	return (
+		<div className="corex-inbox__state">
+			<h2>
+				{ view === VIEW_TRASH
+					? __( 'Nothing in the trash', 'corex' )
+					: __( 'No submissions yet', 'corex' ) }
+			</h2>
+			<p>
+				{ view === VIEW_TRASH
+					? __(
+							'A submission moved to the trash is listed here, and can be restored.',
+							'corex'
+						)
+					: __(
+							'What people send through your forms is listed here.',
+							'corex'
+						) }
+			</p>
 		</div>
 	);
 }
@@ -316,13 +642,13 @@ function bulkOutcome( preview ) {
  */
 function Views( { view, setView } ) {
 	const views = [
-		{ value: VIEW_INBOX, label: __( 'Inbox', 'corex' ) },
+		{ value: VIEW_INBOX, label: __( 'Submissions', 'corex' ) },
 		{ value: VIEW_TRASH, label: __( 'Trash', 'corex' ) },
 	];
 
 	return (
 		<div
-			className="corex-inbox__views"
+			className="corex-admin__tabs"
 			role="group"
 			aria-label={ __( 'Submissions shown', 'corex' ) }
 		>
@@ -330,7 +656,9 @@ function Views( { view, setView } ) {
 				<button
 					key={ item.value }
 					type="button"
-					className="corex-inbox__view"
+					className={ `corex-admin__tab${
+						view === item.value ? ' is-active' : ''
+					}` }
 					aria-pressed={ view === item.value }
 					onClick={ () => setView( item.value ) }
 				>
@@ -338,207 +666,6 @@ function Views( { view, setView } ) {
 				</button>
 			) ) }
 		</div>
-	);
-}
-
-function InboxHeader( { view, total, status, onExport } ) {
-	// The three lines are one stack, so their spacing is the stack's job. They used to be loose
-	// children of a bare <div> whose only separation came from a margin on each <p>, which is why
-	// the eyebrow, the title, and the count read as one compressed block.
-	return (
-		<header className="corex-inbox__header">
-			<div className="corex-inbox__heading">
-				<p className="corex-inbox__eyebrow">
-					{ __( 'Team workspace', 'corex' ) }
-				</p>
-				<h2>{ _x( 'Inbox', 'CoreX menu', 'corex' ) }</h2>
-				{ status !== 'error' && (
-					<p
-						className="corex-inbox__count"
-						aria-busy={ status === 'loading' ? 'true' : undefined }
-						data-corex-waiting={
-							status === 'refreshing' ? 'true' : undefined
-						}
-					>
-						{ status === 'loading' ? (
-							<CorexSkeleton as="span">
-								<SkeletonBar width="long" />
-							</CorexSkeleton>
-						) : (
-							viewCount( view, total )
-						) }
-					</p>
-				) }
-			</div>
-			{ /* An export is of what is in the inbox. The trash holds what was taken out of it. */ }
-			{ view === VIEW_INBOX && (
-				<Button variant="primary" onClick={ onExport }>
-					{ __( 'Export', 'corex' ) }
-				</Button>
-			) }
-		</header>
-	);
-}
-
-function FormFilter( { flows, value, update } ) {
-	// No forms yet — say so rather than present an empty control that looks broken. The filter is
-	// also absent entirely when the forms add-on is not installed (flows arrives empty).
-	if ( ! flows.length ) {
-		return null;
-	}
-
-	return (
-		<div className="corex-field">
-			<span>{ __( 'Form', 'corex' ) }</span>
-			{ /* The value is the flow ID because that is what the inbox stores (meta corex_flow_id) —
-		     the data explorer keys the same list by slug instead. The owner picks a name either
-		     way; they used to have to know the number.
-
-		     A form registered in code has no flow row, so it arrives with id 0 and is identified
-		     by slug instead; it is sent as `slug:<slug>` so the inbox matches corex_form_slug.
-		     Sending 0 would read as "all forms" and silently ignore the choice.
-
-		     aria-label because a <label> wrapping a control names it from the label's whole
-		     subtree, and an embedded control contributes its VALUE — so this would announce as
-		     "Form All forms" and rename itself every time the selection changed. */ }
-			<CorexSelect
-				label={ __( 'Form', 'corex' ) }
-				value={ value }
-				options={ [
-					{ value: '', label: __( 'All forms', 'corex' ) },
-					...flows.map( ( flow ) => ( {
-						value:
-							flow.id > 0
-								? String( flow.id )
-								: `slug:${ flow.slug }`,
-						label: flow.name,
-					} ) ),
-				] }
-				onChange={ ( flow ) => update( 'flow', flow ) }
-				block
-			/>
-		</div>
-	);
-}
-
-function Filters( { filters, update, flows } ) {
-	// Each control is named by its own `for`/`id` pair rather than by being wrapped: a
-	// wrapping <label> is not announced by every assistive technology WordPress supports.
-	const fieldId = useId();
-
-	return (
-		<section
-			className="corex-inbox__filters"
-			aria-label={ __( 'Submission filters', 'corex' ) }
-		>
-			{ /* The panel measures itself and this grid follows: see the stylesheet. */ }
-			<div className="corex-inbox__filter-grid">
-				<label className="is-wide" htmlFor={ `${ fieldId }-search` }>
-					<span>{ __( 'Search', 'corex' ) }</span>
-					<input
-						id={ `${ fieldId }-search` }
-						type="search"
-						value={ filters.search }
-						onChange={ ( event ) =>
-							update( 'search', event.target.value )
-						}
-						placeholder={ __( 'Name, email, or flow', 'corex' ) }
-					/>
-				</label>
-				<FormFilter
-					flows={ flows }
-					value={ filters.flow }
-					update={ update }
-				/>
-				<div className="corex-field">
-					<span>{ __( 'Status', 'corex' ) }</span>
-					<CorexSelect
-						label={ __( 'Status', 'corex' ) }
-						value={ filters.status }
-						options={ [
-							{ value: '', label: __( 'All statuses', 'corex' ) },
-							{
-								value: 'open',
-								label: __(
-									'Open (new or in progress)',
-									'corex'
-								),
-							},
-							...STATUSES.map( ( status ) => ( {
-								value: status,
-								label: STATUS_LABELS[ status ],
-							} ) ),
-						] }
-						onChange={ ( status ) => update( 'status', status ) }
-						block
-					/>
-				</div>
-				<label
-					className="corex-inbox__owner"
-					htmlFor={ `${ fieldId }-owner` }
-				>
-					<span>{ __( 'Owner', 'corex' ) }</span>
-					<input
-						id={ `${ fieldId }-owner` }
-						value={ filters.owner }
-						onChange={ ( event ) =>
-							update( 'owner', event.target.value )
-						}
-						placeholder="team:sales"
-					/>
-				</label>
-				{ /* A range is one thing: its two ends stay together, side by side while both fit. */ }
-				<div className="corex-inbox__dates">
-					<label htmlFor={ `${ fieldId }-date-from` }>
-						<span>{ __( 'From', 'corex' ) }</span>
-						<input
-							id={ `${ fieldId }-date-from` }
-							type="date"
-							value={ filters.dateFrom }
-							onChange={ ( event ) =>
-								update( 'dateFrom', event.target.value )
-							}
-						/>
-					</label>
-					<label htmlFor={ `${ fieldId }-date-to` }>
-						<span>{ __( 'To', 'corex' ) }</span>
-						<input
-							id={ `${ fieldId }-date-to` }
-							type="date"
-							value={ filters.dateTo }
-							onChange={ ( event ) =>
-								update( 'dateTo', event.target.value )
-							}
-						/>
-					</label>
-				</div>
-				<label
-					className="is-check"
-					htmlFor={ `${ fieldId }-include-test` }
-				>
-					<input
-						id={ `${ fieldId }-include-test` }
-						type="checkbox"
-						checked={ filters.includeTest }
-						onChange={ ( event ) =>
-							update( 'includeTest', event.target.checked )
-						}
-					/>
-					<span>{ __( 'Include marked tests', 'corex' ) }</span>
-				</label>
-				<label className="is-check" htmlFor={ `${ fieldId }-unread` }>
-					<input
-						id={ `${ fieldId }-unread` }
-						type="checkbox"
-						checked={ Boolean( filters.unread ) }
-						onChange={ ( event ) =>
-							update( 'unread', event.target.checked )
-						}
-					/>
-					<span>{ __( 'Unread only', 'corex' ) }</span>
-				</label>
-			</div>
-		</section>
 	);
 }
 
@@ -566,30 +693,12 @@ function BulkToolbar( props ) {
 				onChange={ props.setAction }
 			/>
 			{ props.action === 'assign' && (
-				<>
-					<CorexSelect
-						label={ __( 'Owner type', 'corex' ) }
-						value={ props.owner.owner_type }
-						options={ OWNER_TYPES }
-						onChange={ ( ownerType ) =>
-							props.setOwner( {
-								...props.owner,
-								owner_type: ownerType,
-							} )
-						}
-					/>
-					<input
-						value={ props.owner.owner_key }
-						disabled={ props.owner.owner_type === 'none' }
-						onChange={ ( e ) =>
-							props.setOwner( {
-								...props.owner,
-								owner_key: e.target.value,
-							} )
-						}
-						placeholder={ __( 'Owner key', 'corex' ) }
-					/>
-				</>
+				<CorexSelect
+					label={ __( 'New owner', 'corex' ) }
+					value={ props.owner }
+					options={ props.owners }
+					onChange={ props.setOwner }
+				/>
 			) }
 			<Button
 				variant="primary"
@@ -610,200 +719,9 @@ function BulkToolbar( props ) {
 	);
 }
 
-// The detail pane's id, so the row that opened it can say which element it controls.
-const DRAWER_ID = 'corex-submission-detail';
-
-function rowClassName( item, openId ) {
-	return [
-		item.read_at ? '' : 'is-unread',
-		item.id === openId ? 'is-open' : '',
-	]
-		.filter( Boolean )
-		.join( ' ' );
-}
-
-function InboxTable( { view, state, dispatch, open } ) {
-	const trash = view === VIEW_TRASH;
-	const openId = state.drawer.open ? state.drawer.id : 0;
-	const all =
-		state.items.length > 0 &&
-		state.items.every( ( item ) => state.selectedIds.includes( item.id ) );
-	if ( state.items.length === 0 ) {
-		return (
-			<div className="corex-inbox__state">
-				<h3>
-					{ trash
-						? __( 'Nothing in the trash', 'corex' )
-						: __( 'No matching submissions', 'corex' ) }
-				</h3>
-				<p>
-					{ trash
-						? __(
-								'A submission moved to the trash is listed here, and can be restored.',
-								'corex'
-							)
-						: __(
-								'Change the filters or wait for a published flow to receive a response.',
-								'corex'
-							) }
-				</p>
-			</div>
-		);
-	}
-	return (
-		<div className="corex-inbox__table-wrap">
-			<table className="corex-inbox__table">
-				<thead>
-					<tr>
-						<th>
-							<input
-								type="checkbox"
-								checked={ all }
-								onChange={ () =>
-									dispatch( {
-										type: 'selectionChanged',
-										ids: all
-											? []
-											: state.items.map(
-													( item ) => item.id
-												),
-									} )
-								}
-								aria-label={ __( 'Select page', 'corex' ) }
-							/>
-						</th>
-						<th>{ __( 'Submitter', 'corex' ) }</th>
-						<th>{ __( 'Flow', 'corex' ) }</th>
-						<th>{ __( 'Status', 'corex' ) }</th>
-						{ /* Whether a notification went out says nothing of a submission in the
-						     trash, and with an eighth column the table ran past its edge. */ }
-						{ ! trash && (
-							<th>{ __( 'Notification', 'corex' ) }</th>
-						) }
-						<th>{ __( 'Owner', 'corex' ) }</th>
-						<th>{ __( 'Received', 'corex' ) }</th>
-						{ trash && (
-							<th>{ __( 'Moved to trash', 'corex' ) }</th>
-						) }
-					</tr>
-				</thead>
-				<tbody>
-					{ state.items.map( ( item ) => (
-						<tr
-							key={ item.id }
-							className={ rowClassName( item, openId ) }
-							aria-current={
-								item.id === openId ? 'true' : undefined
-							}
-						>
-							<td className="corex-inbox__select-cell">
-								<input
-									type="checkbox"
-									checked={ state.selectedIds.includes(
-										item.id
-									) }
-									onChange={ () =>
-										dispatch( {
-											type: 'selectionChanged',
-											ids: toggleSubmission(
-												state.selectedIds,
-												item.id
-											),
-										} )
-									}
-									aria-label={ sprintf(
-										/* translators: %d: submission ID. */
-										__( 'Select submission %d', 'corex' ),
-										item.id
-									) }
-								/>
-							</td>
-							<td>
-								{ /* The row's one control. Its hit area is stretched over the
-								     whole row in the stylesheet, so any cell opens the
-								     submission and the keyboard still meets one stop per row. */ }
-								<button
-									type="button"
-									className="corex-inbox__row-button"
-									aria-expanded={ item.id === openId }
-									aria-controls={ DRAWER_ID }
-									onClick={ () => open( item.id ) }
-								>
-									<span
-										className="corex-inbox__unread"
-										aria-hidden="true"
-									/>
-									<strong>
-										{ item.submitter_name ||
-											__( 'Anonymous', 'corex' ) }
-									</strong>
-									<small>
-										{ item.submitter_email ||
-											`#${ item.id }` }
-									</small>
-									{ item.is_test && (
-										<em>{ __( 'Test', 'corex' ) }</em>
-									) }
-								</button>
-							</td>
-							<td>{ item.flow || item.form }</td>
-							<td>
-								<StatusBadge status={ item.status } />
-							</td>
-							{ ! trash && (
-								<td>
-									<DeliveryBadge delivery={ item.delivery } />
-								</td>
-							) }
-							<td>
-								{ item.owner_type === 'none'
-									? __( 'Unassigned', 'corex' )
-									: `${ item.owner_type }:${ item.owner_key }` }
-							</td>
-							<td>
-								<CorexTime
-									value={ item.created_at }
-									absent={ __( 'Not recorded', 'corex' ) }
-								/>
-							</td>
-							{ trash && (
-								<td className="corex-inbox__trashed">
-									<CorexTime
-										value={ item.trashed_at }
-										absent={ __( 'Not recorded', 'corex' ) }
-									/>
-									{ item.trashed_by_name && (
-										<small>{ item.trashed_by_name }</small>
-									) }
-									{ deletesAt(
-										item.trashed_at,
-										state.trashDays
-									) && (
-										<small>
-											{ __(
-												'Deleted for good:',
-												'corex'
-											) }{ ' ' }
-											<CorexTime
-												value={ deletesAt(
-													item.trashed_at,
-													state.trashDays
-												) }
-											/>
-										</small>
-									) }
-								</td>
-							) }
-						</tr>
-					) ) }
-				</tbody>
-			</table>
-		</div>
-	);
-}
-
 function Pagination( { state, filters, update } ) {
-	const pages = Math.max( 1, Math.ceil( state.total / filters.perPage ) );
+	const { first, last } = shownOf( state, filters );
+
 	return (
 		<nav
 			className="corex-inbox__pagination"
@@ -811,10 +729,11 @@ function Pagination( { state, filters, update } ) {
 		>
 			<span>
 				{ sprintf(
-					/* translators: 1: current page, 2: total pages. */
-					__( 'Page %1$d of %2$d', 'corex' ),
-					filters.page,
-					pages
+					/* translators: 1: the first submission shown. 2: the last. 3: how many there are. */
+					__( '%1$d to %2$d of %3$d', 'corex' ),
+					first,
+					last,
+					state.total
 				) }
 			</span>
 			<Button
@@ -824,7 +743,7 @@ function Pagination( { state, filters, update } ) {
 				{ __( 'Previous', 'corex' ) }
 			</Button>
 			<Button
-				disabled={ filters.page >= pages }
+				disabled={ last >= state.total }
 				onClick={ () => update( 'page', filters.page + 1 ) }
 			>
 				{ __( 'Next', 'corex' ) }
@@ -874,18 +793,17 @@ function ConfirmTrash( { close, apply } ) {
 }
 
 /**
- * Asked before submissions are deleted for good (spec 105, FR-012 and FR-014): what goes with
- * them, that it cannot be undone, and a box to tick before the action can be taken.
+ * Asked before submissions are deleted for good (spec 105, FR-012 and FR-014) or one is anonymized
+ * (spec 133, FR-030): what goes, what stays, that it cannot be undone, and a box to tick before the action can be taken.
  *
  * @param {Object}   props
- * @param {number}   props.count       How many submissions.
+ * @param {Object}   props.words       What the dialog says: `deleteConfirmation()` or `anonymizeConfirmation()`.
  * @param {Function} props.loadExports Asks for the export files that are kept.
- * @param {Function} props.close       Leaves without deleting.
- * @param {Function} props.apply       Deletes.
+ * @param {Function} props.close       Leaves without doing it.
+ * @param {Function} props.apply       Does it.
  * @return {import('react').ReactElement} The dialog.
  */
-function ConfirmDelete( { count, loadExports, close, apply } ) {
-	const words = deleteConfirmation( count );
+function ConfirmForGood( { words, loadExports, close, apply } ) {
 	const acknowledgeId = useId();
 	const [ acknowledged, setAcknowledged ] = useState( false );
 	const [ pending, during ] = usePending();
@@ -920,7 +838,7 @@ function ConfirmDelete( { count, loadExports, close, apply } ) {
 						{ __( 'Cancel', 'corex' ) }
 					</Button>
 					<Button
-						variant="primary"
+						variant="secondary"
 						isDestructive
 						disabled={ ! acknowledged }
 						onClick={ () => during( 'apply', apply ) }
@@ -941,12 +859,25 @@ function ConfirmDelete( { count, loadExports, close, apply } ) {
 						) ) }
 					</ul>
 				</div>
+				{ words.keeps && (
+					<div>
+						<p>{ __( 'What stays:', 'corex' ) }</p>
+						<ul>
+							{ words.keeps.map( ( line ) => (
+								<li key={ line }>{ line }</li>
+							) ) }
+						</ul>
+					</div>
+				) }
 				{ keptExports && (
 					<p className="corex-inbox__deletion-note">
 						{ words.exports }
 					</p>
 				) }
-				<div className="corex-inbox__acknowledge">
+				<label
+					className="corex-inbox__acknowledge"
+					htmlFor={ acknowledgeId }
+				>
 					<span className="corex-inbox__acknowledge-box">
 						<input
 							id={ acknowledgeId }
@@ -957,16 +888,14 @@ function ConfirmDelete( { count, loadExports, close, apply } ) {
 							}
 						/>
 					</span>
-					<label htmlFor={ acknowledgeId }>
-						{ words.acknowledge }
-					</label>
-				</div>
+					<span>{ words.acknowledge }</span>
+				</label>
 			</div>
 		</CorexDialog>
 	);
 }
 
-function ConfirmBulk( { preview, close, apply } ) {
+function ConfirmBulk( { preview, actionLabel, close, apply } ) {
 	// Moving to the trash and out of it say what becomes of the submissions. The older actions
 	// keep the sentence they had.
 	const words = [ 'trash', 'restore' ].includes( preview.action )
@@ -1008,7 +937,7 @@ function ConfirmBulk( { preview, close, apply } ) {
 								'%1$s will affect exactly %2$d submissions.',
 								'corex'
 							),
-							preview.action,
+							actionLabel,
 							preview.count
 						) }
 			</p>

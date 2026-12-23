@@ -10,6 +10,8 @@ namespace Corex\Config\AdminUi\Search;
 
 defined('ABSPATH') || exit;
 
+use Corex\Config\Submissions\SubmissionsNotRead;
+
 /**
  * What the search in the CoreX top bar adds to WordPress's command palette (spec 133, FR-021):
  * settings, forms, guides and submissions. The screens are in the palette already, since WordPress
@@ -36,7 +38,13 @@ final class AdminSearch
 
         $found = [];
         foreach ($this->sources as $source) {
-            foreach (array_slice($source->find($query), 0, self::AT_MOST_OF_A_KIND) as $result) {
+            try {
+                $results = array_slice($source->find($query), 0, self::AT_MOST_OF_A_KIND);
+            } catch (SubmissionsNotRead) {
+                // Submissions that cannot be read do not hide the settings, forms and guides that were found.
+                continue;
+            }
+            foreach ($results as $result) {
                 $found[] = $result->toArray();
             }
         }

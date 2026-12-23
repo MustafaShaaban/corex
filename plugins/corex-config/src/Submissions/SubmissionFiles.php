@@ -31,6 +31,9 @@ interface SubmissionFiles
      */
     public function uploaded(string $field, int $attachmentId): ?array;
 
+    /** How big an uploaded file is, in bytes, or 0 when that is not known. */
+    public function size(int $attachmentId): int;
+
     /**
      * The address at which a person allowed to read a submission opens the file of one answer.
      */
