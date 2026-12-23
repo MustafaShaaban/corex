@@ -43,7 +43,7 @@ function Edit( { attributes, setAttributes } ) {
 							__nextHasNoMarginBottom
 							label={ __( 'Also when the page opens', 'corex' ) }
 							help={ __(
-								'A value already on screen when the page opens counts too. A visitor may see the final value for a moment first.',
+								'A value already on screen when the page opens counts up too. A visitor may see the final value for a moment first.',
 								'corex'
 							) }
 							checked={ !! countUpAlways }
