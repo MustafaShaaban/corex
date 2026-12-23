@@ -425,7 +425,7 @@
 }
 
 .corex-admin .corex-provider-test__standing {
-	flex: 1 1 11.5rem;
+	flex: 1 1 11.5rem; /* corex-token-allow: the least room its words need beside the button */
 }
 
 .corex-admin :is(.corex-provider-test__standing, .corex-settings-support) {
