@@ -6326,10 +6326,6 @@ msgstr "فحوص الجاهزية تمنع تفعيل وضع الإنتاج."
 msgid "Resolve blocking readiness checks or type PRODUCTION to override."
 msgstr "عالج فحوص الجاهزية المانعة أو اكتب PRODUCTION للتجاوز."
 
-#: plugins/corex-config/src/Options/OptionPageScreen.php
-msgid "Configure this CoreX application surface."
-msgstr "اضبط إعدادات هذا القسم من تطبيق CoreX."
-
 #: plugins/corex-config/src/Overview/EnvironmentMode.php
 msgid "Pre-production — safe to rehearse launch steps."
 msgstr "ما قبل الإنتاج — من الآمن تجربة خطوات الإطلاق."
@@ -7542,7 +7538,12 @@ msgstr "حول هذه القيمة السرية"
 msgid "Stored write-only — the saved value is never shown again. Leave blank to keep it."
 msgstr "يُخزَّن للكتابة فقط، ولن تظهر القيمة المحفوظة مرة أخرى أبدًا. اتركه فارغًا للإبقاء عليها."
 
-#: plugins/corex-config/src/Settings/SettingsForm.php
+# Drafted 2026-12-25 (spec 133, User Story 5); native review owed, see specs/121-tokens-and-type/arabic-review.md
+#: plugins/corex-config/src/Settings/SettingsControls.php
+msgid "No image selected"
+msgstr "لم تُحدَّد صورة"
+
+#: plugins/corex-config/src/Settings/SettingsRegistry.php
 msgid "No logo set"
 msgstr "لم يُحدَّد شعار"
 
@@ -15998,6 +15999,7 @@ msgstr "حفظ التغييرات"
 
 # Drafted 2026-11-11 (spec 121, merge with main); native review owed, see specs/121-tokens-and-type/arabic-review.md
 #: addons/corex-assistant/src/Admin/AssistantScreen.php:120
+#: plugins/corex-config/src/Options/OptionPageScreen.php
 msgid "This change could not be saved: the page was open too long, or you may not change these settings. Open the screen again and save from there."
 msgstr "تعذّر حفظ هذا التغيير: بقيت الصفحة مفتوحة وقتًا طويلًا، أو ليس لديك إذن بتغيير هذه الإعدادات. افتح الشاشة من جديد واحفظ منها."
 

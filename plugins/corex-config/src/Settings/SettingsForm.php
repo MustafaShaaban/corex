@@ -15,7 +15,7 @@ defined('ABSPATH') || exit;
  * the conditions that show it (spec 032, spec 039, spec 060 M6).
  *
  * The Settings pages draw one card's fields through {@see cardFields()} (spec 133). An option page
- * draws all of its sections through {@see render()}, as tabs with one save button.
+ * draws all of its sections through {@see render()}, as tabs when there are several, with one save button.
  */
 final class SettingsForm
 {
@@ -45,7 +45,9 @@ final class SettingsForm
         }
 
         $html  = '<form method="post" action="" class="corex-settings-form">' . $nonceField;
-        $html .= $this->tablist($sections, $activeKey);
+        // One section is the page itself, which has its title already.
+        $tabs  = count($sections) > 1;
+        $html .= $tabs ? $this->tablist($sections, $activeKey) : '';
 
         $states = static function (string $key) use ($value): FieldState {
             $shown = $value($key);
@@ -57,10 +59,14 @@ final class SettingsForm
             $state  = $sectionState !== null ? $sectionState((string) $sectionKey) : null;
             $html  .= sprintf(
                 '<section id="corex-settings-section-%1$s" class="corex-settings-section corex-settings-section--%2$s%5$s"'
-                . ' role="tabpanel" aria-labelledby="corex-tab-%1$s"><h2>%3$s</h2>%4$s',
+                . '%3$s%4$s',
                 esc_attr((string) $sectionKey),
                 esc_attr($state === null ? 'normal' : str_replace('_', '-', $state->value)),
-                esc_html($section['title']),
+                $tabs ? sprintf(
+                    ' role="tabpanel" aria-labelledby="corex-tab-%1$s"><h2>%2$s</h2>',
+                    esc_attr((string) $sectionKey),
+                    esc_html($section['title']),
+                ) : '>',
                 $this->sectionNotice($state),
                 (string) $sectionKey === $activeKey ? ' is-active' : '',
             );

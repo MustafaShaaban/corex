@@ -68,6 +68,7 @@ final class SettingsRegistry implements FieldSections
                     'brand.logo_url'    => [
                         'label' => __('Logo', 'corex'),
                         'type'  => 'media',
+                        'empty' => __('No logo set', 'corex'),
                         'help'  => __('Used in the CoreX admin and on the sign-in screen.', 'corex'),
                     ],
                     // Where the login screen's logo links (spec 119, US-SET-13). Not the sign-in
@@ -156,6 +157,7 @@ final class SettingsRegistry implements FieldSections
                     'mail.brand.logo' => [
                         'label' => __('Logo', 'corex'),
                         'type'  => 'media',
+                        'empty' => __('No logo set', 'corex'),
                         'help'  => __('Shown at the top of an email, fitted inside 180 by 48 pixels. Choose a PNG or JPEG: a mail client does not draw an SVG. Leave blank for the site\'s logo.', 'corex'),
                     ],
                     'mail.brand.footer' => [

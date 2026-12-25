@@ -8,6 +8,7 @@
 
 declare(strict_types=1);
 
+use Brain\Monkey\Actions;
 use Brain\Monkey\Filters;
 use Brain\Monkey\Functions;
 use Corex\Admin\AdminPage;
@@ -168,4 +169,10 @@ it('puts what a page names above its heading in place of the group', function ()
 
 it('names the refused screen above "Access denied"', function () {
     expect((new AdminPage())->permissionDenied('submissions'))->toContain('<p class="corex-admin__eyebrow">Inbox</p>');
+});
+
+it('SC-006 says that a frame is being opened, so a page under any slug can get its styles', function () {
+    Actions\expectDone('corex_admin_frame_open')->once();
+
+    (new AdminPage())->open('acme-reports', 'Reports');
 });

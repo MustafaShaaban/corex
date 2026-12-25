@@ -64,6 +64,7 @@ it('keeps every CoreX admin stylesheet scoped and on the admin adapter', functio
         'plugins/corex-core/assets/css/corex-admin-shell.css',
         'plugins/corex-config/assets/control-panel.css',
         'plugins/corex-config/assets/settings.css',
+        'plugins/corex-config/assets/fields.css',
         'plugins/corex-config/assets/addons.css',
         'plugins/corex-config/assets/data.css',
         'plugins/corex-config/assets/insights.css',
