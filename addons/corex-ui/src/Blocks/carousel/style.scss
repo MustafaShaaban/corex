@@ -212,11 +212,13 @@ $ring: calc(var(--wp--custom--focus--width, 2px) + var(--wp--custom--focus--offs
 // The room at the ends is no wider than the gap, or the next slide would show in
 // it. There is none where the row reaches the window's edge, or the page would
 // scroll sideways: `100vw` counts a scrollbar in, so what is left beside the row
-// must be more than half of one.
+// must be more than half of one. In between it grows by half of what the gutter
+// does: a percentage of the row's own, below, counts this room in and must come to
+// the same length, or the row would snap to one place and be sent to another.
 .corex-carousel__viewport {
 	--corex-carousel-beside: calc((100vw - 100%) / 2 - 5 * var(--corex-carousel-ring));
 	--corex-carousel-margin: 0px; // corex-token-allow: as below
-	--corex-carousel-ends: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, var(--corex-carousel-beside) + var(--corex-carousel-margin))); // corex-token-allow: none, in a unit a sum can take
+	--corex-carousel-ends: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, (var(--corex-carousel-beside) + var(--corex-carousel-margin) + var(--corex-carousel-ring)) / 2)); // corex-token-allow: none, in a unit a sum can take
 
 	display: block;
 	margin-block: calc(-1 * #{$ring});

@@ -19,7 +19,7 @@
     "docs-app/ (recorded in docs-and-brand.json)",
     "tests/ (recorded as fixtures)"
   ],
-  "count": 1761,
+  "count": 1765,
   "consumers": [
     {
       "path": "addons/corex-assistant/assets/assistant-admin.css",
@@ -2993,7 +2993,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 241, 249: mask-image: linear-gradient(to right, transparent, canvastext var(--corex-carousel-before), canvastext calc(100% - var(--corex-carousel-after)), transparent); | mask-image: linear-gradient(to left, transparent, canvastext var(--corex-carousel-before), canvastext calc(100% - var(--corex-carousel-after)), transparent);",
+      "selector_or_context": "lines 244, 252: mask-image: linear-gradient(to right, transparent, canvastext var(--corex-carousel-before), canvastext calc(100% - var(--corex-carousel-after)), transparent); | mask-image: linear-gradient(to left, transparent, canvastext var(--corex-carousel-before), canvastext calc(100% - var(--corex-carousel-after)), transparent);",
       "property": "--corex-carousel-after",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3003,7 +3003,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 396: background: var(--corex-carousel-arrow-background);",
+      "selector_or_context": "lines 399: background: var(--corex-carousel-arrow-background);",
       "property": "--corex-carousel-arrow-background",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3013,7 +3013,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 409: background: var(--corex-carousel-arrow-background-active);",
+      "selector_or_context": "lines 412: background: var(--corex-carousel-arrow-background-active);",
       "property": "--corex-carousel-arrow-background-active",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3023,7 +3023,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 426: background: var(--corex-carousel-arrow-background-disabled);",
+      "selector_or_context": "lines 429: background: var(--corex-carousel-arrow-background-disabled);",
       "property": "--corex-carousel-arrow-background-disabled",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3033,7 +3033,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 46, 405: --corex-carousel-arrow-background-active: var(--corex-carousel-arrow-background-hover); | background: var(--corex-carousel-arrow-background-hover);",
+      "selector_or_context": "lines 46, 408: --corex-carousel-arrow-background-active: var(--corex-carousel-arrow-background-hover); | background: var(--corex-carousel-arrow-background-hover);",
       "property": "--corex-carousel-arrow-background-hover",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3043,7 +3043,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 394: border: var(--corex-carousel-arrow-border);",
+      "selector_or_context": "lines 397: border: var(--corex-carousel-arrow-border);",
       "property": "--corex-carousel-arrow-border",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3053,7 +3053,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 425: border-color: var(--corex-carousel-arrow-border-color-disabled);",
+      "selector_or_context": "lines 428: border-color: var(--corex-carousel-arrow-border-color-disabled);",
       "property": "--corex-carousel-arrow-border-color-disabled",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3063,7 +3063,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 397: color: var(--corex-carousel-arrow-color);",
+      "selector_or_context": "lines 400: color: var(--corex-carousel-arrow-color);",
       "property": "--corex-carousel-arrow-color",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3073,7 +3073,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 427: color: var(--corex-carousel-arrow-color-disabled);",
+      "selector_or_context": "lines 430: color: var(--corex-carousel-arrow-color-disabled);",
       "property": "--corex-carousel-arrow-color-disabled",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3083,7 +3083,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 404: border-color: var(--corex-carousel-arrow-edge-hover);",
+      "selector_or_context": "lines 407: border-color: var(--corex-carousel-arrow-edge-hover);",
       "property": "--corex-carousel-arrow-edge-hover",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3093,7 +3093,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 364: gap: var(--corex-carousel-arrow-gap);",
+      "selector_or_context": "lines 367: gap: var(--corex-carousel-arrow-gap);",
       "property": "--corex-carousel-arrow-gap",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3103,7 +3103,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 414, 415: inline-size: var(--corex-carousel-arrow-icon-size); | block-size: var(--corex-carousel-arrow-icon-size);",
+      "selector_or_context": "lines 417, 418: inline-size: var(--corex-carousel-arrow-icon-size); | block-size: var(--corex-carousel-arrow-icon-size);",
       "property": "--corex-carousel-arrow-icon-size",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3113,7 +3113,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 635, 641: margin-inline-end: var(--corex-carousel-arrow-inset); | margin-inline: var(--corex-carousel-arrow-inset) 0;",
+      "selector_or_context": "lines 584, 598, 663: --corex-carousel-aside: calc(var(--corex-carousel-arrow-size) + var(--corex-carousel-arrow-inset)); | flex: 1 1 max(#{under(100%)}, #{beside(\"2 * var(--corex-carousel-arrow-size) + max(0px, -2 * var(--corex-carousel-arrow-inset))\")}); // corex-token-allow: none, in a unit a sum can take | margin-inline-end: calc(#{beside(\"var(--corex-carousel-arrow-inset)\")} + #{under(\"var(--corex-carousel-controls-gap)\")});",
       "property": "--corex-carousel-arrow-inset",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3123,7 +3123,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 395: border-radius: var(--corex-carousel-arrow-radius);",
+      "selector_or_context": "lines 398: border-radius: var(--corex-carousel-arrow-radius);",
       "property": "--corex-carousel-arrow-radius",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3133,7 +3133,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 391, 392, 446: inline-size: var(--corex-carousel-arrow-size); | block-size: var(--corex-carousel-arrow-size);",
+      "selector_or_context": "lines 394, 395, 449, 584, 598, 669: inline-size: var(--corex-carousel-arrow-size); | block-size: var(--corex-carousel-arrow-size); | --corex-carousel-aside: calc(var(--corex-carousel-arrow-size) + var(--corex-carousel-arrow-inset));",
       "property": "--corex-carousel-arrow-size",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3143,7 +3143,17 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 241, 249: mask-image: linear-gradient(to right, transparent, canvastext var(--corex-carousel-before), canvastext calc(100% - var(--corex-carousel-after)), transparent); | mask-image: linear-gradient(to left, transparent, canvastext var(--corex-carousel-before), canvastext calc(100% - var(--corex-carousel-after)), transparent);",
+      "selector_or_context": "lines 600, 604, 625, 626, 626, 668: margin-inline-end: #{beside(\"var(--corex-carousel-aside)\")}; | --corex-carousel-margin: #{beside(\"var(--corex-carousel-aside)\")}; | min-inline-size: #{beside(\"100% - 2 * var(--corex-carousel-aside)\")};",
+      "property": "--corex-carousel-aside",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/carousel/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 244, 252: mask-image: linear-gradient(to right, transparent, canvastext var(--corex-carousel-before), canvastext calc(100% - var(--corex-carousel-after)), transparent); | mask-image: linear-gradient(to left, transparent, canvastext var(--corex-carousel-before), canvastext calc(100% - var(--corex-carousel-after)), transparent);",
       "property": "--corex-carousel-before",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3153,7 +3163,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 218, 230: --corex-carousel-ends: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, var(--corex-carousel-beside))); // corex-token-allow: none, in a unit a sum can take | --corex-carousel-stand: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, var(--corex-carousel-beside) + var(--corex-carousel-ring))); // corex-token-allow: as above",
+      "selector_or_context": "lines 221, 233: --corex-carousel-ends: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, (var(--corex-carousel-beside) + var(--corex-carousel-margin) + var(--corex-carousel-ring)) / 2)); // corex-token-allow: none, in a unit a sum can take | --corex-carousel-stand: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, var(--corex-carousel-beside) + var(--corex-carousel-ring))); // corex-token-allow: as above",
       "property": "--corex-carousel-beside",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3163,7 +3173,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 232: scroll-padding-inline: calc(var(--corex-carousel-stand) + min(var(--corex-carousel-clear), 100% - var(--corex-carousel-wide))) var(--corex-carousel-stand);",
+      "selector_or_context": "lines 235: scroll-padding-inline: calc(var(--corex-carousel-stand) + min(var(--corex-carousel-clear), 100% - var(--corex-carousel-wide))) var(--corex-carousel-stand);",
       "property": "--corex-carousel-clear",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3173,7 +3183,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 360, 542, 604, 624: gap: var(--corex-carousel-controls-gap); | padding-block-end: calc(var(--corex-carousel-pause-size) + var(--corex-carousel-controls-gap)); | row-gap: var(--corex-carousel-controls-gap);",
+      "selector_or_context": "lines 363, 548, 624, 626, 640, 646, 647, 663: gap: var(--corex-carousel-controls-gap); | padding-block-end: calc(var(--corex-carousel-pause-size) + var(--corex-carousel-controls-gap)); | row-gap: var(--corex-carousel-controls-gap);",
       "property": "--corex-carousel-controls-gap",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3183,7 +3193,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 197: gap: var(--corex-carousel-controls-offset);",
+      "selector_or_context": "lines 197, 588: gap: var(--corex-carousel-controls-offset); | gap: var(--corex-carousel-controls-offset) 0;",
       "property": "--corex-carousel-controls-offset",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3193,7 +3203,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 460: background: var(--corex-carousel-dot-color);",
+      "selector_or_context": "lines 463: background: var(--corex-carousel-dot-color);",
       "property": "--corex-carousel-dot-color",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3203,7 +3213,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 474, 475: border-color: var(--corex-carousel-dot-color-current); | background: var(--corex-carousel-dot-color-current);",
+      "selector_or_context": "lines 477, 478: border-color: var(--corex-carousel-dot-color-current); | background: var(--corex-carousel-dot-color-current);",
       "property": "--corex-carousel-dot-color-current",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3213,7 +3223,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 468: background: var(--corex-carousel-dot-color-hover);",
+      "selector_or_context": "lines 471: background: var(--corex-carousel-dot-color-hover);",
       "property": "--corex-carousel-dot-color-hover",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3223,7 +3233,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 458: border: var(--wp--custom--border--width--thin, 1px) solid var(--corex-carousel-dot-edge); // corex-token-allow: fallback only",
+      "selector_or_context": "lines 461: border: var(--wp--custom--border--width--thin, 1px) solid var(--corex-carousel-dot-edge); // corex-token-allow: fallback only",
       "property": "--corex-carousel-dot-edge",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3233,7 +3243,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 436: gap: var(--corex-carousel-dot-gap);",
+      "selector_or_context": "lines 439: gap: var(--corex-carousel-dot-gap);",
       "property": "--corex-carousel-dot-gap",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3243,7 +3253,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 459: border-radius: var(--corex-carousel-dot-radius);",
+      "selector_or_context": "lines 462: border-radius: var(--corex-carousel-dot-radius);",
       "property": "--corex-carousel-dot-radius",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3253,7 +3263,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 491: outline-offset: var(--corex-carousel-dot-ring-offset);",
+      "selector_or_context": "lines 494: outline-offset: var(--corex-carousel-dot-ring-offset);",
       "property": "--corex-carousel-dot-ring-offset",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3263,7 +3273,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 449: border-radius: var(--corex-carousel-dot-ring-radius);",
+      "selector_or_context": "lines 452: border-radius: var(--corex-carousel-dot-ring-radius);",
       "property": "--corex-carousel-dot-ring-radius",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3273,7 +3283,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 57, 456, 457: --corex-carousel-dot-size-current: var(--corex-carousel-dot-size); | inline-size: var(--corex-carousel-dot-size); | block-size: var(--corex-carousel-dot-size);",
+      "selector_or_context": "lines 57, 459, 460: --corex-carousel-dot-size-current: var(--corex-carousel-dot-size); | inline-size: var(--corex-carousel-dot-size); | block-size: var(--corex-carousel-dot-size);",
       "property": "--corex-carousel-dot-size",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3283,7 +3293,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 473: inline-size: var(--corex-carousel-dot-size-current);",
+      "selector_or_context": "lines 476: inline-size: var(--corex-carousel-dot-size-current);",
       "property": "--corex-carousel-dot-size-current",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3293,7 +3303,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 445: min-inline-size: var(--corex-carousel-dot-target);",
+      "selector_or_context": "lines 448: min-inline-size: var(--corex-carousel-dot-target);",
       "property": "--corex-carousel-dot-target",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3303,7 +3313,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 286: content: var(--corex-carousel-end);",
+      "selector_or_context": "lines 289: content: var(--corex-carousel-end);",
       "property": "--corex-carousel-end",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3313,7 +3323,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 223, 224, 288: margin-inline: calc(-1 * var(--corex-carousel-ends)); | padding-inline: var(--corex-carousel-ends); | inline-size: calc(var(--corex-carousel-room) + var(--corex-carousel-ends));",
+      "selector_or_context": "lines 226, 227, 291, 606: margin-inline: calc(-1 * var(--corex-carousel-ends)); | padding-inline: var(--corex-carousel-ends); | inline-size: calc(var(--corex-carousel-room) + var(--corex-carousel-ends));",
       "property": "--corex-carousel-ends",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3323,7 +3333,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 179, 245: --corex-carousel-after: var(--corex-carousel-fade-end); | scroll-padding-block: var(--corex-carousel-fade-start) var(--corex-carousel-fade-end);",
+      "selector_or_context": "lines 179, 248: --corex-carousel-after: var(--corex-carousel-fade-end); | scroll-padding-block: var(--corex-carousel-fade-start) var(--corex-carousel-fade-end);",
       "property": "--corex-carousel-fade-end",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3343,7 +3353,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 36, 175, 245: --corex-carousel-clear: var(--corex-carousel-fade-start); | --corex-carousel-before: var(--corex-carousel-fade-start); | scroll-padding-block: var(--corex-carousel-fade-start) var(--corex-carousel-fade-end);",
+      "selector_or_context": "lines 36, 175, 248: --corex-carousel-clear: var(--corex-carousel-fade-start); | --corex-carousel-before: var(--corex-carousel-fade-start); | scroll-padding-block: var(--corex-carousel-fade-start) var(--corex-carousel-fade-end);",
       "property": "--corex-carousel-fade-start",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3353,7 +3363,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 270: flex-direction: var(--corex-carousel-flow);",
+      "selector_or_context": "lines 273: flex-direction: var(--corex-carousel-flow);",
       "property": "--corex-carousel-flow",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3363,7 +3373,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 25, 218, 230, 282, 289: --corex-carousel-past: var(--corex-carousel-gap); | --corex-carousel-ends: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, var(--corex-carousel-beside))); // corex-token-allow: none, in a unit a sum can take | --corex-carousel-stand: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, var(--corex-carousel-beside) + var(--corex-carousel-ring))); // corex-token-allow: as above",
+      "selector_or_context": "lines 25, 221, 233, 285, 292: --corex-carousel-past: var(--corex-carousel-gap); | --corex-carousel-ends: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, (var(--corex-carousel-beside) + var(--corex-carousel-margin) + var(--corex-carousel-ring)) / 2)); // corex-token-allow: none, in a unit a sum can take | --corex-carousel-stand: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, var(--corex-carousel-beside) + var(--corex-carousel-ring))); // corex-token-allow: as above",
       "property": "--corex-carousel-gap",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3373,7 +3383,37 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 506: background-color: var(--corex-carousel-pause-background);",
+      "selector_or_context": "lines 572, 572: @return \"clamp(-1 * var(--corex-carousel-is-beside), #{$length}, var(--corex-carousel-is-beside))\";",
+      "property": "--corex-carousel-is-beside",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/carousel/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 578: @return \"min(#{$length}, var(--corex-carousel-is-under))\";",
+      "property": "--corex-carousel-is-under",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "not-applicable",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/carousel/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 221, 606: --corex-carousel-ends: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, (var(--corex-carousel-beside) + var(--corex-carousel-margin) + var(--corex-carousel-ring)) / 2)); // corex-token-allow: none, in a unit a sum can take | margin-inline-end: calc(var(--corex-carousel-margin) - var(--corex-carousel-ends));",
+      "property": "--corex-carousel-margin",
+      "owner": "ui-addon",
+      "surface": "front-end",
+      "direction_context": "logical",
+      "resolution": "valid",
+      "target_definition": "component property declared in addons/corex-ui/src/Blocks/carousel/style.scss"
+    },
+    {
+      "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
+      "selector_or_context": "lines 512: background-color: var(--corex-carousel-pause-background);",
       "property": "--corex-carousel-pause-background",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3383,7 +3423,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 524: background-color: var(--corex-carousel-pause-background-active);",
+      "selector_or_context": "lines 530: background-color: var(--corex-carousel-pause-background-active);",
       "property": "--corex-carousel-pause-background-active",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3393,7 +3433,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 523: border-color: var(--corex-carousel-pause-border-color-active);",
+      "selector_or_context": "lines 529: border-color: var(--corex-carousel-pause-border-color-active);",
       "property": "--corex-carousel-pause-border-color-active",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3403,7 +3443,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 507: color: var(--corex-carousel-pause-color);",
+      "selector_or_context": "lines 513: color: var(--corex-carousel-pause-color);",
       "property": "--corex-carousel-pause-color",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3413,7 +3453,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 503: margin-block: var(--corex-carousel-pause-inset-block) 0;",
+      "selector_or_context": "lines 509: margin-block: var(--corex-carousel-pause-inset-block) 0;",
       "property": "--corex-carousel-pause-inset-block",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3423,7 +3463,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 504: margin-inline-end: var(--corex-carousel-pause-inset-inline);",
+      "selector_or_context": "lines 510: margin-inline-end: var(--corex-carousel-pause-inset-inline);",
       "property": "--corex-carousel-pause-inset-inline",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3433,7 +3473,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 505: border-radius: var(--corex-carousel-pause-radius);",
+      "selector_or_context": "lines 511: border-radius: var(--corex-carousel-pause-radius);",
       "property": "--corex-carousel-pause-radius",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3443,7 +3483,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 502, 542: min-block-size: var(--corex-carousel-pause-size); | padding-block-end: calc(var(--corex-carousel-pause-size) + var(--corex-carousel-controls-gap));",
+      "selector_or_context": "lines 506, 548: min-block-size: var(--corex-carousel-pause-size); | padding-block-end: calc(var(--corex-carousel-pause-size) + var(--corex-carousel-controls-gap));",
       "property": "--corex-carousel-pause-size",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3453,7 +3493,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 217, 218, 230, 230: --corex-carousel-beside: calc((100vw - 100%) / 2 - 5 * var(--corex-carousel-ring)); | --corex-carousel-ends: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, var(--corex-carousel-beside))); // corex-token-allow: none, in a unit a sum can take | --corex-carousel-stand: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, var(--corex-carousel-beside) + var(--corex-carousel-ring))); // corex-token-allow: as above",
+      "selector_or_context": "lines 219, 221, 221, 233, 233: --corex-carousel-beside: calc((100vw - 100%) / 2 - 5 * var(--corex-carousel-ring)); | --corex-carousel-ends: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, (var(--corex-carousel-beside) + var(--corex-carousel-margin) + var(--corex-carousel-ring)) / 2)); // corex-token-allow: none, in a unit a sum can take | --corex-carousel-stand: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, var(--corex-carousel-beside) + var(--corex-carousel-ring))); // corex-token-allow: as above",
       "property": "--corex-carousel-ring",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3463,7 +3503,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 281, 288: inline-size: var(--corex-carousel-room); | inline-size: calc(var(--corex-carousel-room) + var(--corex-carousel-ends));",
+      "selector_or_context": "lines 284, 291: inline-size: var(--corex-carousel-room); | inline-size: calc(var(--corex-carousel-room) + var(--corex-carousel-ends));",
       "property": "--corex-carousel-room",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3483,7 +3523,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 232, 232: scroll-padding-inline: calc(var(--corex-carousel-stand) + min(var(--corex-carousel-clear), 100% - var(--corex-carousel-wide))) var(--corex-carousel-stand);",
+      "selector_or_context": "lines 235, 235: scroll-padding-inline: calc(var(--corex-carousel-stand) + min(var(--corex-carousel-clear), 100% - var(--corex-carousel-wide))) var(--corex-carousel-stand);",
       "property": "--corex-carousel-stand",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3493,7 +3533,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 279: content: var(--corex-carousel-start);",
+      "selector_or_context": "lines 282: content: var(--corex-carousel-start);",
       "property": "--corex-carousel-start",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3503,7 +3543,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 232: scroll-padding-inline: calc(var(--corex-carousel-stand) + min(var(--corex-carousel-clear), 100% - var(--corex-carousel-wide))) var(--corex-carousel-stand);",
+      "selector_or_context": "lines 235: scroll-padding-inline: calc(var(--corex-carousel-stand) + min(var(--corex-carousel-clear), 100% - var(--corex-carousel-wide))) var(--corex-carousel-stand);",
       "property": "--corex-carousel-wide",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3513,7 +3553,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 47, 133, 458: --corex-carousel-arrow-border: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--border); | --corex-carousel-arrow-border: var(--wp--custom--border--width--thin, 1px) solid var(--wp--preset--color--border, currentcolor); // corex-token-allow: fallback only | border: var(--wp--custom--border--width--thin, 1px) solid var(--corex-carousel-dot-edge); // corex-token-allow: fallback only",
+      "selector_or_context": "lines 47, 133, 461: --corex-carousel-arrow-border: var(--wp--custom--border--width--thin) solid var(--wp--preset--color--border); | --corex-carousel-arrow-border: var(--wp--custom--border--width--thin, 1px) solid var(--wp--preset--color--border, currentcolor); // corex-token-allow: fallback only | border: var(--wp--custom--border--width--thin, 1px) solid var(--corex-carousel-dot-edge); // corex-token-allow: fallback only",
       "property": "--wp--custom--border--width--thin",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3873,7 +3913,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 138, 263, 485: --corex-carousel-dot-color-current: var(--wp--custom--focus--color, currentcolor); | outline: var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);",
+      "selector_or_context": "lines 138, 266, 488: --corex-carousel-dot-color-current: var(--wp--custom--focus--color, currentcolor); | outline: var(--wp--custom--focus--width) solid var(--wp--custom--focus--color);",
       "property": "--wp--custom--focus--color",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3883,7 +3923,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 15, 63, 486: $ring: calc(var(--wp--custom--focus--width, 2px) + var(--wp--custom--focus--offset, 2px)); // corex-token-allow: fallback only | --corex-carousel-dot-ring-offset: var(--wp--custom--focus--offset); | outline-offset: var(--wp--custom--focus--offset);",
+      "selector_or_context": "lines 15, 63, 489: $ring: calc(var(--wp--custom--focus--width, 2px) + var(--wp--custom--focus--offset, 2px)); // corex-token-allow: fallback only | --corex-carousel-dot-ring-offset: var(--wp--custom--focus--offset); | outline-offset: var(--wp--custom--focus--offset);",
       "property": "--wp--custom--focus--offset",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3893,7 +3933,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 15, 263, 264, 485: $ring: calc(var(--wp--custom--focus--width, 2px) + var(--wp--custom--focus--offset, 2px)); // corex-token-allow: fallback only | outline: var(--wp--custom--focus--width) solid var(--wp--custom--focus--color); | outline-offset: calc(-1 * var(--wp--custom--focus--width));",
+      "selector_or_context": "lines 15, 266, 267, 488: $ring: calc(var(--wp--custom--focus--width, 2px) + var(--wp--custom--focus--offset, 2px)); // corex-token-allow: fallback only | outline: var(--wp--custom--focus--width) solid var(--wp--custom--focus--color); | outline-offset: calc(-1 * var(--wp--custom--focus--width));",
       "property": "--wp--custom--focus--width",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -4023,7 +4063,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 398: font-size: var(--wp--preset--font-size--lg);",
+      "selector_or_context": "lines 401: font-size: var(--wp--preset--font-size--lg);",
       "property": "--wp--preset--font-size--lg",
       "owner": "ui-addon",
       "surface": "front-end",

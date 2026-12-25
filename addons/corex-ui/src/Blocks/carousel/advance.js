@@ -3,15 +3,17 @@
  *
  * After the set seconds the next slide is shown. The movement is:
  *
- * - held, the button still saying Pause, while the pointer or the focus is on what `area` holds, a dialog lies over the
- *   page (WordPress's larger view of an image, say), the page is hidden or the carousel is not drawn. Released, a full
- *   interval starts again. The button itself holds nothing, or Play would look broken to whoever pressed it;
+ * - held, the button still saying Pause, while the pointer or the focus is on what `area` holds, a video or a sound in it
+ *   is heard (on a phone a tap on its controls gives it no focus), a dialog lies over the page (WordPress's larger view of
+ *   an image, say), the page is hidden or the carousel is not drawn. Released, a full interval starts again. The button
+ *   itself holds nothing, or Play would look broken to whoever pressed it;
  * - stopped, the button saying Play, by Pause and by whatever calls `stop()`, until Play is pressed;
  * - never there under reduced motion, where the style sheet leaves the button out.
  */
 import { __ } from '@wordpress/i18n';
 import { playPauseButton } from '../shared/play-pause';
 
+const PLAYERS = 'video, audio';
 const DIALOGS = 'dialog[open], [role="dialog"][aria-modal="true"]';
 
 /**
@@ -53,6 +55,9 @@ export function advance( {
 		holds( element ) &&
 		( element.matches( ':focus-visible' ) ||
 			element.matches( 'iframe, video, audio' ) );
+	// A video without sound is a background, and holds nothing.
+	const isHeard = ( player ) =>
+		! player.paused && ! player.ended && ! player.muted;
 	// Closed, a dialog may keep its box.
 	const isShown = ( element ) =>
 		element.checkVisibility
@@ -65,6 +70,7 @@ export function advance( {
 	const isHeld = () =>
 		holds( pointed ) ||
 		holdsFocus( root.ownerDocument.activeElement ) ||
+		Array.from( area.querySelectorAll( PLAYERS ) ).some( isHeard ) ||
 		document.hidden ||
 		! isDrawn() ||
 		Array.from( document.querySelectorAll( DIALOGS ) ).some(
@@ -112,6 +118,10 @@ export function advance( {
 	} );
 	root.addEventListener( 'focusout', followHold );
 	document.addEventListener( 'focusin', followHold );
+	// A player's events do not bubble.
+	[ 'play', 'pause', 'ended', 'volumechange' ].forEach( ( type ) =>
+		area.addEventListener( type, followHold, true )
+	);
 	document.addEventListener( 'visibilitychange', followHold );
 
 	button.element.classList.add( 'corex-carousel__pause' );

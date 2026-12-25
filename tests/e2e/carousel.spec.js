@@ -2522,6 +2522,77 @@ for ( const [ width, size ] of [
 	} );
 }
 
+for ( const [ language, asked ] of [
+	[ 'left to right', false ],
+	[ 'right to left', true ],
+] ) {
+	test( `spec 149 FR-024: a row rests on its stop at every page gutter, so a tap finds it there, ${ language }`, async ( {
+		browser,
+		baseURL,
+	} ) => {
+		const { context, page } = await visit( browser, {
+			url: made.placed.link,
+			viewport: PHONE,
+			arabic: asked,
+			baseURL,
+		} );
+		const carousel = placed( page, 'stops' );
+		const { next, prev } = partsOf( carousel );
+		const rests = {};
+		for ( const gutter of [ 16, 17, 18, 20, 22, 24, 28 ] ) {
+			await carousel.evaluate( ( root, px ) => {
+				root.style.inlineSize = `calc(100vw - ${ 2 * px }px)`;
+				root.style.maxInlineSize = 'none';
+				root.style.marginInline = `calc(50% - 50vw + ${ px }px)`;
+			}, gutter );
+			await next.click();
+			await expect
+				.poll( async () => ( await placeOf( carousel ) ).current )
+				.toBe( 1 );
+			// Longer than the row's movement, after which it snaps.
+			await page.waitForTimeout( 500 );
+			rests[ gutter ] = ( await placeOf( carousel ) ).start;
+			await prev.click();
+			await expect
+				.poll( async () => ( await placeOf( carousel ) ).current )
+				.toBe( 0 );
+		}
+		expect( Object.values( rests ), JSON.stringify( rests ) ).toEqual(
+			Object.values( rests ).map( () => 0 )
+		);
+		await context.close();
+	} );
+}
+
+test( 'spec 149 FR-022a: a link to a slide is kept when the row then grows, as a late picture makes it', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.placed.link,
+		viewport: PHONE,
+	} );
+	const carousel = placed( page, 'stops' );
+	const { next } = partsOf( carousel );
+	await next.click();
+	await expect
+		.poll( async () => ( await placeOf( carousel ) ).current )
+		.toBe( 1 );
+	await page.waitForTimeout( 500 );
+	const at = () => placeOf( carousel ).then( ( { current } ) => current );
+	await carousel.evaluate( ( root ) => {
+		root.querySelectorAll( '.corex-carousel__slide' )[ 3 ].id = 'cx149-to';
+		window.location.hash = '#cx149-to';
+	} );
+	await expect.poll( at ).toBe( 3 );
+	await carousel.evaluate( ( root ) => {
+		root.querySelector( '.corex-carousel__slide' ).style.blockSize =
+			'20rem';
+	} );
+	await page.waitForTimeout( 300 );
+	expect( await at() ).toBe( 3 );
+	await context.close();
+} );
+
 test( 'spec 149 FR-024: a tap on a slide does not hold the movement', async ( {
 	browser,
 } ) => {

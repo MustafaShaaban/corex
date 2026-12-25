@@ -194,24 +194,27 @@ import { canGlide, glide } from './glide';
 			} );
 		}
 
-		// Marks the stop nearest to where the row stands.
-		function settle() {
+		// The stop nearest to where the row stands.
+		function nearest() {
 			const at = Math.abs( viewport.scrollLeft );
-			mark(
-				stops.reduce( function ( near, place, index ) {
-					return Math.abs( place - at ) <
-						Math.abs( stops[ near ] - at )
-						? index
-						: near;
-				}, 0 )
-			);
+
+			return stops.reduce( function ( near, place, index ) {
+				return Math.abs( place - at ) < Math.abs( stops[ near ] - at )
+					? index
+					: near;
+			}, 0 );
 		}
 
-		// Whether the row stands at the stop of the current slide. A part of a pixel is none.
+		function settle() {
+			mark( nearest() );
+		}
+
+		// Whether the row stands at the stop of the current slide. Right to left, Chromium rests a whole pixel off
+		// the last one where the widths have parts of a pixel.
 		function isAtStop() {
 			return (
 				Math.abs( Math.abs( viewport.scrollLeft ) - stops[ stop() ] ) <
-				1
+				2
 			);
 		}
 
@@ -252,11 +255,15 @@ import { canGlide, glide } from './glide';
 			);
 		}
 
+		function isMoving() {
+			return movement !== null && movement.isOn();
+		}
+
 		// Puts the row where the slide gone to stands, if it is not there: not every browser opens a row on its
 		// slide (`scroll-initial-target`), or keeps it there as the width changes. A movement on its way there
 		// goes on.
 		function hold( hasMoved ) {
-			if ( movement && movement.isOn() && ! hasMoved ) {
+			if ( isMoving() && ! hasMoved ) {
 				return;
 			}
 			if ( movement ) {
@@ -296,6 +303,12 @@ import { canGlide, glide } from './glide';
 					// A tap ends a movement where it was going, and that is no wish to move the row.
 					if ( isByHand && advancing && ! isAtStop() ) {
 						advancing.stop();
+					}
+					// The browser itself moves the row to a slide that a link names, and it stays there. A few pixels are no
+					// other slide: Chromium may place the opening one so, right to left.
+					if ( held && canGlide() && ! isMoving() ) {
+						measure();
+						held = nearest() === stop();
 					}
 					if ( ! held ) {
 						settle();

@@ -525,6 +525,20 @@ describe.each( [
 		] );
 	} );
 
+	test( 'shows a dot the page left out, where the row can stop there after all', () => {
+		const root = setup( { rtl, kit: true, slides: 5, perView: 3 } );
+		const dots = Array.from(
+			root.querySelectorAll( '.corex-carousel__dot' )
+		);
+		dots[ 2 ].setAttribute( 'data-corex-carousel-past', 'phone' );
+		resize();
+		expect(
+			dots.filter( ( dot ) =>
+				dot.hasAttribute( 'data-corex-carousel-past' )
+			)
+		).toEqual( [] );
+	} );
+
 	test( 'counts the stops again when the row changes', () => {
 		const root = setup( { rtl, kit: true, slides: 8, perView: 4 } );
 		expect( offeredDots( root ) ).toBe( 5 );
@@ -709,6 +723,21 @@ describe( 'spec 149, FR-022a: the slide a carousel opens on', () => {
 			expect( rowOf( root ).scrollLeft ).toBe( 100 );
 		}
 	);
+
+	test( 'a link to another slide is kept as the row changes its size afterwards', () => {
+		// Here only as what a browser that reads a curve has: no movement of the script's is on.
+		window.KeyframeEffect = function () {};
+		const root = opened( { at: 200 } );
+		resize();
+		// A browser scrolls the row to a link's target itself: no hand is on it.
+		rowOf( root ).scrollTo( { left: 300 } );
+		expect( marked( root ) ).toEqual( [ 3 ] );
+
+		resize();
+		delete window.KeyframeEffect;
+		expect( rowOf( root ).scrollLeft ).toBe( 300 );
+		expect( marked( root ) ).toEqual( [ 3 ] );
+	} );
 
 	test( 'it is the current one, though the row stops before it can stand at the start', () => {
 		const root = opened( { opening: 5 } );
@@ -1212,6 +1241,31 @@ describe( 'spec 149, FR-082: how long and by what curve the row moves', () => {
 	} );
 } );
 
+test.each( [
+	[ 'left to right', false, 1 ],
+	[ 'right to left', true, -1 ],
+] )(
+	'spec 149, FR-024: a tap on a row that rests a pixel off its stop does not stop the carousel, %s',
+	( _name, rtl, sign ) => {
+		const root = setup( {
+			rtl,
+			kit: true,
+			slides: 6,
+			perView: 2,
+			autoplay: 7,
+		} );
+		const says = () =>
+			root
+				.querySelector( '.corex-carousel__pause' )
+				.getAttribute( 'aria-label' );
+		// Chromium rests so at the last slide of a row with parts of a pixel.
+		scrollByHand( root, sign, 'touchstart' );
+		expect( says() ).toBe( 'Pause the slides' );
+		scrollByHand( root, sign * 2, 'touchstart' );
+		expect( says() ).toBe( 'Play the slides' );
+	}
+);
+
 describe( 'spec 149, FR-024: a carousel that advances by itself', () => {
 	const pauseOf = ( root ) => root.querySelector( '.corex-carousel__pause' );
 	const says = ( root ) => pauseOf( root ).getAttribute( 'aria-label' );
@@ -1359,6 +1413,51 @@ describe( 'spec 149, FR-024: a carousel that advances by itself', () => {
 			expect( after( root, 60 ) ).toBe( 0 );
 		}
 	);
+
+	const playerIn = ( root, tag, state ) => {
+		const player = document.createElement( tag );
+		const set = ( values ) =>
+			Object.entries( values ).forEach( ( [ name, value ] ) =>
+				Object.defineProperty( player, name, {
+					configurable: true,
+					value,
+				} )
+			);
+		set( { paused: true, ended: false, muted: false, ...state } );
+		slidesOf( root )[ 0 ].append( player );
+
+		// A player's events do not bubble.
+		return ( type, values ) => {
+			set( values );
+			player.dispatchEvent( new window.Event( type ) );
+		};
+	};
+
+	test.each( [
+		[ 'video', 'pause', { paused: true } ],
+		[ 'audio', 'ended', { ended: true } ],
+		[ 'video', 'volumechange', { muted: true } ],
+	] )(
+		'a %s that plays with sound holds it without the focus, until %s, and then a whole interval passes',
+		( tag, type, values ) => {
+			const root = advancing();
+			const tell = playerIn( root, tag );
+			jest.advanceTimersByTime( 6000 );
+			tell( 'play', { paused: false } );
+			expect( after( root, 30 ) ).toBe( 0 );
+
+			jest.advanceTimersByTime( 3000 );
+			tell( type, values );
+			expect( after( root, 6 ) ).toBe( 0 );
+			expect( after( root, 1 ) ).toBe( 1 );
+		}
+	);
+
+	test( 'a video that plays without sound, as a background does, holds nothing', () => {
+		const root = advancing();
+		playerIn( root, 'video', { paused: false, muted: true } );
+		expect( after( root, 7 ) ).toBe( 1 );
+	} );
 
 	test( 'the pointer on the slides holds it, on the controls it does not, and then a whole interval passes', () => {
 		const root = advancing();

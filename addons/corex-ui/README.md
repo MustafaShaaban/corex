@@ -124,12 +124,16 @@ the arrows at the sides; a loop; a fade at the row's ends; and advancing by itse
   24px wide, and one that advances has a Pause button. The first setting an editor changes makes it a new one, with the class
   `corex-carousel--kit`.
 - **Advancing** goes back to the first slide after the last. Pause, an arrow, a dot or a swipe stops it until Play. The pointer or the
-  focus on the slides, an open dialog and a hidden tab hold it. Under reduced motion it never moves and has no button.
+  keyboard's focus on the slides, a player in use or heard there, an open dialog and a hidden tab hold it. The focus a tap leaves
+  does not, and a video without sound does not. Under reduced motion it never moves and has no button.
 - **A fade** shows only on a side where slides are hidden, and on a phone at the end only. What takes the focus is scrolled clear of
   it, and of an arrow a theme lays over the slides. With a fade at the start the current slide stands that much further in.
 - **Arrows at the sides** go under the row where the carousel is narrower than 16rem (large text on a phone, a narrow column), the
-  ones a theme lays over the slides too. The carousel measures itself for this (`container-type: inline-size`), so a parent of the
-  theme's own that takes its width from what it holds must give it one. CoreX does so in a Row and a Stack.
+  ones a theme lays over the slides too. A parent may take its width from what it holds: the carousel keeps the width it has with its
+  arrows under the row.
+- **On a phone of 320px with text at 200%** a parent that takes its width from what it holds can be wider than the window, wherever the
+  arrows stand. Give such a parent a width.
+- **What is `position: fixed` in a slide** is placed from the carousel, not from the window.
 - **With scripts off** the row scrolls by swipe, wheel and keyboard, and shows no control and no fade.
 
 | Token (`settings.custom.carousel`) | Default | What it sets |

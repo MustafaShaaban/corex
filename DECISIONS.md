@@ -25646,8 +25646,11 @@ Decided in the session, under the owner's delegation of routine choices. The loo
   is accepted: with one slide width only the page can tell how many slides fit, so where all of them do the controls go as the script runs.
 - **Under 16rem of its own width the arrows at the sides go under the row.** They take 7.5rem, so the slides keep 8.5rem or more. It is asked of the
   carousel and in rem, so large text and a narrow column both answer; on a phone of 320px with text as it comes they stay at the sides.
+  The controls are one flex line that wraps, its lengths held by `clamp()`. Not a container query: that takes the slides out of the
+  carousel's own width, and in a parent that takes its width from what it holds (a Row, a Cover with its content placed, a float) nothing was left.
 - **The carousel contains its own layout,** so the room its focus ring needs does not make a page scroll sideways where it stands at the window's edge.
-- **Only a focus the browser would show holds the row** (`:focus-visible`): a tap leaves a focus nobody sees, and held it for good. A player in use (an embed, a video) holds it all the same.
+- **Only a focus the browser would show holds the row** (`:focus-visible`): a tap leaves a focus nobody sees, and held it for good. A player in use (an embed, a video) holds it all the same, and so does
+  one that is heard, since a tap on its controls gives it no focus on a phone. A video without sound is a background, and holds nothing.
 - **A saved carousel's arrows and dots do not stop it for good,** as they did not: #724 lets only Pause reach it.
 - **The row moves by the theme's time and curve, a step for each frame,** in place of the browser's smooth scroll, which takes neither. The easing is read by the
   browser itself (`KeyframeEffect`), as count-up does. It does not snap on the way, and a finger, a key or the wheel ends it at its place.

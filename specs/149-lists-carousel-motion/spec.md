@@ -403,7 +403,9 @@ left, keyboard only, with a screen reader.
   column, the arrows MUST stand under the row as they do by default, or the slides would have no width to be read in.
 - **FR-024**: "Advance by itself" MUST take seconds with a floor of 4, MUST show a Pause button that becomes Play,
   MUST stop on hover, on focus and when the tab is hidden, and MUST never run under reduced motion. Hover and focus
-  mean the slides: the focus on Pause or Play MUST NOT hold it (149-D1). After Pause
+  mean the slides: the focus on Pause or Play MUST NOT hold it (149-D1). The focus is one the browser shows: what a tap
+  leaves, with no ring, MUST NOT hold it. A player in the slides MUST hold it while in use or heard; a video without
+  sound MUST NOT. After Pause
   only Play starts it again: hover out and focus out do not (before slice 3 `view.js` restarted it on both, a WCAG
   2.2.2 defect). An arrow, a dot and a swipe MUST stop it until Play too (149-D1), and an open dialog that the carousel is
   not in, such as WordPress's larger view, MUST hold it. The page prints the button, so that nothing moves as the script runs.
