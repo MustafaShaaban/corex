@@ -1,6 +1,6 @@
 {
   "generated_at": "source-controlled",
-  "count": 156,
+  "count": 162,
   "properties": [
     {
       "id": "accordion.pictureGap",
@@ -52,6 +52,13 @@
       "status": "observed"
     },
     {
+      "id": "carousel.arrowBackgroundDisabled",
+      "source_path": "theme/theme.json#settings.custom.carousel.arrowBackgroundDisabled",
+      "generated_property": "--wp--custom--carousel--arrow-background-disabled",
+      "unique": true,
+      "status": "observed"
+    },
+    {
       "id": "carousel.arrowBackgroundHover",
       "source_path": "theme/theme.json#settings.custom.carousel.arrowBackgroundHover",
       "generated_property": "--wp--custom--carousel--arrow-background-hover",
@@ -66,9 +73,30 @@
       "status": "observed"
     },
     {
+      "id": "carousel.arrowBorderColorDisabled",
+      "source_path": "theme/theme.json#settings.custom.carousel.arrowBorderColorDisabled",
+      "generated_property": "--wp--custom--carousel--arrow-border-color-disabled",
+      "unique": true,
+      "status": "observed"
+    },
+    {
       "id": "carousel.arrowColor",
       "source_path": "theme/theme.json#settings.custom.carousel.arrowColor",
       "generated_property": "--wp--custom--carousel--arrow-color",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "carousel.arrowColorDisabled",
+      "source_path": "theme/theme.json#settings.custom.carousel.arrowColorDisabled",
+      "generated_property": "--wp--custom--carousel--arrow-color-disabled",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "carousel.arrowGap",
+      "source_path": "theme/theme.json#settings.custom.carousel.arrowGap",
+      "generated_property": "--wp--custom--carousel--arrow-gap",
       "unique": true,
       "status": "observed"
     },
@@ -188,6 +216,20 @@
       "id": "carousel.pauseBackground",
       "source_path": "theme/theme.json#settings.custom.carousel.pauseBackground",
       "generated_property": "--wp--custom--carousel--pause-background",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "carousel.pauseBackgroundActive",
+      "source_path": "theme/theme.json#settings.custom.carousel.pauseBackgroundActive",
+      "generated_property": "--wp--custom--carousel--pause-background-active",
+      "unique": true,
+      "status": "observed"
+    },
+    {
+      "id": "carousel.pauseBorderColorActive",
+      "source_path": "theme/theme.json#settings.custom.carousel.pauseBorderColorActive",
+      "generated_property": "--wp--custom--carousel--pause-border-color-active",
       "unique": true,
       "status": "observed"
     },

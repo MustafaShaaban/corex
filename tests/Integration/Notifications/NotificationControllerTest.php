@@ -168,6 +168,16 @@ it('resolves a condition through the manage tier', function () {
         ->and($this->repo->find($stored->id)->isResolved())->toBeTrue();
 });
 
+it('does not resolve a condition the actor may not see, and answers as if it were not there', function () {
+    wp_get_current_user()->add_cap(CorexAbility::MANAGE_NOTIFICATIONS);
+    $hidden = $this->repo->upsertByDedupKey(storeNotification(NotificationRecipient::forUser($this->actorId + 9999), 'hidden'));
+
+    $response = restCall('POST', '/corex/v1/notifications/' . $hidden->id . '/resolve', true);
+
+    expect($response->get_status())->toBe(404)
+        ->and($this->repo->find($hidden->id)->isResolved())->toBeFalse();
+});
+
 /**
  * The snooze route, which had no coverage at all and did not work.
  *

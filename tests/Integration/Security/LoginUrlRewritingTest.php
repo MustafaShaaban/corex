@@ -137,6 +137,46 @@ it('rewrites the post-password form action core builds through site_url', functi
         ->and($action)->toContain('action=postpass');
 });
 
+it('leaves an address alone that only names the default login in what it carries', function (string $address) {
+    // A sign-in with another service carries the way back in its arguments. Rewriting the whole
+    // address sent the visitor to this site's own login instead of the service.
+    expect(apply_filters('wp_redirect', $address, 302))->toBe($address);
+})->with([
+    'another service, with the way back' => ['https://accounts.example.com/authorize?redirect_uri=https%3A%2F%2Fsite.test%2Fwp-login.php'],
+    'the way back written out'           => ['https://accounts.example.com/authorize?redirect_uri=https://site.test/wp-login.php'],
+    'a page of this site'                => ['/members/?from=wp-login.php'],
+    'a longer file name'                 => ['/downloads/about-wp-login.php.pdf'],
+    'the login of another site'          => ['https://other.example.com/wp-login.php?action=login'],
+]);
+
+it('rewrites the default login of this site however the redirect names it', function (string $address) {
+    expect(apply_filters('wp_redirect', $address, 302))
+        ->toContain('team-login')
+        ->not->toContain('wp-login.php');
+})->with([
+    'without the site'        => ['/wp-login.php?action=lostpassword'],
+    'without a leading slash' => ['wp-login.php?checkemail=confirm'],
+    'with the site'           => [fn () => get_option('siteurl') . '/wp-login.php?loggedout=true'],
+    'in capitals'             => [fn () => preg_replace_callback('~//[^:/]+~', static fn (array $host): string => strtoupper($host[0]), get_option('siteurl')) . '/wp-login.php'],
+]);
+
+it('knows the login of a site whose pages stand at another host than its stored address', function (string $address) {
+    // One domain for each language: the address of the pages and of WordPress are filtered, the stored one is not.
+    $elsewhere = static fn (string $url): string => (string) preg_replace('~//[^/?#]+~', '//ar.example.com', $url, 1);
+    add_filter('home_url', $elsewhere);
+    add_filter('site_url', $elsewhere, 5);
+
+    $sent = apply_filters('wp_redirect', $address, 302);
+
+    remove_filter('home_url', $elsewhere);
+    remove_filter('site_url', $elsewhere, 5);
+
+    expect($sent)->toContain('team-login')->not->toContain('wp-login.php');
+})->with([
+    'the host of its pages' => ['https://ar.example.com/wp-login.php'],
+    'its stored address'    => [fn () => get_option('siteurl') . '/wp-login.php'],
+]);
+
 it('rewrites a redirect that any component aims at the default login', function () {
     // Nothing filtered wp_redirect before, so a stale or third-party redirect to wp-login.php
     // landed on the hidden endpoint.

@@ -127,25 +127,25 @@ it('does nothing at all when protection is disabled', function () {
 it('hides the admin area from anonymous visitors', function () {
     $guard = new LoginRouteGuard(routePolicy());
 
-    expect($guard->hidesAdminArea(isAdmin: true, loggedIn: false, ajax: false, script: 'index.php', path: '/wp-admin/'))
+    expect($guard->hidesAdminArea(isAdmin: true, loggedIn: false, ajax: false, script: 'index.php'))
         ->toBeTrue();
 });
 
-it('never hides the admin area from a logged-in user, ajax, admin-post, or options.php', function () {
+it('never hides the admin area from a logged-in user, ajax or admin-post', function () {
     $guard = new LoginRouteGuard(routePolicy());
 
-    expect($guard->hidesAdminArea(isAdmin: true, loggedIn: true, ajax: false, script: 'index.php', path: '/wp-admin/'))->toBeFalse()
-        ->and($guard->hidesAdminArea(isAdmin: true, loggedIn: false, ajax: true, script: 'admin-ajax.php', path: '/wp-admin/admin-ajax.php'))->toBeFalse()
-        ->and($guard->hidesAdminArea(isAdmin: true, loggedIn: false, ajax: false, script: 'admin-ajax.php', path: '/wp-admin/admin-ajax.php'))->toBeFalse()
-        ->and($guard->hidesAdminArea(isAdmin: true, loggedIn: false, ajax: false, script: 'admin-post.php', path: '/wp-admin/admin-post.php'))->toBeFalse()
-        ->and($guard->hidesAdminArea(isAdmin: true, loggedIn: false, ajax: false, script: 'options.php', path: '/wp-admin/options.php'))->toBeFalse()
-        ->and($guard->hidesAdminArea(isAdmin: false, loggedIn: false, ajax: false, script: 'index.php', path: '/about/'))->toBeFalse();
+    expect($guard->hidesAdminArea(isAdmin: true, loggedIn: true, ajax: false, script: 'index.php'))->toBeFalse()
+        ->and($guard->hidesAdminArea(isAdmin: true, loggedIn: false, ajax: true, script: 'admin-ajax.php'))->toBeFalse()
+        ->and($guard->hidesAdminArea(isAdmin: true, loggedIn: false, ajax: false, script: 'admin-ajax.php'))->toBeFalse()
+        ->and($guard->hidesAdminArea(isAdmin: true, loggedIn: false, ajax: false, script: 'admin-post.php'))->toBeFalse()
+        ->and($guard->hidesAdminArea(isAdmin: true, loggedIn: true, ajax: false, script: 'options.php'))->toBeFalse()
+        ->and($guard->hidesAdminArea(isAdmin: false, loggedIn: false, ajax: false, script: 'index.php'))->toBeFalse();
 });
 
 it('never hides the admin area when default-endpoint hiding is off', function () {
     $guard = new LoginRouteGuard(routePolicy(['blockDefaultEndpoints' => false]));
 
-    expect($guard->hidesAdminArea(isAdmin: true, loggedIn: false, ajax: false, script: 'index.php', path: '/wp-admin/'))
+    expect($guard->hidesAdminArea(isAdmin: true, loggedIn: false, ajax: false, script: 'index.php'))
         ->toBeFalse();
 });
 

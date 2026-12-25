@@ -31,9 +31,18 @@ final class RecordingNotificationService implements NotificationService
     /** Unread count returned to callers; set per test. */
     public int $unreadCount = 0;
 
+    /** How many of the next notifications cannot be stored: each comes back as it was given. */
+    public int $notStored = 0;
+
     public function publish(Notification $notification): Notification
     {
         $this->published[] = $notification;
+
+        if ($this->notStored > 0) {
+            $this->notStored--;
+
+            return $notification;
+        }
 
         return $notification->withId(count($this->published));
     }

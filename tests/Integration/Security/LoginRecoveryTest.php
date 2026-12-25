@@ -67,7 +67,7 @@ it('stops hiding the default endpoints while the unguard break-glass is active',
 
     expect($guarded->entryPointFor('/wp-login.php', isAdmin: false))->toBe('hide')
         ->and($unguarded->entryPointFor('/wp-login.php', isAdmin: false))->toBe('pass')
-        ->and($unguarded->hidesAdminArea(isAdmin: true, loggedIn: false, ajax: false, script: 'index.php', path: '/wp-admin/'))->toBeFalse()
+        ->and($unguarded->hidesAdminArea(isAdmin: true, loggedIn: false, ajax: false, script: 'index.php'))->toBeFalse()
         // The slug keeps working during recovery — the break-glass restores the default, it does
         // not tear down the custom entrance an owner may still be using.
         ->and($unguarded->entryPointFor('/team-login/', isAdmin: false))->toBe('serve_login');

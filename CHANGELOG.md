@@ -477,6 +477,16 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
 
 ### Fixed
 
+- **A notification that cannot be stored no longer throws at the code that publishes it.** `NotificationService::publish()`
+  reports it in the PHP error log and gives the notification back without an id, so the others sent for the same event still
+  go out. A repeat that could not be written is reported too (DECISIONS #841).
+- **Resolving a notification asks whether you may see it**, as opening, reading and dismissing it do. One that is not
+  yours to see answers "not found" (DECISIONS #841).
+- **A redirect that only mentions `wp-login.php` arrives as it was written.** With a login address of your own, a sign-in
+  with another service whose address carried the way back to `wp-login.php` was sent to your own login page. Only this site's
+  own `wp-login.php` is changed now, told by its host (DECISIONS #841).
+- **`options.php` is hidden with the rest of the admin** from visitors who are not signed in, when the admin is hidden
+  (spec 124, FR-013; DECISIONS #841).
 - **An inbox that could not be read says so.** A database failure was answered as an empty list, so the screen said there
   were no submissions. The list and the export now fail, and the list offers **Try again**; the
   admin's search leaves submissions out and still finds the rest (spec 133, FR-036).
@@ -651,6 +661,16 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
 
 ### Client impact
 
+- **A page a client site draws in CoreX's frame** (spec 133 slice 2). The fourth argument of `AdminPage::open()` was
+  `$crumbSuffix`, words added after the section's name. It is `$eyebrow` now, the whole line above the title. A call that
+  names it (`crumbSuffix:`) stops with an error and has to name `eyebrow:`. A call that passes it by place still works
+  and shows only those words.
+- **The sign-in page's "SSO" button and the line under it are gone**, with their styles (`corex-login__sso`,
+  `corex-login__sso-btn`, `corex-login__sso-icon`, `corex-login__divider`): the button did nothing. A site that draws its own with those
+  classes needs its own styles for them.
+- **Hiding the admin hides `options.php` too** for visitors who are not signed in. Muva, Perego and Mizzey: no upgrade step.
+  Someone whose sign-in ended while a settings form was open gets "not found" when they save, as on every other admin
+  screen, and signs in again at the site's own address.
 - **The Inbox** (spec 133 slice 5). No upgrade step, and no stored data, route or ability changes. Muva, Perego and Mizzey
   see the new screen with the update. Code that reads `GET /corex/v1/submissions` should expect a 500 where the database
   fails: until now it got an empty list.
@@ -1270,8 +1290,8 @@ Modes that do what they say (spec 124, revamp release R3.8, slices 1 to 11; DECI
   (`Corex\Config\Security\LoginProtection\LoginSwitches`, stored as `hide_wp_login`, `hide_admin` and
   `limit_attempts` in `corex_login_protection_settings`). The site's own login address works whenever any switch is
   on. Hiding `wp-login.php` needs a usable address: a save that hides it with the address cleared or unusable is
-  refused (`LoginSettingsRefused`, with the field and the reason code) and nothing is written. `admin-ajax.php`,
-  `admin-post.php` and `options.php` stay reachable in every combination. The Login Protection tab's data
+  refused (`LoginSettingsRefused`, with the field and the reason code) and nothing is written. `admin-ajax.php` and
+  `admin-post.php` stay reachable in every combination. The Login Protection tab's data
   (`loginPolicy`) carries each switch, and the screens draw them since slice 10.
   Hiding `wp-login.php` alone does not keep the own address private: a signed-out visit to `/wp-admin/` is
   redirected to it, as scenario 1 asks, so 2 of the 8 combinations (`wp-login.php` hidden and the admin not, with or

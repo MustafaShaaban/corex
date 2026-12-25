@@ -2,9 +2,9 @@
   "generated_at": "source-controlled",
   "authority": "theme/theme.json",
   "summary": {
-    "definitions": 156,
-    "consumer_records": 1749,
-    "retained": 135,
+    "definitions": 162,
+    "consumer_records": 1761,
+    "retained": 141,
     "added": 10,
     "aliased": 11,
     "migration_batches": 4,
@@ -42,6 +42,12 @@
       "status": "retained-pending-contract-tests"
     },
     {
+      "id": "carousel.arrowBackgroundDisabled",
+      "generated_property": "--wp--custom--carousel--arrow-background-disabled",
+      "source_path": "theme/theme.json#settings.custom.carousel.arrowBackgroundDisabled",
+      "status": "retained-pending-contract-tests"
+    },
+    {
       "id": "carousel.arrowBackgroundHover",
       "generated_property": "--wp--custom--carousel--arrow-background-hover",
       "source_path": "theme/theme.json#settings.custom.carousel.arrowBackgroundHover",
@@ -54,9 +60,27 @@
       "status": "retained-pending-contract-tests"
     },
     {
+      "id": "carousel.arrowBorderColorDisabled",
+      "generated_property": "--wp--custom--carousel--arrow-border-color-disabled",
+      "source_path": "theme/theme.json#settings.custom.carousel.arrowBorderColorDisabled",
+      "status": "retained-pending-contract-tests"
+    },
+    {
       "id": "carousel.arrowColor",
       "generated_property": "--wp--custom--carousel--arrow-color",
       "source_path": "theme/theme.json#settings.custom.carousel.arrowColor",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.arrowColorDisabled",
+      "generated_property": "--wp--custom--carousel--arrow-color-disabled",
+      "source_path": "theme/theme.json#settings.custom.carousel.arrowColorDisabled",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.arrowGap",
+      "generated_property": "--wp--custom--carousel--arrow-gap",
+      "source_path": "theme/theme.json#settings.custom.carousel.arrowGap",
       "status": "retained-pending-contract-tests"
     },
     {
@@ -159,6 +183,18 @@
       "id": "carousel.pauseBackground",
       "generated_property": "--wp--custom--carousel--pause-background",
       "source_path": "theme/theme.json#settings.custom.carousel.pauseBackground",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.pauseBackgroundActive",
+      "generated_property": "--wp--custom--carousel--pause-background-active",
+      "source_path": "theme/theme.json#settings.custom.carousel.pauseBackgroundActive",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.pauseBorderColorActive",
+      "generated_property": "--wp--custom--carousel--pause-border-color-active",
+      "source_path": "theme/theme.json#settings.custom.carousel.pauseBorderColorActive",
       "status": "retained-pending-contract-tests"
     },
     {
