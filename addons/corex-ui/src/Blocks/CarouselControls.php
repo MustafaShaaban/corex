@@ -40,7 +40,7 @@ final class CarouselControls
 
         $opening = $this->options->opening($attributes, $total);
         $stops = ! $this->options->loops($attributes);
-        $dots = $this->options->hasDots($attributes) ? $this->dots($total, $opening) : '';
+        $dots = $this->options->hasDots($attributes) ? $this->dots($total, $opening, $this->sizes->stops($attributes, $total)) : '';
         $pause = $this->options->seconds($attributes) === null ? '' : $this->pause();
         $arrows = ! $this->options->hasArrows($attributes) ? '' : $this->arrow('prev', $this->icon('prev'), $stops && $opening === 0)
             . $this->arrow('next', $this->icon('next'), $stops && $opening === $total - 1);
@@ -94,18 +94,25 @@ final class CarouselControls
             . '<path d="' . self::ICONS[$mark] . '" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
     }
 
-    /** One for each slide: which of them the row can stop at, only the page can tell, and its script leaves out the rest. */
-    private function dots(int $total, int $current): string
+    /**
+     * One for each slide. `carousel-widths.css` leaves out those past the row's last stop on each screen, so the script,
+     * which measures where the row stops, takes none away as it runs (SC-003).
+     *
+     * @param array<string,int> $stops {@see CarouselSizes::stops()}
+     */
+    private function dots(int $total, int $current, array $stops = []): string
     {
         $dots = '';
         for ($i = 0; $i < $total; $i++) {
+            $past = implode(' ', array_keys(array_filter($stops, static fn (int $last): bool => $i >= $last)));
             $dots .= sprintf(
                 '<button type="button" class="corex-carousel__dot" data-corex-carousel-goto="%1$d"'
-                . ' aria-label="%2$s"%3$s></button>',
+                . ' aria-label="%2$s"%3$s%4$s></button>',
                 $i,
                 /* translators: %d: slide number. */
                 esc_attr(sprintf(__('Go to slide %d', 'corex'), $i + 1)),
                 $i === $current ? ' aria-current="true"' : '',
+                $past === '' ? '' : ' data-corex-carousel-past="' . $past . '"',
             );
         }
 

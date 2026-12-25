@@ -47,8 +47,8 @@ function shareOver( easing, duration ) {
  * @param {Element} root     The carousel, whose properties say how it moves.
  * @param {Element} row      What scrolls.
  * @param {number}  distance How far, in the pixels of `scrollLeft`.
- * @return {{leave: () => void, finish: () => void}} A way to end it where it stands, for a movement that takes its place,
- *         and one to end it where it was going.
+ * @return {{isOn: () => boolean, leave: () => void, finish: () => void}} Whether it is still on its way, a way to end it
+ *         where it stands, for a movement that takes its place, and one to end it where it was going.
  */
 export function glide( root, row, distance ) {
 	const setting = settingsOf( window.getComputedStyle( root ), 'carousel' );
@@ -87,5 +87,5 @@ export function glide( root, row, distance ) {
 	row.style.scrollSnapType = 'none';
 	frame = window.requestAnimationFrame( step );
 
-	return { leave, finish };
+	return { isOn: () => frame !== null, leave, finish };
 }

@@ -30,6 +30,10 @@ const APPROVED = {
 	arrowBorder: '1px solid var(--wp--preset--color--border)',
 	arrowRadius: 'var(--wp--custom--radius--full)',
 	arrowInset: 'var(--wp--preset--spacing--30)',
+	arrowGap: 'var(--wp--preset--spacing--20)',
+	arrowColorDisabled: 'var(--wp--preset--color--border)',
+	arrowBackgroundDisabled: 'transparent',
+	arrowBorderColorDisabled: 'var(--wp--preset--color--surface-strong)',
 	dotSize: '0.5rem',
 	dotSizeCurrent: '1.25rem',
 	dotTarget: '1.5rem',
@@ -42,6 +46,8 @@ const APPROVED = {
 	pauseSize: '3rem',
 	pauseColor: 'var(--wp--preset--color--ink)',
 	pauseBackground: 'var(--wp--preset--color--surface-raised)',
+	pauseBackgroundActive: 'var(--wp--preset--color--surface-strong)',
+	pauseBorderColorActive: 'var(--wp--preset--color--ink)',
 	pauseRadius: 'var(--wp--custom--radius--md)',
 	pauseInsetBlock: '0',
 	pauseInsetInline: 'var(--wp--preset--spacing--20)',
@@ -111,7 +117,13 @@ describe( 'FR-080, FR-084, FR-087: the tokens', () => {
 		( name, value ) => {
 			const fallback = value.replace(
 				/var\((--[\w-]+)\)/,
-				( _call, preset ) => `var(${ preset }, ${ LAST[ preset ] })`
+				( _call, preset ) =>
+					`var(${ preset }, ${
+						// An edge or an icon stays to be seen, whatever its colour.
+						/^(?!.*Background).*Color/.test( name )
+							? 'currentcolor'
+							: LAST[ preset ]
+					})`
 			);
 
 			expect( SHEET ).toContain(

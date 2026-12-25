@@ -1555,7 +1555,7 @@ test( 'spec 149 FR-027, FR-029: with scripts off no carousel shows a control', a
  */
 async function drawnTokens( page ) {
 	const root = placed( page, 'stops' );
-	const { next, dots, viewport: row } = partsOf( root );
+	const { prev, next, dots, viewport: row } = partsOf( root );
 	const controls = root.locator( ':scope > .corex-carousel__controls' );
 	const css = ( locator, property, pseudo ) =>
 		locator.evaluate(
@@ -1586,6 +1586,23 @@ async function drawnTokens( page ) {
 	const active = await css( next, 'background-color' );
 	await page.mouse.move( 0, 0 );
 	await page.mouse.up();
+	await moving.pause.hover();
+	await page.mouse.down();
+	const pressed = {
+		pauseBackgroundActive: await css( moving.pause, 'background-color' ),
+		pauseBorderColorActive: await css( moving.pause, 'border-top-color' ),
+	};
+	await page.mouse.move( 0, 0 );
+	await page.mouse.up();
+	const gapOf = async ( one, other ) => {
+		const [ first, second ] = [
+			await one.boundingBox(),
+			await other.boundingBox(),
+		];
+
+		return Math.round( second.x - first.x - first.width );
+	};
+	const arrowGap = await gapOf( prev, next );
 
 	return {
 		arrowSize: arrow.width,
@@ -1597,6 +1614,11 @@ async function drawnTokens( page ) {
 		arrowBorder: await css( next, 'border-top-style' ),
 		arrowRadius: await css( next, 'border-top-left-radius' ),
 		arrowInset: ( await placeOf( placed( page, 'sides' ) ) ).insets[ 0 ],
+		arrowGap,
+		// The first slide is the current one, so there is none before it.
+		arrowColorDisabled: await css( prev, 'color' ),
+		arrowBackgroundDisabled: await css( prev, 'background-color' ),
+		arrowBorderColorDisabled: await css( prev, 'border-top-color' ),
 		dotSize: await css( dots.nth( 1 ), 'width', '::before' ),
 		dotSizeCurrent: await css( dots.nth( 0 ), 'width', '::before' ),
 		dotTarget: usual.width,
@@ -1620,10 +1642,12 @@ async function drawnTokens( page ) {
 		pauseSize: pause.height,
 		pauseColor: await css( moving.pause, 'color' ),
 		pauseBackground: await css( moving.pause, 'background-color' ),
+		...pressed,
 		pauseRadius: await css( moving.pause, 'border-top-left-radius' ),
 		pauseInsetBlock: await css( moving.pause, 'margin-top' ),
-		// The two arrows stand 8px apart, and Pause that much more from them; a touch screen has no arrow.
-		pauseInsetInline: Math.round( after.x - pause.x - pause.width - 8 ),
+		// Over the space between two arrows; a touch screen has none.
+		pauseInsetInline:
+			Math.round( after.x - pause.x - pause.width ) - arrowGap,
 		fadeSize: parseFloat( await css( fade, 'scroll-padding-bottom' ) ),
 		// What the script moves by; how it reads them is `view.test.js`'s.
 		slideDuration: await property( 'slide-duration' ),
@@ -1653,6 +1677,8 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 			arrowIconSize: 20,
 			arrowBorder: 'solid',
 			arrowInset: -60,
+			arrowGap: 8,
+			arrowBackgroundDisabled: 'rgba(0, 0, 0, 0)',
 			dotSize: '8px',
 			dotSizeCurrent: '20px',
 			dotTarget: 24,
@@ -1678,6 +1704,10 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 			arrowRadius: '5px',
 			// 72px over the slides, less its own 56.
 			arrowInset: 16,
+			arrowGap: 13,
+			arrowColorDisabled: 'rgb(16, 17, 18)',
+			arrowBackgroundDisabled: 'rgb(214, 224, 234)',
+			arrowBorderColorDisabled: 'rgb(19, 20, 21)',
 			dotSize: '14px',
 			dotSizeCurrent: '34px',
 			dotTarget: 40,
@@ -1690,6 +1720,8 @@ for ( const viewport of [ DESKTOP, PHONE ] ) {
 			pauseSize: 64,
 			pauseColor: 'rgb(13, 14, 15)',
 			pauseBackground: 'rgb(213, 223, 233)',
+			pauseBackgroundActive: 'rgb(215, 225, 235)',
+			pauseBorderColorActive: 'rgb(22, 23, 24)',
 			pauseRadius: '3px',
 			pauseInsetBlock: '9px',
 			pauseInsetInline: 19,

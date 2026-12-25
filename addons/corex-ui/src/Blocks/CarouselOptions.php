@@ -148,14 +148,17 @@ final class CarouselOptions
         return ($attributes['arrowsAt'] ?? null) === 'sides' && $this->hasArrows($attributes);
     }
 
-    /** @param array<string,mixed> $attributes */
-    private function fadesAt(string $end, array $attributes): bool
+    /**
+     * @param string              $end        `start` or `end`
+     * @param array<string,mixed> $attributes
+     */
+    public function fadesAt(string $end, array $attributes): bool
     {
         return in_array($attributes['fade'] ?? null, [$end, 'both'], true);
     }
 
     /** @param array<string,mixed> $attributes */
-    private function isCentred(array $attributes): bool
+    public function isCentred(array $attributes): bool
     {
         return ($attributes['slideAlign'] ?? null) === 'center';
     }

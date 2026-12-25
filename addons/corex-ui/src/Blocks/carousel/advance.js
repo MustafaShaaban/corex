@@ -47,11 +47,21 @@ export function advance( {
 
 	const holds = ( element ) =>
 		area.contains( element ) && ! button.element.contains( element );
-	const isShown = ( element ) => element.getClientRects().length > 0;
+	// A tap or a click gives the focus too, with no ring, and leaves it there.
+	const holdsFocus = ( element ) =>
+		holds( element ) && element.matches( ':focus-visible' );
+	// Closed, a dialog may keep its box.
+	const isShown = ( element ) =>
+		element.checkVisibility
+			? element.checkVisibility( {
+					visibilityProperty: true,
+					opacityProperty: true,
+			  } )
+			: element.getClientRects().length > 0;
 
 	const isHeld = () =>
 		holds( pointed ) ||
-		holds( root.ownerDocument.activeElement ) ||
+		holdsFocus( root.ownerDocument.activeElement ) ||
 		document.hidden ||
 		! isDrawn() ||
 		Array.from( document.querySelectorAll( DIALOGS ) ).some(

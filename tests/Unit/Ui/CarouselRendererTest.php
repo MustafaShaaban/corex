@@ -408,6 +408,28 @@ describe('FR-023, FR-025: the controls of a new carousel', function () {
     ]);
 });
 
+it('SC-003: a dot past the last place the row stops at on a screen says so, so the script takes no dot away', function (array $attributes, int $total, array $stops) {
+    $html = corexCarouselOf($this->renderer, $total, $attributes);
+    preg_match_all('/<button[^>]*data-corex-carousel-goto="\d+"[^>]*>/', $html, $dots);
+    $past = static fn (string $screen): int => count(preg_grep('/data-corex-carousel-past="[a-z ]*\b' . $screen . '\b/', $dots[0]));
+
+    expect(count($dots[0]))->toBe($total)
+        ->and(array_map(static fn (string $screen): int => $total - $past($screen), ['desktop', 'tablet', 'phone']))->toBe($stops);
+})->with([
+    'a count for each screen' => [['perView' => 6, 'fitScreen' => true], 10, [5, 7, 9]],
+    'a phone that shows part of the next' => [['perView' => 3, 'fitScreen' => true], 8, [6, 7, 8]],
+    'a phone with a count of its own' => [['perView' => 3, 'perViewPhone' => 2], 8, [6, 7, 7]],
+    'one count for all' => [['perView' => 4, 'loop' => true], 8, [5, 5, 5]],
+    'fewer slides than fit' => [['perView' => 4, 'fitScreen' => true], 3, [1, 1, 3]],
+    'a slide clear of a fade at the start, but on a phone' => [['perView' => 3, 'perViewPhone' => 2, 'fade' => 'both'], 8, [7, 8, 7]],
+    'a fade, one slide as wide as the row' => [['perView' => 1, 'fade' => 'start'], 4, [4, 4, 4]],
+    'a fade at the end' => [['perView' => 3, 'perViewPhone' => 2, 'fade' => 'end'], 8, [6, 7, 7]],
+    'a fade, one more than fit' => [['perView' => 3, 'loop' => true, 'fade' => 'start'], 4, [3, 3, 2]],
+    'a fade, and all fit' => [['perView' => 3, 'loop' => true, 'fade' => 'start'], 3, [1, 1, 1]],
+    'in the middle each slide has a place' => [['perView' => 3, 'slideAlign' => 'center'], 8, [8, 8, 8]],
+    'with a width only the page can tell' => [['sizeBy' => 'width', 'slideWidth' => '20rem'], 8, [8, 8, 8]],
+]);
+
 describe('FR-024, FR-025: a carousel that advances by itself', function () {
     it('takes its seconds, 5 unless set and never under 4', function (mixed $seconds, string $printed) {
         $html = corexCarouselOf($this->renderer, 3, ['fitScreen' => true, 'autoplay' => true, 'seconds' => $seconds]);

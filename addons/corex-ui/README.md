@@ -139,17 +139,21 @@ the arrows at the sides; a loop; a fade at the row's ends; and advancing by itse
 | `arrowBackgroundHover`, `arrowBackgroundActive` | `surface-alt`, `surface-strong` | Under the pointer, and pressed |
 | `arrowBorder`, `arrowRadius` | `1px solid` in `border`, the `full` radius | Its edge |
 | `arrowInset` | spacing 30 | From an arrow at the side to the slides. A negative length lays it over them: the theme answers for its contrast there |
+| `arrowGap` | spacing 20 | Between the two arrows, and between Pause and an arrow, where `pauseInsetInline` comes on top |
+| `arrowColorDisabled`, `arrowBackgroundDisabled`, `arrowBorderColorDisabled` | `border`, `transparent`, `surface-strong` | An arrow with no more slides its way |
 | `dotSize`, `dotSizeCurrent` | `0.5rem`, `1.25rem` | A dot's mark, and the width of the current one's |
 | `dotTarget`, `dotGap` | `1.5rem`, `0` | What is pressed, 24px or more, and the space between two |
 | `dotColor`, `dotColorCurrent`, `dotRadius` | `border`, `accent`, the `full` radius | The marks |
 | `controlsGap`, `controlsOffset` | spacing 30, spacing 40 | Between the dots and the buttons, and between the slides and the controls |
 | `pauseSize`, `pauseColor`, `pauseBackground`, `pauseRadius` | `3rem`, `ink`, `surface-raised`, the `md` radius | The Pause button |
+| `pauseBackgroundActive`, `pauseBorderColorActive` | `surface-strong`, `ink` | Pause while it is pressed |
 | `pauseInsetBlock`, `pauseInsetInline` | `0`, spacing 20 | The space over it, and after it where an arrow follows |
 | `slideDuration`, `slideEasing` | `320ms`, `cubic-bezier(0.2, 0, 0, 1)` | How the row moves to a slide: a time of at most 4.5 seconds, and any CSS easing |
 | `tabletWidth`, `desktopWidth` | `782px`, `1200px` | Where a tablet and a desktop start. In `theme.json` only, in px |
 
 A class or a block style can set each, but for the last two, on one carousel, as `--corex-carousel-<name>` (`--corex-carousel-arrow-size`). On
-the dark and the brass band the controls take the band's colours in place of the tokens'; a class still wins.
+the dark and the brass band the controls take the band's colours in place of the tokens'; a class still wins. Two more are for a class only: `--corex-carousel-arrow-edge-hover`
+and `--corex-carousel-dot-color-hover`, an arrow's edge and a dot under the pointer, `ink` both.
 
 A theme may style these classes, which stay: `corex-carousel__row` (around a loop's or a gallery's row), `corex-carousel__viewport` (what
 scrolls), `corex-carousel__fade` (the same element, where it fades), `corex-carousel__slide`, `corex-carousel__controls`,

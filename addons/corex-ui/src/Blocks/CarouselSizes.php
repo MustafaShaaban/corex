@@ -128,6 +128,36 @@ final class CarouselSizes
     }
 
     /**
+     * How many places the row can stop at on a desktop, a tablet and a phone: near its end several slides share the last.
+     * A slide that stands clear of a fade at the start leaves one more, where it is not as wide as the row; a phone has no
+     * such fade. Nothing where each slide in the middle has its own, or where only the page can tell.
+     *
+     * @param array<string,mixed> $attributes
+     * @param int                 $total      how many slides it holds
+     * @return array{desktop?:int,tablet?:int,phone?:int}
+     */
+    public function stops(array $attributes, int $total): array
+    {
+        if ($this->hasWidth($attributes) || $this->options->isCentred($attributes)) {
+            return [];
+        }
+
+        [$tablet, $phone] = $this->smaller($attributes);
+        $isClear = $this->options->fadesAt('start', $attributes);
+        $stops = static function (int $inView, bool $isClear) use ($total): int {
+            $past = $total - $inView;
+
+            return $past < 1 ? 1 : min($total, $past + ($isClear ? 2 : 1));
+        };
+
+        return [
+            'desktop' => $stops($this->perView($attributes), $isClear),
+            'tablet' => $stops($tablet, $isClear),
+            'phone' => $this->peeks($attributes) ? $total : $stops($phone, false),
+        ];
+    }
+
+    /**
      * How many slides stand under each other on a phone, the only ones it shows (FR-021a). None by default.
      *
      * @param array<string,mixed> $attributes

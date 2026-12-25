@@ -748,7 +748,7 @@ CoreX's. So every visible value of every block this spec adds or changes is a to
 
 | Block | Tokens (`settings.custom.<block>.*`) |
 |---|---|
-| `carousel` | `gap`, `peek`, `fadeSize`; `arrowSize`, `arrowIconSize`, `arrowColor`, `arrowBackground`, `arrowBackgroundHover`, `arrowBackgroundActive`, `arrowBorder`, `arrowRadius`, `arrowInset`; `dotSize`, `dotSizeCurrent`, `dotTarget`, `dotGap`, `dotColor`, `dotColorCurrent`, `dotRadius`; `controlsGap`, `controlsOffset`; `pauseSize`, `pauseColor`, `pauseBackground`, `pauseRadius`, `pauseInsetBlock`, `pauseInsetInline`; `slideDuration`, `slideEasing`; `tabletWidth`, `desktopWidth` (theme.json only) |
+| `carousel` | `gap`, `peek`, `fadeSize`; `arrowSize`, `arrowIconSize`, `arrowColor`, `arrowBackground`, `arrowBackgroundHover`, `arrowBackgroundActive`, `arrowBorder`, `arrowRadius`, `arrowInset`, `arrowGap`, `arrowColorDisabled`, `arrowBackgroundDisabled`, `arrowBorderColorDisabled`; `dotSize`, `dotSizeCurrent`, `dotTarget`, `dotGap`, `dotColor`, `dotColorCurrent`, `dotRadius`; `controlsGap`, `controlsOffset`; `pauseSize`, `pauseColor`, `pauseBackground`, `pauseBackgroundActive`, `pauseBorderColorActive`, `pauseRadius`, `pauseInsetBlock`, `pauseInsetInline`; `slideDuration`, `slideEasing`; `tabletWidth`, `desktopWidth` (theme.json only) |
 | `ticker` | `speedSlow`, `speedMedium`, `speedFast` (pixels per second), `gap`, `fadeSize`, `pauseSize`, `pauseColor`, `pauseBackground`, `pauseRadius`, `pauseInsetBlock`, `pauseInsetInline` |
 | `reveal` | `distance`, `opacityStart`, `duration`, `easing`, `stagger`, `staggerMax`, `threshold` |
 | `countUp` | `duration`, `easing`, `threshold` |

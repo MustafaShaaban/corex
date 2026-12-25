@@ -207,6 +207,14 @@ import { canGlide, glide } from './glide';
 			);
 		}
 
+		// Whether the row stands at the stop of the current slide. A part of a pixel is none.
+		function isAtStop() {
+			return (
+				Math.abs( Math.abs( viewport.scrollLeft ) - stops[ stop() ] ) <
+				1
+			);
+		}
+
 		function scrollRow( distance, how ) {
 			viewport.scrollTo( {
 				left: viewport.scrollLeft + distance,
@@ -244,25 +252,34 @@ import { canGlide, glide } from './glide';
 			);
 		}
 
-		// The style sheet opens the row on its slide where the browser can (`scroll-initial-target`). Chromium
-		// takes the left for the start of a row read from right to left, so there it is put right.
-		let isOpen =
-			opening === 0 ||
-			( ( isCentred || ! frame().isRtl ) &&
-				window.CSS &&
-				window.CSS.supports( 'scroll-initial-target', 'nearest' ) );
+		// Puts the row where the slide gone to stands, if it is not there: not every browser opens a row on its
+		// slide (`scroll-initial-target`), or keeps it there as the width changes. A movement on its way there
+		// goes on.
+		function hold( hasMoved ) {
+			if ( movement && movement.isOn() && ! hasMoved ) {
+				return;
+			}
+			if ( movement ) {
+				movement.finish();
+			}
+			if ( ! isAtStop() ) {
+				scrollRow( distanceTo( current ), 'instant' );
+			}
+		}
 
 		// One saved before its options keeps its controls, and a dot for each slide (FR-029).
 		function read() {
 			if ( ! isNew || ! isDrawn() ) {
 				return;
 			}
+			const before = stops[ stop() ];
 			measure();
-			if ( ! isOpen ) {
-				isOpen = true;
-				scrollRow( distanceTo( opening ), 'instant' );
-			}
+			// The dots the page left out are now the ones this leaves out.
+			dots.forEach( function ( dot ) {
+				dot.removeAttribute( 'data-corex-carousel-past' );
+			} );
 			if ( held ) {
+				hold( stops[ stop() ] !== before );
 				mark( current );
 			} else {
 				settle();
@@ -276,11 +293,12 @@ import { canGlide, glide } from './glide';
 			viewport.addEventListener(
 				'scroll',
 				function () {
+					// A tap ends a movement where it was going, and that is no wish to move the row.
+					if ( isByHand && advancing && ! isAtStop() ) {
+						advancing.stop();
+					}
 					if ( ! held ) {
 						settle();
-					}
-					if ( isByHand && advancing ) {
-						advancing.stop();
 					}
 					showMore();
 				},

@@ -91,17 +91,26 @@ const marked = ( root ) =>
  * @param {boolean} [options.rtl]     Right to left.
  * @param {number}  [options.ring]    The room the row keeps at its two ends for a focus ring.
  * @param {boolean} [options.center]  Whether it keeps room for its first and last slide to stand in the middle.
+ * @param {number}  [options.size]    How wide each slide is.
+ * @param {number}  [options.at]      How far the browser has the row scrolled.
  */
 function layOut(
 	root,
-	{ perView = 1, rtl = false, ring = 0, center = false } = {}
+	{
+		perView = 1,
+		rtl = false,
+		ring = 0,
+		center = false,
+		size = SLIDE,
+		at = 0,
+	} = {}
 ) {
 	const row = rowOf( root );
 	const slides = slidesOf( root );
-	const width = perView * SLIDE;
-	const room = center ? ( width - SLIDE ) / 2 : 0;
-	const end = Math.max( 0, slides.length * SLIDE + 2 * room - width );
-	let scrolled = 0;
+	const width = perView * size;
+	const room = center ? ( width - size ) / 2 : 0;
+	const end = Math.max( 0, slides.length * size + 2 * room - width );
+	let scrolled = at;
 
 	row.style.direction = rtl ? 'rtl' : 'ltr';
 	Object.defineProperty( row, 'scrollLeft', {
@@ -125,10 +134,10 @@ function layOut(
 	} );
 	slides.forEach( ( slide, index ) => {
 		slide.getBoundingClientRect = () => {
-			const start = room + index * SLIDE - scrolled;
-			const left = rtl ? 50 + width - start - SLIDE : 50 + start;
+			const start = room + index * size - scrolled;
+			const left = rtl ? 50 + width - start - size : 50 + start;
 
-			return { left, right: left + SLIDE };
+			return { left, right: left + size };
 		};
 	} );
 }
@@ -615,15 +624,8 @@ describe.each( [
 } );
 
 describe( 'spec 149, FR-022a: the slide a carousel opens on', () => {
-	const supports = ( isSupported ) => {
-		window.CSS = { supports: () => isSupported };
-	};
 	const opened = ( options ) =>
 		setup( { kit: true, slides: 6, perView: 2, opening: 2, ...options } );
-
-	afterEach( () => {
-		delete window.CSS;
-	} );
 
 	test.each( [
 		[ 'left to right', false, 200 ],
@@ -631,7 +633,6 @@ describe( 'spec 149, FR-022a: the slide a carousel opens on', () => {
 	] )(
 		'where the browser cannot, the script puts the row there once, with no movement, %s',
 		( _name, rtl, left ) => {
-			supports( false );
 			const root = opened( { rtl } );
 			resize();
 			resize();
@@ -646,25 +647,70 @@ describe( 'spec 149, FR-022a: the slide a carousel opens on', () => {
 	);
 
 	test.each( [
-		[ 'at the start', {}, 0 ],
-		[ 'in the middle, right to left', { rtl: true, center: true }, 0 ],
-		// Chromium 15x stands it at the left, which is the end of this row.
-		[ 'but not at the start, right to left', { rtl: true }, 1 ],
+		[ 'at the start', {} ],
+		[ 'at the start, right to left', { rtl: true } ],
+		[ 'in the middle, right to left', { rtl: true, center: true } ],
+		[ 'at the end of the row, before its own place', { opening: 5 }, 400 ],
 	] )(
 		'where the style sheet does it, the script leaves the row alone: %s',
-		( _name, options, scrolls ) => {
-			supports( true );
-			const root = opened( options );
+		( _name, options, at = 200 ) => {
+			const root = opened( { at, ...options } );
 			resize();
 
-			expect( rowOf( root ).scrollTo ).toHaveBeenCalledTimes( scrolls );
-			expect( slideClasses( root, 'is-current' ) ).toEqual( [ 2 ] );
+			expect( rowOf( root ).scrollTo ).not.toHaveBeenCalled();
+			expect( slideClasses( root, 'is-current' ) ).toEqual( [
+				at / SLIDE + ( options.opening ? 1 : 0 ),
+			] );
+			expect( marked( root ) ).toEqual( [ at / SLIDE ] );
+		}
+	);
+
+	test.each( [
+		// Chromium looks for the slide in the first piece of the page only.
+		[ 'in the first piece of a page that comes in two', {} ],
+		// Chromium 15x stands the slide at the left, which is the end of this row.
+		[ 'right to left', { rtl: true, at: 100 } ],
+	] )(
+		'where the style sheet put the row elsewhere, the script puts it right: %s',
+		( _name, options ) => {
+			const root = opened( options );
+
+			expect( Math.abs( rowOf( root ).scrollLeft ) ).toBe( 200 );
 			expect( marked( root ) ).toEqual( [ 2 ] );
 		}
 	);
 
+	test.each( [
+		[
+			'three slides, all in view and then one',
+			{ slides: 3, perView: 3, opening: 2 },
+			{ perView: 1 },
+			200,
+		],
+		[
+			'a stack on a phone, and then a row',
+			{ slides: 6, perView: 6, opening: 4 },
+			{ perView: 2 },
+			400,
+		],
+	] )(
+		'the row stands on it as the width changes too, until a person moves the row: %s',
+		( _name, before, now, place ) => {
+			const root = opened( before );
+			resize();
+			layOut( root, now );
+			resize();
+
+			expect( rowOf( root ).scrollLeft ).toBe( place );
+			expect( marked( root ) ).toEqual( [ before.opening ] );
+
+			scrollByHand( root, 100 );
+			resize();
+			expect( rowOf( root ).scrollLeft ).toBe( 100 );
+		}
+	);
+
 	test( 'it is the current one, though the row stops before it can stand at the start', () => {
-		supports( false );
 		const root = opened( { opening: 5 } );
 		resize();
 		report();
@@ -678,7 +724,6 @@ describe( 'spec 149, FR-022a: the slide a carousel opens on', () => {
 	} );
 
 	test( 'in a tab not chosen it waits until it is drawn', () => {
-		supports( false );
 		document.body.innerHTML = buildMarkup( {
 			kit: true,
 			slides: 6,
@@ -699,7 +744,6 @@ describe( 'spec 149, FR-022a: the slide a carousel opens on', () => {
 
 	test( 'advancing by itself starts from it, and goes back to the first slide after the last, Loop or not', () => {
 		jest.useFakeTimers();
-		supports( false );
 		const root = opened( { autoplay: true, slides: 5, opening: 2 } );
 		const seen = [ 1, 2, 3 ].map( () => {
 			jest.advanceTimersByTime( 5000 );
@@ -1098,6 +1142,50 @@ describe( 'spec 149, FR-082: how long and by what curve the row moves', () => {
 		expect( marked( root ) ).toEqual( [ 2 ] );
 	} );
 
+	test( 'FR-022a: where the width changes on the way, the row stands on the slide gone to', () => {
+		const root = moving();
+		resize();
+		control( root, 'goto="3"' ).click();
+		jest.advanceTimersByTime( 160 );
+		layOut( root, { perView: 2, size: 60, at: 60 } );
+		resize();
+		jest.advanceTimersByTime( 400 );
+
+		expect( at( root ) ).toBe( 180 );
+		expect( marked( root ) ).toEqual( [ 3 ] );
+	} );
+
+	test( 'where only its height changes on the way, as a picture comes, it goes on', () => {
+		const root = moving();
+		resize();
+		control( root, 'goto="4"' ).click();
+		jest.advanceTimersByTime( 160 );
+		const half = at( root );
+		resize();
+		expect( at( root ) ).toBe( half );
+		jest.advanceTimersByTime( 400 );
+		expect( at( root ) ).toBe( 400 );
+	} );
+
+	test( 'FR-024: a tap on the row while it moves ends the movement, and does not stop the carousel; a swipe after it does', () => {
+		const root = moving( { autoplay: 7 } );
+		const says = () =>
+			root
+				.querySelector( '.corex-carousel__pause' )
+				.getAttribute( 'aria-label' );
+		jest.advanceTimersByTime( 7100 );
+		rowOf( root ).dispatchEvent(
+			new window.Event( 'touchstart', { bubbles: true } )
+		);
+		// A browser tells of the scroll in its next frame.
+		rowOf( root ).dispatchEvent( new window.Event( 'scroll' ) );
+		expect( at( root ) ).toBe( 100 );
+		expect( says() ).toBe( 'Pause the slides' );
+
+		rowOf( root ).scrollTo( { left: 130 } );
+		expect( says() ).toBe( 'Play the slides' );
+	} );
+
 	test( 'a finger on the row ends it', () => {
 		const root = moving();
 		control( root, 'goto="4"' ).click();
@@ -1232,6 +1320,19 @@ describe( 'spec 149, FR-024: a carousel that advances by itself', () => {
 		expect( after( root, 7 ) ).toBe( 3 );
 	} );
 
+	test( 'the focus a tap or a click gives, which shows no ring, does not hold it', () => {
+		const root = advancing();
+		const row = rowOf( root );
+		row.tabIndex = 0;
+		row.focus();
+		expect( after( root, 60 ) ).toBe( 0 );
+
+		const { matches } = row;
+		row.matches = ( selector ) =>
+			selector !== ':focus-visible' && matches.call( row, selector );
+		expect( after( root, 14 ) ).toBeGreaterThan( 0 );
+	} );
+
 	test( 'the pointer on the slides holds it, on the controls it does not, and then a whole interval passes', () => {
 		const root = advancing();
 		jest.advanceTimersByTime( 6000 );
@@ -1278,6 +1379,22 @@ describe( 'spec 149, FR-024: a carousel that advances by itself', () => {
 		dialog.getClientRects = () => [ {} ];
 		expect( after( root, 60 ) ).toBe( 0 );
 		dialog.remove();
+		expect( after( root, 14 ) ).toBeGreaterThan( 0 );
+	} );
+
+	test( 'a dialog closed by `visibility` or `opacity` alone does not hold it', () => {
+		const root = advancing();
+		document.body.insertAdjacentHTML(
+			'beforeend',
+			'<div role="dialog" aria-modal="true"></div>'
+		);
+		const dialog = document.body.lastElementChild;
+		dialog.getClientRects = () => [ {} ];
+		let isOpen = true;
+		dialog.checkVisibility = ( { visibilityProperty, opacityProperty } ) =>
+			isOpen || ! visibilityProperty || ! opacityProperty;
+		expect( after( root, 60 ) ).toBe( 0 );
+		isOpen = false;
 		expect( after( root, 14 ) ).toBeGreaterThan( 0 );
 	} );
 
