@@ -1563,6 +1563,16 @@ body.corex-admin-screen .corex-admin__shell {
 	padding-block: var(--corex-admin-space-xs);
 }
 
+/* A plain field of a client's page is as wide as its font makes it, which on a
+   phone can be wider than its card. No specificity: any width set for a field
+   wins. */
+@media (max-width: 782px) {
+
+	:where(.corex-admin) :where(input:not([type="checkbox"], [type="radio"]), textarea) {
+		max-inline-size: 100%;
+	}
+}
+
 /* A field that cannot be typed in is told by its ground, not by a fainter
    edge. */
 .corex-admin :is(input, textarea):read-only:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="submit"], [type="button"], [type="hidden"]) {

@@ -105,7 +105,7 @@ add_action('admin_menu', static function (): void {
             echo $page->open('acme-reports', 'Test fixture: reports', 'Test fixture. A page the site draws itself.');
             echo '<form method="post" action="">'
                 . '<section class="corex-surface"><h2>Test fixture: monthly report</h2>'
-                . '<p><label for="acme-note">Test fixture: note</label> <input id="acme-note" type="text" /></p></section>'
+                . '<p><label for="acme-note">Test fixture: note</label> <input id="acme-note" type="text" size="60" /></p></section>'
                 . '<div class="corex-settings__save"><button type="button" class="button button-primary">Test fixture: save</button></div>'
                 . '</form>';
             echo $page->close();
