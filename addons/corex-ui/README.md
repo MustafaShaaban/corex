@@ -131,8 +131,9 @@ the arrows at the sides; a loop; a fade at the row's ends; and advancing by itse
 - **Arrows at the sides** go under the row where the carousel is narrower than 16rem (large text on a phone, a narrow column), the
   ones a theme lays over the slides too. A parent may take its width from what it holds: the carousel keeps the width it has with its
   arrows under the row.
-- **On a phone of 320px with text at 200%** a parent that takes its width from what it holds can be wider than the window, wherever the
-  arrows stand. Give such a parent a width.
+- **On a phone, a parent that takes its width from what it holds** (a Group in a Row, say) can be wider than the window, wherever the
+  arrows stand, and more so with large text. Give such a parent a width.
+- **In a carousel at most 23.5rem wide used with a mouse,** the dots of arrows at the sides stand at the start of their line, not in its middle.
 - **What is `position: fixed` in a slide** is placed from the carousel, not from the window.
 - **With scripts off** the row scrolls by swipe, wheel and keyboard, and shows no control and no fade.
 
