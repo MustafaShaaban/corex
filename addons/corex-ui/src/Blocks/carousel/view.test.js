@@ -1263,6 +1263,17 @@ describe( 'spec 149, FR-024: a carousel that advances by itself', () => {
 		expect( says( root ) ).toBe( PAUSE );
 	} );
 
+	test( 'keeps room for its other word, so a press moves nothing', () => {
+		const button = pauseOf( advancing() );
+		const words = () => [
+			button.textContent,
+			button.dataset.corexCarouselWord,
+		];
+		expect( words() ).toEqual( [ 'Pause', 'Play' ] );
+		button.click();
+		expect( words() ).toEqual( [ 'Play', 'Pause' ] );
+	} );
+
 	test( 'Pause stays until Play, wherever the pointer and the focus go, and keeps the focus', () => {
 		const root = advancing();
 		const button = pauseOf( root );
@@ -1332,6 +1343,22 @@ describe( 'spec 149, FR-024: a carousel that advances by itself', () => {
 			selector !== ':focus-visible' && matches.call( row, selector );
 		expect( after( root, 14 ) ).toBeGreaterThan( 0 );
 	} );
+
+	test.each( [ 'iframe', 'video' ] )(
+		'a player (%s) in use holds it, though a click shows no ring there',
+		( tag ) => {
+			const root = advancing();
+			const media = document.createElement( tag );
+			media.tabIndex = 0;
+			const { matches } = media;
+			media.matches = ( selector ) =>
+				selector !== ':focus-visible' &&
+				matches.call( media, selector );
+			slidesOf( root )[ 0 ].append( media );
+			media.focus();
+			expect( after( root, 60 ) ).toBe( 0 );
+		}
+	);
 
 	test( 'the pointer on the slides holds it, on the controls it does not, and then a whole interval passes', () => {
 		const root = advancing();

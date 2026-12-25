@@ -47,16 +47,19 @@ export function advance( {
 
 	const holds = ( element ) =>
 		area.contains( element ) && ! button.element.contains( element );
-	// A tap or a click gives the focus too, with no ring, and leaves it there.
+	// A tap or a click gives the focus too, with no ring, and leaves it there. In
+	// a player it means that someone watches.
 	const holdsFocus = ( element ) =>
-		holds( element ) && element.matches( ':focus-visible' );
+		holds( element ) &&
+		( element.matches( ':focus-visible' ) ||
+			element.matches( 'iframe, video, audio' ) );
 	// Closed, a dialog may keep its box.
 	const isShown = ( element ) =>
 		element.checkVisibility
 			? element.checkVisibility( {
 					visibilityProperty: true,
 					opacityProperty: true,
-			  } )
+				} )
 			: element.getClientRects().length > 0;
 
 	const isHeld = () =>
@@ -91,6 +94,10 @@ export function advance( {
 	function setStopped( value ) {
 		stopped = value;
 		button.show( ! stopped );
+		// The style sheet keeps room for the word it does not show, so a press moves nothing.
+		button.element.dataset.corexCarouselWord = stopped
+			? __( 'Pause', 'corex' )
+			: __( 'Play', 'corex' );
 		startInterval();
 	}
 

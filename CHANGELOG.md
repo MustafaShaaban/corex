@@ -1013,7 +1013,8 @@ brought back (DECISIONS #793 and #794).
     - **Perego** has `corex-ui` off on its live site, so nothing changes.
     - **Mizzey** is not on this line.
     - **Any other site** with a saved carousel sees two repairs for accessibility. Its arrows are 44px where they were 32px, and what is pressed of a dot
-      is 24px wide and 44px tall where it was 8px, so the line under the slides is 12px taller. A dot looks as it did, but its mark is
+      is 24px wide and 44px tall where it was 8px, so the line under the slides is 12px taller. Its dots stand 24px apart rather than 12,
+      and at 375px ten or more wrap to two lines. A dot looks as it did, but its mark is
       now the dot's `::before`: a site's own CSS for `.corex-carousel__dot` that sets a size, a colour or an edge goes there.
     - **One that advances by itself** also gets a Pause button, centred on a line of its own under the arrows and dots, 56px more. Pause stays until Play,
       where before it started again as the pointer left. An open dialog holds it too. For a visitor who asked for less motion there is no button and no

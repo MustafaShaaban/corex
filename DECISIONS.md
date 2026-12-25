@@ -25640,6 +25640,14 @@ Decided in the session, under the owner's delegation of routine choices. The loo
   keeps the thin one: nothing else there says there is more.
 - **The page prints the Pause button of a new carousel,** and the script puts the kit's own in its place, so nothing moves. A saved one gets it from the script, on a
   line of its own, for which the sheet keeps the room.
+- **Pause keeps the room of its other word,** which the button carries as an attribute and the sheet draws hidden, so a press moves nothing. No script
+  measures it, and the button the tabs share is as it was.
+- **The page marks the dots past each screen's last stop,** and the sheet hides them, so the line of dots does not get shorter as the script runs. One case
+  is accepted: with one slide width only the page can tell how many slides fit, so where all of them do the controls go as the script runs.
+- **Under 16rem of its own width the arrows at the sides go under the row.** They take 7.5rem, so the slides keep 8.5rem or more. It is asked of the
+  carousel and in rem, so large text and a narrow column both answer; on a phone of 320px with text as it comes they stay at the sides.
+- **The carousel contains its own layout,** so the room its focus ring needs does not make a page scroll sideways where it stands at the window's edge.
+- **Only a focus the browser would show holds the row** (`:focus-visible`): a tap leaves a focus nobody sees, and held it for good. A player in use (an embed, a video) holds it all the same.
 - **A saved carousel's arrows and dots do not stop it for good,** as they did not: #724 lets only Pause reach it.
 - **The row moves by the theme's time and curve, a step for each frame,** in place of the browser's smooth scroll, which takes neither. The easing is read by the
   browser itself (`KeyframeEffect`), as count-up does. It does not snap on the way, and a finger, a key or the wheel ends it at its place.
@@ -25649,4 +25657,5 @@ Decided in the session, under the owner's delegation of routine choices. The loo
 
 *Not chosen.* Scrolling at once and animating the track back to where it was: until it ends the slides are not where the row says, so the slides in view, the
 place of a press and the snapping would each need a correction. A class from the script to hide the scrollbar: the row would change its height as
-the script runs. A `scroll-margin` on each slide for the start fade: Chromium does not use it as the page opens.
+the script runs. A `scroll-margin` on each slide for the start fade: Chromium does not use it as the page opens. An empty line kept where the controls
+went: every such carousel would show a gap that nothing explains.

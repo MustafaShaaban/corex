@@ -127,6 +127,9 @@ the arrows at the sides; a loop; a fade at the row's ends; and advancing by itse
   focus on the slides, an open dialog and a hidden tab hold it. Under reduced motion it never moves and has no button.
 - **A fade** shows only on a side where slides are hidden, and on a phone at the end only. What takes the focus is scrolled clear of
   it, and of an arrow a theme lays over the slides. With a fade at the start the current slide stands that much further in.
+- **Arrows at the sides** go under the row where the carousel is narrower than 16rem (large text on a phone, a narrow column), the
+  ones a theme lays over the slides too. The carousel measures itself for this (`container-type: inline-size`), so a parent of the
+  theme's own that takes its width from what it holds must give it one. CoreX does so in a Row and a Stack.
 - **With scripts off** the row scrolls by swipe, wheel and keyboard, and shows no control and no fade.
 
 | Token (`settings.custom.carousel`) | Default | What it sets |

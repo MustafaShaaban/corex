@@ -166,8 +166,12 @@ describe( 'FR-085: what a client theme can change', () => {
 		/#[\da-f]{3,8}\b(?!\{)|\b(?:rgba?|hsla?|cubic-bezier|steps)\(|(?:[1-9]|\d\.)\d*(?:px|r?em|m?s|ch)\b|\bease\b|\blinear\b(?!-gradient)/i;
 
 	test( 'the sheets hold no length, colour, time or easing outside a fallback', () => {
-		expect( withoutVars( SHEET ) ).not.toMatch( LITERAL );
-		// The two widths apart, which a media condition cannot read.
+		// The widths in a condition apart, since none can read a token.
+		const narrow = '@container corex-carousel (inline-size >= 16rem)';
+		expect( SHEET ).toContain( narrow );
+		expect( withoutVars( SHEET.replace( narrow, '' ) ) ).not.toMatch(
+			LITERAL
+		);
 		expect(
 			withoutVars( WIDTHS.replace( /@media [^{]+/g, '' ) )
 		).not.toMatch( LITERAL );

@@ -399,13 +399,15 @@ left, keyboard only, with a screen reader.
   MUST be a margin and never a grid gap (a gap cannot be negative), both arrows MUST stand the same distance from their
   edge at any inset, and an arrow MUST be drawn above the slides. When focus moves to something under an arrow, the row
   MUST scroll it clear, as FR-026 does for a fade (WCAG 2.4.11). The theme that does this answers for the arrow's 3:1
-  contrast over its own pictures.
+  contrast over its own pictures. Where the carousel is narrower than 16rem, as with text at 200% on a phone or in a narrow
+  column, the arrows MUST stand under the row as they do by default, or the slides would have no width to be read in.
 - **FR-024**: "Advance by itself" MUST take seconds with a floor of 4, MUST show a Pause button that becomes Play,
   MUST stop on hover, on focus and when the tab is hidden, and MUST never run under reduced motion. Hover and focus
   mean the slides: the focus on Pause or Play MUST NOT hold it (149-D1). After Pause
   only Play starts it again: hover out and focus out do not (before slice 3 `view.js` restarted it on both, a WCAG
   2.2.2 defect). An arrow, a dot and a swipe MUST stop it until Play too (149-D1), and an open dialog that the carousel is
   not in, such as WordPress's larger view, MUST hold it. The page prints the button, so that nothing moves as the script runs.
+  The button MUST keep one width for both its words, in any language and at any text size, so that nothing moves as it is pressed.
 - **FR-025**: "Loop" is off by default, as today. Off: the arrows stop at the ends (the control at an end uses
   `aria-disabled`, never `disabled`, so focus is not lost, WCAG 2.4.3) and advancing by itself goes back to the first slide after the last. On: the arrows and advancing both
   wrap. A new carousel turned on to advance by itself does so every 5 seconds.
@@ -822,7 +824,9 @@ by itself unless a site turns it on, never under reduced motion, always with a c
   patterns alone, with no site script or site CSS standing in for movement, picking or counting.
 - **SC-002**: Every US-BLK-03 criterion this spec takes and every US-BLK-07 criterion passes a browser test.
 - **SC-003**: Every page in the quality suite that uses reveal, count-up, a carousel or a ticker keeps a layout
-  shift of 0 at 375 and 1280px and passes the accessibility checks with no new violation.
+  shift of 0 at 375 and 1280px and passes the accessibility checks with no new violation. One exception (#839): a carousel of
+  one slide width, where only the page can tell how many slides fit, loses its controls and the room they took, and a centred
+  row its room at the ends, as the script runs when all its slides fit.
 - **SC-004**: With scripts off, every list, carousel, ticker and figure shows all its content (what an editor left out of a
   phone by FR-021a aside), and every filter works by reloading the page.
 - **SC-007**: On a list of 14 items in two years, one of them sticky, once with an offset of 2 and once with "Max pages" at 2, filtered and not, over two pages and after "Load more", every number of

@@ -61,12 +61,12 @@ final class CarouselControls
 
     /**
      * The kit's Pause button as `shared/play-pause.js` first draws it, which takes this one's place: printed so that nothing
-     * moves as the script runs.
+     * moves as the script runs. It says its other word too, which the style sheet keeps room for.
      */
     private function pause(): string
     {
         return '<button type="button" class="wp-element-button is-style-corex-secondary corex-play-pause corex-carousel__pause"'
-            . ' aria-label="' . esc_attr__('Pause the slides', 'corex') . '">'
+            . ' data-corex-carousel-word="' . esc_attr__('Play', 'corex') . '" aria-label="' . esc_attr__('Pause the slides', 'corex') . '">'
             . $this->icon('pause', 'corex-play-pause__icon') . esc_html__('Pause', 'corex') . '</button>';
     }
 

@@ -119,6 +119,9 @@ On 2026-12-22 (DECISIONS #767). The owner's approval did not cover these, and Co
   neighbours on both sides, so the row's two ends are not drawn.
 - **A client theme may lay the side arrows over the slides** with a negative `arrowInset` (FR-023a). CoreX keeps 16px and
   a column for each.
+- **Pause and Play take one width,** the wider word's (FR-024), so the button does not move as it is pressed. "Play" stands beside
+  its mark, with the spare width at its end.
+- **Arrows at the sides go under the row** where the carousel is narrower than 16rem, as with text at 200% on a phone (FR-023a).
 
 ## Open questions
 

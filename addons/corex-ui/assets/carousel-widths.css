@@ -3,7 +3,7 @@
  * FR-021a): what a tablet and a phone show. Written with CoreX's widths, 782px
  * and 1200px; `CarouselWidthStyle.php` puts a theme's own in their place. Each
  * sets a property of the carousel's root, which `style.scss` reads, so none
- * reaches a carousel inside a slide. A dot past the row's last stop on a screen is
+ * reaches a carousel inside a slide. A dot past the row's last stop there is
  * left out from the start; the script then measures, and takes its mark away.
  */
 

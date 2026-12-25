@@ -172,6 +172,7 @@ const MOVING = [
 
 /** Carousels with sizes, and one saved before them (spec 149 slice 3). */
 const EIGHT = slidesOf( '1', '2', '3', '4', '5', '6', '7', '8' );
+const TEN = EIGHT + slidesOf( '9', '10' );
 const sized = ( name, attributes, inner = EIGHT ) =>
 	block(
 		'corex/carousel',
@@ -250,6 +251,22 @@ const PLACED = [
 		seconds: 60,
 	} ),
 	sized( 'moving-before', { perView: 3, autoplay: true } ),
+	sized(
+		'open-fits',
+		{ ...THREE, openingSlide: 3 },
+		slidesOf( '1', '2', '3' )
+	),
+	// More dots than the row has stops, on a phone enough of them for a line of their own.
+	sized(
+		'moving-ten-six',
+		{ perView: 6, perViewPhone: 6, ...FIT, autoplay: true, seconds: 60 },
+		TEN
+	),
+	sized(
+		'moving-ten',
+		{ perView: 6, ...FIT, autoplay: true, seconds: 60 },
+		TEN
+	),
 ].join( '' );
 
 const made = {
@@ -1447,6 +1464,27 @@ for ( const arabic of [ false, true ] ) {
 		await context.close();
 	} );
 
+	// The browser itself placed it 3px past the start, in some loads and only in Arabic.
+	test( `spec 149 FR-022a: on a narrow screen the opening slide stands at the start in every load, ${ language }`, async ( {
+		browser,
+		baseURL,
+	} ) => {
+		for ( const width of [ 390, 768, 390, 768 ] ) {
+			const { context, page } = await visit( browser, {
+				url: made.placed.link,
+				viewport: { width, height: 900 },
+				arabic,
+				baseURL,
+			} );
+			await settled( page );
+			expect(
+				await placeOf( placed( page, 'open' ) ),
+				`at ${ width }px`
+			).toMatchObject( { current: 2, start: 0 } );
+			await context.close();
+		}
+	} );
+
 	for ( const width of [ 1280, 768, 375, 320 ] ) {
 		test( `spec 149 FR-023a: the arrows at the sides stand as far from their edges, over the slides too, at ${ width }px ${ language }`, async ( {
 			browser,
@@ -1586,14 +1624,23 @@ async function drawnTokens( page ) {
 	const active = await css( next, 'background-color' );
 	await page.mouse.move( 0, 0 );
 	await page.mouse.up();
+	// Its colours take the theme's time to change.
+	const changed = () =>
+		moving.pause.evaluate( ( button ) =>
+			Promise.allSettled(
+				button.getAnimations().map( ( { finished } ) => finished )
+			)
+		);
 	await moving.pause.hover();
 	await page.mouse.down();
+	await changed();
 	const pressed = {
 		pauseBackgroundActive: await css( moving.pause, 'background-color' ),
 		pauseBorderColorActive: await css( moving.pause, 'border-top-color' ),
 	};
 	await page.mouse.move( 0, 0 );
 	await page.mouse.up();
+	await changed();
 	const gapOf = async ( one, other ) => {
 		const [ first, second ] = [
 			await one.boundingBox(),
@@ -2176,25 +2223,337 @@ test( 'spec 149 FR-029: one saved before that advances has a Pause button under 
 	await context.close();
 } );
 
-for ( const viewport of [ DESKTOP, PHONE ] ) {
-	test( `spec 149 SC-003: no layout shift as the scripts run, at ${ viewport.width }px`, async ( {
+/**
+ * Waits until the page has its fonts and is drawn with them.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ * @return {Promise<void>} Resolved two frames later.
+ */
+const settled = ( page ) =>
+	page.evaluate( async () => {
+		document.body.getBoundingClientRect();
+		// Each by itself: for WebKit the fonts are not ready while a script is still to come.
+		await Promise.allSettled(
+			Array.from( document.fonts )
+				.filter( ( { status } ) => status === 'loading' )
+				.map( ( { loaded } ) => loaded )
+		);
+		await new Promise( window.requestAnimationFrame );
+		await new Promise( window.requestAnimationFrame );
+	} );
+
+/**
+ * An element's box in whole pixels.
+ *
+ * @param {import('@playwright/test').Locator} element What is measured.
+ * @return {Promise<Array<number>>} Its left and top, its width and height.
+ */
+const boxOf = async ( element ) => {
+	const { x, y, width, height } = await element.boundingBox();
+
+	return [ x, y, width, height ].map( Math.round );
+};
+
+/**
+ * As a person who asked for larger text has it.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ * @param {string}                          size The text's size, of its own.
+ * @return {Promise<Object>} Resolved once it is so.
+ */
+const enlargeText = ( page, size ) =>
+	page.addStyleTag( { content: `html { font-size: ${ size } !important }` } );
+
+test( 'spec 149 FR-022a: a carousel that stood still opens on its slide once there is something to move', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, { url: made.placed.link } );
+	const root = placed( page, 'open-fits' );
+	expect( await inView( root ) ).toEqual( [ 0, 1, 2 ] );
+	await page.setViewportSize( PHONE );
+	await expect.poll( () => inView( root ) ).toEqual( [ 2 ] );
+	await expect
+		.poll( () => currentDots( partsOf( root ).dots ) )
+		.toEqual( [ 2 ] );
+	await context.close();
+} );
+
+for ( const arabic of [ false, true ] ) {
+	const language = arabic ? 'right to left' : 'left to right';
+
+	for ( const viewport of [ DESKTOP, PHONE ] ) {
+		test( `spec 149, edge case: a carousel in a column at the window's edge does not scroll the page, at ${ viewport.width }px ${ language }`, async ( {
+			browser,
+			baseURL,
+		} ) => {
+			const { context, page } = await visit( browser, {
+				url: made.placed.link,
+				viewport,
+				arabic,
+				baseURL,
+			} );
+			for ( const name of [ 'stops', 'fade', 'moving', 'sides' ] ) {
+				const left = await placed( page, name ).evaluate( ( root ) => {
+					const { documentElement } = root.ownerDocument;
+					const isRtl =
+						window.getComputedStyle( root ).direction === 'rtl';
+					root.style.position = 'relative';
+					root.style.inlineSize = '50%';
+					root.style.boxSizing = 'border-box';
+					const beside = () => {
+						const box = root.getBoundingClientRect();
+
+						return isRtl
+							? box.left
+							: documentElement.clientWidth - box.right;
+					};
+					root.style.insetInlineStart = `${ beside() }px`;
+
+					return beside();
+				} );
+				expect( Math.abs( left ), name ).toBeLessThan( 1 );
+				expect( await pageOverflow( page ), name ).toBe( 0 );
+			}
+			await context.close();
+		} );
+	}
+
+	for ( const name of [ 'moving', 'moving-sides' ] ) {
+		test( `spec 149 FR-024: Pause keeps its place and its size as it becomes Play, ${ name } on a phone, ${ language }`, async ( {
+			browser,
+			baseURL,
+		} ) => {
+			const { context, page } = await visit( browser, {
+				url: made.placed.link,
+				viewport: { width: 360, height: 800 },
+				arabic,
+				touch: true,
+				baseURL,
+			} );
+			const root = placed( page, name );
+			const { pause, dots } = partsOf( root );
+			for ( const size of [ '100%', '200%' ] ) {
+				await enlargeText( page, size );
+				await settled( page );
+				const boxes = async () => [
+					await boxOf( pause ),
+					await boxOf( dots.first() ),
+					( await boxOf( root ) )[ 3 ],
+				];
+				const label = await pause.getAttribute( 'aria-label' );
+				await pause.scrollIntoViewIfNeeded();
+				const before = await boxes();
+				await pause.tap();
+				await expect( pause ).not.toHaveAttribute(
+					'aria-label',
+					label
+				);
+				expect( await boxes(), size ).toEqual( before );
+				await pause.tap();
+				await expect( pause ).toHaveAttribute( 'aria-label', label );
+				expect( await boxes(), size ).toEqual( before );
+			}
+			await context.close();
+		} );
+	}
+}
+
+for ( const size of [ '150%', '200%' ] ) {
+	test( `spec 149 FR-023, FR-024: every control stays in the window at 320px with text at ${ size }`, async ( {
 		browser,
 	} ) => {
 		const { context, page } = await visit( browser, {
+			url: made.placed.link,
+			viewport: { width: 320, height: 800 },
+		} );
+		await enlargeText( page, size );
+		for ( const name of [ 'moving', 'moving-sides' ] ) {
+			const { pause, prev, next } = partsOf( placed( page, name ) );
+			for ( const control of [ pause, prev, next ] ) {
+				const [ left, , width ] = await boxOf( control );
+				expect( left, name ).toBeGreaterThanOrEqual( 0 );
+				expect( left + width, name ).toBeLessThanOrEqual( 320 );
+			}
+		}
+		await context.close();
+	} );
+}
+
+for ( const width of [ 375, 320 ] ) {
+	test( `spec 149 FR-023a: with large text the arrows at the sides go under the row, which keeps its width, at ${ width }px`, async ( {
+		browser,
+	} ) => {
+		const { context, page } = await visit( browser, {
+			url: made.placed.link,
+			viewport: { width, height: 800 },
+		} );
+		const shownAt = async ( name ) => {
+			const { viewport, prev, next } = partsOf( placed( page, name ) );
+			const [ row, ...arrows ] = [
+				await viewport.boundingBox(),
+				await prev.boundingBox(),
+				await next.boundingBox(),
+			];
+
+			return {
+				row: row.width,
+				isUnder: arrows.map( ( { y } ) => y >= row.y + row.height - 4 ),
+			};
+		};
+		for ( const name of [ 'sides', 'moving-sides' ] ) {
+			expect( ( await shownAt( name ) ).isUnder, name ).toEqual( [
+				false,
+				false,
+			] );
+		}
+		await enlargeText( page, '200%' );
+		const usual = ( await shownAt( 'stops' ) ).row;
+		for ( const name of [ 'sides', 'moving-sides' ] ) {
+			const { row, isUnder } = await shownAt( name );
+			expect( isUnder, name ).toEqual( [ true, true ] );
+			expect( Math.abs( row - usual ), name ).toBeLessThanOrEqual( 1 );
+		}
+		await context.close();
+	} );
+}
+
+test( 'spec 149 FR-024: a tap on a slide does not hold the movement', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.placed.link,
+		viewport: PHONE,
+		touch: true,
+	} );
+	const { viewport, dots } = partsOf( placed( page, 'moving' ) );
+	await viewport.tap();
+	const [ first ] = await currentDots( dots );
+	// It advances every 4 seconds.
+	await expect
+		.poll( async () => ( await currentDots( dots ) )[ 0 ], {
+			timeout: 12000,
+		} )
+		.not.toBe( first );
+	await context.close();
+} );
+
+test( 'spec 149 FR-024: a touch while the row moves by itself does not stop it, and a swipe does', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.placed.link,
+		viewport: PHONE,
+		touch: true,
+	} );
+	const { viewport, dots, pause } = partsOf( placed( page, 'moving' ) );
+	const label = await pause.getAttribute( 'aria-label' );
+	await placed( page, 'moving' ).scrollIntoViewIfNeeded();
+	// No test is quick enough for a movement of 320ms, so the page touches the row itself, at its first step.
+	await viewport.evaluate( ( row ) =>
+		row.addEventListener(
+			'scroll',
+			() => {
+				[ 'touchstart', 'touchend' ].forEach( ( name ) =>
+					row.dispatchEvent(
+						new window.Event( name, { bubbles: true } )
+					)
+				);
+				row.dataset.touched = 'true';
+			},
+			{ once: true }
+		)
+	);
+	await expect( viewport ).toHaveAttribute( 'data-touched', 'true', {
+		timeout: 12000,
+	} );
+	const [ touchedAt ] = await currentDots( dots );
+	await expect
+		.poll( async () => ( await currentDots( dots ) )[ 0 ], {
+			timeout: 12000,
+		} )
+		.toBeGreaterThan( touchedAt );
+	await expect( pause ).toHaveAttribute( 'aria-label', label );
+
+	await page.waitForTimeout( 600 );
+	await viewport.evaluate( ( row ) => {
+		row.dispatchEvent( new window.Event( 'touchstart' ) );
+		row.scrollBy( { left: -row.clientWidth, behavior: 'instant' } );
+	} );
+	await expect( pause ).not.toHaveAttribute( 'aria-label', label );
+	await context.close();
+} );
+
+// What moves as the carousels' script runs: the page is drawn first, with its fonts, and only then does the script come. A
+// font that arrives late moves the site's own words, which is none of the carousel's.
+for ( const [ viewport, touch ] of [
+	[ DESKTOP, false ],
+	[ PHONE, false ],
+	[ PHONE, true ],
+] ) {
+	test( `spec 149 SC-003: nothing moves as the script runs, at ${
+		viewport.width
+	}px${ touch ? ' on a touch screen' : '' }`, async ( { browser } ) => {
+		const { context, page } = await visit( browser, {
 			url: 'about:blank',
-			viewport: { ...viewport, height: 6000 },
+			viewport: { ...viewport, height: 8000 },
+			touch,
 		} );
 		await page.addInitScript( () => {
-			window.shifted = 0;
+			window.shifts = [];
 			new window.PerformanceObserver( ( list ) =>
-				list.getEntries().forEach( ( { value } ) => {
-					window.shifted += value;
-				} )
+				window.shifts.push( ...list.getEntries() )
 			).observe( { type: 'layout-shift', buffered: true } );
 		} );
-		await page.goto( made.placed.link );
-		await page.waitForTimeout( 1000 );
-		expect( await page.evaluate( () => window.shifted ) ).toBe( 0 );
+		let release;
+		const held = new Promise( ( resolve ) => {
+			release = resolve;
+		} );
+		await page.route( /\/carousel\/view\.js/, async ( route ) => {
+			await held;
+			await route.continue();
+		} );
+		await page.goto( made.placed.link, { waitUntil: 'commit' } );
+		const last = placed( page, 'moving-ten' );
+		await expect( last.locator( '.corex-carousel__pause' ) ).toBeVisible();
+		// WebKit tells no layout shift, so the box of each carousel and each of its controls is measured too.
+		const drawn = () =>
+			page.locator( '[class*="cx149-"]' ).evaluateAll( ( roots ) =>
+				roots.flatMap( ( root ) =>
+					[ root, ...root.querySelectorAll( 'button' ) ]
+						.filter( ( part ) => part.getClientRects().length )
+						.map( ( part ) => {
+							const { x, y, width, height } =
+								part.getBoundingClientRect();
+
+							return [
+								root.className.match( /cx149-[\w-]+/ )[ 0 ],
+								part.ariaLabel,
+								...[ x, y, width, height ].map( Math.round ),
+							].join( ' ' );
+						} )
+				)
+			);
+		await settled( page );
+		const before = await drawn();
+		await page.evaluate( () => {
+			window.from = window.performance.now();
+		} );
+		release();
+		await expect( last.locator( '.is-in-view' ).first() ).toBeVisible();
+		await settled( page );
+		// One saved before its options has its Pause from the script, in room kept for it.
+		expect( await drawn() ).toEqual( expect.arrayContaining( before ) );
+		// The mark in a dot is no node: a carousel that opens on a slide past its last stop marks another dot, whose button
+		// keeps its place.
+		expect(
+			await page.evaluate( () =>
+				window.shifts
+					.filter( ( { startTime } ) => startTime > window.from )
+					.flatMap( ( { sources } ) => sources )
+					.filter( ( { node } ) => node )
+					.map( ( { node } ) => node.className ?? node.data )
+			)
+		).toEqual( [] );
 		await context.close();
 	} );
 }

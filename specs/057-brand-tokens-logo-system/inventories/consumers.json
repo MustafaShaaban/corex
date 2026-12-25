@@ -3113,7 +3113,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 595, 601: margin-inline-end: var(--corex-carousel-arrow-inset); | margin-inline: var(--corex-carousel-arrow-inset) 0;",
+      "selector_or_context": "lines 635, 641: margin-inline-end: var(--corex-carousel-arrow-inset); | margin-inline: var(--corex-carousel-arrow-inset) 0;",
       "property": "--corex-carousel-arrow-inset",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3173,7 +3173,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 360, 529, 566, 584: gap: var(--corex-carousel-controls-gap); | padding-block-end: calc(var(--corex-carousel-pause-size) + var(--corex-carousel-controls-gap)); | row-gap: var(--corex-carousel-controls-gap);",
+      "selector_or_context": "lines 360, 542, 604, 624: gap: var(--corex-carousel-controls-gap); | padding-block-end: calc(var(--corex-carousel-pause-size) + var(--corex-carousel-controls-gap)); | row-gap: var(--corex-carousel-controls-gap);",
       "property": "--corex-carousel-controls-gap",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3373,7 +3373,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 501: background-color: var(--corex-carousel-pause-background);",
+      "selector_or_context": "lines 506: background-color: var(--corex-carousel-pause-background);",
       "property": "--corex-carousel-pause-background",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3383,7 +3383,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 511: background-color: var(--corex-carousel-pause-background-active);",
+      "selector_or_context": "lines 524: background-color: var(--corex-carousel-pause-background-active);",
       "property": "--corex-carousel-pause-background-active",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3393,7 +3393,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 510: border-color: var(--corex-carousel-pause-border-color-active);",
+      "selector_or_context": "lines 523: border-color: var(--corex-carousel-pause-border-color-active);",
       "property": "--corex-carousel-pause-border-color-active",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3403,7 +3403,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 502: color: var(--corex-carousel-pause-color);",
+      "selector_or_context": "lines 507: color: var(--corex-carousel-pause-color);",
       "property": "--corex-carousel-pause-color",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3413,7 +3413,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 498: margin-block: var(--corex-carousel-pause-inset-block) 0;",
+      "selector_or_context": "lines 503: margin-block: var(--corex-carousel-pause-inset-block) 0;",
       "property": "--corex-carousel-pause-inset-block",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3423,7 +3423,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 499: margin-inline-end: var(--corex-carousel-pause-inset-inline);",
+      "selector_or_context": "lines 504: margin-inline-end: var(--corex-carousel-pause-inset-inline);",
       "property": "--corex-carousel-pause-inset-inline",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3433,7 +3433,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 500: border-radius: var(--corex-carousel-pause-radius);",
+      "selector_or_context": "lines 505: border-radius: var(--corex-carousel-pause-radius);",
       "property": "--corex-carousel-pause-radius",
       "owner": "ui-addon",
       "surface": "front-end",
@@ -3443,7 +3443,7 @@
     },
     {
       "path": "addons/corex-ui/src/Blocks/carousel/style.scss",
-      "selector_or_context": "lines 497, 529: min-block-size: var(--corex-carousel-pause-size); | padding-block-end: calc(var(--corex-carousel-pause-size) + var(--corex-carousel-controls-gap));",
+      "selector_or_context": "lines 502, 542: min-block-size: var(--corex-carousel-pause-size); | padding-block-end: calc(var(--corex-carousel-pause-size) + var(--corex-carousel-controls-gap));",
       "property": "--corex-carousel-pause-size",
       "owner": "ui-addon",
       "surface": "front-end",

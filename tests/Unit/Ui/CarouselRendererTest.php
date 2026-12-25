@@ -437,10 +437,10 @@ describe('FR-024, FR-025: a carousel that advances by itself', function () {
         expect($html)->toContain(' data-corex-carousel-autoplay="' . $printed . '"');
     })->with(['not set' => [null, '5'], 'seven' => [7, '7'], 'one' => [1, '4'], 'an hour' => [3600, '60'], 'no number' => ['soon', '5']]);
 
-    it('has its Pause button from the start, so the script moves nothing', function () {
+    it('has its Pause button from the start, with room for the word Play, so neither the script nor a press moves anything', function () {
         $html = corexCarouselOf($this->renderer, 3, ['fitScreen' => true, 'autoplay' => true]);
 
-        expect($html)->toMatch('/<button type="button" class="wp-element-button is-style-corex-secondary corex-play-pause corex-carousel__pause" aria-label="Pause the slides"><svg class="corex-play-pause__icon"[^>]* aria-hidden="true".*<\/svg>Pause<\/button>/');
+        expect($html)->toMatch('/<button type="button" class="wp-element-button is-style-corex-secondary corex-play-pause corex-carousel__pause" data-corex-carousel-word="Play" aria-label="Pause the slides"><svg class="corex-play-pause__icon"[^>]* aria-hidden="true".*<\/svg>Pause<\/button>/');
     });
 
     it('FR-029: one saved before its options prints no button, and its seconds are not said', function () {
