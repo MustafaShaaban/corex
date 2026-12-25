@@ -1,6 +1,7 @@
 /**
- * Shared CoreX wp-admin product shell. Registered globally, enqueued only for
- * allow-listed CoreX screen hooks, and rooted in .corex-admin.
+ * Shared CoreX wp-admin product shell. Registered globally, enqueued for
+ * CoreX's own screens and for any page that opens the frame, and rooted in
+ * .corex-admin.
  */
 
 .corex-admin {
@@ -57,6 +58,12 @@ body.corex-admin-screen #wpbody-content {
 
 body.corex-admin-screen #wpbody {
 	background: var(--corex-admin-shell);
+}
+
+/* Where the frame has a bell of its own. CoreX's screens never draw the
+   toolbar's; on a client's page the toolbar is built before the frame opens. */
+body.corex-admin-screen:has([data-corex-notification-bell]) #wp-admin-bar-corex-notifications {
+	display: none;
 }
 
 body.corex-admin-screen #wpfooter {
@@ -314,6 +321,16 @@ body.corex-admin-screen .corex-admin__shell {
    it change. */
 .corex-admin__appearance-note:empty {
 	margin: 0;
+}
+
+/* WordPress's own colour for a label is for a light page. */
+.corex-admin .form-table th {
+	color: var(--corex-admin-text);
+}
+
+/* The row of a save button under a client's own cards. */
+.corex-admin .corex-settings__save {
+	margin-block-start: var(--corex-admin-space-lg);
 }
 
 /* The search leads to a setting's row, which stops under WordPress's bar. */
@@ -1546,6 +1563,16 @@ body.corex-admin-screen .corex-admin__shell {
 	padding-block: var(--corex-admin-space-xs);
 }
 
+/* A plain field of a client's page is as wide as its font makes it, which on a
+   phone can be wider than its card. No specificity: any width set for a field
+   wins. */
+@media (max-width: 782px) {
+
+	:where(.corex-admin) :where(input:not([type="checkbox"], [type="radio"]), textarea) {
+		max-inline-size: 100%;
+	}
+}
+
 /* A field that cannot be typed in is told by its ground, not by a fainter
    edge. */
 .corex-admin :is(input, textarea):read-only:not([type="checkbox"], [type="radio"], [type="range"], [type="file"], [type="color"], [type="submit"], [type="button"], [type="hidden"]) {
@@ -2630,10 +2657,9 @@ body.corex-admin-screen .corex-admin__shell {
 		outline-color: var(--corex-admin-rail-focus);
 	}
 
-	/* With the frame's script, which CoreX loads on the screens it knows as its
-	   own, the list is a panel over the page. A client's page that only uses this
-	   stylesheet keeps the list in the page. It starts under
-	   WordPress's own bar, and reaches the top when that has scrolled away. */
+	/* With the frame's script the list is a panel over the page; without scripts
+	   it stays in the page. It starts under WordPress's own bar, and reaches the
+	   top when that has scrolled away. */
 	.js.corex-admin-screen .corex-admin__rail {
 		position: fixed;
 		inset-block: 0;

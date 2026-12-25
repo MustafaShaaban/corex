@@ -3,7 +3,7 @@
   "authority": "theme/theme.json",
   "summary": {
     "definitions": 162,
-    "consumer_records": 1765,
+    "consumer_records": 1773,
     "retained": 141,
     "added": 10,
     "aliased": 11,
@@ -1081,6 +1081,7 @@
         "plugins/corex-config/assets/data.scss",
         "plugins/corex-config/assets/email-studio.css",
         "plugins/corex-config/assets/email-studio.scss",
+        "plugins/corex-config/assets/fields.css",
         "plugins/corex-config/assets/forms-admin.css",
         "plugins/corex-config/assets/forms-admin.scss",
         "plugins/corex-config/assets/insights.css",

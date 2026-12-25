@@ -80,6 +80,7 @@ it('reads the shared stylesheets and the ones of the screens (FR-002)', function
         'plugins/corex-core/assets/css/corex-admin-standalone.css',
         'plugins/corex-config/assets/control-panel.css',
         'plugins/corex-config/assets/settings.css',
+        'plugins/corex-config/assets/fields.css',
         'plugins/corex-config/assets/forms-admin.scss',
         'addons/corex-guides/assets/guides.css',
         'addons/corex-kit-company/assets/setup-wizard.css',

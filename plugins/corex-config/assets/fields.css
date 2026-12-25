@@ -1,0 +1,83 @@
+/**
+ * The fields a screen's own stylesheet cannot leave to WordPress: a media
+ * field and a saved secret. Loaded on the Settings screen and on a client's
+ * option page that has one of them.
+ */
+
+/* A media field: the image, or an empty frame, and what changes it */
+.corex-admin .corex-media,
+.corex-admin .corex-media__controls {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--corex-admin-space-sm);
+}
+
+.corex-admin .corex-media,
+.corex-admin .corex-media__url {
+	inline-size: 100%;
+}
+
+.corex-admin .corex-media__controls {
+	flex: 1 1 0;
+	min-inline-size: min-content;
+}
+
+.corex-admin .corex-media__frame {
+	display: grid;
+	place-items: center;
+	align-self: start;
+	box-sizing: border-box;
+	block-size: 3.125rem;
+	inline-size: 6.125rem;
+	padding: var(--corex-admin-space-2xs);
+	color: var(--corex-admin-text-muted);
+	border: var(--corex-admin-border-width) dashed var(--corex-admin-field-edge);
+	border-radius: var(--corex-admin-space-xs);
+}
+
+.corex-admin .corex-media__placeholder {
+	color: var(--corex-admin-text-muted);
+	font-size: var(--corex-admin-font-xs);
+	font-weight: 400;
+}
+
+.corex-admin .corex-media-preview {
+	max-inline-size: 100%;
+	max-block-size: 2.5rem;
+	block-size: auto;
+}
+
+/* Its flex and grid parts would otherwise be drawn while hidden. */
+.corex-admin .corex-media [hidden] {
+	display: none;
+}
+
+/* A secret: whether a value is saved, and the way to remove it */
+.corex-admin .corex-secret-state,
+.corex-admin .corex-secret-remove__note {
+	color: var(--corex-admin-text-muted);
+	font-size: var(--corex-admin-font-xs);
+}
+
+.corex-admin .corex-secret-remove {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: var(--corex-admin-space-xs);
+}
+
+.corex-admin .corex-secret-remove__note {
+	color: var(--corex-admin-warning);
+	font-weight: 600;
+}
+
+/* On an option page both stand in a plain table cell, right under the field. */
+.corex-admin .form-table .corex-secret-state {
+	display: inline-block;
+	margin-block-start: var(--corex-admin-space-xs);
+}
+
+.corex-admin .form-table .corex-secret-remove {
+	margin-block-start: var(--corex-admin-space-sm);
+}

@@ -88,8 +88,8 @@ the shared `AdminGuard` capability and nonce path.
 ## Visual and accessibility contract
 
 The registered `corex-admin-tokens` adapter supplies only `--corex-admin-*` roles. A shared shell and each
-screen-specific stylesheet are conditionally enqueued through an explicit CoreX screen allow-list. Selectors are
-rooted in `.corex-admin`; login uses the separate `body.login.corex-login` root. Unrelated wp-admin pages and public
+screen-specific stylesheet are conditionally enqueued through an explicit CoreX screen allow-list. The
+shell is loaded too on any page that opens the frame with `AdminPage::open()`. Selectors are rooted in `.corex-admin`; login uses the separate `body.login.corex-login` root. Unrelated wp-admin pages and public
 frontend pages do not receive these assets.
 
 The component layer includes page headers, stat cards, add-on cards, settings sections, data tables/toolbars, notices,

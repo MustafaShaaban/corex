@@ -44,6 +44,7 @@ function page( fields, state = 'clean' ) {
 		BAR.replace( 'data-state="clean"', `data-state="${ state }"` ) +
 		'</form>';
 	jest.isolateModules( () => {
+		require( '../media-field.js' );
 		require( '../settings.js' );
 	} );
 

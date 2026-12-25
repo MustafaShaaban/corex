@@ -25621,6 +25621,24 @@ the Blackstone gaps.
 
 *Not chosen.* A `try` in each producer: every new one could forget it.
 
+## #843 -- A page that draws CoreX's frame brings the frame's styles and scripts
+
+**Date:** 2026-12-25. **Spec:** 133 (User Story 5, SC-006). A test plugin written from the public guide, as a client would write it, opened and saved its own
+pages in the new admin. Planned for slice 15; brought forward because a client site is about to be built on it. It found five faults.
+
+- **The frame asks for its assets as it opens** (`corex_admin_frame_open`, answered by `CorexAdminAssets`). They were loaded by the page's slug, so a page
+  named by the client got none. The styles are printed before the frame's HTML, the scripts go to the footer, and a line of script gives `<body>` its
+  classes.
+- **It asks whether CoreX has loaded them, not whether the stylesheet is on the page.** A client may have loaded the stylesheet itself, which was the only way
+  to give such a page its look, and still needs the scripts.
+- **This replaces a line of #820:** on a phone a client's framed page has the list behind the menu button too, since the script is there now.
+- **The toolbar's bell gives way only to the frame's own.** A frame made with `new AdminPage()` has none.
+- **A page without the frame is left to WordPress**, its help tab and its margins included. `CorexScreens::supports()` was not widened to every page under
+  the CoreX menu: it also removes help tabs and holds back notices.
+- **Settings and option pages share the image field and the saved secret's parts** (`FieldAssets`, `fields.css`, `media-field.js`). The parts were in the
+  Settings page's own files, so an option page drew controls that did nothing.
+- **Known limit:** WordPress's line about its own update stands above the frame on a client's page. It is printed before CoreX knows there is a frame.
+
 ## #839 -- Spec 149 slice 3: a carousel's sizes, controls, timing and fade
 
 **Date:** 2026-12-23. **Spec:** 149, slice 3 (FR-020 to FR-029a, FR-080 to FR-087), on #724, #752 and #767. Part of gap G-010.

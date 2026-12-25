@@ -70,3 +70,74 @@ it('never tags non-CoreX admin screens', function () {
 
     expect($assets->bodyClass('wp-admin'))->toBe('wp-admin');
 });
+
+/**
+ * A page of a client's own, drawn with `AdminPage` under a menu slug CoreX does not own (spec 133, US5).
+ *
+ * @return CorexAdminAssets With WordPress's asset functions stubbed.
+ */
+function clientFrameAssets(bool $headPrinted, bool $shellPrinted = false, string $appearance = 'system'): CorexAdminAssets
+{
+    if (! defined('COREX_CONFIG_FILE')) {
+        define('COREX_CONFIG_FILE', dirname(__DIR__, 3) . '/plugins/corex-config/corex-config.php');
+    }
+    Functions\when('plugins_url')->justReturn('http://example.test/index.js');
+    Functions\when('wp_set_script_translations')->justReturn(true);
+    Functions\when('did_action')->justReturn($headPrinted ? 1 : 0);
+    Functions\when('wp_style_is')->justReturn($shellPrinted);
+    Functions\when('wp_json_encode')->alias('json_encode');
+    Functions\when('apply_filters')->alias(
+        static fn (string $hook, $default) => $hook === 'corex_admin_appearance' ? $appearance : $default,
+    );
+
+    return new CorexAdminAssets();
+}
+
+it('SC-006 answers a frame opened on a page the head did not know, once', function () {
+    $assets = clientFrameAssets(headPrinted: true, appearance: 'dark');
+    Functions\expect('wp_enqueue_style')->once()->with('corex-admin-shell');
+    Functions\expect('wp_enqueue_script')->times(5);
+    Functions\expect('wp_print_styles')->once()->with('corex-admin-shell');
+    Functions\expect('wp_print_inline_script_tag')->once()->with(
+        'document.body.classList.add(...["corex-admin-screen","corex-appearance-dark"]);',
+    );
+
+    $assets->frameOpened();
+    $assets->frameOpened();
+});
+
+it('SC-006 prints nothing more on a CoreX screen, where the head has loaded it all', function () {
+    $assets = clientFrameAssets(headPrinted: true);
+    Functions\expect('wp_enqueue_style')->once()->with('corex-admin-shell');
+    Functions\expect('wp_enqueue_script')->times(5);
+    Functions\expect('wp_print_styles')->never();
+    Functions\expect('wp_print_inline_script_tag')->never();
+
+    $assets->enqueue('corex_page_corex-data');
+    $assets->frameOpened();
+});
+
+it('SC-006 gives the scripts and the body classes to a page that loaded the stylesheet itself', function () {
+    $assets = clientFrameAssets(headPrinted: true, shellPrinted: true);
+    Functions\when('wp_enqueue_style')->justReturn(null);
+    Functions\when('wp_print_styles')->justReturn([]);
+    Functions\expect('wp_enqueue_script')->times(5);
+    Functions\expect('wp_print_inline_script_tag')->once();
+
+    $assets->enqueue('tools_page_acme-export');
+    $assets->frameOpened();
+});
+
+it('SC-006 leaves a frame opened before the head to the head', function () {
+    $assets = clientFrameAssets(headPrinted: false);
+    Functions\when('get_current_screen')->justReturn((object) ['id' => 'corex-settings_page_acme-reports']);
+    Functions\expect('wp_print_styles')->never();
+    Functions\expect('wp_print_inline_script_tag')->never();
+    Functions\expect('wp_enqueue_script')->times(5);
+    Functions\expect('wp_enqueue_style')->once()->with('corex-admin-shell');
+
+    $assets->frameOpened();
+    $assets->enqueue('corex-settings_page_acme-reports');
+
+    expect($assets->bodyClass('wp-admin'))->toBe('wp-admin corex-admin-screen');
+});

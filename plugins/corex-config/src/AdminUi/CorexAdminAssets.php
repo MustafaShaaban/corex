@@ -13,10 +13,17 @@ use Corex\Support\DateTime\AdminDateTime;
 defined('ABSPATH') || exit;
 
 /**
- * Conditionally loads the shared shell on CoreX-owned admin screen hooks only.
+ * Loads the shared shell on CoreX's own admin screens, and on any other page that draws CoreX's frame.
  */
 final class CorexAdminAssets
 {
+    private const SHELL = 'corex-admin-shell';
+
+    /** Whether a page outside CoreX's own screens has opened the frame in this request. */
+    private bool $framed = false;
+
+    private bool $loaded = false;
+
     /**
      * Injected rather than reached for through the facade: this class is built by the container
      * (`ConfigServiceProvider`), so it has a constructor to inject into, and constitution IV wants
@@ -34,6 +41,36 @@ final class CorexAdminAssets
     {
         add_action('admin_enqueue_scripts', [$this, 'enqueue']);
         add_filter('admin_body_class', [$this, 'bodyClass']);
+        add_action('corex_admin_frame_open', [$this, 'frameOpened']);
+    }
+
+    /**
+     * A page of a client's own that draws the frame has a slug the head cannot recognise, so it gets
+     * the frame's assets as the frame opens (spec 133, User Story 5). The styles are printed here,
+     * before the frame's HTML, so that it is never drawn without them; the scripts go to the footer.
+     *
+     * A page that does not draw the frame never comes here, and stays as WordPress draws it.
+     */
+    public function frameOpened(): void
+    {
+        // Not asked of the stylesheet: a client's page may have loaded that itself, and nothing else.
+        if ($this->framed || $this->loaded) {
+            return;
+        }
+
+        $this->framed = true;
+
+        // Opened before the head: `enqueue()` and `bodyClass()` are still to come, and see the flag.
+        if (did_action('admin_print_styles') === 0) {
+            return;
+        }
+
+        $this->load();
+        // Prints nothing where the head has printed it.
+        wp_print_styles(self::SHELL);
+        wp_print_inline_script_tag(
+            'document.body.classList.add(...' . wp_json_encode($this->bodyClasses()) . ');',
+        );
     }
 
     /**
@@ -47,16 +84,21 @@ final class CorexAdminAssets
     {
         $screen = function_exists('get_current_screen') ? get_current_screen() : null;
 
-        if ($screen !== null && $this->supports((string) $screen->id)) {
-            $classes = trim($classes . ' corex-admin-screen');
-
-            $appearance = (string) apply_filters('corex_admin_appearance', 'system');
-            if (in_array($appearance, ['light', 'dark'], true)) {
-                $classes .= ' corex-appearance-' . $appearance;
-            }
+        if ($this->framed || ($screen !== null && $this->supports((string) $screen->id))) {
+            return trim($classes . ' ' . implode(' ', $this->bodyClasses()));
         }
 
         return $classes;
+    }
+
+    /** @return list<string> */
+    private function bodyClasses(): array
+    {
+        $appearance = (string) apply_filters('corex_admin_appearance', 'system');
+
+        return in_array($appearance, ['light', 'dark'], true)
+            ? ['corex-admin-screen', 'corex-appearance-' . $appearance]
+            : ['corex-admin-screen'];
     }
 
     /**
@@ -70,11 +112,16 @@ final class CorexAdminAssets
 
     public function enqueue(string $hook): void
     {
-        if (! $this->supports($hook)) {
-            return;
+        if ($this->framed || $this->supports($hook)) {
+            $this->load();
         }
+    }
 
-        wp_enqueue_style('corex-admin-shell');
+    private function load(): void
+    {
+        $this->loaded = true;
+
+        wp_enqueue_style(self::SHELL);
 
         // The one date/time boundary (spec 076, FR-008).
         //

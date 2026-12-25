@@ -477,6 +477,10 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
 
 ### Fixed
 
+- **A client's own admin pages in the new admin** (spec 133, User Story 5; DECISIONS #843). A page drawn with
+  `AdminPage::open()` gets the frame's styles and scripts whatever its slug and menu; without them its signs filled the window.
+  On an option page: labels can be read in dark, a save stays on the page and says "Settings saved.", a refused save says so, a
+  saved password is said to be saved and can be removed, and "Select image" opens the media library.
 - **A notification that cannot be stored no longer throws at the code that publishes it.** `NotificationService::publish()`
   reports it in the PHP error log and gives the notification back without an id, so the others sent for the same event still
   go out. A repeat that could not be written is reported too (DECISIONS #841).
@@ -661,6 +665,9 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
 
 ### Client impact
 
+- **Option pages** (spec 133, User Story 5). An option page no longer repeats its title as a tab and a heading, nor shows the line
+  "Configure this CoreX application surface.". Its form has no `.corex-settings-tabs` when it has one section. `AdminPage::open()`
+  fires the action `corex_admin_frame_open`.
 - **A page a client site draws in CoreX's frame** (spec 133 slice 2). The fourth argument of `AdminPage::open()` was
   `$crumbSuffix`, words added after the section's name. It is `$eyebrow` now, the whole line above the title. A call that
   names it (`crumbSuffix:`) stops with an error and has to name `eyebrow:`. A call that passes it by place still works
