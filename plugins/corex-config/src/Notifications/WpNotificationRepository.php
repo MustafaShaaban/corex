@@ -60,7 +60,7 @@ final class WpNotificationRepository implements NotificationRepository
         if ($existing !== null) {
             // Record another occurrence and reopen if it had been resolved (FR-011, FR-010).
             $merged = $existing->withOccurrence($notification->latestOccurredAt);
-            $wpdb->update($this->table(), [
+            $updated = $wpdb->update($this->table(), [
                 'occurrences'        => $merged->occurrences,
                 'latest_occurred_at' => $this->date($merged->latestOccurredAt),
                 'updated_at'         => $this->date(new DateTimeImmutable('now')),
@@ -69,6 +69,10 @@ final class WpNotificationRepository implements NotificationRepository
                 'rendered_json'      => $this->json($notification->rendered),
                 'action_json'        => $this->actionJson($notification),
             ], ['id' => $existing->id]);
+
+            if ($updated === false) {
+                throw new RuntimeException('CoreX could not store the notification.');
+            }
 
             $this->showAsNew((int) $existing->id);
 

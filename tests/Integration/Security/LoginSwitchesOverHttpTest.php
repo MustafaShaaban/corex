@@ -282,19 +282,20 @@ it('FR-013: with no switch on, the own address is not served and nothing is hidd
         ->and(corexAskAsVisitor('/wp-admin/')['location'])->toStartWith(home_url('/wp-login.php'));
 });
 
-it('FR-013, scenario 5: admin-ajax.php, admin-post.php and options.php stay reachable in every combination', function (bool $login, bool $admin, bool $limits) {
+it('FR-013, scenario 5: admin-ajax.php and admin-post.php stay reachable in every combination, and options.php answers as the rest of the admin', function (bool $login, bool $admin, bool $limits) {
     $this->store->save(['hide_wp_login' => $login, 'hide_admin' => $admin, 'limit_attempts' => $limits, 'custom_slug' => 'team-entry']);
 
     // What each answers with no switch on, as WordPress answers a signed-out visitor: admin-ajax.php
-    // with no action 400, admin-post.php with no action 200, options.php a redirect to sign in.
+    // with no action 400, admin-post.php with no action 200. options.php, like every admin screen, a
+    // redirect to sign in, and not found once the admin is hidden.
     $ajax = corexAskAsVisitor('/wp-admin/admin-ajax.php');
     $post = corexAskAsVisitor('/wp-admin/admin-post.php');
     $options = corexAskAsVisitor('/wp-admin/options.php');
 
     expect($ajax['code'])->toBe(400)
         ->and($post['code'])->toBe(200)
-        ->and($options['code'])->toBe(302)
-        ->and($options['location'])->toContain('redirect_to=');
+        ->and($options['code'])->toBe($admin ? 404 : 302)
+        ->and(str_contains($options['location'], 'redirect_to='))->toBe(! $admin);
 })->with(corexEverySwitchCombination());
 
 it('SC-002, FR-014, scenario 6: a site saved by the previous release answers at wp-login.php, /wp-admin/ and its own address exactly as before, and its settings are not rewritten', function (array $stored, array $before) {

@@ -206,7 +206,8 @@ Production: gone, and Settings > Reading unchanged.
 3. **Given** only "Limit failed sign-ins", **Then** the sixth failed attempt at `/wp-login.php` is refused as locked.
 4. **Given** "Hide wp-login.php" on and the address cleared, **When** saved, **Then** it is refused with the reason and
    nothing changes.
-5. `admin-ajax.php`, `admin-post.php` and `options.php` stay reachable in every combination.
+5. `admin-ajax.php` and `admin-post.php` stay reachable in every combination. `options.php` answers a signed-out
+   visitor as the rest of the admin does (amended 2026-12-25, DECISIONS #841).
 6. **Given** a site saved by the previous release with protection on and hiding on, **Then** all three switches read on
    with the same address and every address answers as before; protection on without hiding reads as limits on with its
    own address beside `wp-login.php`; protection off (whatever "hide" was stored as) reads as all three off.

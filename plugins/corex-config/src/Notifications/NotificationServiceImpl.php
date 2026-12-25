@@ -15,6 +15,7 @@ use Corex\Notifications\NotificationQuery;
 use Corex\Notifications\NotificationRepository;
 use Corex\Notifications\NotificationService;
 use DateTimeImmutable;
+use Throwable;
 
 /**
  * The WordPress-side boundary modules and UI program against. It resolves "the current actor" from
@@ -31,7 +32,22 @@ final class NotificationServiceImpl implements NotificationService
 
     public function publish(Notification $notification): Notification
     {
-        return $this->repository->upsertByDedupKey($notification);
+        try {
+            return $this->repository->upsertByDedupKey($notification);
+        } catch (Throwable $failure) {
+            // Whatever went wrong is this service's to report: the submission, job or sign-in being
+            // announced has already happened, and its own code must go on.
+            // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- nothing else says that a notification is missing.
+            error_log(sprintf(
+                'CoreX notifications: %s from %s was not stored: %s: %s',
+                $notification->type,
+                $notification->sourceModule,
+                $failure::class,
+                $failure->getMessage(),
+            ));
+
+            return $notification;
+        }
     }
 
     public function resolve(string $dedupKey, string $reason): int
@@ -115,7 +131,7 @@ final class NotificationServiceImpl implements NotificationService
     public function resolveById(int $notificationId, string $reason): bool
     {
         $notification = $this->repository->find($notificationId);
-        if ($notification === null) {
+        if ($notification === null || ! $notification->recipient->canBeSeenBy(get_current_user_id(), $this->actorCan())) {
             return false;
         }
 

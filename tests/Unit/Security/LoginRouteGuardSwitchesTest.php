@@ -30,7 +30,7 @@ function switchedGuard(bool $login, bool $admin, bool $limits, bool $recovery = 
 /** Whether a signed-out visitor's /wp-admin/ is answered as a missing page. */
 function hidesSignedOutAdmin(LoginRouteGuard $guard): bool
 {
-    return $guard->hidesAdminArea(isAdmin: true, loggedIn: false, ajax: false, script: 'index.php', path: '/wp-admin/');
+    return $guard->hidesAdminArea(isAdmin: true, loggedIn: false, ajax: false, script: 'index.php');
 }
 
 /** @return list<array{0:bool,1:bool,2:bool}> */
@@ -91,16 +91,23 @@ it('FR-013: each switch hides only its own address', function (bool $login, bool
         ->and(hidesSignedOutAdmin($guard))->toBe($admin);
 })->with(everySwitchCombination());
 
-it('FR-013, scenario 5: admin-ajax.php, admin-post.php and options.php stay reachable in every combination', function (bool $login, bool $admin, bool $limits) {
+it('FR-013, scenario 5: admin-ajax.php and admin-post.php stay reachable in every combination', function (bool $login, bool $admin, bool $limits) {
     $guard = switchedGuard($login, $admin, $limits);
 
-    foreach (['admin-ajax.php', 'admin-post.php', 'options.php'] as $script) {
+    foreach (['admin-ajax.php', 'admin-post.php'] as $script) {
         $path = '/wp-admin/' . $script;
 
         expect($guard->entryPointFor($path, isAdmin: true))->toBe('pass')
-            ->and($guard->hidesAdminArea(isAdmin: true, loggedIn: false, ajax: false, script: $script, path: $path))->toBeFalse()
-            ->and($guard->hidesAdminArea(isAdmin: true, loggedIn: false, ajax: $script === 'admin-ajax.php', script: $script, path: $path))->toBeFalse();
+            ->and($guard->hidesAdminArea(isAdmin: true, loggedIn: false, ajax: false, script: $script))->toBeFalse()
+            ->and($guard->hidesAdminArea(isAdmin: true, loggedIn: false, ajax: $script === 'admin-ajax.php', script: $script))->toBeFalse();
     }
+})->with(everySwitchCombination());
+
+it('FR-013, scenario 5: options.php is hidden from signed-out visitors with the rest of the admin, and never from anyone signed in', function (bool $login, bool $admin, bool $limits) {
+    $guard = switchedGuard($login, $admin, $limits);
+
+    expect($guard->hidesAdminArea(isAdmin: true, loggedIn: false, ajax: false, script: 'options.php'))->toBe($admin)
+        ->and($guard->hidesAdminArea(isAdmin: true, loggedIn: true, ajax: false, script: 'options.php'))->toBeFalse();
 })->with(everySwitchCombination());
 
 it('FR-013, scenario 7: the recovery constant reopens wp-login.php and the admin whatever the switches say, and keeps the own address', function (bool $login, bool $admin, bool $limits) {

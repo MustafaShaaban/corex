@@ -250,5 +250,9 @@ again for everyone, which is right for an event. If your producer publishes the 
 pass `isCondition: true`: it is then not counted again, and what each person did with it holds until you call
 `NotificationService::resolve()`. A notification whose `expiresAt` has passed stays expired when its key is published
 again, so leave the expiry out of one that recurs.
+
+`publish()` never throws. A notification that could not be stored is written to the PHP error log and comes back with no
+id, so your event's own work goes on.
+
 Put a mail-failure notification in the `email` category so the channel policy can keep it off email: never email an
 email failure.

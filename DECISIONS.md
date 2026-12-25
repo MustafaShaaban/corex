@@ -25598,3 +25598,25 @@ the tabs. An animation on each part: some of its rules stayed after the wait, an
 
 *Not chosen.* Inline styles: putting back exactly what a site had is easy to get wrong. Colouring the other words of the gradient too: more of the page
 would change than the figure that counts.
+
+## #841 -- Four small faults a client site found: two at the sign-in address, two in notifications
+
+**Date:** 2026-12-25. **Specs:** 124 (FR-013, scenario 5 amended) and 072. The owner asked for what the client sites need to be worked beside
+the Blackstone gaps.
+
+- **Only a `wp-login.php` on this site's host is turned into its own login address.** The rule read the whole address, so a redirect to another service that
+  carried the way back in its arguments was sent to the site's login. It reads the path and the host now. The host is compared with the site's,
+  its pages', the network's and the stored one, since a plugin may filter some of them. Another WordPress in a folder of the same host is still taken for
+  this one, as before.
+- **`options.php` is an admin screen like the others.** Scenario 5 kept it reachable for visitors who are not signed in because core's settings forms
+  submit to it. Everyone who submits one is signed in, so a visitor has no use for it. `admin-ajax.php` and `admin-post.php` do answer visitors, and stay.
+- **`NotificationService::publish()` keeps the promise its class made:** it never throws. CoreX's event dispatcher already kept a failure from the event itself, but
+  the rest of the same listener did not run, and code that publishes without the dispatcher got the exception. CoreX's line in the error
+  log holds the kind, the source and the cause, not the words. WordPress still logs a query the database refused, as it does for every table.
+- **It catches everything, on purpose.** The database is not the only thing that can fail there, and no caller can do anything about it.
+- **No id means not stored.** The readiness warnings are raised once and remembered, so one that was not stored is not remembered, and the next
+  evaluation raises it. A repeat that could not be written fails like a first one; it was silent.
+- **Resolving asks the same question as every other action on one notification:** may this person see it. The ability to manage notifications does not
+  show somebody else's, so it does not close them either.
+
+*Not chosen.* A `try` in each producer: every new one could forget it.
