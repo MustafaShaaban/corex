@@ -98,6 +98,22 @@ it('merges a repeat by dedup key into one record with an incremented count', fun
 });
 
 // A form has one row for good, so a button kept from the first event would name a screen by its old name.
+it('says so when a repeat could not be written, as it does for a first one', function () {
+    global $wpdb;
+    $repeat = makeNotification(NotificationRecipient::forUser($this->actor), 'refused');
+    $this->repo->upsertByDedupKey($repeat);
+    $refuse = static fn (string $query): string => str_starts_with($query, 'UPDATE') ? 'UPDATE a_table_that_is_not_there SET a = 1' : $query;
+    $quiet  = $wpdb->suppress_errors(true);
+    add_filter('query', $refuse);
+
+    try {
+        expect(fn () => $this->repo->upsertByDedupKey($repeat))->toThrow(RuntimeException::class);
+    } finally {
+        remove_filter('query', $refuse);
+        $wpdb->suppress_errors($quiet);
+    }
+});
+
 it('gives an event that happens again the button it has now', function () {
     $mine = NotificationRecipient::forUser($this->actor);
     foreach (['Open the Submission Inbox', 'Open the Inbox'] as $label) {

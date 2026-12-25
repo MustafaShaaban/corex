@@ -24,6 +24,9 @@ interface NotificationService
     /**
      * Publish a notification, or record another occurrence of the one its dedup key names. A condition
      * that is still open is only reworded ({@see Notification::create()}).
+     *
+     * Never throws. One that could not be stored is reported in the PHP error log and comes back as
+     * it was given, with no id.
      */
     public function publish(Notification $notification): Notification;
 
@@ -62,6 +65,9 @@ interface NotificationService
     /** Mark every notification the current actor can see as read; returns the number affected. */
     public function markAllReadForCurrentActor(): int;
 
-    /** Resolve the condition a notification belongs to (manage tier). False if the id is unknown. */
+    /**
+     * Resolve the condition a notification belongs to (manage tier). False if the id is unknown, or
+     * the notification is not the current actor's to see.
+     */
     public function resolveById(int $notificationId, string $reason): bool;
 }

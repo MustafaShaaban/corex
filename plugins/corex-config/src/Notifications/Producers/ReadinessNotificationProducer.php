@@ -86,10 +86,13 @@ final class ReadinessNotificationProducer implements NotificationProducer
             $notYet = $beforeLive && HardeningChecks::isLiveOnly($check['key']);
 
             if ($check['state'] === ReadinessSnapshot::BLOCKING && ! $notYet) {
-                $wasRaised
-                    ? $this->notifications->reword($this->blocker($check, $dedupKey))
-                    : $this->notifications->publish($this->blocker($check, $dedupKey));
-                $raised[] = $check['key'];
+                $blocker = $this->blocker($check, $dedupKey);
+                if ($wasRaised) {
+                    $this->notifications->reword($blocker);
+                } elseif ($this->notifications->publish($blocker)->id !== null) {
+                    // One that could not be stored is not remembered, so the next evaluation raises it.
+                    $raised[] = $check['key'];
+                }
 
                 continue;
             }

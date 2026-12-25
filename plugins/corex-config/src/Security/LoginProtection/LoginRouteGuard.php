@@ -25,7 +25,7 @@ defined('ABSPATH') || exit;
  *
  * Two switches act here, each on its own (spec 124, FR-013): hiding wp-login.php and hiding the admin
  * from signed-out visitors. The own address is served, and login URLs point at it, whenever any of the
- * three switches is on. admin-ajax.php, admin-post.php and options.php are never hidden.
+ * three switches is on. admin-ajax.php and admin-post.php are never hidden.
  */
 final class LoginRouteGuard
 {
@@ -170,16 +170,15 @@ final class LoginRouteGuard
      * Asked on wp_loaded because it needs a login state, which does not exist at capture time —
      * pluggable.php loads after plugins_loaded.
      */
-    public function hidesAdminArea(bool $isAdmin, bool $loggedIn, bool $ajax, string $script, string $path): bool
+    public function hidesAdminArea(bool $isAdmin, bool $loggedIn, bool $ajax, string $script): bool
     {
         if (! $this->hidesAdmin() || ! $isAdmin || $loggedIn || $ajax) {
             return false;
         }
 
-        // admin-post.php accepts unauthenticated posts by design (nopriv actions), and options.php
-        // is how core's own settings forms submit.
-        return ! in_array($script, ['admin-ajax.php', 'admin-post.php'], true)
-            && rtrim($path, '/') !== '/wp-admin/options.php';
+        // Both answer visitors who are not signed in, by design (nopriv actions). options.php takes
+        // core's settings forms from people who are, so it is hidden with the other screens.
+        return ! in_array($script, ['admin-ajax.php', 'admin-post.php'], true);
     }
 
     /**
@@ -421,11 +420,34 @@ final class LoginRouteGuard
     /** Point a URL that references the default login at the custom slug instead. */
     public function filterLoginUrl(mixed $url): mixed
     {
-        if ($this->sealed || ! is_string($url) || ! str_contains($url, 'wp-login.php')) {
+        if ($this->sealed || ! is_string($url) || ! $this->isThisSitesLogin($url)) {
             return $url;
         }
 
         return $this->rewrite($url);
+    }
+
+    /**
+     * Whether an address is a wp-login.php on this site's host, and not one that only mentions it.
+     *
+     * A redirect to another service often carries the way back in its arguments
+     * (`?redirect_uri=…/wp-login.php`), and another site has a wp-login.php of its own. Both have to
+     * arrive as they were written.
+     */
+    private function isThisSitesLogin(string $url): bool
+    {
+        $path = (string) parse_url($url, PHP_URL_PATH);
+        if (! in_array('wp-login.php', explode('/', $path), true)) {
+            return false;
+        }
+
+        $host = parse_url($url, PHP_URL_HOST);
+        $own = array_map(
+            static fn (string $address): string => strtolower((string) parse_url($address, PHP_URL_HOST)),
+            [site_url(), home_url(), network_site_url(), (string) get_option('siteurl')],
+        );
+
+        return ! is_string($host) || in_array(strtolower($host), $own, true);
     }
 
     /**
@@ -538,7 +560,6 @@ final class LoginRouteGuard
             is_user_logged_in(),
             function_exists('wp_doing_ajax') && wp_doing_ajax(),
             $this->script($this->requestPath),
-            $this->requestPath,
         );
     }
 

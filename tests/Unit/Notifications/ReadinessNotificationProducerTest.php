@@ -107,6 +107,18 @@ it('titles a blocker as a condition that is not met', function () {
         ->toBe('Readiness check not met: No default "admin" account');
 });
 
+it('raises a blocker again at the next evaluation when the first one could not be stored', function () {
+    $service = new RecordingNotificationService();
+    $service->notStored = 1;
+    $blocking = readinessSnapshot(['https' => 'blocking']);
+
+    reconcileReadiness($service, $blocking);
+    reconcileReadiness($service, $blocking);
+    reconcileReadiness($service, $blocking);
+
+    expect($service->published)->toHaveCount(2);
+});
+
 it('resolves a check that now passes and never publishes for it', function () {
     $service = reconcileReadiness(new RecordingNotificationService(), readinessSnapshot(['https' => 'pass']));
 
