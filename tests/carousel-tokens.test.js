@@ -166,9 +166,9 @@ describe( 'FR-085: what a client theme can change', () => {
 		/#[\da-f]{3,8}\b(?!\{)|\b(?:rgba?|hsla?|cubic-bezier|steps)\(|(?:[1-9]|\d\.)\d*(?:px|r?em|m?s|ch)\b|\bease\b|\blinear\b(?!-gradient)/i;
 
 	test( 'the sheets hold no length, colour, time or easing outside a fallback', () => {
-		// The widths in a condition apart, since none can read a token.
-		const narrow = '@container corex-carousel (inline-size >= 16rem)';
-		expect( SHEET ).toContain( narrow );
+		// The width the arrows need beside the row apart: a condition, whichever way it is asked.
+		const narrow = /\((?:100% - 16rem|16rem - 100%)\) \* 99999/g;
+		expect( SHEET.match( narrow ) ).toHaveLength( 2 );
 		expect( withoutVars( SHEET.replace( narrow, '' ) ) ).not.toMatch(
 			LITERAL
 		);

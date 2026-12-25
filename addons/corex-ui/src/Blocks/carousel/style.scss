@@ -215,7 +215,8 @@ $ring: calc(var(--wp--custom--focus--width, 2px) + var(--wp--custom--focus--offs
 // must be more than half of one.
 .corex-carousel__viewport {
 	--corex-carousel-beside: calc((100vw - 100%) / 2 - 5 * var(--corex-carousel-ring));
-	--corex-carousel-ends: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, var(--corex-carousel-beside))); // corex-token-allow: none, in a unit a sum can take
+	--corex-carousel-margin: 0px; // corex-token-allow: as below
+	--corex-carousel-ends: min(var(--corex-carousel-ring), var(--corex-carousel-gap), max(0px, var(--corex-carousel-beside) + var(--corex-carousel-margin))); // corex-token-allow: none, in a unit a sum can take
 
 	display: block;
 	margin-block: calc(-1 * #{$ring});
@@ -493,13 +494,16 @@ $ring: calc(var(--wp--custom--focus--width, 2px) + var(--wp--custom--focus--offs
 
 // The kit's secondary button (`shared/_play-pause.scss`), by the carousel's own
 // tokens. As wide as the wider of Pause and Play, so a press moves nothing: the
-// word it does not show is under the other, unseen, unread and of no height.
+// word it does not show is under the other, unseen, unread and of no height, and
+// the spare width is at the end. A word too wide for the line takes two.
 .wp-element-button.corex-carousel__pause {
 	display: inline-grid;
 	grid-template-columns: auto auto;
 	align-content: center;
 	row-gap: 0;
 	min-block-size: var(--corex-carousel-pause-size);
+	white-space: normal;
+	text-align: start;
 	margin-block: var(--corex-carousel-pause-inset-block) 0;
 	margin-inline-end: var(--corex-carousel-pause-inset-inline);
 	border-radius: var(--corex-carousel-pause-radius);
@@ -548,98 +552,119 @@ $ring: calc(var(--wp--custom--focus--width, 2px) + var(--wp--custom--focus--offs
 	}
 }
 
-// The arrows at the sides (FR-023a), each in a column of its own, in the middle
-// of the row's height; the dots in the middle under the row, and Pause at the end
-// of their line. The inset is a margin, so a theme
-// may make it negative and lay the arrows over the slides, and each arrow stands
-// at the row's side of its column, so both are as far from their edge.
-// In a carousel under 16rem wide they would leave the slides next to nothing. There
-// they lie under the row, as without this choice. It is asked of the carousel in
-// `rem`, so large text and a narrow column answer it as a small screen does.
+// The arrows at the sides (FR-023a), each beside the row and in the middle of its
+// height; the dots in the middle under it, and Pause at the end of their line. The
+// inset is a margin, so a theme may make it negative and lay the arrows over the
+// slides.
+// In a carousel under 16rem wide they would leave the slides next to nothing.
+// There they lie under the row, as without this choice. A container query cannot
+// ask for that width: what it asks has no width of its own, and is gone in a float
+// or a Row that would fit it. So every part is on one line that wraps, and each
+// length that changes is held between two: one is far over nothing or nothing, by
+// the carousel's width, and the other is the opposite. It is in `rem`, so large
+// text and a narrow column answer it as a small screen does.
+
+// A length while the arrows are beside the row, and nothing while they are not.
+@function beside($length) {
+
+	@return "clamp(-1 * var(--corex-carousel-is-beside), #{$length}, var(--corex-carousel-is-beside))";
+}
+
+// The other way round, for a length that is not negative.
+@function under($length) {
+
+	@return "min(#{$length}, var(--corex-carousel-is-under))";
+}
+
 .corex-carousel--sides {
-	container: corex-carousel / inline-size;
-	display: grid;
-	grid-template-columns: auto minmax(0, 1fr) auto;
-	column-gap: 0;
+	--corex-carousel-is-beside: max(0px, (100% - 16rem) * 99999); // corex-token-allow: a condition, which reads no property
+	--corex-carousel-is-under: max(0px, (16rem - 100%) * 99999); // corex-token-allow: as above
+	--corex-carousel-aside: calc(var(--corex-carousel-arrow-size) + var(--corex-carousel-arrow-inset));
 
-	> * {
-		grid-column: 1 / -1;
+	flex-flow: row-reverse wrap;
+	align-items: center;
+	gap: var(--corex-carousel-controls-offset) 0;
+
+	&.is-still {
+		--corex-carousel-aside: 0px; // corex-token-allow: none, in a unit a sum can take
+	}
+
+	// The row: a line of its own, or what the arrows leave. Its least width there
+	// only makes the dots take the next line, whatever the inset.
+	> :not(.corex-carousel__controls) {
+		box-sizing: border-box;
+		flex: 1 1 max(#{under(100%)}, #{beside("2 * var(--corex-carousel-arrow-size) + max(0px, -2 * var(--corex-carousel-arrow-inset))")}); // corex-token-allow: none, in a unit a sum can take
+		min-inline-size: 0;
+		margin-inline-end: #{beside("var(--corex-carousel-aside)")};
+	}
+
+	> .corex-carousel__viewport {
+		--corex-carousel-margin: #{beside("var(--corex-carousel-aside)")};
+
+		margin-inline-end: calc(var(--corex-carousel-margin) - var(--corex-carousel-ends));
 	}
 }
 
-// What asks its own width gives none to a Row or a Stack that would fit it.
-.is-layout-flex > .corex-carousel--sides {
-	box-sizing: border-box;
-	inline-size: 100%;
-}
+:where(.corex-carousel--sides) > .corex-carousel__controls {
 
-:where(.corex-carousel--sides) > .corex-carousel__controls > .corex-carousel__line {
-	display: contents;
-
-	> .corex-carousel__dots {
-		justify-content: flex-start;
-		margin-inline-end: auto;
-	}
-}
-
-@container corex-carousel (inline-size >= 16rem) { // corex-token-allow: a condition reads no property
-
-	.corex-carousel--sides > * {
-		grid-column: 2;
+	&,
+	> .corex-carousel__buttons {
+		display: contents;
 	}
 
-	:where(.corex-carousel--sides) > .corex-carousel__controls {
+	// As wide as the row when the arrows are beside it.
+	> .corex-carousel__line {
+		display: flex;
+		flex: 1 1 auto;
+		flex-wrap: wrap;
+		order: 3;
+		align-items: center;
+		row-gap: var(--corex-carousel-controls-gap);
+		min-inline-size: #{beside("100% - 2 * var(--corex-carousel-aside)")};
+		margin-inline: #{beside("var(--corex-carousel-aside)")} calc(#{beside("var(--corex-carousel-aside)")} + #{under("var(--corex-carousel-controls-gap)")});
 
-		&,
+		// As much room before the dots as after them, where the line has that much.
+		&::before,
+		&:not(:has(> .corex-carousel__buttons))::after {
+			content: "";
+			flex: 1 1 0;
+		}
+
+		&::before {
+			max-inline-size: #{beside(100%)};
+		}
+
+		&:has(> .corex-carousel__buttons)::before {
+			margin-inline-end: #{beside("var(--corex-carousel-controls-gap)")};
+		}
+
 		> .corex-carousel__buttons {
-			display: contents;
-		}
+			flex: 1 1 0;
+			justify-content: flex-end;
+			max-inline-size: calc(100% - var(--corex-carousel-controls-gap));
+			margin-inline-start: var(--corex-carousel-controls-gap);
 
-		> .corex-carousel__line {
-			display: flex;
-			flex-wrap: wrap;
-			grid-column: 2;
-			align-items: center;
-			justify-content: center;
-			row-gap: var(--corex-carousel-controls-gap);
-
-			// As much room before the dots as Pause takes after them, where the line has
-			// that much.
-			&:has(> .corex-carousel__buttons)::before {
-				content: "";
-				flex: 1 1 0;
-			}
-
-			> .corex-carousel__dots {
-				flex: 1 1 auto;
-				justify-content: center;
-				margin-inline-end: 0;
-			}
-
-			> .corex-carousel__buttons {
-				flex: 1 1 0;
-				justify-content: flex-end;
-
-				> .corex-carousel__pause {
-					margin-inline-start: var(--corex-carousel-controls-gap);
-				}
+			// Its words take two lines only where the whole line is too short for one.
+			> .corex-carousel__pause {
+				inline-size: max-content;
+				max-inline-size: 100%;
 			}
 		}
+	}
 
-		> .corex-carousel__buttons > .corex-carousel__arrow {
-			z-index: 1;
-			grid-row: 1;
-			grid-column: 1;
-			align-self: center;
-			justify-self: end;
-			margin-inline-end: var(--corex-carousel-arrow-inset);
-		}
+	// Each comes after the row, at its start. Next takes no width there, and is
+	// moved to the row's end.
+	> .corex-carousel__buttons > .corex-carousel__arrow {
+		position: relative;
+		z-index: 1;
+		order: 2;
+		margin-inline-end: calc(#{beside("var(--corex-carousel-arrow-inset)")} + #{under("var(--corex-carousel-controls-gap)")});
+	}
 
-		> .corex-carousel__buttons > .corex-carousel__arrow--next {
-			grid-column: 3;
-			justify-self: start;
-			margin-inline: var(--corex-carousel-arrow-inset) 0;
-		}
+	> .corex-carousel__buttons > .corex-carousel__arrow--next {
+		order: 1;
+		inset-inline-start: #{beside("100% - var(--corex-carousel-aside)")};
+		margin-inline: #{beside("-1 * var(--corex-carousel-arrow-size)")} 0;
 	}
 }
 
@@ -654,6 +679,10 @@ $ring: calc(var(--wp--custom--focus--width, 2px) + var(--wp--custom--focus--offs
 
 	.corex-carousel__buttons > .corex-carousel__arrow {
 		display: none;
+	}
+
+	.corex-carousel--sides {
+		--corex-carousel-aside: 0px; // corex-token-allow: none, in a unit a sum can take
 	}
 
 	.corex-carousel__buttons > .corex-carousel__pause {
@@ -672,6 +701,10 @@ $ring: calc(var(--wp--custom--focus--width, 2px) + var(--wp--custom--focus--offs
 
 	.corex-carousel > .corex-carousel__controls {
 		display: none;
+	}
+
+	.corex-carousel--sides {
+		--corex-carousel-aside: 0px; // corex-token-allow: none, in a unit a sum can take
 	}
 }
 

@@ -2342,6 +2342,19 @@ for ( const arabic of [ false, true ] ) {
 				];
 				const label = await pause.getAttribute( 'aria-label' );
 				await pause.scrollIntoViewIfNeeded();
+				/** From the mark to the word, 8px at the usual size. */
+				const gap = () =>
+					pause.evaluate( ( button ) => {
+						const mark = button
+							.querySelector( 'svg' )
+							.getBoundingClientRect();
+						const word = document.createRange();
+						word.selectNodeContents( button.lastChild );
+						const { left, right } = word.getBoundingClientRect();
+
+						return Math.max( left - mark.right, mark.left - right );
+					} );
+				const gapBefore = await gap();
 				const before = await boxes();
 				await pause.tap();
 				await expect( pause ).not.toHaveAttribute(
@@ -2349,6 +2362,7 @@ for ( const arabic of [ false, true ] ) {
 					label
 				);
 				expect( await boxes(), size ).toEqual( before );
+				expect( await gap(), size ).toBeCloseTo( gapBefore, 0 );
 				await pause.tap();
 				await expect( pause ).toHaveAttribute( 'aria-label', label );
 				expect( await boxes(), size ).toEqual( before );
@@ -2358,13 +2372,19 @@ for ( const arabic of [ false, true ] ) {
 	}
 }
 
-for ( const size of [ '150%', '200%' ] ) {
-	test( `spec 149 FR-023, FR-024: every control stays in the window at 320px with text at ${ size }`, async ( {
-		browser,
-	} ) => {
+for ( const [ size, arabic ] of [
+	[ '150%', false ],
+	[ '200%', false ],
+	[ '200%', true ],
+] ) {
+	test( `spec 149 FR-023, FR-024: every control stays in the window at 320px with text at ${ size }, ${
+		arabic ? 'in Arabic' : 'in English'
+	}`, async ( { browser, baseURL } ) => {
 		const { context, page } = await visit( browser, {
 			url: made.placed.link,
 			viewport: { width: 320, height: 800 },
+			arabic,
+			baseURL,
 		} );
 		await enlargeText( page, size );
 		for ( const name of [ 'moving', 'moving-sides' ] ) {
@@ -2413,6 +2433,91 @@ for ( const width of [ 375, 320 ] ) {
 			expect( isUnder, name ).toEqual( [ true, true ] );
 			expect( Math.abs( row - usual ), name ).toBeLessThanOrEqual( 1 );
 		}
+		await context.close();
+	} );
+}
+
+/**
+ * What a carousel can stand in that takes its width from what it holds, from the outside in, as WordPress and a site's own
+ * sheet style each.
+ */
+const ROW = 'display: flex; flex-wrap: wrap; align-items: center; gap: 1rem';
+const STACK =
+	'display: flex; flex-direction: column; align-items: flex-start; gap: 1rem';
+const SHRINKING = {
+	'a Row': [ ROW ],
+	'a Row that does not wrap': [ `${ ROW }; flex-wrap: nowrap` ],
+	'a Stack': [ STACK ],
+	'a Group in a Row': [ ROW, '' ],
+	'a Stack in a Row': [ ROW, STACK ],
+	'a Group in a Stack': [ STACK, '' ],
+	'a Cover with a place for its content': [
+		'display: flex; align-items: center; padding: 1em; box-sizing: border-box',
+		'inline-size: auto; margin: 0',
+	],
+	'a float': [ 'display: flow-root', 'float: inline-start' ],
+	'an inline block': [ 'display: inline-block' ],
+	"a grid's auto track": [
+		'display: grid; grid-template-columns: auto; justify-content: start',
+	],
+	'a box that fits its content': [ 'inline-size: fit-content' ],
+	'a table cell': [ 'display: table', 'display: table-cell' ],
+};
+
+for ( const [ width, size ] of [
+	[ 1280, '100%' ],
+	[ 320, '100%' ],
+	[ 320, '200%' ],
+] ) {
+	test( `spec 149 FR-023a: with its arrows at the sides a carousel is as wide as with them under the row, in whatever fits its content, at ${ width }px with text at ${ size }`, async ( {
+		browser,
+	} ) => {
+		const { context, page } = await visit( browser, {
+			url: made.placed.link,
+			viewport: { width, height: 900 },
+		} );
+		await enlargeText( page, size );
+		// The carousel's width and its row's in such a parent, and how far the page then scrolls sideways.
+		const drawnIn = async ( name, styles ) => {
+			await placed( page, name ).evaluate( ( carousel, wrappers ) => {
+				const outer = wrappers.reduceRight( ( inside, style ) => {
+					const box = carousel.ownerDocument.createElement( 'div' );
+					box.style.cssText = style;
+					box.append( inside );
+
+					return box;
+				}, carousel.cloneNode( true ) );
+				outer.dataset.shrinking = '';
+				carousel.before( outer );
+			}, styles );
+			const outer = page.locator( '[data-shrinking]' );
+			const inside = outer.locator( `.cx149-${ name }` );
+			const drawn = {
+				carousel: ( await boxOf( inside ) )[ 2 ],
+				row: ( await boxOf( partsOf( inside ).viewport ) )[ 2 ],
+				overflow: await pageOverflow( page ),
+			};
+			await outer.evaluate( ( box ) => box.remove() );
+
+			return drawn;
+		};
+		const wrong = {};
+		for ( const [ parent, styles ] of Object.entries( SHRINKING ) ) {
+			const usual = await drawnIn( 'stops', styles );
+			for ( const name of [ 'sides', 'moving-sides' ] ) {
+				const drawn = await drawnIn( name, styles );
+				// WebKit counts the row's ring room twice in a parent wider than
+				// the window: 8px that nobody sees, so the window is the measure.
+				if (
+					drawn.carousel < Math.min( usual.carousel, width ) - 1 ||
+					drawn.row < 128 ||
+					drawn.overflow > usual.overflow
+				) {
+					wrong[ `${ name } in ${ parent }` ] = { drawn, usual };
+				}
+			}
+		}
+		expect( wrong ).toEqual( {} );
 		await context.close();
 	} );
 }
