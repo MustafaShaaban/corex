@@ -95,8 +95,13 @@ const KEEPS = {
 		rules: [
 			'.corex-carousel__arrow',
 			'.corex-carousel__arrow:hover',
-			'.corex-carousel__dot',
-			'.corex-carousel__dot[aria-current=true]',
+			'.corex-carousel__arrow:active',
+			'.corex-carousel__arrow[aria-disabled=true]',
+			'.corex-carousel__dot::before',
+			'.corex-carousel__dot:hover::before',
+			'.corex-carousel__dot[aria-current=true]::before',
+			'.wp-element-button.corex-carousel__pause',
+			'.wp-element-button.corex-carousel__pause:active',
 		],
 	},
 	'corex/newsletter-signup': {

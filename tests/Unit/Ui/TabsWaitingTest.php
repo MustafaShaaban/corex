@@ -15,6 +15,8 @@ declare(strict_types=1);
 
 use Brain\Monkey\Functions;
 use Corex\Theme\NavigationBreakpoint;
+use Corex\Theme\ThemeWidth;
+use Corex\Theme\ThemeWidthSheet;
 use Corex\Ui\Blocks\TabsWaiting;
 
 beforeEach(function () {
@@ -52,7 +54,7 @@ beforeEach(function () {
         $this->enqueued[] = $handle;
     });
 
-    $this->waiting = new TabsWaiting(new NavigationBreakpoint(), $this->folder, 'https://example.test/tabs');
+    $this->waiting = new TabsWaiting(new NavigationBreakpoint(new ThemeWidth()), new ThemeWidthSheet(), $this->folder, 'https://example.test/tabs');
     $this->draw = fn (array $inner = [['blockName' => 'corex/tab']], string $html = '<div class="corex-tabs">x</div>'): string
         => $this->waiting->enqueue(
             $html,

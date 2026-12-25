@@ -1,0 +1,7 @@
+/*
+Theme Name:  CoreX E2E carousel child (test fixture)
+Template:    corex
+Description: Test fixture. A child of the CoreX theme that sets every token of the carousel in its theme.json, each unlike CoreX's own, and nothing else (spec 149, FR-085). Used by tests/e2e/carousel.spec.js and tests/carousel-tokens.test.js.
+Version:     1.0.0
+Text Domain: corex-e2e-carousel-child
+*/

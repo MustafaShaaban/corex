@@ -13,9 +13,10 @@
 declare(strict_types=1);
 
 use Corex\Theme\NavigationBreakpoint;
+use Corex\Theme\ThemeWidth;
 
 it('takes a whole or a decimal number of px as it is (FR-004)', function (string $token, string $width) {
-    expect((new NavigationBreakpoint())->width($token))->toBe($width);
+    expect((new NavigationBreakpoint(new ThemeWidth()))->width($token))->toBe($width);
 })->with([
     'the default' => ['782px', '782px'],
     'a child\'s whole number' => ['1024px', '1024px'],
@@ -27,7 +28,7 @@ it('takes a whole or a decimal number of px as it is (FR-004)', function (string
 ]);
 
 it('reads a width below WordPress\'s 600px as 600px (FR-004)', function (string $token) {
-    expect((new NavigationBreakpoint())->width($token))->toBe('600px');
+    expect((new NavigationBreakpoint(new ThemeWidth()))->width($token))->toBe('600px');
 })->with([
     'just below' => ['599px'],
     'a small decimal' => ['320.5px'],
@@ -35,7 +36,7 @@ it('reads a width below WordPress\'s 600px as 600px (FR-004)', function (string 
 ]);
 
 it('falls back to the default for anything that is not a number of px (FR-004)', function (mixed $token) {
-    expect((new NavigationBreakpoint())->width($token))->toBe('782px');
+    expect((new NavigationBreakpoint(new ThemeWidth()))->width($token))->toBe('782px');
 })->with([
     'another unit' => ['64em'],
     'rem' => ['48rem'],
@@ -53,16 +54,8 @@ it('falls back to the default for anything that is not a number of px (FR-004)',
     'a number too large to be finite' => [str_repeat('9', 400) . 'px'],
 ]);
 
-it('says whether a width is the default the stylesheet is written with', function () {
-    $breakpoint = new NavigationBreakpoint();
-
-    expect($breakpoint->isDefault('782px'))->toBeTrue()
-        ->and($breakpoint->isDefault($breakpoint->width('782.0px')))->toBeTrue()
-        ->and($breakpoint->isDefault('1024px'))->toBeFalse();
-});
-
 it('takes the first token that is a width, as tabs read their own before the menu\'s (spec 136, FR-034a)', function (array $tokens, string $width) {
-    expect((new NavigationBreakpoint())->width(...$tokens))->toBe($width);
+    expect((new NavigationBreakpoint(new ThemeWidth()))->width(...$tokens))->toBe($width);
 })->with([
     'the first' => [['640px', '1024px'], '640px'],
     'the first at the default' => [['782px', '1024px'], '782px'],

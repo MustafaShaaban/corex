@@ -25638,3 +25638,45 @@ pages in the new admin. Planned for slice 15; brought forward because a client s
 - **Settings and option pages share the image field and the saved secret's parts** (`FieldAssets`, `fields.css`, `media-field.js`). The parts were in the
   Settings page's own files, so an option page drew controls that did nothing.
 - **Known limit:** WordPress's line about its own update stands above the frame on a client's page. It is printed before CoreX knows there is a frame.
+
+## #839 -- Spec 149 slice 3: a carousel's sizes, controls, timing and fade
+
+**Date:** 2026-12-23. **Spec:** 149, slice 3 (FR-020 to FR-029a, FR-080 to FR-087), on #724, #752 and #767. Part of gap G-010.
+Decided in the session, under the owner's delegation of routine choices. The look is 149-D1, as approved.
+
+- **A carousel is new once any size or option is set,** and has the class `corex-carousel--kit`; every new look hangs on it. One saved before prints
+  the same bytes. The seconds count only while it advances.
+- **Sizes.** Turning "Fit the screen" off saves the tablet's and the phone's number it had. A phone number set by hand shows whole slides, with no part of the
+  next. "Stack the first slides" leaves the others out on a phone. The gap is a token, not a setting. A slide's width takes px, rem, em, vw or
+  a spacing size, else 20rem. A window of 768px is a phone, under the tag's 782px.
+- **An opening slide near the end** is the current one, with the last dot marked. The script puts right what Chromium gets wrong in a page read from right to
+  left, so with scripts off there the row opens at its first slide.
+- **Controls.** A dot is as tall as an arrow. Loop is not offered with no arrows. The dark and the brass band give the controls their own palette, since a theme's
+  token holds the page's colour. The brass band's current dot takes the ring's colour, and the quiet band's dots `ink-soft`. The arrows at the sides stand
+  by the middle of a whole loop or gallery. On a phone a centred slide shows 8px of its neighbours.
+- **The scrollbar is left out where scripts run,** by `@media (scripting)`, so nothing moves as the script comes. A carousel with no arrows, no dots and no fade at the end
+  keeps the thin one: nothing else there says there is more.
+- **The page prints the Pause button of a new carousel,** and the script puts the kit's own in its place, so nothing moves. A saved one gets it from the script, on a
+  line of its own, for which the sheet keeps the room.
+- **Pause keeps the room of its other word,** which the button carries as an attribute and the sheet draws hidden, so a press moves nothing. No script
+  measures it, and the button the tabs share is as it was.
+- **The page marks the dots past each screen's last stop,** and the sheet hides them, so the line of dots does not get shorter as the script runs. One case
+  is accepted: with one slide width only the page can tell how many slides fit, so where all of them do the controls go as the script runs.
+- **Under 16rem of its own width the arrows at the sides go under the row.** They take 7.5rem, so the slides keep 8.5rem or more. It is asked of the
+  carousel and in rem, so large text and a narrow column both answer; on a phone of 320px with text as it comes they stay at the sides.
+  The controls are one flex line that wraps, its lengths held by `clamp()`. Not a container query: that takes the slides out of the
+  carousel's own width, and in a parent that takes its width from what it holds (a Row, a Cover with its content placed, a float) nothing was left.
+- **The carousel contains its own layout,** so the room its focus ring needs does not make a page scroll sideways where it stands at the window's edge.
+- **Only a focus the browser would show holds the row** (`:focus-visible`): a tap leaves a focus nobody sees, and held it for good. A player in use (an embed, a video) holds it all the same, and so does
+  one that is heard, since a tap on its controls gives it no focus on a phone. A video without sound is a background, and holds nothing.
+- **A saved carousel's arrows and dots do not stop it for good,** as they did not: #724 lets only Pause reach it.
+- **The row moves by the theme's time and curve, a step for each frame,** in place of the browser's smooth scroll, which takes neither. The easing is read by the
+  browser itself (`KeyframeEffect`), as count-up does. It does not snap on the way, and a finger, a key or the wheel ends it at its place.
+- **The start fade moves the current slide in,** but not one as wide as the row, whose end would be cut off for good. A slide too wide to stand clear of a fade is not
+  faded while it holds the focus.
+- **A mouse press never moves the row** to clear a fade, or the click would land on nothing. Only the keyboard's focus does.
+
+*Not chosen.* Scrolling at once and animating the track back to where it was: until it ends the slides are not where the row says, so the slides in view, the
+place of a press and the snapping would each need a correction. A class from the script to hide the scrollbar: the row would change its height as
+the script runs. A `scroll-margin` on each slide for the start fade: Chromium does not use it as the page opens. An empty line kept where the controls
+went: every such carousel would show a gap that nothing explains.

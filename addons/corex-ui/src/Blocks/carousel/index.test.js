@@ -8,7 +8,8 @@
  * `slides`, no inner blocks) is migrated when it is opened in the editor.
  *
  * In place of slides it holds one Query Loop or one Gallery (spec 149, FR-010, FR-011); with nothing in it, it
- * asks which. The row of those two is WordPress's own element, marked (`./track`).
+ * asks which. The row of those two is WordPress's own element, marked (`./track`). Its sizes on each screen are set in the
+ * side panel, and what they make of its root is `./sizes` (spec 149 slice 3, FR-020 to FR-021a).
  */
 import metadata from './block.json';
 
@@ -16,6 +17,8 @@ const InnerBlocksContent = () => null;
 const innerBlocksOptions = [];
 /** The last props each control of the side panel was drawn with, by its label. */
 const mockControls = {};
+/** Whether each panel starts open, by its title. */
+const mockPanels = {};
 /** The slides the carousel holds, what they are, the selected block, and the parents of a block. */
 const mockStore = {
 	order: [],
@@ -69,6 +72,8 @@ jest.mock(
 		return {
 			store: 'core/block-editor',
 			useBlockProps: ( props ) => props || {},
+			// The theme's spacing sizes, which a slide may be as wide as.
+			useSettings: () => [ [ { name: 'Large', slug: '60' } ] ],
 			useInnerBlocksProps: ( props, options ) => {
 				innerBlocksOptions.push( options );
 
@@ -93,7 +98,11 @@ jest.mock(
 		const mockElement = require( 'react' ).createElement;
 
 		return {
-			PanelBody: ( { children } ) => children,
+			PanelBody: ( { title, initialOpen = true, children } ) => {
+				mockPanels[ title ] = initialOpen;
+
+				return children;
+			},
 			Notice: ( { children } ) =>
 				mockElement( 'div', { className: 'notice' }, children ),
 			BaseControl: ( { children } ) =>
@@ -112,6 +121,8 @@ jest.mock(
 					children
 				),
 			RangeControl: mockControl,
+			SelectControl: mockControl,
+			__experimentalUnitControl: mockControl,
 			ToggleControl: mockControl,
 			TextControl: mockControl,
 			ToolbarGroup: ( { children } ) => children,
@@ -562,32 +573,346 @@ describe( 'spec 149, FR-011: the row of a loop or a gallery in the canvas', () =
 	} );
 } );
 
+/**
+ * @param {Object} attributes The carousel's.
+ * @return {Array<string>} The labels of the controls the side panel shows.
+ */
+function controlsFor( attributes ) {
+	Object.keys( mockControls ).forEach( ( label ) => {
+		delete mockControls[ label ];
+	} );
+	draw( attributes );
+
+	return Object.keys( mockControls );
+}
+
 describe( 'FR-036: its options stay as they were', () => {
 	test( 'slides per view, autoplay and the accessible label are set in the side panel', () => {
-		draw( { perView: 2, autoplay: true, label: 'News' } );
-
-		expect( Object.keys( mockControls ) ).toEqual( [
-			'Slides per view',
-			'Autoplay (pauses on hover/focus)',
-			'Accessible label',
-		] );
+		expect(
+			controlsFor( { perView: 2, autoplay: true, label: 'News' } )
+		).toEqual(
+			expect.arrayContaining( [
+				'Slides per view',
+				'Advance by itself',
+				'Accessible label',
+			] )
+		);
 		expect( mockControls[ 'Slides per view' ] ).toMatchObject( {
 			value: 2,
 			min: 1,
 			max: 6,
 		} );
-		expect(
-			mockControls[ 'Autoplay (pauses on hover/focus)' ].checked
-		).toBe( true );
+		expect( mockControls[ 'Advance by itself' ].checked ).toBe( true );
 		expect( mockControls[ 'Accessible label' ].value ).toBe( 'News' );
 
 		mockControls[ 'Slides per view' ].onChange( 4 );
-		mockControls[ 'Autoplay (pauses on hover/focus)' ].onChange( false );
+		mockControls[ 'Advance by itself' ].onChange( false );
 		mockControls[ 'Accessible label' ].onChange( 'Partners' );
 		expect( setAttributes.mock.calls.flat() ).toEqual( [
 			{ perView: 4 },
 			{ autoplay: false },
 			{ label: 'Partners' },
+		] );
+	} );
+} );
+
+describe( 'spec 149, FR-020 to FR-021a: the sizes in the side panel', () => {
+	const lastSet = () => setAttributes.mock.calls.at( -1 )[ 0 ];
+
+	test( 'a new carousel fits the screen, and one saved before does not', () => {
+		const inserted = config.variations.find(
+			( { isDefault } ) => isDefault
+		);
+
+		expect( inserted ).toMatchObject( {
+			scope: [ 'inserter' ],
+			attributes: { fitScreen: true },
+		} );
+		expect( metadata.attributes.fitScreen.default ).toBe( false );
+	} );
+
+	test( 'what a tablet and a phone show is in a panel of its own, closed at first', () => {
+		draw( {} );
+
+		expect( mockPanels ).toEqual( {
+			Carousel: true,
+			'Position and controls': false,
+			'On a tablet and a phone': false,
+		} );
+	} );
+
+	test( 'the root is the page’s, for its own slides and for a loop', async () => {
+		draw( { perView: 4, fitScreen: true } );
+		const [ carousel ] = all( 'section' );
+
+		expect( carousel.className ).toBe(
+			// Three slides: all of them fit on a desktop and on a tablet.
+			'corex-carousel corex-carousel--per-4 corex-carousel--kit corex-carousel--peek corex-carousel--still-desktop corex-carousel--still-tablet'
+		);
+		expect(
+			carousel.style.getPropertyValue( '--corex-carousel-tablet' )
+		).toBe( '3' );
+
+		mockStore.blocks = [ { name: 'core/query' } ];
+		draw( { sizeBy: 'width', slideWidth: '384px' } );
+		await settle();
+
+		expect(
+			all( 'section' )[ 0 ].style.getPropertyValue(
+				'--corex-carousel-slide-width'
+			)
+		).toBe( '384px' );
+	} );
+
+	test( 'only the controls that change something are shown', () => {
+		const fit = 'Fit the screen';
+		const tablet = 'Slides per view on a tablet';
+		const phone = 'Slides per view on a phone';
+		const perView = 'Slides per view';
+		const width = 'Width of a slide';
+		const own = 'Your own width';
+
+		const fitted = controlsFor( { fitScreen: true } );
+		expect( fitted ).toEqual( expect.arrayContaining( [ perView, fit ] ) );
+		expect( fitted ).not.toEqual( expect.arrayContaining( [ tablet ] ) );
+		expect( fitted ).not.toEqual( expect.arrayContaining( [ width ] ) );
+
+		expect( controlsFor( {} ) ).toEqual(
+			expect.arrayContaining( [ fit, tablet, phone ] )
+		);
+		// A phone that stacks its slides has no count.
+		expect( controlsFor( { stackPhone: 2 } ) ).not.toContain( phone );
+
+		const wide = controlsFor( { sizeBy: 'width', slideWidth: '20rem' } );
+		expect( wide ).toEqual( expect.arrayContaining( [ width, own ] ) );
+		[ perView, fit, tablet, phone ].forEach( ( label ) => {
+			expect( wide ).not.toContain( label );
+		} );
+		expect(
+			controlsFor( {
+				sizeBy: 'width',
+				slideWidth: 'var:preset|spacing|60',
+			} )
+		).not.toContain( own );
+	} );
+
+	test( 'turned off, "Fit the screen" leaves each screen the number it had', () => {
+		draw( { perView: 4, fitScreen: true } );
+		const { checked, onChange } = mockControls[ 'Fit the screen' ];
+		expect( checked ).toBe( true );
+		onChange( false );
+
+		expect( lastSet() ).toEqual( {
+			fitScreen: false,
+			perViewTablet: 3,
+			perViewPhone: 1,
+		} );
+	} );
+
+	test( 'turned on, it takes the numbers of CoreX in place of those set', () => {
+		draw( { perView: 4, perViewTablet: 2, perViewPhone: 2 } );
+		mockControls[ 'Fit the screen' ].onChange( true );
+
+		expect( lastSet() ).toEqual( {
+			fitScreen: true,
+			perViewTablet: undefined,
+			perViewPhone: undefined,
+		} );
+	} );
+
+	test( 'the count of each screen starts from what it shows', () => {
+		draw( { perView: 4 } );
+		expect( mockControls[ 'Slides per view on a tablet' ].value ).toBe( 4 );
+		mockControls[ 'Slides per view on a tablet' ].onChange( 2 );
+		expect( lastSet() ).toEqual( { perViewTablet: 2 } );
+
+		draw( { perView: 4, perViewTablet: 2 } );
+		expect( mockControls[ 'Slides per view on a phone' ].value ).toBe( 1 );
+		mockControls[ 'Slides per view on a phone' ].onChange( 2 );
+		expect( lastSet() ).toEqual( { perViewPhone: 2 } );
+	} );
+
+	test( 'one slide width: a length, or a spacing size of the theme', () => {
+		draw( { sizeBy: 'width', slideWidth: '20rem' } );
+		expect(
+			mockControls[ 'Width of a slide' ].options.map(
+				( { value } ) => value
+			)
+		).toEqual( [ '', 'var:preset|spacing|60' ] );
+		expect( mockControls[ 'Width of a slide' ].value ).toBe( '' );
+
+		mockControls[ 'Your own width' ].onChange( '384px' );
+		expect( lastSet() ).toEqual( { slideWidth: '384px' } );
+		// An emptied field keeps the mode; the slide is drawn at CoreX's width.
+		mockControls[ 'Your own width' ].onChange( undefined );
+		expect( lastSet() ).toEqual( { slideWidth: '' } );
+		mockControls[ 'Width of a slide' ].onChange( 'var:preset|spacing|60' );
+		expect( lastSet() ).toEqual( { slideWidth: 'var:preset|spacing|60' } );
+		mockControls[ 'Width of a slide' ].onChange( '' );
+		expect( lastSet() ).toEqual( { slideWidth: '20rem' } );
+	} );
+
+	test( 'how many a phone stacks', () => {
+		draw( {} );
+		mockControls[ 'Stack the first slides on a phone' ].onChange( 3 );
+		expect( lastSet() ).toEqual( { stackPhone: 3 } );
+		mockControls[ 'Stack the first slides on a phone' ].onChange(
+			undefined
+		);
+		expect( lastSet() ).toEqual( { stackPhone: 0 } );
+	} );
+} );
+
+describe( 'spec 149, FR-022 to FR-025: the position and the controls in the side panel', () => {
+	const lastSet = () => setAttributes.mock.calls.at( -1 )[ 0 ];
+	const place = 'Where the current slide stands';
+	const opening = 'Opening slide';
+	const arrows = 'Show the arrows';
+	const arrowsAt = 'Where the arrows stand';
+	const dots = 'Show the dots';
+	const loop = 'Loop';
+	const fade = 'Fade the edges';
+
+	test( 'each has the default a saved carousel has', () => {
+		draw( {} );
+
+		expect( mockControls[ place ].value ).toBe( 'start' );
+		expect( mockControls[ opening ].value ).toBe( 1 );
+		expect( mockControls[ arrows ].checked ).toBe( true );
+		expect( mockControls[ arrowsAt ].value ).toBe( 'below' );
+		expect( mockControls[ dots ].checked ).toBe( true );
+		expect( mockControls[ loop ].checked ).toBe( false );
+		expect( mockControls[ fade ].value ).toBe( 'none' );
+		expect(
+			[
+				'slideAlign',
+				'openingSlide',
+				'arrows',
+				'arrowsAt',
+				'dots',
+				'loop',
+				'fade',
+				'seconds',
+			].map( ( key ) => metadata.attributes[ key ].default )
+		).toEqual( [ 'start', 1, true, 'below', true, false, 'none', 5 ] );
+	} );
+
+	test( 'each sets its own', () => {
+		draw( {} );
+		mockControls[ place ].onChange( 'center' );
+		expect( lastSet() ).toEqual( { slideAlign: 'center' } );
+		mockControls[ opening ].onChange( '3' );
+		expect( lastSet() ).toEqual( { openingSlide: 3 } );
+		// An emptied field, or a number no slide has, is the first.
+		mockControls[ opening ].onChange( '' );
+		expect( lastSet() ).toEqual( { openingSlide: 1 } );
+		mockControls[ opening ].onChange( '-4' );
+		expect( lastSet() ).toEqual( { openingSlide: 1 } );
+		mockControls[ arrows ].onChange( false );
+		expect( lastSet() ).toEqual( { arrows: false } );
+		mockControls[ arrowsAt ].onChange( 'sides' );
+		expect( lastSet() ).toEqual( { arrowsAt: 'sides' } );
+		mockControls[ dots ].onChange( false );
+		expect( lastSet() ).toEqual( { dots: false } );
+		mockControls[ loop ].onChange( true );
+		expect( lastSet() ).toEqual( { loop: true } );
+		mockControls[ fade ].onChange( 'both' );
+		expect( lastSet() ).toEqual( { fade: 'both' } );
+	} );
+
+	test( 'FR-024, FR-025: the seconds are asked once it advances, 5 to start with and never under 4', () => {
+		const seconds = 'Seconds for each slide';
+
+		expect( controlsFor( {} ) ).not.toContain( seconds );
+		expect( controlsFor( { autoplay: true } ) ).toContain( seconds );
+		expect( mockControls[ seconds ] ).toMatchObject( {
+			value: 5,
+			min: 4,
+			max: 60,
+		} );
+		[
+			[ 7, 7 ],
+			[ 1, 4 ],
+			[ 90, 60 ],
+			// An emptied field.
+			[ undefined, 5 ],
+		].forEach( ( [ typed, kept ] ) => {
+			mockControls[ seconds ].onChange( typed );
+			expect( lastSet() ).toEqual( { seconds: kept } );
+		} );
+	} );
+
+	test( 'with no arrows there is nowhere for them to stand, and nothing to go round', () => {
+		const shown = controlsFor( { arrows: false } );
+
+		expect( shown ).toEqual( expect.arrayContaining( [ arrows, dots ] ) );
+		expect( shown ).not.toContain( arrowsAt );
+		expect( shown ).not.toContain( loop );
+	} );
+} );
+
+describe( 'spec 149, FR-023, FR-025: the controls of a new carousel in the canvas are the page’s', () => {
+	const controls = () =>
+		all(
+			'.corex-carousel__dots, .corex-carousel__controls > .corex-carousel__buttons > *, .corex-carousel__controls > button'
+		).map( ( { className } ) => className.replace( /^.*(?:--|__)/, '' ) );
+	const disabled = () =>
+		all( '.corex-carousel__arrow' ).map( ( arrow ) =>
+			arrow.getAttribute( 'aria-disabled' )
+		);
+
+	test.each( [
+		[ 'both', {}, [ 'dots', 'prev', 'next' ] ],
+		[ 'no arrows', { arrows: false }, [ 'dots' ] ],
+		[ 'no dots', { dots: false }, [ 'prev', 'next' ] ],
+		[ 'none', { arrows: false, dots: false }, [] ],
+	] )( '%s', ( _name, attributes, expected ) => {
+		draw( { fitScreen: true, ...attributes } );
+		expect( controls() ).toEqual( expected );
+	} );
+
+	test( 'FR-029: one saved before keeps its own', () => {
+		draw( {} );
+		expect( controls() ).toEqual( [ 'prev', 'dots', 'next' ] );
+		expect( all( '.corex-carousel__arrow-icon' ) ).toHaveLength( 0 );
+		expect( disabled() ).toEqual( [ null, null ] );
+	} );
+
+	test( 'at the sides, the dots are a line of their own under the slides', () => {
+		draw( { fitScreen: true, arrowsAt: 'sides' } );
+		expect(
+			all( '.corex-carousel__line > .corex-carousel__dots' )
+		).toHaveLength( 1 );
+		expect( controls() ).toEqual( [ 'dots', 'prev', 'next' ] );
+	} );
+
+	test( 'FR-029a: one that advances stands still here, with no Pause button to press', () => {
+		jest.useFakeTimers();
+		draw( { fitScreen: true, autoplay: true, seconds: 4 } );
+		jest.advanceTimersByTime( 60000 );
+		jest.useRealTimers();
+
+		expect( controls() ).toEqual( [ 'dots', 'prev', 'next' ] );
+		expect( disabled() ).toEqual( [ 'true', null ] );
+		expect( mockActions.selectBlock ).not.toHaveBeenCalled();
+	} );
+
+	test( 'an arrow at an end says there is no more', () => {
+		draw( { fitScreen: true } );
+		expect( all( '.corex-carousel__arrow-icon' ) ).toHaveLength( 2 );
+		expect( disabled() ).toEqual( [ 'true', null ] );
+		press( '.corex-carousel__dot:nth-child(3)' );
+		expect( disabled() ).toEqual( [ null, 'true' ] );
+	} );
+
+	test( 'with Loop on the arrows go round', () => {
+		draw( { loop: true } );
+		expect( disabled() ).toEqual( [ null, null ] );
+		press( '.corex-carousel__arrow--prev' );
+		press( '.corex-carousel__arrow--next' );
+		expect( mockActions.selectBlock.mock.calls.flat() ).toEqual( [
+			's3',
+			's1',
 		] );
 	} );
 } );

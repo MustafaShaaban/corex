@@ -26,7 +26,7 @@ are composed of these units. Optional add-on; requires `corex-core` and the `cor
 | `corex/tabs` | Tabs that hold `corex/tab` blocks, each a label typed in place, an address fragment (made from the label while the tab is new, kept after, editable; the `id` of its panel, with a number added when another tab on the page already printed it) and a panel that holds any blocks. Every panel is printed under its label, so with scripts off all show in order; one view script makes them a WAI-ARIA tab list at and above the theme's `tabs.breakpoint` token (without one, its `nav.breakpoint`) and an accordion, one section open, below it, or tabs there too ("On a phone", `phone` `tabs`; see [Tabs on a phone](#tabs-on-a-phone)). A tab can be "Open when the page loads" (`openByDefault` on `corex/tab`, off by default): it opens in place of the first, unless the address names another; turning it on for one tab turns it off for the block's others, and where saved content has several, the first printed opens (spec 136 slice 11a, DECISIONS #832). "Advance by itself" (`advance`, off by default; `seconds`, 5, kept from 4 to 60) moves to the next tab after that many seconds, with the kit's Pause and Play button (`src/Blocks/shared/play-pause.js`, for any block that moves) in the row; never under reduced motion, below the breakpoint or with scripts off (spec 136 slice 6b, design D-1). Tabs saved with `tabs[]` (the spec-029 list) print exactly their old CSS-only radio markup and load no script until an editor presses "Convert" (spec 136 slice 6a, DECISIONS #748) |
 | `corex/modal` | A button (`triggerLabel`) and a native `<dialog>` (focus trap, Escape, backdrop) that holds any blocks under its `title`, all typed in place. Closing it pauses its video and audio and resets an embedded player; a captcha, a map or a payment frame is left alone (`src/Blocks/shared/players.js`). With scripts off the panel is in the page. Its parts are shared with every dialog block: `DialogMarkup`, and `dialog.js`, `dialog-edit.js`, `dialog-content.js` and `_dialog-panel.scss` in `src/Blocks/shared`. A modal saved with its `content` attribute prints it until it is opened in the editor, which migrates it, less what `wp_kses_post` always left out (`old-text.js`, for the accordion and the carousel too) (spec 054; spec 136 slice 8a, design D-2) |
 | `corex/drawer` | A button and a panel on one side of the window, as tall as it, that holds any blocks: the modal's parts, attributes and behaviour, with a `side`, `end` (the default: the right, and the left in Arabic) or `start`, chosen in the side panel. A drawer saved with its `content` attribute is drawn and migrated as a modal is (spec 068; spec 136 slice 8b, design D-2) |
-| `corex/carousel` | The one slider primitive: a scroll-snap row that holds `corex/slide` blocks, each holding any blocks (a slide whose blocks draw nothing is not printed), or in their place one Query Loop, each record a slide, or one Gallery, each image a slide (`CarouselSources`, spec 149 slice 2). Images past the slide after those in view load lazily and keep their space. Settings: `perView` (1 to 6), opt-in `autoplay`, the accessible `label`. Swipeable and keyboard-scrollable with **no JS**; enhanced with prev/next/dot buttons. Autoplay pauses on hover/focus/tab-blur and never runs under reduced motion; RTL-correct; a carousel inside a slide has its own slides and controls. A carousel saved with its `slides` attribute prints the same markup from it until it is opened in the editor, which migrates it (spec 068; spec 136 slice 7) |
+| `corex/carousel` | The one slider primitive: a scroll-snap row that holds `corex/slide` blocks, each holding any blocks (a slide whose blocks draw nothing is not printed), or in their place one Query Loop, each record a slide, or one Gallery, each image a slide (`CarouselSources`, spec 149 slice 2). Images past the slide after those in view load lazily and keep their space. Its sizes on each screen, position, controls, fade and advancing by itself, its tokens and its classes: see [Carousel](#carousel). Swipeable and keyboard-scrollable with **no JS**; RTL-correct; a carousel inside a slide has its own slides and controls. A carousel saved with its `slides` attribute prints the same markup from it until it is opened in the editor, which migrates it (spec 068; spec 136 slice 7) |
 
 Each is server-rendered, escaped, and token-styled; its CSS loads only where the block renders
 (declared in `block.json`). The component blocks (`stat`/`testimonial`/`pricing` plus the
@@ -113,6 +113,63 @@ gives the line its own look writes it for the phone only, and takes the box's ha
 
 The box cuts what reaches past it, so a tall shadow needs more room: raise the box's `padding-block` and take the same
 off its `margin-block`. Without the setting none of this is on the page.
+
+### Carousel
+
+What an editor can set (spec 149 slice 3, design 149-D1): how many slides show on a desktop, a tablet and a phone, or one
+width for each; how many a phone stacks; where the current slide stands and which one the page opens on; arrows and dots, and
+the arrows at the sides; a loop; a fade at the row's ends; and advancing by itself, every 5 seconds or as set, never under 4.
+
+- **Saved before these settings,** a carousel prints the same bytes and keeps its look, but its arrows are 44px and its dots
+  24px wide, and one that advances has a Pause button. The first setting an editor changes makes it a new one, with the class
+  `corex-carousel--kit`.
+- **Advancing** goes back to the first slide after the last. Pause, an arrow, a dot or a swipe stops it until Play. The pointer or the
+  keyboard's focus on the slides, a player in use or heard there, an open dialog and a hidden tab hold it. The focus a tap leaves
+  does not, and a video without sound does not. Under reduced motion it never moves and has no button.
+- **A fade** shows only on a side where slides are hidden, and on a phone at the end only. What takes the focus is scrolled clear of
+  it, and of an arrow a theme lays over the slides. With a fade at the start the current slide stands that much further in.
+- **Arrows at the sides** go under the row where the carousel is narrower than 16rem (large text on a phone, a narrow column), the
+  ones a theme lays over the slides too. A parent may take its width from what it holds: the carousel keeps the width it has with its
+  arrows under the row.
+- **On a phone, a parent that takes its width from what it holds** (a Group in a Row, say) can be wider than the window, wherever the
+  arrows stand, and more so with large text. Give such a parent a width.
+- **In a carousel at most 23.5rem wide used with a mouse,** the dots of arrows at the sides stand at the start of their line, not in its middle.
+- **What is `position: fixed` in a slide** is placed from the carousel, not from the window.
+- **With scripts off** the row scrolls by swipe, wheel and keyboard, and shows no control and no fade.
+
+| Token (`settings.custom.carousel`) | Default | What it sets |
+|---|---|---|
+| `gap` | spacing 40 | The space between two slides |
+| `peek` | `2.5rem` | The part of the next slide a phone shows |
+| `fadeSize` | `min(6rem, 10vw)` | How far a fade reaches in: a length, no percentage |
+| `arrowSize`, `arrowIconSize` | `2.75rem`, `1.25rem` | The arrows and their icons. Keep an arrow at 44px or more |
+| `arrowColor`, `arrowBackground` | `ink`, `surface-raised` | An arrow |
+| `arrowBackgroundHover`, `arrowBackgroundActive` | `surface-alt`, `surface-strong` | Under the pointer, and pressed |
+| `arrowBorder`, `arrowRadius` | `1px solid` in `border`, the `full` radius | Its edge |
+| `arrowInset` | spacing 30 | From an arrow at the side to the slides. A negative length lays it over them: the theme answers for its contrast there |
+| `arrowGap` | spacing 20 | Between the two arrows, and between Pause and an arrow, where `pauseInsetInline` comes on top |
+| `arrowColorDisabled`, `arrowBackgroundDisabled`, `arrowBorderColorDisabled` | `border`, `transparent`, `surface-strong` | An arrow with no more slides its way |
+| `dotSize`, `dotSizeCurrent` | `0.5rem`, `1.25rem` | A dot's mark, and the width of the current one's |
+| `dotTarget`, `dotGap` | `1.5rem`, `0` | What is pressed, 24px or more, and the space between two |
+| `dotColor`, `dotColorCurrent`, `dotRadius` | `border`, `accent`, the `full` radius | The marks |
+| `controlsGap`, `controlsOffset` | spacing 30, spacing 40 | Between the dots and the buttons, and between the slides and the controls |
+| `pauseSize`, `pauseColor`, `pauseBackground`, `pauseRadius` | `3rem`, `ink`, `surface-raised`, the `md` radius | The Pause button |
+| `pauseBackgroundActive`, `pauseBorderColorActive` | `surface-strong`, `ink` | Pause while it is pressed |
+| `pauseInsetBlock`, `pauseInsetInline` | `0`, spacing 20 | The space over it, and after it where an arrow follows |
+| `slideDuration`, `slideEasing` | `320ms`, `cubic-bezier(0.2, 0, 0, 1)` | How the row moves to a slide: a time of at most 4.5 seconds, and any CSS easing |
+| `tabletWidth`, `desktopWidth` | `782px`, `1200px` | Where a tablet and a desktop start. In `theme.json` only, in px |
+
+A class or a block style can set each, but for the last two, on one carousel, as `--corex-carousel-<name>` (`--corex-carousel-arrow-size`). On
+the dark and the brass band the controls take the band's colours in place of the tokens'; a class still wins. Two more are for a class only: `--corex-carousel-arrow-edge-hover`
+and `--corex-carousel-dot-color-hover`, an arrow's edge and a dot under the pointer, `ink` both.
+
+A theme may style these classes, which stay: `corex-carousel__row` (around a loop's or a gallery's row), `corex-carousel__viewport` (what
+scrolls), `corex-carousel__fade` (the same element, where it fades), `corex-carousel__slide`, `corex-carousel__controls`,
+`corex-carousel__line` (the dots and Pause, with the arrows at the sides), `corex-carousel__buttons`, `corex-carousel__arrow`,
+`corex-carousel__arrow--prev`, `corex-carousel__arrow--next`, `corex-carousel__dots`, `corex-carousel__dot` and `corex-carousel__pause`. A dot's
+mark is its `::before`. The script puts `is-current` and `is-in-view` on slides, and on the carousel `is-still` where every slide fits, and
+`has-more-before` and `has-more-after` where slides are hidden; the slide the page opens on has `is-opening`. Style a slide by these, never by
+`:first-child` or `:nth-child()`: a slide's place in the row may not always be its number.
 
 ### Figures that count up
 

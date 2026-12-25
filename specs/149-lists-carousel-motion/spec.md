@@ -371,7 +371,8 @@ left, keyboard only, with a screen reader.
   "Fit the screen" is a `fitScreen` attribute, false in `block.json` and set true by the editor when a new carousel
   is inserted, so saved carousels keep their count at every width.
 - **FR-021a**: The carousel MUST offer "Below the phone width, stack the first N items": those items are shown
-  stacked, with no movement (SSL-2, drawn in 149-D1).
+  stacked, with no movement (SSL-2, drawn in 149-D1), and the rest are not shown on a phone: the client's drawing has seven
+  in the carousel and three on a phone. It is off by default.
 - **FR-022**: The gap between slides MUST be a spacing token, and the current slide MUST be alignable to the start
   or the centre. The slides in view MUST carry a class and the current one `aria-current`, so a site style (such
   as a coverflow) can draw them differently.
@@ -398,26 +399,35 @@ left, keyboard only, with a screen reader.
   MUST be a margin and never a grid gap (a gap cannot be negative), both arrows MUST stand the same distance from their
   edge at any inset, and an arrow MUST be drawn above the slides. When focus moves to something under an arrow, the row
   MUST scroll it clear, as FR-026 does for a fade (WCAG 2.4.11). The theme that does this answers for the arrow's 3:1
-  contrast over its own pictures.
+  contrast over its own pictures. Where the carousel is narrower than 16rem, as with text at 200% on a phone or in a narrow
+  column, the arrows MUST stand under the row as they do by default, or the slides would have no width to be read in.
 - **FR-024**: "Advance by itself" MUST take seconds with a floor of 4, MUST show a Pause button that becomes Play,
   MUST stop on hover, on focus and when the tab is hidden, and MUST never run under reduced motion. Hover and focus
-  mean the slides: the focus on Pause or Play MUST NOT hold it (149-D1). After Pause
-  only Play starts it again: hover out and focus out do not (today `view.js:121-124` restarts it on both, a WCAG
-  2.2.2 defect).
+  mean the slides: the focus on Pause or Play MUST NOT hold it (149-D1). The focus is one the browser shows: what a tap
+  leaves, with no ring, MUST NOT hold it. A player in the slides MUST hold it while in use or heard; a video without
+  sound MUST NOT. After Pause
+  only Play starts it again: hover out and focus out do not (before slice 3 `view.js` restarted it on both, a WCAG
+  2.2.2 defect). An arrow, a dot and a swipe MUST stop it until Play too (149-D1), and an open dialog that the carousel is
+  not in, such as WordPress's larger view, MUST hold it. The page prints the button, so that nothing moves as the script runs.
+  The button MUST keep one width for both its words, in any language and at any text size, so that nothing moves as it is pressed.
 - **FR-025**: "Loop" is off by default, as today. Off: the arrows stop at the ends (the control at an end uses
   `aria-disabled`, never `disabled`, so focus is not lost, WCAG 2.4.3) and advancing by itself goes back to the first slide after the last. On: the arrows and advancing both
   wrap. A new carousel turned on to advance by itself does so every 5 seconds.
 - **FR-026**: An edge fade MUST be offered at the start, the end, both or neither, drawn with a mask whose gradient
   direction is chosen from the page direction (a rule for `[dir="rtl"]`), since CSS gradients have no logical
   direction, and MUST never cover a control. When focus moves to an item under a fade,
-  the row MUST scroll it fully into view (WCAG 2.4.11). Below the tablet width no start fade is drawn (149-D1).
+  the row MUST scroll it fully into view (WCAG 2.4.11). Below the tablet width no start fade is drawn (149-D1). A fade
+  shows only on a side where slides are hidden, and the current slide stands clear of the one at the start, unless it is as
+  wide as the row. A slide too wide to stand clear MUST NOT be faded while it holds the focus.
 - **FR-027**: With scripts off no arrow, dot or Pause MUST be shown, and the row MUST scroll by swipe and keyboard.
-  The per-screen widths of FR-020 work without scripts.
+  The per-screen widths of FR-020 work without scripts. Where scripts run the row shows no scrollbar (149-D1 draws none),
+  except in a carousel with no arrows, no dots and no fade at the end, where nothing else says there is more.
 - **FR-028**: In right-to-left pages the slide order, the arrows and the direction of advance MUST follow the page.
 - **FR-029**: A carousel saved before the change MUST keep today's layout and loop: `perView` stays the count at
   every width unless an editor sets the tablet or phone count; the arrows clamp at the ends and advancing by itself
   wraps, as today. Only two changes reach it, because they are WCAG 2.2 AA defects: the Pause button when it
-  advances by itself, with "Pause stays until Play" (2.2.2), and the 24px dot and 44px arrow targets (2.5.8). With scripts off its dead controls
+  advances by itself, with "Pause stays until Play" (2.2.2), on a line of its own under the other controls, and the 24px dot
+  and 44px arrow targets (2.5.8). Its arrows and dots do not stop it for good, as they did not. With scripts off its dead controls
   are also hidden (a dead control is a defect). FR-023's hidden arrows on touch screens and FR-025's disabled end
   control do not apply to it: its arrows stay shown and clamp without being disabled, as today. It gains the
   in-view classes and `aria-current` of FR-022, which change nothing a visitor sees. A saved carousel is one with
@@ -735,14 +745,14 @@ CoreX's. So every visible value of every block this spec adds or changes is a to
   threshold) MUST be read by the script from the computed property when it starts, never written in the script.
 - **FR-083**: The markup MUST carry stable classes for every part a style may target (`corex-carousel__row`,
   `__arrow`, `__arrow--prev`, `__arrow--next`, `__dot`, `__pause`, `__fade`, `__slide`, `is-current`, `is-in-view`,
-  `is-opening`; `corex-filters__control`, `__panel`, `__chip`, `__count`, `__clear`, `__sheet`, `__more`; the reveal
+  `__line`, `is-opening`, and on the root `is-still`, `has-more-before` and `has-more-after`; `corex-filters__control`, `__panel`, `__chip`, `__count`, `__clear`, `__sheet`, `__more`; the reveal
   and count-up data attributes), and these MUST be listed in `addons/corex-ui/README.md` and
   `plugins/corex-blocks/README.md` as a public contract.
 - **FR-084**: The tokens are at least:
 
 | Block | Tokens (`settings.custom.<block>.*`) |
 |---|---|
-| `carousel` | `gap`, `peek`, `fadeSize`; `arrowSize`, `arrowIconSize`, `arrowColor`, `arrowBackground`, `arrowBackgroundHover`, `arrowBackgroundActive`, `arrowBorder`, `arrowRadius`, `arrowInset`; `dotSize`, `dotSizeCurrent`, `dotTarget`, `dotGap`, `dotColor`, `dotColorCurrent`, `dotRadius`; `controlsGap`, `controlsOffset`; `pauseSize`, `pauseColor`, `pauseBackground`, `pauseRadius`, `pauseInsetBlock`, `pauseInsetInline`; `slideDuration`, `slideEasing`; `tabletWidth`, `desktopWidth` (theme.json only) |
+| `carousel` | `gap`, `peek`, `fadeSize`; `arrowSize`, `arrowIconSize`, `arrowColor`, `arrowBackground`, `arrowBackgroundHover`, `arrowBackgroundActive`, `arrowBorder`, `arrowRadius`, `arrowInset`, `arrowGap`, `arrowColorDisabled`, `arrowBackgroundDisabled`, `arrowBorderColorDisabled`; `dotSize`, `dotSizeCurrent`, `dotTarget`, `dotGap`, `dotColor`, `dotColorCurrent`, `dotRadius`; `controlsGap`, `controlsOffset`; `pauseSize`, `pauseColor`, `pauseBackground`, `pauseBackgroundActive`, `pauseBorderColorActive`, `pauseRadius`, `pauseInsetBlock`, `pauseInsetInline`; `slideDuration`, `slideEasing`; `tabletWidth`, `desktopWidth` (theme.json only) |
 | `ticker` | `speedSlow`, `speedMedium`, `speedFast` (pixels per second), `gap`, `fadeSize`, `pauseSize`, `pauseColor`, `pauseBackground`, `pauseRadius`, `pauseInsetBlock`, `pauseInsetInline` |
 | `reveal` | `distance`, `opacityStart`, `duration`, `easing`, `stagger`, `staggerMax`, `threshold` |
 | `countUp` | `duration`, `easing`, `threshold` |
@@ -816,9 +826,11 @@ by itself unless a site turns it on, never under reduced motion, always with a c
   patterns alone, with no site script or site CSS standing in for movement, picking or counting.
 - **SC-002**: Every US-BLK-03 criterion this spec takes and every US-BLK-07 criterion passes a browser test.
 - **SC-003**: Every page in the quality suite that uses reveal, count-up, a carousel or a ticker keeps a layout
-  shift of 0 at 375 and 1280px and passes the accessibility checks with no new violation.
-- **SC-004**: With scripts off, every list, carousel, ticker and figure shows all its content, and every filter
-  works by reloading the page.
+  shift of 0 at 375 and 1280px and passes the accessibility checks with no new violation. One exception (#839): a carousel of
+  one slide width, where only the page can tell how many slides fit, loses its controls and the room they took, and a centred
+  row its room at the ends, as the script runs when all its slides fit.
+- **SC-004**: With scripts off, every list, carousel, ticker and figure shows all its content (what an editor left out of a
+  phone by FR-021a aside), and every filter works by reloading the page.
 - **SC-007**: On a list of 14 items in two years, one of them sticky, once with an offset of 2 and once with "Max pages" at 2, filtered and not, over two pages and after "Load more", every number of
   FR-070 to FR-076 and FR-103 equals a direct count, at 375 and 1280px, with and without scripts.
 - **SC-005**: A non-technical editor can pick records, build a carousel of records, a ticker of logos and a

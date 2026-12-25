@@ -21,7 +21,11 @@
  * - criterion 3: in the editor the slides stand one after another, each edited in place, and the
  *   arrows, the dots and "Add slide" bring any of them into view.
  *
- * The phone counts, the Pause button and the controls' sizes of US-BLK-03 are spec 149's. The spec
+ * Spec 149 slice 3 (User Story 2; FR-020 to FR-021a, FR-027, FR-029, FR-085), on a page of its own: how
+ * many slides each screen shows, one slide width, the slides a phone stacks, a carousel whose slides all
+ * fit, and the same under a client theme that sets every token of the carousel
+ * (`fixtures/themes/corex-e2e-carousel-child`). A second page is for where the current slide and the arrows stand, the
+ * slide a carousel opens on, and its controls (FR-022 to FR-023a, FR-025). Boxes are measured, never text. The spec
  * makes the pages and the draft and removes them. ENVIRONMENT-GATED: needs the site at COREX_BASE_URL.
  */
 const { test, expect } = require( '@playwright/test' );
@@ -166,7 +170,108 @@ const MOVING = [
 	),
 ].join( '' );
 
+/** Carousels with sizes, and one saved before them (spec 149 slice 3). */
+const EIGHT = slidesOf( '1', '2', '3', '4', '5', '6', '7', '8' );
+const TEN = EIGHT + slidesOf( '9', '10' );
+const sized = ( name, attributes, inner = EIGHT ) =>
+	block(
+		'corex/carousel',
+		{ className: `cx149-${ name }`, ...attributes },
+		inner
+	);
+const FIT = { fitScreen: true };
+const SIZES = [
+	...[ 1, 2, 3, 4, 5, 6 ].map( ( perView ) =>
+		sized( `fit-${ perView }`, { perView, ...FIT } )
+	),
+	sized( 'saved', { perView: 4 } ),
+	sized( 'width', { sizeBy: 'width', slideWidth: '20rem' } ),
+	sized(
+		'width-few',
+		{ sizeBy: 'width', slideWidth: '20rem' },
+		slidesOf( '1', '2' )
+	),
+	sized( 'few', { perView: 4, ...FIT }, slidesOf( '1', '2', '3' ) ),
+	sized( 'saved-few', { perView: 4 }, slidesOf( '1', '2', '3' ) ),
+	sized( 'one', { perView: 3, ...FIT }, slidesOf( '1' ) ),
+	sized( 'stack', { perView: 3, stackPhone: 3, ...FIT } ),
+	sized(
+		'edge',
+		{ perView: 3, align: 'full', ...FIT },
+		slide( BUTTON ).repeat( 4 )
+	),
+	sized( 'ring', { perView: 3, ...FIT }, slide( BUTTON ).repeat( 4 ) ),
+	sized(
+		'around',
+		{ perView: 2, ...FIT },
+		slide( sized( 'inside', { perView: 2 }, slidesOf( 'a', 'b', 'c' ) ) ) +
+			slidesOf( '2', '3' )
+	),
+].join( '' );
+const CHILD = 'corex-e2e-carousel-child';
+
+/** Carousels by where things stand in them, below a page's worth of room (spec 149 slice 3). */
+const THREE = { perView: 3, ...FIT };
+const band = ( name, inner ) =>
+	block(
+		'group',
+		{ className: `is-style-corex-band-${ name }` },
+		`<div class="wp-block-group is-style-corex-band-${ name }">${ inner }</div>`
+	);
+const PLACED = [
+	sized( 'stops', THREE ),
+	sized( 'loop', { ...THREE, loop: true }, slidesOf( '1', '2', '3', '4' ) ),
+	sized( 'center', { ...THREE, slideAlign: 'center' } ),
+	sized( 'sides', { ...THREE, arrowsAt: 'sides' } ),
+	sized( 'over', { ...THREE, arrowsAt: 'sides' } ),
+	sized( 'no-arrows', { ...THREE, arrows: false } ),
+	sized( 'no-dots', { ...THREE, dots: false } ),
+	sized( 'before', { perView: 3 } ),
+	band( 'quiet', sized( 'on-quiet', THREE ) ),
+	band( 'dark', sized( 'on-dark', THREE ) ),
+	sized( 'open', { ...THREE, openingSlide: 3 } ),
+	sized( 'open-center', {
+		...THREE,
+		openingSlide: 3,
+		slideAlign: 'center',
+	} ),
+	sized( 'open-last', { ...THREE, openingSlide: 99 } ),
+	sized( 'no-controls', { ...THREE, arrows: false, dots: false } ),
+	sized( 'fade', { ...THREE, fade: 'both' }, slide( BUTTON ).repeat( 8 ) ),
+	sized(
+		'fade-over',
+		{ ...THREE, arrowsAt: 'sides' },
+		slide( BUTTON ).repeat( 8 )
+	),
+	sized( 'moving', { ...THREE, autoplay: true, seconds: 4 } ),
+	sized( 'moving-sides', {
+		...THREE,
+		arrowsAt: 'sides',
+		autoplay: true,
+		seconds: 60,
+	} ),
+	sized( 'moving-before', { perView: 3, autoplay: true } ),
+	sized(
+		'open-fits',
+		{ ...THREE, openingSlide: 3 },
+		slidesOf( '1', '2', '3' )
+	),
+	// More dots than the row has stops, on a phone enough of them for a line of their own.
+	sized(
+		'moving-ten-six',
+		{ perView: 6, perViewPhone: 6, ...FIT, autoplay: true, seconds: 60 },
+		TEN
+	),
+	sized(
+		'moving-ten',
+		{ perView: 6, ...FIT, autoplay: true, seconds: 60 },
+		TEN
+	),
+].join( '' );
+
 const made = {
+	sizes: null,
+	placed: null,
 	moving: null,
 	page: null,
 	old: null,
@@ -200,6 +305,8 @@ test.beforeAll( async ( { browser } ) => {
 			} )
 		).json();
 	made.page = await create( 'cx136-carousel', 'publish', PAGE );
+	made.sizes = await create( 'cx149-carousel-sizes', 'publish', SIZES );
+	made.placed = await create( 'cx149-carousel-placed', 'publish', PLACED );
 	made.moving = await create( 'cx136-carousel-moving', 'publish', MOVING );
 	made.old = await create( 'cx136-carousel-old', 'publish', OLD );
 	made.migrated = await create( 'cx136-carousel-migrated', 'publish', OLD );
@@ -229,21 +336,40 @@ test.afterAll( async ( { browser } ) => {
  * @param {boolean}                            [options.scripts]  Whether scripts run.
  * @param {boolean}                            [options.arabic]   Whether the request is in Arabic.
  * @param {Object}                             [options.viewport] The window.
- * @param {string}                             [options.baseURL]  The site, for the locale cookie.
+ * @param {string}                             [options.baseURL]  The site, for the cookies.
+ * @param {string}                             [options.child]    A child theme of the fixtures to draw it under.
+ * @param {boolean}                            [options.touch]    Whether the screen is touched, with no pointer.
+ * @param {string}                             [options.motion]   What the visitor asked of motion.
  * @return {Promise<{context: import('@playwright/test').BrowserContext, page: import('@playwright/test').Page}>} The page, loaded.
  */
 async function visit(
 	browser,
-	{ url, scripts = true, arabic = false, viewport = DESKTOP, baseURL }
+	{
+		url,
+		scripts = true,
+		arabic = false,
+		viewport = DESKTOP,
+		baseURL,
+		child,
+		touch = false,
+		motion = 'no-preference',
+	}
 ) {
 	const context = await browser.newContext( {
 		storageState: VISITOR,
 		javaScriptEnabled: scripts,
 		viewport,
+		reducedMotion: motion,
+		...( touch ? { hasTouch: true, isMobile: true } : {} ),
 	} );
 	if ( arabic ) {
 		await context.addCookies( [
 			{ name: 'corex_e2e_locale', value: 'ar', url: baseURL },
+		] );
+	}
+	if ( child ) {
+		await context.addCookies( [
+			{ name: 'corex_e2e_child', value: child, url: baseURL },
 		] );
 	}
 	const page = await context.newPage();
@@ -256,7 +382,7 @@ async function visit(
  * A carousel's own elements, not those of a carousel inside one of its slides.
  *
  * @param {import('@playwright/test').Locator} carousel The carousel's root.
- * @return {Object} Its viewport, slides, arrows and dots.
+ * @return {Object} Its viewport, slides, arrows, dots and Pause button.
  */
 function partsOf( carousel ) {
 	const viewport = carousel.locator( ':scope > .corex-carousel__viewport' );
@@ -270,6 +396,7 @@ function partsOf( carousel ) {
 		prev: controls.locator( '.corex-carousel__arrow--prev' ),
 		next: controls.locator( '.corex-carousel__arrow--next' ),
 		dots: controls.locator( '.corex-carousel__dot' ),
+		pause: controls.locator( '.corex-carousel__pause' ),
 	};
 }
 
@@ -887,3 +1014,1722 @@ test( 'US6 criterion 3: in the editor each slide is edited where it stands, and 
 		.click();
 	await expect( slides ).toHaveCount( 2 );
 } );
+
+/**
+ * What a carousel shows, measured from its boxes.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ * @param {string}                          name The carousel's class, less its prefix.
+ * @return {Promise<Object>} How many slides are whole, how much of the next shows, the gap between the first two, whether
+ *         the controls show, how many slides are drawn, whether they stand under each other, and the row's width.
+ */
+function sizeOf( page, name ) {
+	return page.locator( `.cx149-${ name }` ).evaluate( ( root ) => {
+		const row = root.querySelector( '.corex-carousel__track' );
+		const slides = Array.from( row.children ).filter(
+			( one ) => one.getClientRects().length
+		);
+		const frame = row.getBoundingClientRect();
+		const boxes = slides.map( ( one ) => one.getBoundingClientRect() );
+		const isWhole = ( box ) =>
+			box.left >= frame.left - 1 && box.right <= frame.right + 1;
+		const next = boxes.find(
+			( box ) =>
+				! isWhole( box ) &&
+				box.right > frame.left + 1 &&
+				box.left < frame.right - 1
+		);
+		const isStacked =
+			boxes.length > 1 && boxes[ 1 ].top >= boxes[ 0 ].bottom;
+		let gap = null;
+		if ( isStacked ) {
+			gap = boxes[ 1 ].top - boxes[ 0 ].bottom;
+		} else if ( boxes.length > 1 ) {
+			gap = Math.max(
+				boxes[ 1 ].left - boxes[ 0 ].right,
+				boxes[ 0 ].left - boxes[ 1 ].right
+			);
+		}
+
+		return {
+			whole: boxes.filter( isWhole ).length,
+			part: next
+				? Math.round(
+						Math.min( next.right, frame.right ) -
+							Math.max( next.left, frame.left )
+					)
+				: 0,
+			gap: gap === null ? null : Math.round( gap ),
+			hasControls:
+				root
+					.querySelector( ':scope > .corex-carousel__controls' )
+					.getClientRects().length > 0,
+			drawn: slides.length,
+			isStacked,
+			width: Math.round( boxes[ 0 ].width ),
+			row: Math.round( frame.width ),
+			startsAtStart:
+				Math.abs(
+					window.getComputedStyle( row ).direction === 'rtl'
+						? frame.right - boxes[ 0 ].right
+						: boxes[ 0 ].left - frame.left
+				) <= 1,
+		};
+	} );
+}
+
+const TABLET = { width: 900, height: 900 };
+/** Design 149-D1: the whole slides, and whether part of the next shows, for 1 to 6 on a desktop. */
+const TABLE = [
+	[ 'a desktop', DESKTOP, [ 1, 2, 3, 4, 5, 6 ], [] ],
+	[ 'a tablet', TABLET, [ 1, 2, 2, 3, 4, 4 ], [] ],
+	[ 'a phone', PHONE, [ 1, 1, 1, 1, 2, 2 ], [ 2, 3, 4 ] ],
+];
+
+for ( const [ screen, viewport, counts, peeks ] of TABLE ) {
+	for ( const [ how, options ] of [
+		[ 'left to right', {} ],
+		[ 'right to left', { arabic: true } ],
+		[ 'with scripts off', { scripts: false } ],
+	] ) {
+		test( `spec 149 FR-020, FR-021, FR-027: ${ screen } shows the slides that fit it, ${ how }`, async ( {
+			browser,
+			baseURL,
+		} ) => {
+			const { context, page } = await visit( browser, {
+				url: made.sizes.link,
+				viewport,
+				baseURL,
+				...options,
+			} );
+
+			for ( const [ at, count ] of counts.entries() ) {
+				const perView = at + 1;
+				expect(
+					await sizeOf( page, `fit-${ perView }` ),
+					`${ perView } on a desktop`
+				).toMatchObject( {
+					whole: count,
+					part: peeks.includes( perView ) ? 40 : 0,
+					gap: 24,
+					startsAtStart: true,
+					drawn: 8,
+				} );
+			}
+			// One saved before keeps its count, and its gap (FR-029).
+			expect( await sizeOf( page, 'saved' ) ).toMatchObject( {
+				whole: 4,
+				gap: 16,
+			} );
+			expect( await sizeOf( page, 'inside' ) ).toMatchObject( {
+				whole: 2,
+				gap: 16,
+			} );
+			expect( await pageOverflow( page ) ).toBe( 0 );
+			await context.close();
+		} );
+	}
+}
+
+test( 'spec 149 FR-020: one slide width shows as many as fit, and none wider than the row', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, { url: made.sizes.link } );
+	const wide = await sizeOf( page, 'width' );
+
+	expect( wide.width ).toBe( 320 );
+	expect( wide.whole ).toBe( Math.floor( ( wide.row + 24 ) / 344 ) );
+	await page.setViewportSize( { width: 320, height: 800 } );
+	const narrow = await sizeOf( page, 'width' );
+	expect( narrow.row ).toBeLessThan( 320 );
+	expect( narrow ).toMatchObject( { width: narrow.row, whole: 1 } );
+	expect( await pageOverflow( page ) ).toBe( 0 );
+	await context.close();
+} );
+
+test( 'spec 149, edge case: slides that all fit stand still at the start, with no control', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, { url: made.sizes.link } );
+	const still = { hasControls: false, startsAtStart: true };
+
+	expect( await sizeOf( page, 'few' ) ).toMatchObject( still );
+	expect( await sizeOf( page, 'one' ) ).toMatchObject( still );
+	await expect(
+		page.locator( '.cx149-width-few > .corex-carousel__controls' )
+	).toBeHidden();
+	// One saved before keeps them, as it did (FR-029).
+	expect( ( await sizeOf( page, 'saved-few' ) ).hasControls ).toBe( true );
+
+	await page.setViewportSize( PHONE );
+	await expect(
+		page.locator( '.cx149-width-few > .corex-carousel__controls' )
+	).toBeVisible();
+	expect( ( await sizeOf( page, 'few' ) ).hasControls ).toBe( true );
+	expect( await sizeOf( page, 'one' ) ).toMatchObject( still );
+	const one = await sizeOf( page, 'one' );
+	expect( one.width ).toBe( one.row );
+	await context.close();
+} );
+
+for ( const scripts of [ true, false ] ) {
+	test( `spec 149 FR-021a: a phone stacks the first slides, with no control, scripts ${
+		scripts ? 'on' : 'off'
+	}`, async ( { browser } ) => {
+		const { context, page } = await visit( browser, {
+			url: made.sizes.link,
+			viewport: PHONE,
+			scripts,
+		} );
+		const stacked = await sizeOf( page, 'stack' );
+
+		expect( stacked ).toMatchObject( {
+			drawn: 3,
+			isStacked: true,
+			gap: 24,
+			hasControls: false,
+			width: stacked.row,
+		} );
+		await page.setViewportSize( TABLET );
+		expect( await sizeOf( page, 'stack' ) ).toMatchObject( {
+			drawn: 8,
+			isStacked: false,
+			whole: 2,
+		} );
+		await context.close();
+	} );
+}
+
+for ( const arabic of [ false, true ] ) {
+	test( `spec 149: the row keeps room at its two ends for a focus ring, and none at the window's edge, ${
+		arabic ? 'right to left' : 'left to right'
+	}`, async ( { browser, baseURL } ) => {
+		const { context, page } = await visit( browser, {
+			url: made.sizes.link,
+			arabic,
+			baseURL,
+		} );
+		// The least room between a slide and what clips it, for the slide at an end of the row.
+		const room = ( name, at ) =>
+			page.locator( `.cx149-${ name }` ).evaluate( ( root, index ) => {
+				const row = root.querySelector( '.corex-carousel__viewport' );
+				const isRtl =
+					window.getComputedStyle( row ).direction === 'rtl';
+				row.scrollTo( {
+					left: index * row.scrollWidth * ( isRtl ? 1 : -1 ),
+					behavior: 'instant',
+				} );
+				const clip = row.getBoundingClientRect();
+				const box = Array.from(
+					root.querySelector( '.corex-carousel__track' ).children
+				)
+					.at( index )
+					.getBoundingClientRect();
+
+				return Math.min( box.left - clip.left, clip.right - box.right );
+			}, at );
+
+		for ( const at of [ 0, -1 ] ) {
+			expect( await room( 'ring', at ) ).toBeGreaterThan( 2.9 );
+			expect( Math.abs( await room( 'edge', at ) ) ).toBeLessThan( 1 );
+		}
+		expect( await pageOverflow( page ) ).toBe( 0 );
+		await context.close();
+	} );
+}
+
+test( 'spec 149 FR-080, FR-081, FR-085: a client theme changes the gap, the part of the next slide and both widths', async ( {
+	browser,
+	baseURL,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.sizes.link,
+		child: CHILD,
+		baseURL,
+	} );
+
+	// 1280px is a desktop in CoreX, and a tablet in this theme.
+	expect( await sizeOf( page, 'fit-4' ) ).toMatchObject( {
+		whole: 3,
+		gap: 10,
+	} );
+	await page.setViewportSize( { width: 1310, height: 900 } );
+	expect( ( await sizeOf( page, 'fit-4' ) ).whole ).toBe( 4 );
+	// 750px is a phone in CoreX, and a tablet in this theme.
+	await page.setViewportSize( { width: 750, height: 900 } );
+	expect( ( await sizeOf( page, 'fit-4' ) ).whole ).toBe( 3 );
+	await page.setViewportSize( PHONE );
+	expect( await sizeOf( page, 'fit-4' ) ).toMatchObject( {
+		whole: 1,
+		part: 64,
+		gap: 10,
+	} );
+	// One saved before reads none of them (FR-029).
+	expect( ( await sizeOf( page, 'saved' ) ).gap ).toBe( 16 );
+	await context.close();
+} );
+
+test( 'spec 149 FR-021: a carousel put in from the inserter fits the screen, and one saved before does not', async ( {
+	browser,
+} ) => {
+	const { context, page } = await adminSession( browser );
+	await page.goto( `/wp-admin/post.php?post=${ made.draft.id }&action=edit` );
+	const fits = await page.evaluate( async () => {
+		const { select } = window.wp.data;
+		while ( ! select( 'core/block-editor' ).getBlocks().length ) {
+			await new Promise( ( done ) => setTimeout( done, 100 ) );
+		}
+		const item = select( 'core/block-editor' )
+			.getInserterItems()
+			.find( ( { name } ) => name === 'corex/carousel' );
+
+		return {
+			inserted: item.initialAttributes?.fitScreen,
+			saved: select( 'core/block-editor' ).getBlocks()[ 0 ].attributes
+				.fitScreen,
+		};
+	} );
+
+	expect( fits ).toEqual( { inserted: true, saved: false } );
+	await context.close();
+} );
+
+const placed = ( page, name ) => page.locator( `.cx149-${ name }` );
+
+/**
+ * Where a carousel's current slide and its arrows stand, measured from its boxes.
+ *
+ * @param {import('@playwright/test').Locator} carousel The carousel's root.
+ * @return {Promise<Object>} The index of the current slide, how far its start and its middle are from the row's, the
+ *         distance of each arrow from the row's edge beside it (below nothing outside the row), and whether each arrow is
+ *         what a pointer finds at its middle.
+ */
+function placeOf( carousel ) {
+	return carousel.evaluate( ( root ) => {
+		const row = root.querySelector( '.corex-carousel__viewport' );
+		const outer = row.getBoundingClientRect();
+		const style = window.getComputedStyle( row );
+		// Less the room it keeps at its ends for a focus ring.
+		const frame = {
+			left: outer.left + parseFloat( style.paddingLeft ),
+			right: outer.right - parseFloat( style.paddingRight ),
+		};
+		const isRtl = style.direction === 'rtl';
+		const slides = Array.from( row.firstElementChild.children );
+		const current = slides.findIndex( ( one ) =>
+			one.classList.contains( 'is-current' )
+		);
+		const box = slides[ current ].getBoundingClientRect();
+		const arrows = Array.from(
+			root.querySelectorAll( '.corex-carousel__arrow' )
+		);
+
+		return {
+			current,
+			// `+ 0`: a zero, never minus zero.
+			start:
+				Math.round(
+					isRtl ? frame.right - box.right : box.left - frame.left
+				) + 0,
+			middle:
+				Math.round(
+					( box.left + box.right - frame.left - frame.right ) / 2
+				) + 0,
+			insets: arrows
+				.map( ( arrow ) => arrow.getBoundingClientRect() )
+				.map( ( arrow, index ) =>
+					Math.round(
+						( index === 0 ) === isRtl
+							? frame.right - arrow.right
+							: arrow.left - frame.left
+					)
+				),
+			onTop: arrows.map( ( arrow ) => {
+				const at = arrow.getBoundingClientRect();
+				const found = arrow.ownerDocument.elementFromPoint(
+					( at.left + at.right ) / 2,
+					( at.top + at.bottom ) / 2
+				);
+
+				return arrow.contains( found );
+			} ),
+		};
+	} );
+}
+
+for ( const arabic of [ false, true ] ) {
+	const language = arabic ? 'right to left' : 'left to right';
+
+	test( `spec 149 FR-023, FR-025: a dot for each place the row can stop, and an arrow at an end that says so, ${ language }`, async ( {
+		browser,
+		baseURL,
+	} ) => {
+		const { context, page } = await visit( browser, {
+			url: made.placed.link,
+			arabic,
+			baseURL,
+		} );
+		const stops = placed( page, 'stops' );
+		const { slides, prev, next, dots } = partsOf( stops );
+		await stops.scrollIntoViewIfNeeded();
+		await expect( dots.locator( 'visible=true' ) ).toHaveCount( 6 );
+		await expect( prev ).toHaveAttribute( 'aria-disabled', 'true' );
+
+		// By the keyboard, so the arrow has the focus in every browser.
+		await next.focus();
+		for ( let at = 1; at <= 5; at++ ) {
+			await page.keyboard.press( 'Enter' );
+			await expect
+				.poll( () => inView( stops ) )
+				.toEqual( [ at, at + 1, at + 2 ] );
+			expect( await currentDots( dots ) ).toEqual( [ at ] );
+		}
+		await expect( next ).toHaveAttribute( 'aria-disabled', 'true' );
+		await expect( next ).toBeFocused();
+		await expect( next ).not.toHaveAttribute( 'disabled' );
+		await expect( slides.nth( 5 ) ).toHaveAttribute(
+			'aria-current',
+			'true'
+		);
+		await expect( slides.nth( 6 ) ).toHaveClass( /is-in-view/ );
+		await expect( slides.nth( 4 ) ).not.toHaveClass( /is-in-view/ );
+		await dots.nth( 0 ).click();
+		await expect.poll( () => inView( stops ) ).toEqual( [ 0, 1, 2 ] );
+
+		// With Loop on they go round.
+		const loop = placed( page, 'loop' );
+		await partsOf( loop ).prev.click();
+		await expect.poll( () => inView( loop ) ).toEqual( [ 1, 2, 3 ] );
+		await partsOf( loop ).next.click();
+		await expect.poll( () => inView( loop ) ).toEqual( [ 0, 1, 2 ] );
+		await context.close();
+	} );
+
+	test( `spec 149 FR-022b: in the middle, the first and the last slide stand there too, ${ language }`, async ( {
+		browser,
+		baseURL,
+	} ) => {
+		const { context, page } = await visit( browser, {
+			url: made.placed.link,
+			arabic,
+			baseURL,
+		} );
+		const center = placed( page, 'center' );
+		const { dots } = partsOf( center );
+		await expect( dots.locator( 'visible=true' ) ).toHaveCount( 8 );
+
+		for ( const viewport of [ DESKTOP, PHONE ] ) {
+			await page.setViewportSize( viewport );
+			for ( const at of [ 0, 7, 3 ] ) {
+				await dots.nth( at ).click();
+				await expect
+					.poll( async () => {
+						const { current, middle } = await placeOf( center );
+
+						return [ current, Math.abs( middle ) <= 1 ];
+					} )
+					.toEqual( [ at, true ] );
+			}
+			expect( await pageOverflow( page ) ).toBe( 0 );
+		}
+		await context.close();
+	} );
+
+	test( `spec 149 FR-022a: the page opens with the row on its slide, and does not scroll itself, ${ language }`, async ( {
+		browser,
+		baseURL,
+	} ) => {
+		const { context, page } = await visit( browser, {
+			url: made.placed.link,
+			arabic,
+			baseURL,
+		} );
+		await expect
+			.poll( () => placeOf( placed( page, 'open' ) ) )
+			.toMatchObject( { current: 2, start: 0 } );
+		await expect
+			.poll( () => placeOf( placed( page, 'open-center' ) ) )
+			.toMatchObject( { current: 2, middle: 0 } );
+		// Past the last slide it is the last, at the end of the row.
+		await expect
+			.poll( () => inView( placed( page, 'open-last' ) ) )
+			.toEqual( [ 5, 6, 7 ] );
+		expect( ( await placeOf( placed( page, 'open-last' ) ) ).current ).toBe(
+			7
+		);
+		expect(
+			await currentDots( partsOf( placed( page, 'open' ) ).dots )
+		).toEqual( [ 2 ] );
+		expect( await page.evaluate( () => window.scrollY ) ).toBe( 0 );
+		await context.close();
+	} );
+
+	// The browser itself placed it 3px past the start, in some loads and only in Arabic.
+	test( `spec 149 FR-022a: on a narrow screen the opening slide stands at the start in every load, ${ language }`, async ( {
+		browser,
+		baseURL,
+	} ) => {
+		for ( const width of [ 390, 768, 390, 768 ] ) {
+			const { context, page } = await visit( browser, {
+				url: made.placed.link,
+				viewport: { width, height: 900 },
+				arabic,
+				baseURL,
+			} );
+			await settled( page );
+			expect(
+				await placeOf( placed( page, 'open' ) ),
+				`at ${ width }px`
+			).toMatchObject( { current: 2, start: 0 } );
+			await context.close();
+		}
+	} );
+
+	for ( const width of [ 1280, 768, 375, 320 ] ) {
+		test( `spec 149 FR-023a: the arrows at the sides stand as far from their edges, over the slides too, at ${ width }px ${ language }`, async ( {
+			browser,
+			baseURL,
+		} ) => {
+			const { context, page } = await visit( browser, {
+				url: made.placed.link,
+				viewport: { width, height: 900 },
+				arabic,
+				baseURL,
+			} );
+			// As a client theme's own style does: minus the arrow, and 16px more.
+			await page.addStyleTag( {
+				content:
+					'.cx149-over { --corex-carousel-arrow-inset: -60px } .cx149-over .corex-carousel__slide > * { position: relative; z-index: 9 }',
+			} );
+			for ( const [ name, inset ] of [
+				[ 'sides', -60 ],
+				[ 'over', 16 ],
+			] ) {
+				await placed( page, name ).scrollIntoViewIfNeeded();
+				expect(
+					await placeOf( placed( page, name ) ),
+					name
+				).toMatchObject( {
+					insets: [ inset, inset ],
+					onTop: [ true, true ],
+				} );
+			}
+			expect( await pageOverflow( page ) ).toBe( 0 );
+			await context.close();
+		} );
+	}
+}
+
+test( 'spec 149 FR-023, FR-029: arrows and dots are shown or not, and each is big enough to press', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, { url: made.placed.link } );
+
+	await expect( partsOf( placed( page, 'no-arrows' ) ).next ).toHaveCount(
+		0
+	);
+	await expect(
+		partsOf( placed( page, 'no-arrows' ) ).dots.first()
+	).toBeVisible();
+	await expect( partsOf( placed( page, 'no-dots' ) ).dots ).toHaveCount( 0 );
+	await expect( partsOf( placed( page, 'no-dots' ) ).next ).toBeVisible();
+	for ( const name of [ 'stops', 'before' ] ) {
+		const { next, dots } = partsOf( placed( page, name ) );
+		const arrow = await next.boundingBox();
+		const dot = await dots.first().boundingBox();
+		const beside = await dots.nth( 1 ).boundingBox();
+		expect( Math.min( arrow.width, arrow.height ) ).toBeGreaterThanOrEqual(
+			44
+		);
+		expect( Math.min( dot.width, dot.height ) ).toBeGreaterThanOrEqual(
+			24
+		);
+		expect( beside.x ).toBeGreaterThanOrEqual( dot.x + dot.width - 0.1 );
+	}
+	await context.close();
+} );
+
+test( 'spec 149 FR-023, FR-029: a touch screen has the dots and no arrows, and one saved before keeps its arrows', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.placed.link,
+		viewport: PHONE,
+		touch: true,
+	} );
+
+	for ( const name of [ 'stops', 'sides' ] ) {
+		const { next, dots } = partsOf( placed( page, name ) );
+		await expect( next ).toBeHidden();
+		await expect( dots.first() ).toBeVisible();
+	}
+	await expect( partsOf( placed( page, 'before' ) ).next ).toBeVisible();
+	await context.close();
+} );
+
+test( 'spec 149 FR-027, FR-029: with scripts off no carousel shows a control', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.placed.link,
+		scripts: false,
+	} );
+	const controls = page.locator( '.corex-carousel__controls' );
+
+	expect( await controls.count() ).toBeGreaterThan( 5 );
+	await expect( controls.locator( 'visible=true' ) ).toHaveCount( 0 );
+	await expect(
+		page.locator( '.corex-carousel__arrow >> visible=true' )
+	).toHaveCount( 0 );
+	await context.close();
+} );
+
+/**
+ * What each token of the controls draws, measured on a carousel with its arrows under the row and one with them at the
+ * sides.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ * @return {Promise<Object>} A value by the token's name.
+ */
+async function drawnTokens( page ) {
+	const root = placed( page, 'stops' );
+	const { prev, next, dots, viewport: row } = partsOf( root );
+	const controls = root.locator( ':scope > .corex-carousel__controls' );
+	const css = ( locator, property, pseudo ) =>
+		locator.evaluate(
+			( one, [ name, part ] ) =>
+				window.getComputedStyle( one, part ).getPropertyValue( name ),
+			[ property, pseudo ]
+		);
+	const [ arrow, current, usual, later, line ] = await Promise.all( [
+		next.boundingBox(),
+		dots.nth( 0 ).boundingBox(),
+		dots.nth( 1 ).boundingBox(),
+		dots.nth( 2 ).boundingBox(),
+		row.boundingBox(),
+	] );
+	const moving = partsOf( placed( page, 'moving' ) );
+	const pause = await moving.pause.boundingBox();
+	const after = await moving.prev.boundingBox();
+	const fade = partsOf( placed( page, 'fade' ) ).viewport;
+	const property = ( name ) =>
+		root.evaluate(
+			( one, asked ) =>
+				window.getComputedStyle( one ).getPropertyValue( asked ).trim(),
+			`--corex-carousel-${ name }`
+		);
+	await next.hover();
+	const hover = await css( next, 'background-color' );
+	await page.mouse.down();
+	const active = await css( next, 'background-color' );
+	await page.mouse.move( 0, 0 );
+	await page.mouse.up();
+	// Its colours take the theme's time to change.
+	const changed = () =>
+		moving.pause.evaluate( ( button ) =>
+			Promise.allSettled(
+				button.getAnimations().map( ( { finished } ) => finished )
+			)
+		);
+	await moving.pause.hover();
+	await page.mouse.down();
+	await changed();
+	const pressed = {
+		pauseBackgroundActive: await css( moving.pause, 'background-color' ),
+		pauseBorderColorActive: await css( moving.pause, 'border-top-color' ),
+	};
+	await page.mouse.move( 0, 0 );
+	await page.mouse.up();
+	await changed();
+	const gapOf = async ( one, other ) => {
+		const [ first, second ] = [
+			await one.boundingBox(),
+			await other.boundingBox(),
+		];
+
+		return Math.round( second.x - first.x - first.width );
+	};
+	const arrowGap = await gapOf( prev, next );
+
+	return {
+		arrowSize: arrow.width,
+		arrowIconSize: ( await next.locator( 'svg' ).boundingBox() ).width,
+		arrowColor: await css( next, 'color' ),
+		arrowBackground: await css( next, 'background-color' ),
+		arrowBackgroundHover: hover,
+		arrowBackgroundActive: active,
+		arrowBorder: await css( next, 'border-top-style' ),
+		arrowRadius: await css( next, 'border-top-left-radius' ),
+		arrowInset: ( await placeOf( placed( page, 'sides' ) ) ).insets[ 0 ],
+		arrowGap,
+		// The first slide is the current one, so there is none before it.
+		arrowColorDisabled: await css( prev, 'color' ),
+		arrowBackgroundDisabled: await css( prev, 'background-color' ),
+		arrowBorderColorDisabled: await css( prev, 'border-top-color' ),
+		dotSize: await css( dots.nth( 1 ), 'width', '::before' ),
+		dotSizeCurrent: await css( dots.nth( 0 ), 'width', '::before' ),
+		dotTarget: usual.width,
+		dotGap: Math.round( later.x - usual.x - usual.width ),
+		dotColor: await css( dots.nth( 1 ), 'background-color', '::before' ),
+		dotColorCurrent: await css(
+			dots.nth( 0 ),
+			'background-color',
+			'::before'
+		),
+		dotRadius: await css(
+			dots.nth( 1 ),
+			'border-top-left-radius',
+			'::before'
+		),
+		controlsGap: await css( controls, 'column-gap' ),
+		// The row keeps 4px of room for a focus ring in its own box, which takes none of the page's.
+		controlsOffset: Math.round(
+			Math.min( arrow.y, current.y ) - line.y - line.height + 4
+		),
+		pauseSize: pause.height,
+		pauseColor: await css( moving.pause, 'color' ),
+		pauseBackground: await css( moving.pause, 'background-color' ),
+		...pressed,
+		pauseRadius: await css( moving.pause, 'border-top-left-radius' ),
+		pauseInsetBlock: await css( moving.pause, 'margin-top' ),
+		// Over the space between two arrows; a touch screen has none.
+		pauseInsetInline:
+			Math.round( after.x - pause.x - pause.width ) - arrowGap,
+		fadeSize: parseFloat( await css( fade, 'scroll-padding-bottom' ) ),
+		// What the script moves by; how it reads them is `view.test.js`'s.
+		slideDuration: await property( 'slide-duration' ),
+		slideEasing: await property( 'slide-easing' ),
+	};
+}
+
+for ( const viewport of [ DESKTOP, PHONE ] ) {
+	test( `spec 149 FR-080, FR-081, FR-085: a client theme changes every value of the controls, at ${ viewport.width }px`, async ( {
+		browser,
+		baseURL,
+	} ) => {
+		const drawn = [];
+		for ( const child of [ undefined, CHILD ] ) {
+			const { context, page } = await visit( browser, {
+				url: made.placed.link,
+				viewport,
+				child,
+				baseURL,
+			} );
+			drawn.push( await drawnTokens( page ) );
+			await context.close();
+		}
+
+		expect( drawn[ 0 ] ).toMatchObject( {
+			arrowSize: 44,
+			arrowIconSize: 20,
+			arrowBorder: 'solid',
+			arrowInset: -60,
+			arrowGap: 8,
+			arrowBackgroundDisabled: 'rgba(0, 0, 0, 0)',
+			dotSize: '8px',
+			dotSizeCurrent: '20px',
+			dotTarget: 24,
+			dotGap: 0,
+			controlsGap: '16px',
+			controlsOffset: 24,
+			pauseSize: 48,
+			pauseRadius: '10px',
+			pauseInsetBlock: '0px',
+			pauseInsetInline: 8,
+			// min(6rem, 10vw)
+			fadeSize: viewport === PHONE ? 37.5 : 96,
+			slideDuration: '320ms',
+		} );
+		expect( drawn[ 1 ] ).toEqual( {
+			arrowSize: 56,
+			arrowIconSize: 32,
+			arrowColor: 'rgb(1, 2, 3)',
+			arrowBackground: 'rgb(210, 220, 230)',
+			arrowBackgroundHover: 'rgb(211, 221, 231)',
+			arrowBackgroundActive: 'rgb(212, 222, 232)',
+			arrowBorder: 'dashed',
+			arrowRadius: '5px',
+			// 72px over the slides, less its own 56.
+			arrowInset: 16,
+			arrowGap: 13,
+			arrowColorDisabled: 'rgb(16, 17, 18)',
+			arrowBackgroundDisabled: 'rgb(214, 224, 234)',
+			arrowBorderColorDisabled: 'rgb(19, 20, 21)',
+			dotSize: '14px',
+			dotSizeCurrent: '34px',
+			dotTarget: 40,
+			dotGap: 7,
+			dotColor: 'rgb(7, 8, 9)',
+			dotColorCurrent: 'rgb(10, 11, 12)',
+			dotRadius: '2px',
+			controlsGap: '21px',
+			controlsOffset: 33,
+			pauseSize: 64,
+			pauseColor: 'rgb(13, 14, 15)',
+			pauseBackground: 'rgb(213, 223, 233)',
+			pauseBackgroundActive: 'rgb(215, 225, 235)',
+			pauseBorderColorActive: 'rgb(22, 23, 24)',
+			pauseRadius: '3px',
+			pauseInsetBlock: '9px',
+			pauseInsetInline: 19,
+			fadeSize: 60,
+			slideDuration: '900ms',
+			slideEasing: 'linear',
+		} );
+		Object.keys( drawn[ 1 ] ).forEach( ( name ) => {
+			expect( drawn[ 0 ][ name ], name ).not.toBe( drawn[ 1 ][ name ] );
+		} );
+	} );
+}
+
+test( 'spec 149, 149-D1: on the quiet band a dot is ink-soft, and on the dark band the arrows take its colours', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, { url: made.placed.link } );
+	const colours = ( name ) =>
+		placed( page, name ).evaluate( ( root ) => {
+			const probe = root.ownerDocument.createElement( 'i' );
+			root.append( probe );
+			const palette = ( slug ) => {
+				probe.style.color = `var(--wp--preset--color--${ slug })`;
+
+				return window.getComputedStyle( probe ).color;
+			};
+			const arrow = window.getComputedStyle(
+				root.querySelector( '.corex-carousel__arrow--next' )
+			);
+			const dot = window.getComputedStyle(
+				root.querySelectorAll( '.corex-carousel__dot' )[ 1 ],
+				'::before'
+			);
+			const read = {
+				icon: [ arrow.color, palette( 'ink' ) ],
+				ground: [ arrow.backgroundColor, palette( 'surface-raised' ) ],
+				dot: dot.backgroundColor,
+				soft: palette( 'ink-soft' ),
+				border: palette( 'border' ),
+			};
+			probe.remove();
+
+			return read;
+		} );
+
+	const quiet = await colours( 'on-quiet' );
+	expect( quiet.dot ).toBe( quiet.soft );
+	const dark = await colours( 'on-dark' );
+	expect( dark.dot ).toBe( dark.border );
+	expect( dark.icon[ 0 ] ).toBe( dark.icon[ 1 ] );
+	expect( dark.ground[ 0 ] ).toBe( dark.ground[ 1 ] );
+	expect( dark.icon[ 0 ] ).not.toBe( quiet.icon[ 0 ] );
+	await context.close();
+} );
+
+/**
+ * What an element computes to, and the palette it stands in.
+ *
+ * @param {import('@playwright/test').Locator} element The element.
+ * @param {string}                             [part]  A pseudo-element of it.
+ * @return {Promise<Object>} Its colours, each in the browser's words, and what `border`, `surface-strong` and `ink` are there.
+ */
+const coloursOf = ( element, part ) =>
+	element.evaluate( ( one, pseudo ) => {
+		const probe = one.ownerDocument.createElement( 'i' );
+		one.parentElement.append( probe );
+		const palette = ( slug ) => {
+			probe.style.color = `var(--wp--preset--color--${ slug })`;
+
+			return window.getComputedStyle( probe ).color;
+		};
+		const style = window.getComputedStyle( one, pseudo );
+		const read = {
+			color: style.color,
+			ground: style.backgroundColor,
+			edge: style.borderTopColor,
+			opacity: style.opacity,
+			cursor: style.cursor,
+			border: palette( 'border' ),
+			strong: palette( 'surface-strong' ),
+			ink: palette( 'ink' ),
+		};
+		probe.remove();
+
+		return read;
+	}, part );
+
+test( 'spec 149 FR-025, 149-D1: an arrow at an end dims its icon and its edge on any ground, and its ring is whole', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, { url: made.placed.link } );
+
+	for ( const name of [ 'stops', 'on-dark' ] ) {
+		const { prev } = partsOf( placed( page, name ) );
+		await prev.focus();
+		await prev.hover();
+		const { color, ground, edge, opacity, cursor, border, strong } =
+			await coloursOf( prev );
+		expect( { color, ground, edge, opacity, cursor }, name ).toEqual( {
+			color: border,
+			ground: 'rgba(0, 0, 0, 0)',
+			edge: strong,
+			opacity: '1',
+			cursor: 'not-allowed',
+		} );
+	}
+	await context.close();
+} );
+
+test( 'spec 149 FR-023, 149-D1: under the pointer an arrow has an ink edge and a dot an ink mark, and one saved before stays as it was', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, { url: made.placed.link } );
+	const { prev, next, dots } = partsOf( placed( page, 'stops' ) );
+
+	await next.hover();
+	const arrow = await coloursOf( next );
+	expect( arrow.edge ).toBe( arrow.ink );
+	await dots.nth( 2 ).hover();
+	const dot = await coloursOf( dots.nth( 2 ), '::before' );
+	expect( dot.ground ).toBe( dot.ink );
+	// The two arrows are a pair, and each dot's ring stays in its own place.
+	const [ first, second ] = [
+		await prev.boundingBox(),
+		await next.boundingBox(),
+	];
+	expect( Math.round( second.x - first.x - first.width ) ).toBe( 8 );
+	await dots.nth( 1 ).focus();
+	await page.keyboard.press( 'Tab' );
+	expect(
+		await dots.nth( 2 ).evaluate( ( one ) => {
+			const { outlineOffset, outlineStyle, borderTopLeftRadius } =
+				window.getComputedStyle( one );
+
+			return [ outlineOffset, outlineStyle, borderTopLeftRadius ];
+		} )
+	).toEqual( [ '0px', 'solid', '6px' ] );
+
+	const before = partsOf( placed( page, 'before' ) );
+	await before.next.hover();
+	const old = await coloursOf( before.next );
+	expect( old.edge ).toBe( old.border );
+	await context.close();
+} );
+
+test( 'spec 149 149-D1: a scrollbar shows only where nothing else says there is more, and scripts change no height', async ( {
+	browser,
+} ) => {
+	const heights = [];
+	for ( const scripts of [ true, false ] ) {
+		const { context, page } = await visit( browser, {
+			url: made.placed.link,
+			scripts,
+		} );
+		const barOf = ( name ) =>
+			partsOf( placed( page, name ) ).viewport.evaluate(
+				( row ) => window.getComputedStyle( row ).scrollbarWidth
+			);
+		expect( await barOf( 'stops' ) ).toBe( scripts ? 'none' : 'thin' );
+		expect( await barOf( 'fade' ) ).toBe( scripts ? 'none' : 'thin' );
+		expect( await barOf( 'no-controls' ) ).toBe( 'thin' );
+		expect( await barOf( 'before' ) ).toBe( 'thin' );
+		heights.push(
+			(
+				await partsOf( placed( page, 'stops' ) )
+					.slides.first()
+					.boundingBox()
+			).height
+		);
+		await context.close();
+	}
+	expect( heights[ 0 ] ).toBe( heights[ 1 ] );
+} );
+
+for ( const arabic of [ false, true ] ) {
+	const language = arabic ? 'right to left' : 'left to right';
+	const start = arabic ? 'right' : 'left';
+	const end = arabic ? 'left' : 'right';
+
+	test( `spec 149 149-D1: with the arrows at the sides the dots are in the middle and Pause at the end of their line, ${ language }`, async ( {
+		browser,
+		baseURL,
+	} ) => {
+		const { context, page } = await visit( browser, {
+			url: made.placed.link,
+			arabic,
+			baseURL,
+		} );
+		const { viewport, dots, pause } = partsOf(
+			placed( page, 'moving-sides' )
+		);
+		const row = await viewport.boundingBox();
+		const line = await dots.first().locator( '..' ).boundingBox();
+		const button = await pause.boundingBox();
+		const shown = dots.locator( 'visible=true' );
+		const boxes = [
+			await shown.first().boundingBox(),
+			await shown.last().boundingBox(),
+		].sort( ( one, other ) => one.x - other.x );
+
+		expect(
+			Math.abs(
+				( boxes[ 0 ].x + boxes[ 1 ].x + boxes[ 1 ].width ) / 2 -
+					( row.x + row.width / 2 )
+			)
+		).toBeLessThanOrEqual( 1 );
+		expect(
+			Math.abs( button.y + button.height / 2 - line.y - line.height / 2 )
+		).toBeLessThanOrEqual( 1 );
+		// Less the 4px the row keeps for a focus ring.
+		expect(
+			Math.abs(
+				arabic
+					? button.x - row.x - 4
+					: row.x + row.width - 4 - button.x - button.width
+			)
+		).toBeLessThanOrEqual( 1 );
+		await context.close();
+	} );
+
+	test( `spec 149 FR-024, FR-028: it advances, held by the pointer on its slides, and Pause stops it until Play, ${ language }`, async ( {
+		browser,
+		baseURL,
+	} ) => {
+		const { context, page } = await visit( browser, {
+			url: made.placed.link,
+			arabic,
+			baseURL,
+		} );
+		const moving = placed( page, 'moving' );
+		const { slides, pause, prev, dots } = partsOf( moving );
+		const names = arabic
+			? { pause: 'إيقاف الشرائح مؤقتًا', play: 'تشغيل الشرائح' }
+			: { pause: 'Pause the slides', play: 'Play the slides' };
+		const at = async () => ( await currentDots( dots ) )[ 0 ];
+		await pause.scrollIntoViewIfNeeded();
+		await expect( pause ).toHaveAccessibleName( names.pause );
+		await expect.poll( at, { timeout: 6000 } ).toBe( 1 );
+		await expect.poll( () => inView( moving ) ).toEqual( [ 1, 2, 3 ] );
+
+		await slides.nth( 2 ).hover();
+		await page.waitForTimeout( 5000 );
+		expect( await at() ).toBe( 1 );
+
+		// What the eye meets, the keyboard meets: slides, dots, Pause, previous, next.
+		await dots.locator( 'visible=true' ).last().focus();
+		await page.keyboard.press( 'Tab' );
+		await expect( pause ).toBeFocused();
+		await page.keyboard.press( 'Enter' );
+		await expect( pause ).toBeFocused();
+		await expect( pause ).toHaveAccessibleName( names.play );
+		await page.mouse.move( 0, 0 );
+		await page.waitForTimeout( 5000 );
+		expect( await at() ).toBe( 1 );
+
+		await page.keyboard.press( 'Enter' );
+		await expect.poll( at, { timeout: 6000 } ).toBe( 2 );
+		await page.keyboard.press( 'Tab' );
+		await expect( prev ).toBeFocused();
+		await page.keyboard.press( 'Enter' );
+		await expect( pause ).toHaveAccessibleName( names.play );
+		expect( await at() ).toBe( 1 );
+		await context.close();
+	} );
+
+	test( `spec 149 FR-026: a fade only on a side where slides are hidden, by the page's direction, ${ language }`, async ( {
+		browser,
+		baseURL,
+	} ) => {
+		const { context, page } = await visit( browser, {
+			url: made.placed.link,
+			arabic,
+			baseURL,
+		} );
+		const fade = placed( page, 'fade' );
+		const { viewport, slides, dots, next } = partsOf( fade );
+		/** The two lengths the mask fades over, from the left. */
+		const mask = () =>
+			viewport.evaluate( ( row ) => {
+				const drawn = window.getComputedStyle( row ).maskImage;
+
+				return {
+					way: /to (left|right)|^linear-gradient\(rgb/
+						.exec( drawn )
+						?.at( 1 ),
+					// Its end is written as `calc(100% - 96px)`, and as `100%` with no fade there.
+					stops: [
+						...drawn.matchAll(
+							/([\d.]+)px(?=[,)])|(?<=\) )100%(?=,)/g
+						),
+					].map( ( [ , px = '0' ] ) => parseFloat( px ) ),
+				};
+			} );
+		await expect.poll( mask ).toEqual( { way: end, stops: [ 0, 96 ] } );
+
+		await next.click();
+		await expect.poll( mask ).toEqual( { way: end, stops: [ 96, 96 ] } );
+		// The current slide stands clear of the fade.
+		await expect
+			.poll( async () => ( await placeOf( fade ) ).start )
+			.toBe( 96 );
+		await dots.locator( 'visible=true' ).last().click();
+		await expect.poll( mask ).toEqual( { way: end, stops: [ 96, 0 ] } );
+
+		// What takes the focus comes out from under one.
+		await dots.first().click();
+		await expect.poll( mask ).toEqual( { way: end, stops: [ 0, 96 ] } );
+		for ( let index = 1; index < 8; index++ ) {
+			const link = slides.nth( index ).getByRole( 'link' );
+			await link.focus();
+			await expect
+				.poll(
+					async () => {
+						const row = await viewport.boundingBox();
+						const box = await link.boundingBox();
+						const [ before, after ] = ( await mask() ).stops;
+						const [ left, right ] =
+							start === 'left'
+								? [ before, after ]
+								: [ after, before ];
+
+						return (
+							box.x >= row.x + left - 1 &&
+							box.x + box.width <= row.x + row.width - right + 1
+						);
+					},
+					`the link of slide ${ index + 1 }`
+				)
+				.toBe( true );
+		}
+
+		// A click on what a fade covers does not miss it.
+		await dots.first().click();
+		await expect.poll( mask ).toEqual( { way: end, stops: [ 0, 96 ] } );
+		await fade.evaluate( ( root ) =>
+			root.addEventListener( 'click', ( event ) => {
+				event.preventDefault();
+				root.dataset.clicked = event.target.closest( 'a' )
+					? 'link'
+					: 'nothing';
+			} )
+		);
+		const covered = await slides.nth( 2 ).getByRole( 'link' ).boundingBox();
+		await page.mouse.move(
+			covered.x + ( arabic ? 8 : covered.width - 8 ),
+			covered.y + covered.height / 2
+		);
+		await page.mouse.down();
+		await page.waitForTimeout( 200 );
+		await page.mouse.up();
+		await expect( fade ).toHaveAttribute( 'data-clicked', 'link' );
+
+		// A phone fades at the end only.
+		await page.setViewportSize( PHONE );
+		await dots.nth( 2 ).click();
+		await expect.poll( mask ).toEqual( { way: end, stops: [ 0, 37.5 ] } );
+		await expect
+			.poll( async () => ( await placeOf( fade ) ).start )
+			.toBe( 0 );
+		await context.close();
+	} );
+}
+
+test( 'spec 149 FR-023a: what takes the focus comes out from under an arrow laid over the slides', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, { url: made.placed.link } );
+	await page.addStyleTag( {
+		content: '.cx149-fade-over { --corex-carousel-arrow-inset: -60px }',
+	} );
+	const { slides, prev, next } = partsOf( placed( page, 'fade-over' ) );
+	for ( let index = 1; index < 7; index++ ) {
+		const link = slides.nth( index ).getByRole( 'link' );
+		await link.focus();
+		await expect
+			.poll(
+				async () => {
+					const box = await link.boundingBox();
+					const [ first, last ] = [
+						await prev.boundingBox(),
+						await next.boundingBox(),
+					];
+
+					return (
+						box.x >= first.x + first.width - 1 &&
+						box.x + box.width <= last.x + 1
+					);
+				},
+				`the link of slide ${ index + 1 }`
+			)
+			.toBe( true );
+	}
+	await context.close();
+} );
+
+test( 'spec 149 FR-024: under reduced motion nothing advances, there is no Pause, and an arrow jumps', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.placed.link,
+		motion: 'reduce',
+	} );
+	const moving = placed( page, 'moving' );
+	const { pause, next, viewport } = partsOf( moving );
+	await expect( pause ).toBeHidden();
+	await expect(
+		partsOf( placed( page, 'moving-before' ) ).pause
+	).toBeHidden();
+	await page.waitForTimeout( 5000 );
+	expect( await inView( moving ) ).toEqual( [ 0, 1, 2 ] );
+	const [ before, after ] = await next.evaluate(
+		( arrow, row ) => {
+			const from = row.scrollLeft;
+			arrow.click();
+
+			return [ from, row.scrollLeft ];
+		},
+		await viewport.elementHandle()
+	);
+	expect( after ).toBeGreaterThan( before + 100 );
+	await context.close();
+} );
+
+test( 'spec 149 FR-029: one saved before that advances has a Pause button under its other controls, and Pause stays until Play', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, { url: made.placed.link } );
+	const before = placed( page, 'moving-before' );
+	const { pause, prev, next, viewport, dots } = partsOf( before );
+	await pause.scrollIntoViewIfNeeded();
+	const [ button, first, last, row ] = [
+		await pause.boundingBox(),
+		await prev.boundingBox(),
+		await next.boundingBox(),
+		await viewport.boundingBox(),
+	];
+	expect( button.height ).toBe( 48 );
+	expect( button.y ).toBeGreaterThanOrEqual( last.y + last.height );
+	// The others stand in the middle as they did, and it under them.
+	for ( const middle of [
+		( first.x + last.x + last.width ) / 2,
+		button.x + button.width / 2,
+	] ) {
+		expect(
+			Math.abs( middle - row.x - row.width / 2 )
+		).toBeLessThanOrEqual( 1 );
+	}
+	await pause.click();
+	await page.mouse.move( 0, 0 );
+	await page.waitForTimeout( 6000 );
+	expect( await currentDots( dots ) ).toEqual( [ 0 ] );
+	await context.close();
+} );
+
+/**
+ * Waits until the page has its fonts and is drawn with them.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ * @return {Promise<void>} Resolved two frames later.
+ */
+const settled = ( page ) =>
+	page.evaluate( async () => {
+		document.body.getBoundingClientRect();
+		// Each by itself: for WebKit the fonts are not ready while a script is still to come.
+		await Promise.allSettled(
+			Array.from( document.fonts )
+				.filter( ( { status } ) => status === 'loading' )
+				.map( ( { loaded } ) => loaded )
+		);
+		await new Promise( window.requestAnimationFrame );
+		await new Promise( window.requestAnimationFrame );
+	} );
+
+/**
+ * An element's box in whole pixels.
+ *
+ * @param {import('@playwright/test').Locator} element What is measured.
+ * @return {Promise<Array<number>>} Its left and top, its width and height.
+ */
+const boxOf = async ( element ) => {
+	const { x, y, width, height } = await element.boundingBox();
+
+	return [ x, y, width, height ].map( Math.round );
+};
+
+/**
+ * As a person who asked for larger text has it.
+ *
+ * @param {import('@playwright/test').Page} page The page.
+ * @param {string}                          size The text's size, of its own.
+ * @return {Promise<Object>} Resolved once it is so.
+ */
+const enlargeText = ( page, size ) =>
+	page.addStyleTag( { content: `html { font-size: ${ size } !important }` } );
+
+test( 'spec 149 FR-022a: a carousel that stood still opens on its slide once there is something to move', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, { url: made.placed.link } );
+	const root = placed( page, 'open-fits' );
+	expect( await inView( root ) ).toEqual( [ 0, 1, 2 ] );
+	await page.setViewportSize( PHONE );
+	await expect.poll( () => inView( root ) ).toEqual( [ 2 ] );
+	await expect
+		.poll( () => currentDots( partsOf( root ).dots ) )
+		.toEqual( [ 2 ] );
+	await context.close();
+} );
+
+for ( const arabic of [ false, true ] ) {
+	const language = arabic ? 'right to left' : 'left to right';
+
+	for ( const viewport of [ DESKTOP, PHONE ] ) {
+		test( `spec 149, edge case: a carousel in a column at the window's edge does not scroll the page, at ${ viewport.width }px ${ language }`, async ( {
+			browser,
+			baseURL,
+		} ) => {
+			const { context, page } = await visit( browser, {
+				url: made.placed.link,
+				viewport,
+				arabic,
+				baseURL,
+			} );
+			for ( const name of [ 'stops', 'fade', 'moving', 'sides' ] ) {
+				const left = await placed( page, name ).evaluate( ( root ) => {
+					const { documentElement } = root.ownerDocument;
+					const isRtl =
+						window.getComputedStyle( root ).direction === 'rtl';
+					root.style.position = 'relative';
+					root.style.inlineSize = '50%';
+					root.style.boxSizing = 'border-box';
+					const beside = () => {
+						const box = root.getBoundingClientRect();
+
+						return isRtl
+							? box.left
+							: documentElement.clientWidth - box.right;
+					};
+					root.style.insetInlineStart = `${ beside() }px`;
+
+					return beside();
+				} );
+				expect( Math.abs( left ), name ).toBeLessThan( 1 );
+				expect( await pageOverflow( page ), name ).toBe( 0 );
+			}
+			await context.close();
+		} );
+	}
+
+	for ( const name of [ 'moving', 'moving-sides' ] ) {
+		test( `spec 149 FR-024: Pause keeps its place and its size as it becomes Play, ${ name } on a phone, ${ language }`, async ( {
+			browser,
+			baseURL,
+		} ) => {
+			const { context, page } = await visit( browser, {
+				url: made.placed.link,
+				viewport: { width: 360, height: 800 },
+				arabic,
+				touch: true,
+				baseURL,
+			} );
+			const root = placed( page, name );
+			const { pause, dots } = partsOf( root );
+			for ( const size of [ '100%', '200%' ] ) {
+				await enlargeText( page, size );
+				await settled( page );
+				const boxes = async () => [
+					await boxOf( pause ),
+					await boxOf( dots.first() ),
+					( await boxOf( root ) )[ 3 ],
+				];
+				const label = await pause.getAttribute( 'aria-label' );
+				await pause.scrollIntoViewIfNeeded();
+				/** From the mark to the word, 8px at the usual size. */
+				const gap = () =>
+					pause.evaluate( ( button ) => {
+						const mark = button
+							.querySelector( 'svg' )
+							.getBoundingClientRect();
+						const word = document.createRange();
+						word.selectNodeContents( button.lastChild );
+						const { left, right } = word.getBoundingClientRect();
+
+						return Math.max( left - mark.right, mark.left - right );
+					} );
+				const gapBefore = await gap();
+				const before = await boxes();
+				await pause.tap();
+				await expect( pause ).not.toHaveAttribute(
+					'aria-label',
+					label
+				);
+				expect( await boxes(), size ).toEqual( before );
+				expect( await gap(), size ).toBeCloseTo( gapBefore, 0 );
+				await pause.tap();
+				await expect( pause ).toHaveAttribute( 'aria-label', label );
+				expect( await boxes(), size ).toEqual( before );
+			}
+			await context.close();
+		} );
+	}
+}
+
+for ( const [ size, arabic ] of [
+	[ '150%', false ],
+	[ '200%', false ],
+	[ '200%', true ],
+] ) {
+	test( `spec 149 FR-023, FR-024: every control stays in the window at 320px with text at ${ size }, ${
+		arabic ? 'in Arabic' : 'in English'
+	}`, async ( { browser, baseURL } ) => {
+		const { context, page } = await visit( browser, {
+			url: made.placed.link,
+			viewport: { width: 320, height: 800 },
+			arabic,
+			baseURL,
+		} );
+		await enlargeText( page, size );
+		for ( const name of [ 'moving', 'moving-sides' ] ) {
+			const { pause, prev, next } = partsOf( placed( page, name ) );
+			for ( const control of [ pause, prev, next ] ) {
+				const [ left, , width ] = await boxOf( control );
+				expect( left, name ).toBeGreaterThanOrEqual( 0 );
+				expect( left + width, name ).toBeLessThanOrEqual( 320 );
+			}
+		}
+		await context.close();
+	} );
+}
+
+for ( const width of [ 375, 320 ] ) {
+	test( `spec 149 FR-023a: with large text the arrows at the sides go under the row, which keeps its width, at ${ width }px`, async ( {
+		browser,
+	} ) => {
+		const { context, page } = await visit( browser, {
+			url: made.placed.link,
+			viewport: { width, height: 800 },
+		} );
+		const shownAt = async ( name ) => {
+			const { viewport, prev, next } = partsOf( placed( page, name ) );
+			const [ row, ...arrows ] = [
+				await viewport.boundingBox(),
+				await prev.boundingBox(),
+				await next.boundingBox(),
+			];
+
+			return {
+				row: row.width,
+				isUnder: arrows.map( ( { y } ) => y >= row.y + row.height - 4 ),
+			};
+		};
+		for ( const name of [ 'sides', 'moving-sides' ] ) {
+			expect( ( await shownAt( name ) ).isUnder, name ).toEqual( [
+				false,
+				false,
+			] );
+		}
+		await enlargeText( page, '200%' );
+		const usual = ( await shownAt( 'stops' ) ).row;
+		for ( const name of [ 'sides', 'moving-sides' ] ) {
+			const { row, isUnder } = await shownAt( name );
+			expect( isUnder, name ).toEqual( [ true, true ] );
+			expect( Math.abs( row - usual ), name ).toBeLessThanOrEqual( 1 );
+		}
+		await context.close();
+	} );
+}
+
+/**
+ * What a carousel can stand in that takes its width from what it holds, from the outside in, as WordPress and a site's own
+ * sheet style each.
+ */
+const ROW = 'display: flex; flex-wrap: wrap; align-items: center; gap: 1rem';
+const STACK =
+	'display: flex; flex-direction: column; align-items: flex-start; gap: 1rem';
+const SHRINKING = {
+	'a Row': [ ROW ],
+	'a Row that does not wrap': [ `${ ROW }; flex-wrap: nowrap` ],
+	'a Stack': [ STACK ],
+	'a Group in a Row': [ ROW, '' ],
+	'a Stack in a Row': [ ROW, STACK ],
+	'a Group in a Stack': [ STACK, '' ],
+	'a Cover with a place for its content': [
+		'display: flex; align-items: center; padding: 1em; box-sizing: border-box',
+		'inline-size: auto; margin: 0',
+	],
+	'a float': [ 'display: flow-root', 'float: inline-start' ],
+	'an inline block': [ 'display: inline-block' ],
+	"a grid's auto track": [
+		'display: grid; grid-template-columns: auto; justify-content: start',
+	],
+	'a box that fits its content': [ 'inline-size: fit-content' ],
+	'a table cell': [ 'display: table', 'display: table-cell' ],
+};
+
+for ( const [ width, size ] of [
+	[ 1280, '100%' ],
+	[ 320, '100%' ],
+	[ 320, '200%' ],
+] ) {
+	test( `spec 149 FR-023a: with its arrows at the sides a carousel is as wide as with them under the row, in whatever fits its content, at ${ width }px with text at ${ size }`, async ( {
+		browser,
+	} ) => {
+		const { context, page } = await visit( browser, {
+			url: made.placed.link,
+			viewport: { width, height: 900 },
+		} );
+		await enlargeText( page, size );
+		// The carousel's width and its row's in such a parent, and how far the page then scrolls sideways.
+		const drawnIn = async ( name, styles ) => {
+			await placed( page, name ).evaluate( ( carousel, wrappers ) => {
+				const outer = wrappers.reduceRight( ( inside, style ) => {
+					const box = carousel.ownerDocument.createElement( 'div' );
+					box.style.cssText = style;
+					box.append( inside );
+
+					return box;
+				}, carousel.cloneNode( true ) );
+				outer.dataset.shrinking = '';
+				carousel.before( outer );
+			}, styles );
+			const outer = page.locator( '[data-shrinking]' );
+			const inside = outer.locator( `.cx149-${ name }` );
+			const drawn = {
+				carousel: ( await boxOf( inside ) )[ 2 ],
+				row: ( await boxOf( partsOf( inside ).viewport ) )[ 2 ],
+				overflow: await pageOverflow( page ),
+			};
+			await outer.evaluate( ( box ) => box.remove() );
+
+			return drawn;
+		};
+		const wrong = {};
+		for ( const [ parent, styles ] of Object.entries( SHRINKING ) ) {
+			const usual = await drawnIn( 'stops', styles );
+			for ( const name of [ 'sides', 'moving-sides' ] ) {
+				const drawn = await drawnIn( name, styles );
+				// WebKit counts the row's ring room twice in a parent wider than
+				// the window: 8px that nobody sees, so the window is the measure.
+				if (
+					drawn.carousel < Math.min( usual.carousel, width ) - 1 ||
+					drawn.row < 128 ||
+					drawn.overflow > usual.overflow
+				) {
+					wrong[ `${ name } in ${ parent }` ] = { drawn, usual };
+				}
+			}
+		}
+		expect( wrong ).toEqual( {} );
+		await context.close();
+	} );
+}
+
+for ( const [ language, asked ] of [
+	[ 'left to right', false ],
+	[ 'right to left', true ],
+] ) {
+	test( `spec 149 FR-024: a row rests on its stop at every page gutter, so a tap finds it there, ${ language }`, async ( {
+		browser,
+		baseURL,
+	} ) => {
+		const { context, page } = await visit( browser, {
+			url: made.placed.link,
+			viewport: PHONE,
+			arabic: asked,
+			baseURL,
+		} );
+		const carousel = placed( page, 'stops' );
+		const { next, prev } = partsOf( carousel );
+		const rests = {};
+		for ( const gutter of [ 16, 17, 18, 20, 22, 24, 28 ] ) {
+			await carousel.evaluate( ( root, px ) => {
+				root.style.inlineSize = `calc(100vw - ${ 2 * px }px)`;
+				root.style.maxInlineSize = 'none';
+				root.style.marginInline = `calc(50% - 50vw + ${ px }px)`;
+			}, gutter );
+			await next.click();
+			await expect
+				.poll( async () => ( await placeOf( carousel ) ).current )
+				.toBe( 1 );
+			// Longer than the row's movement, after which it snaps.
+			await page.waitForTimeout( 500 );
+			rests[ gutter ] = ( await placeOf( carousel ) ).start;
+			await prev.click();
+			await expect
+				.poll( async () => ( await placeOf( carousel ) ).current )
+				.toBe( 0 );
+		}
+		expect( Object.values( rests ), JSON.stringify( rests ) ).toEqual(
+			Object.values( rests ).map( () => 0 )
+		);
+		await context.close();
+	} );
+}
+
+test( 'spec 149 FR-022a: a link to a slide is kept when the row then grows, as a late picture makes it', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.placed.link,
+		viewport: PHONE,
+	} );
+	const carousel = placed( page, 'stops' );
+	const { next } = partsOf( carousel );
+	await next.click();
+	await expect
+		.poll( async () => ( await placeOf( carousel ) ).current )
+		.toBe( 1 );
+	await page.waitForTimeout( 500 );
+	const at = () => placeOf( carousel ).then( ( { current } ) => current );
+	await carousel.evaluate( ( root ) => {
+		root.querySelectorAll( '.corex-carousel__slide' )[ 3 ].id = 'cx149-to';
+		window.location.hash = '#cx149-to';
+	} );
+	await expect.poll( at ).toBe( 3 );
+	await carousel.evaluate( ( root ) => {
+		root.querySelector( '.corex-carousel__slide' ).style.blockSize =
+			'20rem';
+	} );
+	await page.waitForTimeout( 300 );
+	expect( await at() ).toBe( 3 );
+	await context.close();
+} );
+
+test( 'spec 149 FR-024: a tap on a slide does not hold the movement', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.placed.link,
+		viewport: PHONE,
+		touch: true,
+	} );
+	const { viewport, dots } = partsOf( placed( page, 'moving' ) );
+	await viewport.tap();
+	const [ first ] = await currentDots( dots );
+	// It advances every 4 seconds.
+	await expect
+		.poll( async () => ( await currentDots( dots ) )[ 0 ], {
+			timeout: 12000,
+		} )
+		.not.toBe( first );
+	await context.close();
+} );
+
+test( 'spec 149 FR-024: a touch while the row moves by itself does not stop it, and a swipe does', async ( {
+	browser,
+} ) => {
+	const { context, page } = await visit( browser, {
+		url: made.placed.link,
+		viewport: PHONE,
+		touch: true,
+	} );
+	const { viewport, dots, pause } = partsOf( placed( page, 'moving' ) );
+	const label = await pause.getAttribute( 'aria-label' );
+	await placed( page, 'moving' ).scrollIntoViewIfNeeded();
+	// No test is quick enough for a movement of 320ms, so the page touches the row itself, at its first step.
+	await viewport.evaluate( ( row ) =>
+		row.addEventListener(
+			'scroll',
+			() => {
+				[ 'touchstart', 'touchend' ].forEach( ( name ) =>
+					row.dispatchEvent(
+						new window.Event( name, { bubbles: true } )
+					)
+				);
+				row.dataset.touched = 'true';
+			},
+			{ once: true }
+		)
+	);
+	await expect( viewport ).toHaveAttribute( 'data-touched', 'true', {
+		timeout: 12000,
+	} );
+	const [ touchedAt ] = await currentDots( dots );
+	await expect
+		.poll( async () => ( await currentDots( dots ) )[ 0 ], {
+			timeout: 12000,
+		} )
+		.toBeGreaterThan( touchedAt );
+	await expect( pause ).toHaveAttribute( 'aria-label', label );
+
+	await page.waitForTimeout( 600 );
+	await viewport.evaluate( ( row ) => {
+		row.dispatchEvent( new window.Event( 'touchstart' ) );
+		row.scrollBy( { left: -row.clientWidth, behavior: 'instant' } );
+	} );
+	await expect( pause ).not.toHaveAttribute( 'aria-label', label );
+	await context.close();
+} );
+
+// What moves as the carousels' script runs: the page is drawn first, with its fonts, and only then does the script come. A
+// font that arrives late moves the site's own words, which is none of the carousel's.
+for ( const [ viewport, touch ] of [
+	[ DESKTOP, false ],
+	[ PHONE, false ],
+	[ PHONE, true ],
+] ) {
+	test( `spec 149 SC-003: nothing moves as the script runs, at ${
+		viewport.width
+	}px${ touch ? ' on a touch screen' : '' }`, async ( { browser } ) => {
+		const { context, page } = await visit( browser, {
+			url: 'about:blank',
+			viewport: { ...viewport, height: 8000 },
+			touch,
+		} );
+		await page.addInitScript( () => {
+			window.shifts = [];
+			new window.PerformanceObserver( ( list ) =>
+				window.shifts.push( ...list.getEntries() )
+			).observe( { type: 'layout-shift', buffered: true } );
+		} );
+		let release;
+		const held = new Promise( ( resolve ) => {
+			release = resolve;
+		} );
+		await page.route( /\/carousel\/view\.js/, async ( route ) => {
+			await held;
+			await route.continue();
+		} );
+		await page.goto( made.placed.link, { waitUntil: 'commit' } );
+		const last = placed( page, 'moving-ten' );
+		await expect( last.locator( '.corex-carousel__pause' ) ).toBeVisible();
+		// WebKit tells no layout shift, so the box of each carousel and each of its controls is measured too.
+		const drawn = () =>
+			page.locator( '[class*="cx149-"]' ).evaluateAll( ( roots ) =>
+				roots.flatMap( ( root ) =>
+					[ root, ...root.querySelectorAll( 'button' ) ]
+						.filter( ( part ) => part.getClientRects().length )
+						.map( ( part ) => {
+							const { x, y, width, height } =
+								part.getBoundingClientRect();
+
+							return [
+								root.className.match( /cx149-[\w-]+/ )[ 0 ],
+								part.ariaLabel,
+								...[ x, y, width, height ].map( Math.round ),
+							].join( ' ' );
+						} )
+				)
+			);
+		await settled( page );
+		const before = await drawn();
+		await page.evaluate( () => {
+			window.from = window.performance.now();
+		} );
+		release();
+		await expect( last.locator( '.is-in-view' ).first() ).toBeVisible();
+		await settled( page );
+		// One saved before its options has its Pause from the script, in room kept for it.
+		expect( await drawn() ).toEqual( expect.arrayContaining( before ) );
+		// The mark in a dot is no node: a carousel that opens on a slide past its last stop marks another dot, whose button
+		// keeps its place.
+		expect(
+			await page.evaluate( () =>
+				window.shifts
+					.filter( ( { startTime } ) => startTime > window.from )
+					.flatMap( ( { sources } ) => sources )
+					.filter( ( { node } ) => node )
+					.map( ( { node } ) => node.className ?? node.data )
+			)
+		).toEqual( [] );
+		await context.close();
+	} );
+}

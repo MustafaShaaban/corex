@@ -367,6 +367,15 @@ to the wave's own entry when a release is cut; none is dated yet (DECISIONS #758
   elsewhere, and an image keeps its alternative text, caption, link and larger view, which hands the focus back to an
   image in view. Their grid and columns give way to the carousel's "Slides per view", inside a carousel only. A loop with
   no records shows its "No results" and no controls. The new words have a first Arabic draft, waiting for review.
+- **A carousel's sizes, controls, timing and fade** (spec 149 slice 3, part of gap G-010; FR-020 to FR-029a, FR-080 to FR-087; design 149-D1;
+  DECISIONS #724, #767, #839). `corex/carousel` shows its own number of slides on a desktop, a tablet and a phone, or one slide
+  width with as many as fit; "Fit the screen" is on for a new one. A phone can stack the first slides. The current slide stands at the start or in the
+  middle, the page can open on any slide, arrows and dots are shown or not, and the arrows stand under the slides or at the sides. There is a dot for
+  each place the row can stop, and an arrow at an end says so or, with "Loop", goes round. "Advance by itself" takes its seconds, 5 and never
+  under 4, and has a Pause button: Pause, an arrow, a dot or a swipe stops it until Play. The row can fade at its ends where slides are hidden, and
+  what takes the focus is brought clear of the fade. 37 new tokens, `settings.custom.carousel.*`, and a list of classes a theme may style, in
+  `addons/corex-ui/README.md`. The script is 9.2 KB (3.6 KB compressed; 2.5 and 1.0 before) and the sheet 23.1 KB (3.7 KB compressed; 3.4 and 0.9
+  before). The new words have a first Arabic draft, waiting for review.
 - **Figures count up** (spec 149 slice 5, part of gap G-012; FR-040 to FR-046; design 149-D3; DECISIONS #727, #828).
   `corex/stat` has a setting, "Count up", off by default: the value counts from zero in 1.2 seconds, once, when half of it
   has come into view, and keeps its prefix, suffix, decimals, grouping and digits, Latin or Arabic-Indic. The page holds the final
@@ -1005,6 +1014,20 @@ brought back (DECISIONS #793 and #794).
     - **Mizzey** is not on this line.
     - **Any other site** with a carousel: its slides print what they did, but a picture past the next slide loads as it comes near.
       A new carousel starts with a question, not with two empty slides. This rests on spec 136 slice 7.
+  - **Spec 149 slice 3, a carousel's sizes, controls, timing and fade (G-010).** No saved content changes and there is no upgrade step. A
+    saved carousel prints the same bytes and keeps its number of slides on every screen, until an editor changes one of the new settings.
+    - **Muva** runs no corex-ui block: nothing changes.
+    - **Perego** has `corex-ui` off on its live site, so nothing changes.
+    - **Mizzey** is not on this line.
+    - **Any other site** with a saved carousel sees two repairs for accessibility. Its arrows are 44px where they were 32px, and what is pressed of a dot
+      is 24px wide and 44px tall where it was 8px, so the line under the slides is 12px taller. Its dots stand 24px apart rather than 12,
+      and at 375px ten or more wrap to two lines. A dot looks as it did, but its mark is
+      now the dot's `::before`: a site's own CSS for `.corex-carousel__dot` that sets a size, a colour or an edge goes there.
+    - **One that advances by itself** also gets a Pause button, centred on a line of its own under the arrows and dots, 56px more. Pause stays until Play,
+      where before it started again as the pointer left. An open dialog holds it too, and so does a video or a sound that plays in a slide.
+      After a tap or a click on a slide it goes on, where before the focus it left there held it. For a visitor who asked for less motion there is no button and no
+      movement, as before. With scripts off no carousel shows arrows or dots, which did nothing there.
+    - This rests on spec 136 slices 6b and 7 and on spec 149 slices 2 and 5.
   - **Spec 149 slice 6, blocks that reveal (G-012).** No saved content changes and there is no upgrade step: a block prints what it
     did until an editor sets "Reveal" on it.
     - **Muva** has `corex-ui` active, so editors find a closed "Reveal" panel on Group, Cover and the other blocks. No page changes

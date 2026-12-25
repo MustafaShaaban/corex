@@ -1,0 +1,71 @@
+/*
+ * The carousel's rules that depend on the window's width (spec 149, FR-020 to
+ * FR-021a): what a tablet and a phone show. Written with CoreX's widths, 782px
+ * and 1200px; `CarouselWidthStyle.php` puts a theme's own in their place. Each
+ * sets a property of the carousel's root, which `style.scss` reads, so none
+ * reaches a carousel inside a slide. A dot past the row's last stop there is
+ * left out from the start; the script then measures, and takes its mark away.
+ */
+
+@media (width < 782px) { /* corex-token-allow: carousel.tabletWidth */
+
+	.corex-carousel.corex-carousel--kit {
+		--corex-carousel-per: var(--corex-carousel-phone);
+	}
+
+	/* One slide and part of the next, which lies past the last whole slide. */
+	.corex-carousel.corex-carousel--peek {
+		--corex-carousel-past: calc(-1 * var(--corex-carousel-peek));
+	}
+
+	/* It would cover the current slide. */
+	.corex-carousel.corex-carousel--fade-start {
+		--corex-carousel-fade-start: 0px; /* corex-token-allow: none, in a unit a sum can take */
+	}
+
+	/* The first ones under each other, and the rest not shown. */
+	.corex-carousel.corex-carousel--stack {
+		--corex-carousel-flow: column;
+		--corex-carousel-end: none;
+	}
+
+	/* The slides stand still, so none needs room to stand in the middle. */
+	.corex-carousel.corex-carousel--still-phone {
+		--corex-carousel-start: none;
+		--corex-carousel-room: 0px; /* corex-token-allow: none, in a unit a sum can take */
+	}
+
+	.corex-carousel__slide[data-corex-carousel-past-stack],
+	.corex-carousel__dot[data-corex-carousel-past~="phone"],
+	.corex-carousel--still-phone > .corex-carousel__controls {
+		display: none;
+	}
+}
+
+@media (782px <= width < 1200px) { /* corex-token-allow: both widths */
+
+	.corex-carousel.corex-carousel--kit {
+		--corex-carousel-per: var(--corex-carousel-tablet);
+	}
+
+	.corex-carousel.corex-carousel--still-tablet {
+		--corex-carousel-room: 0px; /* corex-token-allow: as above */
+	}
+
+	.corex-carousel__dot[data-corex-carousel-past~="tablet"],
+	.corex-carousel--still-tablet > .corex-carousel__controls {
+		display: none;
+	}
+}
+
+@media (width >= 1200px) { /* corex-token-allow: carousel.desktopWidth */
+
+	.corex-carousel.corex-carousel--still-desktop {
+		--corex-carousel-room: 0px; /* corex-token-allow: as above */
+	}
+
+	.corex-carousel__dot[data-corex-carousel-past~="desktop"],
+	.corex-carousel--still-desktop > .corex-carousel__controls {
+		display: none;
+	}
+}

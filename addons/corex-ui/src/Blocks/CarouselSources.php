@@ -232,7 +232,7 @@ final class CarouselSources
     private function rowOf(string $track, array $attributes, string $align = ''): string
     {
         return '<div class="corex-carousel__row' . esc_attr($align) . '">'
-            . $this->row->viewport($this->markup->lazyPastNext($track, $this->row->perView($attributes)), $attributes)
+            . $this->row->viewport($track, $attributes)
             . '</div>';
     }
 

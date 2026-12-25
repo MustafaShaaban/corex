@@ -1,14 +1,20 @@
 // A carousel's row, on the page (`style.scss`) and in the canvas
 // (`editor.scss`).
 
-// The gap between two slides.
-$gap: var(--wp--preset--spacing--30);
+// The gap between two slides. `style.scss` sets it on the carousel's root.
+$gap: var(--corex-carousel-gap);
 
 // How many slides the carousel shows at once, set by its class.
 $per: var(--corex-carousel-per, 1);
 
-// How wide a slide is.
-$slide: calc((100% + #{$gap}) / #{$per} - #{$gap});
+// stylelint-disable @stylistic/max-line-length -- a formula Sass keeps on one line
+
+// How wide a slide is: the width an editor gave it, or its share of the row. The
+// share takes in what lies past the last whole slide: its gap, or part of the
+// next slide. Never wider than the row.
+$slide: min(100%, var(--corex-carousel-slide-width, calc((100% + var(--corex-carousel-past)) / #{$per} - #{$gap})));
+
+// stylelint-enable @stylistic/max-line-length
 
 // What scrolls.
 @mixin scroller {
@@ -16,7 +22,7 @@ $slide: calc((100% + #{$gap}) / #{$per} - #{$gap});
 	overflow-y: hidden;
 	scroll-snap-type: x mandatory;
 	scroll-behavior: smooth;
-	scrollbar-width: thin;
+	scrollbar-width: var(--corex-carousel-bar, thin);
 
 	@media (prefers-reduced-motion: reduce) {
 
@@ -27,7 +33,7 @@ $slide: calc((100% + #{$gap}) / #{$per} - #{$gap});
 // What a slide does with its content.
 @mixin slide {
 	min-inline-size: 0;
-	scroll-snap-align: start;
+	scroll-snap-align: var(--corex-carousel-snap, start);
 
 	// A long word or address wraps, as it does in the editor.
 	overflow-wrap: break-word;

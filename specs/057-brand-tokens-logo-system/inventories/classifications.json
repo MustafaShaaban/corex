@@ -2,9 +2,9 @@
   "generated_at": "source-controlled",
   "authority": "theme/theme.json",
   "summary": {
-    "definitions": 125,
-    "consumer_records": 1665,
-    "retained": 104,
+    "definitions": 162,
+    "consumer_records": 1773,
+    "retained": 141,
     "added": 10,
     "aliased": 11,
     "migration_batches": 4,
@@ -27,6 +27,228 @@
       "id": "accordion.pictureSize",
       "generated_property": "--wp--custom--accordion--picture-size",
       "source_path": "theme/theme.json#settings.custom.accordion.pictureSize",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.arrowBackground",
+      "generated_property": "--wp--custom--carousel--arrow-background",
+      "source_path": "theme/theme.json#settings.custom.carousel.arrowBackground",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.arrowBackgroundActive",
+      "generated_property": "--wp--custom--carousel--arrow-background-active",
+      "source_path": "theme/theme.json#settings.custom.carousel.arrowBackgroundActive",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.arrowBackgroundDisabled",
+      "generated_property": "--wp--custom--carousel--arrow-background-disabled",
+      "source_path": "theme/theme.json#settings.custom.carousel.arrowBackgroundDisabled",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.arrowBackgroundHover",
+      "generated_property": "--wp--custom--carousel--arrow-background-hover",
+      "source_path": "theme/theme.json#settings.custom.carousel.arrowBackgroundHover",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.arrowBorder",
+      "generated_property": "--wp--custom--carousel--arrow-border",
+      "source_path": "theme/theme.json#settings.custom.carousel.arrowBorder",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.arrowBorderColorDisabled",
+      "generated_property": "--wp--custom--carousel--arrow-border-color-disabled",
+      "source_path": "theme/theme.json#settings.custom.carousel.arrowBorderColorDisabled",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.arrowColor",
+      "generated_property": "--wp--custom--carousel--arrow-color",
+      "source_path": "theme/theme.json#settings.custom.carousel.arrowColor",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.arrowColorDisabled",
+      "generated_property": "--wp--custom--carousel--arrow-color-disabled",
+      "source_path": "theme/theme.json#settings.custom.carousel.arrowColorDisabled",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.arrowGap",
+      "generated_property": "--wp--custom--carousel--arrow-gap",
+      "source_path": "theme/theme.json#settings.custom.carousel.arrowGap",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.arrowIconSize",
+      "generated_property": "--wp--custom--carousel--arrow-icon-size",
+      "source_path": "theme/theme.json#settings.custom.carousel.arrowIconSize",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.arrowInset",
+      "generated_property": "--wp--custom--carousel--arrow-inset",
+      "source_path": "theme/theme.json#settings.custom.carousel.arrowInset",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.arrowRadius",
+      "generated_property": "--wp--custom--carousel--arrow-radius",
+      "source_path": "theme/theme.json#settings.custom.carousel.arrowRadius",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.arrowSize",
+      "generated_property": "--wp--custom--carousel--arrow-size",
+      "source_path": "theme/theme.json#settings.custom.carousel.arrowSize",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.controlsGap",
+      "generated_property": "--wp--custom--carousel--controls-gap",
+      "source_path": "theme/theme.json#settings.custom.carousel.controlsGap",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.controlsOffset",
+      "generated_property": "--wp--custom--carousel--controls-offset",
+      "source_path": "theme/theme.json#settings.custom.carousel.controlsOffset",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.desktopWidth",
+      "generated_property": "--wp--custom--carousel--desktop-width",
+      "source_path": "theme/theme.json#settings.custom.carousel.desktopWidth",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.dotColor",
+      "generated_property": "--wp--custom--carousel--dot-color",
+      "source_path": "theme/theme.json#settings.custom.carousel.dotColor",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.dotColorCurrent",
+      "generated_property": "--wp--custom--carousel--dot-color-current",
+      "source_path": "theme/theme.json#settings.custom.carousel.dotColorCurrent",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.dotGap",
+      "generated_property": "--wp--custom--carousel--dot-gap",
+      "source_path": "theme/theme.json#settings.custom.carousel.dotGap",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.dotRadius",
+      "generated_property": "--wp--custom--carousel--dot-radius",
+      "source_path": "theme/theme.json#settings.custom.carousel.dotRadius",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.dotSize",
+      "generated_property": "--wp--custom--carousel--dot-size",
+      "source_path": "theme/theme.json#settings.custom.carousel.dotSize",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.dotSizeCurrent",
+      "generated_property": "--wp--custom--carousel--dot-size-current",
+      "source_path": "theme/theme.json#settings.custom.carousel.dotSizeCurrent",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.dotTarget",
+      "generated_property": "--wp--custom--carousel--dot-target",
+      "source_path": "theme/theme.json#settings.custom.carousel.dotTarget",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.fadeSize",
+      "generated_property": "--wp--custom--carousel--fade-size",
+      "source_path": "theme/theme.json#settings.custom.carousel.fadeSize",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.gap",
+      "generated_property": "--wp--custom--carousel--gap",
+      "source_path": "theme/theme.json#settings.custom.carousel.gap",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.pauseBackground",
+      "generated_property": "--wp--custom--carousel--pause-background",
+      "source_path": "theme/theme.json#settings.custom.carousel.pauseBackground",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.pauseBackgroundActive",
+      "generated_property": "--wp--custom--carousel--pause-background-active",
+      "source_path": "theme/theme.json#settings.custom.carousel.pauseBackgroundActive",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.pauseBorderColorActive",
+      "generated_property": "--wp--custom--carousel--pause-border-color-active",
+      "source_path": "theme/theme.json#settings.custom.carousel.pauseBorderColorActive",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.pauseColor",
+      "generated_property": "--wp--custom--carousel--pause-color",
+      "source_path": "theme/theme.json#settings.custom.carousel.pauseColor",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.pauseInsetBlock",
+      "generated_property": "--wp--custom--carousel--pause-inset-block",
+      "source_path": "theme/theme.json#settings.custom.carousel.pauseInsetBlock",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.pauseInsetInline",
+      "generated_property": "--wp--custom--carousel--pause-inset-inline",
+      "source_path": "theme/theme.json#settings.custom.carousel.pauseInsetInline",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.pauseRadius",
+      "generated_property": "--wp--custom--carousel--pause-radius",
+      "source_path": "theme/theme.json#settings.custom.carousel.pauseRadius",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.pauseSize",
+      "generated_property": "--wp--custom--carousel--pause-size",
+      "source_path": "theme/theme.json#settings.custom.carousel.pauseSize",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.peek",
+      "generated_property": "--wp--custom--carousel--peek",
+      "source_path": "theme/theme.json#settings.custom.carousel.peek",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.slideDuration",
+      "generated_property": "--wp--custom--carousel--slide-duration",
+      "source_path": "theme/theme.json#settings.custom.carousel.slideDuration",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.slideEasing",
+      "generated_property": "--wp--custom--carousel--slide-easing",
+      "source_path": "theme/theme.json#settings.custom.carousel.slideEasing",
+      "status": "retained-pending-contract-tests"
+    },
+    {
+      "id": "carousel.tabletWidth",
+      "generated_property": "--wp--custom--carousel--tablet-width",
+      "source_path": "theme/theme.json#settings.custom.carousel.tabletWidth",
       "status": "retained-pending-contract-tests"
     },
     {

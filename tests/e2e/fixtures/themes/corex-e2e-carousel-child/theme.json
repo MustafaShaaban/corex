@@ -1,0 +1,47 @@
+{
+    "$schema": "https://schemas.wp.org/trunk/theme.json",
+    "version": 3,
+    "settings": {
+        "custom": {
+            "carousel": {
+                "gap": "10px",
+                "peek": "4rem",
+                "fadeSize": "3.75rem",
+                "arrowSize": "3.5rem",
+                "arrowIconSize": "2rem",
+                "arrowColor": "rgb(1, 2, 3)",
+                "arrowBackground": "rgb(210, 220, 230)",
+                "arrowBackgroundHover": "rgb(211, 221, 231)",
+                "arrowBackgroundActive": "rgb(212, 222, 232)",
+                "arrowBorder": "3px dashed rgb(4, 5, 6)",
+                "arrowRadius": "5px",
+                "arrowInset": "-4.5rem",
+                "arrowGap": "13px",
+                "arrowColorDisabled": "rgb(16, 17, 18)",
+                "arrowBackgroundDisabled": "rgb(214, 224, 234)",
+                "arrowBorderColorDisabled": "rgb(19, 20, 21)",
+                "dotSize": "0.875rem",
+                "dotSizeCurrent": "2.125rem",
+                "dotTarget": "2.5rem",
+                "dotGap": "7px",
+                "dotColor": "rgb(7, 8, 9)",
+                "dotColorCurrent": "rgb(10, 11, 12)",
+                "dotRadius": "2px",
+                "controlsGap": "21px",
+                "controlsOffset": "33px",
+                "pauseSize": "4rem",
+                "pauseColor": "rgb(13, 14, 15)",
+                "pauseBackground": "rgb(213, 223, 233)",
+                "pauseBackgroundActive": "rgb(215, 225, 235)",
+                "pauseBorderColorActive": "rgb(22, 23, 24)",
+                "pauseRadius": "3px",
+                "pauseInsetBlock": "9px",
+                "pauseInsetInline": "19px",
+                "slideDuration": "900ms",
+                "slideEasing": "linear",
+                "tabletWidth": "700px",
+                "desktopWidth": "1300px"
+            }
+        }
+    }
+}

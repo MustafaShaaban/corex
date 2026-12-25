@@ -11,6 +11,7 @@ namespace Corex\Ui\Blocks;
 defined('ABSPATH') || exit;
 
 use Corex\Theme\NavigationBreakpoint;
+use Corex\Theme\ThemeWidthSheet;
 
 /**
  * Tabs until their view script arrives (spec 136, FR-034a; gap G-077).
@@ -48,6 +49,7 @@ final class TabsWaiting
      */
     public function __construct(
         private readonly NavigationBreakpoint $breakpoint,
+        private readonly ThemeWidthSheet $sheet,
         private readonly string $folder,
         private readonly string $url,
     ) {
@@ -97,18 +99,6 @@ final class TabsWaiting
             wp_get_global_settings(['custom', 'nav', 'breakpoint']),
         );
 
-        if ($this->breakpoint->isDefault($width)) {
-            wp_register_style(self::HANDLE, $this->url . '/view.css', [], $version);
-            // As for any block style: WordPress may print a small file inline from its path.
-            wp_style_add_data(self::HANDLE, 'path', $file);
-
-            return;
-        }
-
-        wp_register_style(self::HANDLE, false, [], $version);
-        wp_add_inline_style(
-            self::HANDLE,
-            str_replace(NavigationBreakpoint::DEFAULT, $width, (string) file_get_contents($file)),
-        );
+        $this->sheet->register(self::HANDLE, $file, $this->url . '/view.css', $version, [NavigationBreakpoint::DEFAULT => $width]);
     }
 }
