@@ -53,6 +53,7 @@ final class AdminDashboard
         private readonly AbilityCheck $abilities,
         /** Changing how the whole site delivers mail needs it (spec 117, FR-008). */
         private readonly SiteAdministration $administration,
+        private readonly FieldAssets $fields,
     ) {
     }
 
@@ -135,17 +136,18 @@ final class AdminDashboard
             return;
         }
 
+        $this->fields->style();
+        $this->fields->mediaPicker();
         wp_enqueue_style(
             'corex-settings',
             plugins_url('assets/settings.css', $base),
-            ['corex-admin-shell'],
+            ['corex-admin-shell', FieldAssets::STYLE],
             ScreenAsset::version($dir . '/assets/settings.css'),
         );
-        wp_enqueue_media();
         wp_enqueue_script(
             'corex-settings',
             plugins_url('assets/settings.js', $base),
-            ['media-views', 'corex-runtime'],
+            [FieldAssets::MEDIA, 'corex-runtime'],
             ScreenAsset::version($dir . '/assets/settings.js'),
             true,
         );

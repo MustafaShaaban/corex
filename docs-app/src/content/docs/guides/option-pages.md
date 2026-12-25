@@ -36,10 +36,14 @@ In a service provider's `boot()`:
 $container->make(Corex\Config\Options\OptionPageRegistry::class)->register($page);
 ```
 
-That's it — the page appears in the admin under its parent (or as a top-level menu). Each field renders with the
-same control as **Corex → Settings**: text/email/url/password inputs, a **media picker**, selects, and
+That's it: the page appears in the admin under its parent (or as a top-level menu). Each field renders with the
+same control as **CoreX, Settings**: text/email/url/password inputs, a **media picker**, selects, and
 checkboxes. Saving verifies the page's **capability** and a **per-page nonce**, sanitises each value by its type,
-and stores it.
+stores it, and brings the person back to the same page with the notice "Settings saved."
+
+The page is drawn in the frame of the CoreX screens: the list of screens, the bar with the search and the
+notifications, and the page's title. The frame's styles and scripts come with it, in light and in dark. There is
+nothing to enqueue, for the media picker either.
 
 ## Where a page stands in the CoreX menu
 
@@ -80,7 +84,36 @@ with WordPress, with the capability it needs, as usual. Overview cannot be moved
 regrouped by it.
 
 The list is part of the frame CoreX draws round its screens, which an `OptionPage` has. A page you render yourself
-is listed there, but does not get the frame.
+is listed there too. It stays a plain WordPress page, with its help tabs, until it draws the frame.
+
+## Draw a page of your own in the frame
+
+Ask the container for `Corex\Admin\AdminPage`, print what `open()` returns, then your content, then what `close()`
+returns. This is the callback of the Bookings page above:
+
+```php
+use Corex\Admin\AdminPage;
+use Corex\Support\Facades\Corex;
+
+function acme_render_bookings(): void
+{
+    $page = Corex::make(AdminPage::class);
+
+    echo $page->open(
+        section: 'acme-bookings',
+        title: 'Bookings',
+        description: 'What was booked, newest first.',
+    );
+
+    echo '<section class="corex-surface"><h2>This week</h2><p>Nothing is booked.</p></section>';
+
+    echo $page->close();
+}
+```
+
+`section` is the page's own slug, and `title` is its heading, so do not print an `<h1>` of your own. Both methods
+return HTML that is ready to print: `open()` escapes the texts you give it. What you print between them is yours to
+escape. Opening the frame loads its styles and scripts, whatever the page's slug and whatever menu it is under.
 
 ## Add results to the search
 
@@ -116,7 +149,8 @@ Field keys are ordinary `Config` dot-keys, so anywhere in your app:
 $taxId = $config->get('billing.tax_id');
 ```
 
-`password` fields are write-only in the UI — they save but are never re-rendered with their value.
+`password` fields are write-only in the UI: they save, but the page never shows the value again. It says that a
+secret is saved. An empty field keeps the saved one, and the page has a control to remove it.
 
 ## Scaffold one from the CLI
 

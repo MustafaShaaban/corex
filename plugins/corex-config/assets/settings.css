@@ -216,24 +216,6 @@
 	font-size: var(--corex-admin-font-md);
 }
 
-.corex-admin .corex-secret-state,
-.corex-admin .corex-secret-remove__note {
-	color: var(--corex-admin-text-muted);
-	font-size: var(--corex-admin-font-xs);
-}
-
-.corex-admin .corex-secret-remove {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: var(--corex-admin-space-xs);
-}
-
-.corex-admin .corex-secret-remove__note {
-	color: var(--corex-admin-warning);
-	font-weight: 600;
-}
-
 /* A few choices, side by side: radio buttons underneath */
 .corex-admin .corex-segmented {
 	display: inline-flex;
@@ -287,50 +269,6 @@
 	color: var(--corex-admin-text);
 	background: var(--corex-admin-track);
 	box-shadow: inset 0 0 0 var(--corex-admin-border-width) var(--corex-admin-field-edge);
-}
-
-/* The logo */
-.corex-admin .corex-media,
-.corex-admin .corex-media__controls {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: var(--corex-admin-space-sm);
-}
-
-.corex-admin .corex-media,
-.corex-admin .corex-media__url {
-	inline-size: 100%;
-}
-
-.corex-admin .corex-media__controls {
-	flex: 1 1 0;
-	min-inline-size: min-content;
-}
-
-.corex-admin .corex-media__frame {
-	display: grid;
-	place-items: center;
-	align-self: start;
-	box-sizing: border-box;
-	block-size: 3.125rem;
-	inline-size: 6.125rem;
-	padding: var(--corex-admin-space-2xs);
-	color: var(--corex-admin-text-muted);
-	border: var(--corex-admin-border-width) dashed var(--corex-admin-field-edge);
-	border-radius: var(--corex-admin-space-xs);
-}
-
-.corex-admin .corex-media__placeholder {
-	color: var(--corex-admin-text-muted);
-	font-size: var(--corex-admin-font-xs);
-	font-weight: 400;
-}
-
-.corex-admin .corex-media-preview {
-	max-inline-size: 100%;
-	max-block-size: 2.5rem;
-	block-size: auto;
 }
 
 /* What the page has to say: a mark, the line, and what follows from it */

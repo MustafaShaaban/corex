@@ -92,6 +92,7 @@ it('rejects unrecorded raw design values outside approved allowances', function 
                 'plugins/corex-core/assets/css/corex-admin-standalone.css',
                 'plugins/corex-config/assets/control-panel.css',
                 'plugins/corex-config/assets/settings.css',
+                'plugins/corex-config/assets/fields.css',
                 'plugins/corex-config/assets/data.css',
                 'plugins/corex-config/assets/insights.css',
                 'plugins/corex-config/assets/addons.css',

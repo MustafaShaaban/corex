@@ -11,7 +11,11 @@ namespace Corex\Config\Options;
 defined('ABSPATH') || exit;
 
 use Corex\Admin\AdminPage;
+use Corex\Config\Settings\FieldAssets;
+use Corex\Config\Settings\FieldState;
+use Corex\Config\Settings\SettingsActivity;
 use Corex\Config\Settings\SettingsFormFactory;
+use Corex\Config\Settings\SettingsSaver;
 use Corex\Config\Settings\SettingsStore;
 use Corex\Security\Admin\AdminGuard;
 
@@ -24,12 +28,21 @@ use Corex\Security\Admin\AdminGuard;
  */
 final class OptionPageScreen
 {
+    /** @var array<string,OptionPage> WordPress's hook for a page => the page */
+    private array $hooks = [];
+
+    private bool $justSaved = false;
+
+    private bool $refused = false;
+
     public function __construct(
         private readonly OptionPageRegistry $registry,
         private readonly SettingsStore $store,
         private readonly AdminGuard $guard,
         private readonly AdminPage $page,
         private readonly SettingsFormFactory $forms,
+        private readonly FieldAssets $assets,
+        private readonly SettingsActivity $activity,
     ) {
     }
 
@@ -37,21 +50,47 @@ final class OptionPageScreen
     {
         add_action('admin_menu', [$this, 'menu']);
         add_action('admin_init', [$this, 'maybeSave']);
+        add_action('admin_enqueue_scripts', [$this, 'enqueue']);
     }
 
     public function menu(): void
     {
         foreach ($this->registry->all() as $page) {
-            $slug     = 'corex-page-' . $page->slug();
+            $slug     = $this->menuSlug($page);
             $callback = function () use ($page): void {
                 $this->render($page);
             };
 
             if ($page->parent() === '') {
-                add_menu_page($page->title(), $page->menuLabel(), $page->capability(), $slug, $callback);
+                $hook = add_menu_page($page->title(), $page->menuLabel(), $page->capability(), $slug, $callback);
             } else {
-                add_submenu_page($page->parent(), $page->title(), $page->menuLabel(), $page->capability(), $slug, $callback);
+                $hook = add_submenu_page($page->parent(), $page->title(), $page->menuLabel(), $page->capability(), $slug, $callback);
             }
+
+            // False for a person who may not open the page.
+            if (is_string($hook)) {
+                $this->hooks[$hook] = $page;
+            }
+        }
+    }
+
+    public function enqueue(string $hook): void
+    {
+        $page = $this->hooks[$hook] ?? null;
+        if ($page === null) {
+            return;
+        }
+
+        // Taken out of the request: on a page under Settings, WordPress would add its own notice from it.
+        $this->justSaved = ($_GET['updated'] ?? '') === '1';
+        unset($_GET['updated']);
+
+        $types = array_column($this->fields($page), 'type');
+        if (array_intersect(['media', 'password'], $types) !== []) {
+            $this->assets->style();
+        }
+        if (in_array('media', $types, true)) {
+            $this->assets->mediaPicker();
         }
     }
 
@@ -66,11 +105,11 @@ final class OptionPageScreen
         $nonce = wp_nonce_field('corex_optionpage_' . $page->slug(), 'corex_optionpage_nonce', true, false)
             . sprintf('<input type="hidden" name="corex_optionpage" value="%s" />', esc_attr($page->slug()));
 
-        echo $this->page->open(
-            'option-page',
-            $page->title(),
-            __('Configure this CoreX application surface.', 'corex'),
-        ) . $this->forms->make($page)->render(fn (string $key): string => $this->store->get($key), $nonce)
+        $fields = $this->fields($page);
+
+        echo $this->page->open('option-page', $page->title())
+            . $this->outcome()
+            . $this->forms->make($page)->render(fn (string $key): FieldState => $this->state($key, $fields[$key]['type'] ?? 'text'), $nonce)
             . $this->page->close();
     }
 
@@ -92,33 +131,86 @@ final class OptionPageScreen
             'corex_optionpage_' . $slug,
             $page->capability(),
         )) {
+            $this->refused = true;
+
             return;
         }
 
-        foreach ($page->sections() as $section) {
-            foreach ($section['fields'] as $key => $field) {
-                $name = str_replace('.', '_', $key);
+        $toRemove = array_map('strval', array_filter((array) wp_unslash($_POST[SettingsSaver::REMOVE] ?? []), 'is_scalar'));
 
-                if (! isset($_POST[$name])) {
-                    if ($field['type'] === 'checkbox') {
-                        $this->store->save($key, '');
-                    }
+        foreach ($this->fields($page) as $key => $field) {
+            if ($field['type'] === 'password' && in_array($key, $toRemove, true)) {
+                $this->removeSecret($key, $field['label']);
 
-                    continue;
-                }
-
-                $sanitized = $this->sanitize($field['type'], wp_unslash($_POST[$name]));
-
-                if ($field['type'] === 'password' && $sanitized === '') {
-                    continue;
-                }
-
-                $this->store->save($key, $sanitized);
+                continue;
             }
+
+            $name = str_replace('.', '_', $key);
+
+            if (! isset($_POST[$name])) {
+                if ($field['type'] === 'checkbox') {
+                    $this->store->save($key, '');
+                }
+
+                continue;
+            }
+
+            $sanitized = $this->sanitize($field['type'], wp_unslash($_POST[$name]));
+
+            if ($field['type'] === 'password' && $sanitized === '') {
+                continue;
+            }
+
+            $this->store->save($key, $sanitized);
         }
 
-        wp_safe_redirect(add_query_arg('updated', '1', wp_get_referer() ?: admin_url()));
+        wp_safe_redirect(add_query_arg('updated', '1', $this->address($page)));
         exit;
+    }
+
+    /** What became of the save this visit follows, if there was one. */
+    private function outcome(): string
+    {
+        if ($this->refused) {
+            return $this->page->state('error', __('This change could not be saved: the page was open too long, or you may not change these settings. Open the screen again and save from there.', 'corex'), '');
+        }
+
+        return $this->justSaved ? $this->page->state('success', __('Settings saved.', 'corex'), '') : '';
+    }
+
+    private function menuSlug(OptionPage $page): string
+    {
+        return 'corex-page-' . $page->slug();
+    }
+
+    /** Where the page is, under whatever parent; WordPress answers it escaped for HTML. */
+    private function address(OptionPage $page): string
+    {
+        return html_entity_decode(menu_page_url($this->menuSlug($page), false), ENT_QUOTES) ?: admin_url();
+    }
+
+    /** @return array<string,array{label:string,type:string,options?:array<string,string>}> key => field */
+    private function fields(OptionPage $page): array
+    {
+        return array_merge(...array_values(array_column($page->sections(), 'fields')));
+    }
+
+    /** What a field shows: its stored value, or for a password only whether one is stored. */
+    private function state(string $key, string $type): FieldState
+    {
+        $stored = $this->store->get($key);
+
+        return $type === 'password' ? new FieldState('', '', secretSaved: $stored !== '') : FieldState::plain($stored);
+    }
+
+    private function removeSecret(string $key, string $label): void
+    {
+        if ($this->store->get($key) === '') {
+            return;
+        }
+
+        $this->store->delete($key);
+        $this->activity->secretRemoved(get_current_user_id(), $key, $label);
     }
 
     /**

@@ -76,6 +76,10 @@ final class AdminPage
         bool $readOnly = false,
         string $eyebrowNote = '',
     ): string {
+        // Whoever owns the frame's styles and scripts answers this: a page a client's site draws has
+        // a menu slug that is not CoreX's, so nothing else says that it needs them.
+        do_action('corex_admin_frame_open');
+
         $descriptionHtml = $description === ''
             ? ''
             : '<p class="corex-admin__description">' . esc_html($description) . '</p>';
@@ -210,12 +214,12 @@ final class AdminPage
         return sprintf(
             '<section class="corex-state corex-state--%1$s" role="%2$s">'
             . '<span class="dashicons dashicons-%3$s" aria-hidden="true"></span>'
-            . '<div><h2>%4$s</h2><p>%5$s</p></div></section>',
+            . '<div><h2>%4$s</h2>%5$s</div></section>',
             esc_attr($tone),
             esc_attr($role),
             esc_attr($icon),
             esc_html($title),
-            esc_html($message),
+            $message === '' ? '' : '<p>' . esc_html($message) . '</p>',
         );
     }
 

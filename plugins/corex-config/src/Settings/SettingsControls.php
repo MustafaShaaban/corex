@@ -26,7 +26,7 @@ use Corex\Support\Config\Truthy;
 final class SettingsControls
 {
     /**
-     * @param array{label:string,type:string,options?:array<string,string>,remove_effect?:string,placeholder?:string} $field
+     * @param array{label:string,type:string,options?:array<string,string>,remove_effect?:string,placeholder?:string,empty?:string} $field
      * @param bool                                                                                $readOnly the section's add-on is off
      */
     public function control(string $key, array $field, FieldState $state, bool $readOnly = false): string
@@ -35,7 +35,7 @@ final class SettingsControls
         $readOnly = $readOnly || $state->locked();
 
         $control = match ($field['type']) {
-            'media'      => $this->media($name, $state, $readOnly),
+            'media'      => $this->media($name, $state, $readOnly, $field['empty'] ?? __('No image selected', 'corex')),
             'select'     => ($field['control'] ?? '') === 'segmented'
                 ? $this->segmented($name, $field['options'] ?? [], $state, $readOnly)
                 : $this->select($name, $field['options'] ?? [], $state, $readOnly),
@@ -235,24 +235,24 @@ final class SettingsControls
 
         return sprintf(
             '<span class="corex-secret-remove" data-corex-secret-remove="%1$s">'
-            . '<input type="checkbox" id="%1$s-remove" name="%2$s[]" value="%3$s" data-corex-saved="0"'
-            . ' aria-describedby="%1$s-remove-effect" />'
-            . '<label for="%1$s-remove">%4$s</label></span>'
-            . '<p class="corex-field-help corex-secret-remove__effect" id="%1$s-remove-effect">%5$s</p>',
+            . '<input type="checkbox" id="%1$s-remove" name="%2$s[]" value="%3$s" data-corex-saved="0"%5$s />'
+            . '<label for="%1$s-remove">%4$s</label></span>%6$s',
             esc_attr($name),
             esc_attr(SettingsSaver::REMOVE),
             esc_attr($key),
             esc_html__('Remove the saved value when I save', 'corex'),
-            esc_html($effect),
+            $effect === '' ? '' : ' aria-describedby="' . esc_attr($name) . '-remove-effect"',
+            $effect === '' ? '' : '<p class="corex-field-help corex-secret-remove__effect" id="' . esc_attr($name) . '-remove-effect">'
+                . esc_html($effect) . '</p>',
         );
     }
 
     /**
-     * The admin-logo control (design: Settings Brand tab): a framed preview of the saved logo, or a
-     * designed empty placeholder, with Select/Change and Remove driving it through the page's
+     * The image control (design: Settings Brand tab): a framed preview of the saved image, or a
+     * designed empty placeholder with the field's own words, with Select/Change and Remove driving it through the page's
      * script; the address field keeps it editable without scripts.
      */
-    private function media(string $name, FieldState $state, bool $readOnly): string
+    private function media(string $name, FieldState $state, bool $readOnly, string $empty): string
     {
         $hasValue = $state->shown !== '';
         $disabled = $readOnly ? ' disabled' : '';
@@ -270,7 +270,7 @@ final class SettingsControls
             . ' data-corex-saved="%10$s"%11$s /></div>',
             esc_attr($name),
             $hasValue ? esc_url($state->shown) : '',
-            esc_html__('No logo set', 'corex'),
+            esc_html($empty),
             $hasValue ? esc_html__('Change image', 'corex') : esc_html__('Select image', 'corex'),
             esc_html__('Remove', 'corex'),
             $disabled,
